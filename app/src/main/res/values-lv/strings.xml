@@ -1,0 +1,1148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/lv.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Šodien</string>
+    <string name="yesterday">Vakar</string>
+    <string name="tomorrow">Rīt</string>
+    <string name="err_login">Nepareizs lietotājvārds vai parole</string>
+    <string name="favorites">Izlase</string>
+    <string name="recent">Nesen skatītie</string>
+    <string name="sync_running">Atjaunināšana jau notiek</string>
+    <string name="updating_playlist">Atjaunina %1$s…</string>
+    <string name="updating_vod">Kanāli: %1$d · ielādē filmas un seriālus…</string>
+    <string name="count_info">Kanāli: %1$d · filmas/epizodes: %2$d</string>
+    <string name="updating_epg">Atjaunina TV programmu (%1$d/%2$d)…</string>
+    <string name="about">Par lietotni</string>
+    <string name="add_playlist">Pievienot atskaņošanas sarakstu</string>
+    <string name="aspect">Malu attiecība</string>
+    <string name="audio_track">Audio celiņš</string>
+    <string name="back_again">Lai izietu, vēlreiz nospiediet Atpakaļ</string>
+    <string name="delete">Dzēst</string>
+    <string name="done">Gatavs</string>
+    <string name="epg_sources">TV programmas avots</string>
+    <string name="groups">Grupas</string>
+    <string name="loading">Ielādē…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Filmas</string>
+    <string name="no_file_picker">Šajā ierīcē nav failu atlasītāja</string>
+    <string name="off">Izslēgt</string>
+    <string name="on">Ieslēgt</string>
+    <string name="password">Parole</string>
+    <string name="player">Atskaņotājs</string>
+    <string name="search">Meklēšana</string>
+    <string name="series">Seriāli</string>
+    <string name="settings">Iestatījumi</string>
+    <string name="sleep_timer">Miega taimeris</string>
+    <string name="subtitles">Subtitri</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV programma</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Lietotāja vārds</string>
+    <string name="video_track">Video kvalitāte</string>
+    <string name="welcome">Sāciet, pievienojot savu atskaņošanas sarakstu</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker portāls</string>
+    <string name="mac_address">MAC adrese</string>
+    <string name="serial_number">Sērijas numurs</string>
+    <string name="device_id">Iekārtas ID</string>
+    <string name="optional">nav obligāti</string>
+    <string name="err_playlist_processing">Apstrādājot atskaņošanas sarakstu, radās kļūda. Pārliecinieties, ka esat ievadījis pareizus datus, un pārbaudiet interneta savienojumu.</string>
+    <string name="err_server_data">Neizdevās iegūt datus no servera</string>
+    <string name="audio_delay">Audio aizkave</string>
+    <string name="history">Vēsture</string>
+    <string name="welcome_title">%1$s nenodrošina nekādus TV kanālu avotus</string>
+    <string name="playlists_menu">Atskaņošanas saraksti</string>
+    <string name="st_epg">EPG (TV programma)</string>
+    <string name="st_appearance">Izskats</string>
+    <string name="st_playback">Atskaņotājs</string>
+    <string name="st_remote">Tālvadības pults</string>
+    <string name="st_advanced">Citi</string>
+    <string name="multiview">Multiskats</string>
+    <string name="st_parental">Vecāku kontrole</string>
+    <string name="t_may_not_work">Var nedarboties visās ierīcēs</string>
+    <string name="t_not_set">Nav iestatīts</string>
+    <string name="t_enable_playlist">Iespējot sarakstu</string>
+    <string name="t_update_options">Atjaunināšanas opcijas</string>
+    <string name="t_update_interval">Atjaunināšanas intervāls stundās</string>
+    <string name="t_none">Nav</string>
+    <string name="t_update_on_start">Atjaunināt, palaižot lietotni</string>
+    <string name="t_logos_folder">Mape ar logotipiem</string>
+    <string name="t_channel_options">Kanāla iestatījumi</string>
+    <string-array name="theme_colors">
+        <item>Sarkana</item>
+        <item>Rozā</item>
+        <item>Violeta</item>
+        <item>Indigo</item>
+        <item>Zila</item>
+        <item>Ciāna</item>
+        <item>Zilganzaļa</item>
+        <item>Zaļa</item>
+        <item>Laima zaļš</item>
+        <item>Dzeltena</item>
+        <item>Dzintara</item>
+        <item>Oranža</item>
+        <item>Brūna</item>
+        <item>Pelēka</item>
+        <item>Zilpelēka</item>
+        <item>Tumši pelēks</item>
+        <item>Tumšs</item>
+        <item>Melna</item>
+    </string-array>
+    <string name="save">Saglabāt</string>
+    <string name="t_logo_priority">Logotipa prioritāte</string>
+    <string name="t_apply_changes">Veikt izmaiņas</string>
+    <string name="t_group_sort">Grupu šķirošana</string>
+    <string-array name="logo_priority">
+        <item>Noklusējuma</item>
+        <item>Dodiet priekšroku logotipiem no atskaņošanas saraksta</item>
+        <item>Priekšroka logotipiem no EPG</item>
+        <item>Dodiet priekšroku logotipiem no mapes</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Noklusējuma</item>
+        <item>Atskaņošanas saraksta secībā</item>
+        <item>Pēc nosaukuma</item>
+        <item>Manuāli</item>
+    </string-array>
+    <string name="t_fav_status">Mainīt izlases statusu</string>
+    <string name="t_exit">Izeja</string>
+    <string name="t_channel_list">Kanālu saraksts</string>
+    <string name="v_cancel">Atcelt</string>
+    <string name="v_delete">Dzēst</string>
+    <string name="v_yes">Jā</string>
+    <string name="v_no">Nē</string>
+    <string name="p_clear">Notīrīt</string>
+    <string name="p_clear_history_q">Notīrīt vēsturi?</string>
+    <string name="p_stop_rec_q">Apturēt ierakstīšanu?</string>
+    <string name="f_folder_path">Ceļš uz mapi</string>
+    <string name="f_select_folder">Atlasīt mapi</string>
+    <string name="f_rec_desc">Izvēlieties vienu no atrastajām krātuvēm, atlasiet mapi vai ievadiet ceļu manuāli</string>
+    <string name="f_rec_failed">Neizdevās mainīt ierakstu mapi.</string>
+    <string name="t_logos_folder_desc">Ievadiet ceļu uz logotipa mapi vai atlasiet to</string>
+    <string name="conn_limit">Sasniegts savienojumu limits (konta maksimums: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Nosaukums</string>
+    <string name="g_search">Meklēšana</string>
+    <string name="g_watch_start">Skatīties no sākuma</string>
+    <string name="g_external">Atvērt ārējā atskaņotājā</string>
+    <string name="g_record">Ierakstīt</string>
+    <string name="g_schedule_rec">Ieplānotā ierakstīšana</string>
+    <string name="g_custom_rec">Pielāgota ierakstīšana</string>
+    <string name="g_new_rec">Jauns ieraksts</string>
+    <string name="g_all_rec">Visi ieraksti</string>
+    <string name="g_fav_add">Pievienot \"Izlase\"</string>
+    <string name="g_fav_remove">Dzēst no \"Izlase\"</string>
+    <string name="g_fav_added">Pievienot Izlase</string>
+    <string name="g_fav_removed">Dzēst no Izlase</string>
+    <string name="g_lock_ch">Bloķēt kanālu</string>
+    <string name="g_unlock_ch">Atbloķēt kanālu</string>
+    <string name="g_ch_locked">Kanāls ir nobloķēts</string>
+    <string name="g_ch_unlocked">Kanāls ir atbloķēts</string>
+    <string name="g_hide_ch">Paslēpt kanālu</string>
+    <string name="g_hide_ch_q">Paslēpt kanālu?</string>
+    <string name="g_hide_ch_msg">Jūs varat padarīt redzamu kanālu režīmā “Pārvaldīt redzamību”</string>
+    <string name="g_assign_epg">Iestatīt TV programmu</string>
+    <string name="g_unassign">Atcelt</string>
+    <string name="g_ch_options">Kanāla iestatījumi</string>
+    <string name="g_fav_manage">\"Izlase\" vadība</string>
+    <string name="g_lock_manage">Bloķēšanas vadība</string>
+    <string name="g_vis_manage">Attēlojuma vadība</string>
+    <string name="g_reorder">Pārkārtot kanālus</string>
+    <string name="g_copy">Kopēt kanālus</string>
+    <string name="g_create_group">Izveidot grupu</string>
+    <string name="g_group_options">Grupas iestatījumi</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: Mainīt statusu&lt;br&gt;&lt;b&gt;Pa kreisi&lt;/b&gt;: atmest visu&lt;br&gt;&lt;b&gt;Pa labi&lt;/b&gt;: iestatīt visu</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: mainīt atlasīto&lt;br&gt;&lt;b&gt;Uz augšu/Uz leju&lt;/b&gt;: virzīties&lt;br&gt;&lt;b&gt;Pa kreisi/Pa labi&lt;/b&gt;: pāriet uz pašu augšu/apakšu</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: pārslēgt atlasi&lt;br&gt;&lt;b&gt;Pa kreisi&lt;/b&gt;: izvēles iespējas&lt;br&gt;&lt;b&gt;Pa labi&lt;/b&gt;: kopēt / pārvietot</string>
+    <string name="g_reset_all_q">Atmest visu?</string>
+    <string name="g_reset_msg">Jūs zaudēsit izmaiņas pašreizējā grupā.</string>
+    <string name="g_reset">Atmest</string>
+    <string name="g_set_all_q">Iestatīt visu?</string>
+    <string name="g_set">Iestatīt</string>
+    <string name="g_ch_name">Kanāla nosaukums</string>
+    <string name="g_restore_ch_name">Atjaunot kanāla nosaukumu</string>
+    <string name="g_name_editor">Kanālu nosaukumu rediģēšana</string>
+    <string name="g_audio_dec">Audio dekoders</string>
+    <string name="g_video_dec">Video dekoderis</string>
+    <string name="g_hw">Aparatūras</string>
+    <string name="g_sw">Lietotnes</string>
+    <string name="g_use_external">Izmantojiet ārēju atskaņotāju</string>
+    <string name="g_epg_offset">TV programmas nobīde st:min</string>
+    <string name="g_group_name">Grupas nosaukums</string>
+    <string name="g_restore_group_name">Atjaunot grupas nosaukumu</string>
+    <string name="g_ch_sort">Kanālu šķirošana</string>
+    <string name="g_sort_playlist">Atskaņošanas saraksta secība</string>
+    <string name="g_sort_name">Pēc nosaukuma</string>
+    <string name="g_sort_manual">Manuāli</string>
+    <string name="g_show_hidden_groups">Rādīt kanālus no paslēptajām grupām</string>
+    <string name="g_only_favs">Rādīt tikai \"Izlase\"</string>
+    <string name="g_lock_group">Nobloķēt grupu</string>
+    <string name="g_unlock_group">Atbloķēt grupu</string>
+    <string name="g_group_locked">Grupa ir bloķēta</string>
+    <string name="g_group_unlocked">Grupa ir atbloķēta</string>
+    <string name="g_hide_group">Paslēpt grupu</string>
+    <string name="g_hide_group_q">Paslēpt grupu?</string>
+    <string name="g_hide_group_msg">Grupu redzamibu var ieslēgt atskaņošanas saraksta iestatījumos</string>
+    <string name="g_manage_groups">Grupu pārvaldīšana</string>
+    <string name="g_delete_group">Dzēst grupu</string>
+    <string name="g_delete_group_q">Dzēst grupu?</string>
+    <string name="g_delete_group_msg">Grupa \"%s\" tiks izdzēsta</string>
+    <string name="g_group_created">Grupa ir izveidota</string>
+    <string name="g_parent_playlist">Galvenais saraksts</string>
+    <string name="g_all_playlists">Visi atskaņošanas saraksti</string>
+    <string name="g_no_channels">Nav ne viena tv kanāla</string>
+    <string name="g_all_channels">Visi kanāli</string>
+    <string name="g_favorites">Izlase</string>
+    <string name="g_first_hint">&lt;b&gt;Ilgi OK&lt;/b&gt;: atvērt izvēlni&lt;br&gt;&lt;b&gt;Pa kreisi&lt;/b&gt;: rādīt grupas&lt;br&gt;&lt;b&gt;Ilgs pa kreisi&lt;/b&gt;: pārejiet uz iepriekšējām programmām</string>
+    <string name="g_long_back_hint">Turiet nospiestu pogu Atpakaļ, lai atgrieztos pie atskaņotāja</string>
+    <string name="g_select_all">Atlasīt visu</string>
+    <string name="g_deselect_all">Atcelt visu atlasīto</string>
+    <string name="g_invert_sel">Apgrieztā atlase</string>
+    <string name="g_copy_verb">Kopēt</string>
+    <string name="g_move">Pārvietot</string>
+    <string name="g_copied">Kanāli nokopēti</string>
+    <string name="g_moved">Kanāli pārvietoti</string>
+    <string name="g_pin_create">Lai iestatītu Vecāku kontroli, ievadiet PIN kodu</string>
+    <string name="g_no">Nē</string>
+    <string name="g_yes">Jā</string>
+    <string name="g_start_date">Sākšanās datums</string>
+    <string name="g_start_time">Sākšanās laiks</string>
+    <string name="g_duration">Ilgums, st:min</string>
+    <string name="g_rec_scheduled">Ierakstīšana ir ieplānota</string>
+    <string name="g_remind">Atgādināt</string>
+    <string name="g_full_scan">Pilna skenēšana</string>
+    <string name="g_unassigned">Neatlasītie kanāli</string>
+    <string name="g_cancel">Atcelt</string>
+    <string name="g_two_or_more">Vajag būt 2 vai vairāk kanālu</string>
+    <string name="g_no_channel_in_group">Šajā grupā nav kanālu</string>
+    <string name="g_no_catchup">Arhīvs nav pieejams</string>
+    <string name="g_no_info">Nav informācijas</string>
+    <string name="g_back_live">Atpakaļ uz tiešraidi</string>
+    <string name="g_off">Izslēgt</string>
+    <string name="g_repeat">Atkārtot</string>
+    <string name="g_select_groups">Atlasīt grupu</string>
+    <string name="g_on">Ieslēgt</string>
+    <string name="g_apply">Pielietot</string>
+    <string name="g_prog_desc">Programmas apraksts</string>
+    <!-- player -->
+    <string name="mpv_failed">Neizdevās palaist mpv: %1$s</string>
+    <string name="ctl_pause">Pauze</string>
+    <string name="ctl_play">Atskaņošana</string>
+    <string name="ctl_live">Tiešraide</string>
+    <string name="ctl_channels">Kanāli</string>
+    <string name="ctl_more">Vairāk iespēju</string>
+    <string name="ctl_next">Nākamā epizode</string>
+    <string name="reload">Pārlādēt straumi</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Pielietot visiem kanāliem</string>
+    <string name="p_cc_note">Subtitri ne vienmēr ir, neskatoties uz pieejamajām iespējām</string>
+    <string name="p_cc_all">Rādīt visiem kanāliem subtitrus, ja tie ir pieejami</string>
+    <string name="p_cc_system">Sistēmas subtitru iestatījumi</string>
+    <string name="p_cc_system_fail">Nevarēja atvērt subtitru sistēmas iestatījumus</string>
+    <string name="p_cc">Slēgtie paraksti</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Šis video ir Dolby Vision 5. profilā, ko šī ierīce nevar parādīt.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Cits</string>
+    <string name="tk_cc">Slēgtie paraksti</string>
+    <string name="tk_commentary">Komentāri</string>
+    <string name="tk_supplementary">Papildu</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Ieskaujošā skaņa</string>
+    <string name="tk_surround_51">5.1 ieskaujošā skaņa</string>
+    <string name="tk_surround_71">7.1 ieskaujošā skaņa</string>
+    <string name="tk_unknown">Nezināms</string>
+    <string-array name="display_modes">
+        <item>Parasts</item>
+        <item>Pilnekrāna</item>
+        <item>Ar mērogošanu</item>
+        <item>Ar mērogošanu - 2.35:1</item>
+        <item>Pamazināts</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Pievienot ekrānu</string>
+    <string name="mv_search_add">Atrast un pievienot</string>
+    <string name="mv_change">Nomainīt kanālu</string>
+    <string name="mv_pause">Pauze</string>
+    <string name="mv_play">Atskaņošana</string>
+    <string name="mv_enlarge">Palielināt ekrānu</string>
+    <string name="mv_reduce">Samazināt ekrānu</string>
+    <string name="mv_fullscreen">Pa visu ekrānu</string>
+    <string name="mv_remove">Aizvērt ekrānu</string>
+    <string name="mv_hint">Nospiediet OK pogu, lai atvērt izvēlni</string>
+    <string name="mv_limit">Jūsu pakalpojumu sniedzējs var ierobežot vienlaicīgu pieslēgumu skaitu</string>
+    <string name="mv_exit">Nospiediet vēlreiz, lai izietu</string>
+    <string name="p_error">Radās kļūda</string>
+    <string name="p_code">kods %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Mēģina vēlreiz (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">Atlikušas %d min</string>
+    <string name="p_sleep_on">Miega taimeris ir ieslēgts</string>
+    <string name="p_sleep_off">Miega taimeris ir izslēgts</string>
+    <string name="live_other_source">Atskaņo no %1$s</string>
+    <string name="p_skip_intro">Izlaist ievadu</string>
+    <string name="p_intro">Ievads</string>
+    <string name="p_intro_start">Ievads sākas šeit</string>
+    <string name="p_intro_end">Ievads beidzas šeit</string>
+    <string name="p_intro_clear">Aizmirst šī seriāla ievadu</string>
+    <string name="p_intro_note">Atzīmē vienreiz seriālam, pēc tam „Izlaist ievadu“ tiek piedāvāts katrā sērijā.</string>
+    <string name="p_intro_saved">Ievads saglabāts šim seriālam</string>
+    <string name="p_still_q">Vai joprojām skatāties?</string>
+    <string name="p_still_sub">Vairākas sērijas atskaņotas pēc kārtas. Atskaņot nākamo?</string>
+    <string name="p_still_continue">Turpināt</string>
+    <string name="p_still_stop">Apturēt</string>
+    <string name="p_subs_online">Meklēt subtitrus tiešsaistē</string>
+    <string name="p_subs_searching">Meklē subtitrus…</string>
+    <string name="p_subs_none">Subtitri netika atrasti</string>
+    <string name="p_subs_failed">Subtitri nav pieejami: %1$s</string>
+    <string name="p_subs_loaded">Subtitri pievienoti</string>
+    <string name="p_subs_failed_engine">Šis atskaņotājs nevar pievienot subtitrus</string>
+    <string name="p_skip_credits">Izlaist titrus</string>
+    <string name="p_skip_recap">Izlaist kopsavilkumu</string>
+    <string name="p_skip_preview">Izlaist priekšskatījumu</string>
+    <string name="p_skip_commercial">Izlaist reklāmu</string>
+    <string name="p_intro_share">Kopīgot šo atzīmi ar IntroDB</string>
+    <string name="p_intro_shared">Atzīme kopīgota ar IntroDB, paldies</string>
+    <string name="p_intro_share_failed">Neizdevās kopīgot atzīmi: %1$s</string>
+    <string name="p_bg_audio">Tikai skaņa / fons</string>
+    <string name="p_bg_channel">Atskaņošana</string>
+    <!-- vod -->
+    <string name="all">Visi</string>
+    <string name="cast">Lomās: %1$s</string>
+    <string name="continue_watching">Turpināt skatīšanos</string>
+    <string name="director">Režisors: %1$s</string>
+    <string name="nothing_here">Šeit nekā nav</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Visas filmas</string>
+    <string name="v_all_series">Visi pārraides</string>
+    <string name="v_no_movies">nav filmu</string>
+    <string name="v_no_series">Nav pārraižu</string>
+    <string name="v_watch">Skatīties</string>
+    <string name="v_watch_start">Skatīties no sākuma</string>
+    <string name="v_resume">Turpināt</string>
+    <string name="v_external">Atvērt ārējā atskaņotājā</string>
+    <string name="v_trailer">Skatīties traileri</string>
+    <string name="v_trailer_failed">Traileri atskaņot neizdevās</string>
+    <string name="v_add_mylist">Pievienot Mans saraksts</string>
+    <string name="v_remove_mylist">Dzēst no Mans saraksts</string>
+    <string name="v_added_mylist">Pievienots Mans saraksts</string>
+    <string name="v_removed_mylist">Dzēsts no Mans saraksts</string>
+    <string name="v_actors">Lomās:</string>
+    <string name="v_director">Režisors:</string>
+    <string name="v_audio">Audio:</string>
+    <string name="v_subs">Subtitri:</string>
+    <string name="v_hm" formatted="false">%dst %dm</string>
+    <string name="v_season">Sezona</string>
+    <string name="v_hide_group">Paslēpt grupu</string>
+    <string name="v_hide_group_q">Paslēpt grupu?</string>
+    <string name="v_hide_group_sub">Grupu redzamibu var ieslēgt atskaņošanas saraksta iestatījumos</string>
+    <string name="v_sort_playlist">Atskaņošanas saraksta secība</string>
+    <string name="v_sort_name">Pēc nosaukuma</string>
+    <string name="v_sort_rating">Pēc reitinga</string>
+    <string name="v_sort">Šķirošana</string>
+    <plurals name="v_seasons">
+        <item quantity="zero">%d sezona</item>
+        <item quantity="one">%d sezona</item>
+        <item quantity="other">%d sezonas</item>
+    </plurals>
+    <string name="v_new_episodes">Jaunas sērijas</string>
+    <!-- search -->
+    <string name="search_hint">Kanāli, pārraides, filmas, seriāli…</string>
+    <string name="v_search">Meklēšana</string>
+    <string name="v_search_speak">Runāt, lai meklētu</string>
+    <string name="v_search_in">Meklējiet: %1$s</string>
+    <string name="v_search_speak_in">Runājiet, lai meklētu %1$s</string>
+    <string name="v_search_history">Meklēšanas vēsture</string>
+    <string name="v_no_history">Vēsturē ne kā nav</string>
+    <string name="v_clear_history_q">Notīrīt vēsturi?</string>
+    <string name="v_no_results">Ne kas netika atrasts</string>
+    <string name="v_channels">Kanāli</string>
+    <string name="v_programs">Programmas</string>
+    <string name="v_movies">Filmas</string>
+    <string name="v_series">Pārraides</string>
+    <string name="v_search_voice">Dodiet priekšroku balss meklēšanai</string>
+    <string name="v_search_show_history">Skatīt meklēšanas vēsturi</string>
+    <string name="v_search_fav_first">Izlases kanālus rādīt pirmos</string>
+    <string name="v_search_past">Rādīt iepriekšējās programmas bez arhīva</string>
+    <string name="v_search_stay">Palikt meklēšanas ekrānā, kad pārslēdz kanālu</string>
+    <!-- lists -->
+    <string name="mylist">Mans saraksts</string>
+    <string name="mylist_added">Pievienots Mans saraksts</string>
+    <string name="mylist_removed">Dzēsts no Mans saraksts</string>
+    <string name="mylist_toggle">Pievienot/noņemt „Mans saraksts“</string>
+    <string name="reminder">Atgādinājums</string>
+    <string name="reminders">Atgādinājumi</string>
+    <string name="reminder_added">Atgādinājums pievienots</string>
+    <string name="reminder_deleted">Atgādinājums izdzēsts</string>
+    <string-array name="reminder_actions">
+        <item>Skatīties</item>
+        <item>Skatīties vēlāk</item>
+        <item>Atmest</item>
+    </string-array>
+    <string name="v_mylist">Mans saraksts</string>
+    <string name="v_history">Vēsture</string>
+    <string name="v_my_tv">Manas TV pārraides</string>
+    <string name="v_my_reminders">Mani atgādinājumi</string>
+    <string name="v_my_movies">Manas filmas</string>
+    <string name="v_my_series">Mani pārraides</string>
+    <string name="v_no_programs">Nav tv programmas</string>
+    <string name="v_no_reminders">Nav atgādinājumu</string>
+    <string name="v_remind_before">Atgādināt pirms pārraides sākuma, min</string>
+    <string name="v_delete_reminder_q">Dzēst atgādinājumu?</string>
+    <string name="v_delete_program_q">Dzēst pārraidi?</string>
+    <string name="v_delete_all_programs_q">Dzēst visas pārraides?</string>
+    <string name="v_remove_history">Dzēst no Vēstures</string>
+    <!-- recordings -->
+    <string name="remind">Atgādināt</string>
+    <string name="recordings">Ieraksti</string>
+    <string name="record">Ierakstīt</string>
+    <string name="schedule_recording">Ieplānotā ierakstīšana</string>
+    <string name="recording_scheduled">Ierakstīšana ieplānota</string>
+    <string name="recording_running">Notiek ierakstīšana</string>
+    <string name="rec_scheduled">Ieplānots</string>
+    <string name="rec_running">Ieraksta</string>
+    <string name="rec_done">Pabeigts</string>
+    <string name="rec_failed">Neizdevās</string>
+    <string name="rec_stop">Apturēt ierakstīšanu</string>
+    <string name="v_no_recordings">Nav ierakstu</string>
+    <string name="v_recordings">Ieraksti</string>
+    <string name="v_rec_folder">Mape ierakstiem</string>
+    <string name="v_rec_before">Sāk ierakstīšanu pirms raidījuma sākuma, min</string>
+    <string name="v_rec_after">Beigt ierakstīšanu pēc raidījuma beigām, min</string>
+    <string name="v_delete_recording_q">Dzēst ierakstu?</string>
+    <string name="v_stop_recording">Apturēt ierakstīšanu</string>
+    <string name="v_cancel_recording">Atcelt ierakstīšanu</string>
+    <string name="v_cancel_recording_q">Atcelt ierakstīšanu?</string>
+    <string name="v_stop">Apturēt</string>
+    <string name="rec_warning">Ierakstīšana var nedarboties visos kanālos, un tam var būt nepieciešams vairāk nekā viens servera savienojums. Iestatījumos varat mainīt mapi failu ierakstīšanai.</string>
+    <string name="rec_warning_ok">Ierakstīt</string>
+    <string name="rec_until_end">Ieraksts turpināsies līdz pārraides beigām</string>
+    <string name="rec_one_hour">Ieraksts turpināsies 1 stundu</string>
+    <string name="conn_rec_warn">Ieraksts aizņem jūsu konta pēdējo brīvo savienojumu: atskaņošana var apstāties</string>
+    <!-- settings.general -->
+    <string name="autoplay">Palaižot lietotni, ieslēgt pēdējo kanālu</string>
+    <string name="st_general">Vispārējie</string>
+    <string name="restore">Atjaunot datus</string>
+    <string name="needs_android">Nepieciešama Android %1$s</string>
+    <string name="t_boot_start">Palaist lietotni, kad startē Android</string>
+    <string name="t_wake_start">Palaist lietotni, pamostoties no gaidstāves</string>
+    <string name="t_exit_confirm">Apstiprināt iziešanu ar otru Atpakaļ nospiešanu</string>
+    <string name="t_udp_proxy">UDP starpniekserveris (adrese: ports)</string>
+    <string name="t_backup">Datu rezerves kopija</string>
+    <string name="f_no_folders">Nav mapju</string>
+    <string name="t_pip_home">Pārslēg uz Bilde Bildē režīmu nospiežot pogu uz Mājām</string>
+    <string name="fp_storage">Krātuve</string>
+    <string name="fp_backup_desc">Atlasiet mapi, kurā saglabāt rezerves failu</string>
+    <string name="fp_restore_desc">Atlasiet atjaunojamo rezerves failu</string>
+    <string name="fp_rec_desc">Atlasiet mapi ierakstiem</string>
+    <string name="fp_restricted">Piekļuve failu sistēmai var būt ierobežota. Varat izmantot arī Sistēmas atlasītājs.</string>
+    <string name="fp_restricted_backup">Piekļuve failu sistēmai var būt ierobežota. Dublējuma failu varat atvērt arī, izmantojot Sistēmas atlasītājs vai Failu pārvaldnieks.</string>
+    <string name="fp_save">Saglabāt</string>
+    <string name="fp_select">Atlasīt</string>
+    <string name="fp_system">Sistēmas atlasītājs</string>
+    <string name="fp_no_system">Sistēmas atlasītājs nav atrasts</string>
+    <string name="fp_no_files">Nav failu</string>
+    <string name="bk_creating">Rezerves faila izveidošana…</string>
+    <string name="bk_created">Rezerves kopija izveidota</string>
+    <string name="bk_failed">Rezerves kopiju neizdevās izveidot</string>
+    <string name="rs_question">Atjaunot datus?</string>
+    <string name="rs_message">Jūsu pašreizējie dati un iestatījumi tiks aizstāti ar dublējumkopijas datiem un iestatījumiem. Lai pabeigtu atjaunošanas procesu, lietotne tiks restartēta. Jums var būt nepieciešams to palaist manuāli .</string>
+    <string name="rs_restore">Atjaunot</string>
+    <string name="rs_restoring">Datu atjaunošana…</string>
+    <string name="rs_done">Dati atjaunoti</string>
+    <string name="rs_failed">Datus neizdevās atjaunot</string>
+    <string name="rs_file">Rezerves kopija</string>
+    <string name="rs_file_desc">Ievadiet saiti uz dublējuma failu, piemēram, Dropbox vai Google Drive, vai atlasiet vietējo dublējumu</string>
+    <string name="rs_local">Atlasīt lokālo dublējumu</string>
+    <string name="t_home_rows">Rindas Android TV sākuma ekrānā</string>
+    <string name="t_home_rows_sub">Izlase, nesen skatītie kanāli un nepabeigtās filmas</string>
+    <string name="fp_setup_smb">Iestatīt SMB</string>
+    <string name="fp_setup_sftp">Iestatīt SFTP</string>
+    <string name="fp_delete_storage_q">Dzēst krātuvi?</string>
+    <string name="net_server_name">Servera nosaukums</string>
+    <string name="net_share">Koplietojamā mape</string>
+    <string name="net_domain">Domēns</string>
+    <string name="net_folder">Mape</string>
+    <string name="net_port">Ports</string>
+    <string name="net_use_key">Pieteikties ar lietotnes atslēgu</string>
+    <string name="net_show_key">Lietotnes atslēga</string>
+    <string name="net_key_desc">Lai pieteiktos ar šo atslēgu, pievienojiet šo rindiņu sava servera konta failam ~/.ssh/authorized_keys.</string>
+    <string name="net_test">Pārbaudīt savienojumu</string>
+    <string name="net_testing">Savieno…</string>
+    <string name="net_ok">Savienojums izdevās</string>
+    <string name="net_failed">Savienojums neizdevās: %1$s</string>
+    <string name="net_unreachable">Nevar sasniegt %1$s</string>
+    <string name="net_host_key_q">Uzticēties šim serverim?</string>
+    <string name="net_host_key">Serveris uzrāda šo %1$s atslēgu:\n%2$s\nUzticieties tai tikai tad, ja tā ir jūsu servera atslēga.</string>
+    <string name="net_host_key_changed">Brīdinājums: šī servera atslēga ir mainījusies. Tagad tas uzrāda šo %1$s atslēgu:\n%2$s\nIespējams, kāds pārtver savienojumu. Uzticieties jaunajai atslēgai tikai tad, ja zināt, ka servera atslēga tika mainīta.</string>
+    <string name="net_trust">Uzticēties</string>
+    <string name="t_pip_leave">Attēls attēlā, izejot no lietotnes</string>
+    <string name="t_bg_audio">Turpināt atskaņot skaņu fonā</string>
+    <string name="t_bg_audio_sub">Ar paslēptu lietotni vai izslēgtu ekrānu</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Arhīvs</string>
+    <string name="t_stalker_settings">Stalker portāla parametri</string>
+    <string name="delete_playlist_q">Dzēst atskaņošanas sarakstu?</string>
+    <string name="delete_playlist_sub">Visi kanāli no šī atskaņošanas saraksta vairs nebūs pieejami</string>
+    <string name="t_update_all">Atjaunināt visus atskaņošanas sarakstus</string>
+    <string name="t_pl_sort">Atskaņošanas sarakstu šķirošana</string>
+    <string name="t_pl_reorder">Pārkārtot atskaņošanas sarakstus</string>
+    <plurals name="n_sources">
+        <item quantity="zero">%d avots</item>
+        <item quantity="one">%d avots</item>
+        <item quantity="other">%d avoti</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes iestatījumi</string>
+    <string name="t_manage_groups">Grupu pārvaldīšana</string>
+    <string name="t_update_playlist">Atjaunināt atskaņošanas sarakstu</string>
+    <string name="t_delete_playlist">Dzēst atskaņošanas sarakstu</string>
+    <string name="t_cu_type">Tips</string>
+    <string name="t_cu_days">Ilgums, dienas</string>
+    <string name="t_cu_offset">Sākuma laika nobīde st:min:sek</string>
+    <string name="t_output_format">Straumēšanas formāts</string>
+    <string name="t_expiry">Derīguma termiņš</string>
+    <string name="acc_expired">Konta derīgums beidzās %1$s</string>
+    <string name="acc_expires">Konta derīgums beidzas %1$s</string>
+    <string name="acc_status">Konta statuss: %1$s</string>
+    <string name="t_reorder_groups">Pārkārtot grupas</string>
+    <string name="t_show_all_groups">Parādīt visas grupas</string>
+    <string name="t_hide_all_groups">Slēpt visas grupas</string>
+    <string name="t_show_new_groups">Rādīt tikko pievienotās grupas</string>
+    <string-array name="catchup_types">
+        <item>Nav</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Atjaunināt TV programmu</string>
+    <string name="t_manage_sources">Avotu pārvaldīšana</string>
+    <string name="t_sources_priority">Mainīt avotu prioritāti</string>
+    <string name="t_epg_priority">EPG avotu prioritāte</string>
+    <string name="t_assigned_sources">Piešķirtie avoti</string>
+    <string name="t_unassigned_sources">Nepiešķirtie avoti</string>
+    <string name="t_default_named">Noklusējuma (%1$s)</string>
+    <string name="t_default_src">(noklusējuma)</string>
+    <string name="t_add_source">Pievienot avotu</string>
+    <string name="t_epg_sources_note">TV programmas avoti jāpiešķir atskaņošanas saraksta iestatījumos</string>
+    <string name="t_source_name">Avota nosaukums</string>
+    <string name="t_time_offset">Laika nobīde st:min</string>
+    <string name="t_default_source">Noklusējuma avots</string>
+    <string name="t_delete_source">Dzēst avotu</string>
+    <string name="t_cannot_delete_default">Atskaņošanas saraksta paša TV programmu nevar dzēst</string>
+    <string name="t_epg_past_days">Cik pagātnes dienas glabāt TV programmu</string>
+    <string name="t_store_desc">Glabāt pārraižu aprakstus</string>
+    <string name="t_epg_on_playlist">Atjaunināt, mainoties atskaņošanas sarakstiem</string>
+    <string name="t_clear_epg">Notīrīt TV programmu</string>
+    <string name="t_last_update">Pēdējās atjaunināšanas statuss</string>
+    <string name="t_epg_status">TV programma atjaunināta %1$d kanāliem %2$s</string>
+    <string name="t_no_guide">Kanāli bez programmas</string>
+    <string name="t_no_guide_none">Visiem kanāliem ir programma</string>
+    <!-- settings.appearance -->
+    <string name="layout">Izkārtojums</string>
+    <string-array name="layouts">
+        <item>Automātiski</item>
+        <item>TV</item>
+        <item>Mobilais</item>
+    </string-array>
+    <string name="t_pl_group_all">Grupējiet kanālus pēc atskaņošanas sarakstiem kategorijā \"Visi atskaņošanas saraksti\"</string>
+    <string name="t_logos">Logotipi</string>
+    <string name="t_language">Valoda</string>
+    <string name="t_text_size">Teksta lielums</string>
+    <string name="t_theme_colors">Tēmas krāsa</string>
+    <string name="t_ui_alpha">Interfeisa caurspīdīgums,%</string>
+    <string name="t_system">Sistēmas</string>
+    <string-array name="text_sizes">
+        <item>Mazs</item>
+        <item>Vidējs</item>
+        <item>Liels</item>
+        <item>Ļoti liels</item>
+    </string-array>
+    <string name="t_bg_color">Fona krās</string>
+    <string name="t_highlight_color">Akcenta krāsa</string>
+    <string name="t_selected_text_color">Izvēlētā krāsa</string>
+    <string name="t_channel_sort">Kanālu šķirošana</string>
+    <string name="t_preview">Priekšskatījums</string>
+    <string name="t_name_editor">Kanālu nosaukumu redaktors</string>
+    <string name="t_show_numbers">Rādīt kanālu numurus</string>
+    <string name="t_show_names">Rādīt kanālu nosaukumus</string>
+    <string name="t_two_line_names">Kanālu nosaukumi divās rindās</string>
+    <string name="t_show_catchup_icon">Rādīt arhīva ikonu kanālu sarakstā</string>
+    <string name="t_highlight_current_channel">Izcelt pašreizējo kanālu citā krāsā</string>
+    <string name="t_two_line_titles">Pārraižu nosaukumi divās rindās</string>
+    <string name="t_highlight_now">Izcelt pašreizējās pārraides</string>
+    <string name="t_highlight_progress_only">Izcelt tikai progresu</string>
+    <string name="t_now_indicator">Rādīt pašreizējā laika indikatoru</string>
+    <string name="t_animated_scroll">Animēta kanālu ritināšana</string>
+    <string name="t_stay_on_guide">Palikt TV programmā, pārslēdzot kanālus pārklājuma režīmā</string>
+    <string name="t_back_to_now">Ar Atpakaļ atgriezties pie pašreizējām pārraidēm</string>
+    <string name="t_keep_time">Saglabāt laiku, mainot kanālu</string>
+    <string name="t_info_panel">Info panelis</string>
+    <string name="t_history_recent">Vēsture / nesenie kanāli</string>
+    <string name="t_menu">Izvēlne</string>
+    <string name="t_clock">Pulkstenis</string>
+    <string name="t_panels_timeout">Paneļa aizture, sek</string>
+    <string name="t_black_on_zap">Pārslēdzot kanālus, rādīt melnu ekrānu</string>
+    <string name="t_highlight_now_color">Izcelt pašreizējās pārraides ar krāsu</string>
+    <string name="t_dim_past">Aptumšot pagājušās pārraides</string>
+    <string name="t_overlay_mode">Pārklāšanās režīms</string>
+    <string name="t_show_programs">Rādīt pārraides</string>
+    <string name="t_show_description">Rādīt pārraides aprakstu</string>
+    <string name="t_autoplay_channels">Automātiski atskaņot kanālus</string>
+    <string name="t_stay_on_list">Palikt sarakstā, pārslēdzot kanālus</string>
+    <string name="t_preview_mode">Priekšskatījuma režīms</string>
+    <string name="t_animated_transition">Animēta pāreja</string>
+    <string name="t_info_on_zap">Pārslēdzot kanālus, rādīt info paneli apakšā</string>
+    <string name="t_show_time">Rādīt laiku</string>
+    <string name="t_show_date">Rādīt datumu pie pulksteņa</string>
+    <string name="t_show_playlist_group">Rādīt atskaņošanas saraksta un grupas nosaukumu</string>
+    <string name="t_desc_on_zap_only">Rādīt aprakstu tikai kanālu pārslēgšanas laikā</string>
+    <string name="t_media_props">Rādīt multivides rekvizītus</string>
+    <string name="t_resolution_labels">Rādīt video izšķirtspēju etiķešu vietā</string>
+    <string name="t_history_days">Cik dienas glabāt vēsturi</string>
+    <string name="t_history_delay">Aizkave pirms pievienošanas vēsturei, sek</string>
+    <string name="t_show_current_programs">Rādīt pašreizējās pārraides</string>
+    <string name="t_past_without_catchup">Rādīt iepriekšējās pārraides bez arhīva</string>
+    <string name="t_recent_count">Neseno kanālu skaits</string>
+    <string name="t_recent_delay">Kavēšanās pirms pievienošanas nesenajiem kanāliem, sek</string>
+    <string name="t_reorder_buttons">Pogu iestatīšana</string>
+    <string name="t_visible_buttons">Redzamās pogas</string>
+    <string name="t_hidden_buttons">Slēptās pogas</string>
+    <string name="t_position">Novietojums</string>
+    <string name="t_ui_alpha_short">Caurspīdīgums</string>
+    <string name="t_cat_all_playlists">Rādīt kategoriju „Visi atskaņošanas saraksti“</string>
+    <string name="t_cat_favorites">Rādīt kategoriju „Izlase“</string>
+    <string name="t_cat_all_channels">Rādīt kategoriju „Visi kanāli“</string>
+    <string name="t_fuzzy_logo_match">Neprecīza logotipu failu atbilstība</string>
+    <string name="t_clear_logo_cache">Notīriet logotipu kešatmiņu</string>
+    <string name="t_white">Balts</string>
+    <string-array name="channel_sort">
+        <item>Atskaņošanas saraksta secībā</item>
+        <item>Pēc nosaukuma</item>
+        <item>Pēc numura</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Augša pa labi</item>
+        <item>Augša pa kreisi</item>
+        <item>Lejā pa labi</item>
+        <item>Lejā pa kreisi</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Zema</item>
+        <item>Vidēja</item>
+        <item>Augsta</item>
+    </string-array>
+    <string name="t_logos_priority_note">Izvēlieties, vai dodat priekšroku atskaņošanas sarakstos parādītajiem logotipiem, logotipi no vietējās mapes vai logotipi, kas norādīti TV programmā. Jūs varat mainīt atsevišķu atskaņošanas sarakstu logotipa preferences atskaņošanas saraksta iestatījumos.</string>
+    <string name="t_logos_cache_cleared">Logotipu kešatmiņa ir iztīrīta</string>
+    <string name="t_clean_names">Notīrīt kanālu nosaukumus</string>
+    <string name="t_clean_names_sub">Bez valsts prefiksiem un kvalitātes atzīmēm: “FR| TF1 FHD” tiek rādīts kā “TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Maksimālais buferis</string>
+    <string name="exo_fallback">Pārslēgties uz mpv, ja ExoPlayer nespēj dekodēt</string>
+    <string name="player_engine">Video atskaņotājs</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Ietilpināt</item>
+        <item>Aizpildīt (apgriezt)</item>
+        <item>Izstiept</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Iepriekšēja ielāde pirms atskaņošanas</string>
+    <string name="rebuffer">Iepriekšēja ielāde pēc aizķeršanās</string>
+    <string name="st_buffer">Buferizācija</string>
+    <string name="afr">Automātisks kadru ātrums (AFR)</string>
+    <string name="t_buffer">Buferis</string>
+    <string name="t_hardware">Aparatūras</string>
+    <string name="t_software">Lietotnes</string>
+    <string name="t_audio_decoder">Audio dekoders</string>
+    <string name="t_video_decoder">Video dekoderis</string>
+    <string name="t_surround">Pēc noklusējuma izvēlēties telpiskās skaņas celiņu</string>
+    <string name="t_passthrough">Audio tiešā izvade</string>
+    <string name="t_tunneling">Tunelēta atskaņošana</string>
+    <string name="t_external_player">Izmantot ārēju atskaņotāju</string>
+    <string name="t_time_jumps">Laika lēcieni</string>
+    <string-array name="buffer_presets">
+        <item>Nav</item>
+        <item>Mazs</item>
+        <item>Vidējs</item>
+        <item>Liels</item>
+        <item>Ļoti liels</item>
+    </string-array>
+    <string name="t_buffer_note">Bufera lielums nosaka, cik daudz video jālejupielādē pirms atskaņošanas sākuma. Palieliniet to, ja buferizācija notiek bieži. Tas var palēnināt kanālu pārslēgšanu.</string>
+    <string name="t_audio_dec_note">Ja ar aparatūras audio dekoderu ir problēmas, izmēģiniet programmatūras dekoderu.</string>
+    <string name="t_video_dec_note">Ja ar aparatūras video dekoderu ir problēmas, izmēģiniet programmatūras dekoderu.</string>
+    <string name="t_afr_live">Iespējot AFR tiešraides TV</string>
+    <string name="t_afr_vod">Iespējot AFR VOD saturam</string>
+    <string name="t_afr_refresh">Mainīt ekrāna atsvaidzes intensitāti</string>
+    <string name="t_afr_5060">Mainīt atsvaidzes intensitāti tikai 50/60 FPS</string>
+    <string name="t_afr_resolution">Mainīt ekrāna izšķirtspēju</string>
+    <string name="t_afr_delay">Kavēšanās pirms pārslēgšanās, sek</string>
+    <string name="t_afr_note">Ieslēdziet, ja vēlaties, lai televizora atsvaidzes intensitāte atbilstu video straumei. Atskaņošana var būt plūdenāka. Dažas ierīces nav saderīgas.</string>
+    <string name="t_jump_bar_back">Lēciens progresa joslā (atpakaļ)</string>
+    <string name="t_jump_bar_fwd">Lēciens progresa joslā (uz priekšu)</string>
+    <string name="t_jump_rw">Laika lēciens ar pogu RW</string>
+    <string name="t_jump_ff">Laika lēciens ar pogu FF</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d sek</string>
+    <string-array name="external_player">
+        <item>Nē</item>
+        <item>Jā</item>
+        <item>Tikai VOD</item>
+    </string-array>
+    <string name="t_live_failover">Tas pats kanāls no cita atskaņošanas saraksta</string>
+    <string name="t_live_failover_sub">Ja kanāls joprojām nedarbojas pēc atkārtotiem mēģinājumiem</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Pārtīšanas iespējas</string>
+    <string name="t_rc_rwff">Izmantojiet RW/FF/Pauze, lai pārtītu/pauzētu arhīvos</string>
+    <string name="t_rc_rw_live">Izmantojiet RW, lai pārtītu tiešraidēs ar arhīvu</string>
+    <string name="t_rc_lr">Izmantojiet Pa kreisi/Pa labi, lai pārtītu arhīvos</string>
+    <string name="t_rc_left_live">Izmantojiet pogu Pa kreisi, lai pārtītu atpakaļ tiešraidi vai arhīvu</string>
+    <string name="t_rc_ud">Izmantojiet Uz leju/Uz augšu, lai pārtītu arhīvos</string>
+    <string name="t_rc_down_live">Izmantojiet Lejup, lai pārtītu tiešraidi ar arhīvu</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Ilgi OK</string>
+    <string name="km_k_back">Atpakaļ</string>
+    <string name="km_k_long_back">Ilgi Atpakaļ</string>
+    <string name="km_k_left">Pa kreisi</string>
+    <string name="km_k_long_left">Ilgi Pa kreisi</string>
+    <string name="km_k_right">Pa labi</string>
+    <string name="km_k_long_right">Ilgi Pa labi</string>
+    <string name="km_k_up">Uz augšu</string>
+    <string name="km_k_long_up">Ilgi Uz augšu</string>
+    <string name="km_k_down">Uz leju</string>
+    <string name="km_k_long_down">Ilgi Uz leju</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Skaļums uz augšu</string>
+    <string name="km_k_vol_down">Skaļums uz leju</string>
+    <string name="km_k_mute">Klusuma režīms</string>
+    <string name="km_k_menu">Izvēlne</string>
+    <string name="km_k_long_menu">Ilgi Izvēlne</string>
+    <string name="km_k_play">Atskaņošana/Pauze</string>
+    <string name="km_k_long_play">Ilgi Atskaņošana/Pauze</string>
+    <string name="km_k_stop">Stop</string>
+    <string name="km_k_rw">Pārtīšana atpakaļ (RW)</string>
+    <string name="km_k_ff">Pārtīšana uz priekšu (FF)</string>
+    <string name="km_k_record">Ieraksts</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">TV gids</string>
+    <string name="km_k_red">Sarkanā</string>
+    <string name="km_k_green">Zaļā</string>
+    <string name="km_k_yellow">Dzeltenā</string>
+    <string name="km_k_blue">Zilā</string>
+    <string name="km_restore">Atjaunot noklusējuma</string>
+    <string name="km_a_ignore">Ignorēt</string>
+    <string name="km_a_watch">Skatīties kanālu</string>
+    <string name="km_a_watch_start">Skatīties no sākuma</string>
+    <string name="km_a_external">Atvērt ārējā atskaņotājā</string>
+    <string name="km_a_menu">Parādīt izvēlni</string>
+    <string name="km_a_groups">Parādīt grupas</string>
+    <string name="km_a_desc">Rādīt pārraides aprakstu</string>
+    <string name="km_a_prev_progs">Tīt līdz iepriekšējām programmām</string>
+    <string name="km_a_next_progs">Tīt līdz nākamajām programmām</string>
+    <string name="km_a_page_up">Kanālu saraksta tīšana uz augšu pa lapām</string>
+    <string name="km_a_page_down">Kanālu saraksta tīšana uz leju pa lapām</string>
+    <string name="km_a_search">Meklēšana</string>
+    <string name="km_a_settings">Iestatījumi</string>
+    <string name="km_a_ch_options">Kanāla iestatījumi</string>
+    <string name="km_a_group_options">Grupas iestatījumi</string>
+    <string name="km_a_movies">Filmas</string>
+    <string name="km_a_series">Pārraides</string>
+    <string name="km_a_recordings">Ieraksti</string>
+    <string name="km_a_custom_rec">Pielāgota ierakstīšana</string>
+    <string name="km_a_mylist">Mans saraksts</string>
+    <string name="km_a_fav">Mainīt Izlases statusu</string>
+    <string name="km_a_fav_manage">\"Izlase\" vadība</string>
+    <string name="km_a_lock_manage">Bloķēšanas vadība</string>
+    <string name="km_a_vis_manage">Attēlojuma vadība</string>
+    <string name="km_a_reorder">Pārkārtot kanālus</string>
+    <string name="km_a_copy">Kopēt kanālus</string>
+    <string name="km_a_to_player">Atgriezties atskaņotājā</string>
+    <string name="km_a_to_now">Atgriezties pie pašreizējām pārraidēm</string>
+    <string name="km_a_back">Atgriezties atpakaļ</string>
+    <string name="km_a_exit">Izeja</string>
+    <string name="km_a_guide_ov">Rādīt TV gidu pārklājuma režīmā</string>
+    <string name="km_a_guide_groups_ov">Rādīt TV gida grupas pārklājuma režīmā</string>
+    <string name="km_a_guide_pv">Rādīt TV gidu priekšskatījuma režīmā</string>
+    <string name="km_a_guide_groups_pv">Rādīt TV gida grupas priekšskatījuma režīmā</string>
+    <string name="km_a_list_ov">Rādīt kanālu sarakstu pārklājuma režīmā</string>
+    <string name="km_a_list_groups_ov">Rādīt kanālu sarakstu grupas pārklājuma režīmā</string>
+    <string name="km_a_list_pv">Rādīt kanālu sarakstu priekšskatījuma režīmā</string>
+    <string name="km_a_list_groups_pv">Rādīt kanālu sarakstu grupas priekšskatījuma režīmā</string>
+    <string name="km_a_info_ctrl">Rādīt informācijas paneli un vadības paneli</string>
+    <string name="km_a_info">Rādīt informācijas paneli</string>
+    <string name="km_a_ctrl">Rādīt vadības paneli</string>
+    <string name="km_a_next_ch">Ieslēgt nākamo kanālu</string>
+    <string name="km_a_prev_ch">Ieslēgt iepriekšējo kanālu</string>
+    <string name="km_a_recent_ch">Ieslēgt iepriekš rādīto kanālu</string>
+    <string name="km_a_info_next">Rādīt nākamā kanāla informācijas paneli</string>
+    <string name="km_a_info_prev">Rādīt iepriekšējā kanāla informācijas paneli</string>
+    <string name="km_a_press_ok">Noklikšķiniet uz OK, lai ieslēgtu kanālu.</string>
+    <string name="km_a_vol_up">Palielināt skaļumu</string>
+    <string name="km_a_vol_down">Samazināt skaļumu</string>
+    <string name="km_a_mute">Iesl./Izsl. skaņu</string>
+    <string name="km_a_play_pause">Atskaņošana/Pauze</string>
+    <string name="km_a_stop">Apturēt atskaņošanu</string>
+    <string name="km_a_restart">Skatieties pašreizējo pārraidi no paša sākuma</string>
+    <string name="km_a_live">Ieslēgt tiešo translāciju</string>
+    <string name="km_a_history">Vēsture</string>
+    <string name="km_a_rec">Sākt/Beigt ierakstīt</string>
+    <string name="km_a_multiview">Multiskats</string>
+    <string name="km_a_pip">Attēls attēlā</string>
+    <string name="km_a_video_tracks">Video celiņi</string>
+    <string name="km_a_audio_tracks">Skaņas celiņi</string>
+    <string name="km_a_audio_offset">Skaņas nobīde</string>
+    <string name="km_a_subtitles">Subtitri</string>
+    <string name="km_a_display">Displeja režīms</string>
+    <string name="km_a_sleep">Miega taimeris</string>
+    <string name="km_restore_q">Atjaunot noklusējuma?</string>
+    <string name="km_restore_msg">Jūs zaudēsit tālvadības ierīces iestatījumus.</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Ievadiet PIN kodu</string>
+    <string name="pin_wrong">Nepareizs PIN kods. Mēģiniet vēlreiz</string>
+    <string name="pin_new">Ievadiet jauno PIN kodu</string>
+    <string name="t_change_pin">Mainīt PIN kodu</string>
+    <string name="t_pin_method">PIN koda ievades veids</string>
+    <string name="t_keyboard">Klaviatūra</string>
+    <string name="t_pin_keep">Nejautāt PIN kodu, kad atbloķēts</string>
+    <string name="t_pin_only_channels">Nejautāt tik kanāliem</string>
+    <string name="t_pin_required_for">PIN kods nepieciešams</string>
+    <string name="t_pin_playlists">Iestatījumi | atskaņošanas saraksti</string>
+    <string name="t_pin_epg">Iestatījumi | TV programma</string>
+    <string-array name="pin_keep">
+        <item>Jautāt vienmer</item>
+        <item>Līdz nebloķēta kanāla uzslēgšanai</item>
+        <item>Līdz lietotnes nākamajai palaišanai</item>
+    </string-array>
+    <string name="pin_current">Ievadiet esošo PIN kodu</string>
+    <string name="pin_confirm">Apstipriniet PIN kodu</string>
+    <string name="pin_mismatch">PIN kods nesakrīt</string>
+    <string name="pin_blocked">Jūs ievadījāt nepareizu PIN kodu, mēģiniet vēlreiz pēc %d sek</string>
+    <string name="t_pin_picker">Atlasītājs</string>
+    <string name="p_channel_options">Kanāla iestatījumi</string>
+    <string name="p_group_options">Grupas iestatījumi</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Ieraksts</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Izlases kanālus rādīt pirmos</string>
+    <string name="t_search_history">Skatīt meklēšanas vēsturi</string>
+    <string name="t_search_past">Rādīt iepriekšējās programmas bez arhīva</string>
+    <string name="t_voice_search">Dodiet priekšroku balss meklēšanai</string>
+    <string name="t_default_action">Darbības pēc noklusējuma</string>
+    <string name="t_popup_timeout">Uznirstošā laika pārtraukums, sek</string>
+    <string name="t_wake_sleep">Iziet no miega režīma</string>
+    <string name="t_vod_next">Automātiski atskaņot nākamo epizodi</string>
+    <string name="t_search_stay">Palikt meklēšanas ekrānā, kad pārslēdz kanālu</string>
+    <string name="t_still_watching">Pēc 3 sērijām jautāt „Vai joprojām skatāties?“</string>
+    <string name="t_api_keys">API atslēgas</string>
+    <string name="t_api_keys_note">Neobligāti un izslēgts, kamēr tukšs. Ar savu TMDB, OMDb vai OpenSubtitles atslēgu atvērtie nosaukumi tiek meklēti tur, lai atrastu trūkstošo informāciju un subtitrus.</string>
+    <string name="t_auto_skip">Automātiski izlaist ievadus, kopsavilkumus un priekšskatījumus</string>
+    <string name="t_online_segments">Meklēt izlaižamās daļas tiešsaistē (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Versija</string>
+    <string name="a_auto_update">Lietotnes atjaunināšana</string>
+    <string name="a_privacy">Privātuma politika</string>
+    <string name="a_device_name">Ierīces nosaukums</string>
+    <string name="a_license">Licence</string>
+    <string name="a_author">Autors</string>
+    <!-- wizard -->
+    <string name="wz_type">Saraksta tips</string>
+    <string name="wz_next">Tālāk</string>
+    <string name="wz_back">Iepriekšējais</string>
+    <string name="wz_server">Servera adrese</string>
+    <string name="wz_include_live">Iekļaujiet TV kanālus</string>
+    <string name="wz_include_vod">Ieslēgt videotēku</string>
+    <string name="wz_m3u_address">Atskaņošanas saraksta adresi</string>
+    <string name="wz_loading">Apstrādā…</string>
+    <string name="wz_failed">Kļūda</string>
+    <string name="wz_loaded">Saraksts ir gatavs</string>
+    <string name="wz_channels">Kanāli: %1$d</string>
+    <string name="wz_movies">Filmas: %1$d</string>
+    <string name="wz_series">Pārraides: %1$d</string>
+    <string name="wz_name">Atskaņošanas saraksta nosaukums</string>
+    <string name="wz_apply">Pielietot</string>
+    <string name="wz_m3u">M3U saraksts</string>
+    <string name="wz_enter_url">Ievadīt adresi</string>
+    <string name="wz_paste">Iekopēt nokopēto</string>
+    <string name="wz_paste_playlist_url">Ievietot atskaņošanas saraksta adresi</string>
+    <string name="wz_paste_playlist_url_sub">Varat mainīt atskaņošanas saraksta adresi, ja tās formāts ir līdzīgs</string>
+    <string name="wz_use_default_source">Izmantojiet noklusējuma avotu</string>
+    <string name="wz_tv_list">TV Atskaņošanas saraksta</string>
+    <string name="wz_vod_list">VOD atskaņošanas saraksts (nav TV kanālu)</string>
+    <string name="wz_local">Izvēlēties lokālo atskaņošanas sarakstu</string>
+    <string name="wz_failed_sub">Apstrādājot atskaņošanas sarakstu, radās kļūda. Pārliecinieties, ka esat ievadījis pareizus datus, un pārbaudiet interneta savienojumu.</string>
+    <string name="wz_epg_url">TV programmas adrese</string>
+    <string name="wz_epg_sub">Ievadiet atskaņošanas saraksta EPG URL. Vēlāk to var pievienot vai mainīt iestatījumos. iestatījumos. Tiek atbalstīts tikai XMLTV formāts.</string>
+    <string name="wz_continue">Turpināt</string>
+    <string name="wz_m3u_desc">Atskaņošanas saraksta saite vai fails šajā ierīcē</string>
+    <string name="wz_xtream_desc">Pakalpojuma sniedzēja serveris, lietotājvārds un parole</string>
+    <string name="wz_stalker_desc">Portāla adrese un uztvērēja MAC adrese</string>
+    <string name="wz_jellyfin_desc">Jūsu filmas un seriāli no Jellyfin servera</string>
+    <string name="wz_required">Obligāts</string>
+    <string name="wz_pick_one">Izvēlieties vismaz vienu</string>
+    <string name="wz_m3u_or_file">Ievadiet adresi vai izvēlieties failu</string>
+    <string name="wz_step">%1$d. darbība no %2$d</string>
+    <string name="wz_show_password">Rādīt paroli</string>
+    <string name="wz_hide_password">Slēpt paroli</string>
+    <string name="wz_clear">Notīrīt</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Lai lietotne darbotos pareizi, lūdzu, ļaujiet %s piekļūt visiem failiem</string>
+    <string name="r_watch_later">Skatīties vēlāk</string>
+    <string name="r_dismiss">Atmest</string>
+    <string name="dont_show_again">Vairs nerādīt</string>
+    <string name="exact_alarms_q">Lai lietotne darbotos pareizi, lūdzu, ļaujiet Teluma iestatīt brīdinājumus un atgādinājumus</string>
+    <string name="overlay_q">Lai lietotne darbotos pareizi, lūdzu, ļaujiet Teluma rādīt pāri citām lietotnēm</string>
+    <!-- sport -->
+    <string name="sport">Sports</string>
+    <string name="sp_all">Visi sporta veidi</string>
+    <string name="sp_my_teams">Manas komandas</string>
+    <string name="sp_scores_yesterday">Vakardienas rezultāti</string>
+    <string name="sp_scores_today">Šodienas rezultāti</string>
+    <string name="sp_scores_tomorrow">Rītdienas spēles</string>
+    <string name="sp_live">Tiešraide</string>
+    <string name="sp_later">Vēlāk šodien</string>
+    <string name="sp_in_guide">TV programmā</string>
+    <string name="sp_others">Citi</string>
+    <string name="sp_scores">Rezultāti</string>
+    <string name="sp_football">Futbols</string>
+    <string name="sp_rugby">Regbijs</string>
+    <string name="sp_tennis">Teniss</string>
+    <string name="sp_motor">Motorsports</string>
+    <string name="sp_basketball">Basketbols</string>
+    <string name="sp_hockey">Hokejs</string>
+    <string name="sp_american_football">Amerikāņu futbols</string>
+    <string name="sp_baseball">Beisbols</string>
+    <string name="sp_cycling">Riteņbraukšana</string>
+    <string name="sp_golf">Golfs</string>
+    <string name="sp_combat">Cīņas sporta veidi</string>
+    <string name="sp_handball">Handbols</string>
+    <string name="sp_volleyball">Volejbols</string>
+    <string name="sp_athletics">Vieglatlētika</string>
+    <string name="sp_winter">Ziemas sporta veidi</string>
+    <string name="sp_other">Citi sporta veidi</string>
+    <string name="sp_l_f1">Formula 1</string>
+    <string name="sp_l_tests">Regbija pārbaudes spēles</string>
+    <string name="sp_l_rwc">Pasaules kauss regbijā</string>
+    <string name="sp_showing">RĀDA</string>
+    <string name="sp_maybe">IESPĒJAMS</string>
+    <string name="sp_no_channel">Kanāls nav atrasts</string>
+    <string name="sp_showing_on">Rāda: %s</string>
+    <string name="sp_maybe_on">Iespējams: %s</string>
+    <string name="sp_no_channel_long">Šķiet, ka neviens no jūsu kanāliem šo spēli nerāda.</string>
+    <string name="sp_final">Beigusies</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Līdz dienas beigām TV programmā nav sporta</string>
+    <string name="sp_empty_mine">Jūsu komandām nekā nav. Sekojiet komandai no tās spēles (ilgi OK) vai sadaļā Iestatījumi › Sports.</string>
+    <string name="sp_empty_scores">Tajā dienā jūsu līgās nav spēļu</string>
+    <string name="sp_scores_failed">Dažus rezultātus neizdevās atjaunināt</string>
+    <string name="sp_loading">Ielādē…</string>
+    <string name="sp_watch_on">Skatīties kanālā %s</string>
+    <string name="sp_follow">Sekot: %s</string>
+    <string name="sp_unfollow">Pārtraukt sekot: %s</string>
+    <string name="sp_followed">Jūs sekojat: %s</string>
+    <string name="sp_unfollowed">Vairs nesekojat: %s</string>
+    <string name="sp_channels">Kanāli</string>
+    <string name="sp_settings_scores">Rezultāti un spēļu kalendārs no interneta</string>
+    <string name="sp_settings_privacy">Lejupielādē publiskus rezultātus un spēļu kalendāru no ESPN jūsu izvēlētajām līgām, no vakardienas līdz rītdienai, tikai kamēr ekrānā ir Sports. ESPN tad redz jūsu IP adresi, lietotnes versiju un to, kuras līgas un dienas tiek skatītas. Nekāda informācija par jūsu atskaņošanas sarakstiem vai kanāliem netiek nosūtīta.</string>
+    <string name="sp_settings_leagues">Līgas</string>
+    <string name="sp_settings_leagues_n">Atlasītas: %d</string>
+    <string name="sp_settings_teams">Iecienītās komandas</string>
+    <string name="sp_settings_teams_none">Nav</string>
+    <string name="sp_settings_add_team">Pievienot komandu</string>
+    <string name="sp_settings_team_name">Komandas nosaukums, kā to raksta TV programmās</string>
+    <string name="sp_settings_remove_team_q">Pārtraukt sekot: %s?</string>
+    <string name="sp_settings_remove">Dzēst</string>
+    <string name="sp_settings_show_menu">Rādīt sadaļu Sports galvenajā izvēlnē</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin serveris</string>
+    <string name="jf_looking">Meklē Jellyfin serverus jūsu tīklā…</string>
+    <string name="jf_none_found">Neviens serveris neatbildēja. Vai tas ir tajā pašā tīklā? Varat ievadīt tā adresi.</string>
+    <string name="jf_type_address">Ievadīt adresi</string>
+    <string name="jf_type_address_sub">piemēram, 192.168.1.10:8096</string>
+    <string name="jf_search_again">Meklēt vēlreiz</string>
+    <string name="jf_checking">Pārbauda serveri…</string>
+    <string name="jf_no_server_at">Adresē %1$s nav Jellyfin servera (%2$s)</string>
+    <string name="jf_sign_in">Pieteikties Jellyfin</string>
+    <string name="jf_quick">Quick Connect</string>
+    <string name="jf_quick_sub">ievadiet kodu Jellyfin savā tālrunī: šeit parole nav jāievada</string>
+    <string name="jf_user_password">Lietotājvārds un parole</string>
+    <string name="jf_quick_note">Jellyfin tālrunī vai datorā: jūsu profils &gt; Quick Connect, pēc tam ievadiet šo kodu.</string>
+    <string name="jf_waiting">Gaida…</string>
+    <string name="jf_quick_off">Serverī Quick Connect ir izslēgts (Infopanelis &gt; Vispārīgs): izmantojiet paroli.</string>
+    <string name="jf_signed_in_as">Pieteicies kā %1$s</string>
+    <string name="jf_sign_in_failed">Pieteikšanās neizdevās: %1$s</string>
+    <string name="jf_refused">Serveris noraidīja pieteikšanos (401).</string>
+    <string name="jf_libraries">Bibliotēkas</string>
+    <string name="jf_err_unreachable">Serveris nav sasniedzams: %1$s</string>
+    <string name="jf_err_http">servera kļūda (HTTP %1$d)</string>
+    <string name="jf_err_not_found">serveris nav atrasts</string>
+    <string name="jf_err_refused">savienojums noraidīts</string>
+    <string name="jf_err_timeout">nav atbildes</string>
+    <string name="jf_err_network">tīkla problēma</string>
+    <string name="jf_err_not_jellyfin">tas nav Jellyfin serveris</string>
+    <string name="jf_err_session">Jellyfin pieteikšanās vairs nav derīga: piesakieties vēlreiz sadaļā Iestatījumi &gt; Atskaņošanas saraksti.</string>
+    <string name="jf_settings">Jellyfin parametri</string>
+    <string name="jf_account">Konts</string>
+    <string name="jf_sign_in_again">Pieteikties vēlreiz</string>
+    <string name="jf_transcode">Vienmēr pārkodēt</string>
+    <string name="jf_transcode_sub">serveris konvertē katru video (ierīcei, kas nevar atskaņot dažus failus)</string>
+    <string name="jf_favs">Mans saraksts un Jellyfin izlase</string>
+    <string name="jf_favs_sub">tiek sinhronizēti</string>
+    <string name="jf_max_bitrate">Maksimālais bitu ātrums</string>
+    <string name="jf_no_limit">Bez ierobežojuma</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Virs tā serveris pārveido video vieglākā straumē (serveris caur internetu vai vājš Wi-Fi)</string>
+    <string name="jf_no_library">Nav filmu vai seriālu bibliotēkas</string>
+    <string name="jf_phone_quick">Pieteikties ar Quick Connect televizorā</string>
+    <string name="jf_phone_quick_code">Quick Connect kods: %1$s. Ievadiet to Jellyfin (jūsu profils &gt; Quick Connect), pēc tam pabeidziet televizorā.</string>
+    <string name="jf_phone_need_server">Vispirms ievadiet servera adresi</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanāli: %1$d, filmas: %2$d, seriāli: %3$d</string>
+    <string name="ps_phone_setup">Pārvaldīt no tālruņa</string>
+    <string name="ps_phone_setup_sub">noskenējiet QR kodu: pievienojiet, rediģējiet vai noņemiet atskaņošanas sarakstus</string>
+    <string name="ps_scan_wizard">Vai noskenējiet ar tālruni, lai pievienotu atskaņošanas sarakstu no tā</string>
+    <string name="ps_scan_note">Skenējiet ar tālruņa kameru (tas pats Wi-Fi tīkls, kas televizoram). Lapa darbojas, kamēr šis ekrāns ir atvērts; kods mainās pēc katras apstiprināšanas.</string>
+    <string name="ps_no_network">Šim televizoram nav tīkla adreses.</string>
+    <string name="ps_phone_busy">Pārbauda no tālruņa nosūtītos atskaņošanas sarakstus…</string>
+    <string name="ps_phone_applied">Saglabāts no tālruņa. Citām izmaiņām noskenējiet jauno kodu.</string>
+    <string name="ps_web_intro">Pievienojiet un pārvaldiet atskaņošanas sarakstus no šī tālruņa. Televizorā nekas nemainās, kamēr nenospiežat Apstiprināt.</string>
+    <string name="ps_undo">Atsaukt</string>
+    <string name="ps_up">Uz augšu</string>
+    <string name="ps_down">Uz leju</string>
+    <string name="ps_validate">Apstiprināt</string>
+    <string name="ps_checking">Pārbauda atskaņošanas sarakstus…</string>
+    <string name="ps_done">Saglabāts televizorā. QR kods ir mainījies: citām izmaiņām noskenējiet to vēlreiz.</string>
+    <string name="ps_done_wizard">Saglabāts televizorā, kas tagad rāda atskaņošanas sarakstu. Citām izmaiņām vēlreiz noskenējiet QR kodu.</string>
+    <string name="ps_rescan">Vēlreiz noskenējiet televizorā redzamo QR kodu.</string>
+    <string name="ps_pass_keep">atstājiet tukšu, lai paturētu</string>
+    <string name="ps_new">jauns</string>
+    <string name="ps_to_delete">tiks dzēsts</string>
+    <string name="ps_changed">mainīts</string>
+    <string name="ps_detected">Atpazīts kā %1$s</string>
+    <string name="ps_none">Vēl nav neviena atskaņošanas saraksta.</string>
+    <string name="ps_local">fails televizorā</string>
+    <string name="ps_edit">Rediģēt</string>
+    <string name="ps_close">Aizvērt</string>
+    <string name="ps_failed_some">Nekas netika mainīts: izlabojiet sarkanā krāsā atzīmētos atskaņošanas sarakstus.</string>
+    <string name="ps_unreachable">Televizors nav sasniedzams. Vai tā ekrānā joprojām redzams QR kods?</string>
+    <string name="ps_edit_hint">Izvēlieties atskaņošanas sarakstu, lai to rediģētu, vai pievienojiet jaunu.</string>
+    <plurals name="ps_pending">
+        <item quantity="zero">%d neapstiprinātu izmaiņu</item>
+        <item quantity="one">%d neapstiprināta izmaiņa</item>
+        <item quantity="other">%d neapstiprinātas izmaiņas</item>
+    </plurals>
+    <string name="ps_nothing">Nav izmaiņu, ko apstiprināt.</string>
+    <string name="ps_err_required">%1$s: obligāts</string>
+    <string name="ps_err_url">%1$s: nederīga adrese</string>
+    <string name="ps_err_mac">Tā nav MAC adrese (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Iekļaujiet TV kanālus, VOD vai abus</string>
+    <string name="ps_err_stale">Atskaņošanas saraksti televizorā pa to laiku mainījās: pārlādējiet šo lapu.</string>
+    <string name="ps_err_soon">Šajā versijā vēl nav pieejams</string>
+    <string name="ps_err_type">Nezināms atskaņošanas saraksta veids</string>
+    <string name="ps_err_too_many">Pārāk daudz atskaņošanas sarakstu</string>
+    <string name="ps_err_too_long">Lauks ir pārāk garš</string>
+    <!-- updater -->
+    <string name="upd_check">Pārbaudīt atjauninājumus</string>
+    <string name="upd_none">Nav pieejamu atjauninājumu</string>
+    <string name="upd_update">Atjaunināt programmu</string>
+    <string name="upd_new_version">Pieejama jaunā versija %s</string>
+    <string name="upd_downloading">Notiek jaunas versijas lejupielāde…</string>
+    <string name="upd_download_failed">Neizdevās ielādēt APK failu</string>
+    <string name="upd_install_failed">Neizdevās ielādēt APK failu. Pamēģiniet manuāli.</string>
+    <string name="upd_allow_unknown">Lūdzu, atļaujiet instalēt lietotnes no nezināmiem avotiem.</string>
+    <!-- dns -->
+    <string name="private_dns">Privāts DNS</string>
+    <string name="dns_off">Izslēgt</string>
+    <string name="dns_off_sub">parastais maršrutētāja DNS: izmantojiet ar Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automātiski</string>
+    <string name="dns_auto_sub">Android noklusējums: šifrēts, ja tīkla DNS to atļauj</string>
+    <string name="dns_providers">Pakalpojumu sniedzēji</string>
+    <string name="dns_without">Bez pakalpojumu sniedzēja</string>
+    <string name="dns_other">Cits pakalpojumu sniedzējs</string>
+    <string name="dns_other_sub">tā DNS-over-TLS saimniekdatora nosaukums (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS saimniekdatora nosaukums</string>
+    <string name="dns_invalid">Tas nav saimniekdatora nosaukums (piemēram, dns.adguard-dns.com)</string>
+    <string name="dns_note">Ja pēc izmaiņām ierīce zaudē interneta savienojumu, saimniekdatora nosaukums ir nepareizs vai pakalpojumu sniedzējs nedarbojas: izvēlieties citu vai „Izslēgts“. Izmaiņām tiek izmantota tīkla atkļūdošana.</string>
+    <string name="dns_set">Privāts DNS: %1$s</string>
+    <string name="dns_ads">bloķē reklāmas un izsekotājus</string>
+    <string name="dns_family">reklāmas, izsekotāji un pieaugušo vietnes</string>
+    <string name="dns_ads_nolog">reklāmas un izsekotāji, bez žurnāliem</string>
+    <string name="dns_malware">bloķē ļaunprātīgas vietnes</string>
+    <string name="dns_fast">ātrs, neko nebloķē</string>
+    <string name="dns_nothing">neko nebloķē</string>
+    <string name="allow_debugging">Vai atļaut USB atkļūdošanu?</string>
+    <string name="allow_debugging_msg">Ierīce tagad jautā „Vai atļaut USB atkļūdošanu?“ (%1$s): atzīmējiet „Vienmēr atļaut no šī datora“ un nospiediet OK.\n\nNav loga? Izstrādātāju opcijas &gt; „Atsaukt piekļuvi USB atkļūdošanai“, pēc tam mēģiniet vēlreiz.</string>
+    <string name="adb_off_title">Tīkla atkļūdošana ir izslēgta</string>
+    <string name="adb_off_msg">Privātā DNS iestatījums tiek mainīts, izmantojot šīs ierīces atkļūdošanas portu (%1$d).\n\nIestatījumi &gt; Sistēma &gt; Par: 7 reizes nospiediet „Android TV OS versija“, pēc tam sadaļā Izstrādātāju opcijas ieslēdziet „USB atkļūdošana“ un tīkla atkļūdošanu (dažās ierīcēs: „ADB tīklā“).</string>
+    <string name="open_developer_options">Atvērt izstrādātāju opcijas</string>
+    <string name="did_not_work">Neizdevās</string>
+    <string name="adb_failed_msg">%1$s.\n\nMēģiniet vēlreiz un apstipriniet „Vai atļaut USB atkļūdošanu?“ (atzīmējiet „Vienmēr atļaut no šī datora“). Ja ierīce to vairs nerāda: Izstrādātāju opcijas &gt; „Atsaukt piekļuvi USB atkļūdošanai“, pēc tam mēģiniet vēlreiz.</string>
+    <string name="adb_not_accepted">„Vai atļaut USB atkļūdošanu?“ netika apstiprināts</string>
+    <string name="adb_refused">„Vai atļaut USB atkļūdošanu?“ tika noraidīts</string>
+    <string name="adb_no_answer">Ierīce neatbildēja</string>
+    <string name="wd_title">Bezvadu atkļūdošana</string>
+    <string name="wd_step1">1. Ieslēdziet bezvadu atkļūdošanu</string>
+    <string name="wd_step1_sub">Izstrādātājiem paredzētās opcijas &gt; Bezvadu atkļūdošana, Wi-Fi tīklā. Nav izstrādātāju opciju? Iestatījumi &gt; Par tālruni: 7 reizes pieskarieties “Būvējuma numurs”.</string>
+    <string name="wd_step2">2. Pieskarieties “Savienot pārī ierīci, izmantojot savienošanas pārī kodu”</string>
+    <string name="wd_step2_sub">Neaizveriet šo logu, kamēr ievadāt kodu: izmantojiet ekrāna sadalīšanu vai atbildiet uz paziņojumu.</string>
+    <string name="wd_step3">3. Ievadiet savienošanas pārī kodu</string>
+    <string name="wd_searching">Notiek savienošanas pārī porta meklēšana…</string>
+    <string name="wd_port_found">Atrasts savienošanas pārī ports: %1$d</string>
+    <string name="wd_code">Savienošanas pārī kods</string>
+    <string name="wd_port">Ports (skaitlis aiz kola)</string>
+    <string name="wd_notify">Ievadiet savienošanas pārī logā redzamo kodu.</string>
+    <string name="wd_pairing">Notiek savienošana pārī…</string>
+    <string name="wd_wrong_code">Nepareizs savienošanas pārī kods: pārbaudiet to un mēģiniet vēlreiz.</string>
+    <string name="wd_no_pairing">Savienošanas pārī logs ir aizvērts vai tā ports ir mainījies: vēlreiz pieskarieties “Savienot pārī ierīci, izmantojot savienošanas pārī kodu”.</string>
+    <string name="wd_off">Bezvadu atkļūdošana ir izslēgta: atkal ieslēdziet to izstrādātāju opcijās.</string>
+    <string name="wd_no_wifi">Privātais DNS tiek mainīts, izmantojot bezvadu atkļūdošanu, kurai nepieciešams Wi-Fi: izveidojiet savienojumu ar Wi-Fi un mēģiniet vēlreiz.</string>
+    <string name="wd_bad_code">Savienošanas pārī kodā ir 6 cipari.</string>
+    <string name="wd_failed">Bezvadu atkļūdošana nedarbojās (%1$s). Atkal atveriet savienošanas pārī logu un mēģiniet vēlreiz.</string>
+    <string name="dns_grant">Vai vienreiz no datora (pēc tam atkļūdošana vairs nav vajadzīga): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Kešatmiņa</string>
+    <string name="c_images">Attēli (logotipi un plakāti)</string>
+    <string name="c_epg">TV programmas dati</string>
+    <string name="c_updates">Lejupielādētie atjauninājumi</string>
+    <string name="c_temp">Pagaidu faili</string>
+    <string name="c_total">Kopā</string>
+    <string name="c_clear">Notīrīt</string>
+    <string name="c_clear_all">Notīrīt visu</string>
+    <string name="c_clear_q">Notīrīt: %1$s?</string>
+    <string name="c_kept">Atskaņošanas saraksti, iestatījumi, izlase, vēsture, Mans saraksts, atgādinājumi un ieraksti tiek saglabāti.</string>
+    <string name="c_epg_again">TV programma tūlīt pēc tam tiek atjaunināta no jauna.</string>
+    <string name="c_image_limit">Attēlu kešatmiņas lielums</string>
+    <string name="c_auto">Automātiski (%1$s)</string>
+    <string name="c_cleared">Kešatmiņa notīrīta</string>
+    <!-- terms -->
+    <string name="terms_title">Lietošanas noteikumi</string>
+    <string name="terms_text">Lūdzu, pirms Teluma lietošanas izlasiet šos Lietošanas noteikumus. Lietojot lietotni, jūs tos pieņemat. Ja jūs tos nepieņemat, nelietojiet lietotni.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Multivides atskaņotājs un nekas vairāk&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ir tikai multivides atskaņotājs. Tā nenodrošina, neizvieto, nepārdod un neizplata nekādus kanālus, straumes vai citu saturu, un tā nav saistīta ne ar vienu satura nodrošinātāju. Lai kaut ko skatītos, jūs pievienojat savus atskaņošanas sarakstus, TV programmas un serverus. Teluma neatbalsta nelikumīgu satura avotu izmantošanu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Bezmaksas un atvērtā koda&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ir bezmaksas: nav nekā, ko pirkt, nav abonementa, nav reklāmu, un visas funkcijas ir pieejamas visiem. Tā ir brīvā programmatūra, uz kuru attiecas MIT License: jūs drīkstat to izmantot, kopēt, modificēt un izplatīt saskaņā ar šo licenci. Pirmkods un LICENSE fails ir pieejami vietnē https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jūsu atbildība&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tikai jūs esat atbildīgs par to, ko pievienojat Teluma, un par to, ko ar to skatāties vai ierakstāt. Izmantojiet tikai tādus avotus, kurus jums ir tiesības izmantot, un ievērojiet savas valsts likumus. Neizmantojiet Teluma, lai skatītos, ierakstītu vai izplatītu saturu bez tā tiesību īpašnieku atļaujas.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jūsu privātums&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nevāc nekādus personas datus un nesūta nekādu statistiku. Tā savienojas tikai ar jūsu pievienotajiem atskaņošanas sarakstiem, TV programmām, serveriem un attēliem, kā arī ar git.thoxy.xyz, lai pārbaudītu atjauninājumus, ja ir ieslēgta automātiskā atjaunināšana. Jūsu atskaņošanas saraksti, iestatījumi un vēsture paliek jūsu ierīcē. Ja ievadāt savas TMDB, OMDb vai OpenSubtitles API atslēgas vai ieslēdzat izlaižamo daļu meklēšanu tiešsaistē (IntroDB), viss pēc noklusējuma izslēgts, atvērto filmu un seriālu nosaukumi vai to IMDb ID tiek meklēti šajos pakalpojumos. Ievada atzīme tiek nosūtīta uz IntroDB tikai tad, ja izvēlaties to kopīgot.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Trešo pušu pakalpojumi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Jūsu pievienotos atskaņošanas sarakstus, TV programmas un serverus uztur citas personas. Uz tiem attiecas to pašu noteikumi, un Teluma nekontrolē, ko tie piedāvā, cik labi tie darbojas un vai tie joprojām būs pieejami.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Bez garantijas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma tiek nodrošināta „tāda, kāda tā ir“, bez jebkāda veida tiešām vai netiešām garantijām, tostarp attiecībā uz piemērotību konkrētam mērķim. Tā var nedarboties ar visiem avotiem vai ierīcēm, un tā var jebkurā brīdī pārstāt darboties.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Atbildības ierobežojums&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ciktāl to pieļauj likums, Teluma autori nav atbildīgi par jebkādiem zaudējumiem vai kaitējumu, kas radies, izmantojot lietotni vai ar tās starpniecību pieejamo saturu. Nekas šajos Noteikumos neierobežo tiesības, kuru ierobežošanu neatļauj jūsu valsts likumi.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Autortiesību jautājumi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma neglabā un neizvieto nekādu multivides saturu. Ja uzskatāt, ka kāda straume pārkāpj jūsu tiesības, sazinieties ar pakalpojumu sniedzēju, kas to nodrošina. Jautājumus par pašu lietotni var nosūtīt, izmantojot https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Izmaiņas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šie Noteikumi var mainīties līdz ar jaunām Teluma versijām. Ja tie būtiski mainīsies, lietotne tos parādīs vēlreiz, lai jūs varētu tos izlasīt un pieņemt.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Valoda&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šie Noteikumi ir tulkoti ērtības labad. Ja versijas atšķiras, noteicošā ir versija angļu valodā.</string>
+    <string name="terms_confirm">Pieskaroties pogai „Piekrītu“, jūs apstiprināt, ka esat izlasījis šos Noteikumus un tiem piekrītat.</string>
+    <string name="terms_accept">Piekrītu</string>
+    <string name="terms_decline">Noraidīt un iziet</string>
+    <string name="a_terms">Lietošanas noteikumi</string>
+    <string name="privacy_text">Teluma nav konta, analītikas un reklāmu. Tā nevāc nekādus personas datus un nesūta neko par jums vai to, kā jūs to lietojat, ne saviem autoriem, ne kādam citam.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kas paliek jūsu ierīcē&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jūsu ierīcē glabā: jūsu atskaņošanas sarakstus un tiem ievadītos kontus, TV programmas un kanālu, filmu un seriālu sarakstus, izlasi, Manu sarakstu, vēsturi un skatīšanās progresu, atgādinājumus, jūsu iestatījumus, jūsu iestatītās tīkla krātuves (ar to parolēm), lietotnes SSH atslēgu un attēlu un programmas datu kešatmiņu. Tas viss paliek lietotnes privātajā krātuvē; ieraksti un rezerves kopijas tiek saglabāti jūsu izvēlētajā mapē. Atinstalējot Teluma vai notīrot tās datus, viss tiek dzēsts. Rezerves kopijas failā ir jūsu atskaņošanas saraksti ar to kontiem un jūsu iestatījumi: glabājiet to drošā vietā.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tīkla savienojumi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma savienojas tikai ar: jūsu pievienotajiem atskaņošanas sarakstiem, TV programmām, straumēm un attēliem (logotipiem, plakātiem) to norādītajās adresēs; git.thoxy.xyz, lai pārbaudītu un lejupielādētu atjauninājumus, kad ir ieslēgta automātiskā atjaunināšana vai kad pārbaudāt paši; jūsu iestatītajām tīkla krātuvēm (SMB, SFTP) un Jellyfin serveriem. Tāpat kā jebkura vietne, šie serveri redz jūsu ierīces IP adresi un to, ko tā pieprasa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Papildu pakalpojumi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šie pakalpojumi tiek izmantoti tikai tad, ja tos ieslēdzat vai ievadāt savu atslēgu: ESPN – rezultātiem sadaļā Sports; TMDB, OMDb un OpenSubtitles – informācijai par filmām un seriāliem un subtitriem; IntroDB un SkipMe.db – izlaižamo ievadu un titru meklēšanai. Teluma tiem nosūta tikai to, kas nepieciešams meklēšanai (nosaukumu, gadu, līgu), un uz tiem attiecas to pašu privātuma politikas.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Iestatīšana no tālruņa&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kamēr ekrānā redzams QR kods iestatīšanai no tālruņa, Teluma jūsu lokālajā tīklā darbina nelielu tīmekļa lapu. To var atvērt tikai ar QR koda slepeno adresi, kas katru reizi mainās, un tā tiek apturēta, tiklīdz QR kods pazūd.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Saziņa&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Jautājumi par šo politiku vai lietotni: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Izmaiņas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šī politika var mainīties līdz ar jaunām Teluma versijām. Aktuālā versija vienmēr pieejama sadaļā Iestatījumi &gt; Par lietotni.</string>
+    <!-- mobile -->
+    <string name="m_more">Vairāk</string>
+    <string name="m_exit_fullscreen">Iziet no pilnekrāna</string>
+    <string name="m_volume">Skaļums</string>
+    <string name="m_brightness">Spilgtums</string>
+    <string name="m_speed">Atskaņošanas ātrums</string>
+    <string name="m_speed_normal">Parasts</string>
+    <string name="m_rewind">Atpakaļ %1$d s</string>
+    <string name="m_forward">Uz priekšu %1$d s</string>
+    <string name="m_schedule">Programma</string>
+    <string name="m_next">Tālāk</string>
+    <string name="m_episodes">Sērijas</string>
+    <string name="m_categories">Kategorijas</string>
+    <string name="m_find_category">Meklēt kategoriju</string>
+</resources>

@@ -1,0 +1,6 @@
+{"imdb_id":"tt5753856","media_type":"tv","is_movie":false,"season":2,"episode":5,
+ "intro":{"start_sec":95.2,"end_sec":163.4,"start_ms":95200,"end_ms":163400,"confidence":0.8,"submission_count":3,"updated_at":"2026-10-01T10:00:00.000Z"},
+ "recap":{"start_sec":0,"end_sec":61,"start_ms":0,"end_ms":61000,"confidence":0.7,"submission_count":2,"updated_at":"2026-10-01T10:00:00.000Z"},
+ "outro":{"start_sec":2950,"end_sec":3010.5,"start_ms":2950000,"end_ms":3010500,"confidence":1,"submission_count":5,"updated_at":"2026-10-01T10:00:00.000Z"},
+ "post_credits":{"start_sec":3010.5,"end_sec":3060,"start_ms":3010500,"end_ms":3060000,"confidence":1,"submission_count":1,"updated_at":"2026-10-01T10:00:00.000Z"},
+ "no_intro":false,"no_recap":false,"no_outro":false}

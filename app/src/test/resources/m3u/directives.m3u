@@ -1,0 +1,52 @@
+#EXTM3U
+#EXTINF:-1 group-title="Ignored when EXTGRP? no: attribute wins",Group attribute wins
+#EXTGRP:Other
+http://h/g1.ts
+#EXTINF:-1,Group from EXTGRP
+#EXTGRP:Directive group
+http://h/g2.ts
+#EXTINF:-1,VLC options
+#EXTVLCOPT:http-user-agent=VLC/3.0.20 LibVLC/3.0.20
+#EXTVLCOPT:http-referrer=http://vlc.ref/
+#EXTVLCOPT:http-origin=http://vlc.origin
+#EXTVLCOPT:network-caching=1000
+http://h/vlc.ts
+#EXTINF:-1,EXTHTTP headers
+#EXTHTTP:{"cookie":"sid=abc; lang=fr","User-Agent":"HttpUA/2","X-Custom":"1, 2"}
+http://h/exthttp.m3u8
+#EXTINF:-1,Widevine
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+#KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha
+#KODIPROP:inputstream.adaptive.license_key=https://lic.example/wv?id=1|Content-Type=application/octet-stream&User-Agent=LicUA%2F1|R{SSM}|
+http://h/wv/manifest.mpd
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=0123456789abcdef0123456789abcdef:fedcba9876543210fedcba9876543210
+#EXTINF:-1,ClearKey hex (props before EXTINF)
+http://h/ck/hex.m3u8
+#EXTINF:-1,ClearKey JSON
+#KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
+#KODIPROP:inputstream.adaptive.license_key={"keys":[{"kty":"oct","kid":"ASNFZ4mrze8BI0VniavN7w","k":"_ty6mHZUMhD-3LqYdlQyEA"}],"type":"temporary"}
+http://h/ck/json.m3u8
+#EXTINF:-1,ClearKey simple JSON
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key={"0123456789abcdef0123456789abcdef":"fedcba9876543210fedcba9876543210"}
+http://h/ck/json2.m3u8
+#EXTINF:-1,ClearKey server
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=https://ck.example/license
+http://h/ck/server.m3u8
+#EXTINF:-1,DRM legacy
+#KODIPROP:inputstream.adaptive.drm_legacy=org.w3.clearkey|0123456789abcdef0123456789abcdef:fedcba9876543210fedcba9876543210
+http://h/legacy.mpd
+#EXTINF:-1,DRM legacy widevine
+#KODIPROP:inputstream.adaptive.drm_legacy=com.widevine.alpha|https://lic.example/legacy|Authorization=Bearer%20x
+http://h/legacy-wv.mpd
+#EXTINF:-1,DRM config
+#KODIPROP:inputstream.adaptive.drm={"com.widevine.alpha":{"license":{"server_url":"https://lic.example/new","req_headers":"X-Token=t1"}}}
+http://h/new.mpd
+#EXTINF:-1,Stream headers
+#KODIPROP:inputstream.adaptive.stream_headers=User-Agent=KodiUA%2F1&Referer=http%3A%2F%2Fkodi.ref%2F
+http://h/streamheaders.mpd
+#EXTINF:-1,Nothing carried over
+http://h/clean.ts

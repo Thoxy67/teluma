@@ -1,0 +1,901 @@
+package com.thoxy.teluma.ui
+
+import android.app.Activity
+import android.app.PictureInPictureParams
+import android.app.UiModeManager
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.util.Rational
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import com.thoxy.teluma.App
+import com.thoxy.teluma.R
+import com.thoxy.teluma.data.Channel
+import com.thoxy.teluma.data.Group
+import com.thoxy.teluma.data.Program
+import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.feature.BackgroundPlayback
+import com.thoxy.teluma.feature.MediaControls
+import com.thoxy.teluma.feature.Recorder
+import com.thoxy.teluma.feature.Reminders
+import com.thoxy.teluma.player.Afr
+import com.thoxy.teluma.player.Engine
+import com.thoxy.teluma.player.Playback
+import com.thoxy.teluma.player.Playing
+import com.thoxy.teluma.player.VideoFrame
+import com.thoxy.teluma.util.T
+import com.thoxy.teluma.util.dp
+import com.thoxy.teluma.util.style
+import com.thoxy.teluma.util.visible
+
+class MainActivity : Activity(), Playback.Host {
+    lateinit var root: FrameLayout; private set
+    lateinit var video: VideoFrame; private set
+    private lateinit var screens: ScreensFrame
+    /** touch interface: the channel playing on, in a corner of the other sections */
+    private var mini: MiniPlayer? = null
+    private val miniRect = Rect()
+    private lateinit var overlay: FrameLayout
+    private lateinit var status: TextView
+    private val stack = ArrayList<Screen>()
+    private val panels = ArrayList<SidePanel>()
+    /** The panel that has the keys: the last one opened over the screen on top (panels of screens below are hidden). */
+    private fun activePanel(): SidePanel? = panels.lastOrNull()?.takeIf { it.owner === top }
+    private val panelsActive get() = activePanel() != null
+
+    var isTv = false; private set
+    var isPhone = false; private set
+
+    /** live channel stopped when a screen without video opened, restarted when the guide is back */
+    private var suspendedLive: Playing? = null
+    private var suspendedOnStop: Playing? = null
+
+    val top: Screen? get() = stack.lastOrNull()
+    /** the home screen under everything (the TV guide on TV and tablets) */
+    val rootScreen: Screen? get() = stack.firstOrNull()
+    var isResumedNow = false; private set
+
+    override fun onResume() {
+        super.onResume(); isResumedNow = true; current = this
+        com.thoxy.teluma.feature.Updater.onResume(this) // self-update check (Teluma only), see feature/Updater.kt
+    }
+    override fun onPause() { super.onPause(); isResumedNow = false }
+    /** between onStart and onStop (visible, picture-in-picture included) */
+    var isStartedNow = false; private set
+
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.thoxy.teluma.util.Lang.wrap(newBase))
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        detectMode()
+        root = FrameLayout(this).apply { setBackgroundColor(T.BG) }
+        video = VideoFrame(this).apply { visibility = View.GONE }
+        screens = ScreensFrame(this)
+        overlay = FrameLayout(this)
+        status = TextView(this).apply {
+            style(13f, T.TEXT2)
+            background = GradientDrawable().apply { setColor(T.PANEL_SOLID); cornerRadius = dp(8).toFloat() }
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            visibility = View.GONE
+        }
+        root.addView(video, FrameLayout.LayoutParams(0, 0))
+        root.addView(screens, FrameLayout.LayoutParams(-1, -1))
+        root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        if (!isTv) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
+        root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(24), dp(20)) })
+        setContentView(root)
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { placeVideo() } }
+        if (Build.VERSION.SDK_INT >= 30) {
+            // edge-to-edge (target 35+): keep phone screens clear of the status and navigation bars
+            screens.setOnApplyWindowInsetsListener(insetsPad)
+            overlay.setOnApplyWindowInsetsListener(insetsPad)
+        }
+        if (!isTv) arrange()
+        if (isTv) immersive(true)
+
+        Repo.statusListeners += statusListener
+        current = this
+        MediaControls.current = controls
+        Reminders.presenter = { r -> isResumedNow.also { if (it) showReminder(r) } }
+        Reminders.scheduleAll(this)
+        Recorder.scheduleAll(this)
+        Repo.load(App.prefs.playlistId) { start() }
+        // the last channel will start on its own: the player is built while the playlist loads, not after it, and once the
+        // first frame is drawn (posted from before that frame's draw, it runs after it), so the window does not wait for it
+        if (App.prefs.autoplay && App.prefs.termsAccepted && App.prefs.playlistId >= 0 && App.prefs.lastChannel.isNotEmpty() && (isTv || isTablet))
+            root.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    root.viewTreeObserver.removeOnPreDrawListener(this)
+                    App.main.post { if (!isDestroyed && isStartedNow) playback.warm() }
+                    return true
+                }
+            })
+    }
+
+    private val statusListener: () -> Unit = { showStatus() }
+
+    private val insetsPad = View.OnApplyWindowInsetsListener { v, ins ->
+        if (Build.VERSION.SDK_INT >= 30) {
+            val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+        }
+        ins
+    }
+
+    // ---- touch interface (phones and tablets, see docs/mobile.md): the navigation around the screens
+
+    private var nav: MobileNav? = null
+    /** rail | (screens over the bottom bar): the touch interface's frame, padded clear of the system bars */
+    private var body: LinearLayout? = null
+
+    /**
+     * Puts the screens in the frame of the interface in use: straight in the root for TV, inside the navigation for
+     * phones and tablets (called again when Appearance > Layout changes).
+     */
+    private fun arrange() {
+        (screens.parent as? android.view.ViewGroup)?.removeView(screens)
+        body?.let { root.removeView(it) }
+        body = null; nav = null
+        if (isTv) {
+            mini?.let { it.hide(); root.removeView(it.view) }; mini = null
+            screens.setOnApplyWindowInsetsListener(insetsPad)
+            root.addView(screens, 1, FrameLayout.LayoutParams(-1, -1))
+            (status.layoutParams as FrameLayout.LayoutParams).bottomMargin = dp(20)
+            screens.requestApplyInsets()
+            return
+        }
+        screens.setOnApplyWindowInsetsListener(null)
+        screens.setPadding(0, 0, 0, 0)
+        if (mini == null) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
+        val n = MobileNav(this).also { it.build() }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(screens, LinearLayout.LayoutParams(-1, 0, 1f))
+        col.addView(n.bar, LinearLayout.LayoutParams(-1, -2))
+        val b = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        b.addView(n.rail, LinearLayout.LayoutParams(-2, -1))
+        b.addView(col, LinearLayout.LayoutParams(0, -1, 1f))
+        // the keyboard takes its room from the bottom: forms keep their buttons above it
+        b.setOnApplyWindowInsetsListener { v, ins ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bars = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val ime = ins.getInsets(WindowInsets.Type.ime())
+                v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            }
+            ins
+        }
+        root.addView(b, 1, FrameLayout.LayoutParams(-1, -1))
+        (status.layoutParams as FrameLayout.LayoutParams).bottomMargin = dp(88)
+        body = b; nav = n
+        n.show(false)
+        b.requestApplyInsets()
+    }
+
+    /** The navigation follows the screen on top (shown on the sections, hidden on pages and the player). */
+    private fun syncNav() {
+        val n = nav ?: return
+        val s = top?.navSection ?: Section.NONE
+        n.show(s != Section.NONE && !isInPictureInPictureMode)
+        if (s != Section.NONE) n.select(s)
+    }
+
+    /** A section of the navigation: TV is the home screen, the others take the place of the one above it. */
+    fun openSection(id: Int) {
+        if (top?.navSection == id && stack.size <= 2) { (top as? MobileSection)?.reselected(); return }
+        if (id == Section.TV) { popToRoot(); return }
+        val s = Section.screen(this, id) ?: return
+        // the screens above the home screen leave without it showing (and its preview starting) in between
+        while (stack.size > 1) {
+            val old = stack.removeAt(stack.size - 1)
+            panels.filter { it.owner === old }.forEach { panels.remove(it); overlay.removeView(it.root) }
+            old.onHide(); old.onDestroy(); screens.removeView(old.view)
+        }
+        push(s)
+    }
+
+    /** The full-screen player of the interface in use. */
+    fun player(fromPreview: Boolean = false): Screen = if (isTv) PlayerScreen(this, fromPreview) else MobilePlayerScreen(this)
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (isTv) return
+        nav?.build()
+        syncNav()
+        for (p in panels) p.relayout()
+        for (s in stack) s.onConfig()
+        top?.let { if (it.video == Screen.VIDEO_FULL != immersiveOn) immersive(it.video == Screen.VIDEO_FULL) }
+        root.post { placeVideo() }
+    }
+
+    private fun detectMode() {
+        val ui = getSystemService(UiModeManager::class.java)
+        val tvHardware = ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+        isTv = when (App.prefs.layout) { 1 -> true; 2 -> false; else -> tvHardware }
+        isPhone = !isTv && resources.configuration.smallestScreenWidthDp < 600
+        com.thoxy.teluma.util.textScale = floatArrayOf(0.88f, 1f, 1.15f, 1.3f)[App.prefs.textSize.coerceIn(0, 3)]
+        T.applyTheme(App.prefs.bgColor, App.prefs.accent, App.prefs.i("sel_color", 0))
+    }
+
+    private fun start() {
+        if (stack.isNotEmpty()) return
+        if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
+        if (Repo.playlist == null) { push(WelcomeScreen(this)); return }
+        push(home())
+        Repo.autoSync()
+        // the guide starts the last channel in its preview; open it full screen like a TV would
+        if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
+        openReminder(intent)
+        openLink(intent)
+        com.thoxy.teluma.feature.HomeRows.start(this)
+    }
+
+    /** The terms of use of the first start were accepted: they never show again and the app starts. */
+    fun termsAccepted() {
+        App.prefs.termsAccepted = true
+        if (top is TermsScreen) stack.removeAt(stack.size - 1).let { it.onHide(); it.onDestroy(); screens.removeView(it.view) }
+        start()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openReminder(intent)
+        openLink(intent)
+    }
+
+    /**
+     * An entry of the Android TV home screen (feature/HomeRows): its channel or film plays full screen. Posted, so that
+     * it comes after onStart, which may start the last channel when the app comes back to the front.
+     */
+    private fun openLink(i: Intent?) {
+        val t = com.thoxy.teluma.feature.HomeRows.parse(i?.dataString) ?: return
+        i?.data = null
+        if (stack.isEmpty() || Repo.playlist == null) return
+        App.main.post {
+            when (t) {
+                is com.thoxy.teluma.feature.HomeRows.Target.Live -> {
+                    val c = Repo.channel(t.pl, t.key) ?: Repo.channel(t.key) ?: return@post
+                    playChannel(c, Repo.groupOf(c) ?: Repo.allGroup)
+                    if (top?.isPlayer != true) push(player())
+                }
+                is com.thoxy.teluma.feature.HomeRows.Target.Vod -> App.io.execute {
+                    val pr = App.db.progress(t.key) ?: return@execute
+                    App.main.post {
+                        play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, pr.title, pr.url, resumeKey = pr.key, img = pr.img, startMs = pr.pos))
+                        if (top?.isPlayer != true) push(player())
+                    }
+                }
+            }
+        }
+    }
+
+    /** The notification of a reminder was selected: watch its channel. */
+    private fun openReminder(i: Intent?) {
+        val key = i?.getStringExtra(Reminders.EXTRA_CHANNEL) ?: return
+        i.removeExtra(Reminders.EXTRA_CHANNEL)
+        if (stack.isEmpty()) return
+        val c = Repo.channel(key) ?: return
+        playChannel(c, null)
+        if (top?.isPlayer != true) push(player())
+    }
+
+    fun home(): Screen = if (isTv) GuideScreen(this) else MobileLiveScreen(this)
+
+    /** After the first playlist is added, or the layout setting changed. */
+    fun restartUi() {
+        while (panels.isNotEmpty()) panels.last().close()
+        // a channel of the playlist that was just left must not keep playing over the new one
+        (playing ?: suspendedLive)?.channel?.let { c -> if (Repo.channel(c.key) !== c) { stopPlayback(); suspendedLive = null } }
+        while (stack.isNotEmpty()) { val s = stack.removeAt(stack.size - 1); s.onHide(); s.onDestroy(); screens.removeView(s.view) }
+        val wasTv = isTv
+        detectMode()
+        if (wasTv != isTv) { requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; immersive(false); arrange() }
+        else nav?.build()
+        if (isTv) immersive(true)
+        start()
+    }
+
+    // ---- screens
+
+    fun push(s: Screen) {
+        val prev = top
+        prev?.onHide()
+        prev?.view?.visibility = View.GONE
+        stack += s
+        screens.addView(s.view, FrameLayout.LayoutParams(-1, -1))
+        s.onShow()
+        syncPanels()
+        videoForScreen()
+    }
+
+    fun pop() {
+        if (stack.size <= 1) return
+        val s = stack.removeAt(stack.size - 1)
+        panels.filter { it.owner === s }.forEach { panels.remove(it); overlay.removeView(it.root) }
+        s.onHide(); s.onDestroy()
+        screens.removeView(s.view)
+        top?.view?.visibility = View.VISIBLE
+        top?.onShow()
+        syncPanels()
+        videoForScreen()
+    }
+
+    /** Another section of the main menu takes the place of the screen on top (the home screen stays underneath). */
+    fun replace(s: Screen) {
+        if (stack.size > 1) {
+            val old = stack.removeAt(stack.size - 1)
+            panels.filter { it.owner === old }.forEach { panels.remove(it); overlay.removeView(it.root) }
+            old.onHide(); old.onDestroy()
+            screens.removeView(old.view)
+        }
+        push(s)
+    }
+
+    /** Back to the home screen (the TV guide). */
+    fun popToRoot() { while (stack.size > 1) pop() }
+
+    private fun videoForScreen() {
+        val s = top ?: return
+        if (!s.isPlayer) Afr.reset(this)
+        val withMini = mini?.wanted(s, playing) == true
+        if (s.video == Screen.VIDEO_NONE && playing?.kind == Playing.LIVE && !withMini) {
+            val p = playing; stopPlayback(); suspendedLive = p
+        } else if ((s.video != Screen.VIDEO_NONE || withMini) && playing == null && suspendedLive != null) {
+            val p = suspendedLive!!; suspendedLive = null; play(p)
+        }
+        if (!isTv) { if (requestedOrientation != s.orientation) requestedOrientation = s.orientation; immersive(s.video == Screen.VIDEO_FULL) }
+        syncNav()
+        placeVideo()
+    }
+
+    private val tmp = Rect()
+
+    /**
+     * [placeVideo], the video sliding from where it was to where it goes (Appearance > Player > Channel list,
+     * preview mode "animated transition"); without that setting it jumps there.
+     */
+    fun placeVideoAnimated() {
+        if (!App.prefs.b("cl_anim", true) || video.visibility != View.VISIBLE || video.width == 0) { placeVideo(); return }
+        val fromL = video.left.toFloat(); val fromT = video.top.toFloat(); val fromW = video.width.toFloat(); val fromH = video.height.toFloat()
+        placeVideo()
+        video.post {
+            if (video.width == 0 || video.height == 0) return@post
+            video.pivotX = 0f; video.pivotY = 0f
+            video.translationX = fromL - video.left; video.translationY = fromT - video.top
+            video.scaleX = fromW / video.width; video.scaleY = fromH / video.height
+            video.animate().translationX(0f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(250).start()
+        }
+    }
+
+    /** The screen on top changed its own kind of video (a tablet player going full screen). */
+    fun screenChanged() {
+        top?.let { if (!isTv) immersive(it.video == Screen.VIDEO_FULL) }
+        placeVideo()
+    }
+
+    /** The cross of the mini player: playback stops, the channel does not come back with TV. */
+    fun stopMini() { suspendedLive = null; stopPlayback(); placeVideo() }
+
+    fun placeVideo() {
+        val s = top
+        val lp = video.layoutParams as FrameLayout.LayoutParams
+        val m = mini
+        if (m != null) {
+            m.sync(s != null && s.video == Screen.VIDEO_NONE && playing != null && m.wanted(s, playing), miniRect)
+            if (!miniRect.isEmpty) {
+                if (lp.width != miniRect.width() || lp.height != miniRect.height() || lp.leftMargin != miniRect.left || lp.topMargin != miniRect.top) {
+                    lp.width = miniRect.width(); lp.height = miniRect.height(); lp.leftMargin = miniRect.left; lp.topMargin = miniRect.top
+                    lp.gravity = Gravity.TOP or Gravity.START
+                    video.layoutParams = lp
+                }
+                video.mode = 0
+                video.visible(true)
+                return
+            }
+        }
+        val show = s != null && s.video != Screen.VIDEO_NONE && playing != null
+        if (!show) { video.visible(false); return }
+        if (s!!.video == Screen.VIDEO_FULL || isInPictureInPictureMode) {
+            if (lp.width != -1 || lp.height != -1 || lp.leftMargin != 0 || lp.topMargin != 0) {
+                lp.width = -1; lp.height = -1; lp.leftMargin = 0; lp.topMargin = 0; video.layoutParams = lp
+            }
+            video.mode = if (isInPictureInPictureMode) 0 else displayMode()
+        } else {
+            tmp.setEmpty(); s.previewRect(tmp)
+            if (tmp.isEmpty) { video.visible(false); return }
+            // touch screens give the rect in their own view: the video lies in the root, under the frame of the navigation
+            if (!isTv && s.view.parent != null) root.offsetDescendantRectToMyCoords(s.view, tmp)
+            if (lp.width != tmp.width() || lp.height != tmp.height() || lp.leftMargin != tmp.left || lp.topMargin != tmp.top) {
+                lp.width = tmp.width(); lp.height = tmp.height(); lp.leftMargin = tmp.left; lp.topMargin = tmp.top
+                lp.gravity = Gravity.TOP or Gravity.START
+                video.layoutParams = lp
+            }
+            video.mode = 0
+        }
+        video.visible(true)
+        video.post { updatePip() }
+    }
+
+    /** Display mode of what plays: the one chosen for this channel in the player, else the one applied to all, else Settings' aspect ratio. */
+    fun displayMode(): Int {
+        val k = playing?.channel?.key ?: playing?.resumeKey ?: ""
+        val all = App.prefs.i("dm_all", -1).let { if (it < 0) App.prefs.aspect else it }
+        return App.prefs.i("dm_$k", -1).let { if (it < 0) all else it }
+    }
+
+    /** panels open over the screen on top */
+    val panelCount get() = panels.count { it.owner === top }
+
+    /** A screen opened from a panel (add playlist, recordings) covers the panels; they come back with their screen. */
+    private fun syncPanels() {
+        for (p in panels) p.root.visible(p.owner === top)
+        activePanel()?.focus()
+        // a page docked in its screen (tablet Settings) finds its pane again once that screen is back on top
+        if (!isTv && panels.isNotEmpty()) root.post { relayoutPanels() }
+    }
+
+    fun refreshPanels() { for (p in panels.toList()) p.rebuild() }
+    /** gives the keys back to the panel on top (after a window of the system or a dialog took them) */
+    fun focusPanels() { activePanel()?.focus() }
+    /** closes the panel on top (the one whose subject just changed) */
+    fun closeTopPanel() { activePanel()?.close() }
+    /** moves the focus of the panel on top to its row [i] */
+    fun focusPanelRow(i: Int) { activePanel()?.focusRow(i) }
+    fun panelOpen(p: SidePanel) = p in panels
+    /** the panels over the screen on top other than [except] are pages docked in it (or there are none) */
+    fun panelsDockedOnly(except: SidePanel) = panels.none { it !== except && it.owner === top && !it.docked }
+    /** lays the panels out again (the pane a page docks in moved) */
+    fun relayoutPanels() { for (p in panels) p.relayout() }
+
+    fun showPanel(p: SidePanel) {
+        p.owner = top
+        panels += p
+        overlay.addView(p.root, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    fun closePanel(p: SidePanel) {
+        if (!panels.remove(p)) return
+        overlay.removeView(p.root)
+        p.onClose?.invoke()
+        val last = activePanel()
+        if (last != null) last.focus() else top?.onShow()
+    }
+
+    private fun showStatus() {
+        val s = Repo.status
+        status.text = s ?: ""
+        // the add-playlist steps say themselves what is going on ("Processing…")
+        status.visible(s != null && top !is WizardScreen && !isInPictureInPictureMode)
+    }
+
+    /** a short notice (none in picture-in-picture: the window shows the video only) */
+    fun toast(msg: String) { if (!isInPictureInPictureMode) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
+
+    // ---- keys
+
+    private var lastBack = 0L
+    /** Back held over a panel has closed them all: its key up has nothing left to do. */
+    private var backLong = false
+    /** panel that had the keys when Back went down */
+    private var backPanel: SidePanel? = null
+
+    private fun closePanels() { while (true) (activePanel() ?: break).close() }
+    /** Closes the whole stack of panels over the current screen (an action of a sub-panel is done). */
+    fun closeAllPanels() = closePanels()
+    private val downScreens = HashMap<Int, Screen?>()
+
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        // someone is there: the count of "Still watching?" starts again (Teluma addition)
+        if (e.action == KeyEvent.ACTION_DOWN) com.thoxy.teluma.feature.VodComfort.stillWatching.userActivity()
+        // the keys belong to the panel on top: a screen that took the focus back meanwhile (playback restarting after a
+        // window of the system) gives it up
+        if (e.action == KeyEvent.ACTION_DOWN && e.keyCode != KeyEvent.KEYCODE_BACK) activePanel()?.let { p ->
+            val f = currentFocus
+            if (f == null || generateSequence(f as android.view.View?) { it.parent as? android.view.View }.none { it === p.root }) p.focus()
+        }
+        val code = e.keyCode
+        // a key up that belongs to a press started on another screen (long Back closed the player...) is dropped
+        if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) downScreens[code] = top
+        if (e.action == KeyEvent.ACTION_UP && downScreens.remove(code).let { it != null && it !== top }) return true
+        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) {
+            // Settings > Remote control: Back / long Back can be remapped on the guide and the player
+            if (!panelsActive && backPanel == null && top?.onBackKey(e) == true) return true
+            if (e.action == KeyEvent.ACTION_DOWN) {
+                // over a panel: Back closes it, Back held closes the whole stack of panels (Settings and its sub-pages)
+                if (e.repeatCount == 0) { backLong = false; backPanel = activePanel() }
+                else if (backPanel != null && !backLong && ListPane.heldLong(e)) { backLong = true; closePanels() }
+                return true
+            }
+            if (e.action == KeyEvent.ACTION_UP) {
+                val p = backPanel; backPanel = null
+                if (e.isCanceled) return true
+                if (p != null) {
+                    // some systems keep the repeats of a held Back for themselves: the duration of the press tells
+                    if (!backLong) { if (ListPane.heldLong(e)) closePanels() else if (p === activePanel() && p.onBack?.invoke() != true) p.close() }
+                    backLong = false
+                    return true
+                }
+                if (top?.ignoreLongBack == true && ListPane.heldLong(e)) return true
+                goBack()
+            }
+            return true
+        }
+        if (!panelsActive && e.action == KeyEvent.ACTION_DOWN && top?.onKey(e) == true) return true
+        if (!panelsActive && e.action == KeyEvent.ACTION_UP && top?.onKeyUp(e) == true) return true
+        if (!panelsActive && e.action == KeyEvent.ACTION_DOWN) {
+            when (code) {
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { engine?.let { if (it.isPlaying) it.pause() else it.resume() }; return true }
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> { engine?.pause(); return true }
+                KeyEvent.KEYCODE_MEDIA_PLAY -> { engine?.resume(); return true }
+                KeyEvent.KEYCODE_MEDIA_STOP -> { if (top?.isPlayer == true) pop(); stopPlayback(); return true }
+            }
+        }
+        return super.dispatchKeyEvent(e)
+    }
+
+    /** What Back does by default ("Go back"): the screen first, then the previous screen, then exit. */
+    fun goBack() {
+        if (top?.onBack() == true) return
+        if (stack.size > 1) { pop(); return }
+        leave()
+    }
+
+    /** Leaves the app (Back on the main menu), after the confirmation of Settings > General when it is on. */
+    fun leave() {
+        if (!App.prefs.exitConfirm || System.currentTimeMillis() - lastBack < 2500) { finish(); return }
+        lastBack = System.currentTimeMillis()
+        toast(getString(R.string.back_again))
+    }
+
+    // ---- playback (the rules live in Playback; the activity gives it the screen)
+
+    private val playback = Playback(this, this)
+    val engine: Engine? get() = playback.engine
+    val playing: Playing? get() = playback.playing
+    val buffering get() = playback.buffering
+    val error: String? get() = playback.error
+    val errorAttempt get() = playback.errorAttempt
+    val errorFinal get() = playback.errorFinal
+    val errorCode get() = playback.errorCode
+    val cues: List<com.thoxy.teluma.player.Sub> get() = playback.cues
+    fun chooseTrack(type: Int, t: com.thoxy.teluma.player.Track?) = playback.chooseTrack(type, t)
+    fun reapplyTracks() = playback.reapplyTracks()
+    val engineName get() = playback.engineName
+
+    /** the engine chosen for the next play only (long press on Watch), then the setting again */
+    var nextEngine: Int? = null
+    fun play(p: Playing, engineOverride: Int? = null) = playback.play(p, engineOverride ?: nextEngine.also { nextEngine = null })
+
+    /** Long press on a Watch button: ExoPlayer or mpv for this play only, then [go] plays. */
+    fun pickEngine(go: () -> Unit) {
+        val cur = App.prefs.engine
+        com.thoxy.teluma.ui.SidePanel(this, getString(R.string.player_engine), listOf(
+            com.thoxy.teluma.ui.MenuItem("ExoPlayer", checked = cur == com.thoxy.teluma.player.Engine.EXO) { nextEngine = com.thoxy.teluma.player.Engine.EXO; go() },
+            com.thoxy.teluma.ui.MenuItem("libmpv", checked = cur == com.thoxy.teluma.player.Engine.MPV) { nextEngine = com.thoxy.teluma.player.Engine.MPV; go() },
+        )).show()
+    }
+    fun playChannel(c: Channel, g: Group?) = playback.playChannel(c, g)
+    fun playCatchup(c: Channel, prog: Program, g: Group?, startMs: Long = 0) = playback.playCatchup(c, prog, g, startMs)
+    fun resetEngine() = playback.resetEngine()
+    fun switchEngine() = playback.switchEngine()
+    fun stopPlayback() = playback.stop()
+    fun saveProgress() = playback.saveProgress()
+    /** frees the decoder (playback stopped from the notification with the app in the background) */
+    fun freeEngine() = playback.releaseEngine()
+
+    // phones and tablets: session, notification, picture-in-picture buttons, sound in the background (see feature/)
+    private val controls = MediaControls(this)
+    private val background = BackgroundPlayback(this, controls)
+
+    /** Hands a stream to another player app (VLC, mpv...): the system's default one, or its own question (reference). */
+    override fun openExternal(url: String, title: String): Boolean = try {
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), "video/*").putExtra("title", title))
+        true
+    } catch (_: Throwable) { false }
+
+    /** Hands the file of a done recording to another player app (read access granted to it alone). */
+    fun openExternalRecording(id: Long, title: String): Boolean = try {
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(com.thoxy.teluma.feature.RecordingProvider.uri(this, id), "video/*")
+            .putExtra("title", title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        true
+    } catch (_: Throwable) { false }
+
+    override fun attachVideo(view: View) = video.attach(view)
+    override fun blankVideo(on: Boolean) = video.blank(on)
+    override fun videoSize(w: Int, h: Int) { video.setVideoSize(w, h); root.post { updatePip() } }
+    override fun playStarted() { suspendedLive = null }
+    override fun message(text: String) = toast(text)
+    override fun pinGate(locked: Boolean, action: () -> Unit) = withPin(locked, action)
+    override fun finished() { if (top?.isPlayer == true) pop() }
+
+    /** "Still watching?" over the player (Teluma addition): Continue / Stop; no answer within a minute stops. */
+    override fun askStillWatching(answer: (Boolean) -> Unit): Boolean {
+        if (top?.isPlayer != true || !isResumedNow) return false
+        var done = false
+        fun reply(go: Boolean) { if (!done) { done = true; answer(go) } }
+        val d = confirm2(getString(R.string.p_still_q), getString(R.string.p_still_sub), getString(R.string.p_still_continue), getString(R.string.p_still_stop),
+            onNo = { reply(false) }) { reply(true) }
+        App.main.postDelayed({ if (!done && d.isShowing) { d.dismiss(); reply(false) } }, 60_000)
+        return true
+    }
+
+    override fun playbackChanged(item: Boolean) {
+        if (item || mini != null) placeVideo()
+        for (s in stack.toList()) s.onPlayback()
+        controls.sync(item)
+    }
+
+    /** Pictures are there: Settings > Playback > auto frame rate, in the full-screen player only. */
+    override fun streamReady() {
+        val pk = playing?.kind
+        val afrOn = if (pk == Playing.VOD) App.prefs.b("afr_vod", false) else App.prefs.b("afr_live", false)
+        val rate = App.prefs.b("afr_refresh", true); val res = App.prefs.b("afr_res", false)
+        if (top?.isPlayer == true && afrOn && (rate || res)) engine?.frameRate?.let { fps ->
+            // "only for 50/60 FPS" leaves film rates (24/25/30) alone
+            val rateNow = rate && (!App.prefs.b("afr_5060", false) || fps > 45f)
+            App.main.postDelayed({ Afr.apply(this, fps, rateNow, res, video.videoH) }, App.prefs.i("afr_delay", 0) * 1000L)
+        }
+    }
+
+    // ---- lifecycle
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // phones and tablets on Android 12+: the window enters by itself (auto-enter, kept ready by updatePip)
+        if (!isTv && Build.VERSION.SDK_INT >= 31) return
+        if ((if (isTv) App.prefs.pipHome else BackgroundPlayback.pipOnLeave) && top?.isPlayer == true && playing != null) enterPip()
+    }
+
+    /** the device offers picture-in-picture (many TV boxes do not) */
+    val canPip get() = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    /** Picture-in-picture with the video's aspect ratio; false when the system refuses it. */
+    fun enterPip(): Boolean = try { enterPictureInPictureMode(pipParams()) } catch (_: Throwable) { false }
+
+    /** the video's shape, kept within what the system allows (2.39:1 to 1:2.39) */
+    private fun pipRatio(): Rational {
+        if (video.videoW <= 0 || video.videoH <= 0) return Rational(16, 9)
+        val r = Rational(video.videoW, video.videoH)
+        return when { r.toFloat() > 2.39f -> Rational(239, 100); r.toFloat() < 1 / 2.39f -> Rational(100, 239); else -> r }
+    }
+
+    /** the picture's place in the window: the system grows the window from there (phones and tablets) */
+    private fun pipRect(): Rect? {
+        if (!video.isShown || isInPictureInPictureMode) return null
+        val r = video.pictureRect() ?: return null
+        val at = IntArray(2); video.getLocationInWindow(at)
+        r.offset(at[0], at[1])
+        return r.takeIf { !it.isEmpty }
+    }
+
+    /** a video plays full screen on a phone or tablet: leaving the app shrinks it into a window */
+    private fun pipAuto() = !isTv && BackgroundPlayback.pipOnLeave && top?.isPlayer == true && playing != null
+
+    private fun pipParams(): PictureInPictureParams {
+        val b = PictureInPictureParams.Builder().setAspectRatio(pipRatio())
+        if (!isTv) {
+            b.setActions(controls.pipActions())
+            pipRect()?.let { b.setSourceRectHint(it) }
+            // a video: the system cross-fades a resize instead of redrawing each size (seamless is for app content)
+            if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(pipAuto()).setSeamlessResizeEnabled(false)
+        }
+        return b.build()
+    }
+
+    private var pipKey: String? = null
+
+    /** Phones and tablets: the picture-in-picture window kept ready (shape, place, buttons, auto-enter); sent on changes only. */
+    fun updatePip() {
+        if (isTv || !canPip || isDestroyed) return
+        val key = "${pipAuto()}|${pipRatio()}|${pipRect()}|${controls.pipKey()}"
+        if (key == pipKey) return
+        pipKey = key
+        try { setPictureInPictureParams(pipParams()) } catch (_: Throwable) {}
+    }
+
+    override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(inPip, newConfig)
+        (body ?: screens).visible(!inPip)
+        overlay.visible(!inPip)
+        showStatus()
+        placeVideo()
+    }
+
+    /** an activity of ours (file picker, system page, voice input) is in front: coming back is not a new start */
+    private var ownActivity = false
+    /** the app went to the background on its own (Home, another app), not for one of its activities */
+    private var leftApp = false
+
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        ownActivity = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        isStartedNow = false
+        leftApp = !ownActivity && !isChangingConfigurations
+        ownActivity = false
+        // phones and tablets, "Keep playing the sound in the background": only the pictures stop
+        if (background.onStop()) { com.thoxy.teluma.feature.HomeRows.progressChanged(); return }
+        if (playing != null) {
+            suspendedOnStop = playing?.also { if (it.kind != Playing.LIVE) it.startMs = engine?.position ?: 0 }
+            stopPlayback()
+        }
+        // free the decoder for other apps
+        playback.releaseEngine()
+        // the resume point just saved goes to the home screen's "Play next"
+        com.thoxy.teluma.feature.HomeRows.progressChanged()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        isStartedNow = true
+        // back from the background with the sound still playing: the same stream gets its pictures again
+        if (background.onStart()) { placeVideo(); return }
+        val p = suspendedOnStop
+        suspendedOnStop = null
+        val left = leftApp
+        leftApp = false
+        // TV, back in front from the launcher, as the reference: a film or episode goes on where it was; otherwise with
+        // "Turn on last channel on app start" the last channel plays full screen whatever screen was left, without it
+        // the full-screen TV player is closed and nothing plays (the screen underneath stays)
+        if (left && isTv && stack.isNotEmpty() && Repo.playlist != null && (p == null || p.kind == Playing.LIVE)) {
+            suspendedLive = null
+            val last = if (App.prefs.autoplay) Repo.channel(App.prefs.lastChannel) else null
+            if (last != null) {
+                playChannel(last, p?.group?.takeIf { last in it.channels } ?: Repo.allGroup)
+                if (top?.isPlayer != true) push(player())
+                (top as? PlayerScreen)?.showBar()
+            } else if (top?.isPlayer == true) pop()
+            immersive(true)
+            return
+        }
+        if (p != null) {
+            if (top?.video != Screen.VIDEO_NONE || mini?.wanted(top, p) == true) {
+                play(p)
+                // back in front: the full-screen player shows the info panel of the stream it starts again, as the reference
+                (top as? PlayerScreen)?.let { if (p.kind == Playing.LIVE) it.showBar() }
+            } else if (p.kind == Playing.LIVE) suspendedLive = p
+        }
+        if (isTv) immersive(true)
+    }
+
+    override fun onDestroy() {
+        Repo.statusListeners -= statusListener
+        if (current === this) { current = null; Reminders.presenter = null }
+        controls.release()
+        if (MediaControls.current === controls) MediaControls.current = null
+        playback.releaseEngine()
+        for (s in stack) s.onDestroy()
+        super.onDestroy()
+    }
+
+    private var permissionCb: ((Boolean) -> Unit)? = null
+
+    /** Asks for one runtime permission; [done] gets the answer on the UI thread. */
+    fun withPermission(permission: String, done: (Boolean) -> Unit) {
+        if (checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) { done(true); return }
+        permissionCb = done
+        requestPermissions(arrayOf(permission), REQ_PERMISSION)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_PERMISSION) { val cb = permissionCb; permissionCb = null; cb?.invoke(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_VOICE) {
+            val said = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            val cb = voiceCb; voiceCb = null
+            if (resultCode == RESULT_OK && !said.isNullOrBlank()) cb?.invoke(said)
+            return
+        }
+        if (requestCode == REQ_TREE) {
+            val u = data?.data; val cb = treeCb; treeCb = null
+            if (resultCode == RESULT_OK && u != null) {
+                try { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Throwable) {}
+                cb?.invoke(u.toString())
+            }
+            return
+        }
+        if (requestCode == REQ_CREATE) { val u = data?.data; if (resultCode == RESULT_OK && u != null) createCb?.invoke(u); createCb = null; return }
+        if (requestCode == REQ_FILE && resultCode == RESULT_OK) {
+            val uri = data?.data
+            if (uri != null) {
+                try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Throwable) {}
+                pendingFile?.invoke(uri.toString())
+            }
+        }
+        pendingFile = null
+    }
+
+    private var pendingFile: ((String) -> Unit)? = null
+    private var voiceCb: ((String) -> Unit)? = null
+
+    /** Voice search with the recogniser of the system; false when the device has none. */
+    fun voiceSearch(prompt: String, done: (String) -> Unit): Boolean {
+        voiceCb = done
+        return try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt), REQ_VOICE)
+            true
+        } catch (_: Throwable) { voiceCb = null; false }
+    }
+
+    fun pickFile(done: (String) -> Unit) {
+        pendingFile = done
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_FILE)
+        } catch (_: Throwable) { pendingFile = null; toast(getString(R.string.no_file_picker)) }
+    }
+
+    private var immersiveOn = false
+
+    @Suppress("DEPRECATION")
+    fun immersive(on: Boolean) {
+        immersiveOn = on
+        if (Build.VERSION.SDK_INT >= 30) {
+            val c = window.insetsController ?: return
+            if (on) { c.hide(WindowInsets.Type.systemBars()); c.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
+            else c.show(WindowInsets.Type.systemBars())
+        } else {
+            window.decorView.systemUiVisibility = if (on) (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION) else 0
+        }
+    }
+
+    private var createCb: ((android.net.Uri) -> Unit)? = null
+    private var treeCb: ((String) -> Unit)? = null
+
+    /** The system's folder picker (read access kept across restarts); false when the device has none. */
+    fun pickFolder(done: (String) -> Unit): Boolean {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        treeCb = done
+        return try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, REQ_TREE); true
+        } catch (_: Throwable) { treeCb = null; false }
+    }
+
+    /** The system's "save as" picker; false when there is none. */
+    fun createFile(name: String, done: (android.net.Uri) -> Unit): Boolean {
+        createCb = done
+        return try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), REQ_CREATE)
+            true
+        } catch (_: Throwable) { createCb = null; false }
+    }
+
+    companion object {
+        var current: MainActivity? = null
+        const val REQ_CREATE = 8
+        const val REQ_FILE = 7
+        const val REQ_VOICE = 9
+        const val REQ_PERMISSION = 12
+        const val REQ_TREE = 10
+    }
+}

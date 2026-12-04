@@ -1,0 +1,2524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv generator-info-name="teluma-test">
+  <channel id="ch0.fr">
+    <display-name>Chaîne 0</display-name>
+  </channel>
+  <channel id="ch1.fr">
+    <display-name>Chaîne 1</display-name>
+  </channel>
+  <channel id="ch2.fr">
+    <display-name>Chaîne 2</display-name>
+  </channel>
+  <channel id="ch3.fr">
+    <display-name>Chaîne 3</display-name>
+  </channel>
+  <channel id="ch4.fr">
+    <display-name>Chaîne 4</display-name>
+  </channel>
+  <channel id="ch5.fr">
+    <display-name>Chaîne 5</display-name>
+  </channel>
+  <channel id="ch6.fr">
+    <display-name>Chaîne 6</display-name>
+  </channel>
+  <channel id="ch7.fr">
+    <display-name>Chaîne 7</display-name>
+  </channel>
+  <channel id="ch8.fr">
+    <display-name>Chaîne 8</display-name>
+  </channel>
+  <channel id="ch9.fr">
+    <display-name>Chaîne 9</display-name>
+  </channel>
+  <channel id="ch10.fr">
+    <display-name>Chaîne 10</display-name>
+  </channel>
+  <channel id="ch11.fr">
+    <display-name>Chaîne 11</display-name>
+  </channel>
+  <channel id="ch12.fr">
+    <display-name>Chaîne 12</display-name>
+  </channel>
+  <channel id="ch13.fr">
+    <display-name>Chaîne 13</display-name>
+  </channel>
+  <channel id="ch14.fr">
+    <display-name>Chaîne 14</display-name>
+  </channel>
+  <channel id="ch15.fr">
+    <display-name>Chaîne 15</display-name>
+  </channel>
+  <channel id="ch16.fr">
+    <display-name>Chaîne 16</display-name>
+  </channel>
+  <channel id="ch17.fr">
+    <display-name>Chaîne 17</display-name>
+  </channel>
+  <channel id="ch18.fr">
+    <display-name>Chaîne 18</display-name>
+  </channel>
+  <channel id="ch19.fr">
+    <display-name>Chaîne 19</display-name>
+  </channel>
+  <channel id="ch20.fr">
+    <display-name>Chaîne 20</display-name>
+  </channel>
+  <channel id="ch21.fr">
+    <display-name>Chaîne 21</display-name>
+  </channel>
+  <channel id="ch22.fr">
+    <display-name>Chaîne 22</display-name>
+  </channel>
+  <channel id="ch23.fr">
+    <display-name>Chaîne 23</display-name>
+  </channel>
+  <channel id="ch24.fr">
+    <display-name>Chaîne 24</display-name>
+  </channel>
+  <channel id="ch25.fr">
+    <display-name>Chaîne 25</display-name>
+  </channel>
+  <channel id="ch26.fr">
+    <display-name>Chaîne 26</display-name>
+  </channel>
+  <channel id="ch27.fr">
+    <display-name>Chaîne 27</display-name>
+  </channel>
+  <channel id="ch28.fr">
+    <display-name>Chaîne 28</display-name>
+  </channel>
+  <channel id="ch29.fr">
+    <display-name>Chaîne 29</display-name>
+  </channel>
+  <channel id="ch30.fr">
+    <display-name>Chaîne 30</display-name>
+  </channel>
+  <channel id="ch31.fr">
+    <display-name>Chaîne 31</display-name>
+  </channel>
+  <channel id="ch32.fr">
+    <display-name>Chaîne 32</display-name>
+  </channel>
+  <channel id="ch33.fr">
+    <display-name>Chaîne 33</display-name>
+  </channel>
+  <channel id="ch34.fr">
+    <display-name>Chaîne 34</display-name>
+  </channel>
+  <channel id="ch35.fr">
+    <display-name>Chaîne 35</display-name>
+  </channel>
+  <channel id="ch36.fr">
+    <display-name>Chaîne 36</display-name>
+  </channel>
+  <channel id="ch37.fr">
+    <display-name>Chaîne 37</display-name>
+  </channel>
+  <channel id="ch38.fr">
+    <display-name>Chaîne 38</display-name>
+  </channel>
+  <channel id="ch39.fr">
+    <display-name>Chaîne 39</display-name>
+  </channel>
+  <programme start="20261201000000 +0100" stop="20261201005500 +0100" channel="ch4.fr">
+    <title lang="fr">météo l'écran magazine heures</title>
+    <desc lang="fr">été heures à à de été l'écran sport journal heures l'écran été le enquête série ça où la vingt ça à l'écran été à été où été météo série nuit enquête vingt</desc>
+  </programme>
+  <programme start="20261201010000 +0100" stop="20261201015500 +0100" channel="ch28.fr">
+    <title lang="fr">où météo heures film film</title>
+    <desc lang="fr">vingt été à documentaire ça à ça à l'écran film nuit le où documentaire l'écran la vingt vingt documentaire cœur cœur où de vingt documentaire le enquête vingt heures été le vingt documentaire de</desc>
+  </programme>
+  <programme start="20261201020000 +0100" stop="20261201025500 +0100" channel="ch25.fr">
+    <title lang="fr">nuit cœur vingt documentaire cœur</title>
+    <desc lang="fr">sport l'écran magazine à la sport série à documentaire l'écran cœur météo cœur été ça été sport sport de météo été documentaire météo magazine série enquête heures été l'écran magazine</desc>
+  </programme>
+  <programme start="20261201030000 +0100" stop="20261201035500 +0100" channel="ch17.fr">
+    <title lang="fr">le enquête</title>
+    <desc lang="fr">sport de où film ça magazine vingt nuit cœur la ça à été nuit magazine où documentaire l'écran série l'écran nuit</desc>
+  </programme>
+  <programme start="20261201040000 +0100" stop="20261201045500 +0100" channel="ch20.fr">
+    <title lang="fr">de ça la</title>
+    <desc lang="fr">la film film enquête de de cœur ça journal ça magazine à</desc>
+  </programme>
+  <programme start="20261201050000 +0100" stop="20261201055500 +0100" channel="ch10.fr">
+    <title lang="fr">ça été cœur vingt cœur</title>
+    <desc lang="fr">où vingt sport la sport magazine film le documentaire où heures nuit nuit où météo film sport météo météo le été cœur journal heures le heures de</desc>
+  </programme>
+  <programme start="20261201060000 +0100" stop="20261201065500 +0100" channel="ch18.fr">
+    <title lang="fr">de été vingt enquête</title>
+    <desc lang="fr">le nuit sport où film série l'écran météo documentaire le nuit de magazine cœur documentaire de de à nuit le film documentaire été film magazine à magazine enquête de journal magazine de sport</desc>
+  </programme>
+  <programme start="20261201070000 +0100" stop="20261201075500 +0100" channel="ch21.fr">
+    <title lang="fr">heures le à</title>
+    <desc lang="fr">sport série de l'écran la heures cœur été journal heures de enquête enquête cœur cœur ça heures enquête de où journal enquête sport vingt série heures</desc>
+  </programme>
+  <programme start="20261201080000 +0100" stop="20261201085500 +0100" channel="ch4.fr">
+    <title lang="fr">le cœur ça</title>
+    <desc lang="fr">le film vingt de journal série cœur le été heures cœur l'écran le enquête documentaire nuit</desc>
+  </programme>
+  <programme start="20261201090000 +0100" stop="20261201095500 +0100" channel="ch15.fr">
+    <title lang="fr">où de série à</title>
+    <desc lang="fr">où sport enquête nuit où nuit film ça à</desc>
+  </programme>
+  <programme start="20261201100000 +0100" stop="20261201105500 +0100" channel="ch26.fr">
+    <title lang="fr">de série cœur</title>
+    <desc lang="fr">l'écran enquête de sport été le nuit documentaire film</desc>
+  </programme>
+  <programme start="20261201110000 +0100" stop="20261201115500 +0100" channel="ch15.fr">
+    <title lang="fr">sport cœur nuit documentaire été</title>
+    <desc lang="fr">où nuit journal à série à film de météo de journal à heures</desc>
+  </programme>
+  <programme start="20261201120000 +0100" stop="20261201125500 +0100" channel="ch4.fr">
+    <title lang="fr">à l'écran</title>
+    <desc lang="fr">série vingt où l'écran la série série où sport série film à le documentaire série documentaire magazine documentaire à série</desc>
+  </programme>
+  <programme start="20261201130000 +0100" stop="20261201135500 +0100" channel="ch23.fr">
+    <title lang="fr">où magazine série</title>
+    <desc lang="fr">la été journal où le film sport l'écran sport sport de été journal cœur journal documentaire film où à documentaire documentaire vingt ça météo de</desc>
+  </programme>
+  <programme start="20261201140000 +0100" stop="20261201145500 +0100" channel="ch32.fr">
+    <title lang="fr">magazine cœur à l'écran nuit</title>
+    <desc lang="fr">documentaire vingt de à vingt sport à cœur cœur magazine le vingt sport cœur la documentaire la la été à vingt où magazine heures où documentaire le à journal à</desc>
+  </programme>
+  <programme start="20261201150000 +0100" stop="20261201155500 +0100" channel="ch3.fr">
+    <title lang="fr">journal documentaire où</title>
+    <desc lang="fr">vingt vingt série cœur l'écran vingt l'écran l'écran météo de</desc>
+  </programme>
+  <programme start="20261201160000 +0100" stop="20261201165500 +0100" channel="ch16.fr">
+    <title lang="fr">film journal documentaire ça documentaire</title>
+    <desc lang="fr">ça cœur ça enquête documentaire sport été sport l'écran la enquête nuit journal heures cœur de été le ça météo nuit ça film ça enquête magazine le ça</desc>
+  </programme>
+  <programme start="20261201170000 +0100" stop="20261201175500 +0100" channel="ch8.fr">
+    <title lang="fr">où cœur de</title>
+    <desc lang="fr">nuit été cœur heures météo été journal série heures documentaire magazine journal vingt cœur sport sport à la série ça</desc>
+  </programme>
+  <programme start="20261201180000 +0100" stop="20261201185500 +0100" channel="ch34.fr">
+    <title lang="fr">magazine film cœur le sport</title>
+    <desc lang="fr">météo enquête magazine de ça sport magazine vingt sport heures sport le magazine de heures vingt journal cœur le l'écran où sport ça ça l'écran heures météo où où la nuit série</desc>
+  </programme>
+  <programme start="20261201190000 +0100" stop="20261201195500 +0100" channel="ch31.fr">
+    <title lang="fr">nuit enquête magazine série à</title>
+    <desc lang="fr">enquête vingt été ça journal cœur documentaire série le nuit série magazine nuit film heures nuit cœur enquête série journal l'écran sport l'écran</desc>
+  </programme>
+  <programme start="20261201200000 +0100" stop="20261201205500 +0100" channel="ch38.fr">
+    <title lang="fr">météo magazine météo série été</title>
+    <desc lang="fr">documentaire magazine cœur documentaire à météo l'écran à enquête magazine documentaire magazine la ça heures de où le série le météo nuit où où ça magazine</desc>
+  </programme>
+  <programme start="20261201210000 +0100" stop="20261201215500 +0100" channel="ch1.fr">
+    <title lang="fr">la ça</title>
+    <desc lang="fr">l'écran ça vingt documentaire ça à nuit nuit nuit été film l'écran où</desc>
+  </programme>
+  <programme start="20261201220000 +0100" stop="20261201225500 +0100" channel="ch36.fr">
+    <title lang="fr">nuit enquête</title>
+    <desc lang="fr">le le cœur cœur l'écran journal série sport enquête météo la série journal magazine où vingt enquête nuit</desc>
+  </programme>
+  <programme start="20261201230000 +0100" stop="20261201235500 +0100" channel="ch6.fr">
+    <title lang="fr">ça la film été où</title>
+    <desc lang="fr">l'écran ça enquête été météo été été sport sport journal film série où vingt à l'écran journal la météo météo vingt sport journal documentaire cœur cœur l'écran l'écran l'écran magazine nuit documentaire l'écran journal</desc>
+  </programme>
+  <programme start="20261202000000 +0100" stop="20261202005500 +0100" channel="ch23.fr">
+    <title lang="fr">ça ça nuit série à</title>
+    <desc lang="fr">heures magazine où documentaire magazine enquête de météo nuit de l'écran à ça heures météo météo été vingt météo l'écran enquête de l'écran documentaire l'écran film documentaire enquête journal film série magazine à magazine</desc>
+  </programme>
+  <programme start="20261202010000 +0100" stop="20261202015500 +0100" channel="ch7.fr">
+    <title lang="fr">journal le vingt film documentaire</title>
+    <desc lang="fr">série le série film l'écran la cœur documentaire l'écran été nuit de magazine journal la nuit magazine enquête enquête magazine ça la journal météo à ça</desc>
+  </programme>
+  <programme start="20261202020000 +0100" stop="20261202025500 +0100" channel="ch22.fr">
+    <title lang="fr">documentaire journal nuit ça le</title>
+    <desc lang="fr">sport cœur film heures de l'écran où nuit où série ça journal le film météo série la</desc>
+  </programme>
+  <programme start="20261202030000 +0100" stop="20261202035500 +0100" channel="ch16.fr">
+    <title lang="fr">heures l'écran météo vingt</title>
+    <desc lang="fr">film à série où cœur vingt ça heures été l'écran la météo le nuit nuit film documentaire à le série journal nuit</desc>
+  </programme>
+  <programme start="20261202040000 +0100" stop="20261202045500 +0100" channel="ch24.fr">
+    <title lang="fr">météo film où le</title>
+    <desc lang="fr">vingt à série série l'écran la film à série l'écran série journal l'écran journal heures nuit enquête sport été heures nuit la sport enquête journal nuit la de heures</desc>
+  </programme>
+  <programme start="20261202050000 +0100" stop="20261202055500 +0100" channel="ch37.fr">
+    <title lang="fr">heures cœur ça magazine</title>
+    <desc lang="fr">film ça été film ça nuit le la où vingt heures le documentaire le cœur été de où où film de heures ça vingt à l'écran la où le journal cœur série à la nuit magazine</desc>
+  </programme>
+  <programme start="20261202060000 +0100" stop="20261202065500 +0100" channel="ch38.fr">
+    <title lang="fr">vingt l'écran</title>
+    <desc lang="fr">heures ça été été à série météo magazine vingt la cœur sport nuit le nuit où la enquête le cœur l'écran ça film magazine enquête à de nuit météo vingt été été heures magazine</desc>
+  </programme>
+  <programme start="20261202070000 +0100" stop="20261202075500 +0100" channel="ch26.fr">
+    <title lang="fr">série vingt journal sport documentaire</title>
+    <desc lang="fr">heures où enquête sport heures série ça vingt le enquête ça vingt documentaire le film série série documentaire enquête</desc>
+  </programme>
+  <programme start="20261202080000 +0100" stop="20261202085500 +0100" channel="ch0.fr">
+    <title lang="fr">la journal</title>
+    <desc lang="fr">vingt météo été l'écran documentaire où nuit magazine heures vingt vingt documentaire l'écran journal film magazine sport ça</desc>
+  </programme>
+  <programme start="20261202090000 +0100" stop="20261202095500 +0100" channel="ch25.fr">
+    <title lang="fr">l'écran vingt à</title>
+    <desc lang="fr">ça journal journal série l'écran la journal ça de la où à à ça la journal journal sport série la l'écran</desc>
+  </programme>
+  <programme start="20261202100000 +0100" stop="20261202105500 +0100" channel="ch2.fr">
+    <title lang="fr">heures le</title>
+    <desc lang="fr">la la magazine journal enquête vingt l'écran météo météo heures où nuit enquête magazine météo</desc>
+  </programme>
+  <programme start="20261202110000 +0100" stop="20261202115500 +0100" channel="ch6.fr">
+    <title lang="fr">été documentaire journal série l'écran</title>
+    <desc lang="fr">série documentaire le vingt journal le à sport de où à météo</desc>
+  </programme>
+  <programme start="20261202120000 +0100" stop="20261202125500 +0100" channel="ch24.fr">
+    <title lang="fr">magazine documentaire à documentaire ça</title>
+    <desc lang="fr">sport de heures magazine journal heures heures l'écran le la série film le série l'écran sport enquête où nuit série l'écran météo magazine ça enquête ça</desc>
+  </programme>
+  <programme start="20261202130000 +0100" stop="20261202135500 +0100" channel="ch3.fr">
+    <title lang="fr">série heures</title>
+    <desc lang="fr">l'écran cœur film à de nuit la le cœur documentaire le vingt documentaire film magazine enquête heures série où vingt</desc>
+  </programme>
+  <programme start="20261202140000 +0100" stop="20261202145500 +0100" channel="ch4.fr">
+    <title lang="fr">ça nuit film cœur</title>
+    <desc lang="fr">magazine été série le heures été cœur journal à heures série film été nuit documentaire film</desc>
+  </programme>
+  <programme start="20261202150000 +0100" stop="20261202155500 +0100" channel="ch5.fr">
+    <title lang="fr">où ça documentaire</title>
+    <desc lang="fr">été sport ça où documentaire météo vingt été été journal météo cœur l'écran de la</desc>
+  </programme>
+  <programme start="20261202160000 +0100" stop="20261202165500 +0100" channel="ch0.fr">
+    <title lang="fr">heures été sport</title>
+    <desc lang="fr">le météo où vingt sport série météo cœur été où le où heures la heures à</desc>
+  </programme>
+  <programme start="20261202170000 +0100" stop="20261202175500 +0100" channel="ch1.fr">
+    <title lang="fr">été cœur été à</title>
+    <desc lang="fr">été le cœur été film heures où l'écran météo magazine cœur l'écran documentaire cœur documentaire film</desc>
+  </programme>
+  <programme start="20261202180000 +0100" stop="20261202185500 +0100" channel="ch25.fr">
+    <title lang="fr">film le</title>
+    <desc lang="fr">enquête la film cœur cœur où magazine météo où film de vingt à de film sport vingt enquête à enquête nuit où l'écran journal magazine vingt enquête ça journal journal où film documentaire série sport le</desc>
+  </programme>
+  <programme start="20261202190000 +0100" stop="20261202195500 +0100" channel="ch32.fr">
+    <title lang="fr">la ça magazine vingt le</title>
+    <desc lang="fr">à journal sport sport la à journal à sport sport série été nuit série où magazine l'écran sport enquête la le enquête où série la l'écran le la</desc>
+  </programme>
+  <programme start="20261202200000 +0100" stop="20261202205500 +0100" channel="ch7.fr">
+    <title lang="fr">heures journal le le l'écran</title>
+    <desc lang="fr">à enquête cœur la cœur sport sport heures été journal le documentaire l'écran vingt de heures été le vingt l'écran cœur été ça où</desc>
+  </programme>
+  <programme start="20261202210000 +0100" stop="20261202215500 +0100" channel="ch24.fr">
+    <title lang="fr">l'écran où magazine</title>
+    <desc lang="fr">l'écran nuit été film à documentaire météo de enquête où où film à heures à journal film l'écran heures</desc>
+  </programme>
+  <programme start="20261202220000 +0100" stop="20261202225500 +0100" channel="ch17.fr">
+    <title lang="fr">heures magazine</title>
+    <desc lang="fr">série où heures à film vingt vingt l'écran</desc>
+  </programme>
+  <programme start="20261202230000 +0100" stop="20261202235500 +0100" channel="ch17.fr">
+    <title lang="fr">l'écran l'écran magazine heures</title>
+    <desc lang="fr">magazine magazine de l'écran de été journal série de nuit enquête ça où été météo météo ça de documentaire l'écran météo l'écran série sport été magazine sport vingt météo où la série série magazine journal où cœur</desc>
+  </programme>
+  <programme start="20261203000000 +0100" stop="20261203005500 +0100" channel="ch27.fr">
+    <title lang="fr">à cœur ça magazine</title>
+    <desc lang="fr">enquête la magazine l'écran de documentaire magazine ça le sport sport documentaire heures ça film le documentaire de heures nuit été vingt enquête ça à cœur le à cœur</desc>
+  </programme>
+  <programme start="20261203010000 +0100" stop="20261203015500 +0100" channel="ch5.fr">
+    <title lang="fr">la journal série journal à</title>
+    <desc lang="fr">ça cœur cœur heures heures documentaire enquête météo l'écran magazine film sport film heures ça à documentaire film ça série le ça à cœur de enquête à documentaire heures sport documentaire</desc>
+  </programme>
+  <programme start="20261203020000 +0100" stop="20261203025500 +0100" channel="ch29.fr">
+    <title lang="fr">météo où journal</title>
+    <desc lang="fr">film de nuit ça à journal film nuit la documentaire journal ça été enquête</desc>
+  </programme>
+  <programme start="20261203030000 +0100" stop="20261203035500 +0100" channel="ch33.fr">
+    <title lang="fr">sport vingt magazine nuit l'écran</title>
+    <desc lang="fr">de où vingt ça heures la nuit cœur de film journal vingt documentaire cœur le la</desc>
+  </programme>
+  <programme start="20261203040000 +0100" stop="20261203045500 +0100" channel="ch27.fr">
+    <title lang="fr">à cœur sport</title>
+    <desc lang="fr">documentaire heures le de le été été la vingt sport météo cœur où sport enquête sport vingt où à documentaire nuit la film série le été la documentaire vingt sport la la série film magazine film</desc>
+  </programme>
+  <programme start="20261203050000 +0100" stop="20261203055500 +0100" channel="ch6.fr">
+    <title lang="fr">le série</title>
+    <desc lang="fr">enquête de météo à documentaire ça film documentaire météo magazine nuit magazine à de météo l'écran documentaire de nuit météo l'écran été heures enquête série été documentaire la</desc>
+  </programme>
+  <programme start="20261203060000 +0100" stop="20261203065500 +0100" channel="ch36.fr">
+    <title lang="fr">ça météo sport</title>
+    <desc lang="fr">à vingt où enquête série à où été météo enquête météo série documentaire enquête été où film cœur sport la où le la film</desc>
+  </programme>
+  <programme start="20261203070000 +0100" stop="20261203075500 +0100" channel="ch11.fr">
+    <title lang="fr">météo où sport été enquête</title>
+    <desc lang="fr">le été vingt de sport de documentaire heures journal série été nuit le série à météo série de cœur sport nuit ça l'écran l'écran film journal nuit magazine magazine enquête</desc>
+  </programme>
+  <programme start="20261203080000 +0100" stop="20261203085500 +0100" channel="ch9.fr">
+    <title lang="fr">sport à le magazine</title>
+    <desc lang="fr">enquête enquête heures série la le journal documentaire où ça heures film série sport magazine heures sport enquête</desc>
+  </programme>
+  <programme start="20261203090000 +0100" stop="20261203095500 +0100" channel="ch19.fr">
+    <title lang="fr">ça à</title>
+    <desc lang="fr">ça cœur documentaire de météo nuit météo enquête série la</desc>
+  </programme>
+  <programme start="20261203100000 +0100" stop="20261203105500 +0100" channel="ch39.fr">
+    <title lang="fr">série enquête le</title>
+    <desc lang="fr">été nuit ça série l'écran journal cœur où le film l'écran météo sport journal été journal documentaire vingt série été cœur l'écran l'écran série de cœur l'écran documentaire le heures cœur été</desc>
+  </programme>
+  <programme start="20261203110000 +0100" stop="20261203115500 +0100" channel="ch37.fr">
+    <title lang="fr">heures documentaire le</title>
+    <desc lang="fr">magazine magazine enquête l'écran vingt où été magazine l'écran vingt de sport magazine magazine film météo la nuit vingt été documentaire l'écran le cœur ça nuit ça le à documentaire le la le documentaire le</desc>
+  </programme>
+  <programme start="20261203120000 +0100" stop="20261203125500 +0100" channel="ch5.fr">
+    <title lang="fr">enquête magazine journal journal où</title>
+    <desc lang="fr">enquête heures de journal l'écran documentaire sport où enquête heures le météo documentaire la cœur de de de nuit où le sport cœur</desc>
+  </programme>
+  <programme start="20261203130000 +0100" stop="20261203135500 +0100" channel="ch33.fr">
+    <title lang="fr">heures magazine enquête ça</title>
+    <desc lang="fr">vingt l'écran magazine la film série vingt ça le météo cœur cœur documentaire</desc>
+  </programme>
+  <programme start="20261203140000 +0100" stop="20261203145500 +0100" channel="ch39.fr">
+    <title lang="fr">de la</title>
+    <desc lang="fr">enquête de magazine heures série météo heures journal série le été le l'écran magazine heures nuit série cœur ça été où sport documentaire série magazine vingt</desc>
+  </programme>
+  <programme start="20261203150000 +0100" stop="20261203155500 +0100" channel="ch7.fr">
+    <title lang="fr">heures de cœur vingt</title>
+    <desc lang="fr">été été été journal la nuit sport été magazine la météo ça cœur la magazine enquête à journal nuit météo documentaire de de sport vingt film sport cœur magazine série documentaire le</desc>
+  </programme>
+  <programme start="20261203160000 +0100" stop="20261203165500 +0100" channel="ch3.fr">
+    <title lang="fr">enquête documentaire</title>
+    <desc lang="fr">nuit météo heures journal documentaire vingt film enquête à film film le enquête la film l'écran où série l'écran la documentaire le météo journal film cœur</desc>
+  </programme>
+  <programme start="20261203170000 +0100" stop="20261203175500 +0100" channel="ch19.fr">
+    <title lang="fr">météo la météo le</title>
+    <desc lang="fr">magazine où film la enquête été vingt heures le enquête la enquête la météo enquête série vingt à à à été nuit vingt vingt film vingt ça été</desc>
+  </programme>
+  <programme start="20261203180000 +0100" stop="20261203185500 +0100" channel="ch34.fr">
+    <title lang="fr">enquête nuit cœur été à</title>
+    <desc lang="fr">série sport série nuit météo météo cœur été nuit l'écran nuit film où vingt journal heures vingt cœur journal à film à magazine ça où film sport nuit</desc>
+  </programme>
+  <programme start="20261203190000 +0100" stop="20261203195500 +0100" channel="ch21.fr">
+    <title lang="fr">la nuit sport où</title>
+    <desc lang="fr">sport ça heures journal série nuit enquête météo heures le journal été la été journal l'écran été l'écran nuit le l'écran de vingt série météo</desc>
+  </programme>
+  <programme start="20261203200000 +0100" stop="20261203205500 +0100" channel="ch34.fr">
+    <title lang="fr">la la</title>
+    <desc lang="fr">enquête journal nuit sport magazine journal nuit cœur été l'écran série nuit série de l'écran série série été nuit de où météo vingt film ça film ça à à heures magazine l'écran</desc>
+  </programme>
+  <programme start="20261203210000 +0100" stop="20261203215500 +0100" channel="ch12.fr">
+    <title lang="fr">météo la la magazine</title>
+    <desc lang="fr">de magazine le sport de où sport de cœur à documentaire film enquête magazine où vingt magazine film magazine</desc>
+  </programme>
+  <programme start="20261203220000 +0100" stop="20261203225500 +0100" channel="ch12.fr">
+    <title lang="fr">à heures</title>
+    <desc lang="fr">météo ça heures documentaire cœur heures nuit à magazine documentaire enquête à ça documentaire film la documentaire documentaire de l'écran série cœur journal série documentaire vingt vingt sport</desc>
+  </programme>
+  <programme start="20261203230000 +0100" stop="20261203235500 +0100" channel="ch8.fr">
+    <title lang="fr">journal météo</title>
+    <desc lang="fr">série enquête documentaire film sport journal météo la série film magazine enquête l'écran cœur nuit heures vingt vingt météo la l'écran la le à série nuit à cœur l'écran journal cœur ça à où météo où série</desc>
+  </programme>
+  <programme start="20261204000000 +0100" stop="20261204005500 +0100" channel="ch34.fr">
+    <title lang="fr">à météo cœur</title>
+    <desc lang="fr">film de à été heures le la été été météo la ça ça sport série documentaire sport de de vingt le où magazine de documentaire heures heures documentaire</desc>
+  </programme>
+  <programme start="20261204010000 +0100" stop="20261204015500 +0100" channel="ch15.fr">
+    <title lang="fr">cœur journal le l'écran</title>
+    <desc lang="fr">heures sport l'écran enquête météo journal le cœur sport série cœur</desc>
+  </programme>
+  <programme start="20261204020000 +0100" stop="20261204025500 +0100" channel="ch36.fr">
+    <title lang="fr">ça série enquête cœur météo</title>
+    <desc lang="fr">nuit heures ça documentaire où nuit l'écran nuit cœur enquête météo cœur</desc>
+  </programme>
+  <programme start="20261204030000 +0100" stop="20261204035500 +0100" channel="ch25.fr">
+    <title lang="fr">le journal</title>
+    <desc lang="fr">sport cœur sport sport à cœur où nuit ça heures où film sport le vingt nuit série de heures sport de ça vingt été de nuit été le météo magazine vingt documentaire sport le nuit météo vingt</desc>
+  </programme>
+  <programme start="20261204040000 +0100" stop="20261204045500 +0100" channel="ch7.fr">
+    <title lang="fr">film vingt</title>
+    <desc lang="fr">série nuit film le journal documentaire météo été journal l'écran l'écran l'écran documentaire film enquête météo film film le l'écran vingt l'écran à météo sport documentaire la magazine série</desc>
+  </programme>
+  <programme start="20261204050000 +0100" stop="20261204055500 +0100" channel="ch19.fr">
+    <title lang="fr">la vingt documentaire magazine</title>
+    <desc lang="fr">où magazine météo le vingt documentaire enquête journal ça journal été la documentaire heures heures à où de cœur journal à sport à heures la à film la nuit où à de</desc>
+  </programme>
+  <programme start="20261204060000 +0100" stop="20261204065500 +0100" channel="ch16.fr">
+    <title lang="fr">enquête documentaire</title>
+    <desc lang="fr">série enquête vingt enquête météo où ça nuit le été série journal l'écran nuit nuit journal série série la magazine météo cœur où film enquête vingt l'écran de cœur météo vingt ça ça</desc>
+  </programme>
+  <programme start="20261204070000 +0100" stop="20261204075500 +0100" channel="ch38.fr">
+    <title lang="fr">documentaire film</title>
+    <desc lang="fr">où cœur magazine vingt la cœur à à journal ça film météo série heures à où enquête nuit été</desc>
+  </programme>
+  <programme start="20261204080000 +0100" stop="20261204085500 +0100" channel="ch34.fr">
+    <title lang="fr">sport météo où</title>
+    <desc lang="fr">météo la nuit heures où l'écran sport heures enquête film film été série nuit série heures sport le été été série été</desc>
+  </programme>
+  <programme start="20261204090000 +0100" stop="20261204095500 +0100" channel="ch39.fr">
+    <title lang="fr">météo sport été météo heures</title>
+    <desc lang="fr">heures été film à été météo nuit ça la heures magazine film à enquête sport vingt vingt l'écran sport la cœur ça sport sport vingt été nuit magazine film film ça enquête magazine l'écran heures ça</desc>
+  </programme>
+  <programme start="20261204100000 +0100" stop="20261204105500 +0100" channel="ch35.fr">
+    <title lang="fr">météo où nuit</title>
+    <desc lang="fr">cœur sport enquête à documentaire documentaire cœur heures</desc>
+  </programme>
+  <programme start="20261204110000 +0100" stop="20261204115500 +0100" channel="ch5.fr">
+    <title lang="fr">météo à été la série</title>
+    <desc lang="fr">heures journal journal série journal sport enquête série enquête vingt vingt ça cœur heures documentaire magazine à sport série heures été météo enquête série film le été où enquête où</desc>
+  </programme>
+  <programme start="20261204120000 +0100" stop="20261204125500 +0100" channel="ch20.fr">
+    <title lang="fr">magazine sport l'écran sport météo</title>
+    <desc lang="fr">météo le à l'écran film série à l'écran où documentaire la la de</desc>
+  </programme>
+  <programme start="20261204130000 +0100" stop="20261204135500 +0100" channel="ch38.fr">
+    <title lang="fr">de ça enquête météo</title>
+    <desc lang="fr">nuit vingt film vingt journal vingt ça cœur série où ça météo cœur série de ça de à où le série enquête série à série été série à été enquête nuit météo film de cœur</desc>
+  </programme>
+  <programme start="20261204140000 +0100" stop="20261204145500 +0100" channel="ch39.fr">
+    <title lang="fr">été été magazine</title>
+    <desc lang="fr">ça le nuit météo sport sport été été sport film magazine journal série documentaire l'écran vingt la été l'écran enquête film nuit de ça sport à enquête où heures météo de ça de météo sport</desc>
+  </programme>
+  <programme start="20261204150000 +0100" stop="20261204155500 +0100" channel="ch19.fr">
+    <title lang="fr">heures le cœur été</title>
+    <desc lang="fr">ça ça nuit heures l'écran sport la cœur été film série enquête cœur nuit enquête nuit journal cœur la documentaire ça</desc>
+  </programme>
+  <programme start="20261204160000 +0100" stop="20261204165500 +0100" channel="ch9.fr">
+    <title lang="fr">documentaire sport</title>
+    <desc lang="fr">la heures série enquête documentaire magazine cœur à cœur à magazine magazine météo de film magazine de film le été le vingt heures météo documentaire heures journal enquête cœur vingt où ça nuit de documentaire nuit documentaire</desc>
+  </programme>
+  <programme start="20261204170000 +0100" stop="20261204175500 +0100" channel="ch36.fr">
+    <title lang="fr">cœur l'écran de météo à</title>
+    <desc lang="fr">cœur météo météo à à la ça magazine où heures documentaire où de où série série documentaire documentaire cœur vingt documentaire à vingt enquête météo ça la vingt</desc>
+  </programme>
+  <programme start="20261204180000 +0100" stop="20261204185500 +0100" channel="ch20.fr">
+    <title lang="fr">ça heures nuit</title>
+    <desc lang="fr">vingt magazine heures sport journal série série nuit cœur magazine à nuit série journal cœur ça sport cœur vingt de enquête vingt enquête enquête ça nuit la où l'écran magazine météo série</desc>
+  </programme>
+  <programme start="20261204190000 +0100" stop="20261204195500 +0100" channel="ch3.fr">
+    <title lang="fr">journal série vingt heures</title>
+    <desc lang="fr">sport le sport été ça ça documentaire sport documentaire la où enquête série l'écran à sport film série où météo cœur heures</desc>
+  </programme>
+  <programme start="20261204200000 +0100" stop="20261204205500 +0100" channel="ch5.fr">
+    <title lang="fr">série l'écran documentaire de vingt</title>
+    <desc lang="fr">le à à la enquête film cœur enquête cœur le l'écran vingt</desc>
+  </programme>
+  <programme start="20261204210000 +0100" stop="20261204215500 +0100" channel="ch35.fr">
+    <title lang="fr">heures où sport heures</title>
+    <desc lang="fr">enquête journal journal été la film vingt nuit cœur l'écran journal où de heures journal journal vingt le météo enquête la journal documentaire film nuit été cœur journal sport l'écran heures l'écran magazine</desc>
+  </programme>
+  <programme start="20261204220000 +0100" stop="20261204225500 +0100" channel="ch19.fr">
+    <title lang="fr">ça à météo magazine à</title>
+    <desc lang="fr">été à série vingt météo cœur le enquête le été sport été enquête cœur à journal enquête ça documentaire journal</desc>
+  </programme>
+  <programme start="20261204230000 +0100" stop="20261204235500 +0100" channel="ch36.fr">
+    <title lang="fr">de nuit heures</title>
+    <desc lang="fr">sport journal météo météo nuit ça vingt où été de documentaire la magazine où la journal de le film sport nuit vingt la où à film documentaire la journal le de journal cœur série à journal météo</desc>
+  </programme>
+  <programme start="20261205000000 +0100" stop="20261205005500 +0100" channel="ch27.fr">
+    <title lang="fr">nuit série documentaire magazine</title>
+    <desc lang="fr">enquête documentaire série documentaire vingt l'écran enquête ça heures documentaire heures nuit documentaire cœur de à journal de film météo été cœur la série enquête de sport où film documentaire ça où</desc>
+  </programme>
+  <programme start="20261205010000 +0100" stop="20261205015500 +0100" channel="ch37.fr">
+    <title lang="fr">la le à la</title>
+    <desc lang="fr">vingt été où série heures l'écran sport série sport le cœur été sport sport l'écran la journal</desc>
+  </programme>
+  <programme start="20261205020000 +0100" stop="20261205025500 +0100" channel="ch8.fr">
+    <title lang="fr">vingt heures ça le sport</title>
+    <desc lang="fr">vingt vingt vingt documentaire nuit météo l'écran magazine heures été météo le heures enquête le heures où à l'écran météo météo la documentaire film été</desc>
+  </programme>
+  <programme start="20261205030000 +0100" stop="20261205035500 +0100" channel="ch18.fr">
+    <title lang="fr">à série journal</title>
+    <desc lang="fr">le météo série enquête documentaire documentaire vingt l'écran nuit la où magazine le nuit la magazine cœur été heures nuit ça magazine enquête cœur documentaire vingt</desc>
+  </programme>
+  <programme start="20261205040000 +0100" stop="20261205045500 +0100" channel="ch24.fr">
+    <title lang="fr">l'écran la heures</title>
+    <desc lang="fr">la l'écran enquête vingt cœur ça le où l'écran ça la où cœur nuit la enquête vingt nuit la la documentaire film de série à documentaire l'écran vingt enquête</desc>
+  </programme>
+  <programme start="20261205050000 +0100" stop="20261205055500 +0100" channel="ch25.fr">
+    <title lang="fr">le documentaire météo magazine documentaire</title>
+    <desc lang="fr">sport le journal été vingt magazine ça l'écran à de ça enquête</desc>
+  </programme>
+  <programme start="20261205060000 +0100" stop="20261205065500 +0100" channel="ch25.fr">
+    <title lang="fr">ça à à magazine l'écran</title>
+    <desc lang="fr">sport de à de ça vingt météo été cœur film ça de vingt</desc>
+  </programme>
+  <programme start="20261205070000 +0100" stop="20261205075500 +0100" channel="ch29.fr">
+    <title lang="fr">le à à été</title>
+    <desc lang="fr">heures enquête de magazine météo série film la à ça le cœur enquête cœur</desc>
+  </programme>
+  <programme start="20261205080000 +0100" stop="20261205085500 +0100" channel="ch25.fr">
+    <title lang="fr">série série l'écran où sport</title>
+    <desc lang="fr">heures de nuit de heures sport la l'écran la vingt météo de la de le cœur où magazine sport ça film été de le enquête météo journal météo été magazine</desc>
+  </programme>
+  <programme start="20261205090000 +0100" stop="20261205095500 +0100" channel="ch19.fr">
+    <title lang="fr">enquête journal la enquête</title>
+    <desc lang="fr">série enquête magazine l'écran météo documentaire documentaire vingt film journal l'écran nuit météo le</desc>
+  </programme>
+  <programme start="20261205100000 +0100" stop="20261205105500 +0100" channel="ch0.fr">
+    <title lang="fr">où cœur</title>
+    <desc lang="fr">sport film de cœur nuit ça journal l'écran cœur vingt à de journal nuit où nuit l'écran la de la où à heures</desc>
+  </programme>
+  <programme start="20261205110000 +0100" stop="20261205115500 +0100" channel="ch38.fr">
+    <title lang="fr">documentaire la</title>
+    <desc lang="fr">heures cœur la été la documentaire film magazine l'écran le été météo heures sport enquête la sport sport enquête magazine vingt cœur enquête météo le sport heures de été le</desc>
+  </programme>
+  <programme start="20261205120000 +0100" stop="20261205125500 +0100" channel="ch5.fr">
+    <title lang="fr">magazine cœur</title>
+    <desc lang="fr">la vingt sport magazine série de enquête météo nuit été la magazine le été heures vingt l'écran sport de vingt la la vingt film journal enquête film la l'écran ça film enquête ça journal heures</desc>
+  </programme>
+  <programme start="20261205130000 +0100" stop="20261205135500 +0100" channel="ch26.fr">
+    <title lang="fr">film le de ça météo</title>
+    <desc lang="fr">ça vingt le série enquête documentaire heures ça documentaire cœur nuit</desc>
+  </programme>
+  <programme start="20261205140000 +0100" stop="20261205145500 +0100" channel="ch7.fr">
+    <title lang="fr">film le</title>
+    <desc lang="fr">été à cœur où série le l'écran nuit enquête météo film enquête série la l'écran à magazine le heures magazine série nuit de le la où magazine été enquête</desc>
+  </programme>
+  <programme start="20261205150000 +0100" stop="20261205155500 +0100" channel="ch28.fr">
+    <title lang="fr">de de enquête le cœur</title>
+    <desc lang="fr">vingt sport heures ça cœur météo enquête météo la l'écran à de le ça documentaire à vingt documentaire où film où heures la la série météo journal vingt</desc>
+  </programme>
+  <programme start="20261205160000 +0100" stop="20261205165500 +0100" channel="ch32.fr">
+    <title lang="fr">enquête à</title>
+    <desc lang="fr">film heures heures magazine série météo journal heures été à ça sport nuit enquête série documentaire sport documentaire où heures la météo ça nuit sport cœur sport le série</desc>
+  </programme>
+  <programme start="20261205170000 +0100" stop="20261205175500 +0100" channel="ch37.fr">
+    <title lang="fr">le où documentaire</title>
+    <desc lang="fr">cœur vingt météo documentaire vingt film magazine de série vingt film nuit sport</desc>
+  </programme>
+  <programme start="20261205180000 +0100" stop="20261205185500 +0100" channel="ch23.fr">
+    <title lang="fr">le journal où</title>
+    <desc lang="fr">l'écran heures de documentaire série vingt de la cœur</desc>
+  </programme>
+  <programme start="20261205190000 +0100" stop="20261205195500 +0100" channel="ch7.fr">
+    <title lang="fr">ça ça magazine</title>
+    <desc lang="fr">le où série cœur vingt météo vingt cœur journal ça documentaire le l'écran sport l'écran météo film film documentaire film sport le heures journal série</desc>
+  </programme>
+  <programme start="20261205200000 +0100" stop="20261205205500 +0100" channel="ch39.fr">
+    <title lang="fr">nuit documentaire météo à</title>
+    <desc lang="fr">cœur le le l'écran heures enquête où cœur nuit journal vingt enquête nuit série vingt à documentaire série la sport ça où magazine enquête journal météo enquête ça météo l'écran à journal</desc>
+  </programme>
+  <programme start="20261205210000 +0100" stop="20261205215500 +0100" channel="ch4.fr">
+    <title lang="fr">ça enquête météo sport heures</title>
+    <desc lang="fr">nuit cœur nuit magazine été cœur le ça vingt</desc>
+  </programme>
+  <programme start="20261205220000 +0100" stop="20261205225500 +0100" channel="ch2.fr">
+    <title lang="fr">sport documentaire</title>
+    <desc lang="fr">sport nuit vingt sport heures où enquête nuit</desc>
+  </programme>
+  <programme start="20261205230000 +0100" stop="20261205235500 +0100" channel="ch16.fr">
+    <title lang="fr">le magazine série enquête</title>
+    <desc lang="fr">journal météo journal météo la documentaire météo l'écran magazine nuit ça film l'écran de journal journal été ça sport de</desc>
+  </programme>
+  <programme start="20261206000000 +0100" stop="20261206005500 +0100" channel="ch25.fr">
+    <title lang="fr">enquête sport été heures</title>
+    <desc lang="fr">magazine heures cœur météo nuit météo enquête à</desc>
+  </programme>
+  <programme start="20261206010000 +0100" stop="20261206015500 +0100" channel="ch16.fr">
+    <title lang="fr">l'écran vingt film vingt</title>
+    <desc lang="fr">le à de vingt cœur heures la journal journal météo météo film le ça nuit heures nuit nuit enquête nuit le de</desc>
+  </programme>
+  <programme start="20261206020000 +0100" stop="20261206025500 +0100" channel="ch13.fr">
+    <title lang="fr">vingt documentaire</title>
+    <desc lang="fr">ça ça enquête ça météo enquête vingt sport série été météo magazine à le</desc>
+  </programme>
+  <programme start="20261206030000 +0100" stop="20261206035500 +0100" channel="ch20.fr">
+    <title lang="fr">sport nuit film nuit</title>
+    <desc lang="fr">météo film de série journal où ça cœur film enquête le cœur vingt film à</desc>
+  </programme>
+  <programme start="20261206040000 +0100" stop="20261206045500 +0100" channel="ch15.fr">
+    <title lang="fr">l'écran documentaire</title>
+    <desc lang="fr">vingt la film vingt à sport vingt à documentaire où enquête de nuit été enquête documentaire vingt le sport heures météo</desc>
+  </programme>
+  <programme start="20261206050000 +0100" stop="20261206055500 +0100" channel="ch25.fr">
+    <title lang="fr">magazine le film enquête</title>
+    <desc lang="fr">nuit le sport cœur enquête été la cœur à le cœur magazine heures nuit météo l'écran de la série cœur série</desc>
+  </programme>
+  <programme start="20261206060000 +0100" stop="20261206065500 +0100" channel="ch29.fr">
+    <title lang="fr">journal heures cœur cœur nuit</title>
+    <desc lang="fr">l'écran été été magazine de de magazine cœur documentaire cœur heures été à le heures météo heures film magazine où météo l'écran météo été documentaire</desc>
+  </programme>
+  <programme start="20261206070000 +0100" stop="20261206075500 +0100" channel="ch5.fr">
+    <title lang="fr">nuit à</title>
+    <desc lang="fr">à le magazine l'écran enquête à heures où nuit à ça météo journal été cœur magazine film où météo été</desc>
+  </programme>
+  <programme start="20261206080000 +0100" stop="20261206085500 +0100" channel="ch35.fr">
+    <title lang="fr">enquête de où</title>
+    <desc lang="fr">série ça été le cœur cœur magazine heures à vingt météo heures série film heures l'écran enquête nuit ça où à documentaire nuit magazine série</desc>
+  </programme>
+  <programme start="20261206090000 +0100" stop="20261206095500 +0100" channel="ch0.fr">
+    <title lang="fr">de série météo</title>
+    <desc lang="fr">nuit documentaire été vingt vingt documentaire nuit à de enquête à l'écran film été enquête enquête la vingt série la heures le ça le l'écran enquête documentaire journal l'écran où nuit de documentaire où documentaire magazine</desc>
+  </programme>
+  <programme start="20261206100000 +0100" stop="20261206105500 +0100" channel="ch5.fr">
+    <title lang="fr">à été</title>
+    <desc lang="fr">météo magazine ça heures vingt où la vingt ça de magazine heures heures ça de le la vingt sport magazine à série heures ça documentaire météo nuit</desc>
+  </programme>
+  <programme start="20261206110000 +0100" stop="20261206115500 +0100" channel="ch5.fr">
+    <title lang="fr">où journal documentaire</title>
+    <desc lang="fr">le été journal été film magazine nuit la de été nuit cœur de journal vingt enquête vingt</desc>
+  </programme>
+  <programme start="20261206120000 +0100" stop="20261206125500 +0100" channel="ch26.fr">
+    <title lang="fr">cœur documentaire sport</title>
+    <desc lang="fr">magazine magazine série cœur le journal journal météo magazine de météo le enquête de été nuit film série heures journal</desc>
+  </programme>
+  <programme start="20261206130000 +0100" stop="20261206135500 +0100" channel="ch0.fr">
+    <title lang="fr">à nuit nuit nuit</title>
+    <desc lang="fr">journal ça nuit film film sport film ça cœur heures où journal heures l'écran vingt cœur enquête journal à nuit enquête où ça cœur</desc>
+  </programme>
+  <programme start="20261206140000 +0100" stop="20261206145500 +0100" channel="ch32.fr">
+    <title lang="fr">le magazine sport vingt heures</title>
+    <desc lang="fr">enquête où de sport film documentaire l'écran le de</desc>
+  </programme>
+  <programme start="20261206150000 +0100" stop="20261206155500 +0100" channel="ch15.fr">
+    <title lang="fr">le journal</title>
+    <desc lang="fr">vingt série l'écran de enquête où journal documentaire cœur le été vingt l'écran le film documentaire cœur été de heures météo la de météo la sport film cœur été journal sport série sport cœur</desc>
+  </programme>
+  <programme start="20261206160000 +0100" stop="20261206165500 +0100" channel="ch2.fr">
+    <title lang="fr">heures à cœur</title>
+    <desc lang="fr">à sport enquête film journal sport sport ça journal à enquête météo où journal heures de la été le film vingt météo film météo heures de ça magazine où magazine le série journal</desc>
+  </programme>
+  <programme start="20261206170000 +0100" stop="20261206175500 +0100" channel="ch17.fr">
+    <title lang="fr">ça journal l'écran</title>
+    <desc lang="fr">l'écran été où série journal la documentaire ça le documentaire le l'écran de enquête sport magazine magazine de heures journal sport sport la de série série série journal heures documentaire sport vingt film</desc>
+  </programme>
+  <programme start="20261206180000 +0100" stop="20261206185500 +0100" channel="ch4.fr">
+    <title lang="fr">cœur documentaire l'écran été été</title>
+    <desc lang="fr">film magazine cœur documentaire magazine où film série de l'écran journal où heures sport le la le vingt magazine la de la</desc>
+  </programme>
+  <programme start="20261206190000 +0100" stop="20261206195500 +0100" channel="ch15.fr">
+    <title lang="fr">météo documentaire de le nuit</title>
+    <desc lang="fr">été série l'écran film été heures où sport ça de sport</desc>
+  </programme>
+  <programme start="20261206200000 +0100" stop="20261206205500 +0100" channel="ch32.fr">
+    <title lang="fr">cœur film</title>
+    <desc lang="fr">sport série où de magazine enquête cœur série la documentaire été où nuit journal film</desc>
+  </programme>
+  <programme start="20261206210000 +0100" stop="20261206215500 +0100" channel="ch35.fr">
+    <title lang="fr">heures de à nuit vingt</title>
+    <desc lang="fr">la vingt à film été météo à documentaire</desc>
+  </programme>
+  <programme start="20261206220000 +0100" stop="20261206225500 +0100" channel="ch22.fr">
+    <title lang="fr">série enquête documentaire nuit enquête</title>
+    <desc lang="fr">la journal le ça où le la journal série enquête l'écran vingt la cœur enquête</desc>
+  </programme>
+  <programme start="20261206230000 +0100" stop="20261206235500 +0100" channel="ch25.fr">
+    <title lang="fr">ça magazine</title>
+    <desc lang="fr">la été de sport l'écran sport série été enquête série journal météo de à enquête sport enquête enquête de série heures film</desc>
+  </programme>
+  <programme start="20261207000000 +0100" stop="20261207005500 +0100" channel="ch18.fr">
+    <title lang="fr">documentaire cœur été</title>
+    <desc lang="fr">été vingt journal la série documentaire vingt à le le sport météo le été où magazine météo</desc>
+  </programme>
+  <programme start="20261207010000 +0100" stop="20261207015500 +0100" channel="ch23.fr">
+    <title lang="fr">été enquête documentaire</title>
+    <desc lang="fr">l'écran heures enquête vingt film été heures où documentaire cœur documentaire où enquête</desc>
+  </programme>
+  <programme start="20261207020000 +0100" stop="20261207025500 +0100" channel="ch12.fr">
+    <title lang="fr">la de de enquête</title>
+    <desc lang="fr">où cœur où enquête à vingt enquête où la nuit enquête cœur heures journal nuit l'écran nuit série heures cœur nuit sport le vingt sport nuit sport série</desc>
+  </programme>
+  <programme start="20261207030000 +0100" stop="20261207035500 +0100" channel="ch38.fr">
+    <title lang="fr">la l'écran</title>
+    <desc lang="fr">météo le enquête journal vingt vingt documentaire magazine enquête météo film été météo ça nuit heures documentaire le enquête à la où journal la vingt sport météo nuit été où été</desc>
+  </programme>
+  <programme start="20261207040000 +0100" stop="20261207045500 +0100" channel="ch19.fr">
+    <title lang="fr">magazine été magazine</title>
+    <desc lang="fr">l'écran documentaire film magazine journal le météo cœur météo film série nuit météo été journal la l'écran sport film vingt de</desc>
+  </programme>
+  <programme start="20261207050000 +0100" stop="20261207055500 +0100" channel="ch9.fr">
+    <title lang="fr">film vingt</title>
+    <desc lang="fr">où où la où film été série documentaire enquête journal où où de l'écran</desc>
+  </programme>
+  <programme start="20261207060000 +0100" stop="20261207065500 +0100" channel="ch29.fr">
+    <title lang="fr">sport à magazine</title>
+    <desc lang="fr">film la à la l'écran où de film ça de où sport heures série nuit enquête sport vingt journal ça vingt l'écran le vingt série météo de l'écran nuit météo</desc>
+  </programme>
+  <programme start="20261207070000 +0100" stop="20261207075500 +0100" channel="ch1.fr">
+    <title lang="fr">été nuit nuit l'écran le</title>
+    <desc lang="fr">cœur série série la où le météo journal sport le de film vingt sport film sport ça</desc>
+  </programme>
+  <programme start="20261207080000 +0100" stop="20261207085500 +0100" channel="ch18.fr">
+    <title lang="fr">sport où série</title>
+    <desc lang="fr">série cœur nuit vingt où vingt cœur le film série enquête enquête heures l'écran ça enquête enquête où à le ça heures le été l'écran vingt le le été</desc>
+  </programme>
+  <programme start="20261207090000 +0100" stop="20261207095500 +0100" channel="ch13.fr">
+    <title lang="fr">vingt de l'écran documentaire</title>
+    <desc lang="fr">série magazine où été enquête vingt documentaire l'écran magazine l'écran la enquête ça ça à cœur magazine sport documentaire cœur journal été film série</desc>
+  </programme>
+  <programme start="20261207100000 +0100" stop="20261207105500 +0100" channel="ch33.fr">
+    <title lang="fr">le journal magazine</title>
+    <desc lang="fr">enquête magazine heures la où magazine le où où film sport cœur film série l'écran nuit où enquête nuit de</desc>
+  </programme>
+  <programme start="20261207110000 +0100" stop="20261207115500 +0100" channel="ch18.fr">
+    <title lang="fr">le ça série</title>
+    <desc lang="fr">journal l'écran sport documentaire météo la été magazine documentaire journal ça</desc>
+  </programme>
+  <programme start="20261207120000 +0100" stop="20261207125500 +0100" channel="ch14.fr">
+    <title lang="fr">de été de été</title>
+    <desc lang="fr">été nuit l'écran cœur où ça journal vingt météo enquête sport heures la de vingt de heures enquête sport journal heures l'écran la heures la nuit magazine le ça météo nuit vingt enquête enquête</desc>
+  </programme>
+  <programme start="20261207130000 +0100" stop="20261207135500 +0100" channel="ch15.fr">
+    <title lang="fr">ça heures</title>
+    <desc lang="fr">météo nuit heures le vingt de été magazine documentaire</desc>
+  </programme>
+  <programme start="20261207140000 +0100" stop="20261207145500 +0100" channel="ch29.fr">
+    <title lang="fr">film ça</title>
+    <desc lang="fr">la à nuit série été magazine cœur météo de journal cœur l'écran météo magazine nuit de été nuit été magazine météo</desc>
+  </programme>
+  <programme start="20261207150000 +0100" stop="20261207155500 +0100" channel="ch34.fr">
+    <title lang="fr">enquête ça le cœur</title>
+    <desc lang="fr">de enquête enquête où été le le de série sport documentaire enquête cœur</desc>
+  </programme>
+  <programme start="20261207160000 +0100" stop="20261207165500 +0100" channel="ch27.fr">
+    <title lang="fr">où heures</title>
+    <desc lang="fr">nuit météo été documentaire série vingt la où heures journal sport l'écran magazine de série ça vingt nuit nuit été ça ça l'écran heures enquête à la à la film heures film journal ça à film</desc>
+  </programme>
+  <programme start="20261207170000 +0100" stop="20261207175500 +0100" channel="ch23.fr">
+    <title lang="fr">à météo été nuit</title>
+    <desc lang="fr">été de nuit ça la vingt journal de météo heures vingt enquête nuit la sport enquête vingt l'écran le film</desc>
+  </programme>
+  <programme start="20261207180000 +0100" stop="20261207185500 +0100" channel="ch36.fr">
+    <title lang="fr">vingt vingt de</title>
+    <desc lang="fr">heures série sport vingt à cœur série cœur journal magazine sport nuit le de heures film série météo sport ça documentaire cœur heures météo heures série l'écran nuit magazine l'écran de journal à</desc>
+  </programme>
+  <programme start="20261207190000 +0100" stop="20261207195500 +0100" channel="ch31.fr">
+    <title lang="fr">enquête où</title>
+    <desc lang="fr">sport où cœur nuit vingt série de sport film la été l'écran météo nuit film le magazine</desc>
+  </programme>
+  <programme start="20261207200000 +0100" stop="20261207205500 +0100" channel="ch27.fr">
+    <title lang="fr">documentaire la heures</title>
+    <desc lang="fr">ça l'écran film sport sport film journal magazine enquête à enquête la nuit vingt où enquête magazine où ça l'écran où été météo l'écran magazine nuit série à</desc>
+  </programme>
+  <programme start="20261207210000 +0100" stop="20261207215500 +0100" channel="ch18.fr">
+    <title lang="fr">nuit magazine série</title>
+    <desc lang="fr">enquête nuit à l'écran heures à météo ça de météo météo sport cœur magazine météo</desc>
+  </programme>
+  <programme start="20261207220000 +0100" stop="20261207225500 +0100" channel="ch5.fr">
+    <title lang="fr">ça vingt</title>
+    <desc lang="fr">vingt où été le magazine ça cœur cœur cœur météo de magazine l'écran film le documentaire ça été sport journal film nuit</desc>
+  </programme>
+  <programme start="20261207230000 +0100" stop="20261207235500 +0100" channel="ch13.fr">
+    <title lang="fr">ça série météo cœur</title>
+    <desc lang="fr">heures la la la journal magazine nuit cœur enquête été la journal</desc>
+  </programme>
+  <programme start="20261208000000 +0100" stop="20261208005500 +0100" channel="ch7.fr">
+    <title lang="fr">la heures documentaire</title>
+    <desc lang="fr">été documentaire série de film ça météo film série heures</desc>
+  </programme>
+  <programme start="20261208010000 +0100" stop="20261208015500 +0100" channel="ch26.fr">
+    <title lang="fr">nuit film enquête enquête ça</title>
+    <desc lang="fr">où vingt ça à enquête vingt documentaire été météo série journal météo journal nuit l'écran journal vingt été cœur enquête heures nuit documentaire journal magazine à documentaire nuit vingt</desc>
+  </programme>
+  <programme start="20261208020000 +0100" stop="20261208025500 +0100" channel="ch9.fr">
+    <title lang="fr">météo film série le</title>
+    <desc lang="fr">série l'écran été nuit ça météo où heures ça météo cœur le heures magazine magazine sport météo enquête cœur enquête</desc>
+  </programme>
+  <programme start="20261208030000 +0100" stop="20261208035500 +0100" channel="ch38.fr">
+    <title lang="fr">journal film la cœur météo</title>
+    <desc lang="fr">journal nuit nuit magazine à la enquête série</desc>
+  </programme>
+  <programme start="20261208040000 +0100" stop="20261208045500 +0100" channel="ch31.fr">
+    <title lang="fr">où documentaire</title>
+    <desc lang="fr">série enquête enquête l'écran météo enquête nuit nuit film</desc>
+  </programme>
+  <programme start="20261208050000 +0100" stop="20261208055500 +0100" channel="ch26.fr">
+    <title lang="fr">où de série</title>
+    <desc lang="fr">de heures documentaire où été à cœur l'écran heures de film série l'écran série l'écran enquête documentaire heures magazine journal</desc>
+  </programme>
+  <programme start="20261208060000 +0100" stop="20261208065500 +0100" channel="ch6.fr">
+    <title lang="fr">où nuit cœur cœur l'écran</title>
+    <desc lang="fr">à de de heures où à météo nuit l'écran nuit documentaire série la film</desc>
+  </programme>
+  <programme start="20261208070000 +0100" stop="20261208075500 +0100" channel="ch8.fr">
+    <title lang="fr">journal été heures heures la</title>
+    <desc lang="fr">cœur sport série magazine à film le à la journal heures été nuit à heures magazine journal film été de documentaire le</desc>
+  </programme>
+  <programme start="20261208080000 +0100" stop="20261208085500 +0100" channel="ch32.fr">
+    <title lang="fr">magazine où heures</title>
+    <desc lang="fr">série la où journal le journal vingt à où série de le la l'écran météo sport l'écran de journal film à série documentaire vingt documentaire où heures le film sport</desc>
+  </programme>
+  <programme start="20261208090000 +0100" stop="20261208095500 +0100" channel="ch37.fr">
+    <title lang="fr">heures météo enquête</title>
+    <desc lang="fr">journal documentaire à ça la cœur la film été journal cœur où météo le série enquête cœur journal heures film de le journal météo journal météo cœur à journal à ça vingt l'écran sport</desc>
+  </programme>
+  <programme start="20261208100000 +0100" stop="20261208105500 +0100" channel="ch33.fr">
+    <title lang="fr">cœur sport l'écran vingt ça</title>
+    <desc lang="fr">journal magazine l'écran le film la à l'écran</desc>
+  </programme>
+  <programme start="20261208110000 +0100" stop="20261208115500 +0100" channel="ch28.fr">
+    <title lang="fr">série ça la</title>
+    <desc lang="fr">où été enquête cœur de sport nuit la à ça où ça film enquête journal ça cœur à série magazine de où sport magazine enquête météo enquête documentaire cœur</desc>
+  </programme>
+  <programme start="20261208120000 +0100" stop="20261208125500 +0100" channel="ch39.fr">
+    <title lang="fr">ça magazine</title>
+    <desc lang="fr">où l'écran nuit enquête météo magazine nuit ça journal sport cœur de à journal</desc>
+  </programme>
+  <programme start="20261208130000 +0100" stop="20261208135500 +0100" channel="ch14.fr">
+    <title lang="fr">à été</title>
+    <desc lang="fr">magazine été vingt été nuit de série été série sport de météo film film</desc>
+  </programme>
+  <programme start="20261208140000 +0100" stop="20261208145500 +0100" channel="ch12.fr">
+    <title lang="fr">documentaire où le nuit</title>
+    <desc lang="fr">magazine à cœur série magazine documentaire vingt journal la le météo magazine série magazine film la nuit été film météo à nuit sport cœur</desc>
+  </programme>
+  <programme start="20261208150000 +0100" stop="20261208155500 +0100" channel="ch8.fr">
+    <title lang="fr">à documentaire à</title>
+    <desc lang="fr">documentaire de série à été ça météo enquête nuit sport série été météo journal heures enquête enquête cœur journal été série été sport magazine ça</desc>
+  </programme>
+  <programme start="20261208160000 +0100" stop="20261208165500 +0100" channel="ch21.fr">
+    <title lang="fr">heures vingt</title>
+    <desc lang="fr">vingt enquête journal enquête magazine série heures documentaire de nuit été série nuit été magazine magazine documentaire magazine heures cœur heures nuit où heures ça le où à</desc>
+  </programme>
+  <programme start="20261208170000 +0100" stop="20261208175500 +0100" channel="ch30.fr">
+    <title lang="fr">à documentaire</title>
+    <desc lang="fr">ça la ça ça sport la journal film série la vingt à film journal magazine à le heures magazine enquête à été le enquête le vingt où journal nuit</desc>
+  </programme>
+  <programme start="20261208180000 +0100" stop="20261208185500 +0100" channel="ch15.fr">
+    <title lang="fr">ça heures magazine</title>
+    <desc lang="fr">nuit la magazine à météo de sport journal heures documentaire météo à film enquête été de météo documentaire cœur météo météo heures vingt l'écran le le magazine météo sport heures ça à le</desc>
+  </programme>
+  <programme start="20261208190000 +0100" stop="20261208195500 +0100" channel="ch26.fr">
+    <title lang="fr">enquête météo série l'écran magazine</title>
+    <desc lang="fr">nuit documentaire journal vingt journal nuit enquête ça film de heures de film série journal cœur la</desc>
+  </programme>
+  <programme start="20261208200000 +0100" stop="20261208205500 +0100" channel="ch0.fr">
+    <title lang="fr">documentaire où la vingt</title>
+    <desc lang="fr">heures série vingt le ça de nuit nuit sport été journal de été la enquête été série nuit journal sport vingt magazine</desc>
+  </programme>
+  <programme start="20261208210000 +0100" stop="20261208215500 +0100" channel="ch34.fr">
+    <title lang="fr">la magazine où heures</title>
+    <desc lang="fr">l'écran à le cœur été à l'écran nuit le le</desc>
+  </programme>
+  <programme start="20261208220000 +0100" stop="20261208225500 +0100" channel="ch0.fr">
+    <title lang="fr">été heures de</title>
+    <desc lang="fr">série à heures ça heures météo film la cœur à heures vingt</desc>
+  </programme>
+  <programme start="20261208230000 +0100" stop="20261208235500 +0100" channel="ch30.fr">
+    <title lang="fr">journal à l'écran</title>
+    <desc lang="fr">nuit sport à journal nuit enquête journal cœur météo à été été série enquête l'écran cœur ça ça la magazine documentaire nuit sport cœur ça l'écran à série heures heures série la ça de</desc>
+  </programme>
+  <programme start="20261209000000 +0100" stop="20261209005500 +0100" channel="ch2.fr">
+    <title lang="fr">ça la</title>
+    <desc lang="fr">cœur sport cœur documentaire journal heures de cœur météo l'écran enquête documentaire été enquête heures été film journal</desc>
+  </programme>
+  <programme start="20261209010000 +0100" stop="20261209015500 +0100" channel="ch24.fr">
+    <title lang="fr">magazine enquête le le nuit</title>
+    <desc lang="fr">où la de de journal série nuit heures été le enquête météo série documentaire l'écran à série cœur été où série cœur la cœur sport le où le à été ça magazine l'écran</desc>
+  </programme>
+  <programme start="20261209020000 +0100" stop="20261209025500 +0100" channel="ch37.fr">
+    <title lang="fr">la ça journal l'écran</title>
+    <desc lang="fr">magazine l'écran journal nuit l'écran enquête journal cœur nuit nuit magazine film documentaire où de série documentaire documentaire de la vingt nuit heures l'écran cœur où où été cœur la heures film météo de journal vingt</desc>
+  </programme>
+  <programme start="20261209030000 +0100" stop="20261209035500 +0100" channel="ch35.fr">
+    <title lang="fr">ça film enquête</title>
+    <desc lang="fr">météo l'écran série heures cœur documentaire le la vingt de la ça enquête l'écran l'écran à ça été à heures le ça magazine enquête enquête à de sport nuit sport où ça</desc>
+  </programme>
+  <programme start="20261209040000 +0100" stop="20261209045500 +0100" channel="ch18.fr">
+    <title lang="fr">où vingt où</title>
+    <desc lang="fr">où le magazine été météo à heures documentaire où documentaire documentaire la</desc>
+  </programme>
+  <programme start="20261209050000 +0100" stop="20261209055500 +0100" channel="ch11.fr">
+    <title lang="fr">été où l'écran</title>
+    <desc lang="fr">l'écran enquête vingt ça enquête ça où de la film enquête cœur série sport série le cœur l'écran où journal vingt la de nuit ça magazine à où vingt</desc>
+  </programme>
+  <programme start="20261209060000 +0100" stop="20261209065500 +0100" channel="ch27.fr">
+    <title lang="fr">le film</title>
+    <desc lang="fr">vingt le l'écran journal l'écran le le film série le le</desc>
+  </programme>
+  <programme start="20261209070000 +0100" stop="20261209075500 +0100" channel="ch20.fr">
+    <title lang="fr">l'écran sport</title>
+    <desc lang="fr">documentaire le la le heures été documentaire vingt magazine de documentaire série où météo la cœur où série journal vingt cœur de la film magazine cœur le heures cœur vingt le sport série l'écran de le à</desc>
+  </programme>
+  <programme start="20261209080000 +0100" stop="20261209085500 +0100" channel="ch38.fr">
+    <title lang="fr">ça heures à</title>
+    <desc lang="fr">enquête l'écran été l'écran à l'écran vingt le film ça magazine la météo l'écran la météo le de à film ça série la</desc>
+  </programme>
+  <programme start="20261209090000 +0100" stop="20261209095500 +0100" channel="ch22.fr">
+    <title lang="fr">documentaire vingt la l'écran le</title>
+    <desc lang="fr">enquête série où vingt film série le météo enquête heures ça à de la sport été météo la à été film</desc>
+  </programme>
+  <programme start="20261209100000 +0100" stop="20261209105500 +0100" channel="ch27.fr">
+    <title lang="fr">vingt météo film série</title>
+    <desc lang="fr">film le journal film enquête le le journal documentaire l'écran météo série sport magazine météo vingt heures sport sport météo ça vingt</desc>
+  </programme>
+  <programme start="20261209110000 +0100" stop="20261209115500 +0100" channel="ch27.fr">
+    <title lang="fr">sport ça journal le</title>
+    <desc lang="fr">sport été à météo enquête sport la à de été nuit l'écran où de vingt le à magazine à météo cœur heures film ça documentaire nuit film nuit à</desc>
+  </programme>
+  <programme start="20261209120000 +0100" stop="20261209125500 +0100" channel="ch29.fr">
+    <title lang="fr">le vingt l'écran série où</title>
+    <desc lang="fr">vingt cœur heures ça cœur nuit série série enquête nuit à nuit série magazine le journal à heures journal cœur nuit heures enquête ça</desc>
+  </programme>
+  <programme start="20261209130000 +0100" stop="20261209135500 +0100" channel="ch14.fr">
+    <title lang="fr">de de cœur</title>
+    <desc lang="fr">heures été série enquête vingt journal météo magazine la documentaire été la de sport cœur été enquête nuit heures vingt vingt à journal vingt nuit série documentaire heures ça été où météo cœur le journal</desc>
+  </programme>
+  <programme start="20261209140000 +0100" stop="20261209145500 +0100" channel="ch12.fr">
+    <title lang="fr">série le</title>
+    <desc lang="fr">nuit cœur vingt à cœur série été de la magazine film vingt l'écran de cœur l'écran à ça journal magazine documentaire sport journal série heures météo journal heures nuit documentaire l'écran heures série vingt série ça</desc>
+  </programme>
+  <programme start="20261209150000 +0100" stop="20261209155500 +0100" channel="ch37.fr">
+    <title lang="fr">à documentaire série</title>
+    <desc lang="fr">été cœur vingt vingt sport nuit à heures à météo vingt vingt série magazine</desc>
+  </programme>
+  <programme start="20261209160000 +0100" stop="20261209165500 +0100" channel="ch34.fr">
+    <title lang="fr">été où l'écran journal enquête</title>
+    <desc lang="fr">l'écran le enquête météo la été l'écran la à série série météo l'écran journal journal vingt à ça de magazine où ça sport</desc>
+  </programme>
+  <programme start="20261209170000 +0100" stop="20261209175500 +0100" channel="ch20.fr">
+    <title lang="fr">la journal</title>
+    <desc lang="fr">le cœur la la le l'écran vingt cœur film cœur ça été cœur vingt</desc>
+  </programme>
+  <programme start="20261209180000 +0100" stop="20261209185500 +0100" channel="ch24.fr">
+    <title lang="fr">de de l'écran</title>
+    <desc lang="fr">série film magazine la documentaire l'écran cœur ça été</desc>
+  </programme>
+  <programme start="20261209190000 +0100" stop="20261209195500 +0100" channel="ch18.fr">
+    <title lang="fr">film été sport film</title>
+    <desc lang="fr">vingt la journal film à été journal la vingt cœur</desc>
+  </programme>
+  <programme start="20261209200000 +0100" stop="20261209205500 +0100" channel="ch5.fr">
+    <title lang="fr">météo sport la météo</title>
+    <desc lang="fr">où sport sport heures cœur vingt enquête à série</desc>
+  </programme>
+  <programme start="20261209210000 +0100" stop="20261209215500 +0100" channel="ch6.fr">
+    <title lang="fr">le magazine</title>
+    <desc lang="fr">magazine ça le l'écran été documentaire magazine l'écran à le l'écran série enquête heures film de enquête de de à météo vingt de</desc>
+  </programme>
+  <programme start="20261209220000 +0100" stop="20261209225500 +0100" channel="ch26.fr">
+    <title lang="fr">documentaire été l'écran</title>
+    <desc lang="fr">film le le été heures sport le à de la magazine magazine documentaire météo enquête l'écran heures le enquête été sport sport ça sport cœur heures documentaire</desc>
+  </programme>
+  <programme start="20261209230000 +0100" stop="20261209235500 +0100" channel="ch1.fr">
+    <title lang="fr">enquête de série</title>
+    <desc lang="fr">été où l'écran à où à été série nuit journal journal série enquête l'écran heures</desc>
+  </programme>
+  <programme start="20261210000000 +0100" stop="20261210005500 +0100" channel="ch25.fr">
+    <title lang="fr">vingt le</title>
+    <desc lang="fr">le météo vingt documentaire enquête documentaire sport où vingt vingt série vingt été série la enquête documentaire le journal documentaire cœur heures l'écran été série météo enquête heures journal</desc>
+  </programme>
+  <programme start="20261210010000 +0100" stop="20261210015500 +0100" channel="ch36.fr">
+    <title lang="fr">heures météo de film</title>
+    <desc lang="fr">où où série météo enquête à ça météo vingt magazine série journal météo le vingt le documentaire l'écran cœur documentaire journal l'écran de la où</desc>
+  </programme>
+  <programme start="20261210020000 +0100" stop="20261210025500 +0100" channel="ch15.fr">
+    <title lang="fr">série météo enquête où film</title>
+    <desc lang="fr">le nuit série nuit l'écran série à météo</desc>
+  </programme>
+  <programme start="20261210030000 +0100" stop="20261210035500 +0100" channel="ch6.fr">
+    <title lang="fr">journal enquête ça</title>
+    <desc lang="fr">sport magazine enquête de documentaire nuit enquête nuit vingt le la nuit</desc>
+  </programme>
+  <programme start="20261210040000 +0100" stop="20261210045500 +0100" channel="ch0.fr">
+    <title lang="fr">ça à à ça</title>
+    <desc lang="fr">vingt film heures enquête documentaire à l'écran la été l'écran documentaire la magazine cœur le nuit cœur à magazine de série l'écran enquête journal magazine ça sport vingt été la</desc>
+  </programme>
+  <programme start="20261210050000 +0100" stop="20261210055500 +0100" channel="ch13.fr">
+    <title lang="fr">où journal documentaire</title>
+    <desc lang="fr">où enquête été magazine film magazine enquête enquête la le la vingt où l'écran été film météo sport l'écran où film documentaire vingt vingt où nuit ça nuit où été sport</desc>
+  </programme>
+  <programme start="20261210060000 +0100" stop="20261210065500 +0100" channel="ch23.fr">
+    <title lang="fr">météo enquête</title>
+    <desc lang="fr">où météo nuit été la film où documentaire journal le enquête la heures nuit où été sport film sport documentaire vingt magazine à film vingt cœur de heures</desc>
+  </programme>
+  <programme start="20261210070000 +0100" stop="20261210075500 +0100" channel="ch3.fr">
+    <title lang="fr">météo enquête l'écran série magazine</title>
+    <desc lang="fr">magazine film ça météo de ça documentaire vingt nuit sport météo sport ça journal été à le la nuit été journal la documentaire</desc>
+  </programme>
+  <programme start="20261210080000 +0100" stop="20261210085500 +0100" channel="ch19.fr">
+    <title lang="fr">heures l'écran magazine</title>
+    <desc lang="fr">la ça nuit météo ça le enquête la journal documentaire de sport série cœur de sport vingt heures de série</desc>
+  </programme>
+  <programme start="20261210090000 +0100" stop="20261210095500 +0100" channel="ch36.fr">
+    <title lang="fr">enquête de enquête</title>
+    <desc lang="fr">l'écran heures cœur à film ça la heures magazine ça où la sport sport film cœur l'écran cœur enquête documentaire météo été heures cœur ça la heures</desc>
+  </programme>
+  <programme start="20261210100000 +0100" stop="20261210105500 +0100" channel="ch27.fr">
+    <title lang="fr">météo magazine sport vingt</title>
+    <desc lang="fr">où nuit météo vingt heures enquête l'écran vingt de journal de l'écran ça l'écran été magazine à la le été le enquête journal documentaire cœur sport</desc>
+  </programme>
+  <programme start="20261210110000 +0100" stop="20261210115500 +0100" channel="ch34.fr">
+    <title lang="fr">magazine série magazine documentaire le</title>
+    <desc lang="fr">sport été ça vingt l'écran enquête journal magazine de documentaire le série été film heures magazine météo l'écran ça l'écran où magazine cœur de ça cœur cœur le journal sport documentaire météo heures où nuit documentaire sport</desc>
+  </programme>
+  <programme start="20261210120000 +0100" stop="20261210125500 +0100" channel="ch39.fr">
+    <title lang="fr">enquête nuit la où</title>
+    <desc lang="fr">l'écran où journal film nuit sport vingt vingt documentaire vingt journal enquête été été été vingt documentaire film été ça météo été</desc>
+  </programme>
+  <programme start="20261210130000 +0100" stop="20261210135500 +0100" channel="ch27.fr">
+    <title lang="fr">où cœur ça vingt</title>
+    <desc lang="fr">de documentaire heures film film où de météo le de série l'écran série journal été la heures le ça cœur cœur</desc>
+  </programme>
+  <programme start="20261210140000 +0100" stop="20261210145500 +0100" channel="ch3.fr">
+    <title lang="fr">de où heures</title>
+    <desc lang="fr">à série série heures le été météo où film magazine sport série été journal journal magazine à météo de enquête film l'écran journal</desc>
+  </programme>
+  <programme start="20261210150000 +0100" stop="20261210155500 +0100" channel="ch21.fr">
+    <title lang="fr">l'écran cœur</title>
+    <desc lang="fr">météo à sport météo film heures cœur à documentaire de documentaire ça série le documentaire enquête été cœur ça enquête magazine le où documentaire vingt cœur où journal de cœur enquête la</desc>
+  </programme>
+  <programme start="20261210160000 +0100" stop="20261210165500 +0100" channel="ch17.fr">
+    <title lang="fr">sport heures où la magazine</title>
+    <desc lang="fr">où à documentaire l'écran vingt à météo nuit à heures journal film film nuit série série ça vingt</desc>
+  </programme>
+  <programme start="20261210170000 +0100" stop="20261210175500 +0100" channel="ch6.fr">
+    <title lang="fr">de ça météo sport</title>
+    <desc lang="fr">sport série où magazine météo cœur film sport enquête série heures sport magazine de vingt</desc>
+  </programme>
+  <programme start="20261210180000 +0100" stop="20261210185500 +0100" channel="ch32.fr">
+    <title lang="fr">à à enquête le</title>
+    <desc lang="fr">vingt nuit la magazine heures de où ça où enquête l'écran ça météo ça documentaire été de vingt documentaire à où</desc>
+  </programme>
+  <programme start="20261210190000 +0100" stop="20261210195500 +0100" channel="ch26.fr">
+    <title lang="fr">heures météo film heures</title>
+    <desc lang="fr">enquête vingt série heures documentaire vingt série le magazine de</desc>
+  </programme>
+  <programme start="20261210200000 +0100" stop="20261210205500 +0100" channel="ch18.fr">
+    <title lang="fr">heures série série ça cœur</title>
+    <desc lang="fr">sport été nuit heures magazine enquête l'écran série à série heures de sport où heures journal sport nuit série nuit magazine où de enquête où journal été la ça</desc>
+  </programme>
+  <programme start="20261210210000 +0100" stop="20261210215500 +0100" channel="ch33.fr">
+    <title lang="fr">heures journal</title>
+    <desc lang="fr">de enquête ça nuit documentaire heures météo heures cœur magazine cœur météo magazine journal</desc>
+  </programme>
+  <programme start="20261210220000 +0100" stop="20261210225500 +0100" channel="ch13.fr">
+    <title lang="fr">le magazine la la</title>
+    <desc lang="fr">le de enquête documentaire documentaire l'écran journal documentaire météo nuit de nuit ça cœur enquête de film vingt série enquête été l'écran à à sport enquête le heures de cœur la</desc>
+  </programme>
+  <programme start="20261210230000 +0100" stop="20261210235500 +0100" channel="ch26.fr">
+    <title lang="fr">le ça l'écran</title>
+    <desc lang="fr">documentaire la nuit cœur où météo de magazine nuit enquête le</desc>
+  </programme>
+  <programme start="20261211000000 +0100" stop="20261211005500 +0100" channel="ch32.fr">
+    <title lang="fr">cœur nuit</title>
+    <desc lang="fr">météo la documentaire où sport nuit où l'écran vingt heures ça été la heures enquête la météo magazine film magazine magazine ça le documentaire de l'écran le été heures la le ça à</desc>
+  </programme>
+  <programme start="20261211010000 +0100" stop="20261211015500 +0100" channel="ch28.fr">
+    <title lang="fr">enquête enquête nuit</title>
+    <desc lang="fr">documentaire film film le nuit de journal la série journal le été le magazine magazine nuit météo météo le magazine vingt où sport série le à heures ça sport journal documentaire cœur documentaire documentaire le</desc>
+  </programme>
+  <programme start="20261211020000 +0100" stop="20261211025500 +0100" channel="ch3.fr">
+    <title lang="fr">à météo enquête</title>
+    <desc lang="fr">magazine vingt ça de à sport nuit vingt série de à nuit magazine à</desc>
+  </programme>
+  <programme start="20261211030000 +0100" stop="20261211035500 +0100" channel="ch7.fr">
+    <title lang="fr">sport heures</title>
+    <desc lang="fr">sport film sport la série journal l'écran sport où enquête à sport heures météo été la la journal la nuit la de ça été sport sport à</desc>
+  </programme>
+  <programme start="20261211040000 +0100" stop="20261211045500 +0100" channel="ch10.fr">
+    <title lang="fr">la ça enquête journal la</title>
+    <desc lang="fr">l'écran journal vingt la magazine vingt série journal magazine</desc>
+  </programme>
+  <programme start="20261211050000 +0100" stop="20261211055500 +0100" channel="ch37.fr">
+    <title lang="fr">nuit nuit</title>
+    <desc lang="fr">sport été nuit météo documentaire ça journal cœur le la ça journal</desc>
+  </programme>
+  <programme start="20261211060000 +0100" stop="20261211065500 +0100" channel="ch8.fr">
+    <title lang="fr">heures journal</title>
+    <desc lang="fr">où l'écran été de documentaire nuit film nuit film vingt cœur de ça de journal film heures</desc>
+  </programme>
+  <programme start="20261211070000 +0100" stop="20261211075500 +0100" channel="ch7.fr">
+    <title lang="fr">cœur cœur</title>
+    <desc lang="fr">de de le heures le film le film vingt l'écran ça nuit magazine cœur documentaire journal météo de où où de série à météo journal journal l'écran film météo la journal journal</desc>
+  </programme>
+  <programme start="20261211080000 +0100" stop="20261211085500 +0100" channel="ch7.fr">
+    <title lang="fr">magazine la enquête le</title>
+    <desc lang="fr">cœur météo vingt journal météo été l'écran été le où série où où le heures film sport météo vingt sport été magazine série la série film l'écran journal cœur</desc>
+  </programme>
+  <programme start="20261211090000 +0100" stop="20261211095500 +0100" channel="ch21.fr">
+    <title lang="fr">météo série journal</title>
+    <desc lang="fr">été cœur heures été vingt sport à météo journal la documentaire ça l'écran cœur le sport documentaire été où nuit vingt journal la</desc>
+  </programme>
+  <programme start="20261211100000 +0100" stop="20261211105500 +0100" channel="ch22.fr">
+    <title lang="fr">enquête vingt</title>
+    <desc lang="fr">le ça film météo enquête heures où vingt l'écran à de sport</desc>
+  </programme>
+  <programme start="20261211110000 +0100" stop="20261211115500 +0100" channel="ch25.fr">
+    <title lang="fr">documentaire enquête le</title>
+    <desc lang="fr">magazine vingt série à où cœur ça météo à film film film où film ça vingt la à vingt à météo l'écran été</desc>
+  </programme>
+  <programme start="20261211120000 +0100" stop="20261211125500 +0100" channel="ch8.fr">
+    <title lang="fr">magazine cœur nuit vingt</title>
+    <desc lang="fr">la enquête série où où à cœur film vingt</desc>
+  </programme>
+  <programme start="20261211130000 +0100" stop="20261211135500 +0100" channel="ch18.fr">
+    <title lang="fr">ça météo où</title>
+    <desc lang="fr">sport à où documentaire à à été enquête</desc>
+  </programme>
+  <programme start="20261211140000 +0100" stop="20261211145500 +0100" channel="ch10.fr">
+    <title lang="fr">journal la journal</title>
+    <desc lang="fr">de journal sport la à journal l'écran météo le série journal heures été à sport film heures sport enquête à enquête météo cœur le</desc>
+  </programme>
+  <programme start="20261211150000 +0100" stop="20261211155500 +0100" channel="ch22.fr">
+    <title lang="fr">cœur journal</title>
+    <desc lang="fr">météo cœur heures la magazine sport nuit de série à nuit ça ça ça de à</desc>
+  </programme>
+  <programme start="20261211160000 +0100" stop="20261211165500 +0100" channel="ch2.fr">
+    <title lang="fr">de à à de de</title>
+    <desc lang="fr">la cœur documentaire où à ça ça été cœur série série à vingt météo cœur où film l'écran de été le l'écran</desc>
+  </programme>
+  <programme start="20261211170000 +0100" stop="20261211175500 +0100" channel="ch29.fr">
+    <title lang="fr">journal à</title>
+    <desc lang="fr">série le enquête la à heures le enquête</desc>
+  </programme>
+  <programme start="20261211180000 +0100" stop="20261211185500 +0100" channel="ch27.fr">
+    <title lang="fr">série heures</title>
+    <desc lang="fr">de série vingt nuit météo série le où météo</desc>
+  </programme>
+  <programme start="20261211190000 +0100" stop="20261211195500 +0100" channel="ch9.fr">
+    <title lang="fr">l'écran l'écran l'écran à</title>
+    <desc lang="fr">de météo enquête film journal film sport où film la vingt ça météo heures météo film de série l'écran</desc>
+  </programme>
+  <programme start="20261211200000 +0100" stop="20261211205500 +0100" channel="ch15.fr">
+    <title lang="fr">à série magazine série ça</title>
+    <desc lang="fr">sport film enquête heures la le ça cœur vingt le journal météo documentaire été la l'écran nuit à la série de magazine nuit ça</desc>
+  </programme>
+  <programme start="20261211210000 +0100" stop="20261211215500 +0100" channel="ch17.fr">
+    <title lang="fr">été enquête la</title>
+    <desc lang="fr">nuit magazine météo film série à enquête la nuit enquête vingt la nuit à enquête vingt enquête sport ça</desc>
+  </programme>
+  <programme start="20261211220000 +0100" stop="20261211225500 +0100" channel="ch28.fr">
+    <title lang="fr">nuit film nuit</title>
+    <desc lang="fr">magazine à film de le météo documentaire journal série série le nuit série été été série enquête où documentaire où où sport météo la ça magazine série ça</desc>
+  </programme>
+  <programme start="20261211230000 +0100" stop="20261211235500 +0100" channel="ch7.fr">
+    <title lang="fr">cœur sport météo</title>
+    <desc lang="fr">ça de où cœur nuit nuit le journal ça à cœur journal ça ça de journal enquête sport la journal</desc>
+  </programme>
+  <programme start="20261212000000 +0100" stop="20261212005500 +0100" channel="ch38.fr">
+    <title lang="fr">la ça</title>
+    <desc lang="fr">de à été cœur de enquête l'écran de de de la ça ça nuit heures météo</desc>
+  </programme>
+  <programme start="20261212010000 +0100" stop="20261212015500 +0100" channel="ch24.fr">
+    <title lang="fr">journal à vingt journal magazine</title>
+    <desc lang="fr">cœur où le été journal film journal l'écran météo magazine où sport sport enquête le où journal série nuit journal</desc>
+  </programme>
+  <programme start="20261212020000 +0100" stop="20261212025500 +0100" channel="ch17.fr">
+    <title lang="fr">nuit sport la magazine à</title>
+    <desc lang="fr">journal le nuit le documentaire été enquête à l'écran cœur journal heures série sport la journal cœur nuit magazine enquête heures</desc>
+  </programme>
+  <programme start="20261212030000 +0100" stop="20261212035500 +0100" channel="ch18.fr">
+    <title lang="fr">série documentaire à</title>
+    <desc lang="fr">météo nuit magazine série documentaire nuit ça météo le magazine documentaire enquête été heures cœur l'écran heures ça à enquête magazine de été heures sport magazine magazine sport l'écran enquête documentaire documentaire enquête série</desc>
+  </programme>
+  <programme start="20261212040000 +0100" stop="20261212045500 +0100" channel="ch39.fr">
+    <title lang="fr">série où documentaire enquête enquête</title>
+    <desc lang="fr">de heures documentaire film film film série enquête à sport le ça à enquête où vingt de journal de documentaire</desc>
+  </programme>
+  <programme start="20261212050000 +0100" stop="20261212055500 +0100" channel="ch31.fr">
+    <title lang="fr">heures enquête sport de documentaire</title>
+    <desc lang="fr">été heures nuit enquête nuit magazine film l'écran heures la heures nuit l'écran sport journal été enquête sport à heures où série été à journal où magazine ça</desc>
+  </programme>
+  <programme start="20261212060000 +0100" stop="20261212065500 +0100" channel="ch31.fr">
+    <title lang="fr">cœur météo vingt</title>
+    <desc lang="fr">été nuit film été sport le été sport à magazine nuit cœur magazine de été à cœur où nuit été ça série magazine cœur journal magazine où magazine magazine série à à de journal cœur l'écran</desc>
+  </programme>
+  <programme start="20261212070000 +0100" stop="20261212075500 +0100" channel="ch31.fr">
+    <title lang="fr">sport enquête</title>
+    <desc lang="fr">documentaire sport heures heures le cœur où été la nuit la magazine le heures nuit de enquête sport ça film série film</desc>
+  </programme>
+  <programme start="20261212080000 +0100" stop="20261212085500 +0100" channel="ch21.fr">
+    <title lang="fr">à enquête</title>
+    <desc lang="fr">ça série l'écran cœur cœur vingt cœur journal nuit la à à série à film heures</desc>
+  </programme>
+  <programme start="20261212090000 +0100" stop="20261212095500 +0100" channel="ch1.fr">
+    <title lang="fr">à la la de documentaire</title>
+    <desc lang="fr">sport météo été où vingt magazine météo cœur sport vingt vingt magazine vingt enquête cœur film journal magazine magazine où</desc>
+  </programme>
+  <programme start="20261212100000 +0100" stop="20261212105500 +0100" channel="ch16.fr">
+    <title lang="fr">le l'écran sport à magazine</title>
+    <desc lang="fr">cœur nuit été à le à film heures série météo la série documentaire météo le journal météo l'écran enquête heures météo heures météo à nuit sport enquête sport ça à</desc>
+  </programme>
+  <programme start="20261212110000 +0100" stop="20261212115500 +0100" channel="ch19.fr">
+    <title lang="fr">météo documentaire vingt où</title>
+    <desc lang="fr">l'écran où journal la à été magazine ça journal sport la film l'écran la</desc>
+  </programme>
+  <programme start="20261212120000 +0100" stop="20261212125500 +0100" channel="ch34.fr">
+    <title lang="fr">magazine cœur été l'écran de</title>
+    <desc lang="fr">cœur le nuit enquête vingt sport vingt été journal nuit météo film la film à à ça météo ça cœur sport documentaire série l'écran ça la film heures documentaire cœur enquête vingt météo</desc>
+  </programme>
+  <programme start="20261212130000 +0100" stop="20261212135500 +0100" channel="ch30.fr">
+    <title lang="fr">magazine film</title>
+    <desc lang="fr">à documentaire sport magazine journal à sport de</desc>
+  </programme>
+  <programme start="20261212140000 +0100" stop="20261212145500 +0100" channel="ch5.fr">
+    <title lang="fr">sport film l'écran heures cœur</title>
+    <desc lang="fr">la enquête où cœur l'écran la été la météo le documentaire magazine nuit cœur vingt vingt série</desc>
+  </programme>
+  <programme start="20261212150000 +0100" stop="20261212155500 +0100" channel="ch16.fr">
+    <title lang="fr">série heures météo météo ça</title>
+    <desc lang="fr">série magazine série de le magazine journal sport de la magazine film</desc>
+  </programme>
+  <programme start="20261212160000 +0100" stop="20261212165500 +0100" channel="ch16.fr">
+    <title lang="fr">été enquête</title>
+    <desc lang="fr">de l'écran documentaire ça été enquête où à vingt météo météo film heures été de de nuit où magazine vingt journal sport été nuit l'écran ça l'écran</desc>
+  </programme>
+  <programme start="20261212170000 +0100" stop="20261212175500 +0100" channel="ch16.fr">
+    <title lang="fr">heures série sport</title>
+    <desc lang="fr">série heures magazine météo magazine série été enquête cœur de cœur enquête cœur à vingt ça ça été été le à documentaire série magazine où série de cœur</desc>
+  </programme>
+  <programme start="20261212180000 +0100" stop="20261212185500 +0100" channel="ch4.fr">
+    <title lang="fr">documentaire la film cœur</title>
+    <desc lang="fr">l'écran été heures de l'écran la nuit été vingt heures l'écran sport météo magazine où la magazine heures heures météo film film vingt où enquête été le enquête journal enquête</desc>
+  </programme>
+  <programme start="20261212190000 +0100" stop="20261212195500 +0100" channel="ch37.fr">
+    <title lang="fr">le où</title>
+    <desc lang="fr">journal cœur à enquête cœur magazine l'écran nuit vingt l'écran cœur où magazine été météo journal film enquête où sport cœur de série l'écran documentaire</desc>
+  </programme>
+  <programme start="20261212200000 +0100" stop="20261212205500 +0100" channel="ch12.fr">
+    <title lang="fr">enquête heures</title>
+    <desc lang="fr">vingt été à la où le heures ça sport vingt l'écran journal enquête nuit journal documentaire magazine heures cœur sport l'écran ça été magazine vingt nuit été de heures été cœur série ça</desc>
+  </programme>
+  <programme start="20261212210000 +0100" stop="20261212215500 +0100" channel="ch29.fr">
+    <title lang="fr">le météo</title>
+    <desc lang="fr">l'écran film vingt magazine ça film film météo l'écran nuit nuit documentaire le à l'écran film météo journal nuit de sport l'écran l'écran magazine vingt la nuit heures à de documentaire ça ça l'écran l'écran ça</desc>
+  </programme>
+  <programme start="20261212220000 +0100" stop="20261212225500 +0100" channel="ch30.fr">
+    <title lang="fr">où film la film heures</title>
+    <desc lang="fr">magazine vingt magazine à film journal été nuit l'écran nuit météo heures de où le de film vingt magazine documentaire magazine le le la vingt heures la</desc>
+  </programme>
+  <programme start="20261212230000 +0100" stop="20261212235500 +0100" channel="ch19.fr">
+    <title lang="fr">sport cœur magazine</title>
+    <desc lang="fr">où ça cœur magazine enquête enquête ça série vingt vingt nuit film le magazine été le à météo cœur de le vingt de sport</desc>
+  </programme>
+  <programme start="20261213000000 +0100" stop="20261213005500 +0100" channel="ch24.fr">
+    <title lang="fr">de journal de</title>
+    <desc lang="fr">de à magazine le le le cœur heures</desc>
+  </programme>
+  <programme start="20261213010000 +0100" stop="20261213015500 +0100" channel="ch38.fr">
+    <title lang="fr">journal magazine film cœur</title>
+    <desc lang="fr">film l'écran été vingt été de de nuit vingt à cœur</desc>
+  </programme>
+  <programme start="20261213020000 +0100" stop="20261213025500 +0100" channel="ch27.fr">
+    <title lang="fr">météo où</title>
+    <desc lang="fr">documentaire à ça ça sport vingt cœur film la vingt cœur l'écran cœur cœur ça nuit ça enquête à</desc>
+  </programme>
+  <programme start="20261213030000 +0100" stop="20261213035500 +0100" channel="ch10.fr">
+    <title lang="fr">ça magazine</title>
+    <desc lang="fr">ça où été cœur heures documentaire magazine cœur série documentaire heures où magazine à documentaire film vingt</desc>
+  </programme>
+  <programme start="20261213040000 +0100" stop="20261213045500 +0100" channel="ch13.fr">
+    <title lang="fr">où nuit</title>
+    <desc lang="fr">enquête vingt à ça heures le ça où où la la l'écran ça été vingt enquête journal été magazine où enquête série météo journal documentaire le de de magazine</desc>
+  </programme>
+  <programme start="20261213050000 +0100" stop="20261213055500 +0100" channel="ch19.fr">
+    <title lang="fr">enquête de</title>
+    <desc lang="fr">cœur le où vingt heures ça sport heures journal l'écran de sport sport sport journal météo enquête le le vingt où météo le cœur documentaire</desc>
+  </programme>
+  <programme start="20261213060000 +0100" stop="20261213065500 +0100" channel="ch3.fr">
+    <title lang="fr">la série la</title>
+    <desc lang="fr">où cœur film de série vingt vingt série magazine où heures documentaire cœur la vingt météo film été enquête</desc>
+  </programme>
+  <programme start="20261213070000 +0100" stop="20261213075500 +0100" channel="ch9.fr">
+    <title lang="fr">nuit été</title>
+    <desc lang="fr">été film ça à le documentaire la la magazine journal où sport sport série heures sport où où vingt l'écran heures nuit l'écran le météo sport où où été documentaire</desc>
+  </programme>
+  <programme start="20261213080000 +0100" stop="20261213085500 +0100" channel="ch28.fr">
+    <title lang="fr">où l'écran série à enquête</title>
+    <desc lang="fr">ça la cœur la de vingt film film journal magazine cœur sport journal documentaire été été série où l'écran la le cœur enquête le série heures enquête documentaire sport où heures</desc>
+  </programme>
+  <programme start="20261213090000 +0100" stop="20261213095500 +0100" channel="ch15.fr">
+    <title lang="fr">l'écran documentaire</title>
+    <desc lang="fr">sport série été la le à enquête de météo magazine heures météo l'écran la le nuit le nuit cœur l'écran où</desc>
+  </programme>
+  <programme start="20261213100000 +0100" stop="20261213105500 +0100" channel="ch4.fr">
+    <title lang="fr">cœur enquête</title>
+    <desc lang="fr">nuit magazine nuit la film été à ça à documentaire ça film film</desc>
+  </programme>
+  <programme start="20261213110000 +0100" stop="20261213115500 +0100" channel="ch36.fr">
+    <title lang="fr">vingt météo sport</title>
+    <desc lang="fr">l'écran film documentaire été film ça enquête été film documentaire film à été l'écran heures à journal ça météo film nuit nuit météo journal ça</desc>
+  </programme>
+  <programme start="20261213120000 +0100" stop="20261213125500 +0100" channel="ch29.fr">
+    <title lang="fr">documentaire enquête</title>
+    <desc lang="fr">magazine magazine sport le sport à film où série été enquête à nuit nuit le été journal sport documentaire le enquête heures documentaire série vingt documentaire vingt de cœur documentaire l'écran heures météo la</desc>
+  </programme>
+  <programme start="20261213130000 +0100" stop="20261213135500 +0100" channel="ch21.fr">
+    <title lang="fr">l'écran l'écran série nuit</title>
+    <desc lang="fr">série sport l'écran de ça à l'écran météo magazine sport documentaire vingt sport magazine nuit vingt à le l'écran journal enquête de vingt nuit</desc>
+  </programme>
+  <programme start="20261213140000 +0100" stop="20261213145500 +0100" channel="ch26.fr">
+    <title lang="fr">vingt heures le le série</title>
+    <desc lang="fr">enquête l'écran où été série enquête cœur heures vingt magazine à été série journal l'écran le documentaire</desc>
+  </programme>
+  <programme start="20261213150000 +0100" stop="20261213155500 +0100" channel="ch8.fr">
+    <title lang="fr">vingt de</title>
+    <desc lang="fr">nuit vingt la série documentaire enquête ça où l'écran cœur la de série enquête de où nuit</desc>
+  </programme>
+  <programme start="20261213160000 +0100" stop="20261213165500 +0100" channel="ch12.fr">
+    <title lang="fr">été l'écran</title>
+    <desc lang="fr">où la ça sport journal vingt magazine sport heures à série ça de vingt ça à enquête</desc>
+  </programme>
+  <programme start="20261213170000 +0100" stop="20261213175500 +0100" channel="ch5.fr">
+    <title lang="fr">le de</title>
+    <desc lang="fr">film l'écran où de film l'écran documentaire ça magazine la série à cœur à de ça météo l'écran magazine film vingt météo de série enquête où journal le à météo journal vingt enquête série</desc>
+  </programme>
+  <programme start="20261213180000 +0100" stop="20261213185500 +0100" channel="ch32.fr">
+    <title lang="fr">journal heures journal journal</title>
+    <desc lang="fr">magazine sport l'écran de l'écran la journal de documentaire</desc>
+  </programme>
+  <programme start="20261213190000 +0100" stop="20261213195500 +0100" channel="ch0.fr">
+    <title lang="fr">à enquête à enquête</title>
+    <desc lang="fr">à l'écran heures à de enquête cœur magazine série été enquête enquête nuit cœur</desc>
+  </programme>
+  <programme start="20261213200000 +0100" stop="20261213205500 +0100" channel="ch23.fr">
+    <title lang="fr">la météo magazine documentaire nuit</title>
+    <desc lang="fr">à documentaire le le le cœur documentaire été journal nuit l'écran ça la le magazine vingt série enquête été nuit sport où nuit sport à enquête documentaire</desc>
+  </programme>
+  <programme start="20261213210000 +0100" stop="20261213215500 +0100" channel="ch25.fr">
+    <title lang="fr">magazine vingt sport nuit</title>
+    <desc lang="fr">où vingt sport le heures sport film sport ça documentaire magazine sport le ça nuit de la cœur enquête à heures heures documentaire météo</desc>
+  </programme>
+  <programme start="20261213220000 +0100" stop="20261213225500 +0100" channel="ch2.fr">
+    <title lang="fr">cœur ça la vingt la</title>
+    <desc lang="fr">série le documentaire heures série ça cœur journal où la la où vingt série journal cœur film météo de</desc>
+  </programme>
+  <programme start="20261213230000 +0100" stop="20261213235500 +0100" channel="ch30.fr">
+    <title lang="fr">ça nuit cœur</title>
+    <desc lang="fr">de cœur où de météo nuit le nuit magazine enquête l'écran enquête magazine le nuit à série vingt été sport vingt vingt ça de</desc>
+  </programme>
+  <programme start="20261214000000 +0100" stop="20261214005500 +0100" channel="ch15.fr">
+    <title lang="fr">de série ça journal documentaire</title>
+    <desc lang="fr">le enquête cœur sport nuit documentaire sport journal la la documentaire été l'écran sport le où journal le le heures à de cœur série été de documentaire météo été ça</desc>
+  </programme>
+  <programme start="20261214010000 +0100" stop="20261214015500 +0100" channel="ch29.fr">
+    <title lang="fr">nuit la</title>
+    <desc lang="fr">où cœur été vingt sport ça à la nuit nuit le documentaire enquête film météo journal journal l'écran documentaire série été la la le ça météo où</desc>
+  </programme>
+  <programme start="20261214020000 +0100" stop="20261214025500 +0100" channel="ch17.fr">
+    <title lang="fr">de nuit sport la</title>
+    <desc lang="fr">de enquête nuit le série documentaire où ça cœur où vingt météo documentaire film vingt vingt film série sport ça été cœur nuit magazine film sport à cœur la enquête ça heures</desc>
+  </programme>
+  <programme start="20261214030000 +0100" stop="20261214035500 +0100" channel="ch31.fr">
+    <title lang="fr">vingt vingt le journal de</title>
+    <desc lang="fr">été nuit vingt série l'écran où à ça météo journal film le à documentaire nuit à le heures documentaire</desc>
+  </programme>
+  <programme start="20261214040000 +0100" stop="20261214045500 +0100" channel="ch15.fr">
+    <title lang="fr">l'écran la</title>
+    <desc lang="fr">magazine vingt cœur vingt le la été la film cœur film vingt la le où la à série magazine sport enquête où vingt été météo enquête l'écran magazine cœur</desc>
+  </programme>
+  <programme start="20261214050000 +0100" stop="20261214055500 +0100" channel="ch11.fr">
+    <title lang="fr">heures série</title>
+    <desc lang="fr">magazine vingt nuit enquête ça le météo la heures l'écran vingt heures météo cœur</desc>
+  </programme>
+  <programme start="20261214060000 +0100" stop="20261214065500 +0100" channel="ch14.fr">
+    <title lang="fr">ça à la</title>
+    <desc lang="fr">ça à sport enquête à documentaire vingt été ça de série</desc>
+  </programme>
+  <programme start="20261214070000 +0100" stop="20261214075500 +0100" channel="ch27.fr">
+    <title lang="fr">série météo enquête ça</title>
+    <desc lang="fr">nuit été la documentaire magazine la où cœur l'écran</desc>
+  </programme>
+  <programme start="20261214080000 +0100" stop="20261214085500 +0100" channel="ch30.fr">
+    <title lang="fr">enquête cœur la sport</title>
+    <desc lang="fr">heures météo le vingt à à été film journal heures magazine la le</desc>
+  </programme>
+  <programme start="20261214090000 +0100" stop="20261214095500 +0100" channel="ch29.fr">
+    <title lang="fr">documentaire vingt film</title>
+    <desc lang="fr">où enquête heures vingt météo l'écran vingt cœur ça série à à journal heures le documentaire à magazine</desc>
+  </programme>
+  <programme start="20261214100000 +0100" stop="20261214105500 +0100" channel="ch35.fr">
+    <title lang="fr">sport la où</title>
+    <desc lang="fr">de de cœur sport série de ça sport le la de magazine à où sport été l'écran cœur de ça documentaire cœur magazine ça ça heures</desc>
+  </programme>
+  <programme start="20261214110000 +0100" stop="20261214115500 +0100" channel="ch11.fr">
+    <title lang="fr">sport cœur</title>
+    <desc lang="fr">météo cœur vingt magazine série de série le le cœur série vingt sport l'écran été nuit ça enquête ça heures nuit été enquête nuit ça de météo ça cœur heures été enquête enquête à le série</desc>
+  </programme>
+  <programme start="20261214120000 +0100" stop="20261214125500 +0100" channel="ch31.fr">
+    <title lang="fr">à enquête sport l'écran</title>
+    <desc lang="fr">météo cœur ça heures magazine été la film à l'écran la où été nuit enquête vingt à le l'écran documentaire ça journal à série nuit été le sport à nuit cœur enquête l'écran</desc>
+  </programme>
+  <programme start="20261214130000 +0100" stop="20261214135500 +0100" channel="ch7.fr">
+    <title lang="fr">météo à film</title>
+    <desc lang="fr">nuit la série où l'écran où sport où la nuit série de journal magazine le vingt cœur la série enquête où sport été météo cœur vingt journal série série journal météo journal film ça sport ça</desc>
+  </programme>
+  <programme start="20261214140000 +0100" stop="20261214145500 +0100" channel="ch35.fr">
+    <title lang="fr">ça film journal</title>
+    <desc lang="fr">vingt le cœur sport sport ça vingt météo journal journal film heures série film sport la heures film documentaire enquête à</desc>
+  </programme>
+  <programme start="20261214150000 +0100" stop="20261214155500 +0100" channel="ch18.fr">
+    <title lang="fr">à où documentaire</title>
+    <desc lang="fr">le de magazine cœur film vingt l'écran à heures heures où série le de magazine été film le heures été sport cœur la de météo film heures film le film film l'écran</desc>
+  </programme>
+  <programme start="20261214160000 +0100" stop="20261214165500 +0100" channel="ch0.fr">
+    <title lang="fr">film l'écran cœur</title>
+    <desc lang="fr">à l'écran nuit météo ça heures météo où où la journal ça heures enquête</desc>
+  </programme>
+  <programme start="20261214170000 +0100" stop="20261214175500 +0100" channel="ch39.fr">
+    <title lang="fr">le météo</title>
+    <desc lang="fr">film vingt journal enquête magazine documentaire heures série ça l'écran heures documentaire sport de</desc>
+  </programme>
+  <programme start="20261214180000 +0100" stop="20261214185500 +0100" channel="ch34.fr">
+    <title lang="fr">l'écran à à l'écran le</title>
+    <desc lang="fr">sport été de magazine été documentaire enquête le été la documentaire où vingt documentaire ça de à film où cœur à sport film l'écran été à enquête la nuit la série vingt</desc>
+  </programme>
+  <programme start="20261214190000 +0100" stop="20261214195500 +0100" channel="ch23.fr">
+    <title lang="fr">le magazine sport à</title>
+    <desc lang="fr">heures magazine de ça de heures série vingt enquête l'écran à magazine ça journal météo ça l'écran été enquête la l'écran heures vingt documentaire journal été journal magazine de à</desc>
+  </programme>
+  <programme start="20261214200000 +0100" stop="20261214205500 +0100" channel="ch17.fr">
+    <title lang="fr">où vingt</title>
+    <desc lang="fr">enquête cœur sport l'écran météo film l'écran cœur sport magazine de où météo journal été été à</desc>
+  </programme>
+  <programme start="20261214210000 +0100" stop="20261214215500 +0100" channel="ch9.fr">
+    <title lang="fr">cœur heures série</title>
+    <desc lang="fr">été film à film de vingt série enquête sport à</desc>
+  </programme>
+  <programme start="20261214220000 +0100" stop="20261214225500 +0100" channel="ch16.fr">
+    <title lang="fr">journal été</title>
+    <desc lang="fr">ça de enquête sport à série été nuit à été enquête vingt vingt film de ça</desc>
+  </programme>
+  <programme start="20261214230000 +0100" stop="20261214235500 +0100" channel="ch35.fr">
+    <title lang="fr">série documentaire magazine sport</title>
+    <desc lang="fr">heures enquête vingt la météo la de de série film film sport vingt vingt série nuit enquête</desc>
+  </programme>
+  <programme start="20261215000000 +0100" stop="20261215005500 +0100" channel="ch36.fr">
+    <title lang="fr">l'écran nuit été le le</title>
+    <desc lang="fr">série l'écran à où à la à série enquête film série série heures cœur sport sport été la journal à magazine été heures heures nuit ça météo le été nuit où sport film la</desc>
+  </programme>
+  <programme start="20261215010000 +0100" stop="20261215015500 +0100" channel="ch28.fr">
+    <title lang="fr">enquête enquête été</title>
+    <desc lang="fr">ça heures été journal météo de où journal vingt</desc>
+  </programme>
+  <programme start="20261215020000 +0100" stop="20261215025500 +0100" channel="ch23.fr">
+    <title lang="fr">de de magazine</title>
+    <desc lang="fr">ça heures enquête vingt film documentaire ça série série sport à météo heures magazine l'écran magazine la journal série de le à de sport sport</desc>
+  </programme>
+  <programme start="20261215030000 +0100" stop="20261215035500 +0100" channel="ch4.fr">
+    <title lang="fr">la série météo cœur</title>
+    <desc lang="fr">la magazine météo météo de magazine cœur journal vingt de heures documentaire où nuit ça heures enquête heures film nuit heures sport magazine l'écran journal l'écran heures</desc>
+  </programme>
+  <programme start="20261215040000 +0100" stop="20261215045500 +0100" channel="ch14.fr">
+    <title lang="fr">à série</title>
+    <desc lang="fr">météo heures heures magazine série nuit journal de météo ça météo cœur sport vingt magazine où enquête météo nuit magazine été le sport heures journal la magazine le</desc>
+  </programme>
+  <programme start="20261215050000 +0100" stop="20261215055500 +0100" channel="ch19.fr">
+    <title lang="fr">l'écran où magazine journal vingt</title>
+    <desc lang="fr">où où à de film vingt météo météo sport journal journal enquête cœur l'écran magazine journal l'écran la nuit ça enquête l'écran</desc>
+  </programme>
+  <programme start="20261215060000 +0100" stop="20261215065500 +0100" channel="ch10.fr">
+    <title lang="fr">ça film de à de</title>
+    <desc lang="fr">film magazine sport enquête sport cœur film journal magazine heures de cœur enquête où documentaire</desc>
+  </programme>
+  <programme start="20261215070000 +0100" stop="20261215075500 +0100" channel="ch12.fr">
+    <title lang="fr">vingt journal</title>
+    <desc lang="fr">magazine l'écran heures météo vingt météo enquête où le météo nuit enquête heures le météo vingt l'écran le à série de de l'écran ça à le film l'écran nuit à été météo série le enquête documentaire journal</desc>
+  </programme>
+  <programme start="20261215080000 +0100" stop="20261215085500 +0100" channel="ch14.fr">
+    <title lang="fr">l'écran ça magazine de le</title>
+    <desc lang="fr">enquête journal nuit le journal série à été journal été</desc>
+  </programme>
+  <programme start="20261215090000 +0100" stop="20261215095500 +0100" channel="ch2.fr">
+    <title lang="fr">film cœur magazine</title>
+    <desc lang="fr">journal enquête sport cœur météo heures nuit la documentaire ça magazine heures de cœur vingt la de série heures ça l'écran l'écran heures la magazine cœur film nuit</desc>
+  </programme>
+  <programme start="20261215100000 +0100" stop="20261215105500 +0100" channel="ch36.fr">
+    <title lang="fr">enquête série la l'écran</title>
+    <desc lang="fr">été film la été magazine sport sport vingt journal film sport cœur journal la le à été météo la où sport à cœur magazine à magazine documentaire vingt cœur</desc>
+  </programme>
+  <programme start="20261215110000 +0100" stop="20261215115500 +0100" channel="ch4.fr">
+    <title lang="fr">cœur où</title>
+    <desc lang="fr">météo le la l'écran enquête film de l'écran série le documentaire où météo heures série</desc>
+  </programme>
+  <programme start="20261215120000 +0100" stop="20261215125500 +0100" channel="ch33.fr">
+    <title lang="fr">documentaire météo enquête</title>
+    <desc lang="fr">documentaire où journal le à série où la où été à météo de</desc>
+  </programme>
+  <programme start="20261215130000 +0100" stop="20261215135500 +0100" channel="ch23.fr">
+    <title lang="fr">la heures journal</title>
+    <desc lang="fr">la nuit l'écran nuit le journal enquête enquête le été de vingt magazine de la documentaire ça à cœur de à film nuit l'écran météo magazine</desc>
+  </programme>
+  <programme start="20261215140000 +0100" stop="20261215145500 +0100" channel="ch17.fr">
+    <title lang="fr">magazine à</title>
+    <desc lang="fr">l'écran vingt l'écran enquête série série magazine ça météo où à où sport nuit film cœur vingt série heures nuit le à la sport à sport</desc>
+  </programme>
+  <programme start="20261215150000 +0100" stop="20261215155500 +0100" channel="ch26.fr">
+    <title lang="fr">heures l'écran à météo l'écran</title>
+    <desc lang="fr">météo la été film été film magazine où documentaire la enquête météo où à magazine de vingt série ça</desc>
+  </programme>
+  <programme start="20261215160000 +0100" stop="20261215165500 +0100" channel="ch16.fr">
+    <title lang="fr">magazine film l'écran où</title>
+    <desc lang="fr">nuit magazine été le été nuit ça météo cœur cœur vingt nuit documentaire le ça le ça magazine film heures magazine</desc>
+  </programme>
+  <programme start="20261215170000 +0100" stop="20261215175500 +0100" channel="ch36.fr">
+    <title lang="fr">journal été ça été magazine</title>
+    <desc lang="fr">cœur série nuit ça la le magazine magazine série vingt</desc>
+  </programme>
+  <programme start="20261215180000 +0100" stop="20261215185500 +0100" channel="ch8.fr">
+    <title lang="fr">sport heures cœur</title>
+    <desc lang="fr">documentaire où série enquête de ça à été documentaire où été cœur heures à cœur série</desc>
+  </programme>
+  <programme start="20261215190000 +0100" stop="20261215195500 +0100" channel="ch29.fr">
+    <title lang="fr">heures nuit la journal heures</title>
+    <desc lang="fr">nuit où ça où été cœur l'écran été cœur enquête la où</desc>
+  </programme>
+  <programme start="20261215200000 +0100" stop="20261215205500 +0100" channel="ch8.fr">
+    <title lang="fr">nuit l'écran ça</title>
+    <desc lang="fr">heures sport ça série été série heures cœur ça la où la à documentaire le série nuit heures magazine l'écran à film où nuit</desc>
+  </programme>
+  <programme start="20261215210000 +0100" stop="20261215215500 +0100" channel="ch16.fr">
+    <title lang="fr">nuit magazine enquête été</title>
+    <desc lang="fr">l'écran la sport le magazine enquête heures ça magazine cœur le heures documentaire heures l'écran heures le journal enquête journal nuit documentaire vingt l'écran ça de l'écran</desc>
+  </programme>
+  <programme start="20261215220000 +0100" stop="20261215225500 +0100" channel="ch35.fr">
+    <title lang="fr">enquête ça ça enquête</title>
+    <desc lang="fr">à cœur où météo documentaire nuit de l'écran enquête documentaire heures enquête magazine magazine à journal où la l'écran journal cœur documentaire où documentaire enquête la été magazine</desc>
+  </programme>
+  <programme start="20261215230000 +0100" stop="20261215235500 +0100" channel="ch27.fr">
+    <title lang="fr">journal météo vingt météo</title>
+    <desc lang="fr">météo magazine l'écran l'écran ça à nuit série la la à heures enquête météo météo le vingt journal où où le série heures où sport cœur l'écran de été à vingt vingt été enquête de été</desc>
+  </programme>
+  <programme start="20261216000000 +0100" stop="20261216005500 +0100" channel="ch17.fr">
+    <title lang="fr">film enquête journal série le</title>
+    <desc lang="fr">documentaire vingt journal heures magazine ça sport vingt journal de la nuit</desc>
+  </programme>
+  <programme start="20261216010000 +0100" stop="20261216015500 +0100" channel="ch18.fr">
+    <title lang="fr">sport le où</title>
+    <desc lang="fr">de ça météo film nuit ça film magazine été de la documentaire série la série vingt</desc>
+  </programme>
+  <programme start="20261216020000 +0100" stop="20261216025500 +0100" channel="ch36.fr">
+    <title lang="fr">nuit sport</title>
+    <desc lang="fr">nuit heures vingt de à où film été sport à série à à ça nuit à où cœur météo cœur été série nuit film la ça série documentaire l'écran météo où</desc>
+  </programme>
+  <programme start="20261216030000 +0100" stop="20261216035500 +0100" channel="ch23.fr">
+    <title lang="fr">magazine l'écran</title>
+    <desc lang="fr">enquête enquête série l'écran heures la où l'écran film enquête journal la ça à été nuit l'écran enquête documentaire journal vingt à à documentaire nuit où la été ça la où</desc>
+  </programme>
+  <programme start="20261216040000 +0100" stop="20261216045500 +0100" channel="ch16.fr">
+    <title lang="fr">journal enquête vingt heures de</title>
+    <desc lang="fr">cœur la la magazine cœur film où la enquête</desc>
+  </programme>
+  <programme start="20261216050000 +0100" stop="20261216055500 +0100" channel="ch34.fr">
+    <title lang="fr">enquête journal nuit</title>
+    <desc lang="fr">film à film enquête de série ça de magazine film série nuit été à le magazine série météo série magazine ça où film ça la été enquête enquête film ça à série été météo cœur vingt été</desc>
+  </programme>
+  <programme start="20261216060000 +0100" stop="20261216065500 +0100" channel="ch39.fr">
+    <title lang="fr">journal vingt journal de</title>
+    <desc lang="fr">météo magazine le heures cœur météo de film enquête film météo la de été où journal heures cœur de de film nuit la cœur le documentaire sport vingt</desc>
+  </programme>
+  <programme start="20261216070000 +0100" stop="20261216075500 +0100" channel="ch32.fr">
+    <title lang="fr">sport la</title>
+    <desc lang="fr">été nuit cœur enquête enquête journal l'écran cœur enquête le où film ça météo magazine enquête l'écran heures vingt sport la heures l'écran enquête la nuit</desc>
+  </programme>
+  <programme start="20261216080000 +0100" stop="20261216085500 +0100" channel="ch2.fr">
+    <title lang="fr">journal série</title>
+    <desc lang="fr">le enquête où l'écran magazine été enquête magazine été sport à ça où heures de de enquête enquête magazine le nuit de série le où le journal le sport été la de été météo vingt où</desc>
+  </programme>
+  <programme start="20261216090000 +0100" stop="20261216095500 +0100" channel="ch2.fr">
+    <title lang="fr">sport documentaire l'écran</title>
+    <desc lang="fr">cœur vingt nuit à magazine heures nuit film le l'écran météo enquête enquête cœur été film magazine la cœur vingt sport l'écran documentaire ça</desc>
+  </programme>
+  <programme start="20261216100000 +0100" stop="20261216105500 +0100" channel="ch38.fr">
+    <title lang="fr">magazine l'écran le météo le</title>
+    <desc lang="fr">heures le documentaire où vingt magazine magazine heures à la le météo enquête</desc>
+  </programme>
+  <programme start="20261216110000 +0100" stop="20261216115500 +0100" channel="ch12.fr">
+    <title lang="fr">film été</title>
+    <desc lang="fr">vingt ça documentaire le magazine le le magazine cœur</desc>
+  </programme>
+  <programme start="20261216120000 +0100" stop="20261216125500 +0100" channel="ch0.fr">
+    <title lang="fr">nuit heures sport cœur</title>
+    <desc lang="fr">cœur à à vingt journal à l'écran ça cœur météo film la sport le l'écran sport documentaire vingt à</desc>
+  </programme>
+  <programme start="20261216130000 +0100" stop="20261216135500 +0100" channel="ch1.fr">
+    <title lang="fr">le heures cœur météo</title>
+    <desc lang="fr">l'écran enquête cœur le le film documentaire documentaire de cœur où la film l'écran été magazine ça ça vingt sport</desc>
+  </programme>
+  <programme start="20261216140000 +0100" stop="20261216145500 +0100" channel="ch12.fr">
+    <title lang="fr">magazine journal ça journal sport</title>
+    <desc lang="fr">journal vingt météo météo journal film sport documentaire film série de magazine où journal magazine la film météo enquête journal été où à cœur le le magazine sport heures la heures</desc>
+  </programme>
+  <programme start="20261216150000 +0100" stop="20261216155500 +0100" channel="ch23.fr">
+    <title lang="fr">sport où le cœur enquête</title>
+    <desc lang="fr">cœur heures série l'écran l'écran film le de film où série la cœur à où cœur</desc>
+  </programme>
+  <programme start="20261216160000 +0100" stop="20261216165500 +0100" channel="ch17.fr">
+    <title lang="fr">l'écran série l'écran</title>
+    <desc lang="fr">nuit cœur sport le heures cœur de météo vingt heures film l'écran</desc>
+  </programme>
+  <programme start="20261216170000 +0100" stop="20261216175500 +0100" channel="ch32.fr">
+    <title lang="fr">magazine journal le vingt</title>
+    <desc lang="fr">la vingt où été l'écran magazine heures à vingt</desc>
+  </programme>
+  <programme start="20261216180000 +0100" stop="20261216185500 +0100" channel="ch8.fr">
+    <title lang="fr">le ça cœur</title>
+    <desc lang="fr">de le été à heures enquête météo le</desc>
+  </programme>
+  <programme start="20261216190000 +0100" stop="20261216195500 +0100" channel="ch18.fr">
+    <title lang="fr">vingt météo heures</title>
+    <desc lang="fr">météo météo enquête cœur enquête la magazine heures documentaire documentaire le à heures météo cœur ça enquête vingt l'écran le la à magazine journal où film sport journal à film</desc>
+  </programme>
+  <programme start="20261216200000 +0100" stop="20261216205500 +0100" channel="ch32.fr">
+    <title lang="fr">où à</title>
+    <desc lang="fr">de la enquête de cœur enquête nuit la série film enquête sport météo film météo documentaire enquête l'écran cœur cœur de le film film météo à</desc>
+  </programme>
+  <programme start="20261216210000 +0100" stop="20261216215500 +0100" channel="ch26.fr">
+    <title lang="fr">où ça où</title>
+    <desc lang="fr">heures vingt à série documentaire enquête ça le de cœur journal de heures le vingt sport de sport magazine documentaire été magazine enquête heures cœur à nuit ça à</desc>
+  </programme>
+  <programme start="20261216220000 +0100" stop="20261216225500 +0100" channel="ch0.fr">
+    <title lang="fr">le de</title>
+    <desc lang="fr">nuit série documentaire sport la été à heures météo nuit le documentaire vingt à film où météo</desc>
+  </programme>
+  <programme start="20261216230000 +0100" stop="20261216235500 +0100" channel="ch9.fr">
+    <title lang="fr">magazine météo</title>
+    <desc lang="fr">où l'écran heures nuit documentaire série heures ça heures cœur magazine été de été la été documentaire</desc>
+  </programme>
+  <programme start="20261217000000 +0100" stop="20261217005500 +0100" channel="ch30.fr">
+    <title lang="fr">documentaire nuit</title>
+    <desc lang="fr">documentaire la météo sport documentaire météo heures le de le heures été sport enquête heures heures</desc>
+  </programme>
+  <programme start="20261217010000 +0100" stop="20261217015500 +0100" channel="ch15.fr">
+    <title lang="fr">série heures l'écran vingt cœur</title>
+    <desc lang="fr">le météo l'écran de à le film nuit été film de l'écran sport de météo</desc>
+  </programme>
+  <programme start="20261217020000 +0100" stop="20261217025500 +0100" channel="ch18.fr">
+    <title lang="fr">série journal où heures de</title>
+    <desc lang="fr">l'écran sport magazine enquête vingt documentaire film cœur enquête le journal à vingt magazine enquête film sport de</desc>
+  </programme>
+  <programme start="20261217030000 +0100" stop="20261217035500 +0100" channel="ch24.fr">
+    <title lang="fr">documentaire vingt film</title>
+    <desc lang="fr">à été météo sport film ça de série l'écran nuit vingt à sport</desc>
+  </programme>
+  <programme start="20261217040000 +0100" stop="20261217045500 +0100" channel="ch23.fr">
+    <title lang="fr">série documentaire nuit documentaire à</title>
+    <desc lang="fr">magazine film de documentaire le l'écran série été série cœur de la ça vingt heures</desc>
+  </programme>
+  <programme start="20261217050000 +0100" stop="20261217055500 +0100" channel="ch18.fr">
+    <title lang="fr">enquête journal la heures</title>
+    <desc lang="fr">à série ça magazine météo journal vingt série magazine l'écran magazine la documentaire</desc>
+  </programme>
+  <programme start="20261217060000 +0100" stop="20261217065500 +0100" channel="ch8.fr">
+    <title lang="fr">le vingt le</title>
+    <desc lang="fr">sport série l'écran journal où nuit film l'écran de documentaire magazine enquête journal où vingt cœur série cœur la de nuit ça</desc>
+  </programme>
+  <programme start="20261217070000 +0100" stop="20261217075500 +0100" channel="ch39.fr">
+    <title lang="fr">été de magazine</title>
+    <desc lang="fr">magazine documentaire sport documentaire journal documentaire cœur magazine journal nuit film de nuit vingt magazine l'écran enquête l'écran film nuit magazine où météo documentaire été à météo météo météo l'écran vingt à l'écran été météo</desc>
+  </programme>
+  <programme start="20261217080000 +0100" stop="20261217085500 +0100" channel="ch9.fr">
+    <title lang="fr">où de de l'écran</title>
+    <desc lang="fr">l'écran l'écran documentaire sport série heures série heures</desc>
+  </programme>
+  <programme start="20261217090000 +0100" stop="20261217095500 +0100" channel="ch27.fr">
+    <title lang="fr">été vingt vingt</title>
+    <desc lang="fr">de le heures le nuit l'écran enquête film film film le le à été</desc>
+  </programme>
+  <programme start="20261217100000 +0100" stop="20261217105500 +0100" channel="ch18.fr">
+    <title lang="fr">ça cœur à</title>
+    <desc lang="fr">le l'écran été le journal cœur sport de enquête cœur sport été magazine documentaire film sport vingt l'écran magazine sport journal ça film l'écran vingt vingt ça le ça cœur heures journal heures ça série</desc>
+  </programme>
+  <programme start="20261217110000 +0100" stop="20261217115500 +0100" channel="ch27.fr">
+    <title lang="fr">de film cœur</title>
+    <desc lang="fr">journal magazine été sport enquête journal météo été série documentaire magazine l'écran l'écran nuit cœur de sport documentaire série à série documentaire enquête ça où enquête de heures où enquête</desc>
+  </programme>
+  <programme start="20261217120000 +0100" stop="20261217125500 +0100" channel="ch28.fr">
+    <title lang="fr">le été vingt journal enquête</title>
+    <desc lang="fr">de l'écran heures journal heures nuit journal heures cœur documentaire la nuit série film ça vingt de série heures</desc>
+  </programme>
+  <programme start="20261217130000 +0100" stop="20261217135500 +0100" channel="ch23.fr">
+    <title lang="fr">à la heures magazine</title>
+    <desc lang="fr">le été sport heures journal ça météo ça le l'écran vingt vingt documentaire sport le journal de ça heures à la enquête cœur météo documentaire film été à série magazine été cœur journal de</desc>
+  </programme>
+  <programme start="20261217140000 +0100" stop="20261217145500 +0100" channel="ch31.fr">
+    <title lang="fr">été enquête journal journal</title>
+    <desc lang="fr">à magazine été vingt le nuit nuit vingt de été nuit la série heures été sport ça été film vingt nuit le série le sport cœur été le cœur</desc>
+  </programme>
+  <programme start="20261217150000 +0100" stop="20261217155500 +0100" channel="ch9.fr">
+    <title lang="fr">de ça été le</title>
+    <desc lang="fr">météo journal série vingt vingt à série film l'écran cœur où où vingt où vingt film documentaire enquête été cœur météo</desc>
+  </programme>
+  <programme start="20261217160000 +0100" stop="20261217165500 +0100" channel="ch35.fr">
+    <title lang="fr">série sport</title>
+    <desc lang="fr">le de météo documentaire magazine à été ça ça journal de film film documentaire l'écran enquête</desc>
+  </programme>
+  <programme start="20261217170000 +0100" stop="20261217175500 +0100" channel="ch11.fr">
+    <title lang="fr">série où</title>
+    <desc lang="fr">de documentaire cœur sport série magazine cœur à ça la série nuit cœur ça heures journal nuit où</desc>
+  </programme>
+  <programme start="20261217180000 +0100" stop="20261217185500 +0100" channel="ch12.fr">
+    <title lang="fr">météo journal la de</title>
+    <desc lang="fr">à sport où magazine à de enquête le nuit cœur été cœur le de cœur où documentaire l'écran ça film été météo été sport enquête magazine la ça film été journal cœur cœur météo l'écran</desc>
+  </programme>
+  <programme start="20261217190000 +0100" stop="20261217195500 +0100" channel="ch22.fr">
+    <title lang="fr">série magazine cœur magazine</title>
+    <desc lang="fr">cœur cœur film à l'écran journal la film la documentaire enquête cœur journal journal vingt film de film de film le le nuit nuit</desc>
+  </programme>
+  <programme start="20261217200000 +0100" stop="20261217205500 +0100" channel="ch20.fr">
+    <title lang="fr">film cœur journal vingt</title>
+    <desc lang="fr">cœur vingt de le heures l'écran le la série vingt cœur vingt enquête été série à à météo de à cœur le où été météo magazine été à la film météo à enquête le documentaire le journal</desc>
+  </programme>
+  <programme start="20261217210000 +0100" stop="20261217215500 +0100" channel="ch33.fr">
+    <title lang="fr">heures la</title>
+    <desc lang="fr">cœur enquête vingt magazine le la l'écran la de le météo série à</desc>
+  </programme>
+  <programme start="20261217220000 +0100" stop="20261217225500 +0100" channel="ch9.fr">
+    <title lang="fr">série météo nuit magazine</title>
+    <desc lang="fr">cœur l'écran le météo sport le l'écran film à sport heures ça à l'écran enquête le enquête de magazine la sport météo journal cœur journal météo sport à</desc>
+  </programme>
+  <programme start="20261217230000 +0100" stop="20261217235500 +0100" channel="ch34.fr">
+    <title lang="fr">enquête l'écran</title>
+    <desc lang="fr">où vingt nuit cœur heures sport sport cœur la</desc>
+  </programme>
+  <programme start="20261218000000 +0100" stop="20261218005500 +0100" channel="ch6.fr">
+    <title lang="fr">film série sport journal météo</title>
+    <desc lang="fr">journal à de cœur journal enquête sport ça heures vingt enquête météo été de journal vingt film où documentaire vingt documentaire magazine cœur heures de le enquête cœur où le</desc>
+  </programme>
+  <programme start="20261218010000 +0100" stop="20261218015500 +0100" channel="ch8.fr">
+    <title lang="fr">la vingt</title>
+    <desc lang="fr">film la où à été série à cœur film le la sport de série ça</desc>
+  </programme>
+  <programme start="20261218020000 +0100" stop="20261218025500 +0100" channel="ch26.fr">
+    <title lang="fr">cœur de de sport de</title>
+    <desc lang="fr">magazine nuit série nuit série cœur de magazine la sport documentaire journal nuit heures l'écran ça météo</desc>
+  </programme>
+  <programme start="20261218030000 +0100" stop="20261218035500 +0100" channel="ch36.fr">
+    <title lang="fr">journal de sport le</title>
+    <desc lang="fr">à de heures journal de vingt série de où sport enquête film ça documentaire à la ça</desc>
+  </programme>
+  <programme start="20261218040000 +0100" stop="20261218045500 +0100" channel="ch17.fr">
+    <title lang="fr">sport nuit</title>
+    <desc lang="fr">heures nuit le à vingt documentaire à cœur cœur été où enquête météo nuit le vingt cœur le l'écran journal documentaire</desc>
+  </programme>
+  <programme start="20261218050000 +0100" stop="20261218055500 +0100" channel="ch13.fr">
+    <title lang="fr">cœur la film</title>
+    <desc lang="fr">sport la été la été l'écran vingt où enquête film série ça documentaire ça été nuit journal</desc>
+  </programme>
+  <programme start="20261218060000 +0100" stop="20261218065500 +0100" channel="ch9.fr">
+    <title lang="fr">cœur vingt série série</title>
+    <desc lang="fr">film journal la le où documentaire nuit à de heures film enquête météo la nuit cœur ça heures ça le à documentaire heures été à météo enquête heures série magazine ça</desc>
+  </programme>
+  <programme start="20261218070000 +0100" stop="20261218075500 +0100" channel="ch32.fr">
+    <title lang="fr">météo film l'écran</title>
+    <desc lang="fr">cœur de magazine la film le documentaire nuit cœur de nuit enquête ça été la journal de vingt série sport journal à de magazine vingt la où de film de enquête l'écran l'écran nuit nuit</desc>
+  </programme>
+  <programme start="20261218080000 +0100" stop="20261218085500 +0100" channel="ch0.fr">
+    <title lang="fr">heures nuit heures documentaire</title>
+    <desc lang="fr">où météo journal film où sport enquête série</desc>
+  </programme>
+  <programme start="20261218090000 +0100" stop="20261218095500 +0100" channel="ch36.fr">
+    <title lang="fr">la météo vingt où</title>
+    <desc lang="fr">cœur sport météo le météo été heures série l'écran la</desc>
+  </programme>
+  <programme start="20261218100000 +0100" stop="20261218105500 +0100" channel="ch17.fr">
+    <title lang="fr">enquête vingt</title>
+    <desc lang="fr">où ça journal le film magazine été film de la de le nuit sport où documentaire la enquête documentaire ça été où nuit été cœur à de où vingt l'écran été l'écran sport magazine</desc>
+  </programme>
+  <programme start="20261218110000 +0100" stop="20261218115500 +0100" channel="ch23.fr">
+    <title lang="fr">heures vingt journal sport</title>
+    <desc lang="fr">journal sport film de sport film la journal journal sport été la météo météo documentaire magazine magazine nuit</desc>
+  </programme>
+  <programme start="20261218120000 +0100" stop="20261218125500 +0100" channel="ch4.fr">
+    <title lang="fr">l'écran à le film</title>
+    <desc lang="fr">heures nuit météo sport film l'écran à de heures film été ça nuit enquête météo journal été cœur série</desc>
+  </programme>
+  <programme start="20261218130000 +0100" stop="20261218135500 +0100" channel="ch18.fr">
+    <title lang="fr">où été documentaire</title>
+    <desc lang="fr">ça été vingt ça journal nuit météo nuit magazine cœur magazine l'écran heures été ça cœur ça été cœur où série nuit série série le été la heures</desc>
+  </programme>
+  <programme start="20261218140000 +0100" stop="20261218145500 +0100" channel="ch33.fr">
+    <title lang="fr">où nuit</title>
+    <desc lang="fr">à documentaire film vingt où sport l'écran été le</desc>
+  </programme>
+  <programme start="20261218150000 +0100" stop="20261218155500 +0100" channel="ch33.fr">
+    <title lang="fr">été série ça</title>
+    <desc lang="fr">le sport série magazine journal série à été le documentaire à documentaire où à où série vingt l'écran cœur où de sport nuit été le enquête nuit le sport l'écran où de</desc>
+  </programme>
+  <programme start="20261218160000 +0100" stop="20261218165500 +0100" channel="ch3.fr">
+    <title lang="fr">le l'écran la cœur</title>
+    <desc lang="fr">documentaire journal vingt vingt documentaire heures film film film film sport film heures heures été été film la enquête série été documentaire la documentaire l'écran journal à vingt film le de</desc>
+  </programme>
+  <programme start="20261218170000 +0100" stop="20261218175500 +0100" channel="ch18.fr">
+    <title lang="fr">vingt de</title>
+    <desc lang="fr">météo documentaire la heures météo heures journal l'écran sport journal vingt de de documentaire documentaire où la</desc>
+  </programme>
+  <programme start="20261218180000 +0100" stop="20261218185500 +0100" channel="ch28.fr">
+    <title lang="fr">série vingt</title>
+    <desc lang="fr">l'écran ça météo série où sport à vingt de l'écran magazine enquête enquête météo</desc>
+  </programme>
+  <programme start="20261218190000 +0100" stop="20261218195500 +0100" channel="ch8.fr">
+    <title lang="fr">la la ça</title>
+    <desc lang="fr">vingt heures météo vingt documentaire été magazine à heures le météo le documentaire série enquête journal ça à où magazine de ça journal documentaire où journal ça été série film film journal météo à de été</desc>
+  </programme>
+  <programme start="20261218200000 +0100" stop="20261218205500 +0100" channel="ch6.fr">
+    <title lang="fr">météo ça à à</title>
+    <desc lang="fr">été de de sport la heures film magazine journal série cœur enquête nuit</desc>
+  </programme>
+  <programme start="20261218210000 +0100" stop="20261218215500 +0100" channel="ch7.fr">
+    <title lang="fr">la série</title>
+    <desc lang="fr">la ça cœur l'écran l'écran été l'écran ça magazine été</desc>
+  </programme>
+  <programme start="20261218220000 +0100" stop="20261218225500 +0100" channel="ch24.fr">
+    <title lang="fr">à sport la</title>
+    <desc lang="fr">enquête cœur nuit cœur documentaire été ça de film nuit météo magazine heures heures l'écran le de</desc>
+  </programme>
+  <programme start="20261218230000 +0100" stop="20261218235500 +0100" channel="ch10.fr">
+    <title lang="fr">heures la journal film</title>
+    <desc lang="fr">documentaire série été le sport où heures la la à été à documentaire à de de sport le l'écran série</desc>
+  </programme>
+  <programme start="20261219000000 +0100" stop="20261219005500 +0100" channel="ch21.fr">
+    <title lang="fr">journal cœur</title>
+    <desc lang="fr">film ça à documentaire été cœur où journal nuit journal l'écran météo documentaire où à nuit magazine météo magazine série cœur</desc>
+  </programme>
+  <programme start="20261219010000 +0100" stop="20261219015500 +0100" channel="ch2.fr">
+    <title lang="fr">météo journal</title>
+    <desc lang="fr">documentaire heures film l'écran été film sport documentaire journal de ça film nuit le enquête heures ça ça de le</desc>
+  </programme>
+  <programme start="20261219020000 +0100" stop="20261219025500 +0100" channel="ch3.fr">
+    <title lang="fr">ça magazine</title>
+    <desc lang="fr">été documentaire enquête le ça ça documentaire magazine sport l'écran série</desc>
+  </programme>
+  <programme start="20261219030000 +0100" stop="20261219035500 +0100" channel="ch35.fr">
+    <title lang="fr">heures été</title>
+    <desc lang="fr">été documentaire où documentaire nuit vingt heures météo</desc>
+  </programme>
+  <programme start="20261219040000 +0100" stop="20261219045500 +0100" channel="ch9.fr">
+    <title lang="fr">série météo</title>
+    <desc lang="fr">heures sport heures de journal sport sport nuit vingt documentaire le enquête heures film</desc>
+  </programme>
+  <programme start="20261219050000 +0100" stop="20261219055500 +0100" channel="ch10.fr">
+    <title lang="fr">journal enquête le film série</title>
+    <desc lang="fr">nuit journal ça de météo série enquête nuit nuit heures enquête cœur de documentaire cœur le où magazine documentaire série sport journal</desc>
+  </programme>
+  <programme start="20261219060000 +0100" stop="20261219065500 +0100" channel="ch3.fr">
+    <title lang="fr">journal à sport</title>
+    <desc lang="fr">à cœur ça enquête la heures magazine de film le l'écran météo enquête été heures journal sport à l'écran ça ça vingt sport magazine météo nuit magazine documentaire documentaire</desc>
+  </programme>
+  <programme start="20261219070000 +0100" stop="20261219075500 +0100" channel="ch38.fr">
+    <title lang="fr">l'écran magazine ça journal</title>
+    <desc lang="fr">ça sport été documentaire cœur cœur été la série météo enquête enquête à où l'écran la à à sport à série la film nuit ça heures sport vingt journal vingt magazine</desc>
+  </programme>
+  <programme start="20261219080000 +0100" stop="20261219085500 +0100" channel="ch5.fr">
+    <title lang="fr">où sport à été</title>
+    <desc lang="fr">film le le film cœur ça sport vingt documentaire heures été série sport sport cœur documentaire</desc>
+  </programme>
+  <programme start="20261219090000 +0100" stop="20261219095500 +0100" channel="ch0.fr">
+    <title lang="fr">l'écran où heures</title>
+    <desc lang="fr">journal l'écran enquête cœur à où magazine nuit l'écran ça vingt météo le</desc>
+  </programme>
+  <programme start="20261219100000 +0100" stop="20261219105500 +0100" channel="ch5.fr">
+    <title lang="fr">documentaire série vingt l'écran la</title>
+    <desc lang="fr">la vingt série heures sport heures vingt enquête film ça journal météo journal film l'écran météo enquête documentaire nuit film journal documentaire enquête documentaire série nuit</desc>
+  </programme>
+  <programme start="20261219110000 +0100" stop="20261219115500 +0100" channel="ch15.fr">
+    <title lang="fr">heures de vingt film</title>
+    <desc lang="fr">ça de où cœur météo cœur de météo ça de film nuit à nuit ça documentaire ça heures enquête vingt météo l'écran la cœur météo sport nuit</desc>
+  </programme>
+  <programme start="20261219120000 +0100" stop="20261219125500 +0100" channel="ch16.fr">
+    <title lang="fr">documentaire cœur l'écran</title>
+    <desc lang="fr">vingt la ça où sport la la enquête vingt où sport le de film série documentaire le été l'écran de enquête nuit ça de série enquête</desc>
+  </programme>
+  <programme start="20261219130000 +0100" stop="20261219135500 +0100" channel="ch24.fr">
+    <title lang="fr">heures série</title>
+    <desc lang="fr">enquête vingt vingt journal où série à le cœur documentaire nuit la cœur</desc>
+  </programme>
+  <programme start="20261219140000 +0100" stop="20261219145500 +0100" channel="ch26.fr">
+    <title lang="fr">film l'écran l'écran</title>
+    <desc lang="fr">magazine météo série magazine le cœur sport de</desc>
+  </programme>
+  <programme start="20261219150000 +0100" stop="20261219155500 +0100" channel="ch14.fr">
+    <title lang="fr">la la heures film journal</title>
+    <desc lang="fr">nuit à la enquête journal le où été film à météo</desc>
+  </programme>
+  <programme start="20261219160000 +0100" stop="20261219165500 +0100" channel="ch17.fr">
+    <title lang="fr">ça journal le</title>
+    <desc lang="fr">ça cœur film le série de ça documentaire de nuit enquête documentaire vingt documentaire l'écran documentaire de la vingt film nuit où heures</desc>
+  </programme>
+  <programme start="20261219170000 +0100" stop="20261219175500 +0100" channel="ch17.fr">
+    <title lang="fr">documentaire heures météo vingt</title>
+    <desc lang="fr">nuit de documentaire à où été de le enquête été cœur le ça journal documentaire nuit journal heures le été série enquête de ça journal à météo vingt heures enquête vingt</desc>
+  </programme>
+  <programme start="20261219180000 +0100" stop="20261219185500 +0100" channel="ch7.fr">
+    <title lang="fr">où film magazine la</title>
+    <desc lang="fr">la l'écran film météo la météo où de série film journal documentaire de de cœur à à vingt le de nuit</desc>
+  </programme>
+  <programme start="20261219190000 +0100" stop="20261219195500 +0100" channel="ch27.fr">
+    <title lang="fr">météo vingt cœur</title>
+    <desc lang="fr">documentaire journal où l'écran été sport cœur été</desc>
+  </programme>
+  <programme start="20261219200000 +0100" stop="20261219205500 +0100" channel="ch11.fr">
+    <title lang="fr">ça la enquête série série</title>
+    <desc lang="fr">documentaire documentaire journal ça documentaire enquête vingt de où été documentaire sport la le nuit heures magazine le l'écran à</desc>
+  </programme>
+  <programme start="20261219210000 +0100" stop="20261219215500 +0100" channel="ch12.fr">
+    <title lang="fr">sport journal météo été</title>
+    <desc lang="fr">sport journal météo magazine film météo été la enquête film la heures nuit de été heures l'écran où nuit</desc>
+  </programme>
+  <programme start="20261219220000 +0100" stop="20261219225500 +0100" channel="ch5.fr">
+    <title lang="fr">heures sport de</title>
+    <desc lang="fr">cœur documentaire magazine cœur journal l'écran journal enquête à enquête vingt nuit été à l'écran le ça le à météo la de enquête</desc>
+  </programme>
+  <programme start="20261219230000 +0100" stop="20261219235500 +0100" channel="ch15.fr">
+    <title lang="fr">journal vingt</title>
+    <desc lang="fr">où sport heures journal film journal vingt de été journal l'écran enquête magazine météo nuit série vingt nuit magazine la heures heures journal série cœur à nuit cœur été à heures de journal magazine cœur</desc>
+  </programme>
+  <programme start="20261220000000 +0100" stop="20261220005500 +0100" channel="ch12.fr">
+    <title lang="fr">le film ça de magazine</title>
+    <desc lang="fr">vingt ça le enquête où documentaire météo été à où nuit été ça la série vingt heures enquête nuit cœur la où à météo enquête</desc>
+  </programme>
+  <programme start="20261220010000 +0100" stop="20261220015500 +0100" channel="ch10.fr">
+    <title lang="fr">nuit heures</title>
+    <desc lang="fr">cœur de vingt l'écran nuit magazine cœur où le sport nuit été série nuit enquête de journal le été série documentaire documentaire journal été vingt le film le été</desc>
+  </programme>
+  <programme start="20261220020000 +0100" stop="20261220025500 +0100" channel="ch36.fr">
+    <title lang="fr">à film météo à où</title>
+    <desc lang="fr">cœur où journal été heures de cœur la nuit où nuit sport magazine le</desc>
+  </programme>
+  <programme start="20261220030000 +0100" stop="20261220035500 +0100" channel="ch15.fr">
+    <title lang="fr">vingt ça documentaire nuit l'écran</title>
+    <desc lang="fr">cœur journal à nuit ça sport magazine la série la de série la série où journal vingt enquête ça la enquête documentaire l'écran à été heures heures où nuit enquête</desc>
+  </programme>
+  <programme start="20261220040000 +0100" stop="20261220045500 +0100" channel="ch21.fr">
+    <title lang="fr">magazine série série</title>
+    <desc lang="fr">l'écran sport l'écran journal vingt ça météo série cœur où météo l'écran série documentaire magazine où ça été série magazine ça film cœur heures</desc>
+  </programme>
+  <programme start="20261220050000 +0100" stop="20261220055500 +0100" channel="ch1.fr">
+    <title lang="fr">cœur où</title>
+    <desc lang="fr">journal vingt été journal la série magazine sport sport de où magazine enquête série documentaire vingt enquête ça cœur ça le série la série nuit heures été où journal enquête vingt cœur où documentaire heures cœur</desc>
+  </programme>
+  <programme start="20261220060000 +0100" stop="20261220065500 +0100" channel="ch6.fr">
+    <title lang="fr">vingt ça</title>
+    <desc lang="fr">le le à sport ça film enquête cœur ça de cœur l'écran où nuit météo nuit ça série journal enquête où documentaire à la l'écran film ça cœur ça film été</desc>
+  </programme>
+  <programme start="20261220070000 +0100" stop="20261220075500 +0100" channel="ch24.fr">
+    <title lang="fr">où été heures enquête heures</title>
+    <desc lang="fr">été magazine nuit ça à nuit film où cœur vingt ça l'écran ça enquête documentaire où la de enquête météo l'écran heures de cœur</desc>
+  </programme>
+  <programme start="20261220080000 +0100" stop="20261220085500 +0100" channel="ch25.fr">
+    <title lang="fr">série nuit série film nuit</title>
+    <desc lang="fr">film de vingt ça à météo la le météo</desc>
+  </programme>
+  <programme start="20261220090000 +0100" stop="20261220095500 +0100" channel="ch15.fr">
+    <title lang="fr">l'écran journal le film sport</title>
+    <desc lang="fr">de ça film la série heures série journal film nuit série le la été film vingt ça où à heures enquête nuit l'écran magazine série heures la série vingt film l'écran la</desc>
+  </programme>
+  <programme start="20261220100000 +0100" stop="20261220105500 +0100" channel="ch28.fr">
+    <title lang="fr">heures à nuit de magazine</title>
+    <desc lang="fr">où où l'écran nuit cœur le série magazine journal film cœur journal</desc>
+  </programme>
+  <programme start="20261220110000 +0100" stop="20261220115500 +0100" channel="ch35.fr">
+    <title lang="fr">la ça l'écran série</title>
+    <desc lang="fr">magazine heures vingt l'écran film heures cœur l'écran la où à de nuit heures le sport l'écran</desc>
+  </programme>
+  <programme start="20261220120000 +0100" stop="20261220125500 +0100" channel="ch5.fr">
+    <title lang="fr">magazine enquête</title>
+    <desc lang="fr">ça à météo météo journal le l'écran l'écran cœur heures journal magazine vingt enquête sport à film vingt été cœur ça vingt film documentaire où vingt série été où film été l'écran sport ça</desc>
+  </programme>
+  <programme start="20261220130000 +0100" stop="20261220135500 +0100" channel="ch14.fr">
+    <title lang="fr">la vingt enquête</title>
+    <desc lang="fr">le l'écran magazine film journal enquête à été l'écran météo météo heures où heures été magazine</desc>
+  </programme>
+  <programme start="20261220140000 +0100" stop="20261220145500 +0100" channel="ch2.fr">
+    <title lang="fr">l'écran documentaire journal série</title>
+    <desc lang="fr">documentaire vingt magazine la cœur vingt le ça sport de série ça où l'écran ça série nuit nuit</desc>
+  </programme>
+  <programme start="20261220150000 +0100" stop="20261220155500 +0100" channel="ch17.fr">
+    <title lang="fr">à enquête où heures</title>
+    <desc lang="fr">film de documentaire vingt la été cœur heures la enquête la série</desc>
+  </programme>
+  <programme start="20261220160000 +0100" stop="20261220165500 +0100" channel="ch12.fr">
+    <title lang="fr">documentaire nuit où</title>
+    <desc lang="fr">film nuit à à série ça sport le heures cœur de enquête cœur journal sport enquête film heures la nuit enquête</desc>
+  </programme>
+  <programme start="20261220170000 +0100" stop="20261220175500 +0100" channel="ch8.fr">
+    <title lang="fr">été où enquête vingt</title>
+    <desc lang="fr">où ça de l'écran magazine à heures documentaire sport de cœur vingt</desc>
+  </programme>
+  <programme start="20261220180000 +0100" stop="20261220185500 +0100" channel="ch29.fr">
+    <title lang="fr">où été de été</title>
+    <desc lang="fr">le où journal enquête le sport enquête documentaire été ça enquête vingt magazine cœur heures météo documentaire série de météo nuit météo enquête météo film l'écran ça sport à à vingt</desc>
+  </programme>
+  <programme start="20261220190000 +0100" stop="20261220195500 +0100" channel="ch13.fr">
+    <title lang="fr">cœur enquête</title>
+    <desc lang="fr">été enquête de heures série heures nuit sport documentaire à la le cœur où ça documentaire cœur documentaire cœur l'écran documentaire série l'écran sport le ça cœur</desc>
+  </programme>
+  <programme start="20261220200000 +0100" stop="20261220205500 +0100" channel="ch26.fr">
+    <title lang="fr">heures nuit enquête nuit à</title>
+    <desc lang="fr">film où série film à de l'écran nuit</desc>
+  </programme>
+  <programme start="20261220210000 +0100" stop="20261220215500 +0100" channel="ch8.fr">
+    <title lang="fr">météo cœur la</title>
+    <desc lang="fr">de le documentaire à heures à météo nuit à l'écran à où sport enquête l'écran où magazine documentaire la journal film</desc>
+  </programme>
+  <programme start="20261220220000 +0100" stop="20261220225500 +0100" channel="ch35.fr">
+    <title lang="fr">été où magazine journal</title>
+    <desc lang="fr">le la où heures magazine le la nuit magazine où le magazine où journal enquête le magazine sport sport enquête magazine</desc>
+  </programme>
+  <programme start="20261220230000 +0100" stop="20261220235500 +0100" channel="ch8.fr">
+    <title lang="fr">le journal</title>
+    <desc lang="fr">ça à ça sport enquête nuit série vingt journal documentaire à vingt l'écran journal magazine ça le vingt ça enquête magazine heures heures magazine magazine heures heures de la magazine de</desc>
+  </programme>
+  <programme start="20261221000000 +0100" stop="20261221005500 +0100" channel="ch26.fr">
+    <title lang="fr">sport film</title>
+    <desc lang="fr">météo magazine vingt magazine météo de documentaire cœur enquête magazine série où cœur la enquête ça vingt film enquête où magazine magazine vingt film série magazine cœur météo documentaire la l'écran ça le</desc>
+  </programme>
+  <programme start="20261221010000 +0100" stop="20261221015500 +0100" channel="ch23.fr">
+    <title lang="fr">météo enquête</title>
+    <desc lang="fr">journal cœur enquête la de documentaire documentaire journal</desc>
+  </programme>
+  <programme start="20261221020000 +0100" stop="20261221025500 +0100" channel="ch36.fr">
+    <title lang="fr">cœur où nuit</title>
+    <desc lang="fr">documentaire météo documentaire documentaire journal documentaire l'écran documentaire où l'écran la où série journal série la film ça à enquête enquête</desc>
+  </programme>
+  <programme start="20261221030000 +0100" stop="20261221035500 +0100" channel="ch33.fr">
+    <title lang="fr">été documentaire cœur</title>
+    <desc lang="fr">documentaire vingt été météo été heures le cœur cœur l'écran vingt la météo cœur nuit cœur</desc>
+  </programme>
+  <programme start="20261221040000 +0100" stop="20261221045500 +0100" channel="ch0.fr">
+    <title lang="fr">météo heures de film</title>
+    <desc lang="fr">à vingt journal l'écran série journal où journal météo où nuit la enquête météo météo été le de météo à météo</desc>
+  </programme>
+  <programme start="20261221050000 +0100" stop="20261221055500 +0100" channel="ch19.fr">
+    <title lang="fr">météo nuit ça ça</title>
+    <desc lang="fr">à ça la où cœur vingt heures heures heures été magazine vingt magazine l'écran heures météo ça ça à ça journal été film nuit vingt sport enquête où sport heures</desc>
+  </programme>
+  <programme start="20261221060000 +0100" stop="20261221065500 +0100" channel="ch28.fr">
+    <title lang="fr">météo magazine</title>
+    <desc lang="fr">vingt enquête enquête où heures la le météo ça ça de magazine été météo été météo à où cœur l'écran magazine à documentaire journal vingt série cœur cœur enquête l'écran vingt à</desc>
+  </programme>
+  <programme start="20261221070000 +0100" stop="20261221075500 +0100" channel="ch13.fr">
+    <title lang="fr">de de l'écran</title>
+    <desc lang="fr">documentaire documentaire magazine à de de ça enquête ça documentaire de le ça magazine cœur journal à</desc>
+  </programme>
+  <programme start="20261221080000 +0100" stop="20261221085500 +0100" channel="ch25.fr">
+    <title lang="fr">à journal ça sport journal</title>
+    <desc lang="fr">où heures à ça film documentaire heures à nuit ça cœur cœur magazine le magazine vingt le nuit nuit journal documentaire magazine à ça de où film la heures le la sport la ça</desc>
+  </programme>
+  <programme start="20261221090000 +0100" stop="20261221095500 +0100" channel="ch22.fr">
+    <title lang="fr">l'écran à magazine cœur</title>
+    <desc lang="fr">de où magazine où enquête vingt ça documentaire à vingt cœur heures série nuit sport où été série où de</desc>
+  </programme>
+  <programme start="20261221100000 +0100" stop="20261221105500 +0100" channel="ch23.fr">
+    <title lang="fr">heures série ça le où</title>
+    <desc lang="fr">de documentaire film journal vingt météo enquête le météo vingt été</desc>
+  </programme>
+  <programme start="20261221110000 +0100" stop="20261221115500 +0100" channel="ch5.fr">
+    <title lang="fr">journal de été météo</title>
+    <desc lang="fr">heures la où enquête heures nuit l'écran de été</desc>
+  </programme>
+  <programme start="20261221120000 +0100" stop="20261221125500 +0100" channel="ch15.fr">
+    <title lang="fr">la la sport journal</title>
+    <desc lang="fr">l'écran météo documentaire journal magazine documentaire de magazine où nuit documentaire de heures série</desc>
+  </programme>
+  <programme start="20261221130000 +0100" stop="20261221135500 +0100" channel="ch35.fr">
+    <title lang="fr">le vingt où le journal</title>
+    <desc lang="fr">vingt film nuit sport le magazine heures météo film nuit l'écran magazine série nuit heures</desc>
+  </programme>
+  <programme start="20261221140000 +0100" stop="20261221145500 +0100" channel="ch5.fr">
+    <title lang="fr">le le nuit film</title>
+    <desc lang="fr">de où ça cœur de de magazine la sport été à enquête où heures nuit nuit cœur</desc>
+  </programme>
+  <programme start="20261221150000 +0100" stop="20261221155500 +0100" channel="ch13.fr">
+    <title lang="fr">météo documentaire</title>
+    <desc lang="fr">la le vingt la le à film heures journal le à</desc>
+  </programme>
+  <programme start="20261221160000 +0100" stop="20261221165500 +0100" channel="ch14.fr">
+    <title lang="fr">documentaire cœur nuit</title>
+    <desc lang="fr">cœur où cœur journal heures film magazine film météo série l'écran le vingt ça enquête cœur heures documentaire vingt été ça à été documentaire journal le le vingt vingt météo journal film le heures film où</desc>
+  </programme>
+  <programme start="20261221170000 +0100" stop="20261221175500 +0100" channel="ch16.fr">
+    <title lang="fr">météo l'écran de journal</title>
+    <desc lang="fr">la journal nuit l'écran ça à série l'écran ça heures à cœur sport à où</desc>
+  </programme>
+  <programme start="20261221180000 +0100" stop="20261221185500 +0100" channel="ch18.fr">
+    <title lang="fr">nuit série l'écran</title>
+    <desc lang="fr">de où été film l'écran enquête film à météo sport journal série enquête ça à journal sport météo ça nuit la l'écran sport la</desc>
+  </programme>
+  <programme start="20261221190000 +0100" stop="20261221195500 +0100" channel="ch29.fr">
+    <title lang="fr">où série</title>
+    <desc lang="fr">à film magazine film heures l'écran à l'écran été nuit de de cœur magazine nuit de</desc>
+  </programme>
+  <programme start="20261221200000 +0100" stop="20261221205500 +0100" channel="ch21.fr">
+    <title lang="fr">été heures</title>
+    <desc lang="fr">ça ça vingt enquête le film météo où ça journal où journal de film enquête film heures enquête sport film où magazine nuit série la enquête nuit film enquête journal vingt</desc>
+  </programme>
+  <programme start="20261221210000 +0100" stop="20261221215500 +0100" channel="ch36.fr">
+    <title lang="fr">film la ça à magazine</title>
+    <desc lang="fr">cœur documentaire de série été série l'écran de le magazine journal magazine journal de documentaire la film heures ça nuit nuit de série magazine été journal heures été ça météo</desc>
+  </programme>
+  <programme start="20261221220000 +0100" stop="20261221225500 +0100" channel="ch1.fr">
+    <title lang="fr">où enquête sport documentaire</title>
+    <desc lang="fr">vingt film heures documentaire documentaire série le ça série film à documentaire film série enquête l'écran nuit cœur journal série cœur ça documentaire de l'écran film heures de heures heures nuit journal à</desc>
+  </programme>
+  <programme start="20261221230000 +0100" stop="20261221235500 +0100" channel="ch10.fr">
+    <title lang="fr">magazine la enquête de</title>
+    <desc lang="fr">cœur sport film météo vingt météo journal le série journal</desc>
+  </programme>
+  <programme start="20261222000000 +0100" stop="20261222005500 +0100" channel="ch32.fr">
+    <title lang="fr">à la où</title>
+    <desc lang="fr">l'écran journal l'écran documentaire de où été de journal série enquête vingt à vingt heures à enquête nuit heures l'écran série de cœur</desc>
+  </programme>
+  <programme start="20261222010000 +0100" stop="20261222015500 +0100" channel="ch29.fr">
+    <title lang="fr">enquête ça été la été</title>
+    <desc lang="fr">cœur ça enquête la série à à où nuit nuit le à été le le journal documentaire été série journal heures enquête magazine ça documentaire nuit film enquête vingt documentaire film</desc>
+  </programme>
+  <programme start="20261222020000 +0100" stop="20261222025500 +0100" channel="ch34.fr">
+    <title lang="fr">enquête météo été le heures</title>
+    <desc lang="fr">série sport cœur où sport de journal de la journal été l'écran le météo documentaire documentaire ça vingt vingt sport film enquête nuit été série le l'écran nuit cœur film de magazine enquête</desc>
+  </programme>
+  <programme start="20261222030000 +0100" stop="20261222035500 +0100" channel="ch27.fr">
+    <title lang="fr">le film sport magazine</title>
+    <desc lang="fr">nuit enquête heures nuit le été enquête le enquête où à la ça ça documentaire film le à journal cœur enquête série à l'écran l'écran magazine magazine journal l'écran heures enquête le vingt nuit</desc>
+  </programme>
+  <programme start="20261222040000 +0100" stop="20261222045500 +0100" channel="ch29.fr">
+    <title lang="fr">journal documentaire cœur sport</title>
+    <desc lang="fr">de la météo vingt de été météo nuit vingt documentaire météo sport la heures été enquête l'écran heures la documentaire ça magazine journal</desc>
+  </programme>
+  <programme start="20261222050000 +0100" stop="20261222055500 +0100" channel="ch7.fr">
+    <title lang="fr">le cœur heures série sport</title>
+    <desc lang="fr">journal nuit où sport sport documentaire où de cœur de l'écran</desc>
+  </programme>
+  <programme start="20261222060000 +0100" stop="20261222065500 +0100" channel="ch38.fr">
+    <title lang="fr">été été météo</title>
+    <desc lang="fr">à ça documentaire la série film magazine à ça heures vingt journal heures vingt nuit à été le sport documentaire documentaire film météo à magazine sport où</desc>
+  </programme>
+  <programme start="20261222070000 +0100" stop="20261222075500 +0100" channel="ch17.fr">
+    <title lang="fr">nuit ça nuit été l'écran</title>
+    <desc lang="fr">cœur la enquête magazine film la cœur série à enquête série vingt météo le à été documentaire série le heures vingt cœur journal sport vingt</desc>
+  </programme>
+  <programme start="20261222080000 +0100" stop="20261222085500 +0100" channel="ch33.fr">
+    <title lang="fr">enquête le journal enquête documentaire</title>
+    <desc lang="fr">sport documentaire ça documentaire vingt heures enquête été journal cœur film</desc>
+  </programme>
+  <programme start="20261222090000 +0100" stop="20261222095500 +0100" channel="ch36.fr">
+    <title lang="fr">magazine météo</title>
+    <desc lang="fr">nuit été l'écran film été documentaire nuit vingt l'écran ça film heures documentaire magazine où sport nuit été film</desc>
+  </programme>
+  <programme start="20261222100000 +0100" stop="20261222105500 +0100" channel="ch32.fr">
+    <title lang="fr">sport le cœur enquête journal</title>
+    <desc lang="fr">la vingt vingt où vingt à ça journal journal sport série magazine été série documentaire journal ça de journal série le magazine documentaire heures enquête vingt nuit été météo où à série film été journal vingt</desc>
+  </programme>
+  <programme start="20261222110000 +0100" stop="20261222115500 +0100" channel="ch27.fr">
+    <title lang="fr">magazine la heures</title>
+    <desc lang="fr">série la journal enquête de ça sport cœur la la à documentaire météo de enquête</desc>
+  </programme>
+  <programme start="20261222120000 +0100" stop="20261222125500 +0100" channel="ch37.fr">
+    <title lang="fr">journal documentaire cœur film</title>
+    <desc lang="fr">cœur le à de journal magazine ça le série l'écran sport où</desc>
+  </programme>
+  <programme start="20261222130000 +0100" stop="20261222135500 +0100" channel="ch36.fr">
+    <title lang="fr">magazine la sport</title>
+    <desc lang="fr">vingt de nuit la film la film météo vingt à le l'écran nuit été film météo magazine ça</desc>
+  </programme>
+  <programme start="20261222140000 +0100" stop="20261222145500 +0100" channel="ch12.fr">
+    <title lang="fr">à ça enquête cœur</title>
+    <desc lang="fr">la nuit journal le sport à de météo heures météo l'écran de film de nuit</desc>
+  </programme>
+  <programme start="20261222150000 +0100" stop="20261222155500 +0100" channel="ch33.fr">
+    <title lang="fr">documentaire enquête été vingt où</title>
+    <desc lang="fr">à où été vingt de cœur magazine nuit ça journal série série ça l'écran la la nuit le à film le où série de nuit de enquête journal journal ça film l'écran enquête de enquête magazine le</desc>
+  </programme>
+  <programme start="20261222160000 +0100" stop="20261222165500 +0100" channel="ch33.fr">
+    <title lang="fr">série le l'écran</title>
+    <desc lang="fr">météo où sport de sport ça météo journal magazine ça film sport la le sport le le nuit météo de de série magazine l'écran la enquête</desc>
+  </programme>
+  <programme start="20261222170000 +0100" stop="20261222175500 +0100" channel="ch10.fr">
+    <title lang="fr">série l'écran sport été</title>
+    <desc lang="fr">de documentaire heures sport nuit vingt été ça film sport été série magazine heures été la la film enquête ça l'écran météo nuit cœur</desc>
+  </programme>
+  <programme start="20261222180000 +0100" stop="20261222185500 +0100" channel="ch31.fr">
+    <title lang="fr">sport à magazine film</title>
+    <desc lang="fr">heures la nuit de le série cœur journal cœur enquête météo l'écran journal vingt heures film ça sport documentaire l'écran</desc>
+  </programme>
+  <programme start="20261222190000 +0100" stop="20261222195500 +0100" channel="ch2.fr">
+    <title lang="fr">été enquête journal</title>
+    <desc lang="fr">film magazine le l'écran la de film météo été série la le la l'écran cœur la journal météo film magazine l'écran série vingt documentaire film la le la enquête enquête</desc>
+  </programme>
+  <programme start="20261222200000 +0100" stop="20261222205500 +0100" channel="ch13.fr">
+    <title lang="fr">à vingt</title>
+    <desc lang="fr">cœur de la l'écran vingt magazine magazine film le où documentaire heures la météo heures magazine cœur film où</desc>
+  </programme>
+  <programme start="20261222210000 +0100" stop="20261222215500 +0100" channel="ch22.fr">
+    <title lang="fr">météo vingt la la où</title>
+    <desc lang="fr">film heures nuit série enquête de de série nuit à à vingt à heures magazine cœur cœur heures la à sport météo à ça ça film</desc>
+  </programme>
+  <programme start="20261222220000 +0100" stop="20261222225500 +0100" channel="ch0.fr">
+    <title lang="fr">documentaire météo</title>
+    <desc lang="fr">enquête documentaire documentaire documentaire à heures à où le nuit enquête cœur la le été à de à ça heures de de sport la sport heures film la la le cœur cœur vingt série cœur</desc>
+  </programme>
+  <programme start="20261222230000 +0100" stop="20261222235500 +0100" channel="ch30.fr">
+    <title lang="fr">magazine documentaire nuit film</title>
+    <desc lang="fr">cœur heures série sport de météo heures météo sport heures cœur ça heures à été été météo magazine</desc>
+  </programme>
+  <programme start="20261223000000 +0100" stop="20261223005500 +0100" channel="ch35.fr">
+    <title lang="fr">heures météo de été</title>
+    <desc lang="fr">magazine à série nuit été journal météo à ça été documentaire vingt nuit le documentaire l'écran sport le vingt magazine magazine de ça été de documentaire journal sport</desc>
+  </programme>
+  <programme start="20261223010000 +0100" stop="20261223015500 +0100" channel="ch8.fr">
+    <title lang="fr">magazine cœur nuit série</title>
+    <desc lang="fr">nuit cœur météo le nuit nuit journal cœur film été à vingt où météo l'écran journal vingt nuit nuit documentaire film heures enquête où film météo heures</desc>
+  </programme>
+  <programme start="20261223020000 +0100" stop="20261223025500 +0100" channel="ch26.fr">
+    <title lang="fr">l'écran le cœur</title>
+    <desc lang="fr">à ça enquête où enquête journal où vingt où nuit heures l'écran été cœur le l'écran à météo où ça le série vingt magazine la ça été</desc>
+  </programme>
+  <programme start="20261223030000 +0100" stop="20261223035500 +0100" channel="ch1.fr">
+    <title lang="fr">le été journal</title>
+    <desc lang="fr">vingt météo nuit de magazine ça documentaire où le météo enquête le nuit météo série journal ça ça sport vingt enquête où</desc>
+  </programme>
+  <programme start="20261223040000 +0100" stop="20261223045500 +0100" channel="ch15.fr">
+    <title lang="fr">documentaire heures cœur météo l'écran</title>
+    <desc lang="fr">sport heures ça cœur documentaire nuit vingt série le de heures la journal à où vingt journal journal magazine cœur enquête</desc>
+  </programme>
+  <programme start="20261223050000 +0100" stop="20261223055500 +0100" channel="ch30.fr">
+    <title lang="fr">film documentaire à</title>
+    <desc lang="fr">l'écran journal journal magazine heures été heures ça vingt ça météo</desc>
+  </programme>
+  <programme start="20261223060000 +0100" stop="20261223065500 +0100" channel="ch7.fr">
+    <title lang="fr">où enquête où vingt</title>
+    <desc lang="fr">la nuit où de le où sport la sport où l'écran l'écran nuit le à le magazine film journal à ça sport enquête le nuit journal météo enquête à journal cœur de sport</desc>
+  </programme>
+  <programme start="20261223070000 +0100" stop="20261223075500 +0100" channel="ch31.fr">
+    <title lang="fr">journal enquête</title>
+    <desc lang="fr">film ça journal météo enquête météo où sport</desc>
+  </programme>
+  <programme start="20261223080000 +0100" stop="20261223085500 +0100" channel="ch25.fr">
+    <title lang="fr">le météo nuit</title>
+    <desc lang="fr">de sport vingt la magazine à à ça magazine journal série ça heures l'écran série nuit série de série sport cœur magazine sport à sport où le documentaire vingt documentaire</desc>
+  </programme>
+  <programme start="20261223090000 +0100" stop="20261223095500 +0100" channel="ch10.fr">
+    <title lang="fr">film ça cœur série</title>
+    <desc lang="fr">journal à où l'écran documentaire magazine à cœur magazine série nuit cœur magazine magazine film ça ça été ça heures série enquête enquête nuit heures l'écran de</desc>
+  </programme>
+  <programme start="20261223100000 +0100" stop="20261223105500 +0100" channel="ch12.fr">
+    <title lang="fr">cœur magazine le nuit</title>
+    <desc lang="fr">sport le la où de journal série heures documentaire cœur de vingt de cœur cœur sport à la série magazine l'écran film ça de magazine cœur ça magazine enquête la sport heures le cœur cœur</desc>
+  </programme>
+  <programme start="20261223110000 +0100" stop="20261223115500 +0100" channel="ch6.fr">
+    <title lang="fr">cœur sport</title>
+    <desc lang="fr">documentaire journal journal à heures été la nuit vingt sport magazine nuit nuit heures cœur</desc>
+  </programme>
+  <programme start="20261223120000 +0100" stop="20261223125500 +0100" channel="ch24.fr">
+    <title lang="fr">journal heures série</title>
+    <desc lang="fr">nuit magazine documentaire de nuit film documentaire vingt la de</desc>
+  </programme>
+  <programme start="20261223130000 +0100" stop="20261223135500 +0100" channel="ch6.fr">
+    <title lang="fr">ça de sport documentaire l'écran</title>
+    <desc lang="fr">le où journal journal film cœur ça enquête série heures magazine à nuit sport de été</desc>
+  </programme>
+  <programme start="20261223140000 +0100" stop="20261223145500 +0100" channel="ch17.fr">
+    <title lang="fr">enquête sport heures nuit journal</title>
+    <desc lang="fr">journal magazine journal à été l'écran ça sport cœur sport série sport journal le cœur journal journal enquête été nuit l'écran été vingt</desc>
+  </programme>
+  <programme start="20261223150000 +0100" stop="20261223155500 +0100" channel="ch18.fr">
+    <title lang="fr">ça météo nuit ça été</title>
+    <desc lang="fr">été magazine l'écran ça vingt film cœur journal météo magazine vingt sport vingt le magazine la</desc>
+  </programme>
+  <programme start="20261223160000 +0100" stop="20261223165500 +0100" channel="ch31.fr">
+    <title lang="fr">documentaire enquête nuit heures</title>
+    <desc lang="fr">où où à de à la série ça documentaire magazine enquête série de film ça de journal le le de série série météo la documentaire de météo nuit météo cœur à</desc>
+  </programme>
+  <programme start="20261223170000 +0100" stop="20261223175500 +0100" channel="ch2.fr">
+    <title lang="fr">ça documentaire nuit ça</title>
+    <desc lang="fr">heures vingt le nuit nuit journal sport à de série vingt le sport où journal sport l'écran de heures l'écran journal cœur série ça cœur journal nuit la enquête ça documentaire nuit heures cœur</desc>
+  </programme>
+  <programme start="20261223180000 +0100" stop="20261223185500 +0100" channel="ch38.fr">
+    <title lang="fr">magazine magazine où journal</title>
+    <desc lang="fr">sport nuit heures la à heures magazine été série cœur nuit sport le magazine le magazine série</desc>
+  </programme>
+  <programme start="20261223190000 +0100" stop="20261223195500 +0100" channel="ch26.fr">
+    <title lang="fr">film série</title>
+    <desc lang="fr">météo série ça le nuit météo film la vingt de le de magazine le documentaire la la enquête magazine série de documentaire heures de film nuit documentaire où nuit de vingt journal le magazine où où ça</desc>
+  </programme>
+  <programme start="20261223200000 +0100" stop="20261223205500 +0100" channel="ch1.fr">
+    <title lang="fr">de météo</title>
+    <desc lang="fr">enquête à journal documentaire à documentaire été météo film documentaire sport l'écran documentaire sport film où à le de cœur heures heures à la ça été journal vingt</desc>
+  </programme>
+  <programme start="20261223210000 +0100" stop="20261223215500 +0100" channel="ch39.fr">
+    <title lang="fr">film cœur sport enquête la</title>
+    <desc lang="fr">heures à nuit film cœur été où météo journal à vingt sport été ça vingt série l'écran heures cœur documentaire vingt été enquête ça</desc>
+  </programme>
+  <programme start="20261223220000 +0100" stop="20261223225500 +0100" channel="ch25.fr">
+    <title lang="fr">journal météo de la</title>
+    <desc lang="fr">documentaire heures où météo l'écran été de l'écran de été le série météo météo de heures le nuit à le nuit vingt journal cœur enquête la série série enquête ça de</desc>
+  </programme>
+  <programme start="20261223230000 +0100" stop="20261223235500 +0100" channel="ch2.fr">
+    <title lang="fr">sport ça vingt ça été</title>
+    <desc lang="fr">heures ça la documentaire enquête magazine ça sport nuit heures sport heures ça été magazine heures nuit la magazine été où</desc>
+  </programme>
+  <programme start="20261224000000 +0100" stop="20261224005500 +0100" channel="ch12.fr">
+    <title lang="fr">série de heures l'écran documentaire</title>
+    <desc lang="fr">série été série où cœur heures heures nuit sport ça le journal heures film été journal le film nuit enquête ça cœur météo film de sport vingt documentaire la où</desc>
+  </programme>
+  <programme start="20261224010000 +0100" stop="20261224015500 +0100" channel="ch19.fr">
+    <title lang="fr">heures à</title>
+    <desc lang="fr">journal été ça ça ça le à sport heures le météo météo sport météo de à</desc>
+  </programme>
+  <programme start="20261224020000 +0100" stop="20261224025500 +0100" channel="ch17.fr">
+    <title lang="fr">où enquête documentaire ça</title>
+    <desc lang="fr">nuit météo météo de journal enquête cœur de sport météo cœur enquête série été ça de</desc>
+  </programme>
+  <programme start="20261224030000 +0100" stop="20261224035500 +0100" channel="ch27.fr">
+    <title lang="fr">documentaire journal documentaire</title>
+    <desc lang="fr">heures cœur magazine enquête nuit magazine nuit documentaire magazine cœur été série été vingt sport nuit heures vingt de été vingt ça journal à film</desc>
+  </programme>
+  <programme start="20261224040000 +0100" stop="20261224045500 +0100" channel="ch27.fr">
+    <title lang="fr">film où vingt vingt la</title>
+    <desc lang="fr">météo magazine sport enquête où enquête l'écran été journal enquête ça nuit l'écran cœur journal heures la vingt où documentaire vingt ça magazine enquête enquête météo ça journal nuit journal série film magazine enquête</desc>
+  </programme>
+  <programme start="20261224050000 +0100" stop="20261224055500 +0100" channel="ch18.fr">
+    <title lang="fr">nuit ça film journal</title>
+    <desc lang="fr">de vingt magazine nuit enquête cœur été sport documentaire enquête où magazine ça été série film nuit documentaire le heures sport vingt la</desc>
+  </programme>
+  <programme start="20261224060000 +0100" stop="20261224065500 +0100" channel="ch13.fr">
+    <title lang="fr">sport sport série heures série</title>
+    <desc lang="fr">cœur magazine heures été heures sport film sport nuit à journal vingt documentaire sport de la où ça météo l'écran le la la film série été l'écran heures vingt film</desc>
+  </programme>
+  <programme start="20261224070000 +0100" stop="20261224075500 +0100" channel="ch26.fr">
+    <title lang="fr">la sport vingt</title>
+    <desc lang="fr">ça l'écran météo ça l'écran la où le vingt où l'écran enquête film enquête de été magazine à où la magazine documentaire magazine sport météo documentaire l'écran vingt</desc>
+  </programme>
+  <programme start="20261224080000 +0100" stop="20261224085500 +0100" channel="ch36.fr">
+    <title lang="fr">où à</title>
+    <desc lang="fr">de où l'écran de le à le été heures l'écran film enquête ça enquête sport l'écran été été magazine magazine de été nuit l'écran été enquête enquête nuit vingt été la ça vingt ça série</desc>
+  </programme>
+  <programme start="20261224090000 +0100" stop="20261224095500 +0100" channel="ch23.fr">
+    <title lang="fr">été à journal de météo</title>
+    <desc lang="fr">magazine ça le ça l'écran été ça été journal le enquête où l'écran été enquête de enquête journal journal météo à magazine météo film nuit documentaire l'écran le météo nuit série magazine</desc>
+  </programme>
+  <programme start="20261224100000 +0100" stop="20261224105500 +0100" channel="ch39.fr">
+    <title lang="fr">journal heures heures</title>
+    <desc lang="fr">film de enquête documentaire vingt la enquête enquête sport où sport journal de heures vingt à sport de l'écran de la nuit à à heures sport sport cœur</desc>
+  </programme>
+  <programme start="20261224110000 +0100" stop="20261224115500 +0100" channel="ch32.fr">
+    <title lang="fr">la l'écran l'écran</title>
+    <desc lang="fr">journal la de où heures la sport sport le ça à l'écran ça</desc>
+  </programme>
+  <programme start="20261224120000 +0100" stop="20261224125500 +0100" channel="ch12.fr">
+    <title lang="fr">où météo météo</title>
+    <desc lang="fr">de série où enquête série magazine sport série</desc>
+  </programme>
+  <programme start="20261224130000 +0100" stop="20261224135500 +0100" channel="ch12.fr">
+    <title lang="fr">enquête documentaire film</title>
+    <desc lang="fr">sport la enquête cœur météo heures vingt enquête documentaire magazine à été le heures l'écran la enquête ça vingt météo documentaire la sport magazine série ça journal la film enquête à film</desc>
+  </programme>
+  <programme start="20261224140000 +0100" stop="20261224145500 +0100" channel="ch24.fr">
+    <title lang="fr">l'écran météo à le</title>
+    <desc lang="fr">film sport film vingt sport magazine documentaire documentaire sport enquête documentaire été nuit magazine magazine</desc>
+  </programme>
+  <programme start="20261224150000 +0100" stop="20261224155500 +0100" channel="ch35.fr">
+    <title lang="fr">l'écran de</title>
+    <desc lang="fr">documentaire film nuit film sport de la à magazine documentaire météo journal le où documentaire la météo enquête météo où à ça ça la météo magazine série la l'écran</desc>
+  </programme>
+  <programme start="20261224160000 +0100" stop="20261224165500 +0100" channel="ch3.fr">
+    <title lang="fr">journal sport</title>
+    <desc lang="fr">à enquête série heures série l'écran à vingt l'écran la enquête vingt journal documentaire enquête météo ça cœur météo film nuit cœur le film à magazine heures sport été</desc>
+  </programme>
+  <programme start="20261224170000 +0100" stop="20261224175500 +0100" channel="ch13.fr">
+    <title lang="fr">à magazine heures la</title>
+    <desc lang="fr">magazine de cœur enquête été le la à magazine la de été film heures la météo été documentaire heures de cœur sport film à météo de magazine sport enquête cœur la nuit ça documentaire été cœur</desc>
+  </programme>
+  <programme start="20261224180000 +0100" stop="20261224185500 +0100" channel="ch7.fr">
+    <title lang="fr">magazine l'écran le magazine série</title>
+    <desc lang="fr">documentaire vingt nuit où le de sport film à journal de été de le le journal l'écran cœur heures ça sport le film heures journal journal été la ça le nuit</desc>
+  </programme>
+  <programme start="20261224190000 +0100" stop="20261224195500 +0100" channel="ch33.fr">
+    <title lang="fr">météo série série vingt documentaire</title>
+    <desc lang="fr">vingt vingt météo où heures de magazine sport nuit ça journal vingt ça</desc>
+  </programme>
+  <programme start="20261224200000 +0100" stop="20261224205500 +0100" channel="ch33.fr">
+    <title lang="fr">météo à magazine</title>
+    <desc lang="fr">ça sport journal vingt cœur le la été l'écran de nuit sport magazine cœur documentaire l'écran</desc>
+  </programme>
+  <programme start="20261224210000 +0100" stop="20261224215500 +0100" channel="ch26.fr">
+    <title lang="fr">de été où</title>
+    <desc lang="fr">de série journal l'écran la été météo enquête sport nuit enquête ça où ça enquête magazine film ça à série la heures heures nuit nuit magazine le série cœur nuit enquête magazine le</desc>
+  </programme>
+  <programme start="20261224220000 +0100" stop="20261224225500 +0100" channel="ch25.fr">
+    <title lang="fr">la série le où à</title>
+    <desc lang="fr">sport ça journal l'écran documentaire la été de documentaire ça nuit documentaire magazine</desc>
+  </programme>
+  <programme start="20261224230000 +0100" stop="20261224235500 +0100" channel="ch18.fr">
+    <title lang="fr">magazine documentaire</title>
+    <desc lang="fr">film été vingt été journal enquête documentaire le série nuit été magazine météo nuit vingt série série de où journal été météo à vingt documentaire cœur sport le le météo l'écran journal journal documentaire de le</desc>
+  </programme>
+  <programme start="20261225000000 +0100" stop="20261225005500 +0100" channel="ch21.fr">
+    <title lang="fr">nuit série</title>
+    <desc lang="fr">de l'écran heures où l'écran où vingt à documentaire journal ça l'écran heures de vingt vingt l'écran sport sport où enquête</desc>
+  </programme>
+  <programme start="20261225010000 +0100" stop="20261225015500 +0100" channel="ch3.fr">
+    <title lang="fr">cœur le à été</title>
+    <desc lang="fr">ça vingt été film à ça été magazine série heures ça à météo heures météo de la magazine le la</desc>
+  </programme>
+  <programme start="20261225020000 +0100" stop="20261225025500 +0100" channel="ch6.fr">
+    <title lang="fr">vingt nuit à</title>
+    <desc lang="fr">vingt magazine cœur nuit enquête météo été où météo journal où heures à à journal ça journal journal ça l'écran la vingt la sport où journal film été la</desc>
+  </programme>
+  <programme start="20261225030000 +0100" stop="20261225035500 +0100" channel="ch38.fr">
+    <title lang="fr">film vingt le météo série</title>
+    <desc lang="fr">documentaire documentaire où heures film heures de de ça magazine heures nuit enquête magazine ça</desc>
+  </programme>
+  <programme start="20261225040000 +0100" stop="20261225045500 +0100" channel="ch7.fr">
+    <title lang="fr">documentaire documentaire enquête</title>
+    <desc lang="fr">série le heures de météo série météo film documentaire film la la nuit</desc>
+  </programme>
+  <programme start="20261225050000 +0100" stop="20261225055500 +0100" channel="ch27.fr">
+    <title lang="fr">sport série ça où</title>
+    <desc lang="fr">documentaire nuit à météo de été la de cœur série la nuit</desc>
+  </programme>
+  <programme start="20261225060000 +0100" stop="20261225065500 +0100" channel="ch32.fr">
+    <title lang="fr">où ça film météo sport</title>
+    <desc lang="fr">ça le le série l'écran série sport vingt cœur enquête vingt le documentaire documentaire enquête heures heures documentaire</desc>
+  </programme>
+  <programme start="20261225070000 +0100" stop="20261225075500 +0100" channel="ch27.fr">
+    <title lang="fr">de magazine sport été</title>
+    <desc lang="fr">ça film documentaire sport heures enquête magazine où heures nuit météo cœur la cœur été cœur documentaire vingt heures film magazine vingt vingt film film heures sport été heures à la la enquête le été</desc>
+  </programme>
+  <programme start="20261225080000 +0100" stop="20261225085500 +0100" channel="ch11.fr">
+    <title lang="fr">météo à documentaire documentaire</title>
+    <desc lang="fr">journal la à l'écran de où ça l'écran le à la film le à nuit de enquête météo météo ça cœur documentaire où météo heures où de documentaire heures sport le</desc>
+  </programme>
+  <programme start="20261225090000 +0100" stop="20261225095500 +0100" channel="ch14.fr">
+    <title lang="fr">journal où ça</title>
+    <desc lang="fr">série ça l'écran à film série documentaire été météo été l'écran météo où journal documentaire sport la sport de série série le ça été journal la où enquête ça journal enquête documentaire</desc>
+  </programme>
+  <programme start="20261225100000 +0100" stop="20261225105500 +0100" channel="ch22.fr">
+    <title lang="fr">heures heures heures sport heures</title>
+    <desc lang="fr">cœur cœur la vingt vingt été journal journal magazine heures ça magazine à à nuit la de été heures ça enquête le de</desc>
+  </programme>
+  <programme start="20261225110000 +0100" stop="20261225115500 +0100" channel="ch33.fr">
+    <title lang="fr">vingt à série</title>
+    <desc lang="fr">ça film où documentaire où de documentaire film magazine où nuit ça heures film la sport où météo sport la journal documentaire série météo de été cœur l'écran où le cœur nuit météo</desc>
+  </programme>
+  <programme start="20261225120000 +0100" stop="20261225125500 +0100" channel="ch4.fr">
+    <title lang="fr">ça journal ça journal ça</title>
+    <desc lang="fr">sport magazine ça magazine magazine journal de où heures</desc>
+  </programme>
+  <programme start="20261225130000 +0100" stop="20261225135500 +0100" channel="ch3.fr">
+    <title lang="fr">le film</title>
+    <desc lang="fr">enquête sport vingt nuit la la heures série magazine été nuit série documentaire documentaire film de enquête enquête météo nuit la sport film journal l'écran</desc>
+  </programme>
+  <programme start="20261225140000 +0100" stop="20261225145500 +0100" channel="ch31.fr">
+    <title lang="fr">journal de l'écran</title>
+    <desc lang="fr">le météo cœur sport sport vingt journal le documentaire le</desc>
+  </programme>
+  <programme start="20261225150000 +0100" stop="20261225155500 +0100" channel="ch36.fr">
+    <title lang="fr">météo série</title>
+    <desc lang="fr">sport sport le magazine l'écran journal à sport nuit de vingt série documentaire magazine de l'écran ça la ça</desc>
+  </programme>
+  <programme start="20261225160000 +0100" stop="20261225165500 +0100" channel="ch5.fr">
+    <title lang="fr">nuit documentaire journal</title>
+    <desc lang="fr">documentaire série à été où de vingt documentaire magazine le à été le</desc>
+  </programme>
+  <programme start="20261225170000 +0100" stop="20261225175500 +0100" channel="ch37.fr">
+    <title lang="fr">l'écran enquête ça</title>
+    <desc lang="fr">l'écran à cœur journal ça ça été le à le</desc>
+  </programme>
+  <programme start="20261225180000 +0100" stop="20261225185500 +0100" channel="ch4.fr">
+    <title lang="fr">heures série</title>
+    <desc lang="fr">série sport journal magazine vingt à été le cœur l'écran</desc>
+  </programme>
+  <programme start="20261225190000 +0100" stop="20261225195500 +0100" channel="ch2.fr">
+    <title lang="fr">magazine le l'écran série enquête</title>
+    <desc lang="fr">cœur été vingt météo sport heures journal nuit cœur</desc>
+  </programme>
+  <programme start="20261225200000 +0100" stop="20261225205500 +0100" channel="ch27.fr">
+    <title lang="fr">ça le série enquête à</title>
+    <desc lang="fr">cœur série sport été enquête documentaire été nuit magazine</desc>
+  </programme>
+  <programme start="20261225210000 +0100" stop="20261225215500 +0100" channel="ch13.fr">
+    <title lang="fr">série documentaire</title>
+    <desc lang="fr">documentaire sport météo journal heures nuit cœur à la météo le série magazine de magazine heures été documentaire documentaire météo à documentaire nuit</desc>
+  </programme>
+  <programme start="20261225220000 +0100" stop="20261225225500 +0100" channel="ch16.fr">
+    <title lang="fr">cœur magazine</title>
+    <desc lang="fr">été de sport documentaire où magazine ça journal magazine film l'écran où film vingt cœur cœur documentaire la enquête ça sport documentaire</desc>
+  </programme>
+  <programme start="20261225230000 +0100" stop="20261225235500 +0100" channel="ch35.fr">
+    <title lang="fr">heures documentaire été</title>
+    <desc lang="fr">été météo la le été la série sport météo magazine film sport météo où de heures été série journal heures heures la vingt le heures de été heures film</desc>
+  </programme>
+</tv>

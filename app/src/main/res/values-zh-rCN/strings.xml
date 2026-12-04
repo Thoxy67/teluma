@@ -1,0 +1,1142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/zh-rCN.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">今天</string>
+    <string name="yesterday">昨天</string>
+    <string name="tomorrow">明天</string>
+    <string name="err_login">用户名或密码错误</string>
+    <string name="favorites">收藏频道</string>
+    <string name="recent">最近观看</string>
+    <string name="sync_running">已有更新正在进行</string>
+    <string name="updating_playlist">正在更新%1$s…</string>
+    <string name="updating_vod">%1$d 个频道 · 正在加载电影和剧集…</string>
+    <string name="count_info">%1$d 个频道 · %2$d 部电影/集</string>
+    <string name="updating_epg">正在更新电视指南（%1$d/%2$d）…</string>
+    <string name="about">关于</string>
+    <string name="add_playlist">添加播放源</string>
+    <string name="aspect">画面比例</string>
+    <string name="audio_track">声道</string>
+    <string name="back_again">再按一次返回键退出</string>
+    <string name="delete">删除</string>
+    <string name="done">完成</string>
+    <string name="epg_sources">EPG源</string>
+    <string name="groups">频道组</string>
+    <string name="loading">加载中…</string>
+    <string name="minutes">%1$d 分钟</string>
+    <string name="movies">电影</string>
+    <string name="no_file_picker">此设备上没有文件选择器</string>
+    <string name="off">关</string>
+    <string name="on">开</string>
+    <string name="password">密码</string>
+    <string name="player">播放器</string>
+    <string name="search">搜索</string>
+    <string name="series">剧集</string>
+    <string name="settings">设置</string>
+    <string name="sleep_timer">睡眠定时</string>
+    <string name="subtitles">字幕</string>
+    <string name="tv">电视</string>
+    <string name="tv_guide">电视指南</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">用户名</string>
+    <string name="video_track">视频画质</string>
+    <string name="welcome">首先添加您的播放源</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC地址</string>
+    <string name="serial_number">序列号</string>
+    <string name="device_id">设备ID</string>
+    <string name="optional">可选</string>
+    <string name="err_playlist_processing">处理播放源时出现错误。请确认输入的数据正确，并检查网络连接。</string>
+    <string name="err_server_data">无法从服务器获取数据</string>
+    <string name="audio_delay">音频延迟</string>
+    <string name="history">历史</string>
+    <string name="welcome_title">%1$s不提供任何电视频道源</string>
+    <string name="playlists_menu">播放源</string>
+    <string name="st_epg">EPG（电视指南）</string>
+    <string name="st_appearance">外观</string>
+    <string name="st_playback">播放器</string>
+    <string name="st_remote">遥控器</string>
+    <string name="st_advanced">其他</string>
+    <string name="multiview">多屏同播</string>
+    <string name="st_parental">家长控制</string>
+    <string name="t_may_not_work">可能并非在所有设备上都有效</string>
+    <string name="t_not_set">未设置</string>
+    <string name="t_enable_playlist">启用播放源</string>
+    <string name="t_update_options">更新选项</string>
+    <string name="t_update_interval">更新间隔，小时</string>
+    <string name="t_none">空</string>
+    <string name="t_update_on_start">启动应用时更新</string>
+    <string name="t_logos_folder">台标文件夹</string>
+    <string name="t_channel_options">频道选项</string>
+    <string-array name="theme_colors">
+        <item>红色</item>
+        <item>粉色</item>
+        <item>紫色</item>
+        <item>靛蓝色</item>
+        <item>蓝色</item>
+        <item>青色</item>
+        <item>蓝绿色</item>
+        <item>绿色</item>
+        <item>青柠色</item>
+        <item>黄色</item>
+        <item>琥珀色</item>
+        <item>橙色</item>
+        <item>棕色</item>
+        <item>灰色</item>
+        <item>蓝灰色</item>
+        <item>深灰色</item>
+        <item>暗色</item>
+        <item>黑色</item>
+    </string-array>
+    <string name="save">保存</string>
+    <string name="t_logo_priority">台标优先顺序</string>
+    <string name="t_apply_changes">应用更改</string>
+    <string name="t_group_sort">频道组排序</string>
+    <string-array name="logo_priority">
+        <item>默认</item>
+        <item>播放源内置台标优先</item>
+        <item>EPG源内置台标优先</item>
+        <item>台标文件夹台标优先</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>默认</item>
+        <item>播放源顺序</item>
+        <item>按名称</item>
+        <item>手动</item>
+    </string-array>
+    <string name="t_fav_status">切换收藏状态</string>
+    <string name="t_exit">退出</string>
+    <string name="t_channel_list">频道列表</string>
+    <string name="v_cancel">取消</string>
+    <string name="v_delete">删除</string>
+    <string name="v_yes">是</string>
+    <string name="v_no">否</string>
+    <string name="p_clear">清除</string>
+    <string name="p_clear_history_q">确定清除历史？</string>
+    <string name="p_stop_rec_q">确定停止录制？</string>
+    <string name="f_folder_path">文件夹路径</string>
+    <string name="f_select_folder">选择文件夹</string>
+    <string name="f_rec_desc">选择检测到的存储设备、选择文件夹或手动输入路径</string>
+    <string name="f_rec_failed">更改录像目录失败</string>
+    <string name="t_logos_folder_desc">输入或者选择含有台标的文件夹路径</string>
+    <string name="conn_limit">已达到连接数上限（账户上限：%1$d）</string>
+    <!-- guide -->
+    <string name="name">名称</string>
+    <string name="g_search">搜索</string>
+    <string name="g_watch_start">从头观看</string>
+    <string name="g_external">使用第三方播放器打开</string>
+    <string name="g_record">录制</string>
+    <string name="g_schedule_rec">计划录制</string>
+    <string name="g_custom_rec">自定义录制</string>
+    <string name="g_new_rec">新录制</string>
+    <string name="g_all_rec">全部录像</string>
+    <string name="g_fav_add">加入收藏</string>
+    <string name="g_fav_remove">移除收藏</string>
+    <string name="g_fav_added">加入收藏</string>
+    <string name="g_fav_removed">已移除收藏</string>
+    <string name="g_lock_ch">屏蔽频道</string>
+    <string name="g_unlock_ch">解除屏蔽频道</string>
+    <string name="g_ch_locked">频道被屏蔽</string>
+    <string name="g_ch_unlocked">频道已解除屏蔽</string>
+    <string name="g_hide_ch">隐藏频道</string>
+    <string name="g_hide_ch_q">确定隐藏频道？</string>
+    <string name="g_hide_ch_msg">您可以在“管理可见”模式中重新显示此频道</string>
+    <string name="g_assign_epg">分配EPG</string>
+    <string name="g_unassign">取消分配</string>
+    <string name="g_ch_options">频道选项</string>
+    <string name="g_fav_manage">管理收藏频道</string>
+    <string name="g_lock_manage">管理屏蔽</string>
+    <string name="g_vis_manage">管理可见</string>
+    <string name="g_reorder">频道重新排序</string>
+    <string name="g_copy">复制频道</string>
+    <string name="g_create_group">创建频道组</string>
+    <string name="g_group_options">频道组选项</string>
+    <string name="g_manage_hint">&lt;b&gt;确定&lt;/b&gt;：切换状态&lt;br&gt;&lt;b&gt;左&lt;/b&gt;：全部重置&lt;br&gt;&lt;b&gt;右&lt;/b&gt;：全部设置</string>
+    <string name="g_reorder_hint">&lt;b&gt;确定&lt;/b&gt;: 切换选择&lt;br&gt;&lt;b&gt;上/下&lt;/b&gt;: 移动&lt;br&gt;&lt;b&gt;左/右&lt;/b&gt;: 移动到顶部/底部</string>
+    <string name="g_copy_hint">&lt;b&gt;确定&lt;/b&gt;: 切换选择&lt;br&gt;&lt;b&gt;左&lt;/b&gt;: 选择选项&lt;br&gt;&lt;b&gt;右&lt;/b&gt;：复制/移动</string>
+    <string name="g_reset_all_q">确定全部重置？</string>
+    <string name="g_reset_msg">您将丢失当前频道组的变更</string>
+    <string name="g_reset">重置</string>
+    <string name="g_set_all_q">确定全部设置？</string>
+    <string name="g_set">设置</string>
+    <string name="g_ch_name">频道名称</string>
+    <string name="g_restore_ch_name">恢复频道名称</string>
+    <string name="g_name_editor">频道名称编辑器</string>
+    <string name="g_audio_dec">音频解码</string>
+    <string name="g_video_dec">视频解码</string>
+    <string name="g_hw">硬件</string>
+    <string name="g_sw">软件</string>
+    <string name="g_use_external">使用第三方播放器</string>
+    <string name="g_epg_offset">EPG时间偏移，时:分</string>
+    <string name="g_group_name">频道组名称</string>
+    <string name="g_restore_group_name">恢复频道组名称</string>
+    <string name="g_ch_sort">频道排序</string>
+    <string name="g_sort_playlist">按在播放源中的频道组顺序</string>
+    <string name="g_sort_name">按名称</string>
+    <string name="g_sort_manual">手动</string>
+    <string name="g_show_hidden_groups">显示隐藏频道组的频道</string>
+    <string name="g_only_favs">只显示收藏频道</string>
+    <string name="g_lock_group">屏蔽频道组</string>
+    <string name="g_unlock_group">解除屏蔽频道组</string>
+    <string name="g_group_locked">频道组已锁定</string>
+    <string name="g_group_unlocked">频道组已解除屏蔽</string>
+    <string name="g_hide_group">隐藏频道组</string>
+    <string name="g_hide_group_q">确定隐藏频道组？</string>
+    <string name="g_hide_group_msg">您可以在播放源设置中设置重新显示此频道组</string>
+    <string name="g_manage_groups">管理频道组</string>
+    <string name="g_delete_group">删除频道组</string>
+    <string name="g_delete_group_q">确认删除频道组？</string>
+    <string name="g_delete_group_msg">“%s”频道组将被删除</string>
+    <string name="g_group_created">频道组已创建</string>
+    <string name="g_parent_playlist">上一级播放源</string>
+    <string name="g_all_playlists">全部播放源</string>
+    <string name="g_no_channels">无频道</string>
+    <string name="g_all_channels">全部频道</string>
+    <string name="g_favorites">收藏频道</string>
+    <string name="g_first_hint">&lt;b&gt;长按OK&lt;/b&gt;：打开菜单&lt;br&gt; &lt;b&gt;左键&lt;/b&gt;：显示分组&lt;br&gt; &lt;b&gt;长按左键&lt;/b&gt;：导航至过往节目</string>
+    <string name="g_long_back_hint">长按返回键回到播放器</string>
+    <string name="g_select_all">全选</string>
+    <string name="g_deselect_all">全不选</string>
+    <string name="g_invert_sel">反选</string>
+    <string name="g_copy_verb">复制</string>
+    <string name="g_move">移动</string>
+    <string name="g_copied">频道已复制</string>
+    <string name="g_moved">频道已移动</string>
+    <string name="g_pin_create">创建PIN以进行家长控制设置</string>
+    <string name="g_no">否</string>
+    <string name="g_yes">是</string>
+    <string name="g_start_date">开始日期</string>
+    <string name="g_start_time">开始时间</string>
+    <string name="g_duration">持续时间，时:分</string>
+    <string name="g_rec_scheduled">已安排录制计划</string>
+    <string name="g_remind">提醒</string>
+    <string name="g_full_scan">完全扫描</string>
+    <string name="g_unassigned">未分配的频道</string>
+    <string name="g_cancel">取消</string>
+    <string name="g_two_or_more">这里需要有2个或以上的频道</string>
+    <string name="g_no_channel_in_group">当前频道组没有频道</string>
+    <string name="g_no_catchup">无法回放</string>
+    <string name="g_no_info">无信息</string>
+    <string name="g_back_live">返回直播</string>
+    <string name="g_off">关</string>
+    <string name="g_repeat">重复</string>
+    <string name="g_select_groups">选择频道组</string>
+    <string name="g_on">开</string>
+    <string name="g_apply">应用</string>
+    <string name="g_prog_desc">节目介绍</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv 启动失败：%1$s</string>
+    <string name="ctl_pause">暂停</string>
+    <string name="ctl_play">播放</string>
+    <string name="ctl_live">直播</string>
+    <string name="ctl_channels">频道</string>
+    <string name="ctl_more">更多选项</string>
+    <string name="ctl_next">下一集</string>
+    <string name="reload">重新加载流</string>
+    <string name="ms">%1$d 毫秒</string>
+    <string name="p_apply_all">应用到全部频道</string>
+    <string name="p_cc_note">即便选项可用，字幕可能并不总是可用</string>
+    <string name="p_cc_all">显示所有频道的可用字幕</string>
+    <string name="p_cc_system">字幕设置</string>
+    <string name="p_cc_system_fail">无法打开字幕设置</string>
+    <string name="p_cc">字幕</string>
+    <string name="p_mono">单声道</string>
+    <string name="p_stereo">立体声</string>
+    <string name="p_dv5_unsupported">此视频为杜比视界配置文件 5，本设备无法显示。</string>
+    <string name="tk_join">%1$s，%2$s</string>
+    <string name="tk_mbps">%1$.2f Mbps</string>
+    <string name="tk_mono">单声道</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">替用轨</string>
+    <string name="tk_cc">字幕</string>
+    <string name="tk_commentary">旁白</string>
+    <string name="tk_supplementary">补充轨</string>
+    <string name="tk_stereo">立体声</string>
+    <string name="tk_surround">环绕声</string>
+    <string name="tk_surround_51">5.1 环绕声</string>
+    <string name="tk_surround_71">7.1 环绕声</string>
+    <string name="tk_unknown">未知</string>
+    <string-array name="display_modes">
+        <item>正常</item>
+        <item>全屏</item>
+        <item>放大</item>
+        <item>放大 - 2.35:1</item>
+        <item>缩小</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">添加屏幕</string>
+    <string name="mv_search_add">搜索并添加</string>
+    <string name="mv_change">切换频道</string>
+    <string name="mv_pause">暂停</string>
+    <string name="mv_play">播放</string>
+    <string name="mv_enlarge">放大屏幕</string>
+    <string name="mv_reduce">缩小屏幕</string>
+    <string name="mv_fullscreen">全屏幕</string>
+    <string name="mv_remove">删除屏幕</string>
+    <string name="mv_hint">按确定键打开菜单</string>
+    <string name="mv_limit">您的提供商可能限制并发连接数</string>
+    <string name="mv_exit">再次点击退出</string>
+    <string name="p_error">发生错误</string>
+    <string name="p_code">代码 %d</string>
+    <string name="p_error_code">%1$s：%2$s</string>
+    <string name="p_retrying">%1$s。正在重试（%2$d/%3$d）…</string>
+    <string name="p_sleep_left">还有 %d 分钟</string>
+    <string name="p_sleep_on">睡眠定时开</string>
+    <string name="p_sleep_off">睡眠定时关</string>
+    <string name="live_other_source">正在从 %1$s 播放</string>
+    <string name="p_skip_intro">跳过片头</string>
+    <string name="p_intro">片头</string>
+    <string name="p_intro_start">片头从这里开始</string>
+    <string name="p_intro_end">片头到这里结束</string>
+    <string name="p_intro_clear">忘记此剧集的片头</string>
+    <string name="p_intro_note">每部剧集只需标记一次，之后每一集都会提供“跳过片头”。</string>
+    <string name="p_intro_saved">已为此剧集保存片头</string>
+    <string name="p_still_q">还在观看吗？</string>
+    <string name="p_still_sub">已连续播放多集。要播放下一集吗？</string>
+    <string name="p_still_continue">继续</string>
+    <string name="p_still_stop">停止</string>
+    <string name="p_subs_online">在线搜索字幕</string>
+    <string name="p_subs_searching">正在搜索字幕…</string>
+    <string name="p_subs_none">未找到字幕</string>
+    <string name="p_subs_failed">字幕不可用：%1$s</string>
+    <string name="p_subs_loaded">已添加字幕</string>
+    <string name="p_subs_failed_engine">此播放器无法添加字幕</string>
+    <string name="p_skip_credits">跳过片尾</string>
+    <string name="p_skip_recap">跳过前情提要</string>
+    <string name="p_skip_preview">跳过预告</string>
+    <string name="p_skip_commercial">跳过广告</string>
+    <string name="p_intro_share">与 IntroDB 分享此标记</string>
+    <string name="p_intro_shared">已与 IntroDB 分享标记，谢谢</string>
+    <string name="p_intro_share_failed">无法分享标记：%1$s</string>
+    <string name="p_bg_audio">仅声音 / 后台</string>
+    <string name="p_bg_channel">播放</string>
+    <!-- vod -->
+    <string name="all">全部</string>
+    <string name="cast">演员：%1$s</string>
+    <string name="continue_watching">继续观看</string>
+    <string name="director">导演：%1$s</string>
+    <string name="nothing_here">这里什么都没有</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">全部电影</string>
+    <string name="v_all_series">全部剧集</string>
+    <string name="v_no_movies">无电影</string>
+    <string name="v_no_series">无剧集</string>
+    <string name="v_watch">观看</string>
+    <string name="v_watch_start">从头播放</string>
+    <string name="v_resume">恢复</string>
+    <string name="v_external">使用第三方播放器打开</string>
+    <string name="v_trailer">观看预告片</string>
+    <string name="v_trailer_failed">播放预告片失败</string>
+    <string name="v_add_mylist">加入“我的列表”</string>
+    <string name="v_remove_mylist">从“我的列表”中删除</string>
+    <string name="v_added_mylist">已加入“我的列表”</string>
+    <string name="v_removed_mylist">已从“我的列表”中删除</string>
+    <string name="v_actors">演员：</string>
+    <string name="v_director">导演：</string>
+    <string name="v_audio">音频：</string>
+    <string name="v_subs">字幕：</string>
+    <string name="v_hm" formatted="false">%d时 %d分</string>
+    <string name="v_season">季</string>
+    <string name="v_hide_group">隐藏频道组</string>
+    <string name="v_hide_group_q">确定隐藏频道组？</string>
+    <string name="v_hide_group_sub">您可以在播放源设置中设置重新显示此频道组</string>
+    <string name="v_sort_playlist">按在播放源中的频道组顺序</string>
+    <string name="v_sort_name">按名称</string>
+    <string name="v_sort_rating">按评分</string>
+    <string name="v_sort">排序</string>
+    <plurals name="v_seasons">
+        <item quantity="other">%d 季</item>
+    </plurals>
+    <string name="v_new_episodes">有新集</string>
+    <!-- search -->
+    <string name="search_hint">频道、节目、电影、剧集…</string>
+    <string name="v_search">搜索</string>
+    <string name="v_search_speak">说话即可开始搜索</string>
+    <string name="v_search_in">搜索%1$s</string>
+    <string name="v_search_speak_in">说话即可在%1$s中搜索</string>
+    <string name="v_search_history">搜索历史</string>
+    <string name="v_no_history">无历史</string>
+    <string name="v_clear_history_q">确定清除历史？</string>
+    <string name="v_no_results">未找到</string>
+    <string name="v_channels">频道</string>
+    <string name="v_programs">节目</string>
+    <string name="v_movies">电影</string>
+    <string name="v_series">剧集</string>
+    <string name="v_search_voice">语音搜索优先</string>
+    <string name="v_search_show_history">显示搜索历史</string>
+    <string name="v_search_fav_first">首先显示收藏频道</string>
+    <string name="v_search_past">显示无法回放的往期节目</string>
+    <string name="v_search_stay">切换频道时停留在搜索界面</string>
+    <!-- lists -->
+    <string name="mylist">我的列表</string>
+    <string name="mylist_added">已加入“我的列表”</string>
+    <string name="mylist_removed">已从“我的列表”中删除</string>
+    <string name="mylist_toggle">加入/移出“我的列表”</string>
+    <string name="reminder">定时提醒</string>
+    <string name="reminders">定时提醒</string>
+    <string name="reminder_added">定时提醒已添加</string>
+    <string name="reminder_deleted">定时提醒已删除</string>
+    <string-array name="reminder_actions">
+        <item>观看</item>
+        <item>稍后再看</item>
+        <item>消除</item>
+    </string-array>
+    <string name="v_mylist">我的列表</string>
+    <string name="v_history">历史</string>
+    <string name="v_my_tv">我的电视节目</string>
+    <string name="v_my_reminders">我的定时提醒</string>
+    <string name="v_my_movies">我的电影</string>
+    <string name="v_my_series">我的剧集</string>
+    <string name="v_no_programs">无节目</string>
+    <string name="v_no_reminders">无定时提醒</string>
+    <string name="v_remind_before">节目开始前提醒，分钟</string>
+    <string name="v_delete_reminder_q">确定删除定时提醒？</string>
+    <string name="v_delete_program_q">确定删除节目？</string>
+    <string name="v_delete_all_programs_q">删除所有节目？</string>
+    <string name="v_remove_history">从历史中删除</string>
+    <!-- recordings -->
+    <string name="remind">提醒我</string>
+    <string name="recordings">录像</string>
+    <string name="record">录制</string>
+    <string name="schedule_recording">计划录制</string>
+    <string name="recording_scheduled">已安排录制</string>
+    <string name="recording_running">正在录制</string>
+    <string name="rec_scheduled">已计划</string>
+    <string name="rec_running">录制中</string>
+    <string name="rec_done">已完成</string>
+    <string name="rec_failed">失败</string>
+    <string name="rec_stop">停止录制</string>
+    <string name="v_no_recordings">没有录像</string>
+    <string name="v_recordings">录像</string>
+    <string name="v_rec_folder">录像目录</string>
+    <string name="v_rec_before">节目开始前录制，分钟</string>
+    <string name="v_rec_after">节目结束后停止录制，分钟</string>
+    <string name="v_delete_recording_q">确定删除录像？</string>
+    <string name="v_stop_recording">停止录制</string>
+    <string name="v_cancel_recording">取消录制</string>
+    <string name="v_cancel_recording_q">确定取消录制？</string>
+    <string name="v_stop">停止</string>
+    <string name="rec_warning">录制可能并非所有频道都适用，并且可能需要多个服务器连接。您可以在设置中更改录制文件的保存路径。</string>
+    <string name="rec_warning_ok">录制</string>
+    <string name="rec_until_end">录制已启动，并将在节目结束时停止。</string>
+    <string name="rec_one_hour">已开始录制，时长1小时</string>
+    <string name="conn_rec_warn">录制占用了账户的最后一个空闲连接：正在播放的内容可能会停止</string>
+    <!-- settings.general -->
+    <string name="autoplay">启动应用时播放上次的频道</string>
+    <string name="st_general">通用</string>
+    <string name="restore">恢复数据</string>
+    <string name="needs_android">需要 Android %1$s</string>
+    <string name="t_boot_start">Android 启动时启动应用</string>
+    <string name="t_wake_start">从待机唤醒时启动应用</string>
+    <string name="t_exit_confirm">再按一次返回键确认退出</string>
+    <string name="t_udp_proxy">UDP代理 (地址:端口)</string>
+    <string name="t_backup">数据备份</string>
+    <string name="f_no_folders">无文件夹</string>
+    <string name="t_pip_home">按主页键切换到画中画模式</string>
+    <string name="fp_storage">存储</string>
+    <string name="fp_backup_desc">选择一个文件夹来保存备份文件</string>
+    <string name="fp_restore_desc">选择备份文件来恢复</string>
+    <string name="fp_rec_desc">选择录像保存目录</string>
+    <string name="fp_restricted">文件系统访问可能受到限制。您也可以使用系统选择器。</string>
+    <string name="fp_restricted_backup">文件系统访问可能受到限制。您也可以通过系统选择器或文件管理器打开备份文件。</string>
+    <string name="fp_save">保存</string>
+    <string name="fp_select">选择</string>
+    <string name="fp_system">系统选择器</string>
+    <string name="fp_no_system">未找到系统选择器</string>
+    <string name="fp_no_files">无文件</string>
+    <string name="bk_creating">正在备份…</string>
+    <string name="bk_created">备份完成</string>
+    <string name="bk_failed">备份失败</string>
+    <string name="rs_question">确定恢复数据？</string>
+    <string name="rs_message">当前数据和设置会被备份数据和设置覆盖。应用将重启以完成恢复。您可能需要手动启动。</string>
+    <string name="rs_restore">恢复</string>
+    <string name="rs_restoring">正在恢复数据…</string>
+    <string name="rs_done">恢复数据成功</string>
+    <string name="rs_failed">恢复数据失败</string>
+    <string name="rs_file">备份文件</string>
+    <string name="rs_file_desc">输入备份文件链接，例如：Dropbox或Google Drive链接，或者选择本地备份文件</string>
+    <string name="rs_local">选择本地备份</string>
+    <string name="t_home_rows">Android TV 主屏幕上的行</string>
+    <string name="t_home_rows_sub">收藏、最近观看的频道和未看完的电影</string>
+    <string name="fp_setup_smb">配置SMB</string>
+    <string name="fp_setup_sftp">配置SFTP</string>
+    <string name="fp_delete_storage_q">确定清除存储？</string>
+    <string name="net_server_name">服务器名称</string>
+    <string name="net_share">共享</string>
+    <string name="net_domain">域</string>
+    <string name="net_folder">文件夹</string>
+    <string name="net_port">端口</string>
+    <string name="net_use_key">使用应用密钥登录</string>
+    <string name="net_show_key">应用密钥</string>
+    <string name="net_key_desc">要使用此密钥登录，请将这一行添加到服务器上您账户的 ~/.ssh/authorized_keys 文件中。</string>
+    <string name="net_test">测试连接</string>
+    <string name="net_testing">正在连接…</string>
+    <string name="net_ok">连接成功</string>
+    <string name="net_failed">连接失败：%1$s</string>
+    <string name="net_unreachable">无法连接到 %1$s</string>
+    <string name="net_host_key_q">信任此服务器？</string>
+    <string name="net_host_key">服务器提供了以下 %1$s 密钥：\n%2$s\n仅当这是您的服务器的密钥时才信任它。</string>
+    <string name="net_host_key_changed">警告：此服务器的密钥已更改。它现在提供以下 %1$s 密钥：\n%2$s\n可能有人正在拦截连接。仅当您确知服务器的密钥已更换时，才信任新密钥。</string>
+    <string name="net_trust">信任</string>
+    <string name="t_pip_leave">离开应用时进入画中画</string>
+    <string name="t_bg_audio">在后台继续播放声音</string>
+    <string name="t_bg_audio_sub">应用隐藏或屏幕关闭时</string>
+    <!-- settings.playlists -->
+    <string name="catchup">回放</string>
+    <string name="t_stalker_settings">Stalker Portal参数</string>
+    <string name="delete_playlist_q">确定删除播放源？</string>
+    <string name="delete_playlist_sub">该播放源的所有频道将不可用</string>
+    <string name="t_update_all">更新所有播放源</string>
+    <string name="t_pl_sort">播放源排序</string>
+    <string name="t_pl_reorder">播放源重新排序</string>
+    <plurals name="n_sources">
+        <item quantity="other">%d个源</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes 设置</string>
+    <string name="t_manage_groups">管理频道组</string>
+    <string name="t_update_playlist">更新播放源</string>
+    <string name="t_delete_playlist">删除播放源</string>
+    <string name="t_cu_type">类型</string>
+    <string name="t_cu_days">时长，天</string>
+    <string name="t_cu_offset">开始时间偏移，时:分:秒</string>
+    <string name="t_output_format">输出格式</string>
+    <string name="t_expiry">到期日期</string>
+    <string name="acc_expired">账户已于 %1$s 到期</string>
+    <string name="acc_expires">账户将于 %1$s 到期</string>
+    <string name="acc_status">账户状态：%1$s</string>
+    <string name="t_reorder_groups">频道组重新排序</string>
+    <string name="t_show_all_groups">显示所有频道组</string>
+    <string name="t_hide_all_groups">隐藏所有频道组</string>
+    <string name="t_show_new_groups">显示最近添加的组</string>
+    <string-array name="catchup_types">
+        <item>空</item>
+        <item>自动</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">更新电视指南</string>
+    <string name="t_manage_sources">管理源</string>
+    <string name="t_sources_priority">源优先顺序</string>
+    <string name="t_epg_priority">EPG源优先顺序</string>
+    <string name="t_assigned_sources">已分配源</string>
+    <string name="t_unassigned_sources">未分配源</string>
+    <string name="t_default_named">默认（%1$s）</string>
+    <string name="t_default_src">（默认）</string>
+    <string name="t_add_source">添加源</string>
+    <string name="t_epg_sources_note">EPG 源必须在播放源设置中分配</string>
+    <string name="t_source_name">源名称</string>
+    <string name="t_time_offset">时间偏移，时:分</string>
+    <string name="t_default_source">默认源</string>
+    <string name="t_delete_source">删除源</string>
+    <string name="t_cannot_delete_default">无法删除播放源自带的电视指南</string>
+    <string name="t_epg_past_days">电视指南保留的过去天数</string>
+    <string name="t_store_desc">保存节目介绍</string>
+    <string name="t_epg_on_playlist">播放源变更时更新</string>
+    <string name="t_clear_epg">清除电视指南</string>
+    <string name="t_last_update">上次更新状态</string>
+    <string name="t_epg_status">%1$d个频道的EPG已于%2$s成功更新</string>
+    <string name="t_no_guide">无节目指南的频道</string>
+    <string name="t_no_guide_none">所有频道都有节目指南</string>
+    <!-- settings.appearance -->
+    <string name="layout">布局</string>
+    <string-array name="layouts">
+        <item>自动</item>
+        <item>电视</item>
+        <item>手机</item>
+    </string-array>
+    <string name="t_pl_group_all">“全部播放源”中的频道按播放源分组排序</string>
+    <string name="t_logos">台标</string>
+    <string name="t_language">语言</string>
+    <string name="t_text_size">文字大小</string>
+    <string name="t_theme_colors">颜色主题</string>
+    <string name="t_ui_alpha">界面透明度, %</string>
+    <string name="t_system">系统</string>
+    <string-array name="text_sizes">
+        <item>小</item>
+        <item>中</item>
+        <item>大</item>
+        <item>巨</item>
+    </string-array>
+    <string name="t_bg_color">背景色</string>
+    <string name="t_highlight_color">强调色</string>
+    <string name="t_selected_text_color">选中色</string>
+    <string name="t_channel_sort">频道排序</string>
+    <string name="t_preview">预览</string>
+    <string name="t_name_editor">频道名称编辑器</string>
+    <string name="t_show_numbers">显示频道号码</string>
+    <string name="t_show_names">显示频道名称</string>
+    <string name="t_two_line_names">频道名称分两行显示</string>
+    <string name="t_show_catchup_icon">在频道列表中显示回放图标</string>
+    <string name="t_highlight_current_channel">用其他颜色高亮当前频道</string>
+    <string name="t_two_line_titles">节目标题分两行显示</string>
+    <string name="t_highlight_now">高亮当前节目</string>
+    <string name="t_highlight_progress_only">仅高亮进度</string>
+    <string name="t_now_indicator">显示当前时间指示线</string>
+    <string name="t_animated_scroll">频道滚动动画</string>
+    <string name="t_stay_on_guide">重叠模式下切换频道时停留在电视指南</string>
+    <string name="t_back_to_now">按返回键回到当前节目</string>
+    <string name="t_keep_time">切换频道时保持时间</string>
+    <string name="t_info_panel">信息面板</string>
+    <string name="t_history_recent">历史/最近频道</string>
+    <string name="t_menu">菜单</string>
+    <string name="t_clock">时钟</string>
+    <string name="t_panels_timeout">面板超时，秒</string>
+    <string name="t_black_on_zap">切换频道时显示黑屏</string>
+    <string name="t_highlight_now_color">颜色高亮当前节目</string>
+    <string name="t_dim_past">淡化往期节目</string>
+    <string name="t_overlay_mode">重叠模式</string>
+    <string name="t_show_programs">显示节目</string>
+    <string name="t_show_description">显示节目介绍</string>
+    <string name="t_autoplay_channels">自动播放频道</string>
+    <string name="t_stay_on_list">切换频道时停留在列表</string>
+    <string name="t_preview_mode">预览模式</string>
+    <string name="t_animated_transition">动画过渡</string>
+    <string name="t_info_on_zap">切换频道时在底部显示信息面板</string>
+    <string name="t_show_time">显示时间</string>
+    <string name="t_show_date">在时钟上显示日期</string>
+    <string name="t_show_playlist_group">显示播放源和频道组名称</string>
+    <string name="t_desc_on_zap_only">仅在切换频道时显示介绍</string>
+    <string name="t_media_props">显示媒体属性</string>
+    <string name="t_resolution_labels">显示视频分辨率而非标签</string>
+    <string name="t_history_days">历史保留天数</string>
+    <string name="t_history_delay">加入历史前延迟，秒</string>
+    <string name="t_show_current_programs">显示当前节目</string>
+    <string name="t_past_without_catchup">显示无法回放的往期节目</string>
+    <string name="t_recent_count">最近频道数量</string>
+    <string name="t_recent_delay">加入最近频道前延迟，秒</string>
+    <string name="t_reorder_buttons">按键重新排序</string>
+    <string name="t_visible_buttons">可见按键</string>
+    <string name="t_hidden_buttons">隐藏按键</string>
+    <string name="t_position">位置</string>
+    <string name="t_ui_alpha_short">透明度</string>
+    <string name="t_cat_all_playlists">显示“全部播放源”类别</string>
+    <string name="t_cat_favorites">显示“收藏频道”类别</string>
+    <string name="t_cat_all_channels">显示“全部频道”类别</string>
+    <string name="t_fuzzy_logo_match">台标文件模糊匹配</string>
+    <string name="t_clear_logo_cache">清除台标缓存</string>
+    <string name="t_white">白色</string>
+    <string-array name="channel_sort">
+        <item>播放源顺序</item>
+        <item>按名称</item>
+        <item>按频道号</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>右上</item>
+        <item>左上</item>
+        <item>右下</item>
+        <item>左下</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>低</item>
+        <item>中</item>
+        <item>高</item>
+    </string-array>
+    <string name="t_logos_priority_note">优先使用何种台标：播放源内置台标、EPG源内置台标、台标文件夹台标。单个播放源的台标优先顺序可在播放源设置中单独设置。</string>
+    <string name="t_logos_cache_cleared">台标缓存已清除</string>
+    <string name="t_clean_names">清理频道名称</string>
+    <string name="t_clean_names_sub">去掉国家前缀和画质标记：“FR| TF1 FHD”显示为“TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">最大缓冲</string>
+    <string name="exo_fallback">ExoPlayer 无法解码时切换到 mpv</string>
+    <string name="player_engine">视频播放器</string>
+    <string name="seconds">%1$d 秒</string>
+    <string-array name="aspects">
+        <item>适应</item>
+        <item>填充（裁剪）</item>
+        <item>拉伸</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">播放前预加载</string>
+    <string name="rebuffer">卡顿后预加载</string>
+    <string name="st_buffer">缓冲</string>
+    <string name="afr">自动帧率（AFR）</string>
+    <string name="t_buffer">缓冲</string>
+    <string name="t_hardware">硬件</string>
+    <string name="t_software">软件</string>
+    <string name="t_audio_decoder">音频解码</string>
+    <string name="t_video_decoder">视频解码</string>
+    <string name="t_surround">默认选择环绕声音轨</string>
+    <string name="t_passthrough">音频直通</string>
+    <string name="t_tunneling">隧道播放</string>
+    <string name="t_external_player">使用第三方播放器</string>
+    <string name="t_time_jumps">跳转时长</string>
+    <string-array name="buffer_presets">
+        <item>空</item>
+        <item>小</item>
+        <item>中</item>
+        <item>大</item>
+        <item>巨</item>
+    </string-array>
+    <string name="t_buffer_note">缓冲大小决定开始播放前需要下载多少视频。如果经常出现缓冲，请调大此值。这可能会使切换频道变慢。</string>
+    <string name="t_audio_dec_note">如果硬件音频解码出现问题，请尝试软件音频解码。</string>
+    <string name="t_video_dec_note">如果硬件视频解码出现问题，请尝试软件视频解码。</string>
+    <string name="t_afr_live">为电视直播启用 AFR</string>
+    <string name="t_afr_vod">为视频点播启用 AFR</string>
+    <string name="t_afr_refresh">更改屏幕刷新率</string>
+    <string name="t_afr_5060">仅对 50/60 FPS 更改刷新率</string>
+    <string name="t_afr_resolution">更改屏幕分辨率</string>
+    <string name="t_afr_delay">切换前延迟，秒</string>
+    <string name="t_afr_note">如果希望电视刷新率跟随视频流，请启用此项。播放可能更流畅。部分设备不兼容。</string>
+    <string name="t_jump_bar_back">进度条跳转（后退）</string>
+    <string name="t_jump_bar_fwd">进度条跳转（前进）</string>
+    <string name="t_jump_rw">快退键跳转时长</string>
+    <string name="t_jump_ff">快进键跳转时长</string>
+    <string name="t_n_min">%1$d 分钟</string>
+    <string name="t_n_sec">%1$d 秒</string>
+    <string-array name="external_player">
+        <item>否</item>
+        <item>是</item>
+        <item>仅视频点播</item>
+    </string-array>
+    <string name="t_live_failover">来自其他播放列表的同一频道</string>
+    <string name="t_live_failover_sub">频道重试后仍无法播放时</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">时移选项</string>
+    <string name="t_rc_rwff">回放时按快退/快进(暂停)键定位时移(暂停)</string>
+    <string name="t_rc_rw_live">直播时按快退键回放</string>
+    <string name="t_rc_lr">回放时按左/右键定位时移</string>
+    <string name="t_rc_left_live">直播时按左键回放</string>
+    <string name="t_rc_ud">回放时按上/下键定位时移</string>
+    <string name="t_rc_down_live">直播时按下键回放</string>
+    <string name="km_k_ok">确定键</string>
+    <string name="km_k_long_ok">长按确定键</string>
+    <string name="km_k_back">返回键</string>
+    <string name="km_k_long_back">长按返回键</string>
+    <string name="km_k_left">左</string>
+    <string name="km_k_long_left">长按左</string>
+    <string name="km_k_right">右</string>
+    <string name="km_k_long_right">长按右</string>
+    <string name="km_k_up">上</string>
+    <string name="km_k_long_up">长按上</string>
+    <string name="km_k_down">下</string>
+    <string name="km_k_long_down">长按下</string>
+    <string name="km_k_ch_up">Pg+ (频道+)</string>
+    <string name="km_k_ch_down">Pg- (频道-)</string>
+    <string name="km_k_vol_up">音量增</string>
+    <string name="km_k_vol_down">音量减</string>
+    <string name="km_k_mute">静音</string>
+    <string name="km_k_menu">菜单</string>
+    <string name="km_k_long_menu">长按菜单键</string>
+    <string name="km_k_play">播放/暂停键</string>
+    <string name="km_k_long_play">长按播放/暂停</string>
+    <string name="km_k_stop">停止键</string>
+    <string name="km_k_rw">快退键 (RW)</string>
+    <string name="km_k_ff">快进键 (FF)</string>
+    <string name="km_k_record">录制键</string>
+    <string name="km_k_backspace">退格键</string>
+    <string name="km_k_info">信息键</string>
+    <string name="km_k_guide">电视指南键</string>
+    <string name="km_k_red">红键</string>
+    <string name="km_k_green">绿键</string>
+    <string name="km_k_yellow">黄键</string>
+    <string name="km_k_blue">蓝键</string>
+    <string name="km_restore">恢复默认</string>
+    <string name="km_a_ignore">忽略</string>
+    <string name="km_a_watch">观看频道</string>
+    <string name="km_a_watch_start">从头观看</string>
+    <string name="km_a_external">使用第三方播放器打开</string>
+    <string name="km_a_menu">显示菜单</string>
+    <string name="km_a_groups">显示频道组</string>
+    <string name="km_a_desc">显示节目介绍</string>
+    <string name="km_a_prev_progs">滚动到上一节目</string>
+    <string name="km_a_next_progs">滚动到下一节目</string>
+    <string name="km_a_page_up">频道向上翻页</string>
+    <string name="km_a_page_down">频道向下翻页</string>
+    <string name="km_a_search">搜索</string>
+    <string name="km_a_settings">设置</string>
+    <string name="km_a_ch_options">频道选项</string>
+    <string name="km_a_group_options">频道组选项</string>
+    <string name="km_a_movies">电影</string>
+    <string name="km_a_series">剧集</string>
+    <string name="km_a_recordings">录像</string>
+    <string name="km_a_custom_rec">自定义录制</string>
+    <string name="km_a_mylist">我的列表</string>
+    <string name="km_a_fav">切换收藏状态</string>
+    <string name="km_a_fav_manage">管理收藏频道</string>
+    <string name="km_a_lock_manage">管理屏蔽</string>
+    <string name="km_a_vis_manage">管理可见</string>
+    <string name="km_a_reorder">频道重新排序</string>
+    <string name="km_a_copy">复制频道</string>
+    <string name="km_a_to_player">返回播放器</string>
+    <string name="km_a_to_now">返回当前节目</string>
+    <string name="km_a_back">后退</string>
+    <string name="km_a_exit">退出</string>
+    <string name="km_a_guide_ov">以重叠模式显示电视指南</string>
+    <string name="km_a_guide_groups_ov">以重叠模式显示电视指南分组</string>
+    <string name="km_a_guide_pv">以预览模式显示电视指南</string>
+    <string name="km_a_guide_groups_pv">以预览模式显示电视指南分组</string>
+    <string name="km_a_list_ov">以重叠模式显示频道列表</string>
+    <string name="km_a_list_groups_ov">以重叠模式显示频道列表分组</string>
+    <string name="km_a_list_pv">以预览模式显示频道列表</string>
+    <string name="km_a_list_groups_pv">以预览模式显示频道列表分组</string>
+    <string name="km_a_info_ctrl">显示信息面板和控制面板</string>
+    <string name="km_a_info">显示信息面板</string>
+    <string name="km_a_ctrl">显示控制面板</string>
+    <string name="km_a_next_ch">打开下一频道</string>
+    <string name="km_a_prev_ch">打开上一频道</string>
+    <string name="km_a_recent_ch">打开最近观看频道</string>
+    <string name="km_a_info_next">显示下一频道的信息面板</string>
+    <string name="km_a_info_prev">显示上一频道的信息面板</string>
+    <string name="km_a_press_ok">按确定打开频道</string>
+    <string name="km_a_vol_up">音量增大</string>
+    <string name="km_a_vol_down">音量减小</string>
+    <string name="km_a_mute">静音</string>
+    <string name="km_a_play_pause">播放/暂停</string>
+    <string name="km_a_stop">停止播放</string>
+    <string name="km_a_restart">重新打开当前节目</string>
+    <string name="km_a_live">进入直播</string>
+    <string name="km_a_history">历史</string>
+    <string name="km_a_rec">开始/停止录制</string>
+    <string name="km_a_multiview">多屏同播</string>
+    <string name="km_a_pip">画中画</string>
+    <string name="km_a_video_tracks">视频轨道</string>
+    <string name="km_a_audio_tracks">声道</string>
+    <string name="km_a_audio_offset">音频偏移</string>
+    <string name="km_a_subtitles">字幕</string>
+    <string name="km_a_display">显示模式</string>
+    <string name="km_a_sleep">睡眠定时</string>
+    <string name="km_restore_q">确定恢复默认？</string>
+    <string name="km_restore_msg">您会丢失自定义的遥控设置</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">输入PIN</string>
+    <string name="pin_wrong">PIN错误。请重试。</string>
+    <string name="pin_new">输入新PIN</string>
+    <string name="t_change_pin">更改 PIN 码</string>
+    <string name="t_pin_method">PIN 输入方式</string>
+    <string name="t_keyboard">键盘</string>
+    <string name="t_pin_keep">解锁后无需PIN</string>
+    <string name="t_pin_only_channels">仅频道无需</string>
+    <string name="t_pin_required_for">需要 PIN 的项目</string>
+    <string name="t_pin_playlists">设置 | 播放源</string>
+    <string name="t_pin_epg">设置 | EPG</string>
+    <string-array name="pin_keep">
+        <item>总是需要</item>
+        <item>直到切换到未屏蔽的频道</item>
+        <item>直到下次启动</item>
+    </string-array>
+    <string name="pin_current">输入当前PIN</string>
+    <string name="pin_confirm">确认PIN</string>
+    <string name="pin_mismatch">PIN不匹配。请重试。</string>
+    <string name="pin_blocked">PIN输入错误5次。请 %d 秒后再试。</string>
+    <string name="t_pin_picker">选择器</string>
+    <string name="p_channel_options">频道选项</string>
+    <string name="p_group_options">频道组选项</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">录像</string>
+    <string name="t_vod">视频点播</string>
+    <string name="t_search_fav_first">首先显示收藏频道</string>
+    <string name="t_search_history">显示搜索历史</string>
+    <string name="t_search_past">显示无法回放的往期节目</string>
+    <string name="t_voice_search">语音搜索优先</string>
+    <string name="t_default_action">默认动作</string>
+    <string name="t_popup_timeout">弹窗超时，秒</string>
+    <string name="t_wake_sleep">从睡眠模式中唤醒</string>
+    <string name="t_vod_next">自动播放下一集</string>
+    <string name="t_search_stay">切换频道时停留在搜索界面</string>
+    <string name="t_still_watching">连续播放 3 集后询问“还在观看吗？”</string>
+    <string name="t_api_keys">API 密钥</string>
+    <string name="t_api_keys_note">可选，留空即关闭。使用您自己的 TMDB、OMDb 或 OpenSubtitles 密钥时，会在这些服务中查找您打开的影片，以补充缺失的信息并查找字幕。</string>
+    <string name="t_auto_skip">自动跳过片头、前情提要和预告</string>
+    <string name="t_online_segments">在线查找可跳过的片段 (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">版本</string>
+    <string name="a_auto_update">自动更新</string>
+    <string name="a_privacy">隐私政策</string>
+    <string name="a_device_name">设备名称</string>
+    <string name="a_license">许可证</string>
+    <string name="a_author">作者</string>
+    <!-- wizard -->
+    <string name="wz_type">播放源类别</string>
+    <string name="wz_next">下一个</string>
+    <string name="wz_back">上一首</string>
+    <string name="wz_server">服务器地址</string>
+    <string name="wz_include_live">包括电视频道</string>
+    <string name="wz_include_vod">包括视频点播</string>
+    <string name="wz_m3u_address">播放源网址</string>
+    <string name="wz_loading">处理中…</string>
+    <string name="wz_failed">错误</string>
+    <string name="wz_loaded">播放源处理完成</string>
+    <string name="wz_channels">频道：%1$d</string>
+    <string name="wz_movies">电影：%1$d</string>
+    <string name="wz_series">剧集：%1$d</string>
+    <string name="wz_name">播放源名称</string>
+    <string name="wz_apply">应用</string>
+    <string name="wz_m3u">M3U播放源</string>
+    <string name="wz_enter_url">输入网址</string>
+    <string name="wz_paste">粘贴自剪贴板</string>
+    <string name="wz_paste_playlist_url">粘贴播放源网址</string>
+    <string name="wz_paste_playlist_url_sub">如果格式相似，您可以修改播放源网址</string>
+    <string name="wz_use_default_source">使用默认源</string>
+    <string name="wz_tv_list">电视播放源</string>
+    <string name="wz_vod_list">视频点播列表 (无电视频道)</string>
+    <string name="wz_local">选择本地播放源</string>
+    <string name="wz_failed_sub">处理播放源时出现错误。请确认输入的数据正确，并检查网络连接。</string>
+    <string name="wz_epg_url">EPG网址</string>
+    <string name="wz_epg_sub">请输入播放源的EPG网址。您也可以稍后在设置中更改。仅支持XMLTV格式。</string>
+    <string name="wz_continue">继续</string>
+    <string name="wz_m3u_desc">播放列表链接或此设备上的文件</string>
+    <string name="wz_xtream_desc">服务商提供的服务器、用户名和密码</string>
+    <string name="wz_stalker_desc">门户地址和机顶盒的 MAC 地址</string>
+    <string name="wz_jellyfin_desc">来自 Jellyfin 服务器的电影和剧集</string>
+    <string name="wz_required">必填</string>
+    <string name="wz_pick_one">请至少选择一项</string>
+    <string name="wz_m3u_or_file">请输入地址或选择文件</string>
+    <string name="wz_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="wz_show_password">显示密码</string>
+    <string name="wz_hide_password">隐藏密码</string>
+    <string name="wz_clear">清除</string>
+    <!-- dialogs -->
+    <string name="f_all_files">为确保应用正确运行，请允许%s访问所有文件</string>
+    <string name="r_watch_later">稍后再看</string>
+    <string name="r_dismiss">消除</string>
+    <string name="dont_show_again">不再显示</string>
+    <string name="exact_alarms_q">为确保正常运行，请允许Teluma设置闹钟和提醒</string>
+    <string name="overlay_q">为确保正常运行，请允许Teluma显示在其他应用上层</string>
+    <!-- sport -->
+    <string name="sport">体育</string>
+    <string name="sp_all">全部体育项目</string>
+    <string name="sp_my_teams">我的球队</string>
+    <string name="sp_scores_yesterday">昨日比分</string>
+    <string name="sp_scores_today">今日比分</string>
+    <string name="sp_scores_tomorrow">明日赛事</string>
+    <string name="sp_live">直播</string>
+    <string name="sp_later">今天稍后</string>
+    <string name="sp_in_guide">电视指南中</string>
+    <string name="sp_others">其他</string>
+    <string name="sp_scores">比分</string>
+    <string name="sp_football">足球</string>
+    <string name="sp_rugby">橄榄球</string>
+    <string name="sp_tennis">网球</string>
+    <string name="sp_motor">赛车</string>
+    <string name="sp_basketball">篮球</string>
+    <string name="sp_hockey">冰球</string>
+    <string name="sp_american_football">美式橄榄球</string>
+    <string name="sp_baseball">棒球</string>
+    <string name="sp_cycling">自行车</string>
+    <string name="sp_golf">高尔夫</string>
+    <string name="sp_combat">格斗运动</string>
+    <string name="sp_handball">手球</string>
+    <string name="sp_volleyball">排球</string>
+    <string name="sp_athletics">田径</string>
+    <string name="sp_winter">冬季运动</string>
+    <string name="sp_other">其他运动</string>
+    <string name="sp_l_f1">一级方程式</string>
+    <string name="sp_l_tests">橄榄球国际测试赛</string>
+    <string name="sp_l_rwc">橄榄球世界杯</string>
+    <string name="sp_showing">有直播</string>
+    <string name="sp_maybe">可能</string>
+    <string name="sp_no_channel">未找到频道</string>
+    <string name="sp_showing_on">直播频道：%s</string>
+    <string name="sp_maybe_on">可能：%s</string>
+    <string name="sp_no_channel_long">您的频道中似乎没有直播这场比赛的。</string>
+    <string name="sp_final">完赛</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">今天余下时间电视指南中没有体育节目</string>
+    <string name="sp_empty_mine">您的球队暂无内容。可在比赛上长按确定键，或在“设置 › 体育”中关注球队。</string>
+    <string name="sp_empty_scores">当天您的联赛没有比赛</string>
+    <string name="sp_scores_failed">部分比分无法更新</string>
+    <string name="sp_loading">加载中…</string>
+    <string name="sp_watch_on">在 %s 观看</string>
+    <string name="sp_follow">关注 %s</string>
+    <string name="sp_unfollow">取消关注 %s</string>
+    <string name="sp_followed">已关注 %s</string>
+    <string name="sp_unfollowed">已取消关注 %s</string>
+    <string name="sp_channels">频道</string>
+    <string name="sp_settings_scores">来自互联网的比分和赛程</string>
+    <string name="sp_settings_privacy">仅在“体育”界面显示时，从 ESPN 下载您所选联赛从昨天到明天的公开比分和赛程。ESPN 因此会看到您的 IP 地址、应用版本，以及查看了哪些联赛和日期。不会发送任何有关您的播放源或频道的信息。</string>
+    <string name="sp_settings_leagues">联赛</string>
+    <string name="sp_settings_leagues_n">已选 %d 个</string>
+    <string name="sp_settings_teams">收藏的球队</string>
+    <string name="sp_settings_teams_none">无</string>
+    <string name="sp_settings_add_team">添加球队</string>
+    <string name="sp_settings_team_name">球队名称，按电视指南中的写法</string>
+    <string name="sp_settings_remove_team_q">确定取消关注 %s？</string>
+    <string name="sp_settings_remove">删除</string>
+    <string name="sp_settings_show_menu">在主菜单中显示“体育”</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin 服务器</string>
+    <string name="jf_looking">正在您的网络中查找 Jellyfin 服务器…</string>
+    <string name="jf_none_found">没有服务器响应。它是否在同一网络中？您可以输入其地址。</string>
+    <string name="jf_type_address">输入地址</string>
+    <string name="jf_type_address_sub">例如 192.168.1.10:8096</string>
+    <string name="jf_search_again">重新搜索</string>
+    <string name="jf_checking">正在检查服务器…</string>
+    <string name="jf_no_server_at">%1$s 上没有 Jellyfin 服务器（%2$s）</string>
+    <string name="jf_sign_in">登录 Jellyfin</string>
+    <string name="jf_quick">快速连接</string>
+    <string name="jf_quick_sub">在手机上的 Jellyfin 中输入验证码：无需在此输入密码</string>
+    <string name="jf_user_password">用户名和密码</string>
+    <string name="jf_quick_note">在手机或电脑上的 Jellyfin 中：个人信息 &gt; 快速连接，然后输入此验证码。</string>
+    <string name="jf_waiting">正在等待…</string>
+    <string name="jf_quick_off">服务器上的快速连接已关闭（控制台 &gt; 常规）：请使用密码。</string>
+    <string name="jf_signed_in_as">已登录为 %1$s</string>
+    <string name="jf_sign_in_failed">登录失败：%1$s</string>
+    <string name="jf_refused">服务器拒绝了登录（401）。</string>
+    <string name="jf_libraries">媒体库</string>
+    <string name="jf_err_unreachable">无法连接服务器：%1$s</string>
+    <string name="jf_err_http">服务器错误（HTTP %1$d）</string>
+    <string name="jf_err_not_found">未找到服务器</string>
+    <string name="jf_err_refused">连接被拒绝</string>
+    <string name="jf_err_timeout">无响应</string>
+    <string name="jf_err_network">网络问题</string>
+    <string name="jf_err_not_jellyfin">不是 Jellyfin 服务器</string>
+    <string name="jf_err_session">Jellyfin 登录已失效：请在“设置 &gt; 播放源”中重新登录。</string>
+    <string name="jf_settings">Jellyfin 参数</string>
+    <string name="jf_account">账户</string>
+    <string name="jf_sign_in_again">重新登录</string>
+    <string name="jf_transcode">始终转码</string>
+    <string name="jf_transcode_sub">服务器转换所有视频（适用于无法播放某些文件的盒子）</string>
+    <string name="jf_favs">我的列表与 Jellyfin 收藏夹</string>
+    <string name="jf_favs_sub">保持同步</string>
+    <string name="jf_max_bitrate">最大码率</string>
+    <string name="jf_no_limit">不限</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">超过此值时，服务器会把视频转换为更轻的流（通过互联网访问的服务器或较弱的 Wi-Fi）</string>
+    <string name="jf_no_library">没有电影或剧集媒体库</string>
+    <string name="jf_phone_quick">在电视上使用快速连接登录</string>
+    <string name="jf_phone_quick_code">快速连接验证码：%1$s。请在 Jellyfin 中输入（个人信息 &gt; 快速连接），然后在电视上完成。</string>
+    <string name="jf_phone_need_server">请先输入服务器地址</string>
+    <!-- phone_setup -->
+    <string name="t_counts">频道：%1$d，电影：%2$d，剧集：%3$d</string>
+    <string name="ps_phone_setup">用手机管理</string>
+    <string name="ps_phone_setup_sub">扫描二维码：添加、编辑或删除播放源</string>
+    <string name="ps_scan_wizard">或用手机扫码，从手机添加播放源</string>
+    <string name="ps_scan_note">用手机相机扫描（与电视连接同一 Wi-Fi）。此页面在本界面打开期间有效；每次确认后二维码都会更换。</string>
+    <string name="ps_no_network">此电视没有网络地址。</string>
+    <string name="ps_phone_busy">正在检查手机发送的播放源…</string>
+    <string name="ps_phone_applied">已从手机保存。如需其他更改，请扫描新的二维码。</string>
+    <string name="ps_web_intro">在此手机上添加和管理播放源。在您点击“确认”之前，电视上不会有任何更改。</string>
+    <string name="ps_undo">撤消</string>
+    <string name="ps_up">上移</string>
+    <string name="ps_down">下移</string>
+    <string name="ps_validate">确认</string>
+    <string name="ps_checking">正在检查播放源…</string>
+    <string name="ps_done">已保存到电视。二维码已更换：如需其他更改，请重新扫描。</string>
+    <string name="ps_done_wizard">已保存到电视，电视现在显示该播放源。如需其他更改，请重新扫描二维码。</string>
+    <string name="ps_rescan">请重新扫描电视上显示的二维码。</string>
+    <string name="ps_pass_keep">留空则保持不变</string>
+    <string name="ps_new">新增</string>
+    <string name="ps_to_delete">将被删除</string>
+    <string name="ps_changed">已更改</string>
+    <string name="ps_detected">识别为 %1$s</string>
+    <string name="ps_none">还没有播放源。</string>
+    <string name="ps_local">电视上的文件</string>
+    <string name="ps_edit">编辑</string>
+    <string name="ps_close">关闭</string>
+    <string name="ps_failed_some">未做任何更改：请修正标红的播放源。</string>
+    <string name="ps_unreachable">无法连接到电视。电视屏幕上是否仍显示二维码？</string>
+    <string name="ps_edit_hint">选择一个播放源进行编辑，或添加新的播放源。</string>
+    <plurals name="ps_pending">
+        <item quantity="other">%d 项更改尚未确认</item>
+    </plurals>
+    <string name="ps_nothing">没有需要确认的更改。</string>
+    <string name="ps_err_required">%1$s：必填</string>
+    <string name="ps_err_url">%1$s：地址无效</string>
+    <string name="ps_err_mac">不是有效的 MAC 地址（00:1A:79:12:34:56）</string>
+    <string name="ps_err_live_vod">请包括电视频道、视频点播或两者</string>
+    <string name="ps_err_stale">电视上的播放源已在此期间更改：请重新加载此页面。</string>
+    <string name="ps_err_soon">此版本暂不支持</string>
+    <string name="ps_err_type">未知的播放源类型</string>
+    <string name="ps_err_too_many">播放源过多</string>
+    <string name="ps_err_too_long">某个字段过长</string>
+    <!-- updater -->
+    <string name="upd_check">检查更新</string>
+    <string name="upd_none">暂无可用更新</string>
+    <string name="upd_update">更新应用</string>
+    <string name="upd_new_version">新版本 %s 可用</string>
+    <string name="upd_downloading">正在下载新版本…</string>
+    <string name="upd_download_failed">下载安装文件失败</string>
+    <string name="upd_install_failed">安装失败。请尝试手动更新。</string>
+    <string name="upd_allow_unknown">请允许从未知源安装应用</string>
+    <!-- dns -->
+    <string name="private_dns">专用 DNS</string>
+    <string name="dns_off">关</string>
+    <string name="dns_off_sub">使用路由器的普通 DNS：搭配 Pi-hole / AdGuard Home 时使用</string>
+    <string name="dns_auto">自动</string>
+    <string name="dns_auto_sub">Android 默认：网络的 DNS 支持时进行加密</string>
+    <string name="dns_providers">提供商</string>
+    <string name="dns_without">不使用提供商</string>
+    <string name="dns_other">其他提供商</string>
+    <string name="dns_other_sub">其 DNS-over-TLS 主机名（NextDNS：&lt;id&gt;.dns.nextdns.io）</string>
+    <string name="dns_host">DNS-over-TLS 主机名</string>
+    <string name="dns_invalid">不是有效的主机名（例如 dns.adguard-dns.com）</string>
+    <string name="dns_note">如果更改后设备无法上网，说明主机名有误或提供商故障：请选择其他提供商或“关闭”。更改此项会用到网络调试。</string>
+    <string name="dns_set">专用 DNS：%1$s</string>
+    <string name="dns_ads">拦截广告和跟踪器</string>
+    <string name="dns_family">广告、跟踪器和成人网站</string>
+    <string name="dns_ads_nolog">广告和跟踪器，不记录日志</string>
+    <string name="dns_malware">拦截恶意网站</string>
+    <string name="dns_fast">快速，不拦截任何内容</string>
+    <string name="dns_nothing">不拦截任何内容</string>
+    <string name="allow_debugging">允许 USB 调试吗？</string>
+    <string name="allow_debugging_msg">设备正在询问是否为 %1$s “允许 USB 调试吗？”：勾选“一律允许使用这台计算机进行调试”，然后按确定。\n\n没有弹窗？请前往“开发者选项”&gt;“撤消 USB 调试授权”，然后重试。</string>
+    <string name="adb_off_title">网络调试已关闭</string>
+    <string name="adb_off_msg">专用 DNS 通过本设备自身的调试端口（%1$d）进行更改。\n\n设置 &gt; 系统 &gt; 关于：按“Android TV 操作系统版本”7 次，然后进入“开发者选项”：开启 USB 调试和网络调试（部分设备上为“网络 ADB 调试”）。</string>
+    <string name="open_developer_options">打开开发者选项</string>
+    <string name="did_not_work">操作未成功</string>
+    <string name="adb_failed_msg">%1$s。\n\n请重试并接受“允许 USB 调试吗？”（勾选“一律允许使用这台计算机进行调试”）。如果设备不再显示该提示：“开发者选项”&gt;“撤消 USB 调试授权”，然后重试。</string>
+    <string name="adb_not_accepted">未接受“允许 USB 调试吗？”</string>
+    <string name="adb_refused">“允许 USB 调试吗？”已被拒绝</string>
+    <string name="adb_no_answer">设备没有响应</string>
+    <string name="wd_title">无线调试</string>
+    <string name="wd_step1">1. 开启无线调试</string>
+    <string name="wd_step1_sub">开发者选项 &gt; 无线调试（需连接 WLAN）。没有开发者选项？设置 &gt; 关于手机：点按“版本号”7 次。</string>
+    <string name="wd_step2">2. 点按“使用配对码配对设备”</string>
+    <string name="wd_step2_sub">输入配对码时请保持该窗口打开：使用分屏，或直接回复通知。</string>
+    <string name="wd_step3">3. 输入配对码</string>
+    <string name="wd_searching">正在查找配对端口…</string>
+    <string name="wd_port_found">已找到配对端口：%1$d</string>
+    <string name="wd_code">配对码</string>
+    <string name="wd_port">端口（冒号后面的数字）</string>
+    <string name="wd_notify">请输入配对窗口中显示的配对码。</string>
+    <string name="wd_pairing">正在配对…</string>
+    <string name="wd_wrong_code">配对码错误：请检查后重试。</string>
+    <string name="wd_no_pairing">配对窗口已关闭或其端口已更改：请再次点按“使用配对码配对设备”。</string>
+    <string name="wd_off">无线调试已关闭：请在开发者选项中重新开启。</string>
+    <string name="wd_no_wifi">私人 DNS 通过无线调试更改，而无线调试需要 WLAN：请连接 WLAN 后重试。</string>
+    <string name="wd_bad_code">配对码为 6 位数字。</string>
+    <string name="wd_failed">无线调试未成功（%1$s）。请重新打开配对窗口后重试。</string>
+    <string name="dns_grant">或者在电脑上执行一次（之后不再需要调试）：adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">缓存</string>
+    <string name="c_images">图片（台标和海报）</string>
+    <string name="c_epg">电视指南数据</string>
+    <string name="c_updates">已下载的更新</string>
+    <string name="c_temp">临时文件</string>
+    <string name="c_total">总计</string>
+    <string name="c_clear">清除</string>
+    <string name="c_clear_all">全部清除</string>
+    <string name="c_clear_q">确定清除：%1$s？</string>
+    <string name="c_kept">播放源、设置、收藏、历史、我的列表、定时提醒和录像都会保留。</string>
+    <string name="c_epg_again">电视指南会随即重新更新。</string>
+    <string name="c_image_limit">图片缓存大小</string>
+    <string name="c_auto">自动（%1$s）</string>
+    <string name="c_cleared">缓存已清除</string>
+    <!-- terms -->
+    <string name="terms_title">使用条款</string>
+    <string name="terms_text">使用 Teluma 前，请阅读本使用条款。使用本应用即表示您接受本条款。如果您不接受，请勿使用本应用。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;仅仅是一款媒体播放器&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 仅是一款媒体播放器。它不提供、托管、出售或分发任何频道、流或其他内容，也与任何内容提供商无关。如需观看任何内容，您需要自行添加自己的播放源、电视指南和服务器。Teluma 不认可使用非法内容来源。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;免费且开源&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 是免费的：无需购买任何东西，没有订阅，没有广告，所有功能对所有人开放。它是依据 MIT License 发布的自由软件：您可以依据该许可证使用、复制、修改和分享它。源代码和 LICENSE 文件位于 https://git.thoxy.xyz/thoxy/teluma。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;您的责任&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;您须独自对您添加到 Teluma 的内容以及您用它观看或录制的内容负责。请仅使用您有权使用的来源，并遵守您所在国家/地区的法律。请勿在未获得权利人许可的情况下使用 Teluma 观看、录制或分享内容。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;您的隐私&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 不收集任何个人数据，也不发送任何统计信息。它只连接您添加的播放源、电视指南、服务器和图片，并在开启自动更新时连接 git.thoxy.xyz 检查更新。您的播放源、设置和历史记录都保存在您的设备上。如果您输入自己的 TMDB、OMDb 或 OpenSubtitles API 密钥，或开启在线查找可跳过的片段 (IntroDB)（均默认关闭），将在这些服务中查询您打开的电影和剧集的名称或其 IMDb 编号。只有在您选择分享时，片头标记才会发送到 IntroDB。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;第三方服务&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;您添加的播放源、电视指南和服务器由他人运营。其自身的条款适用于它们，Teluma 无法控制它们提供的内容、运行状况或是否持续可用。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;不提供担保&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 按“原样”提供，不附带任何明示或暗示的担保，包括对特定用途适用性的担保。它可能无法兼容所有来源或设备，并可能随时停止工作。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;责任限制&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;在法律允许的范围内，Teluma 的作者不对因使用本应用或通过本应用访问的内容而产生的任何损害或损失承担责任。本条款中的任何内容均不限制您所在国家/地区法律不允许限制的权利。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;版权问题&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 不存储也不托管任何媒体内容。如果您认为某个流侵犯了您的权利，请联系提供该流的提供商。有关本应用本身的问题，可通过 https://git.thoxy.xyz/thoxy/teluma/issues 提交。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;变更&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;本条款可能随 Teluma 的新版本而变更。如有重大变更，应用将再次显示条款，以便您阅读并接受。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;语言&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;本条款的翻译仅为方便起见。如各版本之间存在差异，以英文版本为准。</string>
+    <string name="terms_confirm">点击“接受”即表示您确认已阅读并同意本条款。</string>
+    <string name="terms_accept">接受</string>
+    <string name="terms_decline">拒绝并退出</string>
+    <string name="a_terms">使用条款</string>
+    <string name="privacy_text">Teluma 没有账户，没有数据分析，也没有广告。它不收集任何个人数据，也不会将任何关于您或您使用方式的信息发送给其作者或任何其他人。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;保存在您设备上的内容&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 在您的设备上保存：您的播放源及为其输入的账户、电视指南以及频道、电影和剧集列表、收藏、我的列表、历史记录和观看进度、提醒、您的设置、您配置的网络存储（及其密码）、应用的 SSH 密钥，以及图片和节目指南数据的缓存。这些都保存在应用的私有存储中；录像和备份保存在您选择的文件夹中。卸载 Teluma 或清除其数据会将其全部删除。备份文件包含您的播放源（及其账户）和您的设置：请妥善保管。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;网络连接&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma 仅连接到：您添加的播放源、电视指南、视频流和图片（台标、海报），使用它们提供的地址；git.thoxy.xyz，用于检查和下载更新，仅在开启自动更新或您手动检查时；您配置的网络存储（SMB、SFTP）和 Jellyfin 服务器。与任何网站一样，这些服务器可以看到您设备的 IP 地址及其请求的内容。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;可选服务&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;这些服务仅在您开启或输入自己的密钥时使用：ESPN，用于“体育”栏目的比分；TMDB、OMDb 和 OpenSubtitles，用于电影和剧集信息及字幕；IntroDB 和 SkipMe.db，用于查找可跳过的片头和片尾。Teluma 只向它们发送查询所需的内容（标题、年份、联赛），并适用它们各自的隐私政策。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;通过手机设置&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;当用于手机设置的二维码显示在屏幕上时，Teluma 会在您的本地网络上运行一个小网页。该网页只能通过二维码中的秘密地址打开，该地址每次都会变化，二维码消失后网页即停止运行。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;联系方式&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;关于本政策或本应用的问题：https://git.thoxy.xyz/thoxy/teluma/issues。&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;变更&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;本政策可能随 Teluma 的新版本而变更。最新版本始终位于“设置 &gt; 关于”中。</string>
+    <!-- mobile -->
+    <string name="m_more">更多</string>
+    <string name="m_exit_fullscreen">退出全屏</string>
+    <string name="m_volume">音量</string>
+    <string name="m_brightness">亮度</string>
+    <string name="m_speed">播放速度</string>
+    <string name="m_speed_normal">正常</string>
+    <string name="m_rewind">后退 %1$d 秒</string>
+    <string name="m_forward">前进 %1$d 秒</string>
+    <string name="m_schedule">节目表</string>
+    <string name="m_next">接下来</string>
+    <string name="m_episodes">剧集</string>
+    <string name="m_categories">分类</string>
+    <string name="m_find_category">查找分类</string>
+</resources>

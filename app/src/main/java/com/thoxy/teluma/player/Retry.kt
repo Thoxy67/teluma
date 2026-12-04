@@ -1,0 +1,83 @@
+package com.thoxy.teluma.player
+
+/**
+ * How a live stream that failed is tried again: always [ATTEMPTS] times ("Retrying (n/5)", then the error screen,
+ * as the reference), but not at the same pace for every failure.
+ */
+object Retry {
+    const val ATTEMPTS = 5
+    /** refusals, network loss, a stalled stream: the reference's pace */
+    const val DEFAULT_MS = 3_000L
+    /** account busy (its connection limit reached, often by the stream just left): the panel needs time to free it */
+    private val BUSY_MS = longArrayOf(5_000, 10_000, 15_000, 20_000, 30_000)
+
+    /** "max connections reached" / rate limit answers of IPTV panels and proxies */
+    fun busy(httpCode: Int) = httpCode == 458 || httpCode == 509 || httpCode == 429 || httpCode == 407 || httpCode == 456
+
+    /** wait before attempt [attempt] (1..ATTEMPTS) after an error with [httpCode] (0 = none) */
+    fun delayMs(httpCode: Int, attempt: Int): Long =
+        if (busy(httpCode)) BUSY_MS[(attempt - 1).coerceIn(0, BUSY_MS.size - 1)] else DEFAULT_MS
+
+    /** a film, an episode or a catch-up that failed mid-way is opened again this many times, where it was */
+    const val VOD_ATTEMPTS = 3
+    private val VOD_MS = longArrayOf(2_000, 5_000, 10_000)
+
+    /**
+     * Wait before the film / catch-up attempt [attempt] (1..[VOD_ATTEMPTS]) after an error, null when it is not worth
+     * one: a format the engines cannot read ([format]), a refusal of the server (4xx: gone, forbidden), the attempts
+     * used up. A network error, a timeout, a 5xx or an account busy with its connections is tried again.
+     */
+    fun vodDelayMs(format: Boolean, httpCode: Int, attempt: Int): Long? {
+        if (format || attempt !in 1..VOD_ATTEMPTS) return null
+        if (busy(httpCode)) return BUSY_MS[(attempt - 1).coerceIn(0, BUSY_MS.size - 1)]
+        if (httpCode in 400..499 && httpCode != 408) return null
+        return VOD_MS[attempt - 1]
+    }
+
+    /**
+     * What a film / catch-up retry is about, so its attempts carry over: a catch-up is asked again at another address
+     * (the minute it failed at), so it is the channel and programme; a film its address.
+     */
+    fun itemKey(kind: Int, url: String, channel: String?, programStart: Long?): String =
+        if (kind == Playing.CATCHUP) "c|$channel|$programStart" else "u|$url"
+
+    /** a certificate the device refuses (expired, self-signed, wrong host): mpv, which does not check it, may play it */
+    fun isTls(t: Throwable?): Boolean {
+        var c = t
+        var n = 0
+        while (c != null && n++ < 12) {
+            if (c is javax.net.ssl.SSLException || c is java.security.cert.CertificateException || c is java.security.cert.CertPathValidatorException) return true
+            c = c.cause
+        }
+        return false
+    }
+}
+
+/**
+ * Tells a live stream that is stuck without an error: still loading after [loadingMs] (the server trickles bytes, the
+ * spinner turns for ever), or playing with its position frozen for [frozenMs] (no new pictures). Fed once a second.
+ */
+class StallWatch(private val frozenMs: Long = 10_000, private val loadingMs: Long = 20_000) {
+    private var loadingSince = NONE
+    private var lastPos = Long.MIN_VALUE
+    private companion object { const val NONE = Long.MIN_VALUE }
+    private var posSince = 0L
+
+    fun reset() { loadingSince = NONE; lastPos = Long.MIN_VALUE; posSince = 0 }
+
+    /** true once the stream is to be taken as failed (the watch starts again from there) */
+    fun tick(now: Long, playing: Boolean, buffering: Boolean, position: Long): Boolean {
+        // paused by the user: nothing is expected to move
+        if (!playing) { reset(); return false }
+        if (buffering) {
+            if (loadingSince == NONE) loadingSince = now
+            lastPos = Long.MIN_VALUE
+            if (now - loadingSince >= loadingMs) { reset(); return true }
+            return false
+        }
+        loadingSince = NONE
+        if (position != lastPos) { lastPos = position; posSince = now; return false }
+        if (now - posSince >= frozenMs) { reset(); return true }
+        return false
+    }
+}

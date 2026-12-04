@@ -1,0 +1,38 @@
+#EXTM3U
+# a comment line
+
+#EXTINF:-1 tvg-id="tf1.fr" tvg-name="TF1 HD" tvg-logo="http://x/a=b.png" group-title="France, HD" tvg-chno="5",TF1 HD
+http://h/tf1.ts
+#EXTINF:0 TVG-ID='single.q' Group-Title='Single, quoted' TVG-LOGO=http://x/unq.png,Single quotes
+http://h/single.ts
+#EXTINF:3600 tvg-id = "spaced" group-title =  "Spaced" ,Spaces around equals
+http://h/spaced.ts
+#EXTINF:-1 tvg-id=unquoted channel-number=12 group-title=News,Unquoted, with, commas
+http://h/unquoted.ts
+#EXTINF:-1 tvg-logo="" tvg-logo="http://x/second.png" tvg-id="first" tvg-id="",Duplicates
+http://h/dup.ts
+#EXTINF:-1 tvg-id="empty" tvg-name="" group-title="",Empty values
+http://h/empty.ts
+#EXTINF:-1 tvg-id="noname" tvg-name="Fallback Name" group-title="X"
+http://h/noname.ts
+#EXTINF:-1 tvg-id="noname2" tvg-name="Fallback Two",
+http://h/noname2.ts
+#EXTINF:-1 tvg-num="7.0" logo="http://x/logo-attr.png" tvg-language="French" tvg-country="FR" radio="true" group-title="Radio",Radio One
+http://h/radio.mp3
+#EXTINF:-1 parent-code="1234" group-title="Adult",Locked by code
+http://h/locked1.ts
+#EXTINF:-1 censored="1" group-title="Adult",Censored
+http://h/locked2.ts
+#EXTINF:-1 parent-code="0" group-title="Adult",Not locked
+http://h/notlocked.ts
+#EXTINF:-1,tvg-id="after.comma" group-title="Broken writer",Attributes after the comma
+http://h/after.ts
+#EXTINF:-1 tvg-id="tf1.fr" tvg-name="TF1 HD",TF1 HD
+http://h/tf1-backup.ts
+#EXTINF:-1 tvg-id="orphan",An entry without address
+#EXTINF:-1 tvg-id="next",Next one   
+   http://h/next.ts   
+#EXTINF:-1 user-agent="AttrUA/1.0" http-referrer="http://ref.attr/",Attribute headers
+http://h/attrua.ts
+#EXTINF:-1 http-user-agent="HttpAttrUA" referrer="http://ref2/",Attribute headers two
+http://h/attrua2.ts

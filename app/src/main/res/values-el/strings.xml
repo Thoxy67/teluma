@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/el.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Σήμερα</string>
+    <string name="yesterday">Χθες</string>
+    <string name="tomorrow">Αύριο</string>
+    <string name="err_login">Λάθος όνομα χρήστη ή κωδικός</string>
+    <string name="favorites">Αγαπημένα</string>
+    <string name="recent">Είδατε πρόσφατα</string>
+    <string name="sync_running">Μια ενημέρωση εκτελείται ήδη</string>
+    <string name="updating_playlist">Ενημέρωση %1$s…</string>
+    <string name="updating_vod">%1$d κανάλια · φόρτωση ταινιών και σειρών…</string>
+    <string name="count_info">%1$d κανάλια · %2$d ταινίες/επεισόδια</string>
+    <string name="updating_epg">Ενημέρωση οδηγού TV (%1$d/%2$d)…</string>
+    <string name="about">Σχετικά με</string>
+    <string name="add_playlist">Πρόσθεση λίστας</string>
+    <string name="aspect">Αναλογία εικόνας</string>
+    <string name="audio_track">Κομμάτι ήχου</string>
+    <string name="back_again">Πατήστε ξανά Πίσω για έξοδο</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="done">Ολοκληρώθηκε</string>
+    <string name="epg_sources">Πηγές EPG</string>
+    <string name="groups">Ομάδες</string>
+    <string name="loading">Φόρτωση…</string>
+    <string name="minutes">%1$d λ</string>
+    <string name="movies">Ταινίες</string>
+    <string name="no_file_picker">Δεν υπάρχει επιλογέας αρχείων σε αυτή τη συσκευή</string>
+    <string name="off">Απενεργοποίηση</string>
+    <string name="on">Ενεργοποίηση</string>
+    <string name="password">Κωδικός</string>
+    <string name="player">Πρόγραμμα αναπαραγωγής</string>
+    <string name="search">Αναζήτηση</string>
+    <string name="series">Σειρές</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="sleep_timer">Χρονόμετρο ύπνου</string>
+    <string name="subtitles">Υπότιτλοι</string>
+    <string name="tv">Τηλεόραση</string>
+    <string name="tv_guide">Οδηγός TV</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Όνομα Χρήστη</string>
+    <string name="video_track">Ποιότητα βίντεο</string>
+    <string name="welcome">Ξεκινήστε προσθέτοντας τη λίστα σας</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">Διεύθυνση MAC</string>
+    <string name="serial_number">Σειριακός Αριθμός</string>
+    <string name="device_id">Αναγνωριστικό Συσκευής</string>
+    <string name="optional">Προαιρετικό</string>
+    <string name="err_playlist_processing">Συνέβη ένα σφάλμα κατά την επεξεργασία της λίστας αναπαραγωγής. Βεβαιωθείτε ότι έχετε βάλει τα σωστά δεδομένα και ελέγξτε τη σύνδεση στο διαδίκτυο.</string>
+    <string name="err_server_data">Αποτυχία λήψης δεδομένων από τον εξυπηρετητή</string>
+    <string name="audio_delay">Καθυστέρηση ήχου</string>
+    <string name="history">Ιστορικό</string>
+    <string name="welcome_title">Το %1$s δεν παρέχει κανένα περιεχόμενο</string>
+    <string name="playlists_menu">Επιλογές Λιστών</string>
+    <string name="st_epg">EPG (οδηγός TV)</string>
+    <string name="st_appearance">Ρυθμίσεις Εμφάνιση</string>
+    <string name="st_playback">Πρόγραμμα αναπαραγωγής</string>
+    <string name="st_remote">Τηλεκοντρόλ</string>
+    <string name="st_advanced">Άλλα</string>
+    <string name="multiview">Πολλαπλή προβολή</string>
+    <string name="st_parental">Γονικός Έλεγχος</string>
+    <string name="t_may_not_work">Ίσως να μη λειτουργεί σε όλες τις συσκευές</string>
+    <string name="t_not_set">Δεν έχει οριστεί</string>
+    <string name="t_enable_playlist">Ενεργοποίηση της λίστας</string>
+    <string name="t_update_options">Επιλογές ενημέρωσης</string>
+    <string name="t_update_interval">Διάστημα ενημέρωσης σε ώρες</string>
+    <string name="t_none">Κανένα</string>
+    <string name="t_update_on_start">Ενημέρωση στην εκκίνηση</string>
+    <string name="t_logos_folder">Φάκελος εικονιδίων</string>
+    <string name="t_channel_options">Επιλογές Καναλιού</string>
+    <string-array name="theme_colors">
+        <item>Κόκκινο</item>
+        <item>Ροζ</item>
+        <item>Μωβ</item>
+        <item>Ινδικό μπλε</item>
+        <item>Μπλε</item>
+        <item>Κυανό</item>
+        <item>Γαλαζοπράσινο</item>
+        <item>Πράσινο</item>
+        <item>Λαχανί</item>
+        <item>Κίτρινο</item>
+        <item>Κιτρινωπό</item>
+        <item>Πορτοκαλί</item>
+        <item>Καφέ</item>
+        <item>Γκρι</item>
+        <item>Μπλε γκρι</item>
+        <item>Σκούρο γκρι</item>
+        <item>Σκούρο</item>
+        <item>Μαύρο</item>
+    </string-array>
+    <string name="save">Αποθήκευση</string>
+    <string name="t_logo_priority">Προτεραιότητα εικονιδίων</string>
+    <string name="t_apply_changes">Εφαρμογή αλλαγών</string>
+    <string name="t_group_sort">Ταξινόμηση ομάδων</string>
+    <string-array name="logo_priority">
+        <item>Προκαθορισμένο</item>
+        <item>Προτίμηση των εικονιδίων από την λίστα</item>
+        <item>Προτίμηση εικονιδίων από το EPG</item>
+        <item>Προτίμηση εικονιδίων από φάκελο</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Προκαθορισμένο</item>
+        <item>Σειρά στη λίστα</item>
+        <item>Με βάση το όνομα</item>
+        <item>Χειροκίνητα</item>
+    </string-array>
+    <string name="t_fav_status">Αλλαγή κατάστασης Αγαπημένων</string>
+    <string name="t_exit">Έξοδος</string>
+    <string name="t_channel_list">Λίστα καναλιών</string>
+    <string name="v_cancel">Ματαίωση</string>
+    <string name="v_delete">Διαγραφή</string>
+    <string name="v_yes">Ναί</string>
+    <string name="v_no">Οχι</string>
+    <string name="p_clear">Εκκαθάριση</string>
+    <string name="p_clear_history_q">Εκκαθάριση Ιστορικού;</string>
+    <string name="p_stop_rec_q">Να γίνει διακοπή εγγραφής;</string>
+    <string name="f_folder_path">Διαδρομή φακέλου</string>
+    <string name="f_select_folder">Επιλογή φακέλου</string>
+    <string name="f_rec_desc">Επιλέξτε μία από τις συσκευές αποθήκευσης που εντοπίστηκαν, επιλέξτε έναν φάκελο ή εισαγάγετε τη διαδρομή χειροκίνητα</string>
+    <string name="f_rec_failed">Σφάλμα κατά την αλλαγή του φακέλου εγγραφών</string>
+    <string name="t_logos_folder_desc">Εισάγετε την διαδρομή του φακέλου με τα εικονίδια η επιλέξτε την</string>
+    <string name="conn_limit">Συμπληρώθηκε το όριο συνδέσεων (μέγιστο λογαριασμού: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Όνομα</string>
+    <string name="g_search">Αναζήτηση</string>
+    <string name="g_watch_start">Παρακολούθηση από την αρχή</string>
+    <string name="g_external">Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής</string>
+    <string name="g_record">Εγγραφή</string>
+    <string name="g_schedule_rec">Προγραμματισμός εγγραφής</string>
+    <string name="g_custom_rec">Τροποποιημένη Εγγραφή</string>
+    <string name="g_new_rec">Νέα εγγραφή</string>
+    <string name="g_all_rec">Όλες οι εγγραφές</string>
+    <string name="g_fav_add">Προσθήκη στα Αγαπημένα</string>
+    <string name="g_fav_remove">Αφαίρεση από τα Αγαπημένα</string>
+    <string name="g_fav_added">Προστέθηκε στα Αγαπημένα</string>
+    <string name="g_fav_removed">Αφαιρέθηκε από τα Αγαπημένα</string>
+    <string name="g_lock_ch">Μπλοκάρισμα καναλιού</string>
+    <string name="g_unlock_ch">Ξεμπλοκάρισμα καναλιού</string>
+    <string name="g_ch_locked">Το κανάλι είναι μπλοκαρισμένο</string>
+    <string name="g_ch_unlocked">Το κανάλι είναι ξεμπλοκαρισμένο</string>
+    <string name="g_hide_ch">Απόκρυψη καναλιού</string>
+    <string name="g_hide_ch_q">Απόκρυψη καναλιού;</string>
+    <string name="g_hide_ch_msg">Μπορείτε να εμφανίσετε πάλι το κανάλι στις ρυθμίσεις Ορατότητας.</string>
+    <string name="g_assign_epg">Προσδιορισμός EPG</string>
+    <string name="g_unassign">Αποχαρακτηρισμός</string>
+    <string name="g_ch_options">Επιλογές Καναλιού</string>
+    <string name="g_fav_manage">Διαχείριση Αγαπημένων</string>
+    <string name="g_lock_manage">Διαχείριση μπλοκαρίσματος</string>
+    <string name="g_vis_manage">Διαχείριση ορατότητας</string>
+    <string name="g_reorder">Αναδιάταξη καναλιών</string>
+    <string name="g_copy">Αντιγραφή καναλιών</string>
+    <string name="g_create_group">Δημιουργία ομάδας</string>
+    <string name="g_group_options">Επιλογές Ομάδας</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: Αλλαγή κατάστασης&lt;br&gt;&lt;b&gt;Αριστερά&lt;/b&gt;: Επαναφορά Όλων&lt;br&gt;&lt;b&gt;Δεξιά&lt;/b&gt;: Εφαρμογή Όλων</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: Εναλλαγή Επιλογής&lt;br&gt;&lt;b&gt;Πάνω/Κάτω&lt;/b&gt;: μετακίνηση&lt;br&gt;&lt;b&gt;Αριστερά/Δεξιά&lt;/b&gt;: Μετακίνηση στην κορυφή/κάτω</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: Εναλλαγή επιλογής&lt;br&gt;&lt;b&gt;Αριστερά&lt;/b&gt;: Ρυθμίσεις επιλογής&lt;br&gt;&lt;b&gt;Δεξιά&lt;/b&gt;: Αντιγραφή/Μετακίνηση</string>
+    <string name="g_reset_all_q">Επαναφορά Όλων;</string>
+    <string name="g_reset_msg">Θα χάσετε τις αλλαγές στην συγκεκριμένη ομάδα</string>
+    <string name="g_reset">Επαναφορά</string>
+    <string name="g_set_all_q">Εφαρμογή Όλων;</string>
+    <string name="g_set">Εφαρμογή</string>
+    <string name="g_ch_name">Όνομα καναλιού</string>
+    <string name="g_restore_ch_name">Επαναφορά ονόματος καναλιού</string>
+    <string name="g_name_editor">Επεξεργαστής ονομάτων καναλιού</string>
+    <string name="g_audio_dec">Αποκωδικοποιητής Ήχου</string>
+    <string name="g_video_dec">Αποκωδικοποιητής βίντεο</string>
+    <string name="g_hw">Υλικό</string>
+    <string name="g_sw">Λογισμικό</string>
+    <string name="g_use_external">Εξωτερική αναπαραγωγή</string>
+    <string name="g_epg_offset">Μετατόπιση χρόνου EPG, ω:λ</string>
+    <string name="g_group_name">Όνομα ομάδας</string>
+    <string name="g_restore_group_name">Επαναφορά ονόματος ομάδας</string>
+    <string name="g_ch_sort">Ταξινόμηση καναλιών</string>
+    <string name="g_sort_playlist">με βάση την σειρά στην λίστα</string>
+    <string name="g_sort_name">με βάση το όνομα</string>
+    <string name="g_sort_manual">Χειροκίνητα</string>
+    <string name="g_show_hidden_groups">Εμφάνιση καναλιών από κρυμμένες ομάδες</string>
+    <string name="g_only_favs">Προβολή μόνο Αγαπημένων</string>
+    <string name="g_lock_group">Μπλοκάρισμα ομάδας</string>
+    <string name="g_unlock_group">Ξεμπλοκάρισμα ομάδας</string>
+    <string name="g_group_locked">Η ομάδα είναι μπλοκαρισμένη</string>
+    <string name="g_group_unlocked">Η ομάδα είναι ξεμπλοκαρισμένη</string>
+    <string name="g_hide_group">Απόκρυψη ομάδας</string>
+    <string name="g_hide_group_q">Να γίνει απόκρυψη ομάδας;</string>
+    <string name="g_hide_group_msg">Μπορείτε να εμφανίσετε πάλι την ομάδα στις ρυθμίσεις της λίστας.</string>
+    <string name="g_manage_groups">Διαχείριση ομάδων</string>
+    <string name="g_delete_group">Διαγραφή ομάδας</string>
+    <string name="g_delete_group_q">Να διαγραφεί η ομάδα;</string>
+    <string name="g_delete_group_msg">Ομάδα \"%s\" θα διαγραφεί</string>
+    <string name="g_group_created">Η ομάδα δημιουργήθηκε</string>
+    <string name="g_parent_playlist">Αρχική λίστα</string>
+    <string name="g_all_playlists">Όλες οι λίστες</string>
+    <string name="g_no_channels">Δεν υπάρχουν κανάλια</string>
+    <string name="g_all_channels">Όλα τα κανάλια</string>
+    <string name="g_favorites">Αγαπημένα</string>
+    <string name="g_first_hint">&lt;b&gt;Πατημένο ΟΚ&lt;/b&gt;: Άνοιγμα μενού&lt;br&gt; &lt;b&gt;Αριστερά&lt;/b&gt;: Εμφάνιση ομάδων&lt;br&gt; &lt;b&gt;Πατημένο αριστερά&lt;/b&gt;: Μετάβαση στα προηγούμενα προγράμματα</string>
+    <string name="g_long_back_hint">Κρατήστε πατημένο το πίσω για επιστροφή στην αναπαραγωγή</string>
+    <string name="g_select_all">Επιλογή όλων</string>
+    <string name="g_deselect_all">Αποεπιλογή όλων</string>
+    <string name="g_invert_sel">Αντιστροφή επιλογής</string>
+    <string name="g_copy_verb">Αντιγραφή</string>
+    <string name="g_move">Μετακίνηση</string>
+    <string name="g_copied">Τα κανάλια αντιγράφηκαν</string>
+    <string name="g_moved">Τα κανάλια μετακινήθηκαν</string>
+    <string name="g_pin_create">Για να ορίσετε γονικό έλεγχο, δημιουργήστε ένα ΡΙΝ</string>
+    <string name="g_no">Οχι</string>
+    <string name="g_yes">Ναί</string>
+    <string name="g_start_date">Ημερομηνία Έναρξης</string>
+    <string name="g_start_time">Ώρα Έναρξης</string>
+    <string name="g_duration">Διάρκεια, ω:λ</string>
+    <string name="g_rec_scheduled">Η εγγραφή προγραμματίστηκε</string>
+    <string name="g_remind">Υπενθύμιση</string>
+    <string name="g_full_scan">Πλήρης Σάρωση</string>
+    <string name="g_unassigned">Μη ταξινομημένα κανάλια</string>
+    <string name="g_cancel">Ματαίωση</string>
+    <string name="g_two_or_more">Πρέπει να υπάρχουν 2 ή περισσότερα κανάλια</string>
+    <string name="g_no_channel_in_group">Δεν υπάρχει κανάλι στην συγκεκριμένη ομάδα</string>
+    <string name="g_no_catchup">Δεν είναι διαθέσιμο</string>
+    <string name="g_no_info">Καμία πληροφορία</string>
+    <string name="g_back_live">Επιστροφή στο ζωντανό</string>
+    <string name="g_off">Απενεργοποίηση</string>
+    <string name="g_repeat">Επανάληψη</string>
+    <string name="g_select_groups">Επιλογή ομάδων</string>
+    <string name="g_on">Ενεργοποίηση</string>
+    <string name="g_apply">Εφαρμογή</string>
+    <string name="g_prog_desc">Περιγραφή Προγράμματος</string>
+    <!-- player -->
+    <string name="mpv_failed">Το mpv δεν ξεκίνησε: %1$s</string>
+    <string name="ctl_pause">Παύση</string>
+    <string name="ctl_play">Αναπαραγωγή</string>
+    <string name="ctl_live">Ζωντανά</string>
+    <string name="ctl_channels">Κανάλια</string>
+    <string name="ctl_more">Περισσότερες επιλογές</string>
+    <string name="ctl_next">Επόμενο επεισόδιο</string>
+    <string name="reload">Επαναφόρτωση της ροής</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Εφαρμογή σε όλα τα κανάλια</string>
+    <string name="p_cc_note">Οι υπότιτλοι μπορεί να μην είναι πάντα παρόντες παρά του ότι είναι διαθέσιμοι</string>
+    <string name="p_cc_all">Δείξε όλους τους υπότιτλους για τα κανάλια όπου είναι δυνατόν</string>
+    <string name="p_cc_system">Ρυθμίσεις συστήματος για τους υπότιτλους</string>
+    <string name="p_cc_system_fail">Αδυναμία ανοίγματος των ρυθμίσεων συστήματος για τους υπότιτλους</string>
+    <string name="p_cc">Υπότιτλοι</string>
+    <string name="p_mono">Μονοφωνικό</string>
+    <string name="p_stereo">Στερεοφωνικό</string>
+    <string name="p_dv5_unsupported">Αυτό το βίντεο είναι σε Dolby Vision προφίλ 5, το οποίο αυτή η συσκευή δεν μπορεί να εμφανίσει.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mbps</string>
+    <string name="tk_mono">Μονοφωνικό</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Εναλλακτικό</string>
+    <string name="tk_cc">Υπότιτλοι</string>
+    <string name="tk_commentary">Σχολιασμός</string>
+    <string name="tk_supplementary">Συμπληρωματικό</string>
+    <string name="tk_stereo">Στερεοφωνικό</string>
+    <string name="tk_surround">Περιφερειακός ήχος</string>
+    <string name="tk_surround_51">Περιφερειακός ήχος 5.1</string>
+    <string name="tk_surround_71">Περιφερειακός ήχος 7.1</string>
+    <string name="tk_unknown">Άγνωστο</string>
+    <string-array name="display_modes">
+        <item>Κανονικός</item>
+        <item>Πλήρης</item>
+        <item>Μεγέθυνση</item>
+        <item>Μεγέθυνση - 2.35:1</item>
+        <item>Μειωμένος</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Προσθήκη οθόνης</string>
+    <string name="mv_search_add">Εύρεση και προσθήκη</string>
+    <string name="mv_change">Αλλαγή καναλιού</string>
+    <string name="mv_pause">Παύση</string>
+    <string name="mv_play">Αναπαραγωγή</string>
+    <string name="mv_enlarge">Μεγέθυνση Οθόνης</string>
+    <string name="mv_reduce">Μείωση οθόνης</string>
+    <string name="mv_fullscreen">Πλήρης οθόνη</string>
+    <string name="mv_remove">Αφαίρεση οθόνης</string>
+    <string name="mv_hint">Πατήστε ΟΚ για το μενού</string>
+    <string name="mv_limit">Ο πάροχός σας μπορεί να μειώσει τον αριθμό ταυτόχρονων συνδέσεων</string>
+    <string name="mv_exit">Πατήστε πάλι για έξοδο</string>
+    <string name="p_error">Συνέβη ένα σφάλμα</string>
+    <string name="p_code">κωδικός %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Νέα προσπάθεια (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">απομένουν %d λεπτά</string>
+    <string name="p_sleep_on">Χρονόμετρο ύπνου ενεργό</string>
+    <string name="p_sleep_off">Χρονόμετρο ύπνου ανενεργό</string>
+    <string name="live_other_source">Αναπαραγωγή από %1$s</string>
+    <string name="p_skip_intro">Παράλειψη εισαγωγής</string>
+    <string name="p_intro">Εισαγωγή</string>
+    <string name="p_intro_start">Η εισαγωγή ξεκινά εδώ</string>
+    <string name="p_intro_end">Η εισαγωγή τελειώνει εδώ</string>
+    <string name="p_intro_clear">Διαγραφή της εισαγωγής αυτής της σειράς</string>
+    <string name="p_intro_note">Σημειώνεται μία φορά για τη σειρά και μετά η «Παράλειψη εισαγωγής» προσφέρεται σε κάθε επεισόδιο.</string>
+    <string name="p_intro_saved">Η εισαγωγή αποθηκεύτηκε για αυτή τη σειρά</string>
+    <string name="p_still_q">Παρακολουθείτε ακόμα;</string>
+    <string name="p_still_sub">Αναπαράχθηκαν αρκετά επεισόδια στη σειρά. Αναπαραγωγή του επόμενου;</string>
+    <string name="p_still_continue">Συνέχεια</string>
+    <string name="p_still_stop">Διακοπή</string>
+    <string name="p_subs_online">Αναζήτηση υποτίτλων online</string>
+    <string name="p_subs_searching">Αναζήτηση υποτίτλων…</string>
+    <string name="p_subs_none">Δεν βρέθηκαν υπότιτλοι</string>
+    <string name="p_subs_failed">Οι υπότιτλοι δεν είναι διαθέσιμοι: %1$s</string>
+    <string name="p_subs_loaded">Οι υπότιτλοι προστέθηκαν</string>
+    <string name="p_subs_failed_engine">Αυτό το πρόγραμμα αναπαραγωγής δεν μπορεί να προσθέσει υπότιτλους</string>
+    <string name="p_skip_credits">Παράλειψη τίτλων τέλους</string>
+    <string name="p_skip_recap">Παράλειψη ανακεφαλαίωσης</string>
+    <string name="p_skip_preview">Παράλειψη προεπισκόπησης</string>
+    <string name="p_skip_commercial">Παράλειψη διαφήμισης</string>
+    <string name="p_intro_share">Κοινοποίηση αυτής της σήμανσης στο IntroDB</string>
+    <string name="p_intro_shared">Η σήμανση κοινοποιήθηκε στο IntroDB, ευχαριστούμε</string>
+    <string name="p_intro_share_failed">Δεν ήταν δυνατή η κοινοποίηση της σήμανσης: %1$s</string>
+    <string name="p_bg_audio">Μόνο ήχος / παρασκήνιο</string>
+    <string name="p_bg_channel">Αναπαραγωγή</string>
+    <!-- vod -->
+    <string name="all">Όλα</string>
+    <string name="cast">Συντελεστές: %1$s</string>
+    <string name="continue_watching">Συνέχεια παρακολούθησης</string>
+    <string name="director">Σκηνοθέτης: %1$s</string>
+    <string name="nothing_here">Τίποτα εδώ</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Όλες οι Ταινίες</string>
+    <string name="v_all_series">Όλες οι Σειρές</string>
+    <string name="v_no_movies">Καμία ταινία</string>
+    <string name="v_no_series">Καμία σειρά</string>
+    <string name="v_watch">Παρακολούθηση</string>
+    <string name="v_watch_start">Αναπαραγωγή από την αρχή</string>
+    <string name="v_resume">Συνέχεια</string>
+    <string name="v_external">Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής</string>
+    <string name="v_trailer">Παρακολούθηση trailer</string>
+    <string name="v_trailer_failed">Αποτυχία αναπαραγωγής Trailer</string>
+    <string name="v_add_mylist">Προσθήκη στην Λίστα Μου</string>
+    <string name="v_remove_mylist">Αφαίρεση από την Λίστα Μου</string>
+    <string name="v_added_mylist">Προστέθηκε στην Λίστα Μου</string>
+    <string name="v_removed_mylist">Αφαιρέθηκε από την Λίστα Μου</string>
+    <string name="v_actors">Συντελεστές</string>
+    <string name="v_director">Σκηνοθέτης</string>
+    <string name="v_audio">Ήχος:</string>
+    <string name="v_subs">Υπότιτλοι:</string>
+    <string name="v_hm" formatted="false">%dω %dλ</string>
+    <string name="v_season">Κύκλος</string>
+    <string name="v_hide_group">Απόκρυψη ομάδας</string>
+    <string name="v_hide_group_q">Να γίνει απόκρυψη ομάδας;</string>
+    <string name="v_hide_group_sub">Μπορείτε να εμφανίσετε πάλι την ομάδα στις ρυθμίσεις της λίστας.</string>
+    <string name="v_sort_playlist">με βάση την σειρά στην λίστα</string>
+    <string name="v_sort_name">με βάση το όνομα</string>
+    <string name="v_sort_rating">με βάση την αξιολόγηση</string>
+    <string name="v_sort">Ταξινόμηση</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d κύκλος</item>
+        <item quantity="other">%d κύκλοι</item>
+    </plurals>
+    <string name="v_new_episodes">Νέα επεισόδια</string>
+    <!-- search -->
+    <string name="search_hint">Κανάλια, προγράμματα, ταινίες, σειρές…</string>
+    <string name="v_search">Αναζήτηση</string>
+    <string name="v_search_speak">Μιλήστε για να αναζητήσετε</string>
+    <string name="v_search_in">Αναζήτηση %1$s</string>
+    <string name="v_search_speak_in">Μιλήστε για να αναζητήσετε σε %1$s</string>
+    <string name="v_search_history">Ιστορικό Αναζήτησης</string>
+    <string name="v_no_history">Κανένα Ιστορικό</string>
+    <string name="v_clear_history_q">Εκκαθάριση Ιστορικού;</string>
+    <string name="v_no_results">Κανένα αποτέλεσμα</string>
+    <string name="v_channels">Κανάλια</string>
+    <string name="v_programs">Προγράμματα</string>
+    <string name="v_movies">Ταινίες</string>
+    <string name="v_series">Σειρές</string>
+    <string name="v_search_voice">Προτίμηση φωνητικής εύρεσης</string>
+    <string name="v_search_show_history">Εμφάνιση Ιστορικού Αναζήτησης</string>
+    <string name="v_search_fav_first">Προβολή πρώτα των Αγαπημένων καναλιών</string>
+    <string name="v_search_past">Προβολή τελευταίων προγραμμάτων χωρίς catch-up</string>
+    <string name="v_search_stay">Μείνε στην οθόνη κατά την αλλαγή καναλιών</string>
+    <!-- lists -->
+    <string name="mylist">Η Λίστα μου</string>
+    <string name="mylist_added">Προστέθηκε στην Λίστα Μου</string>
+    <string name="mylist_removed">Αφαιρέθηκε από την Λίστα Μου</string>
+    <string name="mylist_toggle">Προσθήκη / αφαίρεση από τη Λίστα μου</string>
+    <string name="reminder">Υπενθύμιση</string>
+    <string name="reminders">Υπενθυμίσεις</string>
+    <string name="reminder_added">Η υπενθύμιση προστέθηκε</string>
+    <string name="reminder_deleted">Η υπενθύμιση διαγράφθηκε</string>
+    <string-array name="reminder_actions">
+        <item>Παρακολούθηση</item>
+        <item>Παρακολούθηση Αργότερα</item>
+        <item>Απόρριψη</item>
+    </string-array>
+    <string name="v_mylist">Η Λίστα μου</string>
+    <string name="v_history">Ιστορικό</string>
+    <string name="v_my_tv">Τα προγράμματα TV μου</string>
+    <string name="v_my_reminders">Οι Υπενθυμίσεις μου</string>
+    <string name="v_my_movies">Οι ταινίες μου</string>
+    <string name="v_my_series">Οι σειρές μου</string>
+    <string name="v_no_programs">Δεν υπάρχουν προγράμματα</string>
+    <string name="v_no_reminders">Καμία υπενθύμιση</string>
+    <string name="v_remind_before">Υπενθύμιση πριν την έναρξη του προγράμματος, λεπτά</string>
+    <string name="v_delete_reminder_q">Να διαγραφεί η υπενθύμιση;</string>
+    <string name="v_delete_program_q">Να διαγραφεί το πρόγραμμα;</string>
+    <string name="v_delete_all_programs_q">Να διαγραφούν όλα τα προγράμματα;</string>
+    <string name="v_remove_history">Αφαίρεση από Ιστορικό</string>
+    <!-- recordings -->
+    <string name="remind">Υπενθύμιση</string>
+    <string name="recordings">Εγγραφές</string>
+    <string name="record">Εγγραφή</string>
+    <string name="schedule_recording">Προγραμματισμός εγγραφής</string>
+    <string name="recording_scheduled">Η εγγραφή προγραμματίστηκε</string>
+    <string name="recording_running">Εγγραφή σε εξέλιξη</string>
+    <string name="rec_scheduled">Προγραμματισμένη</string>
+    <string name="rec_running">Εγγράφεται</string>
+    <string name="rec_done">Ολοκληρώθηκε</string>
+    <string name="rec_failed">Απέτυχε</string>
+    <string name="rec_stop">Διακοπή εγγραφής</string>
+    <string name="v_no_recordings">Δεν υπάρχουν εγγραφές</string>
+    <string name="v_recordings">Εγγραφές</string>
+    <string name="v_rec_folder">Φάκελος εγγραφών</string>
+    <string name="v_rec_before">Ξεκίνα την εγγραφή πριν την έναρξη του προγράμματος, λεπτά</string>
+    <string name="v_rec_after">Σταμάτα την εγγραφή μετά το τέλος του προγράμματος, λεπτά</string>
+    <string name="v_delete_recording_q">Να διαγραφεί η εγγραφή;</string>
+    <string name="v_stop_recording">Διακοπή εγγραφής</string>
+    <string name="v_cancel_recording">Ακύρωση εγγραφής</string>
+    <string name="v_cancel_recording_q">Να γίνει ακύρωση εγγραφής;</string>
+    <string name="v_stop">Διακοπή</string>
+    <string name="rec_warning">Η εγγραφή ενδέχεται να μην δουλεύει σε όλα τα κανάλια και μπορεί να απαιτηθούν περισσότερες από μία συνδέσεις στον πάροχο. Μπορείτε να αλλάξετε τον φάκελο εγγραφής αρχείων στις ρυθμίσεις.</string>
+    <string name="rec_warning_ok">Εγγραφή</string>
+    <string name="rec_until_end">Η εγγραφή θα συνεχιστεί μέχρι το τέλος του προγράμματος</string>
+    <string name="rec_one_hour">Η εγγραφή θα συνεχιστεί για 1 ώρα</string>
+    <string name="conn_rec_warn">Η εγγραφή χρησιμοποιεί την τελευταία ελεύθερη σύνδεση του λογαριασμού σας: η αναπαραγωγή μπορεί να σταματήσει</string>
+    <!-- settings.general -->
+    <string name="autoplay">Έναρξη τελευταίου καναλιού στην εκκίνηση</string>
+    <string name="st_general">Γενικές Ρυθμίσεις</string>
+    <string name="restore">Επαναφορά δεδομένων</string>
+    <string name="needs_android">Απαιτεί Android %1$s</string>
+    <string name="t_boot_start">Αυτόματη έναρξη με το Android</string>
+    <string name="t_wake_start">Έναρξη εφαρμογής κατά την αφύπνιση</string>
+    <string name="t_exit_confirm">Επιβεβαίωση εξόδου με δεύτερο πάτημα του Πίσω</string>
+    <string name="t_udp_proxy">UDP proxy (διεύθυνση:θύρα)</string>
+    <string name="t_backup">Αντίγραφο ασφαλείας δεδομένων</string>
+    <string name="f_no_folders">Κανένας φάκελος</string>
+    <string name="t_pip_home">Αλλαγή σε Εικόνα-σε-Εικόνα όταν πιέζετε την Αρχική</string>
+    <string name="fp_storage">Αποθήκευση</string>
+    <string name="fp_backup_desc">Επιλέξτε τον φάκελο που θα αποθηκευτεί το αντίγραφο ασφαλείας</string>
+    <string name="fp_restore_desc">Επιλέξτε το αντίγραφο ασφαλείας από το οποίο θα γίνει η επαναφορά</string>
+    <string name="fp_rec_desc">Επιλέξτε έναν φάκελο για αποθήκευση των εγγραφών</string>
+    <string name="fp_restricted">Η πρόσβαση στο σύστημα αρχείων μπορεί να είναι περιορισμένη. Μπορείτε επίσης να χρησιμοποιήσετε την επιλογή Επιλογέας Συστήματος.</string>
+    <string name="fp_restricted_backup">Η πρόσβαση στο σύστημα αρχείων μπορεί να είναι περιορισμένη. Μπορείτε επίσης να ανοίξετε ένα αρχείο αντιγράφου ασφαλείας μέσω Επιλογέας Συστήματος ή Διαχείριση αρχείων.</string>
+    <string name="fp_save">Αποθήκευση</string>
+    <string name="fp_select">Επιλογή</string>
+    <string name="fp_system">Επιλογέας Συστήματος</string>
+    <string name="fp_no_system">Δεν βρέθηκε ο Επιλογέας Συστήματος</string>
+    <string name="fp_no_files">Κανένα αρχείο</string>
+    <string name="bk_creating">Δημιουργία αντιγράφου ασφαλείας…</string>
+    <string name="bk_created">Δημιουργήθηκε αντίγραφο</string>
+    <string name="bk_failed">Αποτυχία δημιουργίας αντιγράφου ασφαλείας</string>
+    <string name="rs_question">Να γίνει επαναφορά δεδομένων;</string>
+    <string name="rs_message">Τα τρέχοντα δεδομένα και οι ρυθμίσεις σας θα αντικατασταθούν από τα δεδομένα και τις ρυθμίσεις από το αντίγραφο ασφαλείας. Η εφαρμογή θα ξεκινήσει εκ νέου για να ολοκληρωθεί η διαδικασία αποκατάστασης. Ίσως χρειαστεί να το ξεκινήσετε χειροκίνητα.</string>
+    <string name="rs_restore">Επαναφορά</string>
+    <string name="rs_restoring">Επαναφορά δεδομένων…</string>
+    <string name="rs_done">Τα δεδομένα επαναφέρθηκαν</string>
+    <string name="rs_failed">Αποτυχία επαναφοράς δεδομένων</string>
+    <string name="rs_file">Αρχείο αντιγράφου</string>
+    <string name="rs_file_desc">Εισάγετε τον σύνδεσμο με το εφεδρικό αρχείο, π.χ. στο Dropbox ή στο Google Drive, ή επιλέξτε ένα τοπικό εφεδρικό αρχείο</string>
+    <string name="rs_local">Επιλέξτε τοπικό αντίγραφο ασφαλείας</string>
+    <string name="t_home_rows">Σειρές στην αρχική οθόνη του Android TV</string>
+    <string name="t_home_rows_sub">Αγαπημένα, κανάλια που είδατε πρόσφατα και ταινίες που δεν ολοκληρώθηκαν</string>
+    <string name="fp_setup_smb">Εγκατάσταση SMB</string>
+    <string name="fp_setup_sftp">Εγκατάσταση SFTP</string>
+    <string name="fp_delete_storage_q">Να διαγραφεί ο αποθηκευτικός χώρος;</string>
+    <string name="net_server_name">Όνομα Διακομιστή</string>
+    <string name="net_share">Κοινόχρηστος φάκελος</string>
+    <string name="net_domain">Τομέας</string>
+    <string name="net_folder">Φάκελος</string>
+    <string name="net_port">Θύρα</string>
+    <string name="net_use_key">Σύνδεση με το κλειδί της εφαρμογής</string>
+    <string name="net_show_key">Το κλειδί της εφαρμογής</string>
+    <string name="net_key_desc">Για να συνδέεστε με αυτό το κλειδί, προσθέστε αυτή τη γραμμή στο αρχείο ~/.ssh/authorized_keys του λογαριασμού σας στον διακομιστή.</string>
+    <string name="net_test">Δοκιμή σύνδεσης</string>
+    <string name="net_testing">Σύνδεση…</string>
+    <string name="net_ok">Επιτυχής σύνδεση</string>
+    <string name="net_failed">Αποτυχία σύνδεσης: %1$s</string>
+    <string name="net_unreachable">Το %1$s δεν είναι προσβάσιμο</string>
+    <string name="net_host_key_q">Να θεωρηθεί αξιόπιστος αυτός ο διακομιστής;</string>
+    <string name="net_host_key">Ο διακομιστής παρουσιάζει αυτό το κλειδί %1$s:\n%2$s\nΕμπιστευτείτε το μόνο αν είναι το κλειδί του διακομιστή σας.</string>
+    <string name="net_host_key_changed">Προειδοποίηση: το κλειδί αυτού του διακομιστή άλλαξε. Τώρα παρουσιάζει αυτό το κλειδί %1$s:\n%2$s\nΊσως κάποιος υποκλέπτει τη σύνδεση. Εμπιστευτείτε το νέο κλειδί μόνο αν γνωρίζετε ότι το κλειδί του διακομιστή άλλαξε.</string>
+    <string name="net_trust">Εμπιστοσύνη</string>
+    <string name="t_pip_leave">Εικόνα σε εικόνα κατά την έξοδο από την εφαρμογή</string>
+    <string name="t_bg_audio">Συνέχιση του ήχου στο παρασκήνιο</string>
+    <string name="t_bg_audio_sub">Με την εφαρμογή κρυμμένη ή την οθόνη σβηστή</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Catch-up</string>
+    <string name="t_stalker_settings">Παράμετροι για Stalker Portal</string>
+    <string name="delete_playlist_q">Να διαγραφεί η λίστα;</string>
+    <string name="delete_playlist_sub">Όλα τα κανάλια από αυτήν τη λίστα δεν θα είναι πλέον διαθέσιμα</string>
+    <string name="t_update_all">Ενημέρωση όλων των λιστών</string>
+    <string name="t_pl_sort">Ταξινόμηση λιστών</string>
+    <string name="t_pl_reorder">Αναδιάταξη των λιστών</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d Πηγή</item>
+        <item quantity="other">%d Πηγές</item>
+    </plurals>
+    <string name="t_xtream_settings">Ρυθμίσεις Xtream Codes</string>
+    <string name="t_manage_groups">Διαχείριση ομάδων</string>
+    <string name="t_update_playlist">Ενημέρωση της λίστας</string>
+    <string name="t_delete_playlist">Διαγραφή της λίστας</string>
+    <string name="t_cu_type">Τύπος</string>
+    <string name="t_cu_days">Διάρκεια, μέρες</string>
+    <string name="t_cu_offset">Μετατόπιση χρόνου Έναρξης, ω:λ:δ</string>
+    <string name="t_output_format">Τύπος εξόδου</string>
+    <string name="t_expiry">Ημερομηνία λήξης</string>
+    <string name="acc_expired">Ο λογαριασμός έληξε στις %1$s</string>
+    <string name="acc_expires">Ο λογαριασμός λήγει στις %1$s</string>
+    <string name="acc_status">Κατάσταση λογαριασμού: %1$s</string>
+    <string name="t_reorder_groups">Αναδιάταξη ομάδων</string>
+    <string name="t_show_all_groups">Εμφάνιση όλων των ομάδων</string>
+    <string name="t_hide_all_groups">Απόκρυψη όλων των ομάδων</string>
+    <string name="t_show_new_groups">Εμφάνιση νέων ομάδων</string>
+    <string-array name="catchup_types">
+        <item>Κανένα</item>
+        <item>Αυτόματο</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Ενημέρωση του οδηγού</string>
+    <string name="t_manage_sources">Διαχείριση πηγών</string>
+    <string name="t_sources_priority">Αλλαγή προτεραιότητας πηγής</string>
+    <string name="t_epg_priority">Προτεραιότητα πηγών EPG</string>
+    <string name="t_assigned_sources">Εκχωρημένες πηγές</string>
+    <string name="t_unassigned_sources">Μη καταχωρημένες πηγές</string>
+    <string name="t_default_named">Προεπιλογή (%1$s)</string>
+    <string name="t_default_src">(προεπιλογή)</string>
+    <string name="t_add_source">Προσθήκη πηγής</string>
+    <string name="t_epg_sources_note">Οι πηγές EPG πρέπει να εκχωρηθούν στις ρυθμίσεις της λίστας</string>
+    <string name="t_source_name">Όνομα πηγής</string>
+    <string name="t_time_offset">Μετατόπιση χρόνου, ω:λ</string>
+    <string name="t_default_source">Προεπιλεγμένη πηγή</string>
+    <string name="t_delete_source">Διαγραφή της πηγής</string>
+    <string name="t_cannot_delete_default">Ο οδηγός της ίδιας της λίστας δεν μπορεί να διαγραφεί</string>
+    <string name="t_epg_past_days">Προηγούμενες ημέρες οδηγού προς διατήρηση</string>
+    <string name="t_store_desc">Αποθήκευση περιγραφών προγραμμάτων</string>
+    <string name="t_epg_on_playlist">Ενημέρωση όταν αλλάζουν οι λίστες</string>
+    <string name="t_clear_epg">Εκκαθάριση του οδηγού</string>
+    <string name="t_last_update">Κατάσταση τελευταίας ενημέρωσης</string>
+    <string name="t_epg_status">Το EPG ενημερώθηκε για %1$d κανάλια σε %2$s</string>
+    <string name="t_no_guide">Κανάλια χωρίς οδηγό</string>
+    <string name="t_no_guide_none">Όλα τα κανάλια έχουν οδηγό</string>
+    <!-- settings.appearance -->
+    <string name="layout">Διάταξη</string>
+    <string-array name="layouts">
+        <item>Αυτόματη</item>
+        <item>Τηλεόραση</item>
+        <item>Κινητό</item>
+    </string-array>
+    <string name="t_pl_group_all">Ομαδοποίηση καναλιών από τις λίστες στην κατηγορία \"Όλες οι λίστες\"</string>
+    <string name="t_logos">Εικονίδια</string>
+    <string name="t_language">Γλώσσα</string>
+    <string name="t_text_size">Μέγεθος κειμένου</string>
+    <string name="t_theme_colors">Χρωματικό θέμα</string>
+    <string name="t_ui_alpha">Διαφάνεια του περιβάλλοντος χρήστη, %</string>
+    <string name="t_system">Σύστημα</string>
+    <string-array name="text_sizes">
+        <item>Μικρά</item>
+        <item>Μεσαία</item>
+        <item>Μεγάλα</item>
+        <item>Πολύ μεγάλα</item>
+    </string-array>
+    <string name="t_bg_color">Χρώμα Φόντου</string>
+    <string name="t_highlight_color">Χρώμα έμφασης</string>
+    <string name="t_selected_text_color">Χρώμα επιλογής</string>
+    <string name="t_channel_sort">Ταξινόμηση καναλιών</string>
+    <string name="t_preview">Προεπισκόπηση</string>
+    <string name="t_name_editor">Επεξεργαστής ονομάτων καναλιών</string>
+    <string name="t_show_numbers">Εμφάνιση αριθμών καναλιών</string>
+    <string name="t_show_names">Δείξε τα ονόματα των καναλιών</string>
+    <string name="t_two_line_names">Ονόματα καναλιών σε δύο γραμμές</string>
+    <string name="t_show_catchup_icon">Εμφάνιση του εικονιδίου catch-up στη λίστα καναλιών</string>
+    <string name="t_highlight_current_channel">Επισήμανση του τρέχοντος καναλιού με άλλο χρώμα</string>
+    <string name="t_two_line_titles">Τίτλοι προγραμμάτων σε δύο γραμμές</string>
+    <string name="t_highlight_now">Επισήμανση τρεχόντων προγραμμάτων</string>
+    <string name="t_highlight_progress_only">Επισήμανση μόνο της προόδου</string>
+    <string name="t_now_indicator">Εμφάνιση της ένδειξης τρέχουσας ώρας</string>
+    <string name="t_animated_scroll">Κινούμενη κύλιση καναλιών</string>
+    <string name="t_stay_on_guide">Παραμονή στον οδηγό TV κατά την αλλαγή καναλιών στη λειτουργία επικάλυψης</string>
+    <string name="t_back_to_now">Χρήση του Πίσω για επιστροφή στα τρέχοντα προγράμματα</string>
+    <string name="t_keep_time">Διατήρηση της ώρας κατά την αλλαγή καναλιού</string>
+    <string name="t_info_panel">Πλαίσιο πληροφοριών</string>
+    <string name="t_history_recent">Ιστορικό / πρόσφατα κανάλια</string>
+    <string name="t_menu">Μενού</string>
+    <string name="t_clock">Ρολόι</string>
+    <string name="t_panels_timeout">Λήξη χρονικού ορίου πλαισίου, δευτ</string>
+    <string name="t_black_on_zap">Εμφάνιση μαύρης οθόνης κατά την αλλαγή καναλιών</string>
+    <string name="t_highlight_now_color">Επισήμανση τρεχόντων προγραμμάτων με χρώμα</string>
+    <string name="t_dim_past">Σκίαση προηγούμενων προγραμμάτων</string>
+    <string name="t_overlay_mode">Λειτουργία επικάλυψης</string>
+    <string name="t_show_programs">Εμφάνιση προγραμμάτων</string>
+    <string name="t_show_description">Εμφάνιση της περιγραφής προγράμματος</string>
+    <string name="t_autoplay_channels">Αυτόματη αναπαραγωγή καναλιών</string>
+    <string name="t_stay_on_list">Παραμονή στη λίστα κατά την αλλαγή καναλιών</string>
+    <string name="t_preview_mode">Λειτουργία προεπισκόπησης</string>
+    <string name="t_animated_transition">Κινούμενη μετάβαση</string>
+    <string name="t_info_on_zap">Εμφάνιση του πλαισίου πληροφοριών κάτω κατά την αλλαγή καναλιών</string>
+    <string name="t_show_time">Εμφάνιση της ώρας</string>
+    <string name="t_show_date">Εμφάνιση της ημερομηνίας στο ρολόι</string>
+    <string name="t_show_playlist_group">Εμφάνιση ονόματος λίστας και ομάδας</string>
+    <string name="t_desc_on_zap_only">Εμφάνιση της περιγραφής μόνο κατά την αλλαγή καναλιών</string>
+    <string name="t_media_props">Εμφάνιση ιδιοτήτων του μέσου</string>
+    <string name="t_resolution_labels">Εμφάνιση της ανάλυσης βίντεο αντί για ετικέτες</string>
+    <string name="t_history_days">Ημέρες ιστορικού</string>
+    <string name="t_history_delay">Καθυστέρηση πριν την προσθήκη στο ιστορικό, δευτ</string>
+    <string name="t_show_current_programs">Εμφάνιση τρεχόντων προγραμμάτων</string>
+    <string name="t_past_without_catchup">Εμφάνιση προηγούμενων προγραμμάτων χωρίς catch-up</string>
+    <string name="t_recent_count">Αριθμός πρόσφατων καναλιών</string>
+    <string name="t_recent_delay">Καθυστέρηση πριν την πρόσθεση στα πρόσφατα κανάλια, δευτ</string>
+    <string name="t_reorder_buttons">Ανακατάταξη κουμπιών</string>
+    <string name="t_visible_buttons">Ορατά κουμπιά</string>
+    <string name="t_hidden_buttons">Κρυφά κουμπιά</string>
+    <string name="t_position">Θέση</string>
+    <string name="t_ui_alpha_short">Διαφάνεια</string>
+    <string name="t_cat_all_playlists">Εμφάνιση της κατηγορίας «Όλες οι λίστες»</string>
+    <string name="t_cat_favorites">Εμφάνιση της κατηγορίας «Αγαπημένα»</string>
+    <string name="t_cat_all_channels">Εμφάνιση της κατηγορίας «Όλα τα κανάλια»</string>
+    <string name="t_fuzzy_logo_match">Μη ακριβής αντιστοίχιση αρχείων εικονιδίων</string>
+    <string name="t_clear_logo_cache">Εκκαθάριση κρυφής μνήμης εικονιδίων</string>
+    <string name="t_white">Λευκό</string>
+    <string-array name="channel_sort">
+        <item>Σειρά στη λίστα</item>
+        <item>Με βάση το όνομα</item>
+        <item>Με βάση τον αριθμό</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Πάνω δεξιά</item>
+        <item>Πάνω αριστερά</item>
+        <item>Κάτω δεξιά</item>
+        <item>Κάτω αριστερά</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Λίγο</item>
+        <item>Μέτριο</item>
+        <item>Υψηλό</item>
+    </string-array>
+    <string name="t_logos_priority_note">Επιλέξτε αν θέλετε να προτιμήσετε τα εικονίδια που προσδιορίζονται στις λίστες, από τα λογότυπα του τοπικού φακέλου ή τα εικονίδια που καθορίζονται στο EPG. Μπορείτε να παρακάμψετε την προτεραιότητα των εικονιδίων για ξεχωριστές λίστες στις ρυθμίσεις λίστας.</string>
+    <string name="t_logos_cache_cleared">Η κρυφή μνήμη εικονιδίων καθαρίστηκε</string>
+    <string name="t_clean_names">Καθαρισμός ονομάτων καναλιών</string>
+    <string name="t_clean_names_sub">Χωρίς προθέματα χώρας και ενδείξεις ποιότητας: το «FR| TF1 FHD» εμφανίζεται ως «TF1»</string>
+    <!-- settings.player -->
+    <string name="buffer">Μέγιστο buffer</string>
+    <string name="exo_fallback">Μετάβαση στο mpv όταν το ExoPlayer δεν μπορεί να αποκωδικοποιήσει</string>
+    <string name="player_engine">Πρόγραμμα αναπαραγωγής</string>
+    <string name="seconds">%1$d δευτ</string>
+    <string-array name="aspects">
+        <item>Προσαρμογή</item>
+        <item>Γέμισμα (περικοπή)</item>
+        <item>Τέντωμα</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Προφόρτωση πριν την αναπαραγωγή</string>
+    <string name="rebuffer">Προφόρτωση μετά από διακοπή</string>
+    <string name="st_buffer">Buffering</string>
+    <string name="afr">Αυτόματος ρυθμός καρέ (AFR)</string>
+    <string name="t_buffer">Buffer</string>
+    <string name="t_hardware">Υλικό</string>
+    <string name="t_software">Λογισμικό</string>
+    <string name="t_audio_decoder">Αποκωδικοποιητής Ήχου</string>
+    <string name="t_video_decoder">Αποκωδικοποιητής βίντεο</string>
+    <string name="t_surround">Επιλογή του surround κομματιού ήχου από προεπιλογή</string>
+    <string name="t_passthrough">Διαδρομή ήχου</string>
+    <string name="t_tunneling">αναπαραγωγή βίντεο Tunneled</string>
+    <string name="t_external_player">Χρήση εξωτερικού player</string>
+    <string name="t_time_jumps">Χρονικά άλματα</string>
+    <string-array name="buffer_presets">
+        <item>Κανένα</item>
+        <item>Μικρό</item>
+        <item>Μεσαίο</item>
+        <item>Μεγάλο</item>
+        <item>Πολύ μεγάλο</item>
+    </string-array>
+    <string name="t_buffer_note">Το μέγεθος του buffer ορίζει πόσο βίντεο πρέπει να ληφθεί πριν ξεκινήσει η αναπαραγωγή. Αυξήστε το αν το buffering συμβαίνει συχνά. Μπορεί να καθυστερήσει την αλλαγή καναλιών.</string>
+    <string name="t_audio_dec_note">Δοκιμάστε τον αποκωδικοποιητή ήχου λογισμικού αν έχετε προβλήματα με τον αποκωδικοποιητή υλικού.</string>
+    <string name="t_video_dec_note">Δοκιμάστε τον αποκωδικοποιητή βίντεο λογισμικού αν έχετε προβλήματα με τον αποκωδικοποιητή υλικού.</string>
+    <string name="t_afr_live">Ενεργοποίηση AFR για ζωντανή TV</string>
+    <string name="t_afr_vod">Ενεργοποίηση AFR για VOD</string>
+    <string name="t_afr_refresh">Αλλαγή του ρυθμού ανανέωσης οθόνης</string>
+    <string name="t_afr_5060">Αλλαγή ρυθμού ανανέωσης μόνο για 50/60 FPS</string>
+    <string name="t_afr_resolution">Αλλαγή της ανάλυσης οθόνης</string>
+    <string name="t_afr_delay">Καθυστέρηση πριν την αλλαγή, δευτ</string>
+    <string name="t_afr_note">Ενεργοποιήστε το αν θέλετε ο ρυθμός ανανέωσης της τηλεόρασης να ακολουθεί τη ροή βίντεο. Η αναπαραγωγή μπορεί να γίνει πιο ομαλή. Ορισμένες συσκευές δεν είναι συμβατές.</string>
+    <string name="t_jump_bar_back">Άλμα γραμμής προόδου (πίσω)</string>
+    <string name="t_jump_bar_fwd">Άλμα γραμμής προόδου (μπροστά)</string>
+    <string name="t_jump_rw">Χρονικό άλμα με το κουμπί RW</string>
+    <string name="t_jump_ff">Χρονικό άλμα με το κουμπί FF</string>
+    <string name="t_n_min">%1$d λ</string>
+    <string name="t_n_sec">%1$d δευτ</string>
+    <string-array name="external_player">
+        <item>Όχι</item>
+        <item>Ναι</item>
+        <item>Μόνο VOD</item>
+    </string-array>
+    <string name="t_live_failover">Το ίδιο κανάλι από άλλη λίστα αναπαραγωγής</string>
+    <string name="t_live_failover_sub">Όταν ένα κανάλι αποτυγχάνει ακόμα μετά τις επαναλήψεις</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Επιλογές εύρεσης</string>
+    <string name="t_rc_rwff">Χρήση RW/FF/Πάυση για εύρεση/παύση κατά την προβολή catch-up</string>
+    <string name="t_rc_rw_live">Χρήση RW για επαναφορά ζωντανής προβολής με catch-up</string>
+    <string name="t_rc_lr">Χρήση Αριστερά/Δεξιά για την εύρεση κατά την διάρκεια προβολής catch-up</string>
+    <string name="t_rc_left_live">Χρήση Αριστερά για επαναφορά της ζωντανής προβολής με catch-up</string>
+    <string name="t_rc_ud">Χρήση Πάνω/Κάτω για την εύρεση κατά την προβολή catch-up</string>
+    <string name="t_rc_down_live">Χρήση του Κάτω για την επαναφορά του ζωντανού stream με catch-up</string>
+    <string name="km_k_ok">ΟΚ</string>
+    <string name="km_k_long_ok">Πατημένο ΟΚ</string>
+    <string name="km_k_back">Πίσω</string>
+    <string name="km_k_long_back">Πατημένο πίσω</string>
+    <string name="km_k_left">Αριστερά</string>
+    <string name="km_k_long_left">Πατημένο αριστερά</string>
+    <string name="km_k_right">Δεξιά</string>
+    <string name="km_k_long_right">Πατημένο δεξιά</string>
+    <string name="km_k_up">Πάνω</string>
+    <string name="km_k_long_up">Πατημένο πάνω</string>
+    <string name="km_k_down">Κάτω</string>
+    <string name="km_k_long_down">Πατημένο κάτω</string>
+    <string name="km_k_ch_up">Σελίδα+(Ch+)</string>
+    <string name="km_k_ch_down">Σελίδα-(Ch-)</string>
+    <string name="km_k_vol_up">Αύξηση έντασης φωνής</string>
+    <string name="km_k_vol_down">Μείωση έντασης φωνής</string>
+    <string name="km_k_mute">Σίγαση</string>
+    <string name="km_k_menu">Μενού</string>
+    <string name="km_k_long_menu">Πατημένο μενού</string>
+    <string name="km_k_play">Αναπαραγωγή/Παύση</string>
+    <string name="km_k_long_play">Μακρά Αναπαραγωγή/Παύση</string>
+    <string name="km_k_stop">Διακοπή</string>
+    <string name="km_k_rw">Επαναφορά</string>
+    <string name="km_k_ff">Γρήγορη προώθηση</string>
+    <string name="km_k_record">Εγγραφή</string>
+    <string name="km_k_backspace">Πλήκτρο backspace</string>
+    <string name="km_k_info">Πληροφορίες</string>
+    <string name="km_k_guide">Οδηγός</string>
+    <string name="km_k_red">Κόκκινο</string>
+    <string name="km_k_green">Πράσινο</string>
+    <string name="km_k_yellow">Κίτρινο</string>
+    <string name="km_k_blue">Μπλε</string>
+    <string name="km_restore">Επαναφορά ρυθμίσεων</string>
+    <string name="km_a_ignore">Αγνόηση</string>
+    <string name="km_a_watch">Παρακολούθηση καναλιού</string>
+    <string name="km_a_watch_start">Παρακολούθηση από την αρχή</string>
+    <string name="km_a_external">Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής</string>
+    <string name="km_a_menu">Εμφάνιση μενού</string>
+    <string name="km_a_groups">Εμφάνιση ομάδων</string>
+    <string name="km_a_desc">Εμφάνιση της περιγραφής προγράμματος</string>
+    <string name="km_a_prev_progs">Κύλιση στα προηγούμενα προγράμματα</string>
+    <string name="km_a_next_progs">Κύλιση στα επόμενα προγράμματα</string>
+    <string name="km_a_page_up">Κύλιση σελίδας καναλιών πάνω</string>
+    <string name="km_a_page_down">Κύλιση σελίδας καναλιών κάτω</string>
+    <string name="km_a_search">Αναζήτηση</string>
+    <string name="km_a_settings">Ρυθμίσεις</string>
+    <string name="km_a_ch_options">Επιλογές Καναλιού</string>
+    <string name="km_a_group_options">Επιλογές Ομάδας</string>
+    <string name="km_a_movies">Ταινίες</string>
+    <string name="km_a_series">Σειρές</string>
+    <string name="km_a_recordings">Εγγραφές</string>
+    <string name="km_a_custom_rec">Τροποποιημένη Εγγραφή</string>
+    <string name="km_a_mylist">Η Λίστα μου</string>
+    <string name="km_a_fav">Αλλαγή κατάστασης Αγαπημένων</string>
+    <string name="km_a_fav_manage">Διαχείριση Αγαπημένων</string>
+    <string name="km_a_lock_manage">Διαχείριση μπλοκαρίσματος</string>
+    <string name="km_a_vis_manage">Διαχείριση ορατότητας</string>
+    <string name="km_a_reorder">Αναδιάταξη καναλιών</string>
+    <string name="km_a_copy">Αντιγραφή καναλιών</string>
+    <string name="km_a_to_player">Επιστροφή στην αναπαραγωγή</string>
+    <string name="km_a_to_now">Επιστροφή στα τρέχοντα προγράμματα</string>
+    <string name="km_a_back">Πήγαινε πίσω</string>
+    <string name="km_a_exit">Έξοδος</string>
+    <string name="km_a_guide_ov">Εμφάνιση οδηγού τηλεόρασης στην λειτουργία επικάλυψης</string>
+    <string name="km_a_guide_groups_ov">Εμφάνιση οδηγού τηλεόρασης των ομάδων στην λειτουργία επικάλυψής</string>
+    <string name="km_a_guide_pv">Εμφάνιση οδηγού τηλεόρασης στην λειτουργία προεπισκόπησης</string>
+    <string name="km_a_guide_groups_pv">Εμφάνιση οδηγού τηλεόρασης των ομάδων στην λειτουργία προεπισκόπησης</string>
+    <string name="km_a_list_ov">Εμφάνιση της λίστας καναλιών στην λειτουργία επικάλυψης</string>
+    <string name="km_a_list_groups_ov">Εμφάνιση ομάδων λίστας καναλιών στην λειτουργία επικάλυψης</string>
+    <string name="km_a_list_pv">Εμφάνιση της λίστας καναλιών στην λειτουργία προεπισκόπησης</string>
+    <string name="km_a_list_groups_pv">Εμφάνιση ομάδων λίστας καναλιών στην λειτουργία προεπισκόπησης</string>
+    <string name="km_a_info_ctrl">Εμφάνιση πλαισίου πληροφοριών και πίνακα ελέγχου</string>
+    <string name="km_a_info">Εμφάνιση πλαισίου πληροφοριών</string>
+    <string name="km_a_ctrl">Εμφάνιση πίνακα ελέγχου</string>
+    <string name="km_a_next_ch">Ενεργοποίηση επόμενου καναλιού</string>
+    <string name="km_a_prev_ch">Ενεργοποίηση προηγούμενου καναλιού</string>
+    <string name="km_a_recent_ch">Ενεργοποίηση του πιο πρόσφατου καναλιού</string>
+    <string name="km_a_info_next">Εμφάνιση πλαισίου πληροφοριών για το επόμενο κανάλι</string>
+    <string name="km_a_info_prev">Εμφάνιση πλαισίου πληροφοριών για το προηγούμενο κανάλι</string>
+    <string name="km_a_press_ok">Πατήστε ΟΚ για την ενεργοποίηση του καναλιού</string>
+    <string name="km_a_vol_up">Αύξηση έντασης φωνής</string>
+    <string name="km_a_vol_down">Μείωση έντασης φωνής</string>
+    <string name="km_a_mute">Σίγαση έντασης φωνής</string>
+    <string name="km_a_play_pause">Αναπαραγωγή/Παύση</string>
+    <string name="km_a_stop">Διακοπή αναπαραγωγής</string>
+    <string name="km_a_restart">Επανεκκίνηση τρέχοντος προγράμματος</string>
+    <string name="km_a_live">Πήγαινε στην ζωντανή αναπαραγωγή</string>
+    <string name="km_a_history">Ιστορικό</string>
+    <string name="km_a_rec">Έναρξη/Διακοπή Εγγραφής</string>
+    <string name="km_a_multiview">Πολλαπλή προβολή</string>
+    <string name="km_a_pip">Εικόνα σε εικόνα</string>
+    <string name="km_a_video_tracks">Κομμάτια βίντεο</string>
+    <string name="km_a_audio_tracks">Κομμάτια Ήχου</string>
+    <string name="km_a_audio_offset">Αντιστάθμιση ήχου</string>
+    <string name="km_a_subtitles">Υπότιτλοι</string>
+    <string name="km_a_display">Τύπος προβολής</string>
+    <string name="km_a_sleep">Χρονόμετρο ύπνου</string>
+    <string name="km_restore_q">Να γίνει επαναφορά ρυθμίσεων;</string>
+    <string name="km_restore_msg">Θα χάσετε τις προσωπικές σας προσαρμογές</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Εισάγετε ΡΙΝ</string>
+    <string name="pin_wrong">Λάθος ΡΙΝ. Δοκιμάστε ξανά.</string>
+    <string name="pin_new">Εισάγετε νέο ΡΙΝ</string>
+    <string name="t_change_pin">Αλλαγή του κωδικού PIN</string>
+    <string name="t_pin_method">Μέθοδος εισαγωγής PIN</string>
+    <string name="t_keyboard">Πληκτρολόγιο</string>
+    <string name="t_pin_keep">Να μην απαιτείται ΡΙΝ μετά το ξεκλείδωμα</string>
+    <string name="t_pin_only_channels">Να μην απαιτείται μόνο για κανάλια</string>
+    <string name="t_pin_required_for">Απαιτείται PIN για</string>
+    <string name="t_pin_playlists">Ρυθμίσεις | Λίστες</string>
+    <string name="t_pin_epg">Ρυθμίσεις | EPG</string>
+    <string-array name="pin_keep">
+        <item>Να απαιτείται πάντα</item>
+        <item>Μέχρι την αλλαγή σε μη μπλοκαρισμένα κανάλια</item>
+        <item>Μέχρι την επόμενη εκκίνηση της εφαρμογής</item>
+    </string-array>
+    <string name="pin_current">Εισάγετε το τρέχον PIN</string>
+    <string name="pin_confirm">Επιβεβαίωση ΡΙΝ</string>
+    <string name="pin_mismatch">Το ΡΙΝ δεν ταιριάζει. Δοκιμάστε ξανά.</string>
+    <string name="pin_blocked">Έχετε εισάγει λάθος ΡΙΝ 5 φορές. Δοκιμάστε ξανά σε %d δευτερόλεπτα</string>
+    <string name="t_pin_picker">Συλλέκτης</string>
+    <string name="p_channel_options">Επιλογές Καναλιού</string>
+    <string name="p_group_options">Επιλογές Ομάδας</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Εγγραφές</string>
+    <string name="t_vod">Ταινίες</string>
+    <string name="t_search_fav_first">Προβολή πρώτα των Αγαπημένων καναλιών</string>
+    <string name="t_search_history">Εμφάνιση Ιστορικού Αναζήτησης</string>
+    <string name="t_search_past">Προβολή τελευταίων προγραμμάτων χωρίς catch-up</string>
+    <string name="t_voice_search">Προτίμηση φωνητικής εύρεσης</string>
+    <string name="t_default_action">Προκαθορισμένη ενέργεια</string>
+    <string name="t_popup_timeout">Λήξη αναδυόμενης ειδοποίησης, δευτ</string>
+    <string name="t_wake_sleep">Ξύπνημα από την λειτουργία ύπνου</string>
+    <string name="t_vod_next">Αυτόματη αναπαραγωγή επόμενου επεισοδίου</string>
+    <string name="t_search_stay">Μείνε στην οθόνη κατά την αλλαγή καναλιών</string>
+    <string name="t_still_watching">Ερώτηση «Παρακολουθείτε ακόμα;» μετά από 3 επεισόδια</string>
+    <string name="t_api_keys">Κλειδιά API</string>
+    <string name="t_api_keys_note">Προαιρετικό και ανενεργό όσο είναι κενό. Με το δικό σας κλειδί TMDB, OMDb ή OpenSubtitles, οι τίτλοι που ανοίγετε αναζητούνται εκεί για στοιχεία που λείπουν και υπότιτλους.</string>
+    <string name="t_auto_skip">Αυτόματη παράλειψη εισαγωγών, ανακεφαλαιώσεων και προεπισκοπήσεων</string>
+    <string name="t_online_segments">Online αναζήτηση τμημάτων για παράλειψη (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Έκδοση</string>
+    <string name="a_auto_update">Αυτόματη ενημέρωση εφαρμογής</string>
+    <string name="a_privacy">Πολιτική απορρήτου</string>
+    <string name="a_device_name">Όνομα συσκευής</string>
+    <string name="a_license">Άδεια χρήσης</string>
+    <string name="a_author">Δημιουργός</string>
+    <!-- wizard -->
+    <string name="wz_type">Τύπος λίστας</string>
+    <string name="wz_next">Επόμενο</string>
+    <string name="wz_back">Προηγούμενο</string>
+    <string name="wz_server">Διεύθυνση Διακομιστή</string>
+    <string name="wz_include_live">Συμπερίληψη καναλιών TV</string>
+    <string name="wz_include_vod">Συμπερίληψη VOD</string>
+    <string name="wz_m3u_address">Διεύθυνση URL Λίστας</string>
+    <string name="wz_loading">Επεξεργασία…</string>
+    <string name="wz_failed">Σφάλμα</string>
+    <string name="wz_loaded">Η λίστα είναι έτοιμη</string>
+    <string name="wz_channels">Κανάλια: %1$d</string>
+    <string name="wz_movies">Ταινίες: %1$d</string>
+    <string name="wz_series">Σειρές: %1$d</string>
+    <string name="wz_name">Όνομα λίστας</string>
+    <string name="wz_apply">Εφαρμογή</string>
+    <string name="wz_m3u">Λίστα M3U</string>
+    <string name="wz_enter_url">Εισαγωγή Διεύθυνσης URL</string>
+    <string name="wz_paste">Επικόλληση από το πρόχειρο</string>
+    <string name="wz_paste_playlist_url">Επικόλληση διεύθυνσης URL λίστας</string>
+    <string name="wz_paste_playlist_url_sub">Μπορείτε να τροποποιήσετε τη διεύθυνση URL της λίστας αν η μορφή της είναι παρόμοια</string>
+    <string name="wz_use_default_source">Χρησιμοποίησε την προκαθορισμένη πηγή</string>
+    <string name="wz_tv_list">Λίστα Τηλεόρασης</string>
+    <string name="wz_vod_list">Λίστα Βίντεο VOD (όχι κανάλια τηλεόρασης)</string>
+    <string name="wz_local">Επιλογή τοπικής λίστας</string>
+    <string name="wz_failed_sub">Συνέβη ένα σφάλμα κατά την επεξεργασία της λίστας αναπαραγωγής. Βεβαιωθείτε ότι έχετε βάλει τα σωστά δεδομένα και ελέγξτε τη σύνδεση στο διαδίκτυο.</string>
+    <string name="wz_epg_url">Διεύθυνση URL EPG</string>
+    <string name="wz_epg_sub">Εισάγετε την διεύθυνση URL του EPG για τη λίστα αναπαραγωγής. Μπορείτε να προσθέσετε ή να την αλλάξετε αργότερα στις ρυθμίσεις. Υποστηρίζεται μόνο ο τύπος XMLTV .</string>
+    <string name="wz_continue">Συνέχεια</string>
+    <string name="wz_m3u_desc">Σύνδεσμος λίστας ή αρχείο αυτής της συσκευής</string>
+    <string name="wz_xtream_desc">Διακομιστής, όνομα χρήστη και κωδικός από τον πάροχό σας</string>
+    <string name="wz_stalker_desc">Διεύθυνση πύλης και διεύθυνση MAC ενός αποκωδικοποιητή</string>
+    <string name="wz_jellyfin_desc">Οι ταινίες και οι σειρές σας από διακομιστή Jellyfin</string>
+    <string name="wz_required">Υποχρεωτικό</string>
+    <string name="wz_pick_one">Επιλέξτε τουλάχιστον ένα</string>
+    <string name="wz_m3u_or_file">Εισαγάγετε διεύθυνση ή επιλέξτε αρχείο</string>
+    <string name="wz_step">Βήμα %1$d από %2$d</string>
+    <string name="wz_show_password">Εμφάνιση κωδικού</string>
+    <string name="wz_hide_password">Απόκρυψη κωδικού</string>
+    <string name="wz_clear">Διαγραφή</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Για την σωστή λειτουργία της εφαρμογής, παρακαλώ επιτρέψτε στο %s την πρόσβαση σε όλα τα αρχεία</string>
+    <string name="r_watch_later">Παρακολούθηση Αργότερα</string>
+    <string name="r_dismiss">Απόρριψη</string>
+    <string name="dont_show_again">Μην το δείξεις ξανά</string>
+    <string name="exact_alarms_q">Για την σωστή λειτουργία της εφαρμογής, παρακαλώ επιτρέψτε στο Teluma να ρυθμίζει ειδοποιήσεις και υπενθυμίσεις.</string>
+    <string name="overlay_q">Για την σωστή λειτουργία της εφαρμογής, παρακαλώ επιτρέψτε στο Teluma να εμφανίζεται πάνω από άλλες εφαρμογές.</string>
+    <!-- sport -->
+    <string name="sport">Αθλητικά</string>
+    <string name="sp_all">Όλα τα αθλήματα</string>
+    <string name="sp_my_teams">Οι ομάδες μου</string>
+    <string name="sp_scores_yesterday">Αποτελέσματα χθες</string>
+    <string name="sp_scores_today">Αποτελέσματα σήμερα</string>
+    <string name="sp_scores_tomorrow">Αγώνες αύριο</string>
+    <string name="sp_live">Ζωντανά</string>
+    <string name="sp_later">Αργότερα σήμερα</string>
+    <string name="sp_in_guide">Στον οδηγό TV</string>
+    <string name="sp_others">Άλλα</string>
+    <string name="sp_scores">Αποτελέσματα</string>
+    <string name="sp_football">Ποδόσφαιρο</string>
+    <string name="sp_rugby">Ράγκμπι</string>
+    <string name="sp_tennis">Τένις</string>
+    <string name="sp_motor">Μηχανοκίνητα</string>
+    <string name="sp_basketball">Μπάσκετ</string>
+    <string name="sp_hockey">Χόκεϊ επί πάγου</string>
+    <string name="sp_american_football">Αμερικανικό ποδόσφαιρο</string>
+    <string name="sp_baseball">Μπέιζμπολ</string>
+    <string name="sp_cycling">Ποδηλασία</string>
+    <string name="sp_golf">Γκολφ</string>
+    <string name="sp_combat">Αθλήματα μάχης</string>
+    <string name="sp_handball">Χάντμπολ</string>
+    <string name="sp_volleyball">Βόλεϊ</string>
+    <string name="sp_athletics">Στίβος</string>
+    <string name="sp_winter">Χειμερινά αθλήματα</string>
+    <string name="sp_other">Άλλα αθλήματα</string>
+    <string name="sp_l_f1">Φόρμουλα 1</string>
+    <string name="sp_l_tests">Διεθνή φιλικά ράγκμπι</string>
+    <string name="sp_l_rwc">Παγκόσμιο Κύπελλο Ράγκμπι</string>
+    <string name="sp_showing">ΤΟ ΔΕΙΧΝΕΙ</string>
+    <string name="sp_maybe">ΙΣΩΣ</string>
+    <string name="sp_no_channel">Δεν βρέθηκε κανάλι</string>
+    <string name="sp_showing_on">Το δείχνει: %s</string>
+    <string name="sp_maybe_on">Ίσως: %s</string>
+    <string name="sp_no_channel_long">Κανένα από τα κανάλια σας δεν φαίνεται να δείχνει αυτόν τον αγώνα.</string>
+    <string name="sp_final">Τελικό</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Κανένα άθλημα στον οδηγό TV για την υπόλοιπη ημέρα</string>
+    <string name="sp_empty_mine">Τίποτα για τις ομάδες σας. Ακολουθήστε μια ομάδα από έναν αγώνα της (παρατεταμένο OK) ή στις Ρυθμίσεις › Αθλητικά.</string>
+    <string name="sp_empty_scores">Κανένας αγώνας για τα πρωταθλήματά σας εκείνη την ημέρα</string>
+    <string name="sp_scores_failed">Ορισμένα αποτελέσματα δεν ενημερώθηκαν</string>
+    <string name="sp_loading">Φόρτωση…</string>
+    <string name="sp_watch_on">Παρακολούθηση στο %s</string>
+    <string name="sp_follow">Ακολούθηση %s</string>
+    <string name="sp_unfollow">Διακοπή ακολούθησης %s</string>
+    <string name="sp_followed">Ακολουθείτε %s</string>
+    <string name="sp_unfollowed">Δεν ακολουθείτε πλέον %s</string>
+    <string name="sp_channels">Κανάλια</string>
+    <string name="sp_settings_scores">Αποτελέσματα και πρόγραμμα αγώνων από το διαδίκτυο</string>
+    <string name="sp_settings_privacy">Λαμβάνει από το ESPN δημόσια αποτελέσματα και προγράμματα αγώνων για τα πρωταθλήματα που επιλέγετε, από χθες έως αύριο, μόνο όσο τα Αθλητικά είναι στην οθόνη. Το ESPN βλέπει τότε τη διεύθυνση IP σας, την έκδοση της εφαρμογής και ποια πρωταθλήματα και ημέρες προβάλλονται. Δεν αποστέλλεται τίποτα για τις λίστες ή τα κανάλια σας.</string>
+    <string name="sp_settings_leagues">Πρωταθλήματα</string>
+    <string name="sp_settings_leagues_n">%d επιλεγμένα</string>
+    <string name="sp_settings_teams">Αγαπημένες ομάδες</string>
+    <string name="sp_settings_teams_none">Κανένα</string>
+    <string name="sp_settings_add_team">Προσθήκη ομάδας</string>
+    <string name="sp_settings_team_name">Όνομα ομάδας, όπως το γράφουν οι οδηγοί TV</string>
+    <string name="sp_settings_remove_team_q">Διακοπή ακολούθησης %s;</string>
+    <string name="sp_settings_remove">Αφαίρεση</string>
+    <string name="sp_settings_show_menu">Εμφάνιση των Αθλητικών στο κύριο μενού</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Διακομιστής Jellyfin</string>
+    <string name="jf_looking">Αναζήτηση διακομιστών Jellyfin στο δίκτυό σας …</string>
+    <string name="jf_none_found">Κανένας διακομιστής δεν απάντησε. Είναι στο ίδιο δίκτυο; Μπορείτε να πληκτρολογήσετε τη διεύθυνσή του.</string>
+    <string name="jf_type_address">Πληκτρολόγηση διεύθυνσης</string>
+    <string name="jf_type_address_sub">για παράδειγμα 192.168.1.10:8096</string>
+    <string name="jf_search_again">Νέα αναζήτηση</string>
+    <string name="jf_checking">Έλεγχος του διακομιστή …</string>
+    <string name="jf_no_server_at">Δεν υπάρχει διακομιστής Jellyfin στο %1$s (%2$s)</string>
+    <string name="jf_sign_in">Σύνδεση στο Jellyfin</string>
+    <string name="jf_quick">Γρήγορη σύνδεση</string>
+    <string name="jf_quick_sub">πληκτρολογήστε έναν κωδικό στο Jellyfin του κινητού σας: χωρίς κωδικό πρόσβασης εδώ</string>
+    <string name="jf_user_password">Όνομα χρήστη και κωδικός</string>
+    <string name="jf_quick_note">Στο Jellyfin στο κινητό ή τον υπολογιστή σας: το προφίλ σας &gt; Γρήγορη σύνδεση και πληκτρολογήστε αυτόν τον κωδικό.</string>
+    <string name="jf_waiting">Αναμονή …</string>
+    <string name="jf_quick_off">Η Γρήγορη σύνδεση είναι απενεργοποιημένη στον διακομιστή (Πίνακας Ελέγχου &gt; Γενικά): χρησιμοποιήστε τον κωδικό πρόσβασης.</string>
+    <string name="jf_signed_in_as">Συνδεθήκατε ως %1$s</string>
+    <string name="jf_sign_in_failed">Η σύνδεση απέτυχε: %1$s</string>
+    <string name="jf_refused">Ο διακομιστής απέρριψε τη σύνδεση (401).</string>
+    <string name="jf_libraries">Βιβλιοθήκες</string>
+    <string name="jf_err_unreachable">Ο διακομιστής δεν είναι προσβάσιμος: %1$s</string>
+    <string name="jf_err_http">σφάλμα διακομιστή (HTTP %1$d)</string>
+    <string name="jf_err_not_found">ο διακομιστής δεν βρέθηκε</string>
+    <string name="jf_err_refused">η σύνδεση απορρίφθηκε</string>
+    <string name="jf_err_timeout">καμία απάντηση</string>
+    <string name="jf_err_network">πρόβλημα δικτύου</string>
+    <string name="jf_err_not_jellyfin">δεν είναι διακομιστής Jellyfin</string>
+    <string name="jf_err_session">Η σύνδεση στο Jellyfin δεν είναι πλέον έγκυρη: συνδεθείτε ξανά στις Ρυθμίσεις &gt; Λίστες.</string>
+    <string name="jf_settings">Παράμετροι Jellyfin</string>
+    <string name="jf_account">Λογαριασμός</string>
+    <string name="jf_sign_in_again">Νέα σύνδεση</string>
+    <string name="jf_transcode">Πάντα διακωδικοποίηση</string>
+    <string name="jf_transcode_sub">ο διακομιστής μετατρέπει κάθε βίντεο (για συσκευή που δεν αναπαράγει ορισμένα αρχεία)</string>
+    <string name="jf_favs">Η Λίστα μου και αγαπημένα Jellyfin</string>
+    <string name="jf_favs_sub">συγχρονισμένα</string>
+    <string name="jf_max_bitrate">Μέγιστος ρυθμός bit</string>
+    <string name="jf_no_limit">Χωρίς όριο</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Πάνω από αυτόν ο διακομιστής μετατρέπει το βίντεο σε ελαφρύτερη ροή (διακομιστής μέσω διαδικτύου ή αδύναμο Wi-Fi)</string>
+    <string name="jf_no_library">Καμία βιβλιοθήκη ταινιών ή σειρών</string>
+    <string name="jf_phone_quick">Γρήγορη σύνδεση στην τηλεόραση</string>
+    <string name="jf_phone_quick_code">Κωδικός γρήγορης σύνδεσης: %1$s. Πληκτρολογήστε τον στο Jellyfin (το προφίλ σας &gt; Γρήγορη σύνδεση) και ολοκληρώστε στην τηλεόραση.</string>
+    <string name="jf_phone_need_server">Πληκτρολογήστε πρώτα τη διεύθυνση του διακομιστή</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Κανάλια: %1$d, ταινίες: %2$d, σειρές: %3$d</string>
+    <string name="ps_phone_setup">Διαχείριση από το κινητό σας</string>
+    <string name="ps_phone_setup_sub">σαρώστε έναν κωδικό QR: προσθήκη, επεξεργασία ή αφαίρεση λιστών</string>
+    <string name="ps_scan_wizard">Ή σαρώστε με το κινητό σας για να προσθέσετε τη λίστα από εκεί</string>
+    <string name="ps_scan_note">Σαρώστε με την κάμερα του κινητού (ίδιο Wi-Fi με την τηλεόραση). Η σελίδα λειτουργεί όσο αυτή η οθόνη είναι ανοιχτή· ο κωδικός αλλάζει μετά από κάθε επικύρωση.</string>
+    <string name="ps_no_network">Αυτή η τηλεόραση δεν έχει διεύθυνση δικτύου.</string>
+    <string name="ps_phone_busy">Έλεγχος των λιστών που στάλθηκαν από το κινητό…</string>
+    <string name="ps_phone_applied">Αποθηκεύτηκε από το κινητό. Σαρώστε τον νέο κωδικό για άλλες αλλαγές.</string>
+    <string name="ps_web_intro">Προσθέστε και διαχειριστείτε τις λίστες από αυτό το κινητό. Τίποτα δεν αλλάζει στην τηλεόραση μέχρι να πατήσετε Επικύρωση.</string>
+    <string name="ps_undo">Αναίρεση</string>
+    <string name="ps_up">Μετακίνηση πάνω</string>
+    <string name="ps_down">Μετακίνηση κάτω</string>
+    <string name="ps_validate">Επικύρωση</string>
+    <string name="ps_checking">Έλεγχος των λιστών…</string>
+    <string name="ps_done">Αποθηκεύτηκε στην τηλεόραση. Ο κωδικός QR άλλαξε: σαρώστε τον ξανά για άλλες αλλαγές.</string>
+    <string name="ps_done_wizard">Αποθηκεύτηκε στην τηλεόραση, η οποία εμφανίζει τώρα τη λίστα. Σαρώστε ξανά τον κωδικό QR για άλλες αλλαγές.</string>
+    <string name="ps_rescan">Σαρώστε ξανά τον κωδικό QR που εμφανίζεται στην τηλεόραση.</string>
+    <string name="ps_pass_keep">αφήστε κενό για να διατηρηθεί</string>
+    <string name="ps_new">νέα</string>
+    <string name="ps_to_delete">θα διαγραφεί</string>
+    <string name="ps_changed">άλλαξε</string>
+    <string name="ps_detected">Εντοπίστηκε ως %1$s</string>
+    <string name="ps_none">Καμία λίστα ακόμα.</string>
+    <string name="ps_local">αρχείο στην τηλεόραση</string>
+    <string name="ps_edit">Επεξεργασία</string>
+    <string name="ps_close">Κλείσιμο</string>
+    <string name="ps_failed_some">Δεν άλλαξε τίποτα: διορθώστε τις λίστες που επισημαίνονται με κόκκινο.</string>
+    <string name="ps_unreachable">Η τηλεόραση δεν είναι προσβάσιμη. Εμφανίζει ακόμα η οθόνη της τον κωδικό QR;</string>
+    <string name="ps_edit_hint">Επιλέξτε μια λίστα για επεξεργασία ή προσθέστε μία.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d αλλαγή δεν έχει επικυρωθεί ακόμα</item>
+        <item quantity="other">%d αλλαγές δεν έχουν επικυρωθεί ακόμα</item>
+    </plurals>
+    <string name="ps_nothing">Καμία αλλαγή προς επικύρωση.</string>
+    <string name="ps_err_required">%1$s: υποχρεωτικό</string>
+    <string name="ps_err_url">%1$s: μη έγκυρη διεύθυνση</string>
+    <string name="ps_err_mac">Μη έγκυρη διεύθυνση MAC (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Συμπεριλάβετε κανάλια TV, VOD ή και τα δύο</string>
+    <string name="ps_err_stale">Οι λίστες άλλαξαν στο μεταξύ στην τηλεόραση: φορτώστε ξανά αυτή τη σελίδα.</string>
+    <string name="ps_err_soon">Δεν είναι διαθέσιμο ακόμα σε αυτή την έκδοση</string>
+    <string name="ps_err_type">Άγνωστος τύπος λίστας</string>
+    <string name="ps_err_too_many">Πάρα πολλές λίστες</string>
+    <string name="ps_err_too_long">Ένα πεδίο είναι πολύ μεγάλο</string>
+    <!-- updater -->
+    <string name="upd_check">Έλεγχος για ενημερώσεις</string>
+    <string name="upd_none">Δεν υπάρχει διαθέσιμη ενημέρωση</string>
+    <string name="upd_update">Ενημέρωση της εφαρμογής</string>
+    <string name="upd_new_version">Μια νέα έκδοση %s είναι διαθέσιμη</string>
+    <string name="upd_downloading">Η νέα έκδοση κατεβαίνει…</string>
+    <string name="upd_download_failed">Αποτυχία κατεβάσματος του αρχείου apk-file</string>
+    <string name="upd_install_failed">Αποτυχία εγκατάστασης του αρχείου apk-file. Προσπαθήστε να ενημερώσετε χειροκίνητα.</string>
+    <string name="upd_allow_unknown">Παρακαλώ επιτρέψτε την εγκατάσταση εφαρμογών από άγνωστες πηγές</string>
+    <!-- dns -->
+    <string name="private_dns">Ιδιωτικό DNS</string>
+    <string name="dns_off">Απενεργοποίηση</string>
+    <string name="dns_off_sub">απλό DNS από τον δρομολογητή σας: χρησιμοποιήστε το με Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Αυτόματο</string>
+    <string name="dns_auto_sub">Προεπιλογή Android: κρυπτογραφημένο όταν το επιτρέπει το DNS του δικτύου</string>
+    <string name="dns_providers">Πάροχοι</string>
+    <string name="dns_without">Χωρίς πάροχο</string>
+    <string name="dns_other">Άλλος πάροχος</string>
+    <string name="dns_other_sub">το όνομα κεντρικού υπολογιστή DNS-over-TLS του (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">Όνομα κεντρικού υπολογιστή DNS-over-TLS</string>
+    <string name="dns_invalid">Μη έγκυρο όνομα κεντρικού υπολογιστή (για παράδειγμα dns.adguard-dns.com)</string>
+    <string name="dns_note">Αν η συσκευή χάσει το διαδίκτυο μετά από μια αλλαγή, το όνομα κεντρικού υπολογιστή είναι λάθος ή ο πάροχος δεν λειτουργεί: επιλέξτε άλλον ή Ανενεργή. Η αλλαγή γίνεται μέσω της αποσφαλμάτωσης δικτύου.</string>
+    <string name="dns_set">Ιδιωτικό DNS: %1$s</string>
+    <string name="dns_ads">αποκλείει διαφημίσεις και ιχνηλάτες</string>
+    <string name="dns_family">διαφημίσεις, ιχνηλάτες και ιστότοποι ενηλίκων</string>
+    <string name="dns_ads_nolog">διαφημίσεις, ιχνηλάτες, χωρίς logs</string>
+    <string name="dns_malware">αποκλείει ιστότοπους κακόβουλου λογισμικού</string>
+    <string name="dns_fast">γρήγορο, δεν αποκλείει τίποτα</string>
+    <string name="dns_nothing">δεν αποκλείει τίποτα</string>
+    <string name="allow_debugging">Να επιτρέπεται η αποσφαλμάτωση USB;</string>
+    <string name="allow_debugging_msg">Η συσκευή ρωτά τώρα «Να επιτρέπεται η αποσφαλμάτωση USB;» για %1$s: επιλέξτε «Να επιτρέπεται πάντα από αυτόν τον υπολογιστή» και πατήστε OK.\n\nΔεν εμφανίζεται παράθυρο; Επιλογές για προγραμματιστές &gt; «Ανάκληση εξ/σεων αποσφαλμάτ. USB» και δοκιμάστε ξανά.</string>
+    <string name="adb_off_title">Η αποσφαλμάτωση δικτύου είναι απενεργοποιημένη</string>
+    <string name="adb_off_msg">Το ιδιωτικό DNS αλλάζει μέσω της θύρας αποσφαλμάτωσης αυτής της συσκευής (%1$d).\n\nΡυθμίσεις &gt; Σύστημα &gt; Πληροφορίες: πατήστε 7 φορές «Έκδοση λειτουργικού συστήματος Android TV» και μετά, στις Επιλογές για προγραμματιστές, ενεργοποιήστε την Αποσφαλμάτωση USB και την Αποσφαλμάτωση δικτύου (σε ορισμένες συσκευές: «ADB μέσω δικτύου»).</string>
+    <string name="open_developer_options">Άνοιγμα Επιλογών για προγραμματιστές</string>
+    <string name="did_not_work">Δεν λειτούργησε</string>
+    <string name="adb_failed_msg">%1$s.\n\nΔοκιμάστε ξανά και αποδεχτείτε το «Να επιτρέπεται η αποσφαλμάτωση USB;» (επιλέξτε «Να επιτρέπεται πάντα από αυτόν τον υπολογιστή»). Αν η συσκευή δεν το εμφανίζει πλέον: Επιλογές για προγραμματιστές &gt; «Ανάκληση εξ/σεων αποσφαλμάτ. USB» και δοκιμάστε ξανά.</string>
+    <string name="adb_not_accepted">Το «Να επιτρέπεται η αποσφαλμάτωση USB;» δεν έγινε αποδεκτό</string>
+    <string name="adb_refused">Το «Να επιτρέπεται η αποσφαλμάτωση USB;» απορρίφθηκε</string>
+    <string name="adb_no_answer">Η συσκευή δεν απάντησε</string>
+    <string name="wd_title">Ασύρματος εντοπισμός σφαλμάτων</string>
+    <string name="wd_step1">1. Ενεργοποιήστε τον ασύρματο εντοπισμό σφαλμάτων</string>
+    <string name="wd_step1_sub">Επιλογές για προγραμματιστές &gt; Ασύρματος εντοπισμός σφαλμάτων, μέσω Wi-Fi. Δεν υπάρχουν Επιλογές για προγραμματιστές; Ρυθμίσεις &gt; Πληροφορίες τηλεφώνου: πατήστε 7 φορές «Αριθμός έκδοσης».</string>
+    <string name="wd_step2">2. Πατήστε «Σύζευξη συσκευής με κωδικό σύζευξης»</string>
+    <string name="wd_step2_sub">Κρατήστε αυτό το παράθυρο ανοιχτό όσο πληκτρολογείτε τον κωδικό: χρησιμοποιήστε διαχωρισμό οθόνης ή απαντήστε στην ειδοποίηση.</string>
+    <string name="wd_step3">3. Εισαγάγετε τον κωδικό σύζευξης</string>
+    <string name="wd_searching">Αναζήτηση θύρας σύζευξης…</string>
+    <string name="wd_port_found">Βρέθηκε θύρα σύζευξης: %1$d</string>
+    <string name="wd_code">Κωδικός σύζευξης</string>
+    <string name="wd_port">Θύρα (ο αριθμός μετά την άνω και κάτω τελεία)</string>
+    <string name="wd_notify">Πληκτρολογήστε τον κωδικό σύζευξης που εμφανίζεται στο παράθυρο σύζευξης.</string>
+    <string name="wd_pairing">Σύζευξη…</string>
+    <string name="wd_wrong_code">Λάθος κωδικός σύζευξης: ελέγξτε τον και δοκιμάστε ξανά.</string>
+    <string name="wd_no_pairing">Το παράθυρο σύζευξης έκλεισε ή η θύρα του άλλαξε: πατήστε ξανά «Σύζευξη συσκευής με κωδικό σύζευξης».</string>
+    <string name="wd_off">Ο ασύρματος εντοπισμός σφαλμάτων είναι απενεργοποιημένος: ενεργοποιήστε τον ξανά στις Επιλογές για προγραμματιστές.</string>
+    <string name="wd_no_wifi">Το ιδιωτικό DNS αλλάζει μέσω του ασύρματου εντοπισμού σφαλμάτων, που χρειάζεται Wi-Fi: συνδεθείτε σε Wi-Fi και δοκιμάστε ξανά.</string>
+    <string name="wd_bad_code">Ο κωδικός σύζευξης έχει 6 ψηφία.</string>
+    <string name="wd_failed">Ο ασύρματος εντοπισμός σφαλμάτων δεν λειτούργησε (%1$s). Ανοίξτε ξανά το παράθυρο σύζευξης και δοκιμάστε πάλι.</string>
+    <string name="dns_grant">Ή, μία φορά, από υπολογιστή (μετά δεν χρειάζεται εντοπισμός σφαλμάτων): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Κρυφή μνήμη</string>
+    <string name="c_images">Εικόνες (εικονίδια και αφίσες)</string>
+    <string name="c_epg">Δεδομένα οδηγού TV</string>
+    <string name="c_updates">Ληφθείσες ενημερώσεις</string>
+    <string name="c_temp">Προσωρινά αρχεία</string>
+    <string name="c_total">Σύνολο</string>
+    <string name="c_clear">Εκκαθάριση</string>
+    <string name="c_clear_all">Εκκαθάριση όλων</string>
+    <string name="c_clear_q">Εκκαθάριση: %1$s;</string>
+    <string name="c_kept">Οι λίστες, οι ρυθμίσεις, τα αγαπημένα, το ιστορικό, η Λίστα μου, οι υπενθυμίσεις και οι εγγραφές διατηρούνται.</string>
+    <string name="c_epg_again">Ο οδηγός TV ενημερώνεται ξανά αμέσως μετά.</string>
+    <string name="c_image_limit">Μέγεθος κρυφής μνήμης εικόνων</string>
+    <string name="c_auto">Αυτόματο (%1$s)</string>
+    <string name="c_cleared">Η cache εκκαθαρίστηκε</string>
+    <!-- terms -->
+    <string name="terms_title">Όροι χρήσης</string>
+    <string name="terms_text">Διαβάστε αυτούς τους Όρους χρήσης πριν χρησιμοποιήσετε το Teluma. Χρησιμοποιώντας την εφαρμογή, τους αποδέχεστε. Αν δεν τους αποδέχεστε, μη χρησιμοποιείτε την εφαρμογή.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ένα πρόγραμμα αναπαραγωγής πολυμέσων, τίποτα παραπάνω&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma είναι αποκλειστικά ένα πρόγραμμα αναπαραγωγής πολυμέσων. Δεν παρέχει, δεν φιλοξενεί, δεν πωλεί και δεν διανέμει κανένα κανάλι, ροή ή άλλο περιεχόμενο, και δεν συνδέεται με κανέναν πάροχο περιεχομένου. Για να παρακολουθήσετε οτιδήποτε, προσθέτετε τις δικές σας λίστες, οδηγούς TV και διακομιστές. Το Teluma δεν υποστηρίζει τη χρήση παράνομων πηγών περιεχομένου.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Δωρεάν και ανοιχτού κώδικα&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma είναι δωρεάν: δεν υπάρχει τίποτα προς αγορά, καμία συνδρομή, καμία διαφήμιση, και κάθε λειτουργία είναι διαθέσιμη σε όλους. Είναι ελεύθερο λογισμικό με την άδεια MIT License: μπορείτε να το χρησιμοποιείτε, να το αντιγράφετε, να το τροποποιείτε και να το μοιράζεστε σύμφωνα με αυτή την άδεια. Ο πηγαίος κώδικας και το αρχείο LICENSE βρίσκονται στη διεύθυνση https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Η ευθύνη σας&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Μόνο εσείς είστε υπεύθυνοι για ό,τι προσθέτετε στο Teluma και για ό,τι παρακολουθείτε ή εγγράφετε με αυτό. Χρησιμοποιείτε μόνο πηγές που έχετε δικαίωμα να χρησιμοποιείτε και τηρείτε τους νόμους της χώρας σας. Μη χρησιμοποιείτε το Teluma για να παρακολουθείτε, να εγγράφετε ή να μοιράζεστε περιεχόμενο χωρίς την άδεια των δικαιούχων του.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Το απόρρητό σας&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma δεν συλλέγει προσωπικά δεδομένα και δεν στέλνει στατιστικά. Συνδέεται μόνο με τις λίστες, τους οδηγούς TV, τους διακομιστές και τις εικόνες που προσθέτετε, καθώς και με το git.thoxy.xyz για έλεγχο ενημερώσεων όταν οι αυτόματες ενημερώσεις είναι ενεργές. Οι λίστες, οι ρυθμίσεις και το ιστορικό σας παραμένουν στη συσκευή σας. Αν εισαγάγετε δικά σας κλειδιά API για TMDB, OMDb ή OpenSubtitles ή ενεργοποιήσετε την online αναζήτηση τμημάτων για παράλειψη (IntroDB), όλα ανενεργά από προεπιλογή, οι τίτλοι των ταινιών και των σειρών που ανοίγετε ή τα αναγνωριστικά τους στο IMDb αναζητούνται σε αυτές τις υπηρεσίες. Μια σήμανση εισαγωγής στέλνεται στο IntroDB μόνο αν επιλέξετε να την κοινοποιήσετε.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Υπηρεσίες τρίτων&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Τις λίστες, τους οδηγούς TV και τους διακομιστές που προσθέτετε τους διαχειρίζονται άλλοι. Ισχύουν οι δικοί τους όροι, και το Teluma δεν έχει κανέναν έλεγχο σε όσα προσφέρουν, στο πόσο καλά λειτουργούν ή στο αν θα παραμείνουν διαθέσιμοι.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Καμία εγγύηση&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma παρέχεται «ως έχει», χωρίς καμία εγγύηση, ρητή ή σιωπηρή, συμπεριλαμβανομένης της καταλληλότητας για συγκεκριμένο σκοπό. Ενδέχεται να μη λειτουργεί με κάθε πηγή ή συσκευή και μπορεί να σταματήσει να λειτουργεί οποιαδήποτε στιγμή.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Περιορισμός ευθύνης&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Στο μέτρο που επιτρέπει ο νόμος, οι δημιουργοί του Teluma δεν ευθύνονται για καμία ζημία ή απώλεια που προκύπτει από τη χρήση της εφαρμογής ή του περιεχομένου στο οποίο αποκτάτε πρόσβαση μέσω αυτής. Τίποτα σε αυτούς τους Όρους δεν περιορίζει δικαιώματα τα οποία ο νόμος της χώρας σας δεν επιτρέπει να περιοριστούν.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ζητήματα πνευματικών δικαιωμάτων&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma δεν αποθηκεύει και δεν φιλοξενεί κανένα περιεχόμενο πολυμέσων. Αν πιστεύετε ότι μια ροή παραβιάζει τα δικαιώματά σας, επικοινωνήστε με τον πάροχο που τη διαθέτει. Ερωτήσεις σχετικά με την ίδια την εφαρμογή μπορούν να σταλούν μέσω https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Αλλαγές&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Αυτοί οι Όροι μπορεί να αλλάξουν με νέες εκδόσεις του Teluma. Αν αλλάξουν ουσιαστικά, η εφαρμογή θα τους εμφανίσει ξανά ώστε να μπορείτε να τους διαβάσετε και να τους αποδεχτείτε.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Γλώσσα&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Αυτοί οι Όροι έχουν μεταφραστεί για διευκόλυνση. Σε περίπτωση απόκλισης μεταξύ των εκδόσεων, υπερισχύει η αγγλική έκδοση.</string>
+    <string name="terms_confirm">Πατώντας Αποδοχή, επιβεβαιώνετε ότι διαβάσατε και αποδέχεστε αυτούς τους Όρους.</string>
+    <string name="terms_accept">Αποδοχή</string>
+    <string name="terms_decline">Απόρριψη και έξοδος</string>
+    <string name="a_terms">Όροι χρήσης</string>
+    <string name="privacy_text">Το Teluma δεν έχει λογαριασμό, αναλυτικά στοιχεία ή διαφημίσεις. Δεν συλλέγει προσωπικά δεδομένα και δεν στέλνει τίποτα για εσάς ή για τον τρόπο που το χρησιμοποιείτε ούτε στους δημιουργούς του ούτε σε κανέναν άλλο.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Τι μένει στη συσκευή σας&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma διατηρεί στη συσκευή σας: τις λίστες σας και τους λογαριασμούς που εισάγετε για αυτές, τους οδηγούς TV και τις λίστες καναλιών, ταινιών και σειρών, τα αγαπημένα σας, τη Λίστα μου, το ιστορικό και την πρόοδο παρακολούθησης, τις υπενθυμίσεις, τις ρυθμίσεις σας, τους αποθηκευτικούς χώρους δικτύου που ρυθμίζετε (με τους κωδικούς τους), το κλειδί SSH της εφαρμογής και μια κρυφή μνήμη εικόνων και δεδομένων του οδηγού. Όλα αυτά μένουν στον ιδιωτικό χώρο αποθήκευσης της εφαρμογής· οι εγγραφές και τα αντίγραφα ασφαλείας αποθηκεύονται στον φάκελο που επιλέγετε. Η απεγκατάσταση του Teluma ή η εκκαθάριση των δεδομένων του τα διαγράφει. Ένα αρχείο αντιγράφου ασφαλείας περιέχει τις λίστες σας, με τους λογαριασμούς τους, και τις ρυθμίσεις σας: φυλάξτε το σε ασφαλές μέρος.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Συνδέσεις δικτύου&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Το Teluma συνδέεται μόνο: με τις λίστες, τους οδηγούς TV, τις ροές και τις εικόνες (λογότυπα, αφίσες) που προσθέτετε, στις διευθύνσεις που αυτά υποδεικνύουν· με το git.thoxy.xyz, για έλεγχο και λήψη ενημερώσεων, όταν οι αυτόματες ενημερώσεις είναι ενεργές ή όταν κάνετε έλεγχο μόνοι σας· με τους αποθηκευτικούς χώρους δικτύου (SMB, SFTP) και τους διακομιστές Jellyfin που ρυθμίζετε. Όπως κάθε ιστότοπος, αυτοί οι διακομιστές βλέπουν τη διεύθυνση IP της συσκευής σας και τι ζητά.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Προαιρετικές υπηρεσίες&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Αυτές οι υπηρεσίες χρησιμοποιούνται μόνο όταν τις ενεργοποιείτε ή εισάγετε δικό σας κλειδί: ESPN, για τα αποτελέσματα της ενότητας Αθλητικά· TMDB, OMDb και OpenSubtitles, για πληροφορίες σχετικά με ταινίες και σειρές και για υπότιτλους· IntroDB και SkipMe.db, για τον εντοπισμό των εισαγωγών και των τίτλων τέλους προς παράλειψη. Το Teluma τους στέλνει μόνο ό,τι χρειάζεται η αναζήτηση (έναν τίτλο, ένα έτος, ένα πρωτάθλημα) και ισχύουν οι δικές τους πολιτικές απορρήτου.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ρύθμιση από κινητό&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Όσο ο κωδικός QR για ρύθμιση από κινητό εμφανίζεται στην οθόνη, το Teluma εκτελεί μια μικρή ιστοσελίδα στο τοπικό σας δίκτυο. Ανοίγει μόνο με τη μυστική διεύθυνση του κωδικού QR, η οποία αλλάζει κάθε φορά, και σταματά μόλις ο κωδικός QR εξαφανιστεί.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Επικοινωνία&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ερωτήσεις σχετικά με αυτή την πολιτική ή την εφαρμογή: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Αλλαγές&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Αυτή η πολιτική μπορεί να αλλάξει με νέες εκδόσεις του Teluma. Η τρέχουσα έκδοση βρίσκεται πάντα στις Ρυθμίσεις &gt; Σχετικά με.</string>
+    <!-- mobile -->
+    <string name="m_more">Περισσότερα</string>
+    <string name="m_exit_fullscreen">Έξοδος από πλήρη οθόνη</string>
+    <string name="m_volume">Ένταση</string>
+    <string name="m_brightness">Φωτεινότητα</string>
+    <string name="m_speed">Ταχύτητα αναπαραγωγής</string>
+    <string name="m_speed_normal">Κανονική</string>
+    <string name="m_rewind">Πίσω %1$d δευτ.</string>
+    <string name="m_forward">Μπροστά %1$d δευτ.</string>
+    <string name="m_schedule">Πρόγραμμα</string>
+    <string name="m_next">Ακολουθεί</string>
+    <string name="m_episodes">Επεισόδια</string>
+    <string name="m_categories">Κατηγορίες</string>
+    <string name="m_find_category">Εύρεση κατηγορίας</string>
+</resources>

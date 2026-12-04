@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/lt.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Šiandien</string>
+    <string name="yesterday">Vakar</string>
+    <string name="tomorrow">Rytoj</string>
+    <string name="err_login">Neteisingas vartotojo vardas arba slaptažodis</string>
+    <string name="favorites">Mėgstamiausi</string>
+    <string name="recent">Neseniai žiūrėti</string>
+    <string name="sync_running">Atnaujinimas jau vykdomas</string>
+    <string name="updating_playlist">Atnaujinamas %1$s…</string>
+    <string name="updating_vod">Kanalų: %1$d · įkeliami filmai ir serialai…</string>
+    <string name="count_info">Kanalų: %1$d · filmų / serijų: %2$d</string>
+    <string name="updating_epg">Atnaujinamas TV gidas (%1$d/%2$d)…</string>
+    <string name="about">Apie programą</string>
+    <string name="add_playlist">Pridėti grojaraštį</string>
+    <string name="aspect">Kraštinių santykis</string>
+    <string name="audio_track">Garso takelis</string>
+    <string name="back_again">Norėdami išeiti, dar kartą paspauskite Atgal</string>
+    <string name="delete">Ištrinti</string>
+    <string name="done">Atlikta</string>
+    <string name="epg_sources">TV programų šaltiniai</string>
+    <string name="groups">Grupės</string>
+    <string name="loading">Įkeliama…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Filmai</string>
+    <string name="no_file_picker">Šiame įrenginyje nėra failų parinkiklio</string>
+    <string name="off">IŠJ</string>
+    <string name="on">ĮJ</string>
+    <string name="password">Slaptažodis</string>
+    <string name="player">Grotuvas</string>
+    <string name="search">Paieška</string>
+    <string name="series">Serialai</string>
+    <string name="settings">Nustatymai</string>
+    <string name="sleep_timer">Išsijungimo laikmatis</string>
+    <string name="subtitles">Subtitrai</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV gidas</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Vartotojo vardas</string>
+    <string name="video_track">Vaizdo kokybė</string>
+    <string name="welcome">Pradėkite pridėdami savo grojaraštį</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker portalas</string>
+    <string name="mac_address">MAC adresas</string>
+    <string name="serial_number">Serijos numeris</string>
+    <string name="device_id">Įrenginio ID</string>
+    <string name="optional">neprivaloma</string>
+    <string name="err_playlist_processing">Apdorojant grojaraštį įvyko klaida. Įsitikinkite, kad įvedėte teisingus duomenis ir patikrinkite interneto ryšį.</string>
+    <string name="err_server_data">Nepavyko gauti duomenų iš serverio</string>
+    <string name="audio_delay">Garso vėlinimas</string>
+    <string name="history">Istorija</string>
+    <string name="welcome_title">%1$s neteikia jokio turinio</string>
+    <string name="playlists_menu">Grojaraščiai</string>
+    <string name="st_epg">EPG (TV gidas)</string>
+    <string name="st_appearance">Išvaizda</string>
+    <string name="st_playback">Grotuvas</string>
+    <string name="st_remote">Valdymo pultas</string>
+    <string name="st_advanced">Kiti</string>
+    <string name="multiview">Multiperžiūra</string>
+    <string name="st_parental">Tėvų kontrolė</string>
+    <string name="t_may_not_work">Gali veikti ne visuose įrenginiuose</string>
+    <string name="t_not_set">Nenustatyta</string>
+    <string name="t_enable_playlist">Įjungti grojaraštį</string>
+    <string name="t_update_options">Atnaujinimo parinktys</string>
+    <string name="t_update_interval">Atnaujinimo intervalas valandomis</string>
+    <string name="t_none">Nėra</string>
+    <string name="t_update_on_start">Atnaujinti paleidus programą</string>
+    <string name="t_logos_folder">Logotipų aplankas</string>
+    <string name="t_channel_options">Kanalo parinktys</string>
+    <string-array name="theme_colors">
+        <item>Raudona</item>
+        <item>Rožinė</item>
+        <item>Violetinė</item>
+        <item>Indigo</item>
+        <item>Mėlyna</item>
+        <item>Žalsvai mėlyna</item>
+        <item>Arbatžolių</item>
+        <item>Žalia</item>
+        <item>Citrinos</item>
+        <item>Geltona</item>
+        <item>Gintarinė</item>
+        <item>Oranžinė</item>
+        <item>Ruda</item>
+        <item>Pilka</item>
+        <item>Mėlynai pilka</item>
+        <item>Tamsiai pilka</item>
+        <item>Tamsi</item>
+        <item>Juoda</item>
+    </string-array>
+    <string name="save">Išsaugoti</string>
+    <string name="t_logo_priority">Logotipų prioritetas</string>
+    <string name="t_apply_changes">Pritaikyti pakeitimus</string>
+    <string name="t_group_sort">Grupių rūšiavimas</string>
+    <string-array name="logo_priority">
+        <item>Numatytas</item>
+        <item>Pirmenybę teikti logotipams iš grojaraščio</item>
+        <item>Pirmenybę teikti logotipams iš TV programos</item>
+        <item>Pirmenybę teikti logotipams iš aplanko</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Numatytas</item>
+        <item>Pagal grojaraščio tvarką</item>
+        <item>Pagal pavadinimą</item>
+        <item>Rankiniu būdu</item>
+    </string-array>
+    <string name="t_fav_status">Keisti mėgstamiausio būseną</string>
+    <string name="t_exit">Išeiti</string>
+    <string name="t_channel_list">Kanalų sąrašas</string>
+    <string name="v_cancel">Atšaukti</string>
+    <string name="v_delete">Ištrinti</string>
+    <string name="v_yes">Taip</string>
+    <string name="v_no">Ne</string>
+    <string name="p_clear">Išvalyti</string>
+    <string name="p_clear_history_q">Išvalyti istoriją?</string>
+    <string name="p_stop_rec_q">Sustabdyti įrašymą?</string>
+    <string name="f_folder_path">Kelias iki aplanko</string>
+    <string name="f_select_folder">Pasirinkti aplanką</string>
+    <string name="f_rec_desc">Pasirinkite vieną iš aptiktų saugyklų, pasirinkite aplanką arba įveskite kelią rankiniu būdu</string>
+    <string name="f_rec_failed">Nepavyko pakeisti įrašų aplanką</string>
+    <string name="t_logos_folder_desc">Įveskite kelią iki logotipų aplanko arba pasirinkite jį</string>
+    <string name="conn_limit">Pasiekta jungčių riba (paskyros maksimumas: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Pavadinimas</string>
+    <string name="g_search">Paieška</string>
+    <string name="g_watch_start">Žiūrėti nuo pradžių</string>
+    <string name="g_external">Atidaryti išoriniame grotuve</string>
+    <string name="g_record">Įrašyti</string>
+    <string name="g_schedule_rec">Suplanuoti įrašymą</string>
+    <string name="g_custom_rec">Tinkintas įrašymas</string>
+    <string name="g_new_rec">Naujas įrašymas</string>
+    <string name="g_all_rec">Visi įrašymai</string>
+    <string name="g_fav_add">Pridėti prie Mėgstamiausių</string>
+    <string name="g_fav_remove">Pašalinti iš Mėgstamiausių</string>
+    <string name="g_fav_added">Pridėta prie Mėgstamiausių</string>
+    <string name="g_fav_removed">Pašalinta iš Mėgstamiausių</string>
+    <string name="g_lock_ch">Užblokuoti kanalą</string>
+    <string name="g_unlock_ch">Atblokuoti kanalą</string>
+    <string name="g_ch_locked">Kanalas užblokuotas</string>
+    <string name="g_ch_unlocked">Kanalas atblokuotas</string>
+    <string name="g_hide_ch">Slėpti kanalą</string>
+    <string name="g_hide_ch_q">Slėpti kanalą?</string>
+    <string name="g_hide_ch_msg">Jūs galite iš naujo parodyti kanalą režime „Matomumo valdymas“</string>
+    <string name="g_assign_epg">Priskirti TV programą</string>
+    <string name="g_unassign">Atšaukti priskyrimą</string>
+    <string name="g_ch_options">Kanalo parinktys</string>
+    <string name="g_fav_manage">Mėgstamiausių valdymas</string>
+    <string name="g_lock_manage">Blokavimo valdymas</string>
+    <string name="g_vis_manage">Matomumo valdymas</string>
+    <string name="g_reorder">Pertvarkyti kanalus</string>
+    <string name="g_copy">Kopijuoti kanalus</string>
+    <string name="g_create_group">Sukurti grupę</string>
+    <string name="g_group_options">Grupės parinktys</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: pakeisti statusą&lt;br&gt;&lt;b&gt;Kairėn&lt;/b&gt;: viską atstatyti iš naujo&lt;br&gt;&lt;b&gt;Dešinėn&lt;/b&gt;: nustatyti viską</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: pakeisti išskyrimą&lt;br&gt;&lt;b&gt;Aukštyn/Žemyn&lt;/b&gt;: perkelti&lt;br&gt;&lt;b&gt;Kairėn/Dešinėn&lt;/b&gt;: perkelti į priekį/galą</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: perjungti pasirinkimą&lt;br&gt;&lt;b&gt;Kairėn&lt;/b&gt;: pasirinkimo parinktys&lt;br&gt;&lt;b&gt;Dešinėn&lt;/b&gt;: kopijuoti/perkelti</string>
+    <string name="g_reset_all_q">Atstatyti viską?</string>
+    <string name="g_reset_msg">Jūs prarasite pakeitimus dabartinėje grupėje</string>
+    <string name="g_reset">Atstatyti</string>
+    <string name="g_set_all_q">Nustatyti visus?</string>
+    <string name="g_set">Nustatyti</string>
+    <string name="g_ch_name">Kanalo pavadinimas</string>
+    <string name="g_restore_ch_name">Atkurti kanalo pavadinimą</string>
+    <string name="g_name_editor">Kanalų pavadinimų redaktorius</string>
+    <string name="g_audio_dec">Garso dekoderis</string>
+    <string name="g_video_dec">Vaizdo dekoderis</string>
+    <string name="g_hw">Įrenginio</string>
+    <string name="g_sw">Programinis</string>
+    <string name="g_use_external">Naudoti išorinį grotuvą</string>
+    <string name="g_epg_offset">TV programos laiko poslinkis, h:min</string>
+    <string name="g_group_name">Grupės vardas</string>
+    <string name="g_restore_group_name">Atkurti grupės pavadinimą</string>
+    <string name="g_ch_sort">Kanalų rūšiavimas</string>
+    <string name="g_sort_playlist">Pagal eilę grojaraštyje</string>
+    <string name="g_sort_name">Pagal pavadinimą</string>
+    <string name="g_sort_manual">Rankinis</string>
+    <string name="g_show_hidden_groups">Rodyti kanalus iš paslėptų grupių</string>
+    <string name="g_only_favs">Rodyti tik Mėgstamiausius</string>
+    <string name="g_lock_group">Užblokuoti grupę</string>
+    <string name="g_unlock_group">Atblokuoti grupę</string>
+    <string name="g_group_locked">Grupė užblokuota</string>
+    <string name="g_group_unlocked">Grupė atblokuota</string>
+    <string name="g_hide_group">Slėpti grupę</string>
+    <string name="g_hide_group_q">Slėpti grupę?</string>
+    <string name="g_hide_group_msg">Jūs galite iš naujo parodyti grupę grojaraščio nustatymuose</string>
+    <string name="g_manage_groups">Grupių valdymas</string>
+    <string name="g_delete_group">Ištrinti grupę</string>
+    <string name="g_delete_group_q">Ištrinti grupę?</string>
+    <string name="g_delete_group_msg">Grupė \"%s\" bus ištrinta</string>
+    <string name="g_group_created">Grupė sukurta</string>
+    <string name="g_parent_playlist">Pirminis grojaraštis</string>
+    <string name="g_all_playlists">Visi grojaraščiai</string>
+    <string name="g_no_channels">Nėra kanalų</string>
+    <string name="g_all_channels">Visi kanalai</string>
+    <string name="g_favorites">Mėgstamiausi</string>
+    <string name="g_first_hint">&lt;b&gt;Ilgas OK&lt;/b&gt;: atidaryti meniu&lt;br&gt; &lt;b&gt;Kairėn&lt;/b&gt;: rodyti grupes&lt;br&gt; &lt;b&gt;Ilgas Kairėn&lt;/b&gt;: prasukti prie ankstesnių programų</string>
+    <string name="g_long_back_hint">Norėdami grįžti į grotuvą, ilgai paspauskite mygtuką Atgal</string>
+    <string name="g_select_all">Pasirinkti viską</string>
+    <string name="g_deselect_all">Išvalyti visą pasirinkimą</string>
+    <string name="g_invert_sel">Invertuoti pasirinkimą</string>
+    <string name="g_copy_verb">Kopijuoti</string>
+    <string name="g_move">Perkelti</string>
+    <string name="g_copied">Kanalai nukopijuoti</string>
+    <string name="g_moved">Kanalai perkelti</string>
+    <string name="g_pin_create">Tėvų kontrolės nustatymui sukurkite PIN kodą</string>
+    <string name="g_no">Ne</string>
+    <string name="g_yes">Taip</string>
+    <string name="g_start_date">Pradžios data</string>
+    <string name="g_start_time">Pradžios laikas</string>
+    <string name="g_duration">Trukmė, h:min</string>
+    <string name="g_rec_scheduled">Įrašymas suplanuotas</string>
+    <string name="g_remind">Priminti</string>
+    <string name="g_full_scan">Pilnas skenavimas</string>
+    <string name="g_unassigned">Nepriskirti kanalai</string>
+    <string name="g_cancel">Atšaukti</string>
+    <string name="g_two_or_more">Turi būti 2 ar daugiau kanalų</string>
+    <string name="g_no_channel_in_group">Esamoje grupėje nėra kanalo</string>
+    <string name="g_no_catchup">Archyvas nepasiekiamas</string>
+    <string name="g_no_info">Nėra informacijos</string>
+    <string name="g_back_live">Atgal į tiesioginį eterį</string>
+    <string name="g_off">IŠJ</string>
+    <string name="g_repeat">Kartoti</string>
+    <string name="g_select_groups">Pasirinkite grupes</string>
+    <string name="g_on">ĮJ</string>
+    <string name="g_apply">Pritaikyti</string>
+    <string name="g_prog_desc">Programos aprašymas</string>
+    <!-- player -->
+    <string name="mpv_failed">Nepavyko paleisti mpv: %1$s</string>
+    <string name="ctl_pause">Pauzė</string>
+    <string name="ctl_play">Atkūrimas</string>
+    <string name="ctl_live">Tiesiogiai</string>
+    <string name="ctl_channels">Kanalai</string>
+    <string name="ctl_more">Daugiau parinkčių</string>
+    <string name="ctl_next">Kita serija</string>
+    <string name="reload">Iš naujo įkelti srautą</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Pritaikyti visiems kanalams</string>
+    <string name="p_cc_note">Nepaisant galimų parinkčių, subtitrai ne visada gali būti rodomi</string>
+    <string name="p_cc_all">Rodyti subtitrus visuose kanaluose, jei jie yra prieinami</string>
+    <string name="p_cc_system">Subtitrų sisteminiai nustatymai</string>
+    <string name="p_cc_system_fail">Nepavyko atidaryti subtitrų sisteminius nustatymus</string>
+    <string name="p_cc">Subtitrai</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Šis vaizdo įrašas yra Dolby Vision 5 profilio, kurio šis įrenginys negali rodyti.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/s</string>
+    <string name="tk_mono">Monofoninis</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternatyvus</string>
+    <string name="tk_cc">Subtitrai</string>
+    <string name="tk_commentary">Komentaras</string>
+    <string name="tk_supplementary">Papildomas</string>
+    <string name="tk_stereo">Stereofoninis</string>
+    <string name="tk_surround">Erdvinis garsas</string>
+    <string name="tk_surround_51">5.1 erdvinis garsas</string>
+    <string name="tk_surround_71">7.1 erdvinis garsas</string>
+    <string name="tk_unknown">Nežinomas</string>
+    <string-array name="display_modes">
+        <item>Standartinis</item>
+        <item>Plačiaekranis</item>
+        <item>Proporcingas</item>
+        <item>Proporcingas - 2.35:1</item>
+        <item>Sumažintas</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Pridėti ekraną</string>
+    <string name="mv_search_add">Surasti ir pridėti</string>
+    <string name="mv_change">Pakeisti kanalą</string>
+    <string name="mv_pause">Pauzė</string>
+    <string name="mv_play">Atkūrimas</string>
+    <string name="mv_enlarge">Padidinti ekraną</string>
+    <string name="mv_reduce">Sumažinti ekraną</string>
+    <string name="mv_fullscreen">Platus ekranas</string>
+    <string name="mv_remove">Pašalinti ekraną</string>
+    <string name="mv_hint">Meniu parodymui, spustelėkite OK</string>
+    <string name="mv_limit">Jūsų teikėjas gali riboti vienu metu prijungimų skaičių</string>
+    <string name="mv_exit">Norėdami išeiti, spustelėkite dar kartą</string>
+    <string name="p_error">Įvyko klaida</string>
+    <string name="p_code">kodas %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Bandoma dar kartą (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d min. liko</string>
+    <string name="p_sleep_on">Laikmatis įjungtas</string>
+    <string name="p_sleep_off">Laikmatis išjungtas</string>
+    <string name="live_other_source">Grojama iš %1$s</string>
+    <string name="p_skip_intro">Praleisti įžangą</string>
+    <string name="p_intro">Įžanga</string>
+    <string name="p_intro_start">Įžanga prasideda čia</string>
+    <string name="p_intro_end">Įžanga baigiasi čia</string>
+    <string name="p_intro_clear">Pamiršti šio serialo įžangą</string>
+    <string name="p_intro_note">Pažymima vieną kartą serialui, o tada „Praleisti įžangą“ siūloma kiekvienoje serijoje.</string>
+    <string name="p_intro_saved">Įžanga išsaugota šiam serialui</string>
+    <string name="p_still_q">Vis dar žiūrite?</string>
+    <string name="p_still_sub">Keletas serijų paleista iš eilės. Paleisti kitą?</string>
+    <string name="p_still_continue">Tęsti</string>
+    <string name="p_still_stop">Sustabdyti</string>
+    <string name="p_subs_online">Ieškoti subtitrų internete</string>
+    <string name="p_subs_searching">Ieškoma subtitrų…</string>
+    <string name="p_subs_none">Subtitrų nerasta</string>
+    <string name="p_subs_failed">Subtitrai nepasiekiami: %1$s</string>
+    <string name="p_subs_loaded">Subtitrai pridėti</string>
+    <string name="p_subs_failed_engine">Šis grotuvas negali pridėti subtitrų</string>
+    <string name="p_skip_credits">Praleisti titrus</string>
+    <string name="p_skip_recap">Praleisti santrauką</string>
+    <string name="p_skip_preview">Praleisti anonsą</string>
+    <string name="p_skip_commercial">Praleisti reklamą</string>
+    <string name="p_intro_share">Bendrinti šią žymą su IntroDB</string>
+    <string name="p_intro_shared">Žyma pasidalinta su IntroDB, ačiū</string>
+    <string name="p_intro_share_failed">Nepavyko pasidalinti žyma: %1$s</string>
+    <string name="p_bg_audio">Tik garsas / fonas</string>
+    <string name="p_bg_channel">Atkūrimas</string>
+    <!-- vod -->
+    <string name="all">Visi</string>
+    <string name="cast">Vaidina: %1$s</string>
+    <string name="continue_watching">Tęsti žiūrėjimą</string>
+    <string name="director">Režisierius: %1$s</string>
+    <string name="nothing_here">Čia nieko nėra</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Visi filmai</string>
+    <string name="v_all_series">Visi serialai</string>
+    <string name="v_no_movies">Nėra filmų</string>
+    <string name="v_no_series">Nėra serialų</string>
+    <string name="v_watch">Žiūrėti</string>
+    <string name="v_watch_start">Žiūrėti nuo pradžių</string>
+    <string name="v_resume">Tęsti</string>
+    <string name="v_external">Atidaryti išoriniame grotuve</string>
+    <string name="v_trailer">Žiūrėti filmo anonsą</string>
+    <string name="v_trailer_failed">Nepavyko paleisti filmo anonsą</string>
+    <string name="v_add_mylist">Pridėti prie Mano sąrašo</string>
+    <string name="v_remove_mylist">Pašalinti iš Mano sąrašo</string>
+    <string name="v_added_mylist">Pridėta prie Mano sąrašo</string>
+    <string name="v_removed_mylist">Pašalinta iš Mano sąrašo</string>
+    <string name="v_actors">Vaidina:</string>
+    <string name="v_director">Režisierius</string>
+    <string name="v_audio">Garsas:</string>
+    <string name="v_subs">Subtitrai:</string>
+    <string name="v_hm" formatted="false">%dh %dmin</string>
+    <string name="v_season">Sezonas</string>
+    <string name="v_hide_group">Slėpti grupę</string>
+    <string name="v_hide_group_q">Slėpti grupę?</string>
+    <string name="v_hide_group_sub">Jūs galite iš naujo parodyti grupę grojaraščio nustatymuose</string>
+    <string name="v_sort_playlist">Pagal eilę grojaraštyje</string>
+    <string name="v_sort_name">Pagal pavadinimą</string>
+    <string name="v_sort_rating">Pagal reitingą</string>
+    <string name="v_sort">Rūšiavimas</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d sezonas</item>
+        <item quantity="few">%d sezonai</item>
+        <item quantity="many">%d sezonų</item>
+        <item quantity="other">%d sezonai</item>
+    </plurals>
+    <string name="v_new_episodes">Naujos serijos</string>
+    <!-- search -->
+    <string name="search_hint">Kanalai, programos, filmai, serialai…</string>
+    <string name="v_search">Paieška</string>
+    <string name="v_search_speak">Pasakykite, kad ieškotumėte</string>
+    <string name="v_search_in">Ieškoti „%1$s“</string>
+    <string name="v_search_speak_in">Kalbėkite, kad ieškotumėte „%1$s“</string>
+    <string name="v_search_history">Paieškos istorija</string>
+    <string name="v_no_history">Nėra istorijos</string>
+    <string name="v_clear_history_q">Išvalyti istoriją?</string>
+    <string name="v_no_results">Nieko nerasta</string>
+    <string name="v_channels">Kanalai</string>
+    <string name="v_programs">Programos</string>
+    <string name="v_movies">Filmai</string>
+    <string name="v_series">Serialai</string>
+    <string name="v_search_voice">Pirmenybę teikti paieškai balsu</string>
+    <string name="v_search_show_history">Rodyti paieškos istorija</string>
+    <string name="v_search_fav_first">Pirmiausia rodyti mėgstamiausius kanalus</string>
+    <string name="v_search_past">Rodyti ankstesnes programas be archyvo</string>
+    <string name="v_search_stay">Likti paieškos ekrane perjungiant kanalus</string>
+    <!-- lists -->
+    <string name="mylist">Mano sąrašas</string>
+    <string name="mylist_added">Pridėta prie Mano sąrašo</string>
+    <string name="mylist_removed">Pašalinta iš Mano sąrašo</string>
+    <string name="mylist_toggle">Pridėti prie / pašalinti iš Mano sąrašo</string>
+    <string name="reminder">Priminimas</string>
+    <string name="reminders">Priminimai</string>
+    <string name="reminder_added">Priminimas pridėtas</string>
+    <string name="reminder_deleted">Priminimas pašalintas</string>
+    <string-array name="reminder_actions">
+        <item>Žiūrėti</item>
+        <item>Žiūrėti vėliau</item>
+        <item>Uždaryti</item>
+    </string-array>
+    <string name="v_mylist">Mano sąrašas</string>
+    <string name="v_history">Istorija</string>
+    <string name="v_my_tv">Mano TV programos</string>
+    <string name="v_my_reminders">Mano priminimai</string>
+    <string name="v_my_movies">Mano filmai</string>
+    <string name="v_my_series">Mano serialai</string>
+    <string name="v_no_programs">Nėra programų</string>
+    <string name="v_no_reminders">Nėra priminimų</string>
+    <string name="v_remind_before">Priminti prieš prasidedant programai, min</string>
+    <string name="v_delete_reminder_q">Pašalinti priminimą?</string>
+    <string name="v_delete_program_q">Pašalinti programą?</string>
+    <string name="v_delete_all_programs_q">Pašalinti visas programas?</string>
+    <string name="v_remove_history">Pašalinti iš Istorijos</string>
+    <!-- recordings -->
+    <string name="remind">Priminti</string>
+    <string name="recordings">Įrašai</string>
+    <string name="record">Įrašyti</string>
+    <string name="schedule_recording">Suplanuoti įrašymą</string>
+    <string name="recording_scheduled">Įrašymas suplanuotas</string>
+    <string name="recording_running">Vyksta įrašymas</string>
+    <string name="rec_scheduled">Suplanuota</string>
+    <string name="rec_running">Įrašoma</string>
+    <string name="rec_done">Baigta</string>
+    <string name="rec_failed">Nepavyko</string>
+    <string name="rec_stop">Sustabdyti įrašymą</string>
+    <string name="v_no_recordings">Nėra įrašų</string>
+    <string name="v_recordings">Įrašai</string>
+    <string name="v_rec_folder">Įrašų aplankas</string>
+    <string name="v_rec_before">Pradėti įrašymą prieš prasidedant programai, min</string>
+    <string name="v_rec_after">Sustabdyti įrašymą pasibaigus programai, min</string>
+    <string name="v_delete_recording_q">Ištrinti įrašą?</string>
+    <string name="v_stop_recording">Sustabdyti įrašymą</string>
+    <string name="v_cancel_recording">Atšaukti įrašymą</string>
+    <string name="v_cancel_recording_q">Atšaukti įrašymą?</string>
+    <string name="v_stop">Sustabdyti</string>
+    <string name="rec_warning">Įrašymas gali neveikti su visais kanalais ir gali reikalauti daugiau nei vieno prisijungimo prie serverio. Failų įrašymo aplanką galite pakeisti nustatymuose.</string>
+    <string name="rec_warning_ok">Įrašyti</string>
+    <string name="rec_until_end">Įrašymas tęsis iki programos pabaigos</string>
+    <string name="rec_one_hour">Įrašymas tęsis 1 valandą</string>
+    <string name="conn_rec_warn">Įrašymas užima paskutinę laisvą jūsų paskyros jungtį: tai, kas groja, gali sustoti</string>
+    <!-- settings.general -->
+    <string name="autoplay">Paleidus programą įjungti paskutinį kanalą</string>
+    <string name="st_general">Bendri</string>
+    <string name="restore">Atkurti duomenis</string>
+    <string name="needs_android">Reikia Android %1$s</string>
+    <string name="t_boot_start">Paleisti programą įsijungus Android</string>
+    <string name="t_wake_start">Paleisti programą pabudus iš budėjimo režimo</string>
+    <string name="t_exit_confirm">Patvirtinti išėjimą antru Atgal paspaudimu</string>
+    <string name="t_udp_proxy">UDP Proxy serveris (adresas: prievadas)</string>
+    <string name="t_backup">Duomenų atsarginė kopija</string>
+    <string name="f_no_folders">Nėra aplankų</string>
+    <string name="t_pip_home">Režimo „kadras kadre“ įjungimui naudoti Home</string>
+    <string name="fp_storage">Saugykla</string>
+    <string name="fp_backup_desc">Pasirinkite aplanką, kuriame norite išsaugoti atsarginės kopijos failą</string>
+    <string name="fp_restore_desc">Pasirinkite atkūrimui atsarginės kopijos failą</string>
+    <string name="fp_rec_desc">Pasirinkite aplanką, kuriame norite išsaugoti įrašus</string>
+    <string name="fp_restricted">Prieiga prie failų sistemos gali būti apribota. Taip pat galite naudoti Sistemos parinkiklį.</string>
+    <string name="fp_restricted_backup">Prieiga prie failų sistemos gali būti apribota. Atsarginės kopijos failą taip pat galite atidaryti naudodami Sistemos parinkiklį arba Failų tvarkyklę.</string>
+    <string name="fp_save">Išsaugoti</string>
+    <string name="fp_select">Pasirinkti</string>
+    <string name="fp_system">Sistemos parinkiklis</string>
+    <string name="fp_no_system">Sistemos parinkiklis nerastas</string>
+    <string name="fp_no_files">Nėra failų</string>
+    <string name="bk_creating">Kuriama atsarginė kopija…</string>
+    <string name="bk_created">Atsarginė kopija sukurta</string>
+    <string name="bk_failed">Nepavyko sukurti atsarginės kopijos</string>
+    <string name="rs_question">Atkurti duomenis?</string>
+    <string name="rs_message">Dabartiniai jūsų duomenys ir parametrai bus pakeisti atsarginės kopijos duomenimis ir parametrais. Programa bus paleista iš naujo, kad būtų baigtas atkūrimo procesas. Jums gali tekti paleisti programą rankiniu būdu.</string>
+    <string name="rs_restore">Atkurti</string>
+    <string name="rs_restoring">Duomenų atkūrimas…</string>
+    <string name="rs_done">Duomenys atkurti</string>
+    <string name="rs_failed">Nepavyko atkurti duomenų</string>
+    <string name="rs_file">Atsarginė kopija</string>
+    <string name="rs_file_desc">Įveskite nuorodą į atsarginės kopijos failą, pvz. į Dropbox arba Google diską, arba pasirinkite lokalią atsarginę kopiją</string>
+    <string name="rs_local">Pasirinkti lokalią atsarginę kopiją</string>
+    <string name="t_home_rows">Eilutės Android TV pradžios ekrane</string>
+    <string name="t_home_rows_sub">Mėgstami, neseniai žiūrėti kanalai ir nebaigti filmai</string>
+    <string name="fp_setup_smb">Nustatyti SMB</string>
+    <string name="fp_setup_sftp">Nustatyti SFTP</string>
+    <string name="fp_delete_storage_q">Pašalinti saugyklą?</string>
+    <string name="net_server_name">Serverio pavadinimas</string>
+    <string name="net_share">Bendrinamas aplankas</string>
+    <string name="net_domain">Domenas</string>
+    <string name="net_folder">Aplankas</string>
+    <string name="net_port">Prievadas</string>
+    <string name="net_use_key">Prisijungti programos raktu</string>
+    <string name="net_show_key">Programos raktas</string>
+    <string name="net_key_desc">Norėdami prisijungti šiuo raktu, įrašykite šią eilutę į savo paskyros serveryje failą ~/.ssh/authorized_keys.</string>
+    <string name="net_test">Tikrinti ryšį</string>
+    <string name="net_testing">Jungiamasi…</string>
+    <string name="net_ok">Ryšys užmegztas</string>
+    <string name="net_failed">Nepavyko prisijungti: %1$s</string>
+    <string name="net_unreachable">Nepavyksta pasiekti %1$s</string>
+    <string name="net_host_key_q">Pasitikėti šiuo serveriu?</string>
+    <string name="net_host_key">Serveris pateikia šį %1$s raktą:\n%2$s\nPasitikėkite juo tik tada, jei tai jūsų serverio raktas.</string>
+    <string name="net_host_key_changed">Įspėjimas: šio serverio raktas pasikeitė. Dabar jis pateikia šį %1$s raktą:\n%2$s\nGali būti, kad kažkas perima ryšį. Pasitikėkite nauju raktu tik tada, jei žinote, kad serverio raktas buvo pakeistas.</string>
+    <string name="net_trust">Pasitikėti</string>
+    <string name="t_pip_leave">Vaizdas vaizde išeinant iš programos</string>
+    <string name="t_bg_audio">Toliau leisti garsą fone</string>
+    <string name="t_bg_audio_sub">Kai programa paslėpta arba ekranas išjungtas</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Archyvas</string>
+    <string name="t_stalker_settings">Stalker portalo nustatymai</string>
+    <string name="delete_playlist_q">Ištrinti grojaraštį?</string>
+    <string name="delete_playlist_sub">Visi kanalai iš šio grojaraščio nebebus prieinami</string>
+    <string name="t_update_all">Atnaujinti visus grojaraščius</string>
+    <string name="t_pl_sort">Grojaraščių rūšiavimas</string>
+    <string name="t_pl_reorder">Pertvarkyti grojaraščius</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d šaltinis</item>
+        <item quantity="few">%d šaltiniai</item>
+        <item quantity="many">%d šaltinių</item>
+        <item quantity="other">%d šaltiniai</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes nustatymai</string>
+    <string name="t_manage_groups">Grupių valdymas</string>
+    <string name="t_update_playlist">Atnaujinti grojaraštį</string>
+    <string name="t_delete_playlist">Ištrinti grojaraštį</string>
+    <string name="t_cu_type">Tipas</string>
+    <string name="t_cu_days">Trukmė, dienos</string>
+    <string name="t_cu_offset">Pradžios laiko poslinkis, h:min:s</string>
+    <string name="t_output_format">Srauto formatas</string>
+    <string name="t_expiry">Galiojimo pabaiga</string>
+    <string name="acc_expired">Paskyros galiojimas baigėsi %1$s</string>
+    <string name="acc_expires">Paskyros galiojimas baigiasi %1$s</string>
+    <string name="acc_status">Paskyros būsena: %1$s</string>
+    <string name="t_reorder_groups">Pertvarkyti grupes</string>
+    <string name="t_show_all_groups">Rodyti visas grupes</string>
+    <string name="t_hide_all_groups">Slėpti visas grupes</string>
+    <string name="t_show_new_groups">Rodyti naujai pridėtas grupes</string>
+    <string-array name="catchup_types">
+        <item>Nėra</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Atnaujinti TV gidą</string>
+    <string name="t_manage_sources">Šaltinių valdymas</string>
+    <string name="t_sources_priority">Pakeisti šaltinių prioritetą</string>
+    <string name="t_epg_priority">Televizijos programų šaltinių prioritetas</string>
+    <string name="t_assigned_sources">Priskirti šaltiniai</string>
+    <string name="t_unassigned_sources">Nepriskirti šaltiniai</string>
+    <string name="t_default_named">Numatytasis (%1$s)</string>
+    <string name="t_default_src">(numatytasis)</string>
+    <string name="t_add_source">Pridėti šaltinį</string>
+    <string name="t_epg_sources_note">TV programų šaltiniai turi būti priskirti grojaraščio nustatymuose</string>
+    <string name="t_source_name">Šaltinio pavadinimas</string>
+    <string name="t_time_offset">Laiko poslinkis, h:min</string>
+    <string name="t_default_source">Numatytasis šaltinis</string>
+    <string name="t_delete_source">Ištrinti šaltinį</string>
+    <string name="t_cannot_delete_default">Paties grojaraščio TV gido ištrinti negalima</string>
+    <string name="t_epg_past_days">Kiek praėjusių dienų saugoti TV gidą</string>
+    <string name="t_store_desc">Saugoti programų aprašymus</string>
+    <string name="t_epg_on_playlist">Atnaujinti pasikeitus grojaraščiams</string>
+    <string name="t_clear_epg">Išvalyti TV gidą</string>
+    <string name="t_last_update">Paskutinio atnaujinimo būsena</string>
+    <string name="t_epg_status">TV programa atnaujinta %1$d kanalams %2$s</string>
+    <string name="t_no_guide">Kanalai be programos</string>
+    <string name="t_no_guide_none">Visi kanalai turi programą</string>
+    <!-- settings.appearance -->
+    <string name="layout">Išdėstymas</string>
+    <string-array name="layouts">
+        <item>Automatinis</item>
+        <item>TV</item>
+        <item>Mobilusis</item>
+    </string-array>
+    <string name="t_pl_group_all">Grupuoti kanalus pagal grojaraščius kategorijoje „Visi grojaraščiai“</string>
+    <string name="t_logos">Logotipai</string>
+    <string name="t_language">Kalba</string>
+    <string name="t_text_size">Teksto dydis</string>
+    <string name="t_theme_colors">Spalvų tema</string>
+    <string name="t_ui_alpha">Sąsajos skaidrumas, %</string>
+    <string name="t_system">Sistemos</string>
+    <string-array name="text_sizes">
+        <item>Smulkus</item>
+        <item>Vidutinis</item>
+        <item>Stambus</item>
+        <item>Labai stambus</item>
+    </string-array>
+    <string name="t_bg_color">Fono spalva</string>
+    <string name="t_highlight_color">Akcento spalva</string>
+    <string name="t_selected_text_color">Pasirinkimo spalva</string>
+    <string name="t_channel_sort">Kanalų rūšiavimas</string>
+    <string name="t_preview">Peržiūra</string>
+    <string name="t_name_editor">Kanalų pavadinimų redaktorius</string>
+    <string name="t_show_numbers">Rodyti kanalų numerius</string>
+    <string name="t_show_names">Rodyti kanalų pavadinimus</string>
+    <string name="t_two_line_names">Kanalų pavadinimai dviem eilutėmis</string>
+    <string name="t_show_catchup_icon">Rodyti archyvo piktogramą kanalų sąraše</string>
+    <string name="t_highlight_current_channel">Paryškinti dabartinį kanalą kita spalva</string>
+    <string name="t_two_line_titles">Programų pavadinimai dviem eilutėmis</string>
+    <string name="t_highlight_now">Paryškinti dabartines programas</string>
+    <string name="t_highlight_progress_only">Paryškinti tik eigą</string>
+    <string name="t_now_indicator">Rodyti dabartinio laiko žymeklį</string>
+    <string name="t_animated_scroll">Animuotas kanalų slinkimas</string>
+    <string name="t_stay_on_guide">Likti TV gide perjungiant kanalus perdengimo režime</string>
+    <string name="t_back_to_now">Mygtuku Atgal grįžti prie esamų programų</string>
+    <string name="t_keep_time">Keičiant kanalą išlaikyti laiką</string>
+    <string name="t_info_panel">Informacijos skydelis</string>
+    <string name="t_history_recent">Istorija / neseniai žiūrėti kanalai</string>
+    <string name="t_menu">Meniu</string>
+    <string name="t_clock">Laikrodis</string>
+    <string name="t_panels_timeout">Skydelių laikas, sek</string>
+    <string name="t_black_on_zap">Perjungiant kanalus rodyti juodą ekraną</string>
+    <string name="t_highlight_now_color">Paryškinti dabartines programas spalva</string>
+    <string name="t_dim_past">Pritemdyti praėjusias programas</string>
+    <string name="t_overlay_mode">Perdengimo režimas</string>
+    <string name="t_show_programs">Rodyti programas</string>
+    <string name="t_show_description">Rodyti programos aprašymą</string>
+    <string name="t_autoplay_channels">Automatiškai paleisti kanalus</string>
+    <string name="t_stay_on_list">Likti sąraše perjungiant kanalus</string>
+    <string name="t_preview_mode">Peržiūros režimas</string>
+    <string name="t_animated_transition">Animuotas perėjimas</string>
+    <string name="t_info_on_zap">Perjungiant kanalus apačioje rodyti informacijos skydelį</string>
+    <string name="t_show_time">Rodyti laiką</string>
+    <string name="t_show_date">Rodyti datą prie laikrodžio</string>
+    <string name="t_show_playlist_group">Rodyti grojaraščio ir grupės pavadinimą</string>
+    <string name="t_desc_on_zap_only">Rodyti aprašymą tik perjungiant kanalus</string>
+    <string name="t_media_props">Rodyti medijos ypatybes</string>
+    <string name="t_resolution_labels">Vietoj žymų rodyti vaizdo raišką</string>
+    <string name="t_history_days">Kiek dienų saugoti istoriją</string>
+    <string name="t_history_delay">Užlaikymas prieš įtraukiant į istoriją, sek</string>
+    <string name="t_show_current_programs">Rodyti dabartines programas</string>
+    <string name="t_past_without_catchup">Rodyti ankstesnes programas be archyvo</string>
+    <string name="t_recent_count">Neseniai žiūrėtų kanalų skaičius</string>
+    <string name="t_recent_delay">Užlaikymas prieš įtraukiant į neseniai žiūrėtus kanalus, sek</string>
+    <string name="t_reorder_buttons">Pertvarkyti mygtukus</string>
+    <string name="t_visible_buttons">Matomi mygtukai</string>
+    <string name="t_hidden_buttons">Paslėpti mygtukai</string>
+    <string name="t_position">Padėtis</string>
+    <string name="t_ui_alpha_short">Skaidrumas</string>
+    <string name="t_cat_all_playlists">Rodyti kategoriją „Visi grojaraščiai“</string>
+    <string name="t_cat_favorites">Rodyti kategoriją „Mėgstamiausi“</string>
+    <string name="t_cat_all_channels">Rodyti kategoriją „Visi kanalai“</string>
+    <string name="t_fuzzy_logo_match">Netiksli logotipų failų atitiktis</string>
+    <string name="t_clear_logo_cache">Išvalyti logotipų talpyklą</string>
+    <string name="t_white">Balta</string>
+    <string-array name="channel_sort">
+        <item>Pagal grojaraščio tvarką</item>
+        <item>Pagal pavadinimą</item>
+        <item>Pagal numerį</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Viršuje iš dešinės</item>
+        <item>Viršuje iš kairės</item>
+        <item>Apačioje iš dešinės</item>
+        <item>Apačioje iš kairės</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Žemas</item>
+        <item>Vidutinis</item>
+        <item>Aukštas</item>
+    </string-array>
+    <string name="t_logos_priority_note">Pasirinkite, ar norite teikti pirmenybę logotipams, nurodytiems grojaraščiuose, logotipams iš lokalaus aplanko, ar logotipams, nurodytiems TV programoje. Grojaraščio nustatymuose galite iš naujo apibrėžti atskirų grojaraščių logotipų prioritetus</string>
+    <string name="t_logos_cache_cleared">Logotipų talpykla išvalyta</string>
+    <string name="t_clean_names">Išvalyti kanalų pavadinimus</string>
+    <string name="t_clean_names_sub">Be šalies priešdėlių ir kokybės žymų: „FR| TF1 FHD“ rodoma kaip „TF1“</string>
+    <!-- settings.player -->
+    <string name="buffer">Didžiausias buferis</string>
+    <string name="exo_fallback">Perjungti į mpv, kai ExoPlayer negali iškoduoti</string>
+    <string name="player_engine">Vaizdo grotuvas</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Pritaikyti</item>
+        <item>Užpildyti (apkirpti)</item>
+        <item>Ištempti</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Išankstinis įkėlimas prieš atkūrimą</string>
+    <string name="rebuffer">Išankstinis įkėlimas po strigimo</string>
+    <string name="st_buffer">Buferizavimas</string>
+    <string name="afr">Automatinis kadrų dažnis (AFR)</string>
+    <string name="t_buffer">Buferis</string>
+    <string name="t_hardware">Įrenginio</string>
+    <string name="t_software">Programinis</string>
+    <string name="t_audio_decoder">Garso dekoderis</string>
+    <string name="t_video_decoder">Vaizdo dekoderis</string>
+    <string name="t_surround">Pagal numatymą rinktis erdvinio garso takelį</string>
+    <string name="t_passthrough">Tiesioginis garso išvedimas</string>
+    <string name="t_tunneling">Tunelinis atkūrimas</string>
+    <string name="t_external_player">Naudoti išorinį grotuvą</string>
+    <string name="t_time_jumps">Laiko šuoliai</string>
+    <string-array name="buffer_presets">
+        <item>Nėra</item>
+        <item>Mažas</item>
+        <item>Vidutinis</item>
+        <item>Didelis</item>
+        <item>Labai didelis</item>
+    </string-array>
+    <string name="t_buffer_note">Buferio dydis nustato, kiek vaizdo įrašo turi būti atsisiųsta prieš pradedant atkūrimą. Padidinkite jį, jei buferizavimas vyksta dažnai. Tai gali sulėtinti kanalų perjungimą.</string>
+    <string name="t_audio_dec_note">Jei kyla problemų su aparatiniu garso dekoderiu, išbandykite programinį.</string>
+    <string name="t_video_dec_note">Jei kyla problemų su aparatiniu vaizdo dekoderiu, išbandykite programinį.</string>
+    <string name="t_afr_live">Įjungti AFR tiesioginei televizijai</string>
+    <string name="t_afr_vod">Įjungti AFR VOD turiniui</string>
+    <string name="t_afr_refresh">Keisti ekrano atnaujinimo dažnį</string>
+    <string name="t_afr_5060">Keisti atnaujinimo dažnį tik esant 50/60 FPS</string>
+    <string name="t_afr_resolution">Keisti ekrano raišką</string>
+    <string name="t_afr_delay">Vėlavimas prieš perjungimą, sek</string>
+    <string name="t_afr_note">Įjunkite, jei norite, kad televizoriaus atnaujinimo dažnis atitiktų vaizdo srautą. Atkūrimas gali būti sklandesnis. Kai kurie įrenginiai nesuderinami.</string>
+    <string name="t_jump_bar_back">Šuolis eigos juostoje (atgal)</string>
+    <string name="t_jump_bar_fwd">Šuolis eigos juostoje (pirmyn)</string>
+    <string name="t_jump_rw">Laiko šuolis mygtuku RW</string>
+    <string name="t_jump_ff">Laiko šuolis mygtuku FF</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d s</string>
+    <string-array name="external_player">
+        <item>Ne</item>
+        <item>Taip</item>
+        <item>Tik VOD</item>
+    </string-array>
+    <string name="t_live_failover">Tas pats kanalas iš kito grojaraščio</string>
+    <string name="t_live_failover_sub">Kai kanalas vis dar neveikia po pakartotinių bandymų</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Persukimo parinktys</string>
+    <string name="t_rc_rwff">Archyvo transliacijų atsukimui/pristabdymui naudoti RW/FF/Pauzė</string>
+    <string name="t_rc_rw_live">Tiesioginės transliacijos su archyvu atsukimui atgal naudoti RW</string>
+    <string name="t_rc_lr">Archyvo transliacijų atsukimui naudoti Kairėn/Dešinėn</string>
+    <string name="t_rc_left_live">Tiesioginės transliacijos su archyvu atsukimui atgal naudoti Kairėn</string>
+    <string name="t_rc_ud">Archyvo transliacijų atsukimui naudoti Aukštyn/Žemyn</string>
+    <string name="t_rc_down_live">Tiesioginės transliacijos su archyvu atsukimui atgal naudoti Žemyn</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Ilgas OK</string>
+    <string name="km_k_back">Atgal</string>
+    <string name="km_k_long_back">Ilgas Atgal</string>
+    <string name="km_k_left">Kairėn</string>
+    <string name="km_k_long_left">Ilgas Kairėn</string>
+    <string name="km_k_right">Dešinėn</string>
+    <string name="km_k_long_right">Ilgas Dešinėn</string>
+    <string name="km_k_up">Aukštyn</string>
+    <string name="km_k_long_up">Ilgas Aukštyn</string>
+    <string name="km_k_down">Žemyn</string>
+    <string name="km_k_long_down">Ilgas Žemyn</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Pagarsinimas</string>
+    <string name="km_k_vol_down">Patildymas</string>
+    <string name="km_k_mute">Begarsis režimas</string>
+    <string name="km_k_menu">Meniu</string>
+    <string name="km_k_long_menu">Ilgas Meniu</string>
+    <string name="km_k_play">Groti/Pauzė</string>
+    <string name="km_k_long_play">Ilgalaikis Groti/Pauzė</string>
+    <string name="km_k_stop">Stop</string>
+    <string name="km_k_rw">Atsukti atgal (RW)</string>
+    <string name="km_k_ff">Persukimas pirmyn (FF)</string>
+    <string name="km_k_record">Įrašyti</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Gidas</string>
+    <string name="km_k_red">Raudona</string>
+    <string name="km_k_green">Žalia</string>
+    <string name="km_k_yellow">Geltona</string>
+    <string name="km_k_blue">Mėlyna</string>
+    <string name="km_restore">Atkurti pagal nutylėjimą</string>
+    <string name="km_a_ignore">Ignoruoti</string>
+    <string name="km_a_watch">Žiūrėti kanalą</string>
+    <string name="km_a_watch_start">Žiūrėti nuo pradžių</string>
+    <string name="km_a_external">Atidaryti išoriniame grotuve</string>
+    <string name="km_a_menu">Rodyti meniu</string>
+    <string name="km_a_groups">Rodyti grupes</string>
+    <string name="km_a_desc">Rodyti programos aprašą</string>
+    <string name="km_a_prev_progs">Prasukti prie ankstesnių programų</string>
+    <string name="km_a_next_progs">Prasukti prie sekančių programų</string>
+    <string name="km_a_page_up">Puslapinis kanalų prasukimas aukštyn</string>
+    <string name="km_a_page_down">Puslapinis kanalų prasukimas žemyn</string>
+    <string name="km_a_search">Paieška</string>
+    <string name="km_a_settings">Nustatymai</string>
+    <string name="km_a_ch_options">Kanalo parinktys</string>
+    <string name="km_a_group_options">Grupės parinktys</string>
+    <string name="km_a_movies">Filmai</string>
+    <string name="km_a_series">Serialai</string>
+    <string name="km_a_recordings">Įrašai</string>
+    <string name="km_a_custom_rec">Tinkintas įrašymas</string>
+    <string name="km_a_mylist">Mano sąrašas</string>
+    <string name="km_a_fav">Pakeisti statusą Mėgstamiausio</string>
+    <string name="km_a_fav_manage">Mėgstamiausių valdymas</string>
+    <string name="km_a_lock_manage">Blokavimo valdymas</string>
+    <string name="km_a_vis_manage">Matomumo valdymas</string>
+    <string name="km_a_reorder">Pertvarkyti kanalus</string>
+    <string name="km_a_copy">Kopijuoti kanalus</string>
+    <string name="km_a_to_player">Grįžti į grotuvą</string>
+    <string name="km_a_to_now">Grįžti prie esamų programų</string>
+    <string name="km_a_back">Grįžti atgal</string>
+    <string name="km_a_exit">Išeiti</string>
+    <string name="km_a_guide_ov">Rodyti TV gidą perdengimo režime</string>
+    <string name="km_a_guide_groups_ov">Rodyti TV gido grupes perdengimo režime</string>
+    <string name="km_a_guide_pv">Rodyti TV gidą peržiūros režime</string>
+    <string name="km_a_guide_groups_pv">Rodyti TV gido grupes peržiūros režime</string>
+    <string name="km_a_list_ov">Rodyti kanalų sąrašą perdengimo režime</string>
+    <string name="km_a_list_groups_ov">Rodyti kanalų sąrašo grupes perdengimo režime</string>
+    <string name="km_a_list_pv">Rodyti kanalų sąrašą peržiūros režime</string>
+    <string name="km_a_list_groups_pv">Rodyti kanalų sąrašo grupes peržiūros režime</string>
+    <string name="km_a_info_ctrl">Rodyti informacijos ir valdymo skydelius</string>
+    <string name="km_a_info">Rodyti informacijos skydelį</string>
+    <string name="km_a_ctrl">Rodyti valdymo skydelį</string>
+    <string name="km_a_next_ch">Įjungti kitą kanalą</string>
+    <string name="km_a_prev_ch">Įjungti ankstesnį kanalą</string>
+    <string name="km_a_recent_ch">Įjungti neseniai rodytą kanalą</string>
+    <string name="km_a_info_next">Rodyti kito kanalo informacijos skydelį</string>
+    <string name="km_a_info_prev">Rodyti ankstesnio kanalo informacijos skydelį</string>
+    <string name="km_a_press_ok">Paspauskite OK, kad įjungtumėte kanalą</string>
+    <string name="km_a_vol_up">Padidinti garsumą</string>
+    <string name="km_a_vol_down">Sumažinti garsumą</string>
+    <string name="km_a_mute">Garso įjungimas/išjungimas</string>
+    <string name="km_a_play_pause">Groti/pauzė</string>
+    <string name="km_a_stop">Sustabdyti atkūrimą</string>
+    <string name="km_a_restart">Iš naujo paleisti esamą programą</string>
+    <string name="km_a_live">Pereiti prie tiesioginės transliacijos</string>
+    <string name="km_a_history">Istorija</string>
+    <string name="km_a_rec">Pradėti/sustabdyti įrašymą</string>
+    <string name="km_a_multiview">Multiperžiūra</string>
+    <string name="km_a_pip">Kadras kadre</string>
+    <string name="km_a_video_tracks">Vaizdo įrašo takeliai</string>
+    <string name="km_a_audio_tracks">Garso takeliai</string>
+    <string name="km_a_audio_offset">Audio poslinkis</string>
+    <string name="km_a_subtitles">Subtitrai</string>
+    <string name="km_a_display">Rodymo režimas</string>
+    <string name="km_a_sleep">Išsijungimo laikmatis</string>
+    <string name="km_restore_q">Atkurti pagal nutylėjimą?</string>
+    <string name="km_restore_msg">Jūs prarasite nuotolinio valdymo pulto nustatymus</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Įveskite PIN kodą</string>
+    <string name="pin_wrong">Neteisingas PIN kodas. Bandykite dar kartą.</string>
+    <string name="pin_new">Įveskite naują PIN kodą</string>
+    <string name="t_change_pin">Keisti PIN kodą</string>
+    <string name="t_pin_method">PIN kodo įvedimo būdas</string>
+    <string name="t_keyboard">Klaviatūra</string>
+    <string name="t_pin_keep">Po atblokavimo nereikalauti PIN kodo</string>
+    <string name="t_pin_only_channels">Nereikalauti tik kanalams</string>
+    <string name="t_pin_required_for">PIN kodas reikalingas</string>
+    <string name="t_pin_playlists">Nustatymai | Grojaraščiai</string>
+    <string name="t_pin_epg">Nustatymai | TV programa</string>
+    <string-array name="pin_keep">
+        <item>Visada reikalauti</item>
+        <item>Iki neužblokuoti kanalo įjungimo</item>
+        <item>Iki kitos programos paleidimo</item>
+    </string-array>
+    <string name="pin_current">Įveskite esamą PIN kodą</string>
+    <string name="pin_confirm">Patvirtinkite PIN kodą</string>
+    <string name="pin_mismatch">PIN kodai nesutampa. Bandykite dar kartą.</string>
+    <string name="pin_blocked">5 kartus įvedėte neteisingą PIN kodą. Bandykite dar kartą po %d sek.</string>
+    <string name="t_pin_picker">Selektorius</string>
+    <string name="p_channel_options">Kanalo parinktys</string>
+    <string name="p_group_options">Grupės parinktys</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Įrašymas</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Pirmiausia rodyti mėgstamiausius kanalus</string>
+    <string name="t_search_history">Rodyti paieškos istorija</string>
+    <string name="t_search_past">Rodyti ankstesnes programas be archyvo</string>
+    <string name="t_voice_search">Pirmenybę teikti paieškai balsu</string>
+    <string name="t_default_action">Veiksmas pagal nutylėjimą</string>
+    <string name="t_popup_timeout">Iššokančio lango laikas, sek</string>
+    <string name="t_wake_sleep">Pabusti iš miego režimo</string>
+    <string name="t_vod_next">Automatiškai paleisti kitą seriją</string>
+    <string name="t_search_stay">Likti paieškos ekrane perjungiant kanalus</string>
+    <string name="t_still_watching">Po 3 serijų klausti „Vis dar žiūrite?“</string>
+    <string name="t_api_keys">API raktai</string>
+    <string name="t_api_keys_note">Neprivaloma ir išjungta, kol tuščia. Su savo TMDB, OMDb ar OpenSubtitles raktu atidaryti pavadinimai ieškomi ten trūkstamai informacijai ir subtitrams rasti.</string>
+    <string name="t_auto_skip">Automatiškai praleisti įžangas, santraukas ir anonsus</string>
+    <string name="t_online_segments">Ieškoti praleidžiamų dalių internete (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Versija</string>
+    <string name="a_auto_update">Automatinis programos atnaujinimas</string>
+    <string name="a_privacy">Privatumo politika</string>
+    <string name="a_device_name">Įrenginio pavadinimas</string>
+    <string name="a_license">Licencija</string>
+    <string name="a_author">Autorius</string>
+    <!-- wizard -->
+    <string name="wz_type">Grojaraščio tipas</string>
+    <string name="wz_next">Toliau</string>
+    <string name="wz_back">Ankstesnės</string>
+    <string name="wz_server">Serverio adresas</string>
+    <string name="wz_include_live">Įtraukti televizijos kanalus</string>
+    <string name="wz_include_vod">Įtraukti VOD</string>
+    <string name="wz_m3u_address">Grojaraščio adresas</string>
+    <string name="wz_loading">Apdorojama…</string>
+    <string name="wz_failed">Klaida</string>
+    <string name="wz_loaded">Grojaraštis apdorotas</string>
+    <string name="wz_channels">Kanalai: %1$d</string>
+    <string name="wz_movies">Filmai: %1$d</string>
+    <string name="wz_series">Serialai: %1$d</string>
+    <string name="wz_name">Grojaraščio pavadinimas</string>
+    <string name="wz_apply">Pritaikyti</string>
+    <string name="wz_m3u">M3U grojaraštis</string>
+    <string name="wz_enter_url">Įvesti adresą</string>
+    <string name="wz_paste">Įklijuoti iš iškarpinės</string>
+    <string name="wz_paste_playlist_url">Įterpti grojaraščio adresą</string>
+    <string name="wz_paste_playlist_url_sub">Galite pakeisti grojaraščio adresą, jei jo formatas panašus</string>
+    <string name="wz_use_default_source">Naudoti numatytąjį šaltinį</string>
+    <string name="wz_tv_list">TV grojaraštis</string>
+    <string name="wz_vod_list">Vaizdo įrašų biblioteka (be TV kanalų)</string>
+    <string name="wz_local">Pasirinkti lokalų grojaraštį</string>
+    <string name="wz_failed_sub">Apdorojant grojaraštį įvyko klaida. Įsitikinkite, kad įvedėte teisingus duomenis ir patikrinkite interneto ryšį.</string>
+    <string name="wz_epg_url">TV programos adresas</string>
+    <string name="wz_epg_sub">Įveskite grojaraščiui TV programos adresą. Vėliau jį galėsite pridėti arba pakeisti nustatymuose. Palaikomas tik XMLTV formatas.</string>
+    <string name="wz_continue">Tęsti</string>
+    <string name="wz_m3u_desc">Grojaraščio nuoroda arba failas šiame įrenginyje</string>
+    <string name="wz_xtream_desc">Teikėjo serveris, naudotojo vardas ir slaptažodis</string>
+    <string name="wz_stalker_desc">Portalo adresas ir priedėlio MAC adresas</string>
+    <string name="wz_jellyfin_desc">Jūsų filmai ir serialai iš Jellyfin serverio</string>
+    <string name="wz_required">Privaloma</string>
+    <string name="wz_pick_one">Pasirinkite bent vieną</string>
+    <string name="wz_m3u_or_file">Įveskite adresą arba pasirinkite failą</string>
+    <string name="wz_step">%1$d veiksmas iš %2$d</string>
+    <string name="wz_show_password">Rodyti slaptažodį</string>
+    <string name="wz_hide_password">Slėpti slaptažodį</string>
+    <string name="wz_clear">Išvalyti</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Programos tinkamam veikimui, leiskite %s pasiekti visus failus</string>
+    <string name="r_watch_later">Žiūrėti vėliau</string>
+    <string name="r_dismiss">Uždaryti</string>
+    <string name="dont_show_again">Daugiau nerodyti</string>
+    <string name="exact_alarms_q">Programos tinkamam veikimui, leiskite Teluma nustatyti žadintuvus ir priminimus</string>
+    <string name="overlay_q">Programos tinkamam veikimui, leiskite Teluma rodyti virš kitų programų</string>
+    <!-- sport -->
+    <string name="sport">Sportas</string>
+    <string name="sp_all">Visos sporto šakos</string>
+    <string name="sp_my_teams">Mano komandos</string>
+    <string name="sp_scores_yesterday">Vakarykščiai rezultatai</string>
+    <string name="sp_scores_today">Šiandienos rezultatai</string>
+    <string name="sp_scores_tomorrow">Rytojaus rungtynės</string>
+    <string name="sp_live">Tiesiogiai</string>
+    <string name="sp_later">Vėliau šiandien</string>
+    <string name="sp_in_guide">TV gide</string>
+    <string name="sp_others">Kita</string>
+    <string name="sp_scores">Rezultatai</string>
+    <string name="sp_football">Futbolas</string>
+    <string name="sp_rugby">Regbis</string>
+    <string name="sp_tennis">Tenisas</string>
+    <string name="sp_motor">Motorų sportas</string>
+    <string name="sp_basketball">Krepšinis</string>
+    <string name="sp_hockey">Ledo ritulys</string>
+    <string name="sp_american_football">Amerikietiškas futbolas</string>
+    <string name="sp_baseball">Beisbolas</string>
+    <string name="sp_cycling">Dviračių sportas</string>
+    <string name="sp_golf">Golfas</string>
+    <string name="sp_combat">Kovos sportas</string>
+    <string name="sp_handball">Rankinis</string>
+    <string name="sp_volleyball">Tinklinis</string>
+    <string name="sp_athletics">Lengvoji atletika</string>
+    <string name="sp_winter">Žiemos sportas</string>
+    <string name="sp_other">Kitos sporto šakos</string>
+    <string name="sp_l_f1">Formulė 1</string>
+    <string name="sp_l_tests">Regbio testinės rungtynės</string>
+    <string name="sp_l_rwc">Pasaulio regbio taurė</string>
+    <string name="sp_showing">RODO</string>
+    <string name="sp_maybe">GALBŪT</string>
+    <string name="sp_no_channel">Kanalas nerastas</string>
+    <string name="sp_showing_on">Rodo: %s</string>
+    <string name="sp_maybe_on">Galbūt: %s</string>
+    <string name="sp_no_channel_long">Atrodo, nė vienas jūsų kanalas šių rungtynių nerodo.</string>
+    <string name="sp_final">Baigta</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Likusią dienos dalį TV gide sporto nėra</string>
+    <string name="sp_empty_mine">Jūsų komandoms nieko nėra. Sekite komandą iš jos rungtynių (ilgas OK) arba skiltyje Nustatymai › Sportas.</string>
+    <string name="sp_empty_scores">Tą dieną jūsų lygose rungtynių nėra</string>
+    <string name="sp_scores_failed">Kai kurių rezultatų atnaujinti nepavyko</string>
+    <string name="sp_loading">Įkeliama…</string>
+    <string name="sp_watch_on">Žiūrėti kanale %s</string>
+    <string name="sp_follow">Sekti %s</string>
+    <string name="sp_unfollow">Nebesekti %s</string>
+    <string name="sp_followed">Sekama: %s</string>
+    <string name="sp_unfollowed">Nebesekama: %s</string>
+    <string name="sp_channels">Kanalai</string>
+    <string name="sp_settings_scores">Rezultatai ir tvarkaraščiai iš interneto</string>
+    <string name="sp_settings_privacy">Atsisiunčia viešus pasirinktų lygų rezultatus ir tvarkaraščius iš ESPN nuo vakar iki rytojaus, tik kol ekrane rodoma skiltis Sportas. ESPN tada mato jūsų IP adresą, programos versiją ir kurios lygos bei dienos peržiūrimos. Jokia informacija apie jūsų grojaraščius ar kanalus nesiunčiama.</string>
+    <string name="sp_settings_leagues">Lygos</string>
+    <string name="sp_settings_leagues_n">Pasirinkta: %d</string>
+    <string name="sp_settings_teams">Mėgstamiausios komandos</string>
+    <string name="sp_settings_teams_none">Nėra</string>
+    <string name="sp_settings_add_team">Pridėti komandą</string>
+    <string name="sp_settings_team_name">Komandos pavadinimas, kaip jį rašo TV gidai</string>
+    <string name="sp_settings_remove_team_q">Nebesekti %s?</string>
+    <string name="sp_settings_remove">Ištrinti</string>
+    <string name="sp_settings_show_menu">Rodyti Sportą pagrindiniame meniu</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin serveris</string>
+    <string name="jf_looking">Ieškoma Jellyfin serverių jūsų tinkle…</string>
+    <string name="jf_none_found">Joks serveris neatsakė. Ar jis tame pačiame tinkle? Galite įvesti jo adresą.</string>
+    <string name="jf_type_address">Įvesti adresą</string>
+    <string name="jf_type_address_sub">pavyzdžiui, 192.168.1.10:8096</string>
+    <string name="jf_search_again">Ieškoti dar kartą</string>
+    <string name="jf_checking">Tikrinamas serveris…</string>
+    <string name="jf_no_server_at">Adresu %1$s Jellyfin serverio nėra (%2$s)</string>
+    <string name="jf_sign_in">Prisijungti prie Jellyfin</string>
+    <string name="jf_quick">Quick Connect</string>
+    <string name="jf_quick_sub">įveskite kodą Jellyfin telefone: čia slaptažodžio vesti nereikia</string>
+    <string name="jf_user_password">Vartotojo vardas ir slaptažodis</string>
+    <string name="jf_quick_note">Jellyfin telefone ar kompiuteryje: jūsų profilis &gt; Quick Connect, tada įveskite šį kodą.</string>
+    <string name="jf_waiting">Laukiama…</string>
+    <string name="jf_quick_off">Serveryje Quick Connect išjungtas (Prietaisų skydelis &gt; Bendri nustatymai): naudokite slaptažodį.</string>
+    <string name="jf_signed_in_as">Prisijungta kaip %1$s</string>
+    <string name="jf_sign_in_failed">Prisijungti nepavyko: %1$s</string>
+    <string name="jf_refused">Serveris atmetė prisijungimą (401).</string>
+    <string name="jf_libraries">Bibliotekos</string>
+    <string name="jf_err_unreachable">Serveris nepasiekiamas: %1$s</string>
+    <string name="jf_err_http">serverio klaida (HTTP %1$d)</string>
+    <string name="jf_err_not_found">serveris nerastas</string>
+    <string name="jf_err_refused">ryšys atmestas</string>
+    <string name="jf_err_timeout">nėra atsakymo</string>
+    <string name="jf_err_network">tinklo problema</string>
+    <string name="jf_err_not_jellyfin">tai ne Jellyfin serveris</string>
+    <string name="jf_err_session">Jellyfin prisijungimas nebegalioja: prisijunkite iš naujo skiltyje Nustatymai &gt; Grojaraščiai.</string>
+    <string name="jf_settings">Jellyfin parametrai</string>
+    <string name="jf_account">Paskira</string>
+    <string name="jf_sign_in_again">Prisijungti iš naujo</string>
+    <string name="jf_transcode">Visada perkoduoti</string>
+    <string name="jf_transcode_sub">serveris konvertuoja kiekvieną vaizdo įrašą (įrenginiui, kuris negali paleisti kai kurių failų)</string>
+    <string name="jf_favs">Mano sąrašas ir Jellyfin mėgstamiausi</string>
+    <string name="jf_favs_sub">sinchronizuojami</string>
+    <string name="jf_max_bitrate">Didžiausia sparta</string>
+    <string name="jf_no_limit">Be apribojimo</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Virš jos serveris paverčia vaizdo įrašą lengvesniu srautu (serveris per internetą arba silpnas Wi-Fi)</string>
+    <string name="jf_no_library">Nėra filmų ar serialų bibliotekos</string>
+    <string name="jf_phone_quick">Prisijungti su Quick Connect televizoriuje</string>
+    <string name="jf_phone_quick_code">Quick Connect kodas: %1$s. Įveskite jį Jellyfin (jūsų profilis &gt; Quick Connect), tada užbaikite televizoriuje.</string>
+    <string name="jf_phone_need_server">Pirmiausia įveskite serverio adresą</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanalai: %1$d, filmai: %2$d, serialai: %3$d</string>
+    <string name="ps_phone_setup">Valdyti iš telefono</string>
+    <string name="ps_phone_setup_sub">nuskaitykite QR kodą: pridėkite, redaguokite ar pašalinkite grojaraščius</string>
+    <string name="ps_scan_wizard">Arba nuskaitykite telefonu ir pridėkite grojaraštį iš jo</string>
+    <string name="ps_scan_note">Nuskaitykite telefono kamera (tas pats Wi-Fi tinklas kaip televizoriaus). Puslapis veikia, kol šis ekranas atidarytas; po kiekvieno patvirtinimo kodas pasikeičia.</string>
+    <string name="ps_no_network">Šis televizorius neturi tinklo adreso.</string>
+    <string name="ps_phone_busy">Tikrinami iš telefono atsiųsti grojaraščiai…</string>
+    <string name="ps_phone_applied">Išsaugota iš telefono. Kitiems pakeitimams nuskaitykite naują kodą.</string>
+    <string name="ps_web_intro">Pridėkite ir tvarkykite grojaraščius iš šio telefono. Televizoriuje niekas nesikeis, kol nepaspausite Patvirtinti.</string>
+    <string name="ps_undo">Anuliuoti</string>
+    <string name="ps_up">Aukštyn</string>
+    <string name="ps_down">Žemyn</string>
+    <string name="ps_validate">Patvirtinti</string>
+    <string name="ps_checking">Tikrinami grojaraščiai…</string>
+    <string name="ps_done">Išsaugota televizoriuje. QR kodas pasikeitė: kitiems pakeitimams nuskaitykite jį dar kartą.</string>
+    <string name="ps_done_wizard">Išsaugota televizoriuje, kuriame dabar rodomas grojaraštis. Kitiems pakeitimams nuskaitykite QR kodą dar kartą.</string>
+    <string name="ps_rescan">Dar kartą nuskaitykite televizoriuje rodomą QR kodą.</string>
+    <string name="ps_pass_keep">palikite tuščią, kad liktų nepakitęs</string>
+    <string name="ps_new">naujas</string>
+    <string name="ps_to_delete">bus ištrintas</string>
+    <string name="ps_changed">pakeistas</string>
+    <string name="ps_detected">Atpažinta kaip %1$s</string>
+    <string name="ps_none">Grojaraščių dar nėra.</string>
+    <string name="ps_local">failas televizoriuje</string>
+    <string name="ps_edit">Redaguoti</string>
+    <string name="ps_close">Uždaryti</string>
+    <string name="ps_failed_some">Niekas nepakeista: pataisykite raudonai pažymėtus grojaraščius.</string>
+    <string name="ps_unreachable">Nepavyksta pasiekti televizoriaus. Ar jo ekrane vis dar rodomas QR kodas?</string>
+    <string name="ps_edit_hint">Pasirinkite grojaraštį, kad jį redaguotumėte, arba pridėkite naują.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d pakeitimas dar nepatvirtintas</item>
+        <item quantity="few">%d pakeitimai dar nepatvirtinti</item>
+        <item quantity="many">%d pakeitimo dar nepatvirtinta</item>
+        <item quantity="other">%d pakeitimų dar nepatvirtinta</item>
+    </plurals>
+    <string name="ps_nothing">Nėra pakeitimų, kuriuos reikėtų patvirtinti.</string>
+    <string name="ps_err_required">%1$s: privaloma</string>
+    <string name="ps_err_url">%1$s: netinkamas adresas</string>
+    <string name="ps_err_mac">Tai ne MAC adresas (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Įtraukite TV kanalus, VOD arba abu</string>
+    <string name="ps_err_stale">Grojaraščiai televizoriuje tuo metu pasikeitė: iš naujo įkelkite šį puslapį.</string>
+    <string name="ps_err_soon">Šioje versijoje dar nepasiekiama</string>
+    <string name="ps_err_type">Nežinomas grojaraščio tipas</string>
+    <string name="ps_err_too_many">Per daug grojaraščių</string>
+    <string name="ps_err_too_long">Laukas per ilgas</string>
+    <!-- updater -->
+    <string name="upd_check">Tikrinti, ar yra atnaujinimų</string>
+    <string name="upd_none">Nėra galimų atnaujinimų</string>
+    <string name="upd_update">Atnaujinti programą</string>
+    <string name="upd_new_version">Galima nauja versija %s</string>
+    <string name="upd_downloading">Atsisiunčiama nauja versija…</string>
+    <string name="upd_download_failed">Nepavyko įkelti apk failo</string>
+    <string name="upd_install_failed">Nepavyko įdiegti apk failo. Pabandykite atnaujinti rankiniu būdu.</string>
+    <string name="upd_allow_unknown">Prašome leisti įdiegti programas iš nežinomų šaltinių</string>
+    <!-- dns -->
+    <string name="private_dns">Privatus DNS</string>
+    <string name="dns_off">IŠJ</string>
+    <string name="dns_off_sub">paprastas maršruto parinktuvo DNS: naudokite su Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatinis</string>
+    <string name="dns_auto_sub">Android numatytasis: šifruojama, kai tinklo DNS tai leidžia</string>
+    <string name="dns_providers">Teikėjai</string>
+    <string name="dns_without">Be teikėjo</string>
+    <string name="dns_other">Kitas teikėjas</string>
+    <string name="dns_other_sub">jo DNS-over-TLS prieglobos serverio pavadinimas (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS prieglobos serverio pavadinimas</string>
+    <string name="dns_invalid">Tai ne prieglobos serverio pavadinimas (pavyzdžiui, dns.adguard-dns.com)</string>
+    <string name="dns_note">Jei po pakeitimo įrenginys netenka interneto ryšio, pavadinimas neteisingas arba teikėjas neveikia: pasirinkite kitą arba „Išjungta“. Keičiant naudojamas derinimas tinkle.</string>
+    <string name="dns_set">Privatus DNS: %1$s</string>
+    <string name="dns_ads">blokuoja reklamas ir sekiklius</string>
+    <string name="dns_family">reklamos, sekikliai ir svetainės suaugusiesiems</string>
+    <string name="dns_ads_nolog">reklamos ir sekikliai, be žurnalų</string>
+    <string name="dns_malware">blokuoja kenkėjiškas svetaines</string>
+    <string name="dns_fast">greitas, nieko neblokuoja</string>
+    <string name="dns_nothing">nieko neblokuoja</string>
+    <string name="allow_debugging">Leisti USB derinimą?</string>
+    <string name="allow_debugging_msg">Įrenginys dabar klausia „Leisti USB derinimą?“ (%1$s): pažymėkite „Visada leisti iš šio kompiuterio“ ir paspauskite OK.\n\nLangas nepasirodė? Kūrėjo parinktys &gt; „Panaikinti USB derinimo prieigos teises“, tada bandykite dar kartą.</string>
+    <string name="adb_off_title">Derinimas tinkle išjungtas</string>
+    <string name="adb_off_msg">Privatus DNS keičiamas per paties įrenginio derinimo prievadą (%1$d).\n\nNustatymai &gt; Sistema &gt; Apie: 7 kartus paspauskite „Android TV“ OS versija, tada Kūrėjo parinktyse įjunkite „USB derinimas“ ir derinimą tinkle (kai kuriuose įrenginiuose: „ADB per tinklą“).</string>
+    <string name="open_developer_options">Atidaryti kūrėjo parinktis</string>
+    <string name="did_not_work">Nepavyko</string>
+    <string name="adb_failed_msg">%1$s.\n\nBandykite dar kartą ir patvirtinkite „Leisti USB derinimą?“ (pažymėkite „Visada leisti iš šio kompiuterio“). Jei įrenginys jo nebe rodo: Kūrėjo parinktys &gt; „Panaikinti USB derinimo prieigos teises“, tada bandykite dar kartą.</string>
+    <string name="adb_not_accepted">„Leisti USB derinimą?“ nebuvo patvirtinta</string>
+    <string name="adb_refused">„Leisti USB derinimą?“ buvo atmesta</string>
+    <string name="adb_no_answer">Įrenginys neatsakė</string>
+    <string name="wd_title">Belaidžio ryšio derinimas</string>
+    <string name="wd_step1">1. Įjunkite belaidžio ryšio derinimą</string>
+    <string name="wd_step1_sub">Kūrėjo parinktys &gt; Belaidžio ryšio derinimas, per „Wi-Fi“. Nėra kūrėjo parinkčių? Nustatymai &gt; Apie telefoną: 7 kartus palieskite „Versijos numeris“.</string>
+    <string name="wd_step2">2. Palieskite „Susieti įrenginį naudojant susiejimo kodą“</string>
+    <string name="wd_step2_sub">Neuždarykite to lango, kol įvedate kodą: naudokite skaidytą ekraną arba atsakykite į pranešimą.</string>
+    <string name="wd_step3">3. Įveskite susiejimo kodą</string>
+    <string name="wd_searching">Ieškoma susiejimo prievado…</string>
+    <string name="wd_port_found">Rastas susiejimo prievadas: %1$d</string>
+    <string name="wd_code">Susiejimo kodas</string>
+    <string name="wd_port">Prievadas (skaičius po dvitaškio)</string>
+    <string name="wd_notify">Įveskite susiejimo lange rodomą susiejimo kodą.</string>
+    <string name="wd_pairing">Susiejama…</string>
+    <string name="wd_wrong_code">Neteisingas susiejimo kodas: patikrinkite jį ir bandykite dar kartą.</string>
+    <string name="wd_no_pairing">Susiejimo langas uždarytas arba pasikeitė jo prievadas: dar kartą palieskite „Susieti įrenginį naudojant susiejimo kodą“.</string>
+    <string name="wd_off">Belaidžio ryšio derinimas išjungtas: vėl jį įjunkite kūrėjo parinktyse.</string>
+    <string name="wd_no_wifi">Privatus DNS keičiamas per belaidžio ryšio derinimą, kuriam reikia „Wi-Fi“: prisijunkite prie „Wi-Fi“ ir bandykite dar kartą.</string>
+    <string name="wd_bad_code">Susiejimo kodą sudaro 6 skaitmenys.</string>
+    <string name="wd_failed">Belaidžio ryšio derinimas neveikė (%1$s). Vėl atidarykite susiejimo langą ir bandykite dar kartą.</string>
+    <string name="dns_grant">Arba vieną kartą iš kompiuterio (paskui derinimo nebereikia): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Talpykla</string>
+    <string name="c_images">Vaizdai (logotipai ir plakatai)</string>
+    <string name="c_epg">TV gido duomenys</string>
+    <string name="c_updates">Atsisiųsti atnaujinimai</string>
+    <string name="c_temp">Laikinieji failai</string>
+    <string name="c_total">Iš viso</string>
+    <string name="c_clear">Išvalyti</string>
+    <string name="c_clear_all">Išvalyti viską</string>
+    <string name="c_clear_q">Išvalyti: %1$s?</string>
+    <string name="c_kept">Grojaraščiai, nustatymai, mėgstamiausi, istorija, Mano sąrašas, priminimai ir įrašai išsaugomi.</string>
+    <string name="c_epg_again">TV gidas iškart po to atnaujinamas iš naujo.</string>
+    <string name="c_image_limit">Vaizdų talpyklos dydis</string>
+    <string name="c_auto">Automatinis (%1$s)</string>
+    <string name="c_cleared">Talpykla išvalyta</string>
+    <!-- terms -->
+    <string name="terms_title">Naudojimo sąlygos</string>
+    <string name="terms_text">Prieš naudodamiesi Teluma, perskaitykite šias Naudojimo sąlygas. Naudodamiesi programa, jūs jas priimate. Jei su jomis nesutinkate, nenaudokite programos.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tik medijos grotuvas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma yra tik medijos grotuvas. Ji neteikia, netalpina, neparduoda ir neplatina jokių kanalų, srautų ar kito turinio ir nėra susijusi su jokiu turinio teikėju. Norėdami ką nors žiūrėti, pridedate savo grojaraščius, TV gidus ir serverius. Teluma nepritaria nelegalių turinio šaltinių naudojimui.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Nemokama ir atvirojo kodo&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma yra nemokama: nieko nereikia pirkti, nėra prenumeratos, nėra reklamų, o visos funkcijos prieinamos visiems. Tai laisvoji programinė įranga, platinama pagal MIT License: galite ją naudoti, kopijuoti, keisti ir platinti pagal šią licenciją. Šaltinio kodas ir LICENSE failas pateikti adresu https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jūsų atsakomybė&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tik jūs atsakote už tai, ką pridedate į Teluma, ir už tai, ką su ja žiūrite ar įrašote. Naudokite tik tuos šaltinius, kuriuos turite teisę naudoti, ir laikykitės savo šalies įstatymų. Nenaudokite Teluma turiniui žiūrėti, įrašyti ar platinti be jo teisių turėtojų leidimo.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jūsų privatumas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nerenka jokių asmens duomenų ir nesiunčia jokios statistikos. Ji jungiasi tik prie jūsų pridėtų grojaraščių, TV gidų, serverių ir paveikslėlių, o kai įjungtas automatinis atnaujinimas, ir prie git.thoxy.xyz, kad patikrintų, ar yra atnaujinimų. Jūsų grojaraščiai, nustatymai ir istorija lieka jūsų įrenginyje. Jei įvesite savo TMDB, OMDb ar OpenSubtitles API raktus arba įjungsite praleidžiamų dalių paiešką internete (IntroDB), viskas pagal numatytuosius nustatymus išjungta, atidaromų filmų ir serialų pavadinimų ar jų IMDb ID bus ieškoma šiose paslaugose. Įžangos žyma siunčiama į IntroDB tik tada, jei nuspręsite ja pasidalinti.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Trečiųjų šalių paslaugos&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Jūsų pridėtus grojaraščius, TV gidus ir serverius valdo kiti asmenys. Jiems taikomos jų pačių sąlygos, o Teluma nekontroliuoja, ką jie siūlo, kaip gerai jie veikia ir ar jie išliks prieinami.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jokių garantijų&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma teikiama „tokia, kokia yra“, be jokių aiškiai išreikštų ar numanomų garantijų, įskaitant tinkamumą konkrečiam tikslui. Ji gali veikti ne su visais šaltiniais ar įrenginiais ir bet kada gali nustoti veikti.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Atsakomybės ribojimas&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kiek leidžia įstatymai, Teluma autoriai neatsako už jokią žalą ar nuostolius, atsiradusius naudojantis programa ar per ją pasiekiamu turiniu. Jokia šių Sąlygų nuostata neriboja teisių, kurių riboti neleidžia jūsų šalies įstatymai.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Autorių teisių klausimai&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nesaugo ir netalpina jokio medijos turinio. Jei manote, kad srautas pažeidžia jūsų teises, kreipkitės į jį teikiantį teikėją. Klausimus apie pačią programą galite siųsti per https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Pakeitimai&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šios Sąlygos gali keistis išleidus naujas Teluma versijas. Jei jos reikšmingai pasikeis, programa jas parodys dar kartą, kad galėtumėte jas perskaityti ir priimti.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kalba&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šios Sąlygos išverstos patogumo sumetimais. Jei versijos skiriasi, pirmenybė teikiama versijai anglų kalba.</string>
+    <string name="terms_confirm">Paspausdami „Sutinku“ patvirtinate, kad perskaitėte šias Sąlygas ir su jomis sutinkate.</string>
+    <string name="terms_accept">Sutinku</string>
+    <string name="terms_decline">Atmesti ir išeiti</string>
+    <string name="a_terms">Naudojimo sąlygos</string>
+    <string name="privacy_text">Teluma neturi paskyrų, analitikos ir reklamų. Ji nerenka jokių asmens duomenų ir nesiunčia nieko apie jus ar tai, kaip ja naudojatės, nei savo autoriams, nei niekam kitam.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kas lieka jūsų įrenginyje&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jūsų įrenginyje saugo: jūsų grojaraščius ir jiems įvestas paskyras, TV gidus ir kanalų, filmų bei serialų sąrašus, mėgstamiausius, Mano sąrašą, istoriją ir žiūrėjimo eigą, priminimus, jūsų nustatymus, jūsų nustatytas tinklo saugyklas (su jų slaptažodžiais), programos SSH raktą ir paveikslėlių bei gido duomenų talpyklą. Visa tai lieka privačioje programos saugykloje; įrašai ir atsarginės kopijos saugomi jūsų pasirinktame aplanke. Pašalinus Teluma arba išvalius jos duomenis, viskas ištrinama. Atsarginės kopijos faile yra jūsų grojaraščiai su jų paskyromis ir jūsų nustatymai: laikykite jį saugioje vietoje.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tinklo ryšiai&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jungiasi tik prie: jūsų pridėtų grojaraščių, TV gidų, srautų ir paveikslėlių (logotipų, plakatų) jų nurodytais adresais; git.thoxy.xyz, kad patikrintų ir atsisiųstų atnaujinimus, kai įjungtas automatinis atnaujinimas arba kai tikrinate patys; jūsų nustatytų tinklo saugyklų (SMB, SFTP) ir Jellyfin serverių. Kaip ir bet kuri svetainė, šie serveriai mato jūsų įrenginio IP adresą ir tai, ko jis prašo.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Papildomos paslaugos&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Šios paslaugos naudojamos tik tada, kai jas įjungiate arba įvedate savo raktą: ESPN – rezultatams skiltyje Sportas; TMDB, OMDb ir OpenSubtitles – informacijai apie filmus ir serialus bei subtitrams; IntroDB ir SkipMe.db – praleidžiamoms įžangoms ir titrams rasti. Teluma joms siunčia tik tai, ko reikia paieškai (pavadinimą, metus, lygą), ir taikomos jų pačių privatumo politikos.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Nustatymas telefonu&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kol ekrane rodomas QR kodas nustatymui telefonu, Teluma jūsų vietiniame tinkle paleidžia nedidelį tinklalapį. Jį galima atidaryti tik slaptu QR kodo adresu, kuris kaskart keičiasi, ir jis išjungiamas, kai tik QR kodas dingsta.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontaktai&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Klausimai apie šią politiką ar programą: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Pakeitimai&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ši politika gali keistis išleidus naujas Teluma versijas. Galiojančią versiją visada rasite skiltyje Nustatymai &gt; Apie programą.</string>
+    <!-- mobile -->
+    <string name="m_more">Daugiau</string>
+    <string name="m_exit_fullscreen">Išeiti iš viso ekrano</string>
+    <string name="m_volume">Garsumas</string>
+    <string name="m_brightness">Ryškumas</string>
+    <string name="m_speed">Atkūrimo greitis</string>
+    <string name="m_speed_normal">Įprastas</string>
+    <string name="m_rewind">Atgal %1$d s</string>
+    <string name="m_forward">Pirmyn %1$d s</string>
+    <string name="m_schedule">Programa</string>
+    <string name="m_next">Toliau</string>
+    <string name="m_episodes">Serijos</string>
+    <string name="m_categories">Kategorijos</string>
+    <string name="m_find_category">Ieškoti kategorijos</string>
+</resources>

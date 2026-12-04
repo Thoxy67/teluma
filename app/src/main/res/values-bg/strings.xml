@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/bg.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Днес</string>
+    <string name="yesterday">Вчера</string>
+    <string name="tomorrow">Утре</string>
+    <string name="err_login">Грешно потребителско име или парола</string>
+    <string name="favorites">Любими</string>
+    <string name="recent">Наскоро гледани</string>
+    <string name="sync_running">Вече тече обновяване</string>
+    <string name="updating_playlist">Обновяване на %1$s…</string>
+    <string name="updating_vod">Канали: %1$d · зареждане на филми и сериали…</string>
+    <string name="count_info">Канали: %1$d · филми/епизоди: %2$d</string>
+    <string name="updating_epg">Обновяване на ТВ гида (%1$d/%2$d)…</string>
+    <string name="about">Относно</string>
+    <string name="add_playlist">Добави плейлист</string>
+    <string name="aspect">Съотношение на страните</string>
+    <string name="audio_track">Аудио запис</string>
+    <string name="back_again">Натиснете „Назад“ още веднъж за изход</string>
+    <string name="delete">Изтрий</string>
+    <string name="done">Готово</string>
+    <string name="epg_sources">EPG източник</string>
+    <string name="groups">Групи</string>
+    <string name="loading">Зареждане…</string>
+    <string name="minutes">%1$d мин</string>
+    <string name="movies">Филми</string>
+    <string name="no_file_picker">На това устройство няма инструмент за избор на файлове</string>
+    <string name="off">Изключи</string>
+    <string name="on">Включи</string>
+    <string name="password">Парола</string>
+    <string name="player">Плеър</string>
+    <string name="search">Търсене</string>
+    <string name="series">Сериали</string>
+    <string name="settings">Настройки</string>
+    <string name="sleep_timer">Таймер за заспиване</string>
+    <string name="subtitles">Субтитри</string>
+    <string name="tv">Телевизия</string>
+    <string name="tv_guide">Телевизионен гид</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Потребител</string>
+    <string name="video_track">Качество на видеото</string>
+    <string name="welcome">Започнете, като добавите своя плейлист</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC Адрес</string>
+    <string name="serial_number">Сериен номер</string>
+    <string name="device_id">ID на устройството</string>
+    <string name="optional">опционално</string>
+    <string name="err_playlist_processing">Стана грешка по време на обработката на плейлистата. Уверете се, че сте въвели правилно данните и проверете вашата интернет връзка.</string>
+    <string name="err_server_data">Неуспешно получаване на данни от сървъра</string>
+    <string name="audio_delay">Закъснение на звука</string>
+    <string name="history">История</string>
+    <string name="welcome_title">%1$s не предоставя никакви източници на телевизионни канали</string>
+    <string name="playlists_menu">Плейлисти</string>
+    <string name="st_epg">EPG (ТВ гид)</string>
+    <string name="st_appearance">Външен вид</string>
+    <string name="st_playback">Плеър</string>
+    <string name="st_remote">Дистанционно управление</string>
+    <string name="st_advanced">Други</string>
+    <string name="multiview">Мулти изглед</string>
+    <string name="st_parental">Родителски контрол</string>
+    <string name="t_may_not_work">Може да не работи на всички устройства</string>
+    <string name="t_not_set">Не е зададено</string>
+    <string name="t_enable_playlist">Активирай плейлистата</string>
+    <string name="t_update_options">Опции за актуализиране</string>
+    <string name="t_update_interval">Интервал на обновяване в часове</string>
+    <string name="t_none">Без</string>
+    <string name="t_update_on_start">Обновявай при стартиране на приложението</string>
+    <string name="t_logos_folder">Папка с логота</string>
+    <string name="t_channel_options">Опции за канал</string>
+    <string-array name="theme_colors">
+        <item>Червен</item>
+        <item>Розов</item>
+        <item>Лилав</item>
+        <item>Индиго</item>
+        <item>Син</item>
+        <item>Циан</item>
+        <item>Синьо-зелен</item>
+        <item>Зелен</item>
+        <item>Цитрус</item>
+        <item>Жълт</item>
+        <item>Кехлибар</item>
+        <item>Оранжев</item>
+        <item>Кафяв</item>
+        <item>Сив</item>
+        <item>Синьо-сив</item>
+        <item>Тъмно сив</item>
+        <item>Тъмна</item>
+        <item>Черен</item>
+    </string-array>
+    <string name="save">Запази</string>
+    <string name="t_logo_priority">Приоритет на лого</string>
+    <string name="t_apply_changes">Приложи промените</string>
+    <string name="t_group_sort">Сортиране на групите</string>
+    <string-array name="logo_priority">
+        <item>По подразбиране</item>
+        <item>Предпочитани лога от плейлистата</item>
+        <item>Логата се зареждат от Справочника (EPG)</item>
+        <item>Предпочитани лога от папка</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>По подразбиране</item>
+        <item>Подред в плейлиста</item>
+        <item>По име</item>
+        <item>Ръчно</item>
+    </string-array>
+    <string name="t_fav_status">Промени статус на Любими</string>
+    <string name="t_exit">Изход</string>
+    <string name="t_channel_list">Списък с канали</string>
+    <string name="v_cancel">Отмени</string>
+    <string name="v_delete">Изтрий</string>
+    <string name="v_yes">Да</string>
+    <string name="v_no">Не</string>
+    <string name="p_clear">Изчисти</string>
+    <string name="p_clear_history_q">Изтриване на историята?</string>
+    <string name="p_stop_rec_q">Спиране на записа?</string>
+    <string name="f_folder_path">Път до папката</string>
+    <string name="f_select_folder">Посочи папка</string>
+    <string name="f_rec_desc">Изберете едно от откритите устройства за съхранение, изберете папка или въведете пътя ръчно</string>
+    <string name="f_rec_failed">Неуспешна смяна на папката за записи</string>
+    <string name="t_logos_folder_desc">Въведете път до папката, в която се съдържат логата или я посочете</string>
+    <string name="conn_limit">Достигнат е лимитът на връзките (максимум за акаунта: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Име</string>
+    <string name="g_search">Търсене</string>
+    <string name="g_watch_start">Гледай отначало</string>
+    <string name="g_external">Отвори с външен плеър</string>
+    <string name="g_record">Запиши</string>
+    <string name="g_schedule_rec">Насрочи запис</string>
+    <string name="g_custom_rec">Персонализиран запис</string>
+    <string name="g_new_rec">Нов запис</string>
+    <string name="g_all_rec">Всички записи</string>
+    <string name="g_fav_add">Добави в Любими</string>
+    <string name="g_fav_remove">Премахни от Любими</string>
+    <string name="g_fav_added">Добавено в Любими</string>
+    <string name="g_fav_removed">Премахнато от Любими</string>
+    <string name="g_lock_ch">Блокирай канала</string>
+    <string name="g_unlock_ch">Разблокирай канала</string>
+    <string name="g_ch_locked">Каналът е блокиран</string>
+    <string name="g_ch_unlocked">Каналът е разблокиран</string>
+    <string name="g_hide_ch">Скрий канала</string>
+    <string name="g_hide_ch_q">Скриване на канала?</string>
+    <string name="g_hide_ch_msg">Можете да покажете каналите отново в режим \"Управление на видимостта\"</string>
+    <string name="g_assign_epg">Задайте Справочник (EPG)</string>
+    <string name="g_unassign">Отмени присвояването</string>
+    <string name="g_ch_options">Опции за канал</string>
+    <string name="g_fav_manage">Управление на Любими</string>
+    <string name="g_lock_manage">Управление на блокирането</string>
+    <string name="g_vis_manage">Управление на видимостта</string>
+    <string name="g_reorder">Подреди канали</string>
+    <string name="g_copy">Копирай канали</string>
+    <string name="g_create_group">Създай група</string>
+    <string name="g_group_options">Опции за група</string>
+    <string name="g_manage_hint">&lt;b&gt;ОК&lt;/b&gt;: промени статус&lt;br&gt;&lt;b&gt;Ляво&lt;/b&gt;: нулирай всички&lt;br&gt;&lt;b&gt;Дясно&lt;/b&gt;: задай всички</string>
+    <string name="g_reorder_hint">&lt;b&gt;ОК&lt;/b&gt;: превключване на селекция&lt;br&gt;&lt;b&gt;Горе/Долу&lt;/b&gt;: премести&lt;br&gt;&lt;b&gt;Ляво/Дясно&lt;/b&gt;: премести до горе/долу</string>
+    <string name="g_copy_hint">&lt;b&gt;ОК&lt;/b&gt;: превключване на селекция&lt;br&gt;&lt;b&gt;Ляво&lt;/b&gt;: опции на селекцията&lt;br&gt;&lt;b&gt;Дясно&lt;/b&gt;: копирай/премести</string>
+    <string name="g_reset_all_q">Нулиране на всичко?</string>
+    <string name="g_reset_msg">Ще загубите промените в дадената група</string>
+    <string name="g_reset">Нулирай</string>
+    <string name="g_set_all_q">Задаване на всички?</string>
+    <string name="g_set">Задай</string>
+    <string name="g_ch_name">Име на канала</string>
+    <string name="g_restore_ch_name">Възстанови името на канала</string>
+    <string name="g_name_editor">Редактор за имена на канали</string>
+    <string name="g_audio_dec">Аудио декодер</string>
+    <string name="g_video_dec">Видео декодер</string>
+    <string name="g_hw">Хардуер</string>
+    <string name="g_sw">Софтуер</string>
+    <string name="g_use_external">Използвай външен плеър</string>
+    <string name="g_epg_offset">EPG времево отместване, h:min</string>
+    <string name="g_group_name">Име на групата</string>
+    <string name="g_restore_group_name">Възстанови името на групата</string>
+    <string name="g_ch_sort">Сортиране на канали</string>
+    <string name="g_sort_playlist">Подред в плейлиста</string>
+    <string name="g_sort_name">По име</string>
+    <string name="g_sort_manual">Ръчно</string>
+    <string name="g_show_hidden_groups">Покажи каналите от скритите групи</string>
+    <string name="g_only_favs">Покажи само Любими</string>
+    <string name="g_lock_group">Блокирай групата</string>
+    <string name="g_unlock_group">Разблокирай групата</string>
+    <string name="g_group_locked">Групата е блокирана</string>
+    <string name="g_group_unlocked">Групата е разблокирана</string>
+    <string name="g_hide_group">Скрий групата</string>
+    <string name="g_hide_group_q">Скриване на групата?</string>
+    <string name="g_hide_group_msg">Можете да покажете групата отново в настройките на плейлиста</string>
+    <string name="g_manage_groups">Управляване на групи</string>
+    <string name="g_delete_group">Изтрий групата</string>
+    <string name="g_delete_group_q">Изтриване на групата?</string>
+    <string name="g_delete_group_msg">Група \"%s\" ще бъде изтрита</string>
+    <string name="g_group_created">Групата е създадена</string>
+    <string name="g_parent_playlist">Родителски плейлист</string>
+    <string name="g_all_playlists">Всички плейлисти</string>
+    <string name="g_no_channels">Няма канали</string>
+    <string name="g_all_channels">Всички канали</string>
+    <string name="g_favorites">Любими</string>
+    <string name="g_first_hint">&lt;b&gt;Задръж OK&lt;/b&gt;: отваряне на менюто&lt;br&gt;&lt;b&gt;Наляво&lt;/b&gt;: показване на групи&lt;br&gt;&lt;b&gt;Задръж наляво&lt;/b&gt;: навигирайте през минали програми</string>
+    <string name="g_long_back_hint">Натиснете продължително бутона Назад, за да се върнете към плейъра</string>
+    <string name="g_select_all">Избери всички</string>
+    <string name="g_deselect_all">Деселектирай всички</string>
+    <string name="g_invert_sel">Обърни селекцията</string>
+    <string name="g_copy_verb">Копирай</string>
+    <string name="g_move">Премести</string>
+    <string name="g_copied">Каналите са копирани</string>
+    <string name="g_moved">Каналите са преместени</string>
+    <string name="g_pin_create">За задаване на родителски контрол, създай ПИН</string>
+    <string name="g_no">Не</string>
+    <string name="g_yes">Да</string>
+    <string name="g_start_date">Начална дата</string>
+    <string name="g_start_time">Начално време</string>
+    <string name="g_duration">Продължителност, ч:мин</string>
+    <string name="g_rec_scheduled">Записът е планиран</string>
+    <string name="g_remind">Напомни</string>
+    <string name="g_full_scan">Пълно сканиране</string>
+    <string name="g_unassigned">Неприсвоени канали</string>
+    <string name="g_cancel">Отмени</string>
+    <string name="g_two_or_more">Трябва да има 2 или повече канала</string>
+    <string name="g_no_channel_in_group">Няма канал в дадената група</string>
+    <string name="g_no_catchup">Няма наличен таймшифт</string>
+    <string name="g_no_info">Няма информация</string>
+    <string name="g_back_live">Обратно към на живо</string>
+    <string name="g_off">Изключи</string>
+    <string name="g_repeat">Повтори</string>
+    <string name="g_select_groups">Избери групи</string>
+    <string name="g_on">Включи</string>
+    <string name="g_apply">Приложи</string>
+    <string name="g_prog_desc">Описание на програмата</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv не успя да стартира: %1$s</string>
+    <string name="ctl_pause">Пауза</string>
+    <string name="ctl_play">Пусни</string>
+    <string name="ctl_live">На живо</string>
+    <string name="ctl_channels">Канали</string>
+    <string name="ctl_more">Още опции</string>
+    <string name="ctl_next">Следващ епизод</string>
+    <string name="reload">Презареди потока</string>
+    <string name="ms">%1$d мс</string>
+    <string name="p_apply_all">Задай за всички канали</string>
+    <string name="p_cc_note">Субтитрите не винаги присъстват, въпреки наличните опции</string>
+    <string name="p_cc_all">Покажи субтитри за всички канали, ако са налични</string>
+    <string name="p_cc_system">Системни настройки за субтитри</string>
+    <string name="p_cc_system_fail">Не може да се отворят системните настройки за субтитри</string>
+    <string name="p_cc">Субтитри</string>
+    <string name="p_mono">моно</string>
+    <string name="p_stereo">стерео</string>
+    <string name="p_dv5_unsupported">Това видео е в Dolby Vision профил 5, който това устройство не може да показва.</string>
+    <string name="tk_join">%1$s – %2$s</string>
+    <string name="tk_mbps">%1$.2f Мб/сек</string>
+    <string name="tk_mono">Моно</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Алтернативен запис</string>
+    <string name="tk_cc">Субтитри</string>
+    <string name="tk_commentary">Коментар</string>
+    <string name="tk_supplementary">Допълнителен запис</string>
+    <string name="tk_stereo">Стерео</string>
+    <string name="tk_surround">Обемен звук</string>
+    <string name="tk_surround_51">5,1-канален обемен звук</string>
+    <string name="tk_surround_71">7,1-канален обемен звук</string>
+    <string name="tk_unknown">Неизвестно</string>
+    <string-array name="display_modes">
+        <item>Нормално</item>
+        <item>Пълно</item>
+        <item>Мащаб</item>
+        <item>Мащаб - 2.35:1</item>
+        <item>Намалено</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Добави екран</string>
+    <string name="mv_search_add">Търсене и добавяне</string>
+    <string name="mv_change">Смени канала</string>
+    <string name="mv_pause">Пауза</string>
+    <string name="mv_play">Пусни</string>
+    <string name="mv_enlarge">Разшири екрана</string>
+    <string name="mv_reduce">Намали екрана</string>
+    <string name="mv_fullscreen">Пълен екран</string>
+    <string name="mv_remove">Премахни екран</string>
+    <string name="mv_hint">Натисни ОК за показване на меню</string>
+    <string name="mv_limit">Вашият доставчик може да ограничава броят на едновременните връзки</string>
+    <string name="mv_exit">Натисни още един път за изход</string>
+    <string name="p_error">Възникна грешка</string>
+    <string name="p_code">код %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Нов опит (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d мин остават</string>
+    <string name="p_sleep_on">Таймерът за заспиване е включен</string>
+    <string name="p_sleep_off">Таймерът за заспиване е спрян</string>
+    <string name="live_other_source">Възпроизвеждане от %1$s</string>
+    <string name="p_skip_intro">Пропусни интрото</string>
+    <string name="p_intro">Интро</string>
+    <string name="p_intro_start">Интрото започва тук</string>
+    <string name="p_intro_end">Интрото свършва тук</string>
+    <string name="p_intro_clear">Забрави интрото на този сериал</string>
+    <string name="p_intro_note">Отбелязва се веднъж за сериала, след което „Пропусни интрото“ се предлага във всеки епизод.</string>
+    <string name="p_intro_saved">Интрото е запазено за този сериал</string>
+    <string name="p_still_q">Още ли гледате?</string>
+    <string name="p_still_sub">Няколко епизода бяха пуснати поред. Да се пусне ли следващият?</string>
+    <string name="p_still_continue">Продължи</string>
+    <string name="p_still_stop">Спри</string>
+    <string name="p_subs_online">Търсене на субтитри онлайн</string>
+    <string name="p_subs_searching">Търсене на субтитри…</string>
+    <string name="p_subs_none">Не са намерени субтитри</string>
+    <string name="p_subs_failed">Субтитрите не са налични: %1$s</string>
+    <string name="p_subs_loaded">Субтитрите са добавени</string>
+    <string name="p_subs_failed_engine">Този плейър не може да добавя субтитри</string>
+    <string name="p_skip_credits">Пропусни надписите</string>
+    <string name="p_skip_recap">Пропусни обобщението</string>
+    <string name="p_skip_preview">Пропусни прегледа</string>
+    <string name="p_skip_commercial">Пропусни рекламата</string>
+    <string name="p_intro_share">Сподели този маркер с IntroDB</string>
+    <string name="p_intro_shared">Маркерът е споделен с IntroDB, благодарим</string>
+    <string name="p_intro_share_failed">Маркерът не можа да бъде споделен: %1$s</string>
+    <string name="p_bg_audio">Само звук / фонов режим</string>
+    <string name="p_bg_channel">Възпроизвеждане</string>
+    <!-- vod -->
+    <string name="all">Всички</string>
+    <string name="cast">В ролите: %1$s</string>
+    <string name="continue_watching">Продължи гледането</string>
+    <string name="director">Режисьор: %1$s</string>
+    <string name="nothing_here">Тук няма нищо</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Всички филми</string>
+    <string name="v_all_series">Всички сериали</string>
+    <string name="v_no_movies">Няма филми</string>
+    <string name="v_no_series">Няма сериали</string>
+    <string name="v_watch">Гледай</string>
+    <string name="v_watch_start">Пусни от начало</string>
+    <string name="v_resume">Продължи</string>
+    <string name="v_external">Отвори с външен плеър</string>
+    <string name="v_trailer">Гледай трейлъра</string>
+    <string name="v_trailer_failed">Неуспешно възпроизвеждане на трейлър</string>
+    <string name="v_add_mylist">Добави в Моят лист</string>
+    <string name="v_remove_mylist">Премахни от Моят лист</string>
+    <string name="v_added_mylist">Добавено в Моят лист</string>
+    <string name="v_removed_mylist">Премахнато от Моят лист</string>
+    <string name="v_actors">В ролите:</string>
+    <string name="v_director">Режисьор</string>
+    <string name="v_audio">Аудио:</string>
+    <string name="v_subs">Субтитри:</string>
+    <string name="v_hm" formatted="false">%dч %dм</string>
+    <string name="v_season">Сезон</string>
+    <string name="v_hide_group">Скрий групата</string>
+    <string name="v_hide_group_q">Скриване на групата?</string>
+    <string name="v_hide_group_sub">Можете да покажете групата отново в настройките на плейлиста</string>
+    <string name="v_sort_playlist">Подред в плейлиста</string>
+    <string name="v_sort_name">По име</string>
+    <string name="v_sort_rating">По рейтинг</string>
+    <string name="v_sort">Сортиране</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d сезон</item>
+        <item quantity="other">%d сезони</item>
+    </plurals>
+    <string name="v_new_episodes">Нови епизоди</string>
+    <!-- search -->
+    <string name="search_hint">Канали, предавания, филми, сериали…</string>
+    <string name="v_search">Търсене</string>
+    <string name="v_search_speak">Търсете с глас</string>
+    <string name="v_search_in">Търсете: %1$s</string>
+    <string name="v_search_speak_in">Търсете с глас: %1$s</string>
+    <string name="v_search_history">История на търсенето</string>
+    <string name="v_no_history">Няма история</string>
+    <string name="v_clear_history_q">Изтриване на историята?</string>
+    <string name="v_no_results">Няма намерено</string>
+    <string name="v_channels">Канали</string>
+    <string name="v_programs">Програми</string>
+    <string name="v_movies">Филми</string>
+    <string name="v_series">Сериали</string>
+    <string name="v_search_voice">Предпочитам гласово търсене</string>
+    <string name="v_search_show_history">Покажи история на търсенето</string>
+    <string name="v_search_fav_first">Покажи първо любимите канали</string>
+    <string name="v_search_past">Покажи последните програми без таймшифт</string>
+    <string name="v_search_stay">Остани на екрана за търсене, когато сменяш канали</string>
+    <!-- lists -->
+    <string name="mylist">Моят лист</string>
+    <string name="mylist_added">Добавено в Моят лист</string>
+    <string name="mylist_removed">Премахнато от Моят лист</string>
+    <string name="mylist_toggle">Добави в / премахни от Моят лист</string>
+    <string name="reminder">Напомняне</string>
+    <string name="reminders">Напомняне</string>
+    <string name="reminder_added">Напомнянето е добавено</string>
+    <string name="reminder_deleted">Напомнянето е изтрито</string>
+    <string-array name="reminder_actions">
+        <item>Гледай</item>
+        <item>Гледай по-късно</item>
+        <item>Отхвърли</item>
+    </string-array>
+    <string name="v_mylist">Моят лист</string>
+    <string name="v_history">История</string>
+    <string name="v_my_tv">Моите ТВ програми</string>
+    <string name="v_my_reminders">Моите напомняния</string>
+    <string name="v_my_movies">Моите филми</string>
+    <string name="v_my_series">Моите сериали</string>
+    <string name="v_no_programs">Няма програми</string>
+    <string name="v_no_reminders">Няма напомняне</string>
+    <string name="v_remind_before">Напомни преди да започне програмата, мин</string>
+    <string name="v_delete_reminder_q">Изтриване на напомнянето?</string>
+    <string name="v_delete_program_q">Изтриване на програмата?</string>
+    <string name="v_delete_all_programs_q">Изтриване на всички програми?</string>
+    <string name="v_remove_history">Премахни от История</string>
+    <!-- recordings -->
+    <string name="remind">Напомни</string>
+    <string name="recordings">Записи</string>
+    <string name="record">Запиши</string>
+    <string name="schedule_recording">Насрочи запис</string>
+    <string name="recording_scheduled">Записът е планиран</string>
+    <string name="recording_running">Тече запис</string>
+    <string name="rec_scheduled">Планиран</string>
+    <string name="rec_running">Записва се</string>
+    <string name="rec_done">Готово</string>
+    <string name="rec_failed">Неуспешен</string>
+    <string name="rec_stop">Спри записването</string>
+    <string name="v_no_recordings">Няма записи</string>
+    <string name="v_recordings">Записи</string>
+    <string name="v_rec_folder">Папка за записи</string>
+    <string name="v_rec_before">Започни записа, преди да започне програмата, мин</string>
+    <string name="v_rec_after">Спри записа, след като приключи програмата, в минути</string>
+    <string name="v_delete_recording_q">Изтриване на записа?</string>
+    <string name="v_stop_recording">Спри записването</string>
+    <string name="v_cancel_recording">Отмени записа</string>
+    <string name="v_cancel_recording_q">Отмяна на записа?</string>
+    <string name="v_stop">Спри</string>
+    <string name="rec_warning">Записът може да не работи на всички канали и може да се нуждае от повече от една връзка към сървър. Можете да смените папката за съхрание на записи в опциите.</string>
+    <string name="rec_warning_ok">Запиши</string>
+    <string name="rec_until_end">Записът ще продължи до края на програмата</string>
+    <string name="rec_one_hour">Записът ще продължи 1 час</string>
+    <string name="conn_rec_warn">Записът заема последната свободна връзка на акаунта ви: това, което се възпроизвежда, може да спре</string>
+    <!-- settings.general -->
+    <string name="autoplay">Пусни последния канал при стартиране на приложението</string>
+    <string name="st_general">Основни</string>
+    <string name="restore">Възстанови данните</string>
+    <string name="needs_android">Изисква Android %1$s</string>
+    <string name="t_boot_start">Стартирай приложението при стартиране на Android</string>
+    <string name="t_wake_start">Стартирай приложението при събуждане от режим на готовност</string>
+    <string name="t_exit_confirm">Потвърждаване на изхода с второ натискане на „Назад“</string>
+    <string name="t_udp_proxy">UDP прокси (адрес:порт)</string>
+    <string name="t_backup">Архивиране на данните</string>
+    <string name="f_no_folders">Няма папки</string>
+    <string name="t_pip_home">Превключи към Картина в картината с натискане на Home</string>
+    <string name="fp_storage">Хранилище</string>
+    <string name="fp_backup_desc">Посочете папка, в която да се запази архивния файл.</string>
+    <string name="fp_restore_desc">Посочете архивен файл, от който да се възстановят данните.</string>
+    <string name="fp_rec_desc">Изберете папката, в която да се съхраняват записите</string>
+    <string name="fp_restricted">Достъпът до файловата система може да е ограничен. Можете също да използвате Системен избор на файлове.</string>
+    <string name="fp_restricted_backup">Достъпът до файловата система може да е ограничен. Можете също да отворите файл с резервно копие чрез Системен избор на файлове или Файлов мениджър.</string>
+    <string name="fp_save">Запази</string>
+    <string name="fp_select">Избери</string>
+    <string name="fp_system">Системен избор на файлове</string>
+    <string name="fp_no_system">Системният избор на файлове не е намерен</string>
+    <string name="fp_no_files">Няма файлове</string>
+    <string name="bk_creating">Създаване на архивен файл…</string>
+    <string name="bk_created">Архивният файл е създаден</string>
+    <string name="bk_failed">Провалено е създаването на архивния файл.</string>
+    <string name="rs_question">Да възстановя ли данни?</string>
+    <string name="rs_message">Вашите текущи данни ще бъдат замененни с данните и опциите от архивния файл. Приложението ще се рестартира, за да завърши процеса по възстановяването. Може да се наложи ръчно да го стартирате.</string>
+    <string name="rs_restore">Възстанови</string>
+    <string name="rs_restoring">Възстановяване на данни…</string>
+    <string name="rs_done">Данните са възстановени</string>
+    <string name="rs_failed">Неуспешно възстановяване на данните</string>
+    <string name="rs_file">Архивен файл</string>
+    <string name="rs_file_desc">Въведи линк към архивен фаил в Dropbox или Google Drive, или посочи локален архивен файл</string>
+    <string name="rs_local">Посочи локален архив</string>
+    <string name="t_home_rows">Редове на началния екран на Android TV</string>
+    <string name="t_home_rows_sub">Любими, наскоро гледани канали и недогледани филми</string>
+    <string name="fp_setup_smb">Настройки SMB</string>
+    <string name="fp_setup_sftp">Настройки SFTP</string>
+    <string name="fp_delete_storage_q">Да изтрия ли хранилището?</string>
+    <string name="net_server_name">Име на сървъра</string>
+    <string name="net_share">Споделена папка</string>
+    <string name="net_domain">Домейн</string>
+    <string name="net_folder">Папка</string>
+    <string name="net_port">Порт</string>
+    <string name="net_use_key">Вход с ключа на приложението</string>
+    <string name="net_show_key">Ключът на приложението</string>
+    <string name="net_key_desc">За да влизате с този ключ, добавете този ред във файла ~/.ssh/authorized_keys на акаунта си на сървъра.</string>
+    <string name="net_test">Тест на връзката</string>
+    <string name="net_testing">Свързване…</string>
+    <string name="net_ok">Връзката е успешна</string>
+    <string name="net_failed">Неуспешна връзка: %1$s</string>
+    <string name="net_unreachable">Няма връзка с %1$s</string>
+    <string name="net_host_key_q">Доверявате ли се на този сървър?</string>
+    <string name="net_host_key">Сървърът представя този ключ %1$s:\n%2$s\nДоверете му се само ако това е ключът на вашия сървър.</string>
+    <string name="net_host_key_changed">Внимание: ключът на този сървър е променен. Сега той представя този ключ %1$s:\n%2$s\nВъзможно е някой да прихваща връзката. Доверете се на новия ключ само ако знаете, че ключът на сървъра е бил сменен.</string>
+    <string name="net_trust">Доверявам се</string>
+    <string name="t_pip_leave">Картина в картината при излизане от приложението</string>
+    <string name="t_bg_audio">Звукът да продължава във фонов режим</string>
+    <string name="t_bg_audio_sub">При скрито приложение или изключен екран</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Таймшифт</string>
+    <string name="t_stalker_settings">Stalker Portal параметри</string>
+    <string name="delete_playlist_q">Изтрий плейлиста?</string>
+    <string name="delete_playlist_sub">Всички канали от тази плейлиста няма вече да бъдат достъпни</string>
+    <string name="t_update_all">Обнови всички плейлисти</string>
+    <string name="t_pl_sort">Сортиране на плейлисти</string>
+    <string name="t_pl_reorder">Подреди плейлисти</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d източник</item>
+        <item quantity="other">%d източник</item>
+    </plurals>
+    <string name="t_xtream_settings">Настройки на Xtream Codes</string>
+    <string name="t_manage_groups">Управляване на групи</string>
+    <string name="t_update_playlist">Обнови плейлистата</string>
+    <string name="t_delete_playlist">Изтрий плейлистата</string>
+    <string name="t_cu_type">Тип</string>
+    <string name="t_cu_days">Времетраене, дни</string>
+    <string name="t_cu_offset">Отместване на началния час, ч:мин:сек</string>
+    <string name="t_output_format">Изходен формат</string>
+    <string name="t_expiry">Дата на изтичане</string>
+    <string name="acc_expired">Акаунтът изтече на %1$s</string>
+    <string name="acc_expires">Акаунтът изтича на %1$s</string>
+    <string name="acc_status">Състояние на акаунта: %1$s</string>
+    <string name="t_reorder_groups">Подреди групи</string>
+    <string name="t_show_all_groups">Покажи всички групи</string>
+    <string name="t_hide_all_groups">Скрий всички групи</string>
+    <string name="t_show_new_groups">Покажи новите групи</string>
+    <string-array name="catchup_types">
+        <item>Без</item>
+        <item>Автоматично</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Обнови гида</string>
+    <string name="t_manage_sources">Управлявай източник</string>
+    <string name="t_sources_priority">Промени източник на приоритет</string>
+    <string name="t_epg_priority">EPG източник приоритет</string>
+    <string name="t_assigned_sources">Възложен източник</string>
+    <string name="t_unassigned_sources">Неназначен източник</string>
+    <string name="t_default_named">По подразбиране (%1$s)</string>
+    <string name="t_default_src">(по подразбиране)</string>
+    <string name="t_add_source">Добави източник</string>
+    <string name="t_epg_sources_note">EPG източниците се задават в настройките на плейлистата</string>
+    <string name="t_source_name">Име на източник</string>
+    <string name="t_time_offset">Времево отместване, h:min</string>
+    <string name="t_default_source">Източник по подразбиране</string>
+    <string name="t_delete_source">Изтрий източника</string>
+    <string name="t_cannot_delete_default">Собственият гид на плейлистата не може да бъде изтрит</string>
+    <string name="t_epg_past_days">Минали дни за съхранение в гида</string>
+    <string name="t_store_desc">Съхранявай описанията на програмите</string>
+    <string name="t_epg_on_playlist">Обновявай при промяна на плейлистите</string>
+    <string name="t_clear_epg">Изчисти гида</string>
+    <string name="t_last_update">Състояние на последната актуализация</string>
+    <string name="t_epg_status">Справочникът е обновен за %1$d канала в %2$s</string>
+    <string name="t_no_guide">Канали без програма</string>
+    <string name="t_no_guide_none">Всички канали имат програма</string>
+    <!-- settings.appearance -->
+    <string name="layout">Оформление</string>
+    <string-array name="layouts">
+        <item>Автоматично</item>
+        <item>Телевизия</item>
+        <item>Мобилно</item>
+    </string-array>
+    <string name="t_pl_group_all">Групиране на каналите по плейлисти в категория \"Всички плейлисти\"</string>
+    <string name="t_logos">Лога</string>
+    <string name="t_language">Език</string>
+    <string name="t_text_size">Размер на текста</string>
+    <string name="t_theme_colors">Цветова тема</string>
+    <string name="t_ui_alpha">Интерфейс прозрачност , %</string>
+    <string name="t_system">Система</string>
+    <string-array name="text_sizes">
+        <item>Малък</item>
+        <item>Среден</item>
+        <item>Голям</item>
+        <item>Много голям</item>
+    </string-array>
+    <string name="t_bg_color">Цвят на фона</string>
+    <string name="t_highlight_color">Акцент</string>
+    <string name="t_selected_text_color">Цвят на селекцията</string>
+    <string name="t_channel_sort">Сортиране на каналите</string>
+    <string name="t_preview">Предварителен преглед</string>
+    <string name="t_name_editor">Редактор за имена на канали</string>
+    <string name="t_show_numbers">Покажи номер на канала</string>
+    <string name="t_show_names">Покажи името на канала</string>
+    <string name="t_two_line_names">Имена на каналите на два реда</string>
+    <string name="t_show_catchup_icon">Покажи иконата за таймшифт в списъка с канали</string>
+    <string name="t_highlight_current_channel">Открои текущия канал с друг цвят</string>
+    <string name="t_two_line_titles">Заглавия на програмите на два реда</string>
+    <string name="t_highlight_now">Открои текущите програми</string>
+    <string name="t_highlight_progress_only">Открои само напредъка</string>
+    <string name="t_now_indicator">Покажи индикатор за текущия час</string>
+    <string name="t_animated_scroll">Анимирано превъртане на каналите</string>
+    <string name="t_stay_on_guide">Остани в ТВ гида при смяна на канала в режим на наслагване</string>
+    <string name="t_back_to_now">Използвай „Назад“ за връщане към текущите програми</string>
+    <string name="t_keep_time">Запазване на часа при смяна на канала</string>
+    <string name="t_info_panel">Инфо панел</string>
+    <string name="t_history_recent">История / скорошни канали</string>
+    <string name="t_menu">Меню</string>
+    <string name="t_clock">Часовник</string>
+    <string name="t_panels_timeout">Панели време, сек</string>
+    <string name="t_black_on_zap">Покажи черен екран при смяна на канала</string>
+    <string name="t_highlight_now_color">Открои текущите програми с цвят</string>
+    <string name="t_dim_past">Затъмни минали програми</string>
+    <string name="t_overlay_mode">Режим на наслагване</string>
+    <string name="t_show_programs">Покажи програмите</string>
+    <string name="t_show_description">Покажи описанието на програмата</string>
+    <string name="t_autoplay_channels">Автоматично пускане на каналите</string>
+    <string name="t_stay_on_list">Остани в списъка при смяна на канала</string>
+    <string name="t_preview_mode">Режим на предварителен преглед</string>
+    <string name="t_animated_transition">Анимиран преход</string>
+    <string name="t_info_on_zap">Покажи инфо панела долу при смяна на канала</string>
+    <string name="t_show_time">Покажи часа</string>
+    <string name="t_show_date">Покажи датата на часовника</string>
+    <string name="t_show_playlist_group">Покажи името на плейлистата и групата</string>
+    <string name="t_desc_on_zap_only">Покажи описанието само при смяна на канала</string>
+    <string name="t_media_props">Показване детайли за медията</string>
+    <string name="t_resolution_labels">Покажи резолюцията на видеото вместо етикети</string>
+    <string name="t_history_days">Дни история</string>
+    <string name="t_history_delay">Забавяне преди добавяне в историята, сек</string>
+    <string name="t_show_current_programs">Покажи текущите програми</string>
+    <string name="t_past_without_catchup">Покажи минали програми без таймшифт</string>
+    <string name="t_recent_count">Брой скорошни канали</string>
+    <string name="t_recent_delay">Забавяне преди добавяне към скорошни канали, сек</string>
+    <string name="t_reorder_buttons">Пренареждане на бутоните</string>
+    <string name="t_visible_buttons">Видими бутони</string>
+    <string name="t_hidden_buttons">Скрити бутони</string>
+    <string name="t_position">Позиция</string>
+    <string name="t_ui_alpha_short">Прозрачност</string>
+    <string name="t_cat_all_playlists">Покажи категорията „Всички плейлисти“</string>
+    <string name="t_cat_favorites">Покажи категорията „Любими“</string>
+    <string name="t_cat_all_channels">Покажи категорията „Всички канали“</string>
+    <string name="t_fuzzy_logo_match">Неточно съвпадение на имената на логата</string>
+    <string name="t_clear_logo_cache">Изчисти лого кеша</string>
+    <string name="t_white">Бял</string>
+    <string-array name="channel_sort">
+        <item>Подред в плейлиста</item>
+        <item>По име</item>
+        <item>По номер</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Горен десен</item>
+        <item>Горен ляв</item>
+        <item>Долен десен</item>
+        <item>Долен ляв</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Нисък</item>
+        <item>Среден</item>
+        <item>Висок</item>
+    </string-array>
+    <string name="t_logos_priority_note">Изберете дали искате да предпочитате лога, посочени в списъците за изпълнение, лога от локалната папка или лога, посочени в Справочника (EPG). Можете да отмените приоритет на лога за отделни плейлисти в настройките на плейлиста.</string>
+    <string name="t_logos_cache_cleared">Лого кеша е изчистен</string>
+    <string name="t_clean_names">Изчистване на имената на каналите</string>
+    <string name="t_clean_names_sub">Без префикси за държава и означения за качество: „FR| TF1 FHD“ се показва като „TF1“</string>
+    <!-- settings.player -->
+    <string name="buffer">Максимален буфер</string>
+    <string name="exo_fallback">Превключи към mpv, ако ExoPlayer не може да декодира</string>
+    <string name="player_engine">Видео плеър</string>
+    <string name="seconds">%1$d сек</string>
+    <string-array name="aspects">
+        <item>Вмести</item>
+        <item>Запълни (изрязване)</item>
+        <item>Разтегни</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Буфер преди пускане</string>
+    <string name="rebuffer">Буфер след засичане</string>
+    <string name="st_buffer">Буфериране</string>
+    <string name="afr">Автоматична честота на кадрите (AFR)</string>
+    <string name="t_buffer">Буфер</string>
+    <string name="t_hardware">Хардуер</string>
+    <string name="t_software">Софтуер</string>
+    <string name="t_audio_decoder">Аудио декодер</string>
+    <string name="t_video_decoder">Видео декодер</string>
+    <string name="t_surround">Избирай аудио записа с обемен звук по подразбиране</string>
+    <string name="t_passthrough">Аудио пропускане</string>
+    <string name="t_tunneling">Тунелно възпроизвеждане</string>
+    <string name="t_external_player">Използвай външен плеър</string>
+    <string name="t_time_jumps">Времеви скокове</string>
+    <string-array name="buffer_presets">
+        <item>Без</item>
+        <item>Малък</item>
+        <item>Среден</item>
+        <item>Голям</item>
+        <item>Много голям</item>
+    </string-array>
+    <string name="t_buffer_note">Размерът на буфера определя колко видео трябва да се изтегли, преди да започне възпроизвеждането. Увеличете го, ако буферирането се случва често. Това може да забави смяната на каналите.</string>
+    <string name="t_audio_dec_note">Пробвайте софтуерния аудио декодер, ако имате проблеми с хардуерния.</string>
+    <string name="t_video_dec_note">Пробвайте софтуерния видео декодер, ако имате проблеми с хардуерния.</string>
+    <string name="t_afr_live">Включи AFR за телевизия на живо</string>
+    <string name="t_afr_vod">Включи AFR за VOD</string>
+    <string name="t_afr_refresh">Променяй честотата на опресняване на екрана</string>
+    <string name="t_afr_5060">Променяй честотата на опресняване само за 50/60 FPS</string>
+    <string name="t_afr_resolution">Променяй резолюцията на екрана</string>
+    <string name="t_afr_delay">Забавяне преди превключване, сек</string>
+    <string name="t_afr_note">Включете, ако искате честотата на опресняване на телевизора да следва видео потока. Възпроизвеждането може да е по-плавно. Някои устройства не са съвместими.</string>
+    <string name="t_jump_bar_back">Скок по лентата за напредък (назад)</string>
+    <string name="t_jump_bar_fwd">Скок по лентата за напредък (напред)</string>
+    <string name="t_jump_rw">Времеви скок с бутона RW</string>
+    <string name="t_jump_ff">Времеви скок с бутона FF</string>
+    <string name="t_n_min">%1$d мин</string>
+    <string name="t_n_sec">%1$d сек</string>
+    <string-array name="external_player">
+        <item>Не</item>
+        <item>Да</item>
+        <item>Само VOD</item>
+    </string-array>
+    <string name="t_live_failover">Същият канал от друг плейлист</string>
+    <string name="t_live_failover_sub">Когато каналът още не работи след повторните опити</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Опции за превъртане</string>
+    <string name="t_rc_rwff">Използвай RW/FF/Пауза за превъртане/пауза по време на гледане с Таймшифт</string>
+    <string name="t_rc_rw_live">Използвай RW за превъртане на live stream с Таймшифт</string>
+    <string name="t_rc_lr">Използвай Ляв/Десен за превъртане по време на гледане с Таймшифт</string>
+    <string name="t_rc_left_live">Използвай Ляв бутон за превъртане назад за live stream с Таймшифт</string>
+    <string name="t_rc_ud">Използвай Надолу/Нагоре за превъртане по време на гледане с Таймшифт</string>
+    <string name="t_rc_down_live">Използвай Надолу за превъртане назад на live stream с Таймшифт</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Дълго OK</string>
+    <string name="km_k_back">Назад</string>
+    <string name="km_k_long_back">Дълго назад</string>
+    <string name="km_k_left">Ляво</string>
+    <string name="km_k_long_left">Дълго ляво</string>
+    <string name="km_k_right">Дясно</string>
+    <string name="km_k_long_right">Дълго дясно</string>
+    <string name="km_k_up">Горе</string>
+    <string name="km_k_long_up">Дълго Горе</string>
+    <string name="km_k_down">Долу</string>
+    <string name="km_k_long_down">Дълго долу</string>
+    <string name="km_k_ch_up">Ст+(Кн+)</string>
+    <string name="km_k_ch_down">Ст-(Кн-)</string>
+    <string name="km_k_vol_up">Сила на звук нагоре</string>
+    <string name="km_k_vol_down">Сила на звук надолу</string>
+    <string name="km_k_mute">Заглуши</string>
+    <string name="km_k_menu">Меню</string>
+    <string name="km_k_long_menu">Дълго Меню</string>
+    <string name="km_k_play">Възпроизвеждане/Пауза</string>
+    <string name="km_k_long_play">Задържан плей/пауза</string>
+    <string name="km_k_stop">Спри</string>
+    <string name="km_k_rw">Връщане назад (RW)</string>
+    <string name="km_k_ff">Бързо превъртане напред (FF)</string>
+    <string name="km_k_record">Запис</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Инфо</string>
+    <string name="km_k_guide">Гид</string>
+    <string name="km_k_red">Червен</string>
+    <string name="km_k_green">Зелен</string>
+    <string name="km_k_yellow">Жълт</string>
+    <string name="km_k_blue">Син</string>
+    <string name="km_restore">Възстанови по подразбиране</string>
+    <string name="km_a_ignore">Игнорирай</string>
+    <string name="km_a_watch">Гледай канал</string>
+    <string name="km_a_watch_start">Гледай отначало</string>
+    <string name="km_a_external">Отвори с външен плеър</string>
+    <string name="km_a_menu">Покажи меню</string>
+    <string name="km_a_groups">Покажи групи</string>
+    <string name="km_a_desc">Покажи описание на програма</string>
+    <string name="km_a_prev_progs">Превъртане до предишни програми</string>
+    <string name="km_a_next_progs">Превъртане до следващи програми</string>
+    <string name="km_a_page_up">Превъртане на страница с канали нагоре</string>
+    <string name="km_a_page_down">Превъртане на страница с канали надолу</string>
+    <string name="km_a_search">Търсене</string>
+    <string name="km_a_settings">Настройки</string>
+    <string name="km_a_ch_options">Опции за канал</string>
+    <string name="km_a_group_options">Опции за група</string>
+    <string name="km_a_movies">Филми</string>
+    <string name="km_a_series">Сериали</string>
+    <string name="km_a_recordings">Записи</string>
+    <string name="km_a_custom_rec">Персонализиран запис</string>
+    <string name="km_a_mylist">Моят лист</string>
+    <string name="km_a_fav">Промени статус на Любими</string>
+    <string name="km_a_fav_manage">Управление на Любими</string>
+    <string name="km_a_lock_manage">Управление на блокирането</string>
+    <string name="km_a_vis_manage">Управление на видимостта</string>
+    <string name="km_a_reorder">Подреди канали</string>
+    <string name="km_a_copy">Копирай канали</string>
+    <string name="km_a_to_player">Назад към плеар</string>
+    <string name="km_a_to_now">Назад към текущи програми</string>
+    <string name="km_a_back">Върни назад</string>
+    <string name="km_a_exit">Изход</string>
+    <string name="km_a_guide_ov">Покажи ТВ гид в режим на наслагване</string>
+    <string name="km_a_guide_groups_ov">Покажи ТВ гид групи в режим на наслагване</string>
+    <string name="km_a_guide_pv">Покажи Тв гид в режим на предварителен преглед</string>
+    <string name="km_a_guide_groups_pv">Покажи Тв гид групи в режим на предварителен преглед</string>
+    <string name="km_a_list_ov">Покажи лист канали в режим на наслагване</string>
+    <string name="km_a_list_groups_ov">Показване на групи от списъци с канали в режим препокриване</string>
+    <string name="km_a_list_pv">Покажи лист канали в режим предварителен преглед</string>
+    <string name="km_a_list_groups_pv">Показване на групи от списъци с канали в режим на преглед</string>
+    <string name="km_a_info_ctrl">Покажи информационен панел и контролен панел</string>
+    <string name="km_a_info">Покажи инфо панел</string>
+    <string name="km_a_ctrl">Покажи контролен панел</string>
+    <string name="km_a_next_ch">Включи следващ канал</string>
+    <string name="km_a_prev_ch">Включи предишен канал</string>
+    <string name="km_a_recent_ch">Включи най-скорошен канал</string>
+    <string name="km_a_info_next">Покажи инфо панел за следващ канал</string>
+    <string name="km_a_info_prev">Покажи инфо панел за предишен канал</string>
+    <string name="km_a_press_ok">Натисни ОК за пускане на канал</string>
+    <string name="km_a_vol_up">Увеличи звук</string>
+    <string name="km_a_vol_down">Намали звук</string>
+    <string name="km_a_mute">Заглуши звук</string>
+    <string name="km_a_play_pause">Възпроизвеждане/пауза</string>
+    <string name="km_a_stop">Спри възроизвеждане</string>
+    <string name="km_a_restart">Рестартирай текущата програма</string>
+    <string name="km_a_live">Отиди на live stream</string>
+    <string name="km_a_history">История</string>
+    <string name="km_a_rec">Пусни/спри записване</string>
+    <string name="km_a_multiview">Мулти изглед</string>
+    <string name="km_a_pip">Картина в картината</string>
+    <string name="km_a_video_tracks">Видео потоци</string>
+    <string name="km_a_audio_tracks">Аудио канали</string>
+    <string name="km_a_audio_offset">Аудио отмесване</string>
+    <string name="km_a_subtitles">Субтитри</string>
+    <string name="km_a_display">Режим на показване</string>
+    <string name="km_a_sleep">Таймер за заспиване</string>
+    <string name="km_restore_q">Да възстановя ли по подразбиране?</string>
+    <string name="km_restore_msg">Ще загубите всички направени промени по дистанционното управление</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Въведи ПИН</string>
+    <string name="pin_wrong">ПИН е грешен. Опитай отново.</string>
+    <string name="pin_new">Въведи нов ПИН</string>
+    <string name="t_change_pin">Промени ПИН кода</string>
+    <string name="t_pin_method">Начин на въвеждане на ПИН</string>
+    <string name="t_keyboard">Клавиатура</string>
+    <string name="t_pin_keep">Не е необходим ПИН след отключване</string>
+    <string name="t_pin_only_channels">Не е необходим само за канали</string>
+    <string name="t_pin_required_for">ПИН се изисква за</string>
+    <string name="t_pin_playlists">Натройки | Плейлисти</string>
+    <string name="t_pin_epg">Натройки | Справочник (EPG)</string>
+    <string-array name="pin_keep">
+        <item>Винаги необходим</item>
+        <item>До превключване на неблокиран канал</item>
+        <item>До следващо стартиране на приложението</item>
+    </string-array>
+    <string name="pin_current">Въведи текущ ПИН</string>
+    <string name="pin_confirm">Потвърди ПИН</string>
+    <string name="pin_mismatch">ПИН не съвпада. Опитай отново.</string>
+    <string name="pin_blocked">Вие сте въвели погрешно ПИН 5 пъти. Опитай отново след %d сек</string>
+    <string name="t_pin_picker">Избор</string>
+    <string name="p_channel_options">Опции за канал</string>
+    <string name="p_group_options">Опции за група</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Записи</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Покажи първо любимите канали</string>
+    <string name="t_search_history">Покажи история на търсенето</string>
+    <string name="t_search_past">Покажи последните програми без таймшифт</string>
+    <string name="t_voice_search">Предпочитам гласово търсене</string>
+    <string name="t_default_action">Действие по подразбиране</string>
+    <string name="t_popup_timeout">Popup timeout, сек</string>
+    <string name="t_wake_sleep">Събуди от спящ режим</string>
+    <string name="t_vod_next">Автоматично пускане на следващия епизод</string>
+    <string name="t_search_stay">Остани на екрана за търсене, когато сменяш канали</string>
+    <string name="t_still_watching">Питай „Още ли гледате?“ след 3 епизода</string>
+    <string name="t_api_keys">API ключове</string>
+    <string name="t_api_keys_note">По избор и изключено, докато е празно. С ваш собствен ключ за TMDB, OMDb или OpenSubtitles заглавията, които отваряте, се търсят там за липсващи данни и субтитри.</string>
+    <string name="t_auto_skip">Автоматично пропускане на интро, обобщения и прегледи</string>
+    <string name="t_online_segments">Търсене на части за пропускане онлайн (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Версия</string>
+    <string name="a_auto_update">Авто обновяване на проложение</string>
+    <string name="a_privacy">Политика за поверителност</string>
+    <string name="a_device_name">Име на устройството</string>
+    <string name="a_license">Лиценз</string>
+    <string name="a_author">Автор</string>
+    <!-- wizard -->
+    <string name="wz_type">Тип плейлист</string>
+    <string name="wz_next">Следващ</string>
+    <string name="wz_back">Назад</string>
+    <string name="wz_server">Адрес на сървъра</string>
+    <string name="wz_include_live">Включително ТВ канали</string>
+    <string name="wz_include_vod">Добави VOD</string>
+    <string name="wz_m3u_address">Плейлиста URL</string>
+    <string name="wz_loading">Работи се…</string>
+    <string name="wz_failed">Грешка</string>
+    <string name="wz_loaded">Листата е готова</string>
+    <string name="wz_channels">Канали: %1$d</string>
+    <string name="wz_movies">Филми: %1$d</string>
+    <string name="wz_series">Сериали: %1$d</string>
+    <string name="wz_name">Име на плейлистата</string>
+    <string name="wz_apply">Приложи</string>
+    <string name="wz_m3u">M3U плейлист</string>
+    <string name="wz_enter_url">Въведи URL</string>
+    <string name="wz_paste">Постави от clipboard</string>
+    <string name="wz_paste_playlist_url">Постави URL адрес на плейлистата</string>
+    <string name="wz_paste_playlist_url_sub">Можете да промените URL адреса на плейлистата, ако форматът му е подобен</string>
+    <string name="wz_use_default_source">Използвай източник по подразбиране</string>
+    <string name="wz_tv_list">ТВ плейлиста</string>
+    <string name="wz_vod_list">VOD плейлиста (без ТВ канали)</string>
+    <string name="wz_local">Посочи локален плейлист</string>
+    <string name="wz_failed_sub">Стана грешка по време на обработката на плейлистата. Уверете се, че сте въвели правилно данните и проверете вашата интернет връзка.</string>
+    <string name="wz_epg_url">EPG URL</string>
+    <string name="wz_epg_sub">Въведете URL адрес за EPG за плейлистата. Можете да го добавите или смените по-късно в настройките. Само XMLTV форматът е подържан.</string>
+    <string name="wz_continue">Продължи</string>
+    <string name="wz_m3u_desc">Връзка към плейлист или файл на това устройство</string>
+    <string name="wz_xtream_desc">Сървър, потребителско име и парола от доставчика</string>
+    <string name="wz_stalker_desc">Адрес на портала и MAC адрес на приемник</string>
+    <string name="wz_jellyfin_desc">Вашите филми и сериали от Jellyfin сървър</string>
+    <string name="wz_required">Задължително</string>
+    <string name="wz_pick_one">Изберете поне едно</string>
+    <string name="wz_m3u_or_file">Въведете адрес или изберете файл</string>
+    <string name="wz_step">Стъпка %1$d от %2$d</string>
+    <string name="wz_show_password">Показване на паролата</string>
+    <string name="wz_hide_password">Скриване на паролата</string>
+    <string name="wz_clear">Изчистване</string>
+    <!-- dialogs -->
+    <string name="f_all_files">За да работи приложението правилно, моля, позволете на %s достъп до всички файлове</string>
+    <string name="r_watch_later">Гледай по-късно</string>
+    <string name="r_dismiss">Отхвърли</string>
+    <string name="dont_show_again">Не показвай отново</string>
+    <string name="exact_alarms_q">За да работи приложението правилно, моля, позволете на Teluma да задава аларми и напомняния</string>
+    <string name="overlay_q">За да работи приложението правилно, моля, позволете на Teluma да се показва върху други приложения</string>
+    <!-- sport -->
+    <string name="sport">Спорт</string>
+    <string name="sp_all">Всички спортове</string>
+    <string name="sp_my_teams">Моите отбори</string>
+    <string name="sp_scores_yesterday">Вчерашни резултати</string>
+    <string name="sp_scores_today">Днешни резултати</string>
+    <string name="sp_scores_tomorrow">Утрешни мачове</string>
+    <string name="sp_live">На живо</string>
+    <string name="sp_later">По-късно днес</string>
+    <string name="sp_in_guide">В ТВ гида</string>
+    <string name="sp_others">Други</string>
+    <string name="sp_scores">Резултати</string>
+    <string name="sp_football">Футбол</string>
+    <string name="sp_rugby">Ръгби</string>
+    <string name="sp_tennis">Тенис</string>
+    <string name="sp_motor">Моторни спортове</string>
+    <string name="sp_basketball">Баскетбол</string>
+    <string name="sp_hockey">Хокей на лед</string>
+    <string name="sp_american_football">Американски футбол</string>
+    <string name="sp_baseball">Бейзбол</string>
+    <string name="sp_cycling">Колоездене</string>
+    <string name="sp_golf">Голф</string>
+    <string name="sp_combat">Бойни спортове</string>
+    <string name="sp_handball">Хандбал</string>
+    <string name="sp_volleyball">Волейбол</string>
+    <string name="sp_athletics">Лека атлетика</string>
+    <string name="sp_winter">Зимни спортове</string>
+    <string name="sp_other">Други спортове</string>
+    <string name="sp_l_f1">Формула 1</string>
+    <string name="sp_l_tests">Тестови мачове по ръгби</string>
+    <string name="sp_l_rwc">Световна купа по ръгби</string>
+    <string name="sp_showing">ПОКАЗВА ГО</string>
+    <string name="sp_maybe">МОЖЕ БИ</string>
+    <string name="sp_no_channel">Няма намерен канал</string>
+    <string name="sp_showing_on">Показва го: %s</string>
+    <string name="sp_maybe_on">Може би: %s</string>
+    <string name="sp_no_channel_long">Изглежда нито един от вашите канали не показва този мач.</string>
+    <string name="sp_final">Завършен</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Няма спорт в ТВ гида до края на деня</string>
+    <string name="sp_empty_mine">Нищо за вашите отбори. Следвайте отбор от негов мач (задръжте OK) или от „Настройки › Спорт“.</string>
+    <string name="sp_empty_scores">Няма мачове от вашите лиги в този ден</string>
+    <string name="sp_scores_failed">Някои резултати не можаха да се обновят</string>
+    <string name="sp_loading">Зареждане…</string>
+    <string name="sp_watch_on">Гледай по %s</string>
+    <string name="sp_follow">Следвай %s</string>
+    <string name="sp_unfollow">Спри да следваш %s</string>
+    <string name="sp_followed">Следвате %s</string>
+    <string name="sp_unfollowed">Вече не следвате %s</string>
+    <string name="sp_channels">Канали</string>
+    <string name="sp_settings_scores">Резултати и програма от интернет</string>
+    <string name="sp_settings_privacy">Изтегля публични резултати и програма на мачовете от ESPN за избраните от вас лиги, от вчера до утре, само докато „Спорт“ е на екрана. Така ESPN вижда вашия IP адрес, версията на приложението и кои лиги и дни се разглеждат. Нищо за вашите плейлисти или канали не се изпраща.</string>
+    <string name="sp_settings_leagues">Лиги</string>
+    <string name="sp_settings_leagues_n">Избрани: %d</string>
+    <string name="sp_settings_teams">Любими отбори</string>
+    <string name="sp_settings_teams_none">Нищо</string>
+    <string name="sp_settings_add_team">Добави отбор</string>
+    <string name="sp_settings_team_name">Име на отбора, както е изписано в ТВ гидовете</string>
+    <string name="sp_settings_remove_team_q">Да спрете ли да следвате %s?</string>
+    <string name="sp_settings_remove">Премахни</string>
+    <string name="sp_settings_show_menu">Покажи „Спорт“ в главното меню</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin сървър</string>
+    <string name="jf_looking">Търсене на Jellyfin сървъри в мрежата ви …</string>
+    <string name="jf_none_found">Нито един сървър не отговори. В същата мрежа ли е? Можете да въведете адреса му.</string>
+    <string name="jf_type_address">Въведи адреса</string>
+    <string name="jf_type_address_sub">например 192.168.1.10:8096</string>
+    <string name="jf_search_again">Търси отново</string>
+    <string name="jf_checking">Проверка на сървъра …</string>
+    <string name="jf_no_server_at">Няма Jellyfin сървър на %1$s (%2$s)</string>
+    <string name="jf_sign_in">Вход в Jellyfin</string>
+    <string name="jf_quick">Бърза Връзка</string>
+    <string name="jf_quick_sub">въведете код в Jellyfin на телефона: не е нужно да въвеждате парола тук</string>
+    <string name="jf_user_password">Потребителско име и парола</string>
+    <string name="jf_quick_note">В Jellyfin на телефона или компютъра: вашият профил &gt; Бърза Връзка, след това въведете този код.</string>
+    <string name="jf_waiting">Изчакване …</string>
+    <string name="jf_quick_off">Бързата връзка е изключена на сървъра (Табло &gt; Общи): използвайте паролата.</string>
+    <string name="jf_signed_in_as">Влязъл като %1$s</string>
+    <string name="jf_sign_in_failed">Неуспешен вход: %1$s</string>
+    <string name="jf_refused">Сървърът отказа входа (401).</string>
+    <string name="jf_libraries">Библиотеки</string>
+    <string name="jf_err_unreachable">Сървърът е недостъпен: %1$s</string>
+    <string name="jf_err_http">грешка на сървъра (HTTP %1$d)</string>
+    <string name="jf_err_not_found">сървърът не е намерен</string>
+    <string name="jf_err_refused">връзката е отказана</string>
+    <string name="jf_err_timeout">няма отговор</string>
+    <string name="jf_err_network">проблем с мрежата</string>
+    <string name="jf_err_not_jellyfin">не е Jellyfin сървър</string>
+    <string name="jf_err_session">Входът в Jellyfin вече не е валиден: влезте отново от „Настройки &gt; Плейлисти“.</string>
+    <string name="jf_settings">Параметри на Jellyfin</string>
+    <string name="jf_account">Акаунт</string>
+    <string name="jf_sign_in_again">Влез отново</string>
+    <string name="jf_transcode">Винаги прекодирай</string>
+    <string name="jf_transcode_sub">сървърът преобразува всяко видео (за приставка, която не може да пусне някои файлове)</string>
+    <string name="jf_favs">Моят лист и любимите в Jellyfin</string>
+    <string name="jf_favs_sub">синхронизирани</string>
+    <string name="jf_max_bitrate">Максимален битрейт</string>
+    <string name="jf_no_limit">Без ограничение</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Над него сървърът преобразува видеото в по-лек поток (сървър през интернет или слаб Wi-Fi)</string>
+    <string name="jf_no_library">Няма библиотека с филми или сериали</string>
+    <string name="jf_phone_quick">Вход с Бърза Връзка на телевизора</string>
+    <string name="jf_phone_quick_code">Код за бързо свързване: %1$s. Въведете го в Jellyfin (вашият профил &gt; Бърза Връзка), след това завършете на телевизора.</string>
+    <string name="jf_phone_need_server">Първо въведете адреса на сървъра</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Канали: %1$d, филми: %2$d, сериали: %3$d</string>
+    <string name="ps_phone_setup">Управление от телефона</string>
+    <string name="ps_phone_setup_sub">сканирайте QR код: добавяйте, редактирайте или премахвайте плейлисти</string>
+    <string name="ps_scan_wizard">Или сканирайте с телефона, за да добавите плейлистата от него</string>
+    <string name="ps_scan_note">Сканирайте с камерата на телефона (същата Wi-Fi мрежа като телевизора). Страницата работи, докато този екран е отворен; кодът се сменя след всяко потвърждение.</string>
+    <string name="ps_no_network">Този телевизор няма мрежов адрес.</string>
+    <string name="ps_phone_busy">Проверка на плейлистите, изпратени от телефона…</string>
+    <string name="ps_phone_applied">Запазено от телефона. Сканирайте новия код за други промени.</string>
+    <string name="ps_web_intro">Добавяйте и управлявайте плейлистите от този телефон. Нищо не се променя на телевизора, докато не натиснете „Потвърди“.</string>
+    <string name="ps_undo">Отмени</string>
+    <string name="ps_up">Нагоре</string>
+    <string name="ps_down">Надолу</string>
+    <string name="ps_validate">Потвърди</string>
+    <string name="ps_checking">Проверка на плейлистите…</string>
+    <string name="ps_done">Запазено на телевизора. QR кодът се смени: сканирайте го отново за други промени.</string>
+    <string name="ps_done_wizard">Запазено на телевизора, който вече показва плейлистата. Сканирайте QR кода отново за други промени.</string>
+    <string name="ps_rescan">Сканирайте отново QR кода, показан на телевизора.</string>
+    <string name="ps_pass_keep">оставете празно, за да се запази</string>
+    <string name="ps_new">нова</string>
+    <string name="ps_to_delete">ще бъде изтрита</string>
+    <string name="ps_changed">променена</string>
+    <string name="ps_detected">Разпозната като %1$s</string>
+    <string name="ps_none">Все още няма плейлиста.</string>
+    <string name="ps_local">файл на телевизора</string>
+    <string name="ps_edit">Редактирай</string>
+    <string name="ps_close">Затвори</string>
+    <string name="ps_failed_some">Нищо не е променено: поправете плейлистите, отбелязани в червено.</string>
+    <string name="ps_unreachable">Телевизорът не е достъпен. Все още ли показва QR кода на екрана?</string>
+    <string name="ps_edit_hint">Изберете плейлиста, за да я редактирате, или добавете нова.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d промяна още не е потвърдена</item>
+        <item quantity="other">%d промени още не са потвърдени</item>
+    </plurals>
+    <string name="ps_nothing">Няма промени за потвърждаване.</string>
+    <string name="ps_err_required">%1$s: задължително</string>
+    <string name="ps_err_url">%1$s: невалиден адрес</string>
+    <string name="ps_err_mac">Това не е MAC адрес (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Включете ТВ канали, VOD или и двете</string>
+    <string name="ps_err_stale">Междувременно плейлистите на телевизора се промениха: презаредете тази страница.</string>
+    <string name="ps_err_soon">Все още не е налично в тази версия</string>
+    <string name="ps_err_type">Неизвестен тип плейлиста</string>
+    <string name="ps_err_too_many">Твърде много плейлисти</string>
+    <string name="ps_err_too_long">Едно поле е твърде дълго</string>
+    <!-- updater -->
+    <string name="upd_check">Проверка за актуализации</string>
+    <string name="upd_none">Няма налична актуализация</string>
+    <string name="upd_update">Обнови приложението</string>
+    <string name="upd_new_version">Нова версия %s е налична</string>
+    <string name="upd_downloading">Изтегляне на новата версия…</string>
+    <string name="upd_download_failed">Неуспешно изтегляне на apk-файла</string>
+    <string name="upd_install_failed">Неуспешно инсталиране на apk-файл. Опитайте ръчно обновяване.</string>
+    <string name="upd_allow_unknown">Моля, позволете инсталациране на проложения от неизвестни източници</string>
+    <!-- dns -->
+    <string name="private_dns">Частен DNS</string>
+    <string name="dns_off">Изкл.</string>
+    <string name="dns_off_sub">обикновен DNS от рутера: използвайте с Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Автоматично</string>
+    <string name="dns_auto_sub">по подразбиране в Android: криптиран, когато DNS на мрежата го позволява</string>
+    <string name="dns_providers">Доставчици</string>
+    <string name="dns_without">Без доставчик</string>
+    <string name="dns_other">Друг доставчик</string>
+    <string name="dns_other_sub">името на хоста му за DNS-over-TLS (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">Име на хоста за DNS-over-TLS</string>
+    <string name="dns_invalid">Това не е име на хост (например dns.adguard-dns.com)</string>
+    <string name="dns_note">Ако устройството загуби интернет след промяна, името на хоста е грешно или доставчикът не работи: изберете друг или „Изкл.“. Промяната използва мрежово отстраняване на грешки.</string>
+    <string name="dns_set">Частен DNS: %1$s</string>
+    <string name="dns_ads">блокира реклами и тракери</string>
+    <string name="dns_family">реклами, тракери и сайтове за възрастни</string>
+    <string name="dns_ads_nolog">реклами и тракери, без логове</string>
+    <string name="dns_malware">блокира злонамерени сайтове</string>
+    <string name="dns_fast">бърз, не блокира нищо</string>
+    <string name="dns_nothing">не блокира нищо</string>
+    <string name="allow_debugging">Да се разреши ли отстраняването на грешки през USB?</string>
+    <string name="allow_debugging_msg">Устройството пита „Да се разреши ли отстраняването на грешки през USB?“ за %1$s: отметнете „Винаги да се разрешава от този компютър“ и натиснете OK.\n\nНяма прозорец? „Опции за програмисти“ &gt; „Отмяна на упълномощ. за отстр. на грешки през USB“, след това опитайте отново.</string>
+    <string name="adb_off_title">Мрежовото отстраняване на грешки е изключено</string>
+    <string name="adb_off_msg">Частният DNS се променя през собствения порт за отстраняване на грешки на това устройство (%1$d).\n\nНастройки &gt; Система &gt; Информация: натиснете „Компилация на операционната система на Android TV“ 7 пъти, след това в „Опции за програмисти“ включете отстраняването на грешки „През USB“ и „Мрежово отстраняване на грешки“ (на някои устройства: „ADB през мрежата“).</string>
+    <string name="open_developer_options">Отвори „Опции за програмисти“</string>
+    <string name="did_not_work">Не се получи</string>
+    <string name="adb_failed_msg">%1$s.\n\nОпитайте отново и приемете „Да се разреши ли отстраняването на грешки през USB?“ (отметнете „Винаги да се разрешава от този компютър“). Ако устройството вече не го показва: „Опции за програмисти“ &gt; „Отмяна на упълномощ. за отстр. на грешки през USB“, след това опитайте отново.</string>
+    <string name="adb_not_accepted">Запитването за отстраняване на грешки не беше прието</string>
+    <string name="adb_refused">Запитването за отстраняване на грешки беше отказано</string>
+    <string name="adb_no_answer">Устройството не отговори</string>
+    <string name="wd_title">Безжично отстраняване на грешки</string>
+    <string name="wd_step1">1. Включете безжичното отстраняване на грешки</string>
+    <string name="wd_step1_sub">Опции за програмисти &gt; Безжично отстраняване на грешки, през Wi-Fi. Няма опции за програмисти? Настройки &gt; Всичко за телефона: докоснете 7 пъти „Номер на компилацията“.</string>
+    <string name="wd_step2">2. Докоснете „Сдвояване на устройството с код за сдвояване“</string>
+    <string name="wd_step2_sub">Не затваряйте прозореца, докато въвеждате кода: използвайте разделен екран или отговорете на известието.</string>
+    <string name="wd_step3">3. Въведете кода за сдвояване</string>
+    <string name="wd_searching">Търсене на порта за сдвояване…</string>
+    <string name="wd_port_found">Намерен е порт за сдвояване: %1$d</string>
+    <string name="wd_code">Код за сдвояване</string>
+    <string name="wd_port">Порт (числото след двоеточието)</string>
+    <string name="wd_notify">Въведете кода за сдвояване от прозореца за сдвояване.</string>
+    <string name="wd_pairing">Сдвояване…</string>
+    <string name="wd_wrong_code">Грешен код за сдвояване: проверете го и опитайте отново.</string>
+    <string name="wd_no_pairing">Прозорецът за сдвояване е затворен или портът му се е променил: докоснете отново „Сдвояване на устройството с код за сдвояване“.</string>
+    <string name="wd_off">Безжичното отстраняване на грешки е изключено: включете го отново в опциите за програмисти.</string>
+    <string name="wd_no_wifi">Частният DNS се променя чрез безжичното отстраняване на грешки, което изисква Wi-Fi: свържете се с Wi-Fi и опитайте отново.</string>
+    <string name="wd_bad_code">Кодът за сдвояване има 6 цифри.</string>
+    <string name="wd_failed">Безжичното отстраняване на грешки не проработи (%1$s). Отворете отново прозореца за сдвояване и опитайте пак.</string>
+    <string name="dns_grant">Или веднъж от компютър (след това отстраняване на грешки вече не е нужно): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Кеш</string>
+    <string name="c_images">Изображения (лога и постери)</string>
+    <string name="c_epg">Данни на ТВ гида</string>
+    <string name="c_updates">Изтеглени актуализации</string>
+    <string name="c_temp">Временни файлове</string>
+    <string name="c_total">Общо</string>
+    <string name="c_clear">Изчисти</string>
+    <string name="c_clear_all">Изчисти всичко</string>
+    <string name="c_clear_q">Изчистване: %1$s?</string>
+    <string name="c_kept">Плейлистите, настройките, любимите, историята, Моят лист, напомнянията и записите се запазват.</string>
+    <string name="c_epg_again">ТВ гидът се обновява отново веднага след това.</string>
+    <string name="c_image_limit">Размер на кеша за изображения</string>
+    <string name="c_auto">Автоматично (%1$s)</string>
+    <string name="c_cleared">Кешът е изчистен</string>
+    <!-- terms -->
+    <string name="terms_title">Условия за ползване</string>
+    <string name="terms_text">Моля, прочетете тези Условия за ползване, преди да използвате Teluma. Като използвате приложението, вие ги приемате. Ако не ги приемате, не използвайте приложението.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Медиен плеър и нищо повече&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma е само медиен плеър. То не предоставя, не хоства, не продава и не разпространява никакви канали, потоци или друго съдържание и не е свързано с никой доставчик на съдържание. За да гледате каквото и да е, добавяте собствени плейлисти, телевизионни гидове и сървъри. Teluma не одобрява използването на незаконни източници на съдържание.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Безплатно и с отворен код&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma е безплатно: няма нищо за купуване, няма абонамент, няма реклами и всяка функция е достъпна за всички. То е свободен софтуер под лиценза MIT License: можете да го използвате, копирате, променяте и споделяте съгласно този лиценз. Изходният код и файлът LICENSE се намират на https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Вашата отговорност&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Единствено вие носите отговорност за това, което добавяте в Teluma, и за това, което гледате или записвате с него. Използвайте само източници, които имате право да използвате, и спазвайте законите на своята страна. Не използвайте Teluma, за да гледате, записвате или споделяте съдържание без разрешението на притежателите на правата върху него.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Вашата поверителност&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma не събира лични данни и не изпраща статистика. То се свързва само с плейлистите, телевизионните гидове, сървърите и изображенията, които добавяте, както и с git.thoxy.xyz за проверка за актуализации, когато автоматичното обновяване е включено. Вашите плейлисти, настройки и история остават на вашето устройство. Ако въведете собствени API ключове за TMDB, OMDb или OpenSubtitles или включите онлайн търсенето на части за пропускане (IntroDB), всичко изключено по подразбиране, заглавията на филмите и сериалите, които отваряте, или техните IMDb идентификатори се търсят в тези услуги. Маркер за интро се изпраща до IntroDB само ако решите да го споделите.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Услуги на трети страни&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Плейлистите, телевизионните гидове и сървърите, които добавяте, се поддържат от други хора. За тях важат собствените им условия и Teluma няма контрол върху това какво предлагат, колко добре работят и дали ще останат достъпни.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Без гаранция&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma се предоставя „както е“, без каквато и да е гаранция, изрична или подразбираща се, включително за годност за определена цел. Възможно е да не работи с всеки източник или устройство и може да спре да работи по всяко време.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ограничаване на отговорността&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Доколкото законът позволява, авторите на Teluma не носят отговорност за каквито и да е вреди или загуби, произтичащи от използването на приложението или на съдържанието, достъпно чрез него. Нищо в тези Условия не ограничава права, чието ограничаване не е позволено от законите на вашата страна.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Авторски права&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma не съхранява и не хоства медийно съдържание. Ако смятате, че даден поток нарушава вашите права, свържете се с доставчика, който го предоставя. Въпроси относно самото приложение можете да изпращате чрез https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Промени&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Тези Условия може да се променят с нови версии на Teluma. Ако се променят съществено, приложението ще ги покаже отново, за да можете да ги прочетете и приемете.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Език&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Тези Условия са преведени за удобство. При разлики между версиите предимство има версията на английски език.</string>
+    <string name="terms_confirm">С натискането на „Приемам“ потвърждавате, че сте прочели тези Условия и сте съгласни с тях.</string>
+    <string name="terms_accept">Приемам</string>
+    <string name="terms_decline">Отхвърли и излез</string>
+    <string name="a_terms">Условия за ползване</string>
+    <string name="privacy_text">Teluma няма акаунт, анализи и реклами. То не събира лични данни и не изпраща нищо за вас или за начина, по който го използвате, нито на своите автори, нито на когото и да било друг.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Какво остава на вашето устройство&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma съхранява на вашето устройство: вашите плейлисти и акаунтите, които въвеждате за тях, телевизионните гидове и списъците с канали, филми и сериали, любимите ви, „Моят лист“, историята и напредъка на гледане, напомнянията, вашите настройки, мрежовите хранилища, които настройвате (с паролите им), SSH ключа на приложението и кеш с изображения и данни на гида. Всичко това остава в личното хранилище на приложението; записите и архивите отиват в папката, която изберете. Деинсталирането на Teluma или изчистването на данните му изтрива всичко. Архивният файл съдържа вашите плейлисти с техните акаунти и вашите настройки: пазете го на сигурно място.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Мрежови връзки&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma се свързва само с: плейлистите, телевизионните гидове, потоците и изображенията (лога, плакати), които добавяте, на адресите, които те посочват; git.thoxy.xyz, за да проверява за актуализации и да ги изтегля, когато автоматичното обновяване е включено или когато проверите сами; мрежовите хранилища (SMB, SFTP) и сървърите Jellyfin, които настройвате. Като всеки уебсайт, тези сървъри виждат IP адреса на устройството ви и какво изисква то.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Допълнителни услуги&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Тези услуги се използват само когато ги включите или въведете собствен ключ: ESPN – за резултатите в раздел „Спорт“; TMDB, OMDb и OpenSubtitles – за информация за филми и сериали и за субтитри; IntroDB и SkipMe.db – за откриване на интрота и надписи, които да бъдат пропуснати. Teluma им изпраща само това, което е нужно за търсенето (заглавие, година, лига), и се прилагат собствените им политики за поверителност.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Настройка от телефон&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Докато на екрана се показва QR кодът за настройка от телефон, Teluma поддържа малка уеб страница във вашата локална мрежа. Тя може да се отвори само чрез тайния адрес от QR кода, който се сменя всеки път, и спира, щом QR кодът изчезне.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Контакт&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Въпроси за тази политика или приложението: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Промени&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Тази политика може да се променя с новите версии на Teluma. Актуалната версия винаги е в „Настройки &gt; Относно“.</string>
+    <!-- mobile -->
+    <string name="m_more">Още</string>
+    <string name="m_exit_fullscreen">Изход от цял екран</string>
+    <string name="m_volume">Сила на звука</string>
+    <string name="m_brightness">Яркост</string>
+    <string name="m_speed">Скорост на възпроизвеждане</string>
+    <string name="m_speed_normal">Нормална</string>
+    <string name="m_rewind">Назад с %1$d с</string>
+    <string name="m_forward">Напред с %1$d с</string>
+    <string name="m_schedule">Програма</string>
+    <string name="m_next">Следва</string>
+    <string name="m_episodes">Епизоди</string>
+    <string name="m_categories">Категории</string>
+    <string name="m_find_category">Търсене на категория</string>
+</resources>

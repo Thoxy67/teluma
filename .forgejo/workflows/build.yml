@@ -1,0 +1,123 @@
+# Every push: version check, lint, unit tests and the release APKs (one per ABI).
+# A release is published only when a version tag is pushed: set appVersion (major.minor.fixes; versionCode follows) in
+# app/build.gradle.kts, commit, then `git tag v<appVersion> && git push origin v<appVersion>`.
+# Pushes to main (and running the workflow by hand on main) only build.
+# The release holds Teluma-<versionName>-<abi>.apk for arm64, armv7, x86_64, x86 and universal (every ABI), and SHA256SUMS.txt:
+# what Teluma's self-updater installs from. versionCode (from appVersion) must be higher than at the previous v* tag.
+#
+# Secrets (scripts/ci-secrets.sh sets them): SIGNING_KEYSTORE_B64 (base64 -w0 of the release keystore, alias
+# teluma) and SIGNING_STORE_PASSWORD; optional RELEASE_TOKEN. The APK's certificate must be the one of
+# scripts/release-cert.sha256, or nothing is published: an APK signed with another key does not install
+# over the copies already installed.
+# The key is only unpacked to publish (never for pull requests).
+# Runner label: repository variable FORGEJO_RUNNER (default "docker").
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    # text and pictures change nothing in the app
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # pinned downloads, checked by sha256 (bump them together)
+  JDK_URL: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz
+  JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
+  SDK_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+  SDK_TOOLS_SHA256: 7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
+
+jobs:
+  apk:
+    runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
+    container:
+      image: node:22-bookworm
+    timeout-minutes: 45
+    env:
+      ANDROID_HOME: /root/android-sdk
+      JAVA_HOME: /root/jdk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /root/android-sdk
+            /root/jdk
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          # fixed key (hashFiles crashes on this runner): bump it when the SDK, JDK or Gradle versions change
+          key: android-37-bt36-jdk21.0.13.1-gradle9.9.1-v1
+          restore-keys: android-
+
+      - name: JDK 21 and Android SDK
+        run: |
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends unzip python3 ca-certificates curl >/dev/null
+          if [ ! -x "$JAVA_HOME/bin/java" ]; then
+            curl -sSfL -o /tmp/jdk.tgz "$JDK_URL"
+            echo "$JDK_SHA256  /tmp/jdk.tgz" | sha256sum -c -
+            mkdir -p "$JAVA_HOME" && tar xzf /tmp/jdk.tgz --strip-components=1 -C "$JAVA_HOME"
+          fi
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then
+            curl -sSfL -o /tmp/clt.zip "$SDK_TOOLS_URL"
+            echo "$SDK_TOOLS_SHA256  /tmp/clt.zip" | sha256sum -c -
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            unzip -q /tmp/clt.zip -d "$ANDROID_HOME/cmdline-tools" && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          export PATH="$JAVA_HOME/bin:$PATH"
+          (yes || true) | "$SDKM" --licenses >/dev/null || true   # yes ends with SIGPIPE (141) under pipefail
+          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" >/dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Version check (and, for a tag, that it matches versionName)
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/version.py check "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
+
+      - name: Signing key (publishing only)
+        if: github.event_name != 'pull_request' && steps.version.outputs.new == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ]; then
+            (umask 077; echo "$KEYSTORE_B64" | base64 -d > "$HOME/release.jks")
+            echo "SIGNING_STORE_FILE=$HOME/release.jks" >> "$GITHUB_ENV"; echo "release key installed"
+          else echo "::warning::secrets SIGNING_KEYSTORE_B64 / SIGNING_STORE_PASSWORD not set: the APK is built but no release is published"; fi
+
+      # libmpv + ffmpeg make each APK 25-32 MB: R8 and packaging fit in the 4 GB heap of gradle.properties
+      - name: Lint, tests, release APKs
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
+
+      - name: Publish the release (new version tag)
+        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v') && steps.version.outputs.new == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          DIR=app/build/outputs/apk/release
+          # not a failure: the build is fine, there is just no key to sign a release with yet
+          if [ ! -f "$HOME/release.jks" ]; then
+            echo "::warning::not published: the secrets SIGNING_KEYSTORE_B64 and SIGNING_STORE_PASSWORD are missing. Run scripts/ci-secrets.sh, then run this workflow again (Actions > Build > Run workflow)."
+            exit 0
+          fi
+          rm -f "$HOME/release.jks"
+          # every APK must be signed with the release key, whatever the secrets held
+          WANT=$(tr -d ' \n' < scripts/release-cert.sha256)
+          for ABI in arm64-v8a armeabi-v7a x86_64 x86 universal; do
+            APK="$DIR/app-$ABI-release.apk"
+            GOT=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            if [ "$GOT" != "$WANT" ]; then
+              echo "::error::$APK is signed with $GOT, not the release key ($WANT): not published. Run scripts/ci-secrets.sh again."; exit 1
+            fi
+          done
+          python3 scripts/version.py release "$DIR" "${{ github.ref_name }}"

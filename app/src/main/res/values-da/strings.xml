@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/da.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">I dag</string>
+    <string name="yesterday">I går</string>
+    <string name="tomorrow">I morgen</string>
+    <string name="err_login">Forkert brugernavn eller adgangskode</string>
+    <string name="favorites">Favoritter</string>
+    <string name="recent">Senest set</string>
+    <string name="sync_running">En opdatering kører allerede</string>
+    <string name="updating_playlist">Opdaterer %1$s…</string>
+    <string name="updating_vod">%1$d kanaler · indlæser film og serier…</string>
+    <string name="count_info">%1$d kanaler · %2$d film/episoder</string>
+    <string name="updating_epg">Opdaterer TV guide (%1$d/%2$d)…</string>
+    <string name="about">Om</string>
+    <string name="add_playlist">Tilføj afspilningsliste</string>
+    <string name="aspect">Billedformat</string>
+    <string name="audio_track">Lydspor</string>
+    <string name="back_again">Tryk på Tilbage igen for at afslutte</string>
+    <string name="delete">Slet</string>
+    <string name="done">Færdig</string>
+    <string name="epg_sources">EPG kilder</string>
+    <string name="groups">Grupper</string>
+    <string name="loading">Indlæser…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Film</string>
+    <string name="no_file_picker">Ingen filvælger på denne enhed</string>
+    <string name="off">Fra</string>
+    <string name="on">Til</string>
+    <string name="password">Kodeord</string>
+    <string name="player">Afspiller</string>
+    <string name="search">Søg</string>
+    <string name="series">Serier</string>
+    <string name="settings">Indstillinger</string>
+    <string name="sleep_timer">Sove-timer</string>
+    <string name="subtitles">Undertekster</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV guide</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Brugernavn</string>
+    <string name="video_track">Videokvalitet</string>
+    <string name="welcome">Start med at tilføje din afspilningsliste</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC adresse</string>
+    <string name="serial_number">Serie nummer</string>
+    <string name="device_id">Enheds ID</string>
+    <string name="optional">valgfri</string>
+    <string name="err_playlist_processing">En fejl er opstået under processen af afspilningslisten. Tjek at du har indtastet korrekt og at der er internet forbindelse.</string>
+    <string name="err_server_data">Kunne ikke hente data fra serveren</string>
+    <string name="audio_delay">Lydforsinkelse</string>
+    <string name="history">Historie</string>
+    <string name="welcome_title">%1$s leverer ikke noget indhold</string>
+    <string name="playlists_menu">Afspilningslister</string>
+    <string name="st_epg">EPG (TV guide)</string>
+    <string name="st_appearance">Udseende</string>
+    <string name="st_playback">Afspiller</string>
+    <string name="st_remote">Fjernstyring</string>
+    <string name="st_advanced">Andet</string>
+    <string name="multiview">Multi-view</string>
+    <string name="st_parental">Forældrekontrol</string>
+    <string name="t_may_not_work">Virker muligvis ikke på alle enheder</string>
+    <string name="t_not_set">Ikke angivet</string>
+    <string name="t_enable_playlist">Aktivér afspilningslisten</string>
+    <string name="t_update_options">Opdaterings indstillinger</string>
+    <string name="t_update_interval">Opdateringsinterval i timer</string>
+    <string name="t_none">Ingen</string>
+    <string name="t_update_on_start">Opdatér, når appen starter</string>
+    <string name="t_logos_folder">Logo mappe</string>
+    <string name="t_channel_options">Kanal muligheder</string>
+    <string-array name="theme_colors">
+        <item>Rød</item>
+        <item>Pink</item>
+        <item>Lilla</item>
+        <item>Indigo</item>
+        <item>Blå</item>
+        <item>Cyan</item>
+        <item>Teal</item>
+        <item>Grøn</item>
+        <item>Lime</item>
+        <item>Gul</item>
+        <item>Amber</item>
+        <item>Orange</item>
+        <item>Brun</item>
+        <item>Grå</item>
+        <item>Blågrå</item>
+        <item>Mørkegrå</item>
+        <item>Mørk</item>
+        <item>Sort</item>
+    </string-array>
+    <string name="save">Gem</string>
+    <string name="t_logo_priority">Prioritering af logoer</string>
+    <string name="t_apply_changes">Gem ændringer</string>
+    <string name="t_group_sort">Sortering af grupper</string>
+    <string-array name="logo_priority">
+        <item>Standard</item>
+        <item>Foretræk at bruge logoer fra afspilningsliste</item>
+        <item>Foretræk at bruge logoer fra EPG</item>
+        <item>Foretræk at bruge logoer fra mappe</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Standard</item>
+        <item>Listens rækkefølge</item>
+        <item>Efter navn</item>
+        <item>Manuelt</item>
+    </string-array>
+    <string name="t_fav_status">Skift favoritstatus</string>
+    <string name="t_exit">Afslut</string>
+    <string name="t_channel_list">Kanalliste</string>
+    <string name="v_cancel">Annuller</string>
+    <string name="v_delete">Slet</string>
+    <string name="v_yes">Ja</string>
+    <string name="v_no">Nej</string>
+    <string name="p_clear">Ryd</string>
+    <string name="p_clear_history_q">Fjern historik?</string>
+    <string name="p_stop_rec_q">Vil du stoppe optagelsen?</string>
+    <string name="f_folder_path">Mappe sti</string>
+    <string name="f_select_folder">Vælg mappe</string>
+    <string name="f_rec_desc">Vælg en af de fundne lagerenheder, vælg en mappe, eller indtast stien manuelt</string>
+    <string name="f_rec_failed">Kunne ikke ændre optagelsesmappen</string>
+    <string name="t_logos_folder_desc">Indsæt sti til en mappe med logoer eller vælg den</string>
+    <string name="conn_limit">Grænsen for forbindelser er nået (kontoens maksimum: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Navn</string>
+    <string name="g_search">Søg</string>
+    <string name="g_watch_start">Se fra start</string>
+    <string name="g_external">Åbn i ekstern afspiller</string>
+    <string name="g_record">Optag</string>
+    <string name="g_schedule_rec">Planlæg optagelse</string>
+    <string name="g_custom_rec">Brugerdefineret optagelse</string>
+    <string name="g_new_rec">Ny optagelse</string>
+    <string name="g_all_rec">Alle optagelser</string>
+    <string name="g_fav_add">Tilføj til favoritter</string>
+    <string name="g_fav_remove">Fjern fra favoritter</string>
+    <string name="g_fav_added">Tilføjet til favoritter</string>
+    <string name="g_fav_removed">Fjernet fra favoritter</string>
+    <string name="g_lock_ch">Lås kanal</string>
+    <string name="g_unlock_ch">Lås kanal op</string>
+    <string name="g_ch_locked">Kanal er låst</string>
+    <string name="g_ch_unlocked">Kanal er låst op</string>
+    <string name="g_hide_ch">Skjul kanal</string>
+    <string name="g_hide_ch_q">Skjul kanal?</string>
+    <string name="g_hide_ch_msg">Du kan vise kanalen igen i \"Administrer synlighed\" tilstand</string>
+    <string name="g_assign_epg">Tildel EPG</string>
+    <string name="g_unassign">fjern</string>
+    <string name="g_ch_options">Kanal muligheder</string>
+    <string name="g_fav_manage">Administrér favoritter</string>
+    <string name="g_lock_manage">Administrer blokering</string>
+    <string name="g_vis_manage">Administrer synlighed</string>
+    <string name="g_reorder">Omarrangér kanaler</string>
+    <string name="g_copy">Kopier kanaler</string>
+    <string name="g_create_group">Lav gruppe</string>
+    <string name="g_group_options">Gruppe muligheder</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: ændr status&lt;br&gt;&lt;b&gt;Venstre&lt;/b&gt;: nulstil alle&lt;br&gt;&lt;b&gt;Højre&lt;/b&gt;: sæt alle</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: skift valg&lt;br&gt;&lt;b&gt;Op/Ned&lt;/b&gt;: flyt kanal&lt;br&gt;&lt;b&gt;Venstre/Højre&lt;/b&gt;: flyt til top/bund</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: skift valg&lt;br&gt;&lt;b&gt;Venstre&lt;/b&gt;: valg muligheder&lt;br&gt;&lt;b&gt;Højre&lt;/b&gt;: kopier/flyt</string>
+    <string name="g_reset_all_q">Nulstil alle?</string>
+    <string name="g_reset_msg">Du vil miste ændringer i den nuværende gruppe</string>
+    <string name="g_reset">Nulstil</string>
+    <string name="g_set_all_q">Sæt alle?</string>
+    <string name="g_set">Sæt</string>
+    <string name="g_ch_name">Kanal navn</string>
+    <string name="g_restore_ch_name">Gendan kanal navn</string>
+    <string name="g_name_editor">Kanalnavns editor</string>
+    <string name="g_audio_dec">Lyd dekoder</string>
+    <string name="g_video_dec">Video dekoder</string>
+    <string name="g_hw">Hardware</string>
+    <string name="g_sw">Software</string>
+    <string name="g_use_external">Brug ekstern afspiller</string>
+    <string name="g_epg_offset">EPG tids forskydning, h:min</string>
+    <string name="g_group_name">Gruppe navn</string>
+    <string name="g_restore_group_name">Gendan gruppe navn</string>
+    <string name="g_ch_sort">Kanal sortering</string>
+    <string name="g_sort_playlist">Efter rækkefølge i afspilningsliste</string>
+    <string name="g_sort_name">Efter navn</string>
+    <string name="g_sort_manual">Manuelt</string>
+    <string name="g_show_hidden_groups">Vis kanaler fra skjulte grupper</string>
+    <string name="g_only_favs">Vis kun favoritter</string>
+    <string name="g_lock_group">Lås gruppe</string>
+    <string name="g_unlock_group">Lås gruppe op</string>
+    <string name="g_group_locked">Gruppe er låst</string>
+    <string name="g_group_unlocked">Gruppe er låst op</string>
+    <string name="g_hide_group">Skjul gruppe</string>
+    <string name="g_hide_group_q">Skjul gruppe?</string>
+    <string name="g_hide_group_msg">Du vil have mulighed for at vise gruppen igen under afspilnings indstillinger</string>
+    <string name="g_manage_groups">Arrangér grupper</string>
+    <string name="g_delete_group">Slet gruppe</string>
+    <string name="g_delete_group_q">Slet gruppe?</string>
+    <string name="g_delete_group_msg">Gruppe \"%s\" vil blive slettet</string>
+    <string name="g_group_created">Gruppe lavet</string>
+    <string name="g_parent_playlist">Overordnet liste</string>
+    <string name="g_all_playlists">Alle afspilningslister</string>
+    <string name="g_no_channels">Ingen kanaler</string>
+    <string name="g_all_channels">Alle kanaler</string>
+    <string name="g_favorites">Favoritter</string>
+    <string name="g_first_hint">&lt;b&gt;Hold OK (lang tid)&lt;/b&gt;: åbn menu&lt;br&gt; &lt;b&gt;Venstre&lt;/b&gt;: vis grupper&lt;br&gt; &lt;b&gt;Tryk VENSTRE (lang tid)&lt;/b&gt;: naviger til tidligere programmer</string>
+    <string name="g_long_back_hint">Tryk længe på Tilbage-knappen for at vende tilbage til afspilleren</string>
+    <string name="g_select_all">Vælg alle</string>
+    <string name="g_deselect_all">Fravælg alle</string>
+    <string name="g_invert_sel">Invertere valg</string>
+    <string name="g_copy_verb">Kopiér</string>
+    <string name="g_move">Flyt</string>
+    <string name="g_copied">Kanaler kopieret</string>
+    <string name="g_moved">Kanaler flyttet</string>
+    <string name="g_pin_create">For at sætte forældrekontrol, opret PIN kode</string>
+    <string name="g_no">Nej</string>
+    <string name="g_yes">Ja</string>
+    <string name="g_start_date">Start dato</string>
+    <string name="g_start_time">Start tid</string>
+    <string name="g_duration">Varighed, h:min</string>
+    <string name="g_rec_scheduled">Optagelse er planlagt</string>
+    <string name="g_remind">Påmind</string>
+    <string name="g_full_scan">Fuld skan</string>
+    <string name="g_unassigned">Ubenyttede kanaler</string>
+    <string name="g_cancel">Annuller</string>
+    <string name="g_two_or_more">Der skal minimum være 2, eller flere kanaler</string>
+    <string name="g_no_channel_in_group">Der er ingen kanaler i den nuværende gruppe</string>
+    <string name="g_no_catchup">Ingen catch-up tilgængelig</string>
+    <string name="g_no_info">Ingen information</string>
+    <string name="g_back_live">Tilbage til live</string>
+    <string name="g_off">Fra</string>
+    <string name="g_repeat">Gentag</string>
+    <string name="g_select_groups">Vælg grupper</string>
+    <string name="g_on">Til</string>
+    <string name="g_apply">Gem</string>
+    <string name="g_prog_desc">Programbeskrivelse</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv kunne ikke starte: %1$s</string>
+    <string name="ctl_pause">Pause</string>
+    <string name="ctl_play">Afspil</string>
+    <string name="ctl_live">Live</string>
+    <string name="ctl_channels">Kanaler</string>
+    <string name="ctl_more">Flere muligheder</string>
+    <string name="ctl_next">Næste episode</string>
+    <string name="reload">Genindlæs stream</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Anvend på alle kanaler</string>
+    <string name="p_cc_note">Lukkede billedtekster er ikke altid til stede selvom mulighederne er tilgængelig</string>
+    <string name="p_cc_all">Vis lukkede billedtekster for alle tilgængelige kanaler</string>
+    <string name="p_cc_system">System indstillinger for lukkede billedtekster</string>
+    <string name="p_cc_system_fail">Ude af stand til at åbne system indstillinger for lukkede billedtekster</string>
+    <string name="p_cc">Undertekster</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Denne video er i Dolby Vision profil 5, som denne enhed ikke kan vise.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mbps</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternativt spor</string>
+    <string name="tk_cc">Undertekster</string>
+    <string name="tk_commentary">Kommentarspor</string>
+    <string name="tk_supplementary">Supplerende spor</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Surroundsound</string>
+    <string name="tk_surround_51">5.1 surroundlyd</string>
+    <string name="tk_surround_71">7.1 surroundsound</string>
+    <string name="tk_unknown">Ukendt</string>
+    <string-array name="display_modes">
+        <item>Normal</item>
+        <item>Fuld</item>
+        <item>Zoom</item>
+        <item>Zoom - 2.35:1</item>
+        <item>Formindsket</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Tilføj skærm</string>
+    <string name="mv_search_add">Søg og tilføj</string>
+    <string name="mv_change">Skift kanal</string>
+    <string name="mv_pause">Pause</string>
+    <string name="mv_play">Afspil</string>
+    <string name="mv_enlarge">Forstør skærm</string>
+    <string name="mv_reduce">Formindsk skærm</string>
+    <string name="mv_fullscreen">Fuld skærm</string>
+    <string name="mv_remove">Fjern skærm</string>
+    <string name="mv_hint">Tryk OK for at vise menu</string>
+    <string name="mv_limit">Din udbyder begrænser måske antal samtidige forbindelser</string>
+    <string name="mv_exit">Tryk igen for at lukke</string>
+    <string name="p_error">Der opstod en fejl</string>
+    <string name="p_code">Kode %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Prøver igen (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d minutter tilbage</string>
+    <string name="p_sleep_on">Sleep timer er til</string>
+    <string name="p_sleep_off">Sleep timer er fra</string>
+    <string name="live_other_source">Afspilles fra %1$s</string>
+    <string name="p_skip_intro">Spring intro over</string>
+    <string name="p_intro">Intro</string>
+    <string name="p_intro_start">Introen starter her</string>
+    <string name="p_intro_end">Introen slutter her</string>
+    <string name="p_intro_clear">Glem introen for denne serie</string>
+    <string name="p_intro_note">Markeres én gang for serien, derefter tilbydes \"Spring intro over\" i hvert afsnit.</string>
+    <string name="p_intro_saved">Intro gemt for denne serie</string>
+    <string name="p_still_q">Ser du stadig med?</string>
+    <string name="p_still_sub">Flere afsnit er afspillet i træk. Afspil det næste?</string>
+    <string name="p_still_continue">Fortsæt</string>
+    <string name="p_still_stop">Stop</string>
+    <string name="p_subs_online">Søg efter undertekster online</string>
+    <string name="p_subs_searching">Søger efter undertekster…</string>
+    <string name="p_subs_none">Ingen undertekster fundet</string>
+    <string name="p_subs_failed">Undertekster ikke tilgængelige: %1$s</string>
+    <string name="p_subs_loaded">Undertekster tilføjet</string>
+    <string name="p_subs_failed_engine">Denne afspiller kan ikke tilføje undertekster</string>
+    <string name="p_skip_credits">Spring rulletekster over</string>
+    <string name="p_skip_recap">Spring resumé over</string>
+    <string name="p_skip_preview">Spring forsmag over</string>
+    <string name="p_skip_commercial">Spring reklame over</string>
+    <string name="p_intro_share">Del denne markering med IntroDB</string>
+    <string name="p_intro_shared">Markering delt med IntroDB, tak</string>
+    <string name="p_intro_share_failed">Markeringen kunne ikke deles: %1$s</string>
+    <string name="p_bg_audio">Kun lyd / baggrund</string>
+    <string name="p_bg_channel">Afspilning</string>
+    <!-- vod -->
+    <string name="all">Alle</string>
+    <string name="cast">Medvirkende: %1$s</string>
+    <string name="continue_watching">Fortsæt med at se</string>
+    <string name="director">Instruktør: %1$s</string>
+    <string name="nothing_here">Intet her</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Alle film</string>
+    <string name="v_all_series">Alle serier</string>
+    <string name="v_no_movies">Ingen film</string>
+    <string name="v_no_series">Ingen serier</string>
+    <string name="v_watch">Se</string>
+    <string name="v_watch_start">Afspil fra begyndelse</string>
+    <string name="v_resume">Forsæt</string>
+    <string name="v_external">Åbn i ekstern afspiller</string>
+    <string name="v_trailer">Se trailer</string>
+    <string name="v_trailer_failed">Afspilning af trailer fejlede</string>
+    <string name="v_add_mylist">Tilføj til min list</string>
+    <string name="v_remove_mylist">Fjern fra min list</string>
+    <string name="v_added_mylist">Tilføjet til min list</string>
+    <string name="v_removed_mylist">Fjernet fra min list</string>
+    <string name="v_actors">Medvirkende:</string>
+    <string name="v_director">Filminstruktør:</string>
+    <string name="v_audio">Lyd:</string>
+    <string name="v_subs">Undertekster:</string>
+    <string name="v_hm" formatted="false">%dh %dm</string>
+    <string name="v_season">Sæson</string>
+    <string name="v_hide_group">Skjul gruppe</string>
+    <string name="v_hide_group_q">Skjul gruppe?</string>
+    <string name="v_hide_group_sub">Du vil have mulighed for at vise gruppen igen under afspilnings indstillinger</string>
+    <string name="v_sort_playlist">Efter rækkefølge i afspilningsliste</string>
+    <string name="v_sort_name">Efter navn</string>
+    <string name="v_sort_rating">Efter vurdering</string>
+    <string name="v_sort">Sortering</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d sæson</item>
+        <item quantity="other">%d sæsoner</item>
+    </plurals>
+    <string name="v_new_episodes">Nye afsnit</string>
+    <!-- search -->
+    <string name="search_hint">Kanaler, programmer, film, serier…</string>
+    <string name="v_search">Søg</string>
+    <string name="v_search_speak">Tal for at søge</string>
+    <string name="v_search_in">Søg efter %1$s</string>
+    <string name="v_search_speak_in">Tal for at søge efter %1$s</string>
+    <string name="v_search_history">Søg historik</string>
+    <string name="v_no_history">Ingen historik</string>
+    <string name="v_clear_history_q">Fjern historik?</string>
+    <string name="v_no_results">Intet fundet</string>
+    <string name="v_channels">Kanaler</string>
+    <string name="v_programs">Programmer</string>
+    <string name="v_movies">Film</string>
+    <string name="v_series">Serier</string>
+    <string name="v_search_voice">Foretrække stemmesøgning</string>
+    <string name="v_search_show_history">Vis søge historik</string>
+    <string name="v_search_fav_first">Vis favorit kanaler først</string>
+    <string name="v_search_past">Vis tidligere programmer uden indhentning (catch-up)</string>
+    <string name="v_search_stay">Bliv på søge skærm når der skiftes kanal</string>
+    <!-- lists -->
+    <string name="mylist">Min liste</string>
+    <string name="mylist_added">Tilføjet til min list</string>
+    <string name="mylist_removed">Fjernet fra min list</string>
+    <string name="mylist_toggle">Tilføj til / fjern fra Min liste</string>
+    <string name="reminder">Påmindelse</string>
+    <string name="reminders">Påmindelser</string>
+    <string name="reminder_added">Påmindelse er tilføjet</string>
+    <string name="reminder_deleted">Påmindelse er slettet</string>
+    <string-array name="reminder_actions">
+        <item>Se</item>
+        <item>Se senere</item>
+        <item>Afvis</item>
+    </string-array>
+    <string name="v_mylist">Min liste</string>
+    <string name="v_history">Historie</string>
+    <string name="v_my_tv">Mine TV programmer</string>
+    <string name="v_my_reminders">Mine påmindelser</string>
+    <string name="v_my_movies">Mine film</string>
+    <string name="v_my_series">Mine serier</string>
+    <string name="v_no_programs">Ingen programmer</string>
+    <string name="v_no_reminders">Ingen påmindelser</string>
+    <string name="v_remind_before">Påmind før program start, min</string>
+    <string name="v_delete_reminder_q">Slet påmindelse?</string>
+    <string name="v_delete_program_q">Fjern program?</string>
+    <string name="v_delete_all_programs_q">Fjern alle programmer?</string>
+    <string name="v_remove_history">Fjern fra historik</string>
+    <!-- recordings -->
+    <string name="remind">Påmind mig</string>
+    <string name="recordings">Optagelser</string>
+    <string name="record">Optag</string>
+    <string name="schedule_recording">Planlæg optagelse</string>
+    <string name="recording_scheduled">Optagelse planlagt</string>
+    <string name="recording_running">Optagelse i gang</string>
+    <string name="rec_scheduled">Planlagt</string>
+    <string name="rec_running">Optager</string>
+    <string name="rec_done">Færdig</string>
+    <string name="rec_failed">Mislykket</string>
+    <string name="rec_stop">Stop optagelse</string>
+    <string name="v_no_recordings">Ingen optagelser</string>
+    <string name="v_recordings">Optagelser</string>
+    <string name="v_rec_folder">Optagelsesmappe</string>
+    <string name="v_rec_before">Start optagelse før program start, min</string>
+    <string name="v_rec_after">Stop optagelse efter program afslutning, min</string>
+    <string name="v_delete_recording_q">Vil du slette optagelse?</string>
+    <string name="v_stop_recording">Stop optagelse</string>
+    <string name="v_cancel_recording">Annuller optagelse</string>
+    <string name="v_cancel_recording_q">Vil du annuller optagelse?</string>
+    <string name="v_stop">Stop</string>
+    <string name="rec_warning">Optagelse virker måske ikke på alle kanaler og kræver måske mere end en forbindelse til serveren. Du kan ændre mappen for optagelse af filer under indstillinger.</string>
+    <string name="rec_warning_ok">Optag</string>
+    <string name="rec_until_end">Optagelsen fortsætter indtil programmets afslutning</string>
+    <string name="rec_one_hour">Optagelsen fortsætter i 1 time</string>
+    <string name="conn_rec_warn">Optagelsen bruger kontoens sidste ledige forbindelse: det, der afspilles, kan stoppe</string>
+    <!-- settings.general -->
+    <string name="autoplay">Start den sidste kanal, når appen starter</string>
+    <string name="st_general">Generelt</string>
+    <string name="restore">Gendan data (Profil)</string>
+    <string name="needs_android">Kræver Android %1$s</string>
+    <string name="t_boot_start">Start appen, når Android starter</string>
+    <string name="t_wake_start">Start appen, når enheden vågner fra standby</string>
+    <string name="t_exit_confirm">Bekræft afslutning med et ekstra tryk på Tilbage</string>
+    <string name="t_udp_proxy">UDP Proxy (Adresse:Port)</string>
+    <string name="t_backup">Sikkerhedskopi af data</string>
+    <string name="f_no_folders">Ingen mapper</string>
+    <string name="t_pip_home">Skift til Picture-In-Picture (PIP) visning med knappen (HOME / HJEM)</string>
+    <string name="fp_storage">Opbevaring</string>
+    <string name="fp_backup_desc">Vælg et sted hvor filen skal gemmes</string>
+    <string name="fp_restore_desc">Vælg fil til gendannelse</string>
+    <string name="fp_rec_desc">Vælg en mappe, hvor optagelserne skal gemmes</string>
+    <string name="fp_restricted">Adgangen til filsystemet kan være begrænset. Du kan også bruge System picker.</string>
+    <string name="fp_restricted_backup">Adgangen til filsystemet kan være begrænset. Du kan også åbne en sikkerhedskopifil via System picker eller Filhåndtering.</string>
+    <string name="fp_save">Gem</string>
+    <string name="fp_select">Vælg</string>
+    <string name="fp_system">Systemvælger</string>
+    <string name="fp_no_system">System picker ikke fundet</string>
+    <string name="fp_no_files">Ingen filer</string>
+    <string name="bk_creating">Generér sikkerhedskopi…</string>
+    <string name="bk_created">Sikkerhedskopi oprettet</string>
+    <string name="bk_failed">Sikkerhedskopi fejlede!</string>
+    <string name="rs_question">Gendan data (Profil) ?</string>
+    <string name="rs_message">Dine nuværende data og indstillinger vil blive overskrevet fra den gemte gendannelses fil. Programmet vil genstarte for at træde kraft.</string>
+    <string name="rs_restore">Gendan</string>
+    <string name="rs_restoring">Gendanner data…</string>
+    <string name="rs_done">Data gendannet</string>
+    <string name="rs_failed">Gendannelse fejlede</string>
+    <string name="rs_file">Gendan fil</string>
+    <string name="rs_file_desc">Indtast link til gemte fil, i.e Dropbox, Google, eller vælg lokal sti.</string>
+    <string name="rs_local">Vælg lokal sikkerhedskopi</string>
+    <string name="t_home_rows">Rækker på Android TV-startskærmen</string>
+    <string name="t_home_rows_sub">Favoritter, nyligt sete kanaler og ufærdige film</string>
+    <string name="fp_setup_smb">Setup SMB</string>
+    <string name="fp_setup_sftp">Setup SFTP</string>
+    <string name="fp_delete_storage_q">Slet lagerenhed?</string>
+    <string name="net_server_name">Server navn</string>
+    <string name="net_share">Delt mappe</string>
+    <string name="net_domain">Domæne</string>
+    <string name="net_folder">Mappe</string>
+    <string name="net_port">Port</string>
+    <string name="net_use_key">Log ind med appens nøgle</string>
+    <string name="net_show_key">Appens nøgle</string>
+    <string name="net_key_desc">For at logge ind med denne nøgle skal du tilføje denne linje til filen ~/.ssh/authorized_keys for din konto på serveren.</string>
+    <string name="net_test">Test forbindelsen</string>
+    <string name="net_testing">Opretter forbindelse…</string>
+    <string name="net_ok">Forbindelsen lykkedes</string>
+    <string name="net_failed">Forbindelsen mislykkedes: %1$s</string>
+    <string name="net_unreachable">%1$s kan ikke nås</string>
+    <string name="net_host_key_q">Stol på denne server?</string>
+    <string name="net_host_key">Serveren viser denne %1$s-nøgle:\n%2$s\nStol kun på den, hvis det er din servers nøgle.</string>
+    <string name="net_host_key_changed">Advarsel: Denne servers nøgle er ændret. Den viser nu denne %1$s-nøgle:\n%2$s\nNogen opsnapper muligvis forbindelsen. Stol kun på den nye nøgle, hvis du ved, at serverens nøgle er blevet ændret.</string>
+    <string name="net_trust">Stol på</string>
+    <string name="t_pip_leave">Billede-i-billede, når appen forlades</string>
+    <string name="t_bg_audio">Fortsæt lyden i baggrunden</string>
+    <string name="t_bg_audio_sub">Med appen skjult eller skærmen slukket</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Indhent(Catch-up)</string>
+    <string name="t_stalker_settings">Stalker Portal parameter</string>
+    <string name="delete_playlist_q">Slet afspilningsliste?</string>
+    <string name="delete_playlist_sub">Alle kanaler fra denne afspilningsliste vil ikke længere være tilgængelig</string>
+    <string name="t_update_all">Opdatér alle afspilningslister</string>
+    <string name="t_pl_sort">Afspilningsliste sortering</string>
+    <string name="t_pl_reorder">Omarrangér afspilningslister</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d kilde</item>
+        <item quantity="other">%d kilder</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes-indstillinger</string>
+    <string name="t_manage_groups">Arrangér grupper</string>
+    <string name="t_update_playlist">Opdatér afspilningslisten</string>
+    <string name="t_delete_playlist">Slet afspilningslisten</string>
+    <string name="t_cu_type">Type</string>
+    <string name="t_cu_days">Varighed, dage</string>
+    <string name="t_cu_offset">Start tids forskydning, h:min:sec</string>
+    <string name="t_output_format">Outputformat</string>
+    <string name="t_expiry">Udløbsdato</string>
+    <string name="acc_expired">Kontoen udløb den %1$s</string>
+    <string name="acc_expires">Kontoen udløber den %1$s</string>
+    <string name="acc_status">Kontostatus: %1$s</string>
+    <string name="t_reorder_groups">Omarrangér grupper</string>
+    <string name="t_show_all_groups">Vis alle grupper</string>
+    <string name="t_hide_all_groups">Skjul alle grupper</string>
+    <string name="t_show_new_groups">Vis nyligt tilføjede grupper</string>
+    <string-array name="catchup_types">
+        <item>Ingen</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Opdatér guiden</string>
+    <string name="t_manage_sources">Administrér kilder</string>
+    <string name="t_sources_priority">Ændre kilder prioritet</string>
+    <string name="t_epg_priority">EPG kilde prioritet</string>
+    <string name="t_assigned_sources">Tildelte kilder</string>
+    <string name="t_unassigned_sources">Ikke tildelte kilder</string>
+    <string name="t_default_named">Standard (%1$s)</string>
+    <string name="t_default_src">(standard)</string>
+    <string name="t_add_source">Tilføj en kilde</string>
+    <string name="t_epg_sources_note">EPG-kilder skal tildeles i afspilningslistens indstillinger</string>
+    <string name="t_source_name">Kilde navn</string>
+    <string name="t_time_offset">Tids forskydning, h:min</string>
+    <string name="t_default_source">Standard kilde</string>
+    <string name="t_delete_source">Slet kilden</string>
+    <string name="t_cannot_delete_default">Afspilningslistens egen guide kan ikke slettes</string>
+    <string name="t_epg_past_days">Antal tidligere dage i guiden</string>
+    <string name="t_store_desc">Gem programbeskrivelser</string>
+    <string name="t_epg_on_playlist">Opdatér, når afspilningslister ændres</string>
+    <string name="t_clear_epg">Ryd guiden</string>
+    <string name="t_last_update">Status for seneste opdatering</string>
+    <string name="t_epg_status">EPG blev opdateret for %1$d kanaler %2$s</string>
+    <string name="t_no_guide">Kanaler uden guide</string>
+    <string name="t_no_guide_none">Alle kanaler har en guide</string>
+    <!-- settings.appearance -->
+    <string name="layout">Layout</string>
+    <string-array name="layouts">
+        <item>Automatisk</item>
+        <item>TV</item>
+        <item>Mobil</item>
+    </string-array>
+    <string name="t_pl_group_all">Gruppér kanaler efter afspilningslister i \"Alle kanaler\" kategori</string>
+    <string name="t_logos">Logoer</string>
+    <string name="t_language">Sprog</string>
+    <string name="t_text_size">Tekststørrelse</string>
+    <string name="t_theme_colors">Farvetema</string>
+    <string name="t_ui_alpha">Bruger grænseflade gennemsigtighed, %</string>
+    <string name="t_system">System</string>
+    <string-array name="text_sizes">
+        <item>Lille</item>
+        <item>Mellem</item>
+        <item>Stor</item>
+        <item>Ekstra stor</item>
+    </string-array>
+    <string name="t_bg_color">baggrundsfarve</string>
+    <string name="t_highlight_color">Accentfarve</string>
+    <string name="t_selected_text_color">Valgfarve</string>
+    <string name="t_channel_sort">Sortering af kanaler</string>
+    <string name="t_preview">Eksempel</string>
+    <string name="t_name_editor">Redigering af kanalnavne</string>
+    <string name="t_show_numbers">Vis kanalnumre</string>
+    <string name="t_show_names">Vis kanalnavne</string>
+    <string name="t_two_line_names">Kanalnavne på to linjer</string>
+    <string name="t_show_catchup_icon">Vis catch-up-ikonet i kanallisten</string>
+    <string name="t_highlight_current_channel">Fremhæv den aktuelle kanal med en anden farve</string>
+    <string name="t_two_line_titles">Programtitler på to linjer</string>
+    <string name="t_highlight_now">Fremhæv aktuelle programmer</string>
+    <string name="t_highlight_progress_only">Fremhæv kun forløbet</string>
+    <string name="t_now_indicator">Vis indikator for aktuelt tidspunkt</string>
+    <string name="t_animated_scroll">Animeret rulning af kanaler</string>
+    <string name="t_stay_on_guide">Bliv i TV guiden ved kanalskift i overlay visning</string>
+    <string name="t_back_to_now">Brug Tilbage for at vende tilbage til aktuelle programmer</string>
+    <string name="t_keep_time">Behold tidspunktet ved kanalskift</string>
+    <string name="t_info_panel">Infopanel</string>
+    <string name="t_history_recent">Historie / seneste kanaler</string>
+    <string name="t_menu">Menu</string>
+    <string name="t_clock">Ur</string>
+    <string name="t_panels_timeout">Paneler timeout, sek</string>
+    <string name="t_black_on_zap">Vis en sort skærm ved kanalskift</string>
+    <string name="t_highlight_now_color">Fremhæv aktuelle programmer med farve</string>
+    <string name="t_dim_past">Nedton tidligere programmer</string>
+    <string name="t_overlay_mode">Overlay visning</string>
+    <string name="t_show_programs">Vis programmer</string>
+    <string name="t_show_description">Vis programbeskrivelsen</string>
+    <string name="t_autoplay_channels">Afspil kanaler automatisk</string>
+    <string name="t_stay_on_list">Bliv på listen ved kanalskift</string>
+    <string name="t_preview_mode">Eksempel visning</string>
+    <string name="t_animated_transition">Animeret overgang</string>
+    <string name="t_info_on_zap">Vis infopanelet nederst ved kanalskift</string>
+    <string name="t_show_time">Vis klokkeslæt</string>
+    <string name="t_show_date">Vis datoen ved uret</string>
+    <string name="t_show_playlist_group">Vis navnet på afspilningsliste og gruppe</string>
+    <string name="t_desc_on_zap_only">Vis kun beskrivelsen ved kanalskift</string>
+    <string name="t_media_props">Vis medieegenskaber</string>
+    <string name="t_resolution_labels">Vis videoopløsningen i stedet for mærkater</string>
+    <string name="t_history_days">Dage i historikken</string>
+    <string name="t_history_delay">Forsinkelse før tilføjelse til historikken, s</string>
+    <string name="t_show_current_programs">Vis aktuelle programmer</string>
+    <string name="t_past_without_catchup">Vis tidligere programmer uden catch-up</string>
+    <string name="t_recent_count">Antal seneste kanaler</string>
+    <string name="t_recent_delay">Forsinkelse før tilføjelse til nylige kanaler, sek</string>
+    <string name="t_reorder_buttons">Omarrangér knapper</string>
+    <string name="t_visible_buttons">Synlige knapper</string>
+    <string name="t_hidden_buttons">Skjulte knapper</string>
+    <string name="t_position">Position</string>
+    <string name="t_ui_alpha_short">Gennemsigtighed</string>
+    <string name="t_cat_all_playlists">Vis kategorien »Alle afspilningslister«</string>
+    <string name="t_cat_favorites">Vis kategorien »Favoritter«</string>
+    <string name="t_cat_all_channels">Vis kategorien »Alle kanaler«</string>
+    <string name="t_fuzzy_logo_match">Upræcist match af logofiler</string>
+    <string name="t_clear_logo_cache">Ryd logo cache</string>
+    <string name="t_white">Hvid</string>
+    <string-array name="channel_sort">
+        <item>Listens rækkefølge</item>
+        <item>Efter navn</item>
+        <item>Efter nummer</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Øverst til højre</item>
+        <item>Øverst til venstre</item>
+        <item>Nederst til højre</item>
+        <item>Nederst til venstre</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Lav</item>
+        <item>Middel</item>
+        <item>Høj</item>
+    </string-array>
+    <string name="t_logos_priority_note">Vælg om du foretrækker logoer specificeret i afspilningslisterne, logoer fra en lokal mappe eller logoer specificeret i EPG\'en. Du kan tilsidesætte prioriteringen af logoer for individuelle afspilningslister i afspilningslistens indstillinger</string>
+    <string name="t_logos_cache_cleared">Logo cache blev ryddet</string>
+    <string name="t_clean_names">Ryd op i kanalnavne</string>
+    <string name="t_clean_names_sub">Uden landepræfikser og kvalitetsmærker: “FR| TF1 FHD” vises som “TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Maksimal buffer</string>
+    <string name="exo_fallback">Skift til mpv, når ExoPlayer ikke kan afkode</string>
+    <string name="player_engine">Videoafspiller</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Tilpas</item>
+        <item>Udfyld (beskær)</item>
+        <item>Stræk</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Forindlæs før afspilning</string>
+    <string name="rebuffer">Forindlæs efter et stop</string>
+    <string name="st_buffer">Buffering</string>
+    <string name="afr">Automatisk billedfrekvens (AFR)</string>
+    <string name="t_buffer">Buffer</string>
+    <string name="t_hardware">Hardware</string>
+    <string name="t_software">Software</string>
+    <string name="t_audio_decoder">Lyd dekoder</string>
+    <string name="t_video_decoder">Video dekoder</string>
+    <string name="t_surround">Vælg surround-lydsporet som standard</string>
+    <string name="t_passthrough">Lyd gennemgang</string>
+    <string name="t_tunneling">Tunneled playblack</string>
+    <string name="t_external_player">Brug en ekstern afspiller</string>
+    <string name="t_time_jumps">Tidsspring</string>
+    <string-array name="buffer_presets">
+        <item>Ingen</item>
+        <item>Lille</item>
+        <item>Mellem</item>
+        <item>Stor</item>
+        <item>Meget stor</item>
+    </string-array>
+    <string name="t_buffer_note">Bufferstørrelsen bestemmer, hvor meget video der skal hentes, før afspilningen starter. Øg den, hvis der ofte buffers. Det kan gøre kanalskift langsommere.</string>
+    <string name="t_audio_dec_note">Prøv software-lyddekoderen, hvis du har problemer med hardware-dekoderen.</string>
+    <string name="t_video_dec_note">Prøv software-videodekoderen, hvis du har problemer med hardware-dekoderen.</string>
+    <string name="t_afr_live">Aktivér AFR for live-TV</string>
+    <string name="t_afr_vod">Aktivér AFR for VOD</string>
+    <string name="t_afr_refresh">Skift skærmens opdateringshastighed</string>
+    <string name="t_afr_5060">Skift kun opdateringshastighed ved 50/60 FPS</string>
+    <string name="t_afr_resolution">Skift skærmopløsningen</string>
+    <string name="t_afr_delay">Forsinkelse inden skift, sek</string>
+    <string name="t_afr_note">Aktivér dette, hvis dit TV\'s opdateringshastighed skal følge videostreamen. Afspilningen kan blive mere jævn. Nogle enheder er ikke kompatible.</string>
+    <string name="t_jump_bar_back">Spring på statuslinjen (tilbage)</string>
+    <string name="t_jump_bar_fwd">Spring på statuslinjen (frem)</string>
+    <string name="t_jump_rw">Tidsspring med RW-knappen</string>
+    <string name="t_jump_ff">Tidsspring med FF-knappen</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d sek</string>
+    <string-array name="external_player">
+        <item>Nej</item>
+        <item>Ja</item>
+        <item>Kun VOD</item>
+    </string-array>
+    <string name="t_live_failover">Samme kanal fra en anden playliste</string>
+    <string name="t_live_failover_sub">Når en kanal stadig fejler efter de nye forsøg</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">søge indstillinger</string>
+    <string name="t_rc_rwff">Brug RW/FF/Pause for at søge/pause når der ses indhentning (catch-up)</string>
+    <string name="t_rc_rw_live">Brug RW for at spole live stream tilbage med indhentning (catch-up)</string>
+    <string name="t_rc_lr">Brug VENSTRE/HØJRE for at søge når der ses indhentning (catch-up)</string>
+    <string name="t_rc_left_live">Brug VENSTRE for at spole live stream tilbage med indhentning (catch-up)</string>
+    <string name="t_rc_ud">Brug NED / OP til at søge, mens der ses indhentning(catch-up)</string>
+    <string name="t_rc_down_live">Brug NED til at spole i live stream med indhentning(catch-up)</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Hold OK (lang tid)</string>
+    <string name="km_k_back">Tilbage</string>
+    <string name="km_k_long_back">Tryk TILBAGE (lang tid)</string>
+    <string name="km_k_left">Venstre</string>
+    <string name="km_k_long_left">Tryk VENSTRE (lang tid)</string>
+    <string name="km_k_right">Højre</string>
+    <string name="km_k_long_right">Tryk HØJRE (lang tid)</string>
+    <string name="km_k_up">Op</string>
+    <string name="km_k_long_up">Tryk OP (lang tid)</string>
+    <string name="km_k_down">Ned</string>
+    <string name="km_k_long_down">Tryk NED (lang tid)</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Lydstyrke op</string>
+    <string name="km_k_vol_down">Lydstyrke ned</string>
+    <string name="km_k_mute">Lydløs</string>
+    <string name="km_k_menu">Menu</string>
+    <string name="km_k_long_menu">Tryk MENU (lang tid)</string>
+    <string name="km_k_play">Play/Pause</string>
+    <string name="km_k_long_play">Lang Afspil/Pause</string>
+    <string name="km_k_stop">Stop</string>
+    <string name="km_k_rw">Spol tilbage (RW)</string>
+    <string name="km_k_ff">Spol frem (FF)</string>
+    <string name="km_k_record">Optag</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Guide</string>
+    <string name="km_k_red">Rød</string>
+    <string name="km_k_green">Grøn</string>
+    <string name="km_k_yellow">Gul</string>
+    <string name="km_k_blue">Blå</string>
+    <string name="km_restore">Gendan til standard</string>
+    <string name="km_a_ignore">Ignorér</string>
+    <string name="km_a_watch">Kig kanal</string>
+    <string name="km_a_watch_start">Se fra start</string>
+    <string name="km_a_external">Åbn i ekstern afspiller</string>
+    <string name="km_a_menu">Vis menu</string>
+    <string name="km_a_groups">Vis grupper</string>
+    <string name="km_a_desc">Vis program beskrivelse</string>
+    <string name="km_a_prev_progs">Scroll til foregående program</string>
+    <string name="km_a_next_progs">Scroll til næste program</string>
+    <string name="km_a_page_up">Side scroll kanal op</string>
+    <string name="km_a_page_down">Side scroll kanal ned</string>
+    <string name="km_a_search">Søg</string>
+    <string name="km_a_settings">Indstillinger</string>
+    <string name="km_a_ch_options">Kanal muligheder</string>
+    <string name="km_a_group_options">Gruppe muligheder</string>
+    <string name="km_a_movies">Film</string>
+    <string name="km_a_series">Serier</string>
+    <string name="km_a_recordings">Optagelser</string>
+    <string name="km_a_custom_rec">Brugerdefineret optagelse</string>
+    <string name="km_a_mylist">Min liste</string>
+    <string name="km_a_fav">Ændre favorit status</string>
+    <string name="km_a_fav_manage">Administrér favoritter</string>
+    <string name="km_a_lock_manage">Administrer blokering</string>
+    <string name="km_a_vis_manage">Administrer synlighed</string>
+    <string name="km_a_reorder">Omarrangér kanaler</string>
+    <string name="km_a_copy">Kopier kanaler</string>
+    <string name="km_a_to_player">Tilbage til afspiller</string>
+    <string name="km_a_to_now">Tilbage til nuværende programmer</string>
+    <string name="km_a_back">Gå tilbage</string>
+    <string name="km_a_exit">Afslut</string>
+    <string name="km_a_guide_ov">Vis TV Guide i overlay visning</string>
+    <string name="km_a_guide_groups_ov">Vis TV Guide grupper i overlay visning</string>
+    <string name="km_a_guide_pv">Vis TV Guide i forhåndsvisning</string>
+    <string name="km_a_guide_groups_pv">Vis TV Guide grupper i forhåndsvisning</string>
+    <string name="km_a_list_ov">Vis kanalliste i overlay visning</string>
+    <string name="km_a_list_groups_ov">Vis kanalliste grupper i overlay visning</string>
+    <string name="km_a_list_pv">Vis kanalliste i forhåndsvisning</string>
+    <string name="km_a_list_groups_pv">Vis kanalliste grupper i forhåndsvisning</string>
+    <string name="km_a_info_ctrl">Vis info panel og kontrol panel</string>
+    <string name="km_a_info">Vis info panel</string>
+    <string name="km_a_ctrl">Vis kontrol panel</string>
+    <string name="km_a_next_ch">Frem til næste kanal</string>
+    <string name="km_a_prev_ch">Tilbage foregående kanal</string>
+    <string name="km_a_recent_ch">Vis seneste kanal</string>
+    <string name="km_a_info_next">Vis info for næste kanal</string>
+    <string name="km_a_info_prev">Vis info panel for foregående kanal</string>
+    <string name="km_a_press_ok">Tryk OK for at vise kanal</string>
+    <string name="km_a_vol_up">Lydstyrke op</string>
+    <string name="km_a_vol_down">Lydstyrke ned</string>
+    <string name="km_a_mute">Lydstyrke stum</string>
+    <string name="km_a_play_pause">Afspil/Pause</string>
+    <string name="km_a_stop">Stop afspilning</string>
+    <string name="km_a_restart">Genstart nuværende program</string>
+    <string name="km_a_live">Gå til live stream</string>
+    <string name="km_a_history">Historie</string>
+    <string name="km_a_rec">Start/Stop optagelse</string>
+    <string name="km_a_multiview">Multi-view</string>
+    <string name="km_a_pip">Picture-In-Picture (PIP)</string>
+    <string name="km_a_video_tracks">Videospor</string>
+    <string name="km_a_audio_tracks">Lydspor</string>
+    <string name="km_a_audio_offset">Lyd forskydning</string>
+    <string name="km_a_subtitles">Lukkede billedtekster</string>
+    <string name="km_a_display">Visningstilstand</string>
+    <string name="km_a_sleep">Sove-timer</string>
+    <string name="km_restore_q">Gendan til standard?</string>
+    <string name="km_restore_msg">Du vil miste dine gemte fjern kontrol indstillinger</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Indtast PIN</string>
+    <string name="pin_wrong">PIN er forkert. Prøv igen.</string>
+    <string name="pin_new">Indtast ny PIN</string>
+    <string name="t_change_pin">Skift PIN-kode</string>
+    <string name="t_pin_method">Metode til indtastning af PIN</string>
+    <string name="t_keyboard">Tastatur</string>
+    <string name="t_pin_keep">Kræv ikke PIN efter oplåsning</string>
+    <string name="t_pin_only_channels">Kræv ikke for kun kanaler</string>
+    <string name="t_pin_required_for">PIN kræves til</string>
+    <string name="t_pin_playlists">Indstillinger | Afspilningslister</string>
+    <string name="t_pin_epg">Indstillinger | EPG</string>
+    <string-array name="pin_keep">
+        <item>Kræv altid</item>
+        <item>Indtil skift til ikke-blokeret kanal</item>
+        <item>Indtil næste app start</item>
+    </string-array>
+    <string name="pin_current">Indtast nuværende PIN</string>
+    <string name="pin_confirm">Bekræft PIN</string>
+    <string name="pin_mismatch">PIN matcher ikke. Prøv igen.</string>
+    <string name="pin_blocked">Du indtastede den forkerte PIN 5 gange. Prøv igen om %d sekunder.</string>
+    <string name="t_pin_picker">Vælger</string>
+    <string name="p_channel_options">Kanal muligheder</string>
+    <string name="p_group_options">Gruppe muligheder</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Optagelser</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Vis favorit kanaler først</string>
+    <string name="t_search_history">Vis søge historik</string>
+    <string name="t_search_past">Vis tidligere programmer uden indhentning (catch-up)</string>
+    <string name="t_voice_search">Foretrække stemmesøgning</string>
+    <string name="t_default_action">Standard aktion</string>
+    <string name="t_popup_timeout">Pop-op timeout, sek</string>
+    <string name="t_wake_sleep">Vågn op fra dvale tilstand</string>
+    <string name="t_vod_next">Autospil næste episode</string>
+    <string name="t_search_stay">Bliv på søge skærm når der skiftes kanal</string>
+    <string name="t_still_watching">Spørg \"Ser du stadig med?\" efter 3 afsnit</string>
+    <string name="t_api_keys">API-nøgler</string>
+    <string name="t_api_keys_note">Valgfrit og slået fra, så længe felterne er tomme. Med din egen TMDB-, OMDb- eller OpenSubtitles-nøgle slås de titler, du åbner, op der for manglende oplysninger og undertekster.</string>
+    <string name="t_auto_skip">Spring automatisk intro, resuméer og forsmag over</string>
+    <string name="t_online_segments">Søg efter dele, der kan springes over, online (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Version</string>
+    <string name="a_auto_update">Auto opdatér app</string>
+    <string name="a_privacy">Fortrolighedspolitik</string>
+    <string name="a_device_name">Enheds navn</string>
+    <string name="a_license">Licens</string>
+    <string name="a_author">Udvikler</string>
+    <!-- wizard -->
+    <string name="wz_type">Listetype</string>
+    <string name="wz_next">Næste</string>
+    <string name="wz_back">Forrige</string>
+    <string name="wz_server">Server adresse</string>
+    <string name="wz_include_live">Inkluder TV kanaler</string>
+    <string name="wz_include_vod">Inkludér VOD</string>
+    <string name="wz_m3u_address">Afspilningsliste URL</string>
+    <string name="wz_loading">Arbejder…</string>
+    <string name="wz_failed">Fejl</string>
+    <string name="wz_loaded">Listen er indlæst</string>
+    <string name="wz_channels">Kanaler: %1$d</string>
+    <string name="wz_movies">Film: %1$d</string>
+    <string name="wz_series">Serier: %1$d</string>
+    <string name="wz_name">Afspilningsliste navn</string>
+    <string name="wz_apply">Gem</string>
+    <string name="wz_m3u">M3U-liste</string>
+    <string name="wz_enter_url">Indtast URL</string>
+    <string name="wz_paste">Indsæt fra udklipsholder</string>
+    <string name="wz_paste_playlist_url">Indsæt afspilningsliste URL</string>
+    <string name="wz_paste_playlist_url_sub">Du kan ændre afspilningslistens URL, hvis formatet er det samme</string>
+    <string name="wz_use_default_source">Brug standard kilde</string>
+    <string name="wz_tv_list">TV afspilningsliste</string>
+    <string name="wz_vod_list">VOD afspilningslist (uden TV kanaler)</string>
+    <string name="wz_local">Vælg lokal afspilningsliste</string>
+    <string name="wz_failed_sub">En fejl er opstået under processen af afspilningslisten. Tjek at du har indtastet korrekt og at der er internet forbindelse.</string>
+    <string name="wz_epg_url">EPG URL</string>
+    <string name="wz_epg_sub">Skriv EPG URL for afspilningslisten, hvis tilgængelig. Du kan tilføje/ændre det senere i indstillinger. Kun XMLTV format er understøttet.</string>
+    <string name="wz_continue">Fortsæt</string>
+    <string name="wz_m3u_desc">Et playlistelink eller en fil på denne enhed</string>
+    <string name="wz_xtream_desc">Server, brugernavn og adgangskode fra din udbyder</string>
+    <string name="wz_stalker_desc">Portaladresse og en boks\' MAC-adresse</string>
+    <string name="wz_jellyfin_desc">Dine film og serier fra en Jellyfin-server</string>
+    <string name="wz_required">Påkrævet</string>
+    <string name="wz_pick_one">Vælg mindst én</string>
+    <string name="wz_m3u_or_file">Indtast en adresse, eller vælg en fil</string>
+    <string name="wz_step">Trin %1$d af %2$d</string>
+    <string name="wz_show_password">Vis adgangskode</string>
+    <string name="wz_hide_password">Skjul adgangskode</string>
+    <string name="wz_clear">Ryd</string>
+    <!-- dialogs -->
+    <string name="f_all_files">For at app\'en kan fungere korrekt, venligst tillad %s adgang til alle filer</string>
+    <string name="r_watch_later">Se senere</string>
+    <string name="r_dismiss">Afvis</string>
+    <string name="dont_show_again">Vis ikke igen</string>
+    <string name="exact_alarms_q">For at appen kan fungere korrekt, skal du tillade Teluma at indstille alarmer og påmindelser</string>
+    <string name="overlay_q">For at appen kan fungere korrekt, skal du tillade Teluma at blive vist oven på andre apps</string>
+    <!-- sport -->
+    <string name="sport">Sport</string>
+    <string name="sp_all">Alle sportsgrene</string>
+    <string name="sp_my_teams">Mine hold</string>
+    <string name="sp_scores_yesterday">Gårsdagens resultater</string>
+    <string name="sp_scores_today">Dagens resultater</string>
+    <string name="sp_scores_tomorrow">Morgendagens kampe</string>
+    <string name="sp_live">Live</string>
+    <string name="sp_later">Senere i dag</string>
+    <string name="sp_in_guide">I TV guiden</string>
+    <string name="sp_others">Andet</string>
+    <string name="sp_scores">Resultater</string>
+    <string name="sp_football">Fodbold</string>
+    <string name="sp_rugby">Rugby</string>
+    <string name="sp_tennis">Tennis</string>
+    <string name="sp_motor">Motorsport</string>
+    <string name="sp_basketball">Basketball</string>
+    <string name="sp_hockey">Ishockey</string>
+    <string name="sp_american_football">Amerikansk fodbold</string>
+    <string name="sp_baseball">Baseball</string>
+    <string name="sp_cycling">Cykling</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Kampsport</string>
+    <string name="sp_handball">Håndbold</string>
+    <string name="sp_volleyball">Volleyball</string>
+    <string name="sp_athletics">Atletik</string>
+    <string name="sp_winter">Vintersport</string>
+    <string name="sp_other">Anden sport</string>
+    <string name="sp_l_f1">Formel 1</string>
+    <string name="sp_l_tests">Rugby-testkampe</string>
+    <string name="sp_l_rwc">VM i rugby</string>
+    <string name="sp_showing">VISES</string>
+    <string name="sp_maybe">MÅSKE</string>
+    <string name="sp_no_channel">Ingen kanal fundet</string>
+    <string name="sp_showing_on">Vises på: %s</string>
+    <string name="sp_maybe_on">Måske: %s</string>
+    <string name="sp_no_channel_long">Ingen af dine kanaler ser ud til at vise denne kamp.</string>
+    <string name="sp_final">Slutresultat</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Ikke mere sport i TV guiden i dag</string>
+    <string name="sp_empty_mine">Intet for dine hold. Følg et hold fra en af dets kampe (hold OK nede) eller under Indstillinger › Sport.</string>
+    <string name="sp_empty_scores">Ingen kampe i dine ligaer den dag</string>
+    <string name="sp_scores_failed">Nogle resultater kunne ikke opdateres</string>
+    <string name="sp_loading">Indlæser…</string>
+    <string name="sp_watch_on">Se på %s</string>
+    <string name="sp_follow">Følg %s</string>
+    <string name="sp_unfollow">Stop med at følge %s</string>
+    <string name="sp_followed">Følger %s</string>
+    <string name="sp_unfollowed">Følger ikke længere %s</string>
+    <string name="sp_channels">Kanaler</string>
+    <string name="sp_settings_scores">Resultater og kampprogram fra internettet</string>
+    <string name="sp_settings_privacy">Henter offentlige resultater og kampprogrammer fra ESPN for de ligaer, du vælger, fra i går til i morgen, kun mens Sport er på skærmen. ESPN ser derved din IP-adresse, appversionen, og hvilke ligaer og dage der vises. Intet om dine afspilningslister eller kanaler sendes.</string>
+    <string name="sp_settings_leagues">Ligaer</string>
+    <string name="sp_settings_leagues_n">%d valgt</string>
+    <string name="sp_settings_teams">Favorithold</string>
+    <string name="sp_settings_teams_none">Ingen</string>
+    <string name="sp_settings_add_team">Tilføj et hold</string>
+    <string name="sp_settings_team_name">Holdnavn, som det står i TV guiden</string>
+    <string name="sp_settings_remove_team_q">Stop med at følge %s?</string>
+    <string name="sp_settings_remove">Slet</string>
+    <string name="sp_settings_show_menu">Vis Sport i hovedmenuen</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin-​server</string>
+    <string name="jf_looking">Søger efter Jellyfin-servere på dit netværk …</string>
+    <string name="jf_none_found">Ingen server svarede. Er den på samme netværk? Du kan indtaste dens adresse.</string>
+    <string name="jf_type_address">Indtast adressen</string>
+    <string name="jf_type_address_sub">for eksempel 192.168.1.10:8096</string>
+    <string name="jf_search_again">Søg igen</string>
+    <string name="jf_checking">Kontrollerer serveren …</string>
+    <string name="jf_no_server_at">Ingen Jellyfin-server på %1$s (%2$s)</string>
+    <string name="jf_sign_in">Log ind på Jellyfin</string>
+    <string name="jf_quick">Lyn-forbind</string>
+    <string name="jf_quick_sub">indtast en kode i Jellyfin på din telefon: ingen adgangskode at indtaste her</string>
+    <string name="jf_user_password">Brugernavn og adgangskode</string>
+    <string name="jf_quick_note">I Jellyfin på din telefon eller computer: din profil &gt; Lyn-forbind, og indtast så denne kode.</string>
+    <string name="jf_waiting">Venter …</string>
+    <string name="jf_quick_off">Lyn-forbind er slået fra på serveren (Kontrolpanel &gt; Generelt): brug adgangskoden.</string>
+    <string name="jf_signed_in_as">Logget ind som %1$s</string>
+    <string name="jf_sign_in_failed">Login mislykkedes: %1$s</string>
+    <string name="jf_refused">Serveren afviste login (401).</string>
+    <string name="jf_libraries">Biblioteker</string>
+    <string name="jf_err_unreachable">Serveren kan ikke nås: %1$s</string>
+    <string name="jf_err_http">serverfejl (HTTP %1$d)</string>
+    <string name="jf_err_not_found">server ikke fundet</string>
+    <string name="jf_err_refused">forbindelse afvist</string>
+    <string name="jf_err_timeout">intet svar</string>
+    <string name="jf_err_network">netværksproblem</string>
+    <string name="jf_err_not_jellyfin">ikke en Jellyfin-server</string>
+    <string name="jf_err_session">Jellyfin-login er ikke længere gyldigt: log ind igen under Indstillinger &gt; Afspilningslister.</string>
+    <string name="jf_settings">Jellyfin-indstillinger</string>
+    <string name="jf_account">Konto</string>
+    <string name="jf_sign_in_again">Log ind igen</string>
+    <string name="jf_transcode">Omkod altid</string>
+    <string name="jf_transcode_sub">serveren konverterer hver video (til en boks, der ikke kan afspille visse filer)</string>
+    <string name="jf_favs">Min liste og Jellyfin-favoritter</string>
+    <string name="jf_favs_sub">holdes synkroniseret</string>
+    <string name="jf_max_bitrate">Maksimal bithastighed</string>
+    <string name="jf_no_limit">Ingen grænse</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Over den konverterer serveren videoen til en lettere stream (en server over internettet eller svag Wi-Fi)</string>
+    <string name="jf_no_library">Intet film- eller seriebibliotek</string>
+    <string name="jf_phone_quick">Log ind med Lyn-forbind på TV\'et</string>
+    <string name="jf_phone_quick_code">Kode til Lyn-forbind: %1$s. Indtast den i Jellyfin (din profil &gt; Lyn-forbind), og afslut derefter på TV\'et.</string>
+    <string name="jf_phone_need_server">Indtast først serverens adresse</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanaler: %1$d, film: %2$d, serier: %3$d</string>
+    <string name="ps_phone_setup">Administrér fra din telefon</string>
+    <string name="ps_phone_setup_sub">scan en QR-kode: tilføj, redigér eller fjern afspilningslister</string>
+    <string name="ps_scan_wizard">Eller scan med din telefon for at tilføje afspilningslisten derfra</string>
+    <string name="ps_scan_note">Scan med telefonens kamera (samme Wi-Fi som TV\'et). Siden virker, så længe denne skærm er åben; koden skifter efter hver bekræftelse.</string>
+    <string name="ps_no_network">Dette TV har ingen netværksadresse.</string>
+    <string name="ps_phone_busy">Kontrollerer afspilningslisterne sendt fra telefonen…</string>
+    <string name="ps_phone_applied">Gemt fra telefonen. Scan den nye kode for andre ændringer.</string>
+    <string name="ps_web_intro">Tilføj og administrér afspilningslisterne fra denne telefon. Intet ændres på TV\'et, før du trykker på Bekræft.</string>
+    <string name="ps_undo">Fortryd</string>
+    <string name="ps_up">Flyt op</string>
+    <string name="ps_down">Flyt ned</string>
+    <string name="ps_validate">Bekræft</string>
+    <string name="ps_checking">Kontrollerer afspilningslisterne…</string>
+    <string name="ps_done">Gemt på TV\'et. QR-koden er ændret: scan den igen for andre ændringer.</string>
+    <string name="ps_done_wizard">Gemt på TV\'et, som nu viser afspilningslisten. Scan QR-koden igen for andre ændringer.</string>
+    <string name="ps_rescan">Scan QR-koden på TV\'et igen.</string>
+    <string name="ps_pass_keep">lad stå tomt for at beholde den</string>
+    <string name="ps_new">ny</string>
+    <string name="ps_to_delete">slettes</string>
+    <string name="ps_changed">ændret</string>
+    <string name="ps_detected">Genkendt som %1$s</string>
+    <string name="ps_none">Ingen afspilningsliste endnu.</string>
+    <string name="ps_local">fil på TV\'et</string>
+    <string name="ps_edit">Redigér</string>
+    <string name="ps_close">Luk</string>
+    <string name="ps_failed_some">Intet blev ændret: ret de afspilningslister, der er markeret med rødt.</string>
+    <string name="ps_unreachable">TV\'et kan ikke nås. Viser skærmen stadig QR-koden?</string>
+    <string name="ps_edit_hint">Vælg en afspilningsliste for at redigere den, eller tilføj en.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d ændring ikke bekræftet endnu</item>
+        <item quantity="other">%d ændringer ikke bekræftet endnu</item>
+    </plurals>
+    <string name="ps_nothing">Ingen ændringer at bekræfte.</string>
+    <string name="ps_err_required">%1$s: påkrævet</string>
+    <string name="ps_err_url">%1$s: ikke en gyldig adresse</string>
+    <string name="ps_err_mac">Ikke en MAC-adresse (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Medtag TV-kanaler, VOD eller begge</string>
+    <string name="ps_err_stale">Afspilningslisterne er ændret på TV\'et i mellemtiden: genindlæs denne side.</string>
+    <string name="ps_err_soon">Endnu ikke tilgængelig i denne version</string>
+    <string name="ps_err_type">Ukendt type afspilningsliste</string>
+    <string name="ps_err_too_many">For mange afspilningslister</string>
+    <string name="ps_err_too_long">Et felt er for langt</string>
+    <!-- updater -->
+    <string name="upd_check">Søg efter opdateringer</string>
+    <string name="upd_none">Ingen opdatering tilgængelig</string>
+    <string name="upd_update">Opdatér appen</string>
+    <string name="upd_new_version">Ny version %s er tilgængelig</string>
+    <string name="upd_downloading">Hent den nye version…</string>
+    <string name="upd_download_failed">Overførelse af apk-fil, fejlede!</string>
+    <string name="upd_install_failed">Installationen af apk-fil, fejlede! Prøv at opdater manuelt.</string>
+    <string name="upd_allow_unknown">Venligst tillad installation af apps fra ukendte kilder</string>
+    <!-- dns -->
+    <string name="private_dns">Privat DNS</string>
+    <string name="dns_off">Fra</string>
+    <string name="dns_off_sub">almindelig DNS fra din router: brug dette med en Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatisk</string>
+    <string name="dns_auto_sub">Androids standard: krypteret, når netværkets DNS tillader det</string>
+    <string name="dns_providers">Udbydere</string>
+    <string name="dns_without">Uden udbyder</string>
+    <string name="dns_other">En anden udbyder</string>
+    <string name="dns_other_sub">dens DNS-over-TLS-værtsnavn (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS-værtsnavn</string>
+    <string name="dns_invalid">Ikke et værtsnavn (for eksempel dns.adguard-dns.com)</string>
+    <string name="dns_note">Hvis enheden mister internettet efter en ændring, er værtsnavnet forkert, eller udbyderen er nede: vælg en anden eller Fra. Ændringen sker via netværksfejlretning.</string>
+    <string name="dns_set">Privat DNS: %1$s</string>
+    <string name="dns_ads">blokerer reklamer og trackere</string>
+    <string name="dns_family">reklamer, trackere og voksensider</string>
+    <string name="dns_ads_nolog">reklamer og trackere, ingen logs</string>
+    <string name="dns_malware">blokerer malware-sider</string>
+    <string name="dns_fast">hurtig, blokerer intet</string>
+    <string name="dns_nothing">blokerer intet</string>
+    <string name="allow_debugging">Vil du tillade USB-fejlretning?</string>
+    <string name="allow_debugging_msg">Enheden spørger nu »Vil du tillade USB-fejlretning?« for %1$s: sæt flueben ved »Tillad altid fra denne computer« og tryk på OK.\n\nIntet vindue? Valgmuligheder for udviklere &gt; »Tilbagekald tilladelser for USB-fejlretning«, og prøv igen.</string>
+    <string name="adb_off_title">Netværksfejlretning er slået fra</string>
+    <string name="adb_off_msg">Privat DNS ændres via enhedens egen fejlretningsport (%1$d).\n\nIndstillinger &gt; System &gt; Om: tryk 7 gange på »Android TV OS-build«, og slå derefter USB-fejlretning og netværksfejlretning til under Valgmuligheder for udviklere (på nogle enheder: »ADB via netværk«).</string>
+    <string name="open_developer_options">Åbn Valgmuligheder for udviklere</string>
+    <string name="did_not_work">Det virkede ikke</string>
+    <string name="adb_failed_msg">%1$s.\n\nPrøv igen, og accepter »Vil du tillade USB-fejlretning?« (sæt flueben ved »Tillad altid fra denne computer«). Hvis enheden ikke længere viser den: Valgmuligheder for udviklere &gt; »Tilbagekald tilladelser for USB-fejlretning«, og prøv igen.</string>
+    <string name="adb_not_accepted">»Vil du tillade USB-fejlretning?« blev ikke accepteret</string>
+    <string name="adb_refused">»Vil du tillade USB-fejlretning?« blev afvist</string>
+    <string name="adb_no_answer">Enheden svarede ikke</string>
+    <string name="wd_title">Trådløs fejlretning</string>
+    <string name="wd_step1">1. Slå trådløs fejlretning til</string>
+    <string name="wd_step1_sub">Indstillinger for udviklere &gt; Trådløs fejlretning, på Wi-Fi. Ingen indstillinger for udviklere? Indstillinger &gt; Om telefonen: tryk 7 gange på \"Buildnummer\".</string>
+    <string name="wd_step2">2. Tryk på \"Par enhed med parringskode\"</string>
+    <string name="wd_step2_sub">Hold vinduet åbent, mens du skriver koden: brug opdelt skærm, eller svar på notifikationen.</string>
+    <string name="wd_step3">3. Angiv parringskoden</string>
+    <string name="wd_searching">Søger efter parringsporten…</string>
+    <string name="wd_port_found">Parringsport fundet: %1$d</string>
+    <string name="wd_code">Parringskode</string>
+    <string name="wd_port">Port (tallet efter kolon)</string>
+    <string name="wd_notify">Skriv den parringskode, der vises i parringsvinduet.</string>
+    <string name="wd_pairing">Parrer…</string>
+    <string name="wd_wrong_code">Forkert parringskode: tjek den, og prøv igen.</string>
+    <string name="wd_no_pairing">Parringsvinduet er lukket, eller dets port er ændret: tryk på \"Par enhed med parringskode\" igen.</string>
+    <string name="wd_off">Trådløs fejlretning er slået fra: slå den til igen i Indstillinger for udviklere.</string>
+    <string name="wd_no_wifi">Privat DNS ændres via trådløs fejlretning, som kræver Wi-Fi: opret forbindelse til Wi-Fi, og prøv igen.</string>
+    <string name="wd_bad_code">Parringskoden har 6 cifre.</string>
+    <string name="wd_failed">Trådløs fejlretning virkede ikke (%1$s). Åbn parringsvinduet igen, og prøv en gang til.</string>
+    <string name="dns_grant">Eller én gang fra en computer (derefter er fejlretning ikke længere nødvendig): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Cache</string>
+    <string name="c_images">Billeder (logoer og plakater)</string>
+    <string name="c_epg">TV guide-data</string>
+    <string name="c_updates">Hentede opdateringer</string>
+    <string name="c_temp">Midlertidige filer</string>
+    <string name="c_total">I alt</string>
+    <string name="c_clear">Ryd</string>
+    <string name="c_clear_all">Ryd alt</string>
+    <string name="c_clear_q">Ryd: %1$s?</string>
+    <string name="c_kept">Afspilningslister, indstillinger, favoritter, historik, Min liste, påmindelser og optagelser bevares.</string>
+    <string name="c_epg_again">TV guiden opdateres igen lige bagefter.</string>
+    <string name="c_image_limit">Størrelse på billedcache</string>
+    <string name="c_auto">Automatisk (%1$s)</string>
+    <string name="c_cleared">Cache ryddet</string>
+    <!-- terms -->
+    <string name="terms_title">Vilkår for brug</string>
+    <string name="terms_text">Læs disse vilkår for brug, før du bruger Teluma. Ved at bruge appen accepterer du dem. Hvis du ikke accepterer dem, må du ikke bruge appen.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;En medieafspiller, intet andet&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma er udelukkende en medieafspiller. Teluma leverer, hoster, sælger eller distribuerer ingen kanaler, streams eller andet indhold og er ikke tilknyttet nogen indholdsudbyder. For at se noget tilføjer du dine egne afspilningslister, TV guides og servere. Teluma støtter ikke brugen af ulovlige indholdskilder.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Gratis og open source&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma er gratis: der er intet at købe, intet abonnement, ingen reklamer, og alle funktioner er tilgængelige for alle. Det er fri software under MIT License: du må bruge, kopiere, ændre og dele det i henhold til denne licens. Kildekoden og filen LICENSE findes på https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Dit ansvar&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Du alene er ansvarlig for, hvad du tilføjer til Teluma, og for, hvad du ser eller optager med det. Brug kun kilder, du har ret til at bruge, og overhold lovgivningen i dit land. Brug ikke Teluma til at se, optage eller dele indhold uden tilladelse fra rettighedshaverne.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Dit privatliv&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma indsamler ingen personoplysninger og sender ingen statistik. Appen forbinder kun til de afspilningslister, TV guides, servere og billeder, du tilføjer, og til git.thoxy.xyz for at søge efter opdateringer, når automatiske opdateringer er slået til. Dine afspilningslister, indstillinger og din historik forbliver på din enhed. Hvis du indtaster dine egne API-nøgler til TMDB, OMDb eller OpenSubtitles eller slår onlinesøgning efter dele, der kan springes over (IntroDB), til, alt slået fra som standard, slås titlerne på de film og serier, du åbner, eller deres IMDb-id\'er op hos disse tjenester. En intromarkering sendes kun til IntroDB, hvis du vælger at dele den.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tredjepartstjenester&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;De afspilningslister, TV guides og servere, du tilføjer, drives af andre. Deres egne vilkår gælder, og Teluma har ingen kontrol over, hvad de tilbyder, hvor godt de fungerer, eller om de forbliver tilgængelige.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ingen garanti&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma leveres »som det er«, uden nogen form for garanti, hverken udtrykkelig eller underforstået, herunder egnethed til et bestemt formål. Det fungerer muligvis ikke med alle kilder eller enheder og kan til enhver tid holde op med at virke.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ansvarsbegrænsning&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;I det omfang loven tillader det, er forfatterne af Teluma ikke ansvarlige for skader eller tab, der opstår som følge af brugen af appen eller af indhold, der tilgås via den. Intet i disse vilkår begrænser rettigheder, som lovgivningen i dit land ikke tillader at begrænse.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ophavsretlige spørgsmål&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma gemmer og hoster intet medieindhold. Hvis du mener, at en stream krænker dine rettigheder, skal du kontakte den udbyder, der leverer den. Spørgsmål om selve appen kan sendes via https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ændringer&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Disse vilkår kan ændres med nye versioner af Teluma. Hvis de ændres væsentligt, viser appen dem igen, så du kan læse og acceptere dem.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Sprog&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Disse vilkår er oversat af praktiske hensyn. Hvis versionerne afviger fra hinanden, har den engelske version forrang.</string>
+    <string name="terms_confirm">Ved at trykke på Accepter bekræfter du, at du har læst og accepterer disse vilkår.</string>
+    <string name="terms_accept">Accepter</string>
+    <string name="terms_decline">Afvis og afslut</string>
+    <string name="a_terms">Vilkår for brug</string>
+    <string name="privacy_text">Teluma har ingen konto, ingen analyse og ingen reklamer. Appen indsamler ingen personoplysninger og sender intet om dig eller din brug af den til sine udviklere eller til nogen anden.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Hvad der bliver på din enhed&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma gemmer på din enhed: dine afspilningslister og de konti, du indtaster til dem, TV guides og listerne over kanaler, film og serier, dine favoritter, Min liste, historik og afspilningsforløb, påmindelser, dine indstillinger, de netværkslagre, du opsætter (med deres kodeord), appens SSH-nøgle og en cache med billeder og guidedata. Alt dette bliver i appens private lager; optagelser og sikkerhedskopier gemmes i den mappe, du vælger. Hvis du afinstallerer Teluma eller rydder dens data, slettes det hele. En sikkerhedskopifil indeholder dine afspilningslister med deres konti og dine indstillinger: opbevar den et sikkert sted.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Netværksforbindelser&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma forbinder kun til: de afspilningslister, TV guides, streams og billeder (logoer, plakater), du tilføjer, på de adresser, de angiver; git.thoxy.xyz for at søge efter og hente opdateringer, når automatiske opdateringer er slået til, eller når du selv søger; de netværkslagre (SMB, SFTP) og Jellyfin-servere, du opsætter. Som ethvert websted kan disse servere se din enheds IP-adresse, og hvad den beder om.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Valgfrie tjenester&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Disse tjenester bruges kun, når du slår dem til eller indtaster din egen nøgle: ESPN til resultaterne i Sport-sektionen; TMDB, OMDb og OpenSubtitles til oplysninger om film og serier og til undertekster; IntroDB og SkipMe.db til at finde intro og rulletekster, der kan springes over. Teluma sender dem kun det, søgningen kræver (en titel, et år, en liga), og deres egne privatlivspolitikker gælder.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Opsætning fra en telefon&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Mens QR-koden til opsætning fra en telefon vises på skærmen, kører Teluma en lille webside på dit lokale netværk. Den kan kun åbnes med QR-kodens hemmelige adresse, som ændres hver gang, og den stopper, når QR-koden forsvinder.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontakt&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Spørgsmål om denne politik eller appen: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ændringer&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Denne politik kan ændre sig med nye versioner af Teluma. Den gældende version findes altid under Indstillinger &gt; Om.</string>
+    <!-- mobile -->
+    <string name="m_more">Mere</string>
+    <string name="m_exit_fullscreen">Afslut fuld skærm</string>
+    <string name="m_volume">Lydstyrke</string>
+    <string name="m_brightness">Lysstyrke</string>
+    <string name="m_speed">Afspilningshastighed</string>
+    <string name="m_speed_normal">Normal</string>
+    <string name="m_rewind">%1$d sek. tilbage</string>
+    <string name="m_forward">%1$d sek. frem</string>
+    <string name="m_schedule">Program</string>
+    <string name="m_next">Derefter</string>
+    <string name="m_episodes">Afsnit</string>
+    <string name="m_categories">Kategorier</string>
+    <string name="m_find_category">Find en kategori</string>
+</resources>

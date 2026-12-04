@@ -1,0 +1,7 @@
+http://h/streams/channel%20one.ts
+rtmp://h/live/two
+udp://@239.0.0.1:1234
+
+http://h/
+just a heading line
+http://h/four.m3u8?token=1

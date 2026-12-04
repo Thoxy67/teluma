@@ -1,0 +1,4 @@
+{"Introduction":{"EpisodeId":"ab12","Valid":true,"Start":12.48,"End":91.2,"ShowSkipPromptAt":7.48,"HideSkipPromptAt":22.48},
+ "Credits":{"EpisodeId":"ab12","Valid":true,"Start":2510.0,"End":2580.5,"ShowSkipPromptAt":2505.0,"HideSkipPromptAt":2520.0},
+ "Recap":{"EpisodeId":"ab12","Valid":false,"Start":0,"End":0,"ShowSkipPromptAt":0,"HideSkipPromptAt":0},
+ "Preview":{"EpisodeId":"ab12","Valid":true,"Start":2580.5,"End":2600}}

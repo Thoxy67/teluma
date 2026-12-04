@@ -1,0 +1,1142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/vi.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Hôm nay</string>
+    <string name="yesterday">Hôm qua</string>
+    <string name="tomorrow">Ngày mai</string>
+    <string name="err_login">Sai tên người dùng hoặc mật khẩu</string>
+    <string name="favorites">Yêu thích</string>
+    <string name="recent">Đã xem gần đây</string>
+    <string name="sync_running">Đang có một lượt cập nhật khác</string>
+    <string name="updating_playlist">Đang cập nhật %1$s…</string>
+    <string name="updating_vod">%1$d kênh · đang tải phim và phim bộ…</string>
+    <string name="count_info">%1$d kênh · %2$d phim/tập</string>
+    <string name="updating_epg">Đang cập nhật lịch phát sóng (%1$d/%2$d)…</string>
+    <string name="about">Giới thiệu</string>
+    <string name="add_playlist">Thêm danh sách phát</string>
+    <string name="aspect">Tỷ lệ khung hình</string>
+    <string name="audio_track">Track âm thanh</string>
+    <string name="back_again">Nhấn Quay lại lần nữa để thoát</string>
+    <string name="delete">Xoá</string>
+    <string name="done">Xong</string>
+    <string name="epg_sources">Nguồn EPG</string>
+    <string name="groups">Nhóm</string>
+    <string name="loading">Đang tải…</string>
+    <string name="minutes">%1$d phút</string>
+    <string name="movies">Phim</string>
+    <string name="no_file_picker">Thiết bị này không có trình chọn tệp</string>
+    <string name="off">Tắt</string>
+    <string name="on">Bật</string>
+    <string name="password">Mật khẩu</string>
+    <string name="player">Trình phát</string>
+    <string name="search">Tìm kiếm</string>
+    <string name="series">Phim bộ</string>
+    <string name="settings">Cài đặt</string>
+    <string name="sleep_timer">Hẹn giờ tắt</string>
+    <string name="subtitles">Phụ đề</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">Lịch phát sóng</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Tên người dùng</string>
+    <string name="video_track">Chất lượng video</string>
+    <string name="welcome">Bắt đầu bằng cách thêm danh sách phát của bạn</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">Địa chỉ MAC</string>
+    <string name="serial_number">Số sê-ri</string>
+    <string name="device_id">ID Thiết bị</string>
+    <string name="optional">tùy chọn</string>
+    <string name="err_playlist_processing">Đã có lỗi xảy ra khi xử lý danh sách phát. Hãy chắc chắn rằng bạn đã nhập đúng dữ liệu và kiểm tra kết nối Internet của bạn.</string>
+    <string name="err_server_data">Không lấy được dữ liệu từ máy chủ</string>
+    <string name="audio_delay">Độ trễ âm thanh</string>
+    <string name="history">Lịch sử</string>
+    <string name="welcome_title">%1$s không cung cấp bất kỳ nội dung nào</string>
+    <string name="playlists_menu">Danh sách phát</string>
+    <string name="st_epg">EPG (lịch phát sóng)</string>
+    <string name="st_appearance">Hiển thị</string>
+    <string name="st_playback">Trình phát</string>
+    <string name="st_remote">Điều khiển từ xa</string>
+    <string name="st_advanced">Mục khác</string>
+    <string name="multiview">Đa màn hình</string>
+    <string name="st_parental">Kiểm soát của phụ huynh</string>
+    <string name="t_may_not_work">Có thể không hoạt động trên mọi thiết bị</string>
+    <string name="t_not_set">Chưa đặt</string>
+    <string name="t_enable_playlist">Bật danh sách phát</string>
+    <string name="t_update_options">Tùy chọn cập nhật</string>
+    <string name="t_update_interval">Chu kỳ cập nhật, giờ</string>
+    <string name="t_none">Không</string>
+    <string name="t_update_on_start">Cập nhật khi mở ứng dụng</string>
+    <string name="t_logos_folder">Thư mục logo</string>
+    <string name="t_channel_options">Tùy chọn kênh</string>
+    <string-array name="theme_colors">
+        <item>Đỏ</item>
+        <item>Hồng</item>
+        <item>Tím</item>
+        <item>Xanh đậm</item>
+        <item>Xanh</item>
+        <item>Xanh lơ</item>
+        <item>Mòng két</item>
+        <item>Xanh lá</item>
+        <item>Vàng chanh</item>
+        <item>Vàng</item>
+        <item>Hổ phách</item>
+        <item>Cam</item>
+        <item>Nâu</item>
+        <item>Xám</item>
+        <item>Xám xanh</item>
+        <item>Xám đen</item>
+        <item>Tối</item>
+        <item>Đen</item>
+    </string-array>
+    <string name="save">Lưu</string>
+    <string name="t_logo_priority">Ưu tiên logo</string>
+    <string name="t_apply_changes">Áp dụng thay đổi</string>
+    <string name="t_group_sort">Sắp xếp nhóm</string>
+    <string-array name="logo_priority">
+        <item>Mặc định</item>
+        <item>Ưu tiên logo từ danh sách phát</item>
+        <item>Ưu tiên logo từ EPG</item>
+        <item>Ưu tiên logo từ thư mục</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Mặc định</item>
+        <item>Thứ tự trong danh sách phát</item>
+        <item>Theo tên</item>
+        <item>Thủ công</item>
+    </string-array>
+    <string name="t_fav_status">Thay đổi trạng thái yêu thích</string>
+    <string name="t_exit">Thoát</string>
+    <string name="t_channel_list">Danh sách kênh</string>
+    <string name="v_cancel">Hủy</string>
+    <string name="v_delete">Xoá</string>
+    <string name="v_yes">Đồng ý</string>
+    <string name="v_no">Không</string>
+    <string name="p_clear">Xoá</string>
+    <string name="p_clear_history_q">Xoá lịch sử?</string>
+    <string name="p_stop_rec_q">Dừng ghi?</string>
+    <string name="f_folder_path">Đường dẫn thư mục</string>
+    <string name="f_select_folder">Chọn thư mục</string>
+    <string name="f_rec_desc">Chọn một trong các thiết bị lưu trữ được phát hiện, chọn một thư mục hoặc nhập đường dẫn thủ công</string>
+    <string name="f_rec_failed">Không thể thay đổi thư mục ghi lại</string>
+    <string name="t_logos_folder_desc">Nhập đường dẫn tới thư mục chứa logo</string>
+    <string name="conn_limit">Đã đạt giới hạn kết nối (tối đa của tài khoản: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Tên</string>
+    <string name="g_search">Tìm kiếm</string>
+    <string name="g_watch_start">Xem từ đầu</string>
+    <string name="g_external">Mở bằng trình phát bên ngoài</string>
+    <string name="g_record">Ghi lại</string>
+    <string name="g_schedule_rec">Lên lịch ghi</string>
+    <string name="g_custom_rec">Ghi tùy chỉnh</string>
+    <string name="g_new_rec">Bản ghi mới</string>
+    <string name="g_all_rec">Tất cả bản ghi</string>
+    <string name="g_fav_add">Thêm vào Mục yêu thích</string>
+    <string name="g_fav_remove">Xoá khỏi Mục yêu thích</string>
+    <string name="g_fav_added">Đã thêm vào Yêu thích</string>
+    <string name="g_fav_removed">Đã xoá khỏi Yêu thích</string>
+    <string name="g_lock_ch">Khoá kênh</string>
+    <string name="g_unlock_ch">Mở khoá kênh</string>
+    <string name="g_ch_locked">Kênh bị khoá</string>
+    <string name="g_ch_unlocked">Kênh đã mở khoá</string>
+    <string name="g_hide_ch">Ẩn kênh</string>
+    <string name="g_hide_ch_q">Ẩn kênh?</string>
+    <string name="g_hide_ch_msg">Bạn có thể hiển thị lại kênh trong các tùy chọn nhóm</string>
+    <string name="g_assign_epg">Gán EPG</string>
+    <string name="g_unassign">Bỏ gán</string>
+    <string name="g_ch_options">Tùy chọn kênh</string>
+    <string name="g_fav_manage">Quản lý Mục yêu thích</string>
+    <string name="g_lock_manage">Quản lý khoá</string>
+    <string name="g_vis_manage">Cài đặt hiển thị</string>
+    <string name="g_reorder">Thay đổi thứ tự Kênh</string>
+    <string name="g_copy">Sao chép kênh</string>
+    <string name="g_create_group">Tạo nhóm</string>
+    <string name="g_group_options">Tùy chọn nhóm</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: thay đổi trạng thái&lt;br&gt;&lt;b&gt;Trái&lt;/b&gt;: đặt lại tất cả&lt;br&gt;&lt;b&gt;Phải&lt;/b&gt;: đặt tất cả</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: chuyển đổi lựa chọn&lt;br&gt;&lt;b&gt;Lên/Xuống&lt;/b&gt;: chuyển kênh&lt;br&gt;&lt;b&gt;Trái/Phải&lt;/b&gt;: chuyển lên đầu/xuống cuối</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: chuyển đổi lựa chọn&lt;br&gt;&lt;b&gt;Trái&lt;/b&gt;: tùy chọn lựa chọn&lt;br&gt;&lt;b&gt;Phải&lt;/b&gt;: sao chép/di chuyển</string>
+    <string name="g_reset_all_q">Đặt lại tất cả?</string>
+    <string name="g_reset_msg">Bạn sẽ mất các thay đổi trong nhóm hiện tại</string>
+    <string name="g_reset">Cài lại</string>
+    <string name="g_set_all_q">Cài đặt cho tất cả?</string>
+    <string name="g_set">Cài đặt</string>
+    <string name="g_ch_name">Tên kênh</string>
+    <string name="g_restore_ch_name">Khôi phục tên kênh</string>
+    <string name="g_name_editor">Trình chỉnh sửa tên kênh</string>
+    <string name="g_audio_dec">Bộ giải mã âm thanh</string>
+    <string name="g_video_dec">Bộ giải mã video</string>
+    <string name="g_hw">Phần cứng</string>
+    <string name="g_sw">Phần mềm</string>
+    <string name="g_use_external">Sử dụng trình phát bên ngoài</string>
+    <string name="g_epg_offset">Chênh lệch thời gian EPG, h:min</string>
+    <string name="g_group_name">Tên nhóm</string>
+    <string name="g_restore_group_name">Khôi phục tên nhóm</string>
+    <string name="g_ch_sort">Sắp xếp kênh</string>
+    <string name="g_sort_playlist">Theo thứ tự trong danh sách phát</string>
+    <string name="g_sort_name">Theo tên</string>
+    <string name="g_sort_manual">Thủ công</string>
+    <string name="g_show_hidden_groups">Hiển thị các kênh từ các nhóm ẩn</string>
+    <string name="g_only_favs">Chỉ xem Mục yêu thích</string>
+    <string name="g_lock_group">Khoá nhóm</string>
+    <string name="g_unlock_group">Mở khoá nhóm</string>
+    <string name="g_group_locked">Nhóm bị khoá</string>
+    <string name="g_group_unlocked">Nhóm đã mở khoá</string>
+    <string name="g_hide_group">Ẩn nhóm</string>
+    <string name="g_hide_group_q">Ẩn nhóm?</string>
+    <string name="g_hide_group_msg">Bạn có thể hiển thị lại nhóm trong cài đặt danh sách phát</string>
+    <string name="g_manage_groups">Quản lý nhóm</string>
+    <string name="g_delete_group">Xoá nhóm</string>
+    <string name="g_delete_group_q">Xoá nhóm?</string>
+    <string name="g_delete_group_msg">Nhóm \"%s\" sẽ bị xoá</string>
+    <string name="g_group_created">Đã tạo nhóm</string>
+    <string name="g_parent_playlist">Danh sách phát chính</string>
+    <string name="g_all_playlists">Tất cả danh sách phát</string>
+    <string name="g_no_channels">Không có kênh nào</string>
+    <string name="g_all_channels">Tất cả các kênh</string>
+    <string name="g_favorites">Yêu thích</string>
+    <string name="g_first_hint">&lt;b&gt;Giữ phím OK&lt;/b&gt;: mở menu&lt;br&gt; &lt;b&gt;Trái&lt;/b&gt;: hiển thị nhóm&lt;br&gt; &lt;b&gt;Giữ phím Trái&lt;/b&gt;: chuyển đến các chương trình trước đó</string>
+    <string name="g_long_back_hint">Nhấn và giữ nút Quay lại để quay lại trình phát</string>
+    <string name="g_select_all">Chọn tất cả</string>
+    <string name="g_deselect_all">Bỏ chọn tất cả</string>
+    <string name="g_invert_sel">Đảo ngược lựa chọn</string>
+    <string name="g_copy_verb">Sao chép</string>
+    <string name="g_move">Di chuyển</string>
+    <string name="g_copied">Đã sao chép kênh</string>
+    <string name="g_moved">Đã di chuyển kênh</string>
+    <string name="g_pin_create">Để bật kiểm soát của phụ huynh, hãy tạo mã PIN</string>
+    <string name="g_no">Không</string>
+    <string name="g_yes">Đồng ý</string>
+    <string name="g_start_date">Ngày bắt đầu</string>
+    <string name="g_start_time">Thời gian bắt đầu</string>
+    <string name="g_duration">Thời lượng, h:min</string>
+    <string name="g_rec_scheduled">Ghi lại đã được lên lịch</string>
+    <string name="g_remind">Nhắc tôi</string>
+    <string name="g_full_scan">Quét toàn bộ</string>
+    <string name="g_unassigned">Các kênh chưa được gán</string>
+    <string name="g_cancel">Hủy</string>
+    <string name="g_two_or_more">Nên có 2 hoặc nhiều kênh</string>
+    <string name="g_no_channel_in_group">Không có kênh nào trong nhóm hiện tại</string>
+    <string name="g_no_catchup">Xem lại không khả dụng</string>
+    <string name="g_no_info">Không có thông tin</string>
+    <string name="g_back_live">Quay lại trực tiếp</string>
+    <string name="g_off">Tắt</string>
+    <string name="g_repeat">Lặp lại</string>
+    <string name="g_select_groups">Chọn nhóm</string>
+    <string name="g_on">Bật</string>
+    <string name="g_apply">Áp dụng</string>
+    <string name="g_prog_desc">Mô tả chương trình</string>
+    <!-- player -->
+    <string name="mpv_failed">Không khởi động được mpv: %1$s</string>
+    <string name="ctl_pause">Tạm dừng</string>
+    <string name="ctl_play">Phát</string>
+    <string name="ctl_live">Trực tiếp</string>
+    <string name="ctl_channels">Kênh</string>
+    <string name="ctl_more">Thêm tùy chọn</string>
+    <string name="ctl_next">Tập tiếp theo</string>
+    <string name="reload">Tải lại luồng</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Áp dụng cho tất cả các kênh</string>
+    <string name="p_cc_note">Phụ đề có thể không phải lúc nào cũng xuất hiện mặc dù có các tùy chọn sẵn có</string>
+    <string name="p_cc_all">Hiển thị phụ đề cho tất cả các kênh nếu có</string>
+    <string name="p_cc_system">Cài đặt hệ thống cho phụ đề</string>
+    <string name="p_cc_system_fail">Không thể mở cài đặt hệ thống cho phụ đề</string>
+    <string name="p_cc">Phụ đề</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Video này ở định dạng Dolby Vision cấu hình 5, thiết bị này không thể hiển thị.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/giây</string>
+    <string name="tk_mono">Đơn âm</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Thay thế</string>
+    <string name="tk_cc">Phụ đề</string>
+    <string name="tk_commentary">Bình luận</string>
+    <string name="tk_supplementary">Bổ sung</string>
+    <string name="tk_stereo">Âm thanh nổi</string>
+    <string name="tk_surround">Âm thanh vòm</string>
+    <string name="tk_surround_51">Âm thanh vòm 5.1</string>
+    <string name="tk_surround_71">Âm thanh vòm 7.1</string>
+    <string name="tk_unknown">Không xác định</string>
+    <string-array name="display_modes">
+        <item>Bình thường</item>
+        <item>Toàn màn hình</item>
+        <item>Thu phóng</item>
+        <item>Thu phóng - 2.35:1</item>
+        <item>Cắt giảm</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Thêm màn hình</string>
+    <string name="mv_search_add">Tìm kiếm và thêm</string>
+    <string name="mv_change">Thay đổi kênh</string>
+    <string name="mv_pause">Tạm dừng</string>
+    <string name="mv_play">Phát</string>
+    <string name="mv_enlarge">Phóng to màn hình</string>
+    <string name="mv_reduce">Thu nhỏ màn hình</string>
+    <string name="mv_fullscreen">Toàn màn hình</string>
+    <string name="mv_remove">Xoá màn hình</string>
+    <string name="mv_hint">Nhấn OK để hiện menu</string>
+    <string name="mv_limit">Nhà cung cấp của bạn có thể giới hạn số lượng kết nối cùng lúc</string>
+    <string name="mv_exit">Nhấn lại để thoát</string>
+    <string name="p_error">Đã xảy ra lỗi</string>
+    <string name="p_code">mã %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Đang thử lại (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d phút nữa</string>
+    <string name="p_sleep_on">Hẹn giờ tắt đã bật</string>
+    <string name="p_sleep_off">Hẹn giờ tắt đã tắt</string>
+    <string name="live_other_source">Đang phát từ %1$s</string>
+    <string name="p_skip_intro">Bỏ qua đoạn mở đầu</string>
+    <string name="p_intro">Đoạn mở đầu</string>
+    <string name="p_intro_start">Đoạn mở đầu bắt đầu tại đây</string>
+    <string name="p_intro_end">Đoạn mở đầu kết thúc tại đây</string>
+    <string name="p_intro_clear">Quên đoạn mở đầu của loạt phim này</string>
+    <string name="p_intro_note">Chỉ cần đánh dấu một lần cho mỗi loạt phim, sau đó \"Bỏ qua đoạn mở đầu\" sẽ xuất hiện ở mọi tập.</string>
+    <string name="p_intro_saved">Đã lưu đoạn mở đầu cho loạt phim này</string>
+    <string name="p_still_q">Bạn vẫn đang xem chứ?</string>
+    <string name="p_still_sub">Đã phát liên tiếp nhiều tập. Phát tập tiếp theo?</string>
+    <string name="p_still_continue">Tiếp tục</string>
+    <string name="p_still_stop">Dừng</string>
+    <string name="p_subs_online">Tìm phụ đề trực tuyến</string>
+    <string name="p_subs_searching">Đang tìm phụ đề…</string>
+    <string name="p_subs_none">Không tìm thấy phụ đề</string>
+    <string name="p_subs_failed">Phụ đề không khả dụng: %1$s</string>
+    <string name="p_subs_loaded">Đã thêm phụ đề</string>
+    <string name="p_subs_failed_engine">Trình phát này không thể thêm phụ đề</string>
+    <string name="p_skip_credits">Bỏ qua phần danh đề</string>
+    <string name="p_skip_recap">Bỏ qua phần tóm tắt</string>
+    <string name="p_skip_preview">Bỏ qua phần xem trước</string>
+    <string name="p_skip_commercial">Bỏ qua quảng cáo</string>
+    <string name="p_intro_share">Chia sẻ mốc này với IntroDB</string>
+    <string name="p_intro_shared">Đã chia sẻ mốc với IntroDB, cảm ơn bạn</string>
+    <string name="p_intro_share_failed">Không thể chia sẻ mốc: %1$s</string>
+    <string name="p_bg_audio">Chỉ âm thanh / nền</string>
+    <string name="p_bg_channel">Phát lại</string>
+    <!-- vod -->
+    <string name="all">Tất cả</string>
+    <string name="cast">Diễn viên: %1$s</string>
+    <string name="continue_watching">Tiếp tục xem</string>
+    <string name="director">Đạo diễn: %1$s</string>
+    <string name="nothing_here">Không có gì ở đây</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Tất cả phim</string>
+    <string name="v_all_series">Tất cả phim bộ</string>
+    <string name="v_no_movies">Không có phim</string>
+    <string name="v_no_series">Không có phim bộ</string>
+    <string name="v_watch">Xem</string>
+    <string name="v_watch_start">Phát từ đầu</string>
+    <string name="v_resume">Tiếp tục</string>
+    <string name="v_external">Mở bằng trình phát bên ngoài</string>
+    <string name="v_trailer">Xem đoạn giới thiệu</string>
+    <string name="v_trailer_failed">Phát giới thiệu thất bại</string>
+    <string name="v_add_mylist">Thêm vào danh sách của tôi</string>
+    <string name="v_remove_mylist">Xoá khỏi Danh sách của tôi</string>
+    <string name="v_added_mylist">Đã thêm vào Danh sách của tôi</string>
+    <string name="v_removed_mylist">Đã xoá khỏi Danh sách của tôi</string>
+    <string name="v_actors">Diễn viên:</string>
+    <string name="v_director">Đạo diễn:</string>
+    <string name="v_audio">Âm thanh:</string>
+    <string name="v_subs">Phụ đề:</string>
+    <string name="v_hm" formatted="false">%dh %dm</string>
+    <string name="v_season">Mùa</string>
+    <string name="v_hide_group">Ẩn nhóm</string>
+    <string name="v_hide_group_q">Ẩn nhóm?</string>
+    <string name="v_hide_group_sub">Bạn có thể hiển thị lại nhóm trong cài đặt danh sách phát</string>
+    <string name="v_sort_playlist">Theo thứ tự trong danh sách phát</string>
+    <string name="v_sort_name">Theo tên</string>
+    <string name="v_sort_rating">Theo xếp hạng</string>
+    <string name="v_sort">Sắp xếp</string>
+    <plurals name="v_seasons">
+        <item quantity="other">%d mùa</item>
+    </plurals>
+    <string name="v_new_episodes">Tập mới</string>
+    <!-- search -->
+    <string name="search_hint">Kênh, chương trình, phim, phim bộ…</string>
+    <string name="v_search">Tìm kiếm</string>
+    <string name="v_search_speak">Nói để tìm kiếm</string>
+    <string name="v_search_in">Tìm kiếm %1$s</string>
+    <string name="v_search_speak_in">Nói để tìm kiếm %1$s</string>
+    <string name="v_search_history">Lịch sử tìm kiếm</string>
+    <string name="v_no_history">Không có lịch sử</string>
+    <string name="v_clear_history_q">Xoá lịch sử?</string>
+    <string name="v_no_results">Không tìm thấy gì</string>
+    <string name="v_channels">Kênh</string>
+    <string name="v_programs">Chương trình</string>
+    <string name="v_movies">Phim</string>
+    <string name="v_series">Phim bộ</string>
+    <string name="v_search_voice">Ưu tiên tìm kiếm bằng giọng nói</string>
+    <string name="v_search_show_history">Hiện lịch sử tìm kiếm</string>
+    <string name="v_search_fav_first">Hiện kênh Yêu thích đầu tiên</string>
+    <string name="v_search_past">Hiển thị các chương trình trước đây mà không có xem lại</string>
+    <string name="v_search_stay">Ở trên màn hình tìm kiếm khi chuyển kênh</string>
+    <!-- lists -->
+    <string name="mylist">Danh sách của tôi</string>
+    <string name="mylist_added">Đã thêm vào Danh sách của tôi</string>
+    <string name="mylist_removed">Đã xoá khỏi Danh sách của tôi</string>
+    <string name="mylist_toggle">Thêm vào / xoá khỏi Danh sách của tôi</string>
+    <string name="reminder">Lời nhắc</string>
+    <string name="reminders">Nhắc nhở</string>
+    <string name="reminder_added">Đã thêm lời nhắc</string>
+    <string name="reminder_deleted">Đã xoá lời nhắc</string>
+    <string-array name="reminder_actions">
+        <item>Xem</item>
+        <item>Xem sau</item>
+        <item>Bỏ qua</item>
+    </string-array>
+    <string name="v_mylist">Danh sách của tôi</string>
+    <string name="v_history">Lịch sử</string>
+    <string name="v_my_tv">Chương trình của tôi</string>
+    <string name="v_my_reminders">Lời nhắc của tôi</string>
+    <string name="v_my_movies">Phim của tôi</string>
+    <string name="v_my_series">Phim bộ của tôi</string>
+    <string name="v_no_programs">Không có chương trình</string>
+    <string name="v_no_reminders">Không có lời nhắc</string>
+    <string name="v_remind_before">Nhắc nhở trước khi bắt đầu chương trình, phút</string>
+    <string name="v_delete_reminder_q">Xoá lời nhắc?</string>
+    <string name="v_delete_program_q">Xoá chương trình?</string>
+    <string name="v_delete_all_programs_q">Xoá tất cả chương trình?</string>
+    <string name="v_remove_history">Loại bỏ khỏi Lịch sử</string>
+    <!-- recordings -->
+    <string name="remind">Nhắc tôi</string>
+    <string name="recordings">Bản ghi</string>
+    <string name="record">Ghi lại</string>
+    <string name="schedule_recording">Lên lịch ghi</string>
+    <string name="recording_scheduled">Đã lên lịch ghi</string>
+    <string name="recording_running">Đang ghi</string>
+    <string name="rec_scheduled">Đã lên lịch</string>
+    <string name="rec_running">Đang ghi</string>
+    <string name="rec_done">Xong</string>
+    <string name="rec_failed">Thất bại</string>
+    <string name="rec_stop">Dừng ghi</string>
+    <string name="v_no_recordings">Không có bản ghi</string>
+    <string name="v_recordings">Bản ghi</string>
+    <string name="v_rec_folder">Thư mục ghi lại</string>
+    <string name="v_rec_before">Bắt đầu ghi trước khi bắt đầu chương trình, phút</string>
+    <string name="v_rec_after">Dừng ghi sau khi chương trình kết thúc, phút</string>
+    <string name="v_delete_recording_q">Xoá bản ghi?</string>
+    <string name="v_stop_recording">Dừng ghi</string>
+    <string name="v_cancel_recording">Hủy ghi</string>
+    <string name="v_cancel_recording_q">Hủy ghi lại?</string>
+    <string name="v_stop">Dừng</string>
+    <string name="rec_warning">Tính năng ghi có thể không hoạt động trên tất cả các kênh và có thể yêu cầu nhiều hơn một kết nối máy chủ. Bạn có thể thay đổi thư mục ghi trong cài đặt.</string>
+    <string name="rec_warning_ok">Ghi lại</string>
+    <string name="rec_until_end">Ghi hình sẽ tiếp tục cho đến khi chương trình kết thúc</string>
+    <string name="rec_one_hour">Ghi hình sẽ tiếp tục trong 1 giờ</string>
+    <string name="conn_rec_warn">Bản ghi dùng kết nối trống cuối cùng của tài khoản: nội dung đang phát có thể dừng</string>
+    <!-- settings.general -->
+    <string name="autoplay">Phát kênh cuối cùng khi mở ứng dụng</string>
+    <string name="st_general">Chung</string>
+    <string name="restore">Khôi phục dữ liệu</string>
+    <string name="needs_android">Yêu cầu Android %1$s</string>
+    <string name="t_boot_start">Mở ứng dụng khi Android khởi động</string>
+    <string name="t_wake_start">Mở ứng dụng khi thoát chế độ chờ</string>
+    <string name="t_exit_confirm">Xác nhận thoát bằng lần nhấn Quay lại thứ hai</string>
+    <string name="t_udp_proxy">UDP proxy (địachỉ:cổng)</string>
+    <string name="t_backup">Sao lưu dữ liệu</string>
+    <string name="f_no_folders">Không có thư mục</string>
+    <string name="t_pip_home">Chuyển sang chế độ ảnh-trong-ảnh khi nhấn Home</string>
+    <string name="fp_storage">Bộ nhớ</string>
+    <string name="fp_backup_desc">Chọn một thư mục để lưu tệp sao lưu</string>
+    <string name="fp_restore_desc">Chọn tệp sao lưu để khôi phục</string>
+    <string name="fp_rec_desc">Chọn một thư mục để lưu các bản ghi vào</string>
+    <string name="fp_restricted">Quyền truy cập hệ thống tệp có thể bị hạn chế. Bạn cũng có thể sử dụng Bộ chọn hệ thống.</string>
+    <string name="fp_restricted_backup">Quyền truy cập hệ thống tệp có thể bị hạn chế. Bạn cũng có thể mở tệp sao lưu bằng Bộ chọn hệ thống hoặc Trình quản lý tệp.</string>
+    <string name="fp_save">Lưu</string>
+    <string name="fp_select">Chọn</string>
+    <string name="fp_system">Bộ chọn hệ thống</string>
+    <string name="fp_no_system">Không tìm thấy bộ chọn hệ thống</string>
+    <string name="fp_no_files">Không có tệp tin</string>
+    <string name="bk_creating">Tạo sao lưu…</string>
+    <string name="bk_created">Đã tạo xong bản sao lưu</string>
+    <string name="bk_failed">Tạo sao lưu thất bại</string>
+    <string name="rs_question">Khôi phục dữ liệu?</string>
+    <string name="rs_message">Dữ liệu và cài đặt hiện tại của bạn sẽ được thay thế bằng dữ liệu và cài đặt từ bản sao lưu. Ứng dụng sẽ được khởi động lại để hoàn tất quá trình khôi phục. Bạn có thể cần phải khởi động nó theo cách thủ công.</string>
+    <string name="rs_restore">Khôi phục</string>
+    <string name="rs_restoring">Đang khôi phục dữ liệu…</string>
+    <string name="rs_done">Đã khôi phục dữ liệu</string>
+    <string name="rs_failed">Khôi phục dữ liệu thất bại</string>
+    <string name="rs_file">Tệp sao lưu</string>
+    <string name="rs_file_desc">Nhập liên kết đến tệp sao lưu, ví dụ: trên Dropbox hoặc Google Drive hoặc chọn một tệp sao lưu trong bộ nhớ</string>
+    <string name="rs_local">Chọn bản sao lưu</string>
+    <string name="t_home_rows">Hàng trên màn hình chính Android TV</string>
+    <string name="t_home_rows_sub">Yêu thích, kênh đã xem gần đây và phim chưa xem hết</string>
+    <string name="fp_setup_smb">Cài đặt SMB</string>
+    <string name="fp_setup_sftp">Cài đặt SFTP</string>
+    <string name="fp_delete_storage_q">Xoá bộ nhớ?</string>
+    <string name="net_server_name">Tên máy chủ</string>
+    <string name="net_share">Thư mục chia sẻ</string>
+    <string name="net_domain">Miền</string>
+    <string name="net_folder">Thư mục</string>
+    <string name="net_port">Cổng</string>
+    <string name="net_use_key">Đăng nhập bằng khóa của ứng dụng</string>
+    <string name="net_show_key">Khóa của ứng dụng</string>
+    <string name="net_key_desc">Để đăng nhập bằng khóa này, hãy thêm dòng này vào tệp ~/.ssh/authorized_keys của tài khoản bạn trên máy chủ.</string>
+    <string name="net_test">Kiểm tra kết nối</string>
+    <string name="net_testing">Đang kết nối…</string>
+    <string name="net_ok">Kết nối thành công</string>
+    <string name="net_failed">Kết nối thất bại: %1$s</string>
+    <string name="net_unreachable">Không thể kết nối tới %1$s</string>
+    <string name="net_host_key_q">Tin cậy máy chủ này?</string>
+    <string name="net_host_key">Máy chủ cung cấp khóa %1$s này:\n%2$s\nChỉ tin cậy nếu đây là khóa của máy chủ của bạn.</string>
+    <string name="net_host_key_changed">Cảnh báo: khóa của máy chủ này đã thay đổi. Hiện máy chủ cung cấp khóa %1$s này:\n%2$s\nCó thể ai đó đang chặn bắt kết nối. Chỉ tin cậy khóa mới nếu bạn biết khóa của máy chủ đã được thay đổi.</string>
+    <string name="net_trust">Tin cậy</string>
+    <string name="t_pip_leave">Hình trong hình khi rời ứng dụng</string>
+    <string name="t_bg_audio">Tiếp tục phát âm thanh trong nền</string>
+    <string name="t_bg_audio_sub">Khi ứng dụng bị ẩn hoặc màn hình tắt</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Xem lại</string>
+    <string name="t_stalker_settings">Tham số của Stalker Portal</string>
+    <string name="delete_playlist_q">Xoá danh sách phát?</string>
+    <string name="delete_playlist_sub">Tất cả các kênh từ danh sách phát này sẽ không còn nữa</string>
+    <string name="t_update_all">Cập nhật tất cả danh sách</string>
+    <string name="t_pl_sort">Sắp xếp danh sách phát</string>
+    <string name="t_pl_reorder">Thay đổi thứ tự DS phát</string>
+    <plurals name="n_sources">
+        <item quantity="other">%d nguồn</item>
+    </plurals>
+    <string name="t_xtream_settings">Cài đặt Xtream Codes</string>
+    <string name="t_manage_groups">Quản lý nhóm</string>
+    <string name="t_update_playlist">Cập nhật danh sách phát</string>
+    <string name="t_delete_playlist">Xoá danh sách phát</string>
+    <string name="t_cu_type">Phân loại</string>
+    <string name="t_cu_days">Thời lượng, ngày</string>
+    <string name="t_cu_offset">Bắt đầu thời gian chênh lệch, h:min:sec</string>
+    <string name="t_output_format">Định dạng đầu ra</string>
+    <string name="t_expiry">Ngày hết hạn</string>
+    <string name="acc_expired">Tài khoản đã hết hạn vào %1$s</string>
+    <string name="acc_expires">Tài khoản hết hạn vào %1$s</string>
+    <string name="acc_status">Trạng thái tài khoản: %1$s</string>
+    <string name="t_reorder_groups">Thay đổi thứ tự Nhóm</string>
+    <string name="t_show_all_groups">Hiện tất cả nhóm</string>
+    <string name="t_hide_all_groups">Ẩn tất cả nhóm</string>
+    <string name="t_show_new_groups">Hiển thị các nhóm mới được thêm vào</string>
+    <string-array name="catchup_types">
+        <item>Không</item>
+        <item>Tự động</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Cập nhật lịch phát sóng</string>
+    <string name="t_manage_sources">Quản lý nguồn</string>
+    <string name="t_sources_priority">Thay đổi mức độ ưu tiên của các nguồn</string>
+    <string name="t_epg_priority">Nguồn EPG ưu tiên</string>
+    <string name="t_assigned_sources">Các nguồn được chỉ định</string>
+    <string name="t_unassigned_sources">Nguồn chưa được chỉ định</string>
+    <string name="t_default_named">Mặc định (%1$s)</string>
+    <string name="t_default_src">(mặc định)</string>
+    <string name="t_add_source">Thêm nguồn</string>
+    <string name="t_epg_sources_note">Nguồn EPG phải được gán trong cài đặt danh sách phát</string>
+    <string name="t_source_name">Tên nguồn</string>
+    <string name="t_time_offset">Chênh lệch thời gian, h:min</string>
+    <string name="t_default_source">Nguồn mặc định</string>
+    <string name="t_delete_source">Xoá nguồn</string>
+    <string name="t_cannot_delete_default">Không thể xoá lịch phát sóng gốc của danh sách phát</string>
+    <string name="t_epg_past_days">Số ngày đã qua cần giữ lịch phát sóng</string>
+    <string name="t_store_desc">Lưu mô tả chương trình</string>
+    <string name="t_epg_on_playlist">Cập nhật khi danh sách phát thay đổi</string>
+    <string name="t_clear_epg">Xoá lịch phát sóng</string>
+    <string name="t_last_update">Trạng thái cập nhật gần nhất</string>
+    <string name="t_epg_status">Đã cập nhật EPG cho %1$d kênh vào %2$s</string>
+    <string name="t_no_guide">Kênh không có lịch phát sóng</string>
+    <string name="t_no_guide_none">Mọi kênh đều có lịch phát sóng</string>
+    <!-- settings.appearance -->
+    <string name="layout">Bố cục</string>
+    <string-array name="layouts">
+        <item>Tự động</item>
+        <item>TV</item>
+        <item>Di động</item>
+    </string-array>
+    <string name="t_pl_group_all">Nhóm các kênh theo danh sách trong mục \"Tất cả danh sách phát\"</string>
+    <string name="t_logos">Logo</string>
+    <string name="t_language">Ngôn ngữ</string>
+    <string name="t_text_size">Cỡ chữ</string>
+    <string name="t_theme_colors">Chủ đề màu</string>
+    <string name="t_ui_alpha">Độ trong suốt giao diện, %</string>
+    <string name="t_system">Hệ thống</string>
+    <string-array name="text_sizes">
+        <item>Nhỏ</item>
+        <item>Trung bình</item>
+        <item>Lớn</item>
+        <item>Rất lớn</item>
+    </string-array>
+    <string name="t_bg_color">Màu nền</string>
+    <string name="t_highlight_color">Màu nhấn</string>
+    <string name="t_selected_text_color">Màu lựa chọn</string>
+    <string name="t_channel_sort">Sắp xếp kênh</string>
+    <string name="t_preview">Xem trước</string>
+    <string name="t_name_editor">Trình chỉnh sửa tên kênh</string>
+    <string name="t_show_numbers">Hiển thị số kênh</string>
+    <string name="t_show_names">Hiển thị tên kênh</string>
+    <string name="t_two_line_names">Tên kênh trên hai dòng</string>
+    <string name="t_show_catchup_icon">Hiển thị biểu tượng xem lại trong danh sách kênh</string>
+    <string name="t_highlight_current_channel">Tô kênh hiện tại bằng màu khác</string>
+    <string name="t_two_line_titles">Tên chương trình trên hai dòng</string>
+    <string name="t_highlight_now">Làm nổi bật chương trình hiện tại</string>
+    <string name="t_highlight_progress_only">Chỉ làm nổi bật tiến trình</string>
+    <string name="t_now_indicator">Hiển thị vạch thời gian hiện tại</string>
+    <string name="t_animated_scroll">Hiệu ứng cuộn danh sách kênh</string>
+    <string name="t_stay_on_guide">Ở lại lịch phát sóng khi chuyển kênh ở chế độ lớp phủ</string>
+    <string name="t_back_to_now">Dùng Quay lại để trở về chương trình hiện tại</string>
+    <string name="t_keep_time">Giữ thời gian khi đổi kênh</string>
+    <string name="t_info_panel">Bảng thông tin</string>
+    <string name="t_history_recent">Lịch sử / kênh gần đây</string>
+    <string name="t_menu">Menu</string>
+    <string name="t_clock">Đồng hồ</string>
+    <string name="t_panels_timeout">Thời gian hiển bị bảng điều khiển, giây</string>
+    <string name="t_black_on_zap">Hiển thị màn hình đen khi chuyển kênh</string>
+    <string name="t_highlight_now_color">Tô màu chương trình hiện tại</string>
+    <string name="t_dim_past">Làm mờ chương trình đã qua</string>
+    <string name="t_overlay_mode">Chế độ lớp phủ</string>
+    <string name="t_show_programs">Hiển thị chương trình</string>
+    <string name="t_show_description">Hiển thị mô tả chương trình</string>
+    <string name="t_autoplay_channels">Tự động phát kênh</string>
+    <string name="t_stay_on_list">Ở lại danh sách khi chuyển kênh</string>
+    <string name="t_preview_mode">Chế độ xem trước</string>
+    <string name="t_animated_transition">Hiệu ứng chuyển động</string>
+    <string name="t_info_on_zap">Hiển thị bảng thông tin phía dưới khi chuyển kênh</string>
+    <string name="t_show_time">Hiển thị giờ</string>
+    <string name="t_show_date">Hiển thị ngày trên đồng hồ</string>
+    <string name="t_show_playlist_group">Hiển thị tên danh sách phát và nhóm</string>
+    <string name="t_desc_on_zap_only">Chỉ hiển thị mô tả khi chuyển kênh</string>
+    <string name="t_media_props">Hiển thị thuộc tính video</string>
+    <string name="t_resolution_labels">Hiển thị độ phân giải video thay cho nhãn</string>
+    <string name="t_history_days">Số ngày lịch sử</string>
+    <string name="t_history_delay">Độ trễ trước khi thêm vào lịch sử, giây</string>
+    <string name="t_show_current_programs">Hiển thị chương trình hiện tại</string>
+    <string name="t_past_without_catchup">Hiển thị chương trình đã qua không có xem lại</string>
+    <string name="t_recent_count">Số kênh gần đây</string>
+    <string name="t_recent_delay">Độ trễ trước khi thêm vào kênh gần đây, giây</string>
+    <string name="t_reorder_buttons">Sắp xếp lại các phím</string>
+    <string name="t_visible_buttons">Các nút hiển thị</string>
+    <string name="t_hidden_buttons">Các nút ẩn</string>
+    <string name="t_position">Vị trí</string>
+    <string name="t_ui_alpha_short">Độ trong suốt</string>
+    <string name="t_cat_all_playlists">Hiển thị mục “Tất cả danh sách phát”</string>
+    <string name="t_cat_favorites">Hiển thị mục “Yêu thích”</string>
+    <string name="t_cat_all_channels">Hiển thị mục “Tất cả các kênh”</string>
+    <string name="t_fuzzy_logo_match">Đối sánh các tệp logo không đúng</string>
+    <string name="t_clear_logo_cache">Xóa bộ nhớ đệm logo</string>
+    <string name="t_white">Trắng</string>
+    <string-array name="channel_sort">
+        <item>Thứ tự trong danh sách phát</item>
+        <item>Theo tên</item>
+        <item>Theo số kênh</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Trên cùng bên phải</item>
+        <item>Trên cùng bên trái</item>
+        <item>Dưới cùng bên phải</item>
+        <item>Dưới cùng bên trái</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Thấp</item>
+        <item>Trung bình</item>
+        <item>Cao</item>
+    </string-array>
+    <string name="t_logos_priority_note">Hãy chọn xem bạn muốn ưu tiên logo được chỉ định trong danh sách phát, logo từ thư mục cục bộ hay logo được chỉ định trong EPG. Bạn có thể ghi đè cài đặt ưu tiên logo cho các danh sách phát riêng lẻ trong Cài đặt Danh sách phát.</string>
+    <string name="t_logos_cache_cleared">Bộ nhớ đệm logo đã được xóa</string>
+    <string name="t_clean_names">Làm gọn tên kênh</string>
+    <string name="t_clean_names_sub">Bỏ tiền tố quốc gia và nhãn chất lượng: “FR| TF1 FHD” hiển thị là “TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Bộ đệm tối đa</string>
+    <string name="exo_fallback">Chuyển sang mpv khi ExoPlayer không giải mã được</string>
+    <string name="player_engine">Trình phát video</string>
+    <string name="seconds">%1$d giây</string>
+    <string-array name="aspects">
+        <item>Vừa khung</item>
+        <item>Lấp đầy (cắt)</item>
+        <item>Kéo giãn</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Tải trước khi phát</string>
+    <string name="rebuffer">Tải trước sau khi bị khựng</string>
+    <string name="st_buffer">Bộ đệm</string>
+    <string name="afr">Tự động khớp tốc độ khung hình (AFR)</string>
+    <string name="t_buffer">Bộ đệm</string>
+    <string name="t_hardware">Phần cứng</string>
+    <string name="t_software">Phần mềm</string>
+    <string name="t_audio_decoder">Bộ giải mã âm thanh</string>
+    <string name="t_video_decoder">Bộ giải mã video</string>
+    <string name="t_surround">Mặc định chọn track âm thanh vòm</string>
+    <string name="t_passthrough">Phát tín hiệu âm thanh gốc (passthrough)</string>
+    <string name="t_tunneling">Phát lại theo đường hầm (tunneled)</string>
+    <string name="t_external_player">Sử dụng trình phát bên ngoài</string>
+    <string name="t_time_jumps">Bước tua</string>
+    <string-array name="buffer_presets">
+        <item>Không</item>
+        <item>Nhỏ</item>
+        <item>Trung bình</item>
+        <item>Lớn</item>
+        <item>Rất lớn</item>
+    </string-array>
+    <string name="t_buffer_note">Kích thước bộ đệm quyết định lượng video cần tải xuống trước khi bắt đầu phát. Hãy tăng lên nếu video thường xuyên phải tải đệm. Việc này có thể làm chuyển kênh chậm hơn.</string>
+    <string name="t_audio_dec_note">Hãy thử bộ giải mã âm thanh phần mềm nếu bạn gặp sự cố với bộ giải mã phần cứng.</string>
+    <string name="t_video_dec_note">Hãy thử bộ giải mã video phần mềm nếu bạn gặp sự cố với bộ giải mã phần cứng.</string>
+    <string name="t_afr_live">Bật AFR cho TV trực tiếp</string>
+    <string name="t_afr_vod">Bật AFR cho VOD</string>
+    <string name="t_afr_refresh">Thay đổi tần số quét màn hình</string>
+    <string name="t_afr_5060">Chỉ thay đổi tần số quét cho 50/60 FPS</string>
+    <string name="t_afr_resolution">Thay đổi độ phân giải màn hình</string>
+    <string name="t_afr_delay">Độ trễ trước khi chuyển đổi, giây</string>
+    <string name="t_afr_note">Bật tùy chọn này nếu bạn muốn tần số quét của TV khớp với luồng video. Hình ảnh có thể mượt hơn. Một số thiết bị không tương thích.</string>
+    <string name="t_jump_bar_back">Bước tua trên thanh tiến trình (lùi)</string>
+    <string name="t_jump_bar_fwd">Bước tua trên thanh tiến trình (tới)</string>
+    <string name="t_jump_rw">Bước tua với nút RW</string>
+    <string name="t_jump_ff">Bước tua với nút FF</string>
+    <string name="t_n_min">%1$d phút</string>
+    <string name="t_n_sec">%1$d giây</string>
+    <string-array name="external_player">
+        <item>Không</item>
+        <item>Có</item>
+        <item>Chỉ VOD</item>
+    </string-array>
+    <string name="t_live_failover">Cùng kênh từ danh sách phát khác</string>
+    <string name="t_live_failover_sub">Khi một kênh vẫn lỗi sau các lần thử lại</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Tuỳ chọn tua</string>
+    <string name="t_rc_rwff">Sử dụng phím tua nhanh/tạm dừng để tua/tạm dừng trong khi xem lại</string>
+    <string name="t_rc_rw_live">Sử dụng phím tua nhanh lùi để tua lại luồng trực tiếp với nội dung xem lại</string>
+    <string name="t_rc_lr">Sử dụng phím Trái/Phải để tua trong khi xem lại</string>
+    <string name="t_rc_left_live">Sử dụng phím Trái để tua lại luồng trực tiếp với nội dung xem lại</string>
+    <string name="t_rc_ud">Sử dụng Xuống/Lên để tìm kiếm trong khi xem nội dung phát lại</string>
+    <string name="t_rc_down_live">Sử dụng Xuống để tua lại luồng trực tiếp với nội dung phát lại</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Giữ phím OK</string>
+    <string name="km_k_back">Quay lại</string>
+    <string name="km_k_long_back">Giữ phím Quay lại</string>
+    <string name="km_k_left">Trái</string>
+    <string name="km_k_long_left">Giữ phím Trái</string>
+    <string name="km_k_right">Phải</string>
+    <string name="km_k_long_right">Giữ phím Phải</string>
+    <string name="km_k_up">Lên</string>
+    <string name="km_k_long_up">Giữ phím Lên</string>
+    <string name="km_k_down">Xuống</string>
+    <string name="km_k_long_down">Giữ phím Xuống</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Tăng âm lượng</string>
+    <string name="km_k_vol_down">Giảm âm lượng</string>
+    <string name="km_k_mute">Tắt tiếng</string>
+    <string name="km_k_menu">Menu</string>
+    <string name="km_k_long_menu">Giữ phím Menu</string>
+    <string name="km_k_play">Phát/Tạm dừng</string>
+    <string name="km_k_long_play">Giữ phím Phát/Tạm dừng</string>
+    <string name="km_k_stop">Dừng</string>
+    <string name="km_k_rw">Tua lại (RW)</string>
+    <string name="km_k_ff">Tua nhanh (FF)</string>
+    <string name="km_k_record">Ghi lại</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Thông tin</string>
+    <string name="km_k_guide">Hướng dẫn (Lịch phát sóng)</string>
+    <string name="km_k_red">Đỏ</string>
+    <string name="km_k_green">Xanh lá</string>
+    <string name="km_k_yellow">Vàng</string>
+    <string name="km_k_blue">Xanh dương</string>
+    <string name="km_restore">Khôi phục về mặc định</string>
+    <string name="km_a_ignore">Bỏ qua</string>
+    <string name="km_a_watch">Xem kênh</string>
+    <string name="km_a_watch_start">Xem từ đầu</string>
+    <string name="km_a_external">Mở bằng trình phát bên ngoài</string>
+    <string name="km_a_menu">Hiển thị menu</string>
+    <string name="km_a_groups">Hiển thị nhóm</string>
+    <string name="km_a_desc">Hiển thị mô tả chương trình</string>
+    <string name="km_a_prev_progs">Cuộn đến các chương trình trước đó</string>
+    <string name="km_a_next_progs">Cuộn đến các chương trình tiếp theo</string>
+    <string name="km_a_page_up">Cuộn trang kênh lên</string>
+    <string name="km_a_page_down">Cuộn trang kênh xuống</string>
+    <string name="km_a_search">Tìm kiếm</string>
+    <string name="km_a_settings">Cài đặt</string>
+    <string name="km_a_ch_options">Tùy chọn kênh</string>
+    <string name="km_a_group_options">Tùy chọn nhóm</string>
+    <string name="km_a_movies">Phim</string>
+    <string name="km_a_series">Phim bộ</string>
+    <string name="km_a_recordings">Bản ghi</string>
+    <string name="km_a_custom_rec">Ghi tùy chỉnh</string>
+    <string name="km_a_mylist">Danh sách của tôi</string>
+    <string name="km_a_fav">Thay đổi trạng thái yêu thích</string>
+    <string name="km_a_fav_manage">Quản lý Mục yêu thích</string>
+    <string name="km_a_lock_manage">Quản lý khoá</string>
+    <string name="km_a_vis_manage">Cài đặt hiển thị</string>
+    <string name="km_a_reorder">Thay đổi thứ tự Kênh</string>
+    <string name="km_a_copy">Sao chép kênh</string>
+    <string name="km_a_to_player">Quay lại trình phát</string>
+    <string name="km_a_to_now">Trở về các chương trình hiện tại</string>
+    <string name="km_a_back">Quay lại</string>
+    <string name="km_a_exit">Thoát</string>
+    <string name="km_a_guide_ov">Hiển thị lịch phát sóng TV ở chế độ lớp phủ</string>
+    <string name="km_a_guide_groups_ov">Hiển thị các nhóm lịch phát sóng TV ở chế độ lớp phủ</string>
+    <string name="km_a_guide_pv">Hiển thị lịch phát sóng TV ở chế độ xem trước</string>
+    <string name="km_a_guide_groups_pv">Hiển thị các nhóm lịch phát sóng TV ở chế độ xem trước</string>
+    <string name="km_a_list_ov">Hiên thị danh sách kênh ở chế độ lớp phủ</string>
+    <string name="km_a_list_groups_ov">Hiển thị các nhóm danh sách kênh ở chế độ lớp phủ</string>
+    <string name="km_a_list_pv">Hiển thị danh sách kênh ở chế độ xem trước</string>
+    <string name="km_a_list_groups_pv">Hiển thị các nhóm danh sách kênh ở chế độ xem trước</string>
+    <string name="km_a_info_ctrl">Hiển thị bảng thông tin và bảng điều khiển</string>
+    <string name="km_a_info">Hiển thị bảng thông tin</string>
+    <string name="km_a_ctrl">Hiển thị bảng điều khiển</string>
+    <string name="km_a_next_ch">Mở kênh tiếp theo</string>
+    <string name="km_a_prev_ch">Mở kênh trước</string>
+    <string name="km_a_recent_ch">Mở kênh gần đây nhất</string>
+    <string name="km_a_info_next">Hiển thị bảng thông tin cho kênh kế tiếp</string>
+    <string name="km_a_info_prev">Hiển thị bảng thông tin cho kênh trước</string>
+    <string name="km_a_press_ok">Nhấn OK để mở kênh</string>
+    <string name="km_a_vol_up">Tăng âm lượng</string>
+    <string name="km_a_vol_down">Giảm âm lượng</string>
+    <string name="km_a_mute">Tắt âm</string>
+    <string name="km_a_play_pause">Phát/Tạm dừng</string>
+    <string name="km_a_stop">Dừng phát lại</string>
+    <string name="km_a_restart">Khởi động lại chương trình hiện tại</string>
+    <string name="km_a_live">Đi tới luồng trực tiếp</string>
+    <string name="km_a_history">Lịch sử</string>
+    <string name="km_a_rec">Ghi/dừng ghi</string>
+    <string name="km_a_multiview">Đa màn hình</string>
+    <string name="km_a_pip">Ảnh-trong-Ảnh</string>
+    <string name="km_a_video_tracks">Track video</string>
+    <string name="km_a_audio_tracks">Track âm thanh</string>
+    <string name="km_a_audio_offset">Độ lệch âm thanh</string>
+    <string name="km_a_subtitles">Phụ đề</string>
+    <string name="km_a_display">Chế độ hiển thị</string>
+    <string name="km_a_sleep">Hẹn giờ tắt</string>
+    <string name="km_restore_q">Khôi phục về mặc định?</string>
+    <string name="km_restore_msg">Bạn sẽ mất các tùy chỉnh điều khiển từ xa của mình</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Nhập mã PIN</string>
+    <string name="pin_wrong">Mã PIN không đúng, Thử lại.</string>
+    <string name="pin_new">Nhập mã PIN mới</string>
+    <string name="t_change_pin">Đổi mã PIN</string>
+    <string name="t_pin_method">Cách nhập mã PIN</string>
+    <string name="t_keyboard">Bàn phím</string>
+    <string name="t_pin_keep">Không yêu cầu mã PIN sau khi mở khóa</string>
+    <string name="t_pin_only_channels">Chỉ không yêu cầu cho các kênh</string>
+    <string name="t_pin_required_for">Yêu cầu mã PIN cho</string>
+    <string name="t_pin_playlists">Cài đặt | Danh sách phát</string>
+    <string name="t_pin_epg">Cài đặt | EPG</string>
+    <string-array name="pin_keep">
+        <item>Luôn yêu cầu</item>
+        <item>Cho đến khi chuyển sang kênh không bị khoá</item>
+        <item>Đến khi mở lại ứng dụng</item>
+    </string-array>
+    <string name="pin_current">Nhập mã PIN hiện tại</string>
+    <string name="pin_confirm">Xác nhận mã PIN</string>
+    <string name="pin_mismatch">Mã PIN không khớp. Thử lại.</string>
+    <string name="pin_blocked">Bạn đã nhập sai mã PIN 5 lần. Hãy thử lại sau %d giây.</string>
+    <string name="t_pin_picker">Bộ lựa chọn</string>
+    <string name="p_channel_options">Tùy chọn kênh</string>
+    <string name="p_group_options">Tùy chọn nhóm</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Ghi lại</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Hiện kênh Yêu thích đầu tiên</string>
+    <string name="t_search_history">Hiện lịch sử tìm kiếm</string>
+    <string name="t_search_past">Hiển thị các chương trình trước đây mà không có xem lại</string>
+    <string name="t_voice_search">Ưu tiên tìm kiếm bằng giọng nói</string>
+    <string name="t_default_action">Hành động mặc định</string>
+    <string name="t_popup_timeout">Thời gian cửa sổ bật lên, giây</string>
+    <string name="t_wake_sleep">Thức dậy từ chế độ ngủ</string>
+    <string name="t_vod_next">Tự động phát tập tiếp theo</string>
+    <string name="t_search_stay">Ở trên màn hình tìm kiếm khi chuyển kênh</string>
+    <string name="t_still_watching">Hỏi \"Bạn vẫn đang xem chứ?\" sau 3 tập</string>
+    <string name="t_api_keys">Khóa API</string>
+    <string name="t_api_keys_note">Tùy chọn và tắt khi để trống. Với khóa TMDB, OMDb hoặc OpenSubtitles của riêng bạn, các tiêu đề bạn mở sẽ được tra cứu tại đó để bổ sung thông tin còn thiếu và tìm phụ đề.</string>
+    <string name="t_auto_skip">Tự động bỏ qua đoạn mở đầu, tóm tắt và xem trước</string>
+    <string name="t_online_segments">Tìm các đoạn có thể bỏ qua trực tuyến (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Phiên bản</string>
+    <string name="a_auto_update">Tự động cập nhật ứng dụng</string>
+    <string name="a_privacy">Chính sách bảo mật</string>
+    <string name="a_device_name">Tên thiết bị</string>
+    <string name="a_license">Giấy phép</string>
+    <string name="a_author">Tác giả</string>
+    <!-- wizard -->
+    <string name="wz_type">Loại danh sách phát</string>
+    <string name="wz_next">Kế tiếp</string>
+    <string name="wz_back">Trước</string>
+    <string name="wz_server">Địa chỉ máy chủ</string>
+    <string name="wz_include_live">Bao gồm các kênh truyền hình</string>
+    <string name="wz_include_vod">Bao gồm VOD</string>
+    <string name="wz_m3u_address">URL danh sách phát</string>
+    <string name="wz_loading">Đang xử lý…</string>
+    <string name="wz_failed">Lỗi</string>
+    <string name="wz_loaded">Đã xử lý danh sách</string>
+    <string name="wz_channels">Kênh: %1$d</string>
+    <string name="wz_movies">Phim: %1$d</string>
+    <string name="wz_series">Phim bộ: %1$d</string>
+    <string name="wz_name">Tên danh sách phát</string>
+    <string name="wz_apply">Áp dụng</string>
+    <string name="wz_m3u">Danh sách phát M3U</string>
+    <string name="wz_enter_url">Nhập URL</string>
+    <string name="wz_paste">Dán từ clipboard</string>
+    <string name="wz_paste_playlist_url">Dán URL danh sách phát</string>
+    <string name="wz_paste_playlist_url_sub">Bạn có thể sửa URL danh sách phát nếu định dạng tương tự</string>
+    <string name="wz_use_default_source">Sử dụng nguồn mặc định</string>
+    <string name="wz_tv_list">Danh sách kênh</string>
+    <string name="wz_vod_list">Danh sách phát VOD (không có kênh TV)</string>
+    <string name="wz_local">Chọn danh sách phát trong máy</string>
+    <string name="wz_failed_sub">Đã có lỗi xảy ra khi xử lý danh sách phát. Hãy chắc chắn rằng bạn đã nhập đúng dữ liệu và kiểm tra kết nối Internet của bạn.</string>
+    <string name="wz_epg_url">EPG URL</string>
+    <string name="wz_epg_sub">Nhập URL EPG cho danh sách phát, nếu có. Bạn có thể thêm hoặc thay đổi nó sau trong cài đặt. Chỉ hỗ trợ định dạng XMLTV.</string>
+    <string name="wz_continue">Tiếp tục</string>
+    <string name="wz_m3u_desc">Liên kết danh sách phát hoặc tệp trên thiết bị này</string>
+    <string name="wz_xtream_desc">Máy chủ, tên người dùng và mật khẩu từ nhà cung cấp</string>
+    <string name="wz_stalker_desc">Địa chỉ cổng và địa chỉ MAC của một đầu thu</string>
+    <string name="wz_jellyfin_desc">Phim và loạt phim của bạn từ máy chủ Jellyfin</string>
+    <string name="wz_required">Bắt buộc</string>
+    <string name="wz_pick_one">Chọn ít nhất một mục</string>
+    <string name="wz_m3u_or_file">Nhập địa chỉ hoặc chọn tệp</string>
+    <string name="wz_step">Bước %1$d / %2$d</string>
+    <string name="wz_show_password">Hiện mật khẩu</string>
+    <string name="wz_hide_password">Ẩn mật khẩu</string>
+    <string name="wz_clear">Xóa</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Để ứng dụng hoạt động chính xác, vui lòng cho phép %s truy cập tất cả các tệp</string>
+    <string name="r_watch_later">Xem sau</string>
+    <string name="r_dismiss">Bỏ qua</string>
+    <string name="dont_show_again">Không hiển thị lại</string>
+    <string name="exact_alarms_q">Để ứng dụng hoạt động chính xác, vui lòng cho phép Teluma đặt báo thức và lời nhắc</string>
+    <string name="overlay_q">Để ứng dụng hoạt động chính xác, vui lòng cho phép Teluma hiển thị trên các ứng dụng khác</string>
+    <!-- sport -->
+    <string name="sport">Thể thao</string>
+    <string name="sp_all">Tất cả môn thể thao</string>
+    <string name="sp_my_teams">Đội của tôi</string>
+    <string name="sp_scores_yesterday">Kết quả hôm qua</string>
+    <string name="sp_scores_today">Kết quả hôm nay</string>
+    <string name="sp_scores_tomorrow">Trận đấu ngày mai</string>
+    <string name="sp_live">Trực tiếp</string>
+    <string name="sp_later">Còn lại hôm nay</string>
+    <string name="sp_in_guide">Trong lịch phát sóng</string>
+    <string name="sp_others">Khác</string>
+    <string name="sp_scores">Tỷ số</string>
+    <string name="sp_football">Bóng đá</string>
+    <string name="sp_rugby">Bóng bầu dục</string>
+    <string name="sp_tennis">Quần vợt</string>
+    <string name="sp_motor">Đua xe</string>
+    <string name="sp_basketball">Bóng rổ</string>
+    <string name="sp_hockey">Khúc côn cầu</string>
+    <string name="sp_american_football">Bóng bầu dục Mỹ</string>
+    <string name="sp_baseball">Bóng chày</string>
+    <string name="sp_cycling">Đua xe đạp</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Võ thuật</string>
+    <string name="sp_handball">Bóng ném</string>
+    <string name="sp_volleyball">Bóng chuyền</string>
+    <string name="sp_athletics">Điền kinh</string>
+    <string name="sp_winter">Thể thao mùa đông</string>
+    <string name="sp_other">Môn thể thao khác</string>
+    <string name="sp_l_f1">Công thức 1</string>
+    <string name="sp_l_tests">Trận quốc tế bóng bầu dục</string>
+    <string name="sp_l_rwc">Cúp bóng bầu dục thế giới</string>
+    <string name="sp_showing">CÓ PHÁT</string>
+    <string name="sp_maybe">CÓ THỂ</string>
+    <string name="sp_no_channel">Không tìm thấy kênh</string>
+    <string name="sp_showing_on">Có phát: %s</string>
+    <string name="sp_maybe_on">Có thể: %s</string>
+    <string name="sp_no_channel_long">Có vẻ không kênh nào của bạn phát trận đấu này.</string>
+    <string name="sp_final">Kết thúc</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Không có môn thể thao nào trong lịch phát sóng cho phần còn lại của ngày</string>
+    <string name="sp_empty_mine">Không có gì cho các đội của bạn. Theo dõi một đội từ trận đấu của đội (giữ phím OK) hoặc trong Cài đặt › Thể thao.</string>
+    <string name="sp_empty_scores">Không có trận đấu nào của các giải bạn chọn vào ngày đó</string>
+    <string name="sp_scores_failed">Không cập nhật được một số tỷ số</string>
+    <string name="sp_loading">Đang tải…</string>
+    <string name="sp_watch_on">Xem trên %s</string>
+    <string name="sp_follow">Theo dõi %s</string>
+    <string name="sp_unfollow">Bỏ theo dõi %s</string>
+    <string name="sp_followed">Đang theo dõi %s</string>
+    <string name="sp_unfollowed">Đã bỏ theo dõi %s</string>
+    <string name="sp_channels">Kênh</string>
+    <string name="sp_settings_scores">Tỷ số và lịch thi đấu từ internet</string>
+    <string name="sp_settings_privacy">Tải tỷ số và lịch thi đấu công khai từ ESPN cho các giải đấu bạn chọn, từ hôm qua đến ngày mai, chỉ khi màn hình Thể thao đang hiển thị. Khi đó ESPN sẽ thấy địa chỉ IP của bạn, phiên bản ứng dụng, cùng các giải đấu và ngày được xem. Không có thông tin nào về danh sách phát hay kênh của bạn được gửi đi.</string>
+    <string name="sp_settings_leagues">Giải đấu</string>
+    <string name="sp_settings_leagues_n">Đã chọn %d</string>
+    <string name="sp_settings_teams">Đội yêu thích</string>
+    <string name="sp_settings_teams_none">Không</string>
+    <string name="sp_settings_add_team">Thêm đội</string>
+    <string name="sp_settings_team_name">Tên đội, như cách lịch phát sóng ghi</string>
+    <string name="sp_settings_remove_team_q">Bỏ theo dõi %s?</string>
+    <string name="sp_settings_remove">Gỡ bỏ</string>
+    <string name="sp_settings_show_menu">Hiển thị Thể thao trong menu chính</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Máy chủ Jellyfin</string>
+    <string name="jf_looking">Đang tìm máy chủ Jellyfin trong mạng của bạn …</string>
+    <string name="jf_none_found">Không có máy chủ nào phản hồi. Máy chủ có cùng mạng không? Bạn có thể nhập địa chỉ.</string>
+    <string name="jf_type_address">Nhập địa chỉ</string>
+    <string name="jf_type_address_sub">ví dụ 192.168.1.10:8096</string>
+    <string name="jf_search_again">Tìm lại</string>
+    <string name="jf_checking">Đang kiểm tra máy chủ …</string>
+    <string name="jf_no_server_at">Không có máy chủ Jellyfin tại %1$s (%2$s)</string>
+    <string name="jf_sign_in">Đăng nhập Jellyfin</string>
+    <string name="jf_quick">Kết Nối Nhanh</string>
+    <string name="jf_quick_sub">nhập mã trong Jellyfin trên điện thoại: không cần gõ mật khẩu ở đây</string>
+    <string name="jf_user_password">Tên người dùng và mật khẩu</string>
+    <string name="jf_quick_note">Trong Jellyfin trên điện thoại hoặc máy tính: hồ sơ của bạn &gt; Kết Nối Nhanh, rồi nhập mã này.</string>
+    <string name="jf_waiting">Đang chờ …</string>
+    <string name="jf_quick_off">Kết Nối Nhanh đang tắt trên máy chủ (Trang tổng quan &gt; Tổng Hợp): hãy dùng mật khẩu.</string>
+    <string name="jf_signed_in_as">Đã đăng nhập với tên %1$s</string>
+    <string name="jf_sign_in_failed">Đăng nhập thất bại: %1$s</string>
+    <string name="jf_refused">Máy chủ đã từ chối đăng nhập (401).</string>
+    <string name="jf_libraries">Thư viện</string>
+    <string name="jf_err_unreachable">Không kết nối được máy chủ: %1$s</string>
+    <string name="jf_err_http">lỗi máy chủ (HTTP %1$d)</string>
+    <string name="jf_err_not_found">không tìm thấy máy chủ</string>
+    <string name="jf_err_refused">kết nối bị từ chối</string>
+    <string name="jf_err_timeout">không có phản hồi</string>
+    <string name="jf_err_network">sự cố mạng</string>
+    <string name="jf_err_not_jellyfin">không phải máy chủ Jellyfin</string>
+    <string name="jf_err_session">Phiên đăng nhập Jellyfin không còn hiệu lực: hãy đăng nhập lại trong Cài đặt &gt; Danh sách phát.</string>
+    <string name="jf_settings">Tham số Jellyfin</string>
+    <string name="jf_account">Tài khoản</string>
+    <string name="jf_sign_in_again">Đăng nhập lại</string>
+    <string name="jf_transcode">Luôn chuyển mã</string>
+    <string name="jf_transcode_sub">máy chủ chuyển đổi mọi video (cho thiết bị không phát được một số tệp)</string>
+    <string name="jf_favs">Danh sách của tôi và mục yêu thích Jellyfin</string>
+    <string name="jf_favs_sub">được đồng bộ với nhau</string>
+    <string name="jf_max_bitrate">Tốc độ bit tối đa</string>
+    <string name="jf_no_limit">Không giới hạn</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Vượt quá mức này, máy chủ chuyển video thành luồng nhẹ hơn (máy chủ qua internet hoặc Wi-Fi yếu)</string>
+    <string name="jf_no_library">Không có thư viện phim hoặc phim bộ</string>
+    <string name="jf_phone_quick">Đăng nhập bằng Kết Nối Nhanh trên TV</string>
+    <string name="jf_phone_quick_code">Mã Kết Nối Nhanh: %1$s. Nhập mã trong Jellyfin (hồ sơ của bạn &gt; Kết Nối Nhanh), rồi hoàn tất trên TV.</string>
+    <string name="jf_phone_need_server">Hãy nhập địa chỉ máy chủ trước</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kênh: %1$d, phim: %2$d, phim bộ: %3$d</string>
+    <string name="ps_phone_setup">Quản lý từ điện thoại</string>
+    <string name="ps_phone_setup_sub">quét mã QR: thêm, sửa hoặc xoá danh sách phát</string>
+    <string name="ps_scan_wizard">Hoặc quét bằng điện thoại để thêm danh sách phát từ đó</string>
+    <string name="ps_scan_note">Quét bằng camera điện thoại (cùng mạng Wi-Fi với TV). Trang hoạt động khi màn hình này đang mở; mã thay đổi sau mỗi lần xác nhận.</string>
+    <string name="ps_no_network">TV này không có địa chỉ mạng.</string>
+    <string name="ps_phone_busy">Đang kiểm tra danh sách phát gửi từ điện thoại…</string>
+    <string name="ps_phone_applied">Đã lưu từ điện thoại. Quét mã mới để thay đổi thêm.</string>
+    <string name="ps_web_intro">Thêm và quản lý danh sách phát từ điện thoại này. Không có gì thay đổi trên TV cho đến khi bạn nhấn Xác nhận.</string>
+    <string name="ps_undo">Hoàn tác</string>
+    <string name="ps_up">Di chuyển lên</string>
+    <string name="ps_down">Di chuyển xuống</string>
+    <string name="ps_validate">Xác nhận</string>
+    <string name="ps_checking">Đang kiểm tra danh sách phát…</string>
+    <string name="ps_done">Đã lưu trên TV. Mã QR đã thay đổi: hãy quét lại để thay đổi thêm.</string>
+    <string name="ps_done_wizard">Đã lưu trên TV, TV hiện đang hiển thị danh sách phát. Quét lại mã QR để thay đổi thêm.</string>
+    <string name="ps_rescan">Hãy quét lại mã QR hiển thị trên TV.</string>
+    <string name="ps_pass_keep">để trống để giữ nguyên</string>
+    <string name="ps_new">mới</string>
+    <string name="ps_to_delete">sẽ bị xoá</string>
+    <string name="ps_changed">đã thay đổi</string>
+    <string name="ps_detected">Nhận diện là %1$s</string>
+    <string name="ps_none">Chưa có danh sách phát nào.</string>
+    <string name="ps_local">tệp trên TV</string>
+    <string name="ps_edit">Sửa</string>
+    <string name="ps_close">Đóng</string>
+    <string name="ps_failed_some">Chưa có gì thay đổi: hãy sửa các danh sách phát được đánh dấu đỏ.</string>
+    <string name="ps_unreachable">Không kết nối được tới TV. Màn hình TV có còn hiển thị mã QR không?</string>
+    <string name="ps_edit_hint">Chọn một danh sách phát để sửa, hoặc thêm mới.</string>
+    <plurals name="ps_pending">
+        <item quantity="other">%d thay đổi chưa được xác nhận</item>
+    </plurals>
+    <string name="ps_nothing">Không có thay đổi nào cần xác nhận.</string>
+    <string name="ps_err_required">%1$s: bắt buộc</string>
+    <string name="ps_err_url">%1$s: địa chỉ không hợp lệ</string>
+    <string name="ps_err_mac">Không phải địa chỉ MAC (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Hãy bao gồm kênh TV, VOD hoặc cả hai</string>
+    <string name="ps_err_stale">Danh sách phát trên TV đã thay đổi trong lúc này: hãy tải lại trang.</string>
+    <string name="ps_err_soon">Chưa khả dụng trong phiên bản này</string>
+    <string name="ps_err_type">Loại danh sách phát không xác định</string>
+    <string name="ps_err_too_many">Quá nhiều danh sách phát</string>
+    <string name="ps_err_too_long">Một trường quá dài</string>
+    <!-- updater -->
+    <string name="upd_check">Kiểm tra cập nhật</string>
+    <string name="upd_none">Không có bản cập nhật nào</string>
+    <string name="upd_update">Cập nhật ứng dụng</string>
+    <string name="upd_new_version">Đã có phiên bản mới %s</string>
+    <string name="upd_downloading">Đang tải phiên bản mới…</string>
+    <string name="upd_download_failed">Tải tệp apk không thành công</string>
+    <string name="upd_install_failed">Tải tệp apk không thành công. Thử cập nhật thủ công</string>
+    <string name="upd_allow_unknown">Vui lòng cho phép cài đặt ứng dụng từ các nguồn không xác định</string>
+    <!-- dns -->
+    <string name="private_dns">DNS riêng</string>
+    <string name="dns_off">Tắt</string>
+    <string name="dns_off_sub">DNS thường từ router: dùng tùy chọn này với Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Tự động</string>
+    <string name="dns_auto_sub">Mặc định của Android: mã hoá khi DNS của mạng cho phép</string>
+    <string name="dns_providers">Nhà cung cấp</string>
+    <string name="dns_without">Không có nhà cung cấp</string>
+    <string name="dns_other">Nhà cung cấp khác</string>
+    <string name="dns_other_sub">tên máy chủ DNS-over-TLS của họ (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">Tên máy chủ DNS-over-TLS</string>
+    <string name="dns_invalid">Không phải tên máy chủ (ví dụ dns.adguard-dns.com)</string>
+    <string name="dns_note">Nếu thiết bị mất internet sau khi thay đổi, tên máy chủ bị sai hoặc nhà cung cấp đang gặp sự cố: hãy chọn nhà cung cấp khác hoặc Tắt. Việc thay đổi sử dụng gỡ lỗi qua mạng.</string>
+    <string name="dns_set">DNS riêng: %1$s</string>
+    <string name="dns_ads">chặn quảng cáo và trình theo dõi</string>
+    <string name="dns_family">quảng cáo, trình theo dõi và trang người lớn</string>
+    <string name="dns_ads_nolog">quảng cáo và trình theo dõi, không lưu nhật ký</string>
+    <string name="dns_malware">chặn trang web độc hại</string>
+    <string name="dns_fast">nhanh, không chặn gì</string>
+    <string name="dns_nothing">không chặn gì</string>
+    <string name="allow_debugging">Cho phép gỡ lỗi qua USB?</string>
+    <string name="allow_debugging_msg">Thiết bị đang hỏi “Cho phép gỡ lỗi qua USB?” cho %1$s: đánh dấu “Luôn cho phép từ máy tính này” và nhấn OK.\n\nKhông thấy cửa sổ? Vào Tuỳ chọn cho nhà phát triển &gt; “Thu hồi các lượt ủy quyền gỡ lỗi qua USB”, rồi thử lại.</string>
+    <string name="adb_off_title">Gỡ lỗi qua mạng đang tắt</string>
+    <string name="adb_off_msg">DNS riêng được thay đổi thông qua cổng gỡ lỗi của chính thiết bị này (%1$d).\n\nCài đặt &gt; Hệ thống &gt; Giới thiệu: nhấn “Bản dựng hệ điều hành Android TV” 7 lần, rồi vào Tuỳ chọn cho nhà phát triển: bật Gỡ lỗi qua USB và Gỡ lỗi qua mạng (trên một số thiết bị: “ADB qua mạng”).</string>
+    <string name="open_developer_options">Mở Tuỳ chọn cho nhà phát triển</string>
+    <string name="did_not_work">Không thành công</string>
+    <string name="adb_failed_msg">%1$s.\n\nHãy thử lại và chấp nhận “Cho phép gỡ lỗi qua USB?” (đánh dấu “Luôn cho phép từ máy tính này”). Nếu thiết bị không còn hiện hộp thoại này: Tuỳ chọn cho nhà phát triển &gt; “Thu hồi các lượt ủy quyền gỡ lỗi qua USB”, rồi thử lại.</string>
+    <string name="adb_not_accepted">“Cho phép gỡ lỗi qua USB?” chưa được chấp nhận</string>
+    <string name="adb_refused">“Cho phép gỡ lỗi qua USB?” đã bị từ chối</string>
+    <string name="adb_no_answer">Thiết bị không phản hồi</string>
+    <string name="wd_title">Gỡ lỗi không dây</string>
+    <string name="wd_step1">1. Bật Gỡ lỗi không dây</string>
+    <string name="wd_step1_sub">Tùy chọn cho nhà phát triển &gt; Gỡ lỗi không dây, qua Wi-Fi. Không có Tùy chọn cho nhà phát triển? Cài đặt &gt; Giới thiệu về điện thoại: nhấn 7 lần vào \"Số bản dựng\".</string>
+    <string name="wd_step2">2. Nhấn \"Ghép nối thiết bị bằng mã ghép nối\"</string>
+    <string name="wd_step2_sub">Giữ cửa sổ đó mở trong khi nhập mã: dùng chế độ chia đôi màn hình hoặc trả lời thông báo.</string>
+    <string name="wd_step3">3. Nhập mã ghép nối</string>
+    <string name="wd_searching">Đang tìm cổng ghép nối…</string>
+    <string name="wd_port_found">Đã tìm thấy cổng ghép nối: %1$d</string>
+    <string name="wd_code">Mã ghép nối</string>
+    <string name="wd_port">Cổng (số sau dấu hai chấm)</string>
+    <string name="wd_notify">Nhập mã ghép nối hiện trong cửa sổ ghép nối.</string>
+    <string name="wd_pairing">Đang ghép nối…</string>
+    <string name="wd_wrong_code">Sai mã ghép nối: hãy kiểm tra rồi thử lại.</string>
+    <string name="wd_no_pairing">Cửa sổ ghép nối đã đóng hoặc cổng của nó đã đổi: nhấn lại \"Ghép nối thiết bị bằng mã ghép nối\".</string>
+    <string name="wd_off">Gỡ lỗi không dây đang tắt: hãy bật lại trong Tùy chọn cho nhà phát triển.</string>
+    <string name="wd_no_wifi">DNS riêng được thay đổi qua Gỡ lỗi không dây, vốn cần Wi-Fi: hãy kết nối Wi-Fi rồi thử lại.</string>
+    <string name="wd_bad_code">Mã ghép nối gồm 6 chữ số.</string>
+    <string name="wd_failed">Gỡ lỗi không dây không hoạt động (%1$s). Hãy mở lại cửa sổ ghép nối rồi thử lại.</string>
+    <string name="dns_grant">Hoặc một lần từ máy tính (sau đó không cần gỡ lỗi nữa): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Bộ nhớ đệm</string>
+    <string name="c_images">Hình ảnh (logo và áp phích)</string>
+    <string name="c_epg">Dữ liệu lịch phát sóng</string>
+    <string name="c_updates">Bản cập nhật đã tải xuống</string>
+    <string name="c_temp">Tệp tạm thời</string>
+    <string name="c_total">Tổng cộng</string>
+    <string name="c_clear">Xoá</string>
+    <string name="c_clear_all">Xoá tất cả</string>
+    <string name="c_clear_q">Xoá: %1$s?</string>
+    <string name="c_kept">Danh sách phát, cài đặt, mục yêu thích, lịch sử, Danh sách của tôi, lời nhắc và bản ghi được giữ lại.</string>
+    <string name="c_epg_again">Lịch phát sóng sẽ được cập nhật lại ngay sau đó.</string>
+    <string name="c_image_limit">Dung lượng bộ nhớ đệm hình ảnh</string>
+    <string name="c_auto">Tự động (%1$s)</string>
+    <string name="c_cleared">Đã xoá bộ nhớ đệm</string>
+    <!-- terms -->
+    <string name="terms_title">Điều khoản sử dụng</string>
+    <string name="terms_text">Vui lòng đọc các Điều khoản sử dụng này trước khi sử dụng Teluma. Khi sử dụng ứng dụng, bạn chấp nhận các điều khoản này. Nếu bạn không chấp nhận, đừng sử dụng ứng dụng.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Chỉ là một trình phát đa phương tiện&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma chỉ là một trình phát đa phương tiện. Ứng dụng không cung cấp, lưu trữ, bán hay phân phối bất kỳ kênh, luồng hoặc nội dung nào khác, và không liên kết với bất kỳ nhà cung cấp nội dung nào. Để xem bất cứ thứ gì, bạn tự thêm danh sách phát, lịch phát sóng và máy chủ của riêng mình. Teluma không ủng hộ việc sử dụng các nguồn nội dung bất hợp pháp.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Miễn phí và mã nguồn mở&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma miễn phí: không có gì phải mua, không có gói thuê bao, không có quảng cáo, và mọi tính năng đều dành cho tất cả mọi người. Đây là phần mềm tự do theo giấy phép MIT License: bạn có thể sử dụng, sao chép, sửa đổi và chia sẻ ứng dụng theo giấy phép đó. Mã nguồn và tệp LICENSE có tại https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Trách nhiệm của bạn&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Chỉ mình bạn chịu trách nhiệm về những gì bạn thêm vào Teluma và những gì bạn xem hoặc ghi lại bằng ứng dụng. Chỉ sử dụng các nguồn mà bạn có quyền sử dụng và tuân thủ pháp luật của quốc gia bạn. Không sử dụng Teluma để xem, ghi lại hoặc chia sẻ nội dung khi chưa được chủ sở hữu quyền cho phép.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Quyền riêng tư của bạn&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma không thu thập dữ liệu cá nhân và không gửi số liệu thống kê nào. Ứng dụng chỉ kết nối tới các danh sách phát, lịch phát sóng, máy chủ và hình ảnh mà bạn thêm vào, và tới git.thoxy.xyz để kiểm tra cập nhật khi bật tự động cập nhật. Danh sách phát, cài đặt và lịch sử của bạn được lưu trên thiết bị của bạn. Nếu bạn nhập khóa API TMDB, OMDb hoặc OpenSubtitles của riêng mình, hoặc bật tìm trực tuyến các đoạn có thể bỏ qua (IntroDB), tất cả đều tắt theo mặc định, tên các phim và loạt phim bạn mở, hoặc mã IMDb của chúng, sẽ được tra cứu trên các dịch vụ đó. Mốc đoạn mở đầu chỉ được gửi tới IntroDB khi bạn chọn chia sẻ.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Dịch vụ của bên thứ ba&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Các danh sách phát, lịch phát sóng và máy chủ mà bạn thêm vào do người khác vận hành. Điều khoản riêng của họ được áp dụng, và Teluma không kiểm soát nội dung họ cung cấp, chất lượng hoạt động hay việc họ có còn khả dụng hay không.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Không bảo đảm&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma được cung cấp “nguyên trạng”, không kèm bất kỳ bảo đảm nào, dù rõ ràng hay ngụ ý, kể cả sự phù hợp cho một mục đích cụ thể. Ứng dụng có thể không hoạt động với mọi nguồn hoặc mọi thiết bị, và có thể ngừng hoạt động bất cứ lúc nào.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Giới hạn trách nhiệm&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Trong phạm vi pháp luật cho phép, các tác giả của Teluma không chịu trách nhiệm về bất kỳ thiệt hại hay mất mát nào phát sinh từ việc sử dụng ứng dụng hoặc nội dung truy cập được thông qua ứng dụng. Không điều nào trong các Điều khoản này giới hạn những quyền mà pháp luật nước bạn không cho phép giới hạn.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vấn đề bản quyền&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma không lưu trữ và không chứa bất kỳ nội dung đa phương tiện nào. Nếu bạn cho rằng một luồng vi phạm quyền của bạn, hãy liên hệ với nhà cung cấp phát luồng đó. Các câu hỏi về bản thân ứng dụng có thể gửi qua https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Thay đổi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Các Điều khoản này có thể thay đổi theo các phiên bản mới của Teluma. Nếu có thay đổi đáng kể, ứng dụng sẽ hiển thị lại để bạn có thể đọc và chấp nhận.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ngôn ngữ&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Các Điều khoản này được dịch để thuận tiện cho bạn. Nếu các phiên bản có khác biệt, bản tiếng Anh sẽ được ưu tiên áp dụng.</string>
+    <string name="terms_confirm">Khi nhấn Chấp nhận, bạn xác nhận rằng đã đọc và đồng ý với các Điều khoản này.</string>
+    <string name="terms_accept">Chấp nhận</string>
+    <string name="terms_decline">Từ chối và thoát</string>
+    <string name="a_terms">Điều khoản sử dụng</string>
+    <string name="privacy_text">Teluma không có tài khoản, không phân tích và không quảng cáo. Ứng dụng không thu thập dữ liệu cá nhân và không gửi bất cứ thông tin nào về bạn hay cách bạn sử dụng nó cho tác giả hoặc bất kỳ ai khác.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Những gì được lưu trên thiết bị của bạn&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma lưu trên thiết bị của bạn: các danh sách phát và tài khoản bạn nhập cho chúng, lịch phát sóng và danh sách kênh, phim, phim bộ, mục yêu thích, Danh sách của tôi, lịch sử và tiến độ xem, nhắc nhở, cài đặt của bạn, các bộ nhớ mạng bạn thiết lập (kèm mật khẩu), khóa SSH của ứng dụng, cùng bộ nhớ đệm hình ảnh và dữ liệu lịch phát sóng. Tất cả được lưu trong bộ nhớ riêng của ứng dụng; bản ghi và bản sao lưu được lưu vào thư mục bạn chọn. Gỡ cài đặt Teluma hoặc xoá dữ liệu của ứng dụng sẽ xoá tất cả. Tệp sao lưu chứa các danh sách phát cùng tài khoản của chúng và cài đặt của bạn: hãy cất giữ tệp ở nơi an toàn.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kết nối mạng&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma chỉ kết nối tới: các danh sách phát, lịch phát sóng, luồng phát và hình ảnh (logo, áp phích) mà bạn thêm, tại các địa chỉ chúng cung cấp; git.thoxy.xyz, để kiểm tra và tải bản cập nhật, khi bật tự động cập nhật hoặc khi bạn tự kiểm tra; các bộ nhớ mạng (SMB, SFTP) và máy chủ Jellyfin mà bạn thiết lập. Như mọi trang web, các máy chủ này thấy địa chỉ IP của thiết bị bạn và những gì thiết bị yêu cầu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Dịch vụ tùy chọn&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Các dịch vụ này chỉ được dùng khi bạn bật chúng hoặc nhập khóa của riêng mình: ESPN, cho tỷ số trong mục Thể thao; TMDB, OMDb và OpenSubtitles, cho thông tin về phim, phim bộ và phụ đề; IntroDB và SkipMe.db, để tìm đoạn mở đầu và đoạn kết cần bỏ qua. Teluma chỉ gửi cho chúng những gì việc tra cứu cần (tên phim, năm, giải đấu), và chính sách quyền riêng tư của từng dịch vụ sẽ được áp dụng.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Thiết lập từ điện thoại&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Khi mã QR để thiết lập từ điện thoại đang hiển thị trên màn hình, Teluma chạy một trang web nhỏ trong mạng cục bộ của bạn. Trang này chỉ mở được bằng địa chỉ bí mật trong mã QR, địa chỉ này thay đổi mỗi lần, và trang sẽ dừng khi mã QR biến mất.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Liên hệ&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Câu hỏi về chính sách này hoặc ứng dụng: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Thay đổi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Chính sách này có thể thay đổi theo các phiên bản mới của Teluma. Phiên bản hiện hành luôn có trong Cài đặt &gt; Giới thiệu.</string>
+    <!-- mobile -->
+    <string name="m_more">Thêm</string>
+    <string name="m_exit_fullscreen">Thoát toàn màn hình</string>
+    <string name="m_volume">Âm lượng</string>
+    <string name="m_brightness">Độ sáng</string>
+    <string name="m_speed">Tốc độ phát</string>
+    <string name="m_speed_normal">Bình thường</string>
+    <string name="m_rewind">Lùi %1$d giây</string>
+    <string name="m_forward">Tiến %1$d giây</string>
+    <string name="m_schedule">Lịch phát sóng</string>
+    <string name="m_next">Tiếp theo</string>
+    <string name="m_episodes">Các tập</string>
+    <string name="m_categories">Danh mục</string>
+    <string name="m_find_category">Tìm danh mục</string>
+</resources>

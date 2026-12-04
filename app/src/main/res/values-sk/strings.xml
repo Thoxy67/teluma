@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/sk.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Dnes</string>
+    <string name="yesterday">Včera</string>
+    <string name="tomorrow">Zajtra</string>
+    <string name="err_login">Nesprávne používateľské meno alebo heslo</string>
+    <string name="favorites">Obľúbené</string>
+    <string name="recent">Naposledy sledované</string>
+    <string name="sync_running">Aktualizácia už prebieha</string>
+    <string name="updating_playlist">Aktualizuje sa %1$s…</string>
+    <string name="updating_vod">Kanály: %1$d · načítavajú sa filmy a seriály…</string>
+    <string name="count_info">Kanály: %1$d · filmy/epizódy: %2$d</string>
+    <string name="updating_epg">Aktualizuje sa TV sprievodca (%1$d/%2$d)…</string>
+    <string name="about">Informácie</string>
+    <string name="add_playlist">Pridať playlist</string>
+    <string name="aspect">Pomer strán</string>
+    <string name="audio_track">Zvuková stopa</string>
+    <string name="back_again">Pre ukončenie stlačte znova Späť</string>
+    <string name="delete">Vymazať</string>
+    <string name="done">Vykonané</string>
+    <string name="epg_sources">Zdroje EPG</string>
+    <string name="groups">Skupiny</string>
+    <string name="loading">Načítava sa…</string>
+    <string name="minutes">%1$d min.</string>
+    <string name="movies">Filmy</string>
+    <string name="no_file_picker">Toto zariadenie nemá výber súborov</string>
+    <string name="off">Vypnuté</string>
+    <string name="on">Zapnuté</string>
+    <string name="password">Heslo</string>
+    <string name="player">Prehrávač</string>
+    <string name="search">Vyhľadávanie</string>
+    <string name="series">Seriály</string>
+    <string name="settings">Nastavenia</string>
+    <string name="sleep_timer">Časovač vypnutia</string>
+    <string name="subtitles">Titulky</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">Televízny sprievodca</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Užívateľské meno</string>
+    <string name="video_track">Kvalita videa</string>
+    <string name="welcome">Začnite pridaním vlastného playlistu</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC adresa</string>
+    <string name="serial_number">Seriálové číslo</string>
+    <string name="device_id">ID zariadenia</string>
+    <string name="optional">voliteľné</string>
+    <string name="err_playlist_processing">Pri spracovaní playlistu zoznamu skladieb sa vyskytla chyba. Uistite sa, že ste zadali správne údaje a skontrolujte svoje internetové pripojenie.</string>
+    <string name="err_server_data">Nepodarilo sa získať údaje zo servera</string>
+    <string name="audio_delay">Oneskorenie zvuku</string>
+    <string name="history">História</string>
+    <string name="welcome_title">%1$s neposkytuje žiadny obsah</string>
+    <string name="playlists_menu">Playlist</string>
+    <string name="st_epg">EPG (TV sprievodca)</string>
+    <string name="st_appearance">Vzhľad</string>
+    <string name="st_playback">Prehrávač</string>
+    <string name="st_remote">Diaľkové ovládanie</string>
+    <string name="st_advanced">Ďaľšie</string>
+    <string name="multiview">Viacnásobné zobrazenie</string>
+    <string name="st_parental">Rodičovský zámok</string>
+    <string name="t_may_not_work">Nemusí fungovať na všetkých zariadeniach</string>
+    <string name="t_not_set">Nenastavené</string>
+    <string name="t_enable_playlist">Povoliť playlist</string>
+    <string name="t_update_options">Možnosti aktualizácie</string>
+    <string name="t_update_interval">Interval aktualizácie v hodinách</string>
+    <string name="t_none">Žiadne</string>
+    <string name="t_update_on_start">Aktualizovať pri spustení aplikácie</string>
+    <string name="t_logos_folder">Priečinok s logami</string>
+    <string name="t_channel_options">Možnosti kanála</string>
+    <string-array name="theme_colors">
+        <item>Červená</item>
+        <item>Ružová</item>
+        <item>Filavová</item>
+        <item>Atramentová</item>
+        <item>Modrá</item>
+        <item>Tyrkysová</item>
+        <item>Modrozelená</item>
+        <item>Zelené</item>
+        <item>Limetková</item>
+        <item>Žltá</item>
+        <item>Jantárova</item>
+        <item>Oranžová</item>
+        <item>Hnedá</item>
+        <item>Sivá</item>
+        <item>Sivo modrá</item>
+        <item>Tmavošedá</item>
+        <item>Tmavá</item>
+        <item>Čierna</item>
+    </string-array>
+    <string name="save">Uložiť</string>
+    <string name="t_logo_priority">Priorita loga</string>
+    <string name="t_apply_changes">Aplikovať zmeny</string>
+    <string name="t_group_sort">Zoradenie skupín</string>
+    <string-array name="logo_priority">
+        <item>Predvolené</item>
+        <item>Uprednostniť logá z playlistu</item>
+        <item>Uprednostňujte logá z EPG</item>
+        <item>Uprednostniť logá z priečinka</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Predvolené</item>
+        <item>Poradie v playliste</item>
+        <item>Podľa mena</item>
+        <item>Ručne</item>
+    </string-array>
+    <string name="t_fav_status">Zmeniť stav Obľúbené</string>
+    <string name="t_exit">Ukončiť</string>
+    <string name="t_channel_list">Zoznam kanálov</string>
+    <string name="v_cancel">Zrušiť</string>
+    <string name="v_delete">Vymazať</string>
+    <string name="v_yes">Áno</string>
+    <string name="v_no">Nie</string>
+    <string name="p_clear">Vymazať</string>
+    <string name="p_clear_history_q">Vymazať históriu?</string>
+    <string name="p_stop_rec_q">Zastaviť nahrávanie?</string>
+    <string name="f_folder_path">Cesta k zložke</string>
+    <string name="f_select_folder">Vyber priečinok</string>
+    <string name="f_rec_desc">Zvoľte jedno z nájdených úložísk, vyberte priečinok alebo zadajte cestu ručne</string>
+    <string name="f_rec_failed">Nepodarilo sa zmeniť priečinok nahrávok</string>
+    <string name="t_logos_folder_desc">Zadajte cestu k prečinku s logami alebo ho vyberte</string>
+    <string name="conn_limit">Dosiahnutý limit pripojení (maximum účtu: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Názov</string>
+    <string name="g_search">Vyhľadávanie</string>
+    <string name="g_watch_start">Sledujte od začiatku</string>
+    <string name="g_external">Otvpriť v externom prehrávači</string>
+    <string name="g_record">Nahrať</string>
+    <string name="g_schedule_rec">Naplánovať nahrávanie</string>
+    <string name="g_custom_rec">Vlastné nahrávanie</string>
+    <string name="g_new_rec">Nové nahravanie</string>
+    <string name="g_all_rec">Všetky nahrávky</string>
+    <string name="g_fav_add">Pridať k obľúbeným</string>
+    <string name="g_fav_remove">Odstrániť z obľúbených</string>
+    <string name="g_fav_added">Pridané do obľúbených</string>
+    <string name="g_fav_removed">Odstránené z obľúbených</string>
+    <string name="g_lock_ch">Blokovať kanál</string>
+    <string name="g_unlock_ch">Odblokovať kanál</string>
+    <string name="g_ch_locked">Kanál je blokovaný</string>
+    <string name="g_ch_unlocked">Kanál je odblokovaný</string>
+    <string name="g_hide_ch">Skryť kanál</string>
+    <string name="g_hide_ch_q">Prajete si skryť kanál?</string>
+    <string name="g_hide_ch_msg">Kanál môžete znova zobraziť v režime „Spravovať viditeľnosť“</string>
+    <string name="g_assign_epg">Priraďte EPG</string>
+    <string name="g_unassign">Zrušiť priradenie</string>
+    <string name="g_ch_options">Možnosti kanála</string>
+    <string name="g_fav_manage">Spravovať obľúbené</string>
+    <string name="g_lock_manage">Spravovať blokovanie</string>
+    <string name="g_vis_manage">Spravujte viditeľnosť</string>
+    <string name="g_reorder">Zmeniť poradie TV kanálov</string>
+    <string name="g_copy">Kopírovať TV kanály</string>
+    <string name="g_create_group">Vytvoriť skupinu</string>
+    <string name="g_group_options">Možnosti skupiny</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: zmeniť stav&lt;br&gt;&lt;b&gt;Vľavo&lt;/b&gt;: resetovať všetko&lt;br&gt;&lt;b&gt;Vpravo&lt;/b&gt;: nastaviť všetko</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: prepínať výber&lt;br&gt;&lt;b&gt;Hore/Dole&lt;/b&gt;: posúvať&lt;br&gt;&lt;b&gt;Doľava/Doprava&lt;/b&gt;: posúvať na začiatok/koniec</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: prepnúť výber&lt;br&gt;&lt;b&gt;Vľavo&lt;/b&gt;: možnosti výberu&lt;br&gt;&lt;b&gt;Vpravo&lt;/b&gt;: kopírovať/presunúť</string>
+    <string name="g_reset_all_q">Resetovať všetko?</string>
+    <string name="g_reset_msg">Stratíte zmeny v aktuálnej skupine</string>
+    <string name="g_reset">Resetovať</string>
+    <string name="g_set_all_q">Nastaviť všetko?</string>
+    <string name="g_set">Nastaviť</string>
+    <string name="g_ch_name">Názov kanálu</string>
+    <string name="g_restore_ch_name">Obnoviť názov kanála</string>
+    <string name="g_name_editor">Editor kanálov</string>
+    <string name="g_audio_dec">Zvukový dekodér</string>
+    <string name="g_video_dec">Video dekodér</string>
+    <string name="g_hw">Hardvér</string>
+    <string name="g_sw">Softvér</string>
+    <string name="g_use_external">Použiť externý prehrávač</string>
+    <string name="g_epg_offset">Časový posun EPG, h:min</string>
+    <string name="g_group_name">Názov skupiny</string>
+    <string name="g_restore_group_name">Obnoviť názov skupiny</string>
+    <string name="g_ch_sort">Zoradiť kanálov</string>
+    <string name="g_sort_playlist">Podľa poradia playlistov</string>
+    <string name="g_sort_name">Podľa mena</string>
+    <string name="g_sort_manual">Ručne</string>
+    <string name="g_show_hidden_groups">Zobraziť kanály zo skrytých skupín</string>
+    <string name="g_only_favs">Zobraziť iba obľúbené položky</string>
+    <string name="g_lock_group">Blokovať skupinu</string>
+    <string name="g_unlock_group">Odblokovať skupinu</string>
+    <string name="g_group_locked">Skupina je zablokovaná</string>
+    <string name="g_group_unlocked">Skupina je odblokovaná</string>
+    <string name="g_hide_group">Skryť skupinu</string>
+    <string name="g_hide_group_q">Prajete si skryť skupinu?</string>
+    <string name="g_hide_group_msg">Skupinu môžete znova zobraziť v nastaveniach playlistu</string>
+    <string name="g_manage_groups">Spravovať skupiny</string>
+    <string name="g_delete_group">Odstrániť skupinu</string>
+    <string name="g_delete_group_q">Prajete si odstrániť skupinu?</string>
+    <string name="g_delete_group_msg">Skupina \"%s\" bude odstránená</string>
+    <string name="g_group_created">Skupina je vytvorená</string>
+    <string name="g_parent_playlist">Nadradený playlist</string>
+    <string name="g_all_playlists">Všetky playlisty</string>
+    <string name="g_no_channels">Žiadne kanály</string>
+    <string name="g_all_channels">Všetky kanály</string>
+    <string name="g_favorites">Obľúbené</string>
+    <string name="g_first_hint">&lt;b&gt;Dlhé stlačenie OK&lt;/b&gt;: otvoriť menu&lt;br&gt; &lt;b&gt;Vľavo&lt;/b&gt;: zobraziť skupiny&lt;br&gt; &lt;b&gt;Dlhé stlačenie vľavo&lt;/b&gt;: prejsť na predchádzajúce programy</string>
+    <string name="g_long_back_hint">Dlhým stlačením tlačidla Späť sa vrátite do prehrávača</string>
+    <string name="g_select_all">Vybrať všetko</string>
+    <string name="g_deselect_all">Odznačiť všetko</string>
+    <string name="g_invert_sel">Obrátiť výber</string>
+    <string name="g_copy_verb">Kopírovať</string>
+    <string name="g_move">Presunúť</string>
+    <string name="g_copied">TV kanály sú skopírovane</string>
+    <string name="g_moved">TV kanály sú presunuté</string>
+    <string name="g_pin_create">Pre nastavenie rodičovského zámku, vytvorte PIN kód</string>
+    <string name="g_no">Nie</string>
+    <string name="g_yes">Áno</string>
+    <string name="g_start_date">Dátum spustenia</string>
+    <string name="g_start_time">Čas spustenia</string>
+    <string name="g_duration">Trvanie, h:min</string>
+    <string name="g_rec_scheduled">Nahrávanie je naplánované</string>
+    <string name="g_remind">Pripomenúť</string>
+    <string name="g_full_scan">Úplné skenovanie</string>
+    <string name="g_unassigned">Nepriradené kanály</string>
+    <string name="g_cancel">Zrušiť</string>
+    <string name="g_two_or_more">Mali by tam byť 2 a viac kanálov</string>
+    <string name="g_no_channel_in_group">V tejto skupine nie je žiadny kanál</string>
+    <string name="g_no_catchup">Nedostupný archív</string>
+    <string name="g_no_info">Žiadne informácie</string>
+    <string name="g_back_live">Späť na živé vysielanie</string>
+    <string name="g_off">Vypnuté</string>
+    <string name="g_repeat">Opakovať</string>
+    <string name="g_select_groups">Vyberte skupiny</string>
+    <string name="g_on">Zapnuté</string>
+    <string name="g_apply">Použiť</string>
+    <string name="g_prog_desc">Opis programu</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv sa nepodarilo spustiť: %1$s</string>
+    <string name="ctl_pause">Pauza</string>
+    <string name="ctl_play">Spustiť</string>
+    <string name="ctl_live">Naživo</string>
+    <string name="ctl_channels">Kanály</string>
+    <string name="ctl_more">Ďalšie možnosti</string>
+    <string name="ctl_next">Ďalšia epizóda</string>
+    <string name="reload">Znova načítať stream</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Použiť na všetky kanály</string>
+    <string name="p_cc_note">Skryté titulky nemusia byť vždy k dispozícii napriek dostupným možnostiam</string>
+    <string name="p_cc_all">Zobraziť skryté titulky pre všetky kanály, ak sú k dispozícii</string>
+    <string name="p_cc_system">Systémové nastavenia skrytých titulkov</string>
+    <string name="p_cc_system_fail">Nepodarilo sa otvoriť nastavenia systému pre skryté titulky</string>
+    <string name="p_cc">Skryté titulky</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Toto video je v Dolby Vision profile 5, ktorý toto zariadenie nedokáže zobraziť.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f MB/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternatívna stopa</string>
+    <string name="tk_cc">Skryté titulky</string>
+    <string name="tk_commentary">Komentár</string>
+    <string name="tk_supplementary">Doplnková stopa</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Priestorový zvuk</string>
+    <string name="tk_surround_51">Priestorový zvuk 5.1</string>
+    <string name="tk_surround_71">Priestorový zvuk 7.1</string>
+    <string name="tk_unknown">Neznáme</string>
+    <string-array name="display_modes">
+        <item>Normálne</item>
+        <item>Plný</item>
+        <item>Zväčšiť</item>
+        <item>Zväčšenie - 2.35:1</item>
+        <item>Zmenšený</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Pridať obrazovku</string>
+    <string name="mv_search_add">Vyhľadajte a pridajte</string>
+    <string name="mv_change">Zmeniť kanál</string>
+    <string name="mv_pause">Pauza</string>
+    <string name="mv_play">Spustiť</string>
+    <string name="mv_enlarge">Zväčšiť obrazovku</string>
+    <string name="mv_reduce">Zmenšiť obrazovku</string>
+    <string name="mv_fullscreen">Celá obrazovka</string>
+    <string name="mv_remove">Odstrániť obrazovku</string>
+    <string name="mv_hint">Stlačením OK zobrazíte ponuku</string>
+    <string name="mv_limit">Váš poskytovateľ môže obmedziť počet súbežných pripojení</string>
+    <string name="mv_exit">Pre ukončenie stlačte znova</string>
+    <string name="p_error">Nastala chyba</string>
+    <string name="p_code">kód %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Nový pokus (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">Zostáva %d min</string>
+    <string name="p_sleep_on">Časovač vypnutia je zapnutý</string>
+    <string name="p_sleep_off">Časovač vypnutia je vypnutý</string>
+    <string name="live_other_source">Prehráva sa z %1$s</string>
+    <string name="p_skip_intro">Preskočiť úvod</string>
+    <string name="p_intro">Úvod</string>
+    <string name="p_intro_start">Úvod začína tu</string>
+    <string name="p_intro_end">Úvod končí tu</string>
+    <string name="p_intro_clear">Zabudnúť úvod tohto seriálu</string>
+    <string name="p_intro_note">Označí sa raz pre seriál a „Preskočiť úvod“ sa potom ponúka v každej časti.</string>
+    <string name="p_intro_saved">Úvod pre tento seriál uložený</string>
+    <string name="p_still_q">Ešte pozeráte?</string>
+    <string name="p_still_sub">Niekoľko častí sa prehralo za sebou. Prehrať ďalšiu?</string>
+    <string name="p_still_continue">Pokračovať</string>
+    <string name="p_still_stop">Zastaviť</string>
+    <string name="p_subs_online">Hľadať titulky online</string>
+    <string name="p_subs_searching">Hľadajú sa titulky…</string>
+    <string name="p_subs_none">Nenašli sa žiadne titulky</string>
+    <string name="p_subs_failed">Titulky nie sú k dispozícii: %1$s</string>
+    <string name="p_subs_loaded">Titulky pridané</string>
+    <string name="p_subs_failed_engine">Tento prehrávač nemôže pridať titulky</string>
+    <string name="p_skip_credits">Preskočiť titulky</string>
+    <string name="p_skip_recap">Preskočiť zhrnutie</string>
+    <string name="p_skip_preview">Preskočiť upútavku</string>
+    <string name="p_skip_commercial">Preskočiť reklamu</string>
+    <string name="p_intro_share">Zdieľať túto značku s IntroDB</string>
+    <string name="p_intro_shared">Značka zdieľaná s IntroDB, ďakujeme</string>
+    <string name="p_intro_share_failed">Značku sa nepodarilo zdieľať: %1$s</string>
+    <string name="p_bg_audio">Len zvuk / na pozadí</string>
+    <string name="p_bg_channel">Prehrávanie</string>
+    <!-- vod -->
+    <string name="all">Všetko</string>
+    <string name="cast">Obsadenie: %1$s</string>
+    <string name="continue_watching">Pokračovať v sledovaní</string>
+    <string name="director">Režisér: %1$s</string>
+    <string name="nothing_here">Nič tu nie je</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Všetky filmy</string>
+    <string name="v_all_series">Všetky seriály</string>
+    <string name="v_no_movies">Žiadne filmy</string>
+    <string name="v_no_series">Žiadne seriály</string>
+    <string name="v_watch">Sledovať</string>
+    <string name="v_watch_start">Spustiť od začiatku</string>
+    <string name="v_resume">Pokračovať</string>
+    <string name="v_external">Otvpriť v externom prehrávači</string>
+    <string name="v_trailer">Prehrať upútavku</string>
+    <string name="v_trailer_failed">Prehranie upútavky zlyhalo</string>
+    <string name="v_add_mylist">Pridať do môjho zoznamu</string>
+    <string name="v_remove_mylist">Odstraniť z môjho zoznamu</string>
+    <string name="v_added_mylist">pridané do môjho zoznamu</string>
+    <string name="v_removed_mylist">Odstránené z môjho zoznamu</string>
+    <string name="v_actors">Obsadenie:</string>
+    <string name="v_director">Režisér</string>
+    <string name="v_audio">Zvuk:</string>
+    <string name="v_subs">Titulky:</string>
+    <string name="v_hm" formatted="false">%dh %dm</string>
+    <string name="v_season">Sezóna</string>
+    <string name="v_hide_group">Skryť skupinu</string>
+    <string name="v_hide_group_q">Prajete si skryť skupinu?</string>
+    <string name="v_hide_group_sub">Skupinu môžete znova zobraziť v nastaveniach playlistu</string>
+    <string name="v_sort_playlist">Podľa poradia playlistov</string>
+    <string name="v_sort_name">Podľa mena</string>
+    <string name="v_sort_rating">Podľa hodnotenia</string>
+    <string name="v_sort">Triedenie</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d sezóna</item>
+        <item quantity="few">%d sezóny</item>
+        <item quantity="many">%d sezóny</item>
+        <item quantity="other">%d sezón</item>
+    </plurals>
+    <string name="v_new_episodes">Nové časti</string>
+    <!-- search -->
+    <string name="search_hint">Kanály, relácie, filmy, seriály…</string>
+    <string name="v_search">Vyhľadávanie</string>
+    <string name="v_search_speak">Hovorením spustíte vyhľadávanie</string>
+    <string name="v_search_in">Vyhľadať výraz %1$s</string>
+    <string name="v_search_speak_in">Vyslovením výrazu %1$s spustíte jeho vyhľad.</string>
+    <string name="v_search_history">História vyhľadavania</string>
+    <string name="v_no_history">Žiadna história</string>
+    <string name="v_clear_history_q">Vymazať históriu?</string>
+    <string name="v_no_results">Nič nebolo nájdené</string>
+    <string name="v_channels">Kanály</string>
+    <string name="v_programs">Programy</string>
+    <string name="v_movies">Filmy</string>
+    <string name="v_series">Seriály</string>
+    <string name="v_search_voice">Preferovať hlasové vyhľadávanie</string>
+    <string name="v_search_show_history">Zobraziť históriu vyhľadavania</string>
+    <string name="v_search_fav_first">Zobraziť najskôr obľúbené kanály</string>
+    <string name="v_search_past">Ukázať predošlé programy bez archívu</string>
+    <string name="v_search_stay">Pri prepínaní kanálov zostaňte na obrazovke vyhľadávania</string>
+    <!-- lists -->
+    <string name="mylist">Môj zoznam</string>
+    <string name="mylist_added">pridané do môjho zoznamu</string>
+    <string name="mylist_removed">Odstránené z môjho zoznamu</string>
+    <string name="mylist_toggle">Pridať do / odobrať z Môjho zoznamu</string>
+    <string name="reminder">Pripomienka</string>
+    <string name="reminders">Pripomienky</string>
+    <string name="reminder_added">Pripomienka je pridaná</string>
+    <string name="reminder_deleted">Pripomienka je vymazaná</string>
+    <string-array name="reminder_actions">
+        <item>Sledovať</item>
+        <item>Sledovať neskôr</item>
+        <item>Zamietnuť</item>
+    </string-array>
+    <string name="v_mylist">Môj zoznam</string>
+    <string name="v_history">História</string>
+    <string name="v_my_tv">Moje TV programy</string>
+    <string name="v_my_reminders">Moje pripomienky</string>
+    <string name="v_my_movies">Moje filmy</string>
+    <string name="v_my_series">Moje seriály</string>
+    <string name="v_no_programs">Žiadne programy</string>
+    <string name="v_no_reminders">žiadne pripomienky</string>
+    <string name="v_remind_before">Pripomenúť pred spustením programu, min</string>
+    <string name="v_delete_reminder_q">Vymazať pripomienku?</string>
+    <string name="v_delete_program_q">Odstrániť program?</string>
+    <string name="v_delete_all_programs_q">Odstraniť všetky programy</string>
+    <string name="v_remove_history">Odstrániť z histórie</string>
+    <!-- recordings -->
+    <string name="remind">Pripomenúť</string>
+    <string name="recordings">Nahrávky</string>
+    <string name="record">Nahrať</string>
+    <string name="schedule_recording">Naplánovať nahrávanie</string>
+    <string name="recording_scheduled">Nahrávanie je naplánované</string>
+    <string name="recording_running">Prebieha nahrávanie</string>
+    <string name="rec_scheduled">Naplánované</string>
+    <string name="rec_running">Nahráva sa</string>
+    <string name="rec_done">Hotovo</string>
+    <string name="rec_failed">Zlyhalo</string>
+    <string name="rec_stop">Zastaviť nahrávanie</string>
+    <string name="v_no_recordings">Žiadne nahrávky</string>
+    <string name="v_recordings">Nahrávky</string>
+    <string name="v_rec_folder">Priečinok nahrávok</string>
+    <string name="v_rec_before">Spustiť nahrávanie pred spustením programu, min</string>
+    <string name="v_rec_after">Zastavenie nahrávania po skončení programu, min</string>
+    <string name="v_delete_recording_q">Vymazať nahrávku?</string>
+    <string name="v_stop_recording">Zastaviť nahrávanie</string>
+    <string name="v_cancel_recording">Zrušiť nahrávanie</string>
+    <string name="v_cancel_recording_q">Zrušiť nahrávanie?</string>
+    <string name="v_stop">Zastaviť</string>
+    <string name="rec_warning">Nahrávanie nemusí fungovať na všetkých kanáloch a môže vyžadovať viac ako jedno pripojenie k serveru. Priečinok na nahrávanie súborov môžete zmeniť v nastaveniach.</string>
+    <string name="rec_warning_ok">Nahrať</string>
+    <string name="rec_until_end">Nahrávanie začalo, nahráva do konca programu</string>
+    <string name="rec_one_hour">Nahravať sa bude 1 hodinu</string>
+    <string name="conn_rec_warn">Nahrávanie zaberie posledné voľné pripojenie vášho účtu: prehrávanie sa môže zastaviť</string>
+    <!-- settings.general -->
+    <string name="autoplay">Pri spustení aplikácie pustiť posledný kanál</string>
+    <string name="st_general">Všeobecné</string>
+    <string name="restore">Obnoviť dáta</string>
+    <string name="needs_android">Vyžaduje Android %1$s</string>
+    <string name="t_boot_start">Spustiť aplikáciu pri štarte Androidu</string>
+    <string name="t_wake_start">Spustiť aplikáciu po prebudení z pohotovostného režimu</string>
+    <string name="t_exit_confirm">Potvrdiť ukončenie druhým stlačením Späť</string>
+    <string name="t_udp_proxy">UDP proxy (adresa:port)</string>
+    <string name="t_backup">Záloha dát</string>
+    <string name="f_no_folders">Žiadne priečinky</string>
+    <string name="t_pip_home">Stlačením tlačidla Domov/Home prepnite do režimu obraz v obraze</string>
+    <string name="fp_storage">Úložný priestor</string>
+    <string name="fp_backup_desc">Vyberte priečinok, do ktorého chcete uložiť súbor zálohy</string>
+    <string name="fp_restore_desc">Vyberte súbor zálohy, z ktorého chcete obnoviť</string>
+    <string name="fp_rec_desc">Vyberte priečinok, do ktorého sa majú nahrávky uložiť</string>
+    <string name="fp_restricted">Prístup k súborovému systému môže byť obmedzený. Môžete použiť aj System picker.</string>
+    <string name="fp_restricted_backup">Prístup k súborovému systému môže byť obmedzený. Súbor zálohy môžete otvoriť aj pomocou System picker alebo Správca súborov.</string>
+    <string name="fp_save">Uložiť</string>
+    <string name="fp_select">Vybrať</string>
+    <string name="fp_system">Systémový výber</string>
+    <string name="fp_no_system">System picker sa nenašiel</string>
+    <string name="fp_no_files">Žiadne súbory</string>
+    <string name="bk_creating">Vytváram zálohu…</string>
+    <string name="bk_created">Záloha vytvorená</string>
+    <string name="bk_failed">Vytvorenie zálohy zlyhalo</string>
+    <string name="rs_question">Obnoviť dáta?</string>
+    <string name="rs_message">Vaše aktuálne údaje a nastavenia budú nahradené údajmi a nastaveniami zo zálohy. Aplikácia sa reštartuje, aby sa dokončil proces obnovy. Možno ho budete musieť spustiť manuálne.</string>
+    <string name="rs_restore">Obnoviť</string>
+    <string name="rs_restoring">Obnovujem dáta…</string>
+    <string name="rs_done">Dáta obnovené</string>
+    <string name="rs_failed">Obnova dát zlyhala</string>
+    <string name="rs_file">Súbor zálohy</string>
+    <string name="rs_file_desc">Zadajte odkaz na záložný súbor, napr. na Dropbox alebo Google Drive, alebo vyberte lokálny záložný súbor</string>
+    <string name="rs_local">Vyber lokálnej zálohy</string>
+    <string name="t_home_rows">Riadky na domovskej obrazovke Android TV</string>
+    <string name="t_home_rows_sub">Obľúbené, nedávno sledované kanály a nedokončené filmy</string>
+    <string name="fp_setup_smb">Nastavenie SMB</string>
+    <string name="fp_setup_sftp">Nastavenie SFTP</string>
+    <string name="fp_delete_storage_q">Vymazať úložný priestor</string>
+    <string name="net_server_name">Názov servera</string>
+    <string name="net_share">Zdieľaný priečinok</string>
+    <string name="net_domain">Doména</string>
+    <string name="net_folder">Priečinok</string>
+    <string name="net_port">Port</string>
+    <string name="net_use_key">Prihlásiť sa kľúčom aplikácie</string>
+    <string name="net_show_key">Kľúč aplikácie</string>
+    <string name="net_key_desc">Ak sa chcete prihlásiť týmto kľúčom, pridajte tento riadok do súboru ~/.ssh/authorized_keys svojho účtu na serveri.</string>
+    <string name="net_test">Otestovať pripojenie</string>
+    <string name="net_testing">Pripája sa…</string>
+    <string name="net_ok">Pripojenie bolo úspešné</string>
+    <string name="net_failed">Pripojenie zlyhalo: %1$s</string>
+    <string name="net_unreachable">Nedá sa pripojiť k %1$s</string>
+    <string name="net_host_key_q">Dôverovať tomuto serveru?</string>
+    <string name="net_host_key">Server predkladá tento kľúč %1$s:\n%2$s\nDôverujte mu, len ak ide o kľúč vášho servera.</string>
+    <string name="net_host_key_changed">Upozornenie: kľúč tohto servera sa zmenil. Teraz predkladá tento kľúč %1$s:\n%2$s\nNiekto možno odpočúva pripojenie. Novému kľúču dôverujte, len ak viete, že kľúč servera bol zmenený.</string>
+    <string name="net_trust">Dôverovať</string>
+    <string name="t_pip_leave">Obraz v obraze pri opustení aplikácie</string>
+    <string name="t_bg_audio">Prehrávať zvuk na pozadí</string>
+    <string name="t_bg_audio_sub">So skrytou aplikáciou alebo vypnutou obrazovkou</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Catch-up</string>
+    <string name="t_stalker_settings">Stalker Portal parametre</string>
+    <string name="delete_playlist_q">Vymazať playlist?</string>
+    <string name="delete_playlist_sub">Všetky kanály z tohto playlistu už nebudú k dispozícii</string>
+    <string name="t_update_all">Aktualizovať všetky playlisty</string>
+    <string name="t_pl_sort">Zoradiť playlistov</string>
+    <string name="t_pl_reorder">Zmeniť poradia playlistov</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d zdroj</item>
+        <item quantity="few">%d zdroje</item>
+        <item quantity="many">%d zdroja</item>
+        <item quantity="other">%d zdrojov</item>
+    </plurals>
+    <string name="t_xtream_settings">Nastavenia Xtream Codes</string>
+    <string name="t_manage_groups">Spravovať skupiny</string>
+    <string name="t_update_playlist">Aktualizovať playlist</string>
+    <string name="t_delete_playlist">Vymazať playlist</string>
+    <string name="t_cu_type">Typ</string>
+    <string name="t_cu_days">Trvanie, dní</string>
+    <string name="t_cu_offset">Posun počiatočného času, h:min:sec</string>
+    <string name="t_output_format">Výstupný formát</string>
+    <string name="t_expiry">Dátum vypršania</string>
+    <string name="acc_expired">Platnosť účtu vypršala %1$s</string>
+    <string name="acc_expires">Platnosť účtu vyprší %1$s</string>
+    <string name="acc_status">Stav účtu: %1$s</string>
+    <string name="t_reorder_groups">Zmeniť poradie skupín</string>
+    <string name="t_show_all_groups">Zobraziť všetky skupiny</string>
+    <string name="t_hide_all_groups">Skryť všetky skupiny</string>
+    <string name="t_show_new_groups">Zobraziť novopridané skupiny</string>
+    <string-array name="catchup_types">
+        <item>Žiadne</item>
+        <item>Automatické</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Aktualizovať sprievodcu</string>
+    <string name="t_manage_sources">Spravovať zdroje</string>
+    <string name="t_sources_priority">Zmeniť priority zdrojov</string>
+    <string name="t_epg_priority">Priorita zdroju EPG</string>
+    <string name="t_assigned_sources">Priradené zdroje</string>
+    <string name="t_unassigned_sources">Nepriradené zdroje</string>
+    <string name="t_default_named">Predvolené (%1$s)</string>
+    <string name="t_default_src">(predvolené)</string>
+    <string name="t_add_source">Pridať zdroj</string>
+    <string name="t_epg_sources_note">Zdroje EPG je potrebné priradiť v nastaveniach playlistu</string>
+    <string name="t_source_name">Názov zdroju</string>
+    <string name="t_time_offset">Časový posun, h:min</string>
+    <string name="t_default_source">Predvolený zdroj</string>
+    <string name="t_delete_source">Vymazať zdroj</string>
+    <string name="t_cannot_delete_default">Vlastného sprievodcu playlistu nie je možné vymazať</string>
+    <string name="t_epg_past_days">Počet uplynulých dní v sprievodcovi</string>
+    <string name="t_store_desc">Ukladať popisy relácií</string>
+    <string name="t_epg_on_playlist">Aktualizovať pri zmene playlistov</string>
+    <string name="t_clear_epg">Vymazať sprievodcu</string>
+    <string name="t_last_update">Stav poslednej aktualizácie</string>
+    <string name="t_epg_status">EPG bol aktualizovaný pre %1$d kanálov na %2$s</string>
+    <string name="t_no_guide">Kanály bez sprievodcu</string>
+    <string name="t_no_guide_none">Všetky kanály majú sprievodcu</string>
+    <!-- settings.appearance -->
+    <string name="layout">Rozloženie</string>
+    <string-array name="layouts">
+        <item>Automaticky</item>
+        <item>TV</item>
+        <item>Mobilné</item>
+    </string-array>
+    <string name="t_pl_group_all">Zoskupte kanály podľa playlistov v kategórii \"Všetky playlisty\"</string>
+    <string name="t_logos">Logá</string>
+    <string name="t_language">Jazyk</string>
+    <string name="t_text_size">Veľkosť textu</string>
+    <string name="t_theme_colors">Farebná téma</string>
+    <string name="t_ui_alpha">Priehľadnosť používateľského rozhrania, %</string>
+    <string name="t_system">Systém</string>
+    <string-array name="text_sizes">
+        <item>Malé</item>
+        <item>Stredné</item>
+        <item>Veľké</item>
+        <item>Veľmi veľké</item>
+    </string-array>
+    <string name="t_bg_color">Farba pozadia</string>
+    <string name="t_highlight_color">Farba zvýraznenia</string>
+    <string name="t_selected_text_color">Farba výberu</string>
+    <string name="t_channel_sort">Zoradenie kanálov</string>
+    <string name="t_preview">Ukážka</string>
+    <string name="t_name_editor">Editor názvov kanálov</string>
+    <string name="t_show_numbers">Zobraziť čísla kanálov</string>
+    <string name="t_show_names">Zobraziť názvy kanálov</string>
+    <string name="t_two_line_names">Názvy kanálov na dvoch riadkoch</string>
+    <string name="t_show_catchup_icon">Zobraziť ikonu catch-up v zozname kanálov</string>
+    <string name="t_highlight_current_channel">Zvýrazniť aktuálny kanál inou farbou</string>
+    <string name="t_two_line_titles">Názvy relácií na dvoch riadkoch</string>
+    <string name="t_highlight_now">Zvýrazniť aktuálne relácie</string>
+    <string name="t_highlight_progress_only">Zvýrazniť iba priebeh</string>
+    <string name="t_now_indicator">Zobraziť ukazovateľ aktuálneho času</string>
+    <string name="t_animated_scroll">Animované posúvanie kanálov</string>
+    <string name="t_stay_on_guide">Zostať v TV sprievodcovi pri prepínaní kanálov v režime prekrytia</string>
+    <string name="t_back_to_now">Tlačidlom Späť sa vrátiť k aktuálnym reláciám</string>
+    <string name="t_keep_time">Zachovať čas pri prepínaní kanálov</string>
+    <string name="t_info_panel">Informačný panel</string>
+    <string name="t_history_recent">História / posledné kanály</string>
+    <string name="t_menu">Menu</string>
+    <string name="t_clock">hodiny</string>
+    <string name="t_panels_timeout">Časový limit panelov, sek</string>
+    <string name="t_black_on_zap">Pri prepínaní kanálov zobraziť čiernu obrazovku</string>
+    <string name="t_highlight_now_color">Zvýrazniť aktuálne relácie farbou</string>
+    <string name="t_dim_past">Stlmiť uplynulé relácie</string>
+    <string name="t_overlay_mode">Režim prekrytia</string>
+    <string name="t_show_programs">Zobraziť relácie</string>
+    <string name="t_show_description">Zobraziť popis relácie</string>
+    <string name="t_autoplay_channels">Automaticky prehrávať kanály</string>
+    <string name="t_stay_on_list">Zostať v zozname pri prepínaní kanálov</string>
+    <string name="t_preview_mode">Režim ukážky</string>
+    <string name="t_animated_transition">Animovaný prechod</string>
+    <string name="t_info_on_zap">Pri prepínaní kanálov zobraziť dole informačný panel</string>
+    <string name="t_show_time">Zobraziť čas</string>
+    <string name="t_show_date">Zobraziť dátum pri hodinách</string>
+    <string name="t_show_playlist_group">Zobraziť názov playlistu a skupiny</string>
+    <string name="t_desc_on_zap_only">Zobraziť popis iba pri prepínaní kanálov</string>
+    <string name="t_media_props">Zobraziť vlastnosti médií</string>
+    <string name="t_resolution_labels">Zobraziť rozlíšenie videa namiesto štítkov</string>
+    <string name="t_history_days">Počet dní histórie</string>
+    <string name="t_history_delay">Oneskorenie pred pridaním do histórie, s</string>
+    <string name="t_show_current_programs">Zobraziť aktuálne relácie</string>
+    <string name="t_past_without_catchup">Zobraziť minulé relácie bez catch-up</string>
+    <string name="t_recent_count">Počet posledných kanálov</string>
+    <string name="t_recent_delay">Oneskorenie pred pridaním do nedávno sledovaných kanálov, sek</string>
+    <string name="t_reorder_buttons">Zmeniť poradie tlačidiel</string>
+    <string name="t_visible_buttons">Viditeľné tlačidlá</string>
+    <string name="t_hidden_buttons">Skryté tlačidlá</string>
+    <string name="t_position">pozícia</string>
+    <string name="t_ui_alpha_short">Priehľadnosť</string>
+    <string name="t_cat_all_playlists">Zobraziť kategóriu „Všetky playlisty“</string>
+    <string name="t_cat_favorites">Zobraziť kategóriu „Obľúbené“</string>
+    <string name="t_cat_all_channels">Zobraziť kategóriu „Všetky kanály“</string>
+    <string name="t_fuzzy_logo_match">Nepresná zhoda pre loga súbory</string>
+    <string name="t_clear_logo_cache">Vymažte vyrovnávaciu pamäť pre loga</string>
+    <string name="t_white">Biela</string>
+    <string-array name="channel_sort">
+        <item>Poradie v playliste</item>
+        <item>Podľa mena</item>
+        <item>Podľa čísla</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Hore vpravo</item>
+        <item>Hore vľavo</item>
+        <item>Dole vpravo</item>
+        <item>Dole vľavo</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Nízka</item>
+        <item>Stredná</item>
+        <item>Vysoká</item>
+    </string-array>
+    <string name="t_logos_priority_note">Vyberte, či chcete preferovať logá uvedené v playliste, logá z lokálny priečinok alebo logá špecifikované v EPG. Môžete prepísať prioritu loga pre jednotlivé zoznamy skladieb v nastaveniach zoznamu skladieb.</string>
+    <string name="t_logos_cache_cleared">Vyrovnávacia pamäť pre loga je vymazaná</string>
+    <string name="t_clean_names">Vyčistiť názvy kanálov</string>
+    <string name="t_clean_names_sub">Bez predpôn krajiny a označení kvality: „FR| TF1 FHD“ sa zobrazí ako „TF1“</string>
+    <!-- settings.player -->
+    <string name="buffer">Maximálna vyrovnávacia pamäť</string>
+    <string name="exo_fallback">Prepnúť na mpv, keď ExoPlayer nedokáže dekódovať</string>
+    <string name="player_engine">Prehrávač videa</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Prispôsobiť</item>
+        <item>Vyplniť (orezať)</item>
+        <item>Roztiahnuť</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Načítať vopred pred prehrávaním</string>
+    <string name="rebuffer">Načítať vopred po zaseknutí</string>
+    <string name="st_buffer">Vyrovnávacia pamäť</string>
+    <string name="afr">Automatická snímková frekvencia (AFR)</string>
+    <string name="t_buffer">Vyrovnávacia pamäť</string>
+    <string name="t_hardware">Hardvér</string>
+    <string name="t_software">Softvér</string>
+    <string name="t_audio_decoder">Zvukový dekodér</string>
+    <string name="t_video_decoder">Video dekodér</string>
+    <string name="t_surround">Predvolene vybrať stopu s priestorovým zvukom</string>
+    <string name="t_passthrough">Audio passthrough</string>
+    <string name="t_tunneling">Tunelové prehrávanie</string>
+    <string name="t_external_player">Použiť externý prehrávač</string>
+    <string name="t_time_jumps">Časové skoky</string>
+    <string-array name="buffer_presets">
+        <item>Žiadne</item>
+        <item>Malá</item>
+        <item>Stredná</item>
+        <item>Veľká</item>
+        <item>Veľmi veľká</item>
+    </string-array>
+    <string name="t_buffer_note">Veľkosť vyrovnávacej pamäte určuje, koľko videa sa musí stiahnuť pred začatím prehrávania. Zvýšte ju, ak sa video často načítava. Môže spomaliť prepínanie kanálov.</string>
+    <string name="t_audio_dec_note">Ak máte problémy s hardvérovým zvukovým dekodérom, skúste softvérový.</string>
+    <string name="t_video_dec_note">Ak máte problémy s hardvérovým video dekodérom, skúste softvérový.</string>
+    <string name="t_afr_live">Povoliť AFR pre živé vysielanie</string>
+    <string name="t_afr_vod">Povoliť AFR pre VOD</string>
+    <string name="t_afr_refresh">Meniť obnovovaciu frekvenciu obrazovky</string>
+    <string name="t_afr_5060">Meniť obnovovaciu frekvenciu iba pre 50/60 FPS</string>
+    <string name="t_afr_resolution">Meniť rozlíšenie obrazovky</string>
+    <string name="t_afr_delay">Oneskorenie pred prepnutím, sek</string>
+    <string name="t_afr_note">Zapnite, ak chcete, aby sa obnovovacia frekvencia televízora riadila video streamom. Prehrávanie môže byť plynulejšie. Niektoré zariadenia nie sú kompatibilné.</string>
+    <string name="t_jump_bar_back">Skok na lište priebehu (späť)</string>
+    <string name="t_jump_bar_fwd">Skok na lište priebehu (vpred)</string>
+    <string name="t_jump_rw">Časový skok tlačidlom RW</string>
+    <string name="t_jump_ff">Časový skok tlačidlom FF</string>
+    <string name="t_n_min">%1$d min.</string>
+    <string name="t_n_sec">%1$d sek.</string>
+    <string-array name="external_player">
+        <item>Nie</item>
+        <item>Áno</item>
+        <item>Iba VOD</item>
+    </string-array>
+    <string name="t_live_failover">Ten istý kanál z iného playlistu</string>
+    <string name="t_live_failover_sub">Keď kanál nefunguje ani po opakovaných pokusoch</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Možnosti vyhľadávania</string>
+    <string name="t_rc_rwff">Použite RW/FF/Pauza na vyhľadávanie/pauzu pri catch-up</string>
+    <string name="t_rc_rw_live">Použite RW na pretáčanie živého vysielania s catch-up</string>
+    <string name="t_rc_lr">Na vyhľadávanie pri catch-up použite funkciu Doľava/Doprava</string>
+    <string name="t_rc_left_live">Použite tlačidlo vľavo na pretáčanie živého vysielania s catch-up</string>
+    <string name="t_rc_ud">Tlačidlo Nahor/Nadol použiť na vyhľadavanie pri sledovaní živého vysielania s catch-up</string>
+    <string name="t_rc_down_live">Použite tlačidlo Nadol na pretáčanie živého vysielania s catch-up</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">OK (dlhé)</string>
+    <string name="km_k_back">Späť</string>
+    <string name="km_k_long_back">Späť (dlhé)</string>
+    <string name="km_k_left">Vľavo</string>
+    <string name="km_k_long_left">Vľavo (dlhé)</string>
+    <string name="km_k_right">Vpravo</string>
+    <string name="km_k_long_right">Vpravo (dlhé)</string>
+    <string name="km_k_up">Nahor</string>
+    <string name="km_k_long_up">Nahor (dlhé)</string>
+    <string name="km_k_down">Dole</string>
+    <string name="km_k_long_down">Dole (dlhé)</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Zvýšiť hlasitosť</string>
+    <string name="km_k_vol_down">Znížiť hlasitosť</string>
+    <string name="km_k_mute">Stlmiť zvuk</string>
+    <string name="km_k_menu">Menu</string>
+    <string name="km_k_long_menu">Menu (dlhé)</string>
+    <string name="km_k_play">Spustiť/Pozastaviť</string>
+    <string name="km_k_long_play">Spustiť/Pozastaviť (dlhé)</string>
+    <string name="km_k_stop">Zastaviť</string>
+    <string name="km_k_rw">Pretočiť späť (RW)</string>
+    <string name="km_k_ff">Rýchlo vpred (FF)</string>
+    <string name="km_k_record">Nahrať</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Informácie</string>
+    <string name="km_k_guide">TV program</string>
+    <string name="km_k_red">Červená</string>
+    <string name="km_k_green">Zelená</string>
+    <string name="km_k_yellow">Žltá</string>
+    <string name="km_k_blue">Modrá</string>
+    <string name="km_restore">Obnoviť predvolené nastavenia</string>
+    <string name="km_a_ignore">Ignorovať</string>
+    <string name="km_a_watch">Sledovať kanál</string>
+    <string name="km_a_watch_start">Sledujte od začiatku</string>
+    <string name="km_a_external">Otvpriť v externom prehrávači</string>
+    <string name="km_a_menu">Zobraziť menu</string>
+    <string name="km_a_groups">Zobraziť skupiny</string>
+    <string name="km_a_desc">Zobraziť popis programu</string>
+    <string name="km_a_prev_progs">Prejsť na predchádzajúce programy</string>
+    <string name="km_a_next_progs">Prejsť na nasledujúce programy</string>
+    <string name="km_a_page_up">Posúvanie stránok s kanálmi nahor</string>
+    <string name="km_a_page_down">Posúvanie stránok s kanálmi nadol</string>
+    <string name="km_a_search">Vyhľadávanie</string>
+    <string name="km_a_settings">Nastavenia</string>
+    <string name="km_a_ch_options">Možnosti kanála</string>
+    <string name="km_a_group_options">Možnosti skupiny</string>
+    <string name="km_a_movies">Filmy</string>
+    <string name="km_a_series">Seriály</string>
+    <string name="km_a_recordings">Nahrávky</string>
+    <string name="km_a_custom_rec">Vlastné nahrávanie</string>
+    <string name="km_a_mylist">Môj zoznam</string>
+    <string name="km_a_fav">Zmeniť stav Obľúbené</string>
+    <string name="km_a_fav_manage">Spravovať obľúbené</string>
+    <string name="km_a_lock_manage">Spravovať blokovanie</string>
+    <string name="km_a_vis_manage">Spravujte viditeľnosť</string>
+    <string name="km_a_reorder">Zmeniť poradie TV kanálov</string>
+    <string name="km_a_copy">Kopírovať TV kanály</string>
+    <string name="km_a_to_player">Návrat k prehrávaču</string>
+    <string name="km_a_to_now">Návrat k aktuálnym programom</string>
+    <string name="km_a_back">Vrátiť sa späť</string>
+    <string name="km_a_exit">Ukončiť</string>
+    <string name="km_a_guide_ov">Zobraziť TV sprievodcu v režime prekrytia</string>
+    <string name="km_a_guide_groups_ov">Zobraziť TV skupiny sprievodcu v režime prekrytia</string>
+    <string name="km_a_guide_pv">Zobraziť TV sprievodcu v režime ukážky</string>
+    <string name="km_a_guide_groups_pv">Zobraziť skupiny TV sprievodcu v režime ukážky</string>
+    <string name="km_a_list_ov">Zobraziť zoznam kanálov v režime prekrytia</string>
+    <string name="km_a_list_groups_ov">Zobraziť skupiny zoznamov kanálov v režime prekrytia</string>
+    <string name="km_a_list_pv">Zobraziť zoznam kanálov v režime ukážky</string>
+    <string name="km_a_list_groups_pv">Zobraziť skupiny zoznamov kanálov v režime ukážky</string>
+    <string name="km_a_info_ctrl">Zobraziť informačný panel a ovládací panel</string>
+    <string name="km_a_info">Zobraziť informačný panel</string>
+    <string name="km_a_ctrl">Zobraziť ovládací panel</string>
+    <string name="km_a_next_ch">Zapnúť nasledujúci kanál</string>
+    <string name="km_a_prev_ch">Zapnúť predchádzajúci kanál</string>
+    <string name="km_a_recent_ch">Zapnúť posledne sledovaný kanál</string>
+    <string name="km_a_info_next">Zobraziť informačný panel pre nasledujúci kanál</string>
+    <string name="km_a_info_prev">Zobraziť informačný panel pre predchádzajúci kanál</string>
+    <string name="km_a_press_ok">Stlačením tlačidla OK kanál zapnete</string>
+    <string name="km_a_vol_up">Zvýšiť hlasitosť</string>
+    <string name="km_a_vol_down">Znížiť hlasitosť</string>
+    <string name="km_a_mute">Stlmiť hlasitosť</string>
+    <string name="km_a_play_pause">Prehrať/pozastaviť</string>
+    <string name="km_a_stop">Zastavenť prehrávanie</string>
+    <string name="km_a_restart">Reštartujte aktuálny program</string>
+    <string name="km_a_live">Prejsť na živé vysielanie</string>
+    <string name="km_a_history">História</string>
+    <string name="km_a_rec">Začať/zastaviť nahrávanie</string>
+    <string name="km_a_multiview">Viacnásobné zobrazenie</string>
+    <string name="km_a_pip">Obraz v obraze</string>
+    <string name="km_a_video_tracks">Video stopy</string>
+    <string name="km_a_audio_tracks">Zvukové stopy</string>
+    <string name="km_a_audio_offset">Posun zvuku</string>
+    <string name="km_a_subtitles">Skryté titulky</string>
+    <string name="km_a_display">Režim zobrazenia</string>
+    <string name="km_a_sleep">Časovač vypnutia</string>
+    <string name="km_restore_q">Obnoviť predvolené nastavenia?</string>
+    <string name="km_restore_msg">Prídete o svoje prispôsobenia diaľkového ovládača</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Zadaj PIN kód</string>
+    <string name="pin_wrong">PIN je nesprávny. Skúste to znova.</string>
+    <string name="pin_new">Zadaj nový PIN kód</string>
+    <string name="t_change_pin">Zmeniť PIN kód</string>
+    <string name="t_pin_method">Spôsob zadávania PIN</string>
+    <string name="t_keyboard">Klávesnica</string>
+    <string name="t_pin_keep">Po odomknutí nevyžadovať PIN kód</string>
+    <string name="t_pin_only_channels">Nevyžadovať iba pre kanály</string>
+    <string name="t_pin_required_for">PIN sa vyžaduje pre</string>
+    <string name="t_pin_playlists">Nastavenia | Playlisty</string>
+    <string name="t_pin_epg">Nastavenia | EPG</string>
+    <string-array name="pin_keep">
+        <item>Vždy vyžiadať</item>
+        <item>Kým neprepnete na neblokovaný kanál</item>
+        <item>Do ďalšieho spustenia aplikácie</item>
+    </string-array>
+    <string name="pin_current">Zadaj aktuálny PIN kód</string>
+    <string name="pin_confirm">Potvrď PIN kód</string>
+    <string name="pin_mismatch">PIN sa nezhoduje. Skúste to znova.</string>
+    <string name="pin_blocked">Päťkrát ste zadali nesprávny kód PIN. Skúste to znova o %d sek.</string>
+    <string name="t_pin_picker">Výber</string>
+    <string name="p_channel_options">Možnosti kanála</string>
+    <string name="p_group_options">Možnosti skupiny</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Nahrávanie</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Zobraziť najskôr obľúbené kanály</string>
+    <string name="t_search_history">Zobraziť históriu vyhľadavania</string>
+    <string name="t_search_past">Ukázať predošlé programy bez archívu</string>
+    <string name="t_voice_search">Preferovať hlasové vyhľadávanie</string>
+    <string name="t_default_action">Predvolená akcia</string>
+    <string name="t_popup_timeout">Časový limit vyskakovacieho okna, sek</string>
+    <string name="t_wake_sleep">Prebudenie z režimu spánku</string>
+    <string name="t_vod_next">Automaticky prehrať ďalšiu epizódu</string>
+    <string name="t_search_stay">Pri prepínaní kanálov zostaňte na obrazovke vyhľadávania</string>
+    <string name="t_still_watching">Po 3 častiach sa opýtať „Ešte pozeráte?“</string>
+    <string name="t_api_keys">Kľúče API</string>
+    <string name="t_api_keys_note">Voliteľné a vypnuté, kým je prázdne. S vlastným kľúčom TMDB, OMDb alebo OpenSubtitles sa otvorené tituly vyhľadávajú tam kvôli chýbajúcim údajom a titulkom.</string>
+    <string name="t_auto_skip">Automaticky preskakovať úvody, zhrnutia a upútavky</string>
+    <string name="t_online_segments">Hľadať časti na preskočenie online (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Verzia</string>
+    <string name="a_auto_update">Automatická aktualizácia aplikacie</string>
+    <string name="a_privacy">Zásady ochrany osobných údajov</string>
+    <string name="a_device_name">Názov zariadenia</string>
+    <string name="a_license">Licencia</string>
+    <string name="a_author">Autor</string>
+    <!-- wizard -->
+    <string name="wz_type">Typ playlistu</string>
+    <string name="wz_next">Ďalej</string>
+    <string name="wz_back">Predchádzajúca</string>
+    <string name="wz_server">Adresa servera</string>
+    <string name="wz_include_live">Včetne TV kanálov</string>
+    <string name="wz_include_vod">Zahrnuté aj VOD</string>
+    <string name="wz_m3u_address">Adrresa url playlistu</string>
+    <string name="wz_loading">Spracováva sa…</string>
+    <string name="wz_failed">Chyba</string>
+    <string name="wz_loaded">Playlist je spracovaný</string>
+    <string name="wz_channels">Kanály: %1$d</string>
+    <string name="wz_movies">Filmy: %1$d</string>
+    <string name="wz_series">Seriály: %1$d</string>
+    <string name="wz_name">Názov playlistu</string>
+    <string name="wz_apply">Použiť</string>
+    <string name="wz_m3u">M3U playlist</string>
+    <string name="wz_enter_url">Zadaj url</string>
+    <string name="wz_paste">Prilepiť zo schránky (Ctrl-V)</string>
+    <string name="wz_paste_playlist_url">Vložit URL adresu playlistu</string>
+    <string name="wz_paste_playlist_url_sub">Adresu URL playlistu môžete upraviť, ak má podobný formát</string>
+    <string name="wz_use_default_source">Použiť predvolený zdroj</string>
+    <string name="wz_tv_list">TV playlist</string>
+    <string name="wz_vod_list">VOD playlist (bez TV kanálov)</string>
+    <string name="wz_local">Zvoľte miestny playlist</string>
+    <string name="wz_failed_sub">Pri spracovaní playlistu zoznamu skladieb sa vyskytla chyba. Uistite sa, že ste zadali správne údaje a skontrolujte svoje internetové pripojenie.</string>
+    <string name="wz_epg_url">EPG URL</string>
+    <string name="wz_epg_sub">Zadajte adresu URL EPG pre playlist. Neskôr ho môžete pridať alebo zmeniť v nastaveniach. Podporovaný je iba formát XMLTV.</string>
+    <string name="wz_continue">Pokračovať</string>
+    <string name="wz_m3u_desc">Odkaz na playlist alebo súbor v tomto zariadení</string>
+    <string name="wz_xtream_desc">Server, používateľské meno a heslo od poskytovateľa</string>
+    <string name="wz_stalker_desc">Adresa portálu a MAC adresa set-top boxu</string>
+    <string name="wz_jellyfin_desc">Vaše filmy a seriály zo servera Jellyfin</string>
+    <string name="wz_required">Povinné</string>
+    <string name="wz_pick_one">Vyberte aspoň jednu možnosť</string>
+    <string name="wz_m3u_or_file">Zadajte adresu alebo vyberte súbor</string>
+    <string name="wz_step">Krok %1$d z %2$d</string>
+    <string name="wz_show_password">Zobraziť heslo</string>
+    <string name="wz_hide_password">Skryť heslo</string>
+    <string name="wz_clear">Vymazať</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Aby aplikácia fungovala správne, povoľte %s prístup ku všetkým súborom</string>
+    <string name="r_watch_later">Sledovať neskôr</string>
+    <string name="r_dismiss">Zamietnuť</string>
+    <string name="dont_show_again">Viac nezobrazovať</string>
+    <string name="exact_alarms_q">Aby aplikácia fungovala správne, povoľte Teluma nastavovať budíky a pripomienky</string>
+    <string name="overlay_q">Aby aplikácia fungovala správne, povoľte, aby sa Teluma zobrazoval cez iné aplikácie</string>
+    <!-- sport -->
+    <string name="sport">Šport</string>
+    <string name="sp_all">Všetky športy</string>
+    <string name="sp_my_teams">Moje tímy</string>
+    <string name="sp_scores_yesterday">Včerajšie výsledky</string>
+    <string name="sp_scores_today">Dnešné výsledky</string>
+    <string name="sp_scores_tomorrow">Zajtrajšie zápasy</string>
+    <string name="sp_live">Naživo</string>
+    <string name="sp_later">Neskôr dnes</string>
+    <string name="sp_in_guide">V TV sprievodcovi</string>
+    <string name="sp_others">Ostatné</string>
+    <string name="sp_scores">Výsledky</string>
+    <string name="sp_football">Futbal</string>
+    <string name="sp_rugby">Ragby</string>
+    <string name="sp_tennis">Tenis</string>
+    <string name="sp_motor">Motoršport</string>
+    <string name="sp_basketball">Basketbal</string>
+    <string name="sp_hockey">Ľadový hokej</string>
+    <string name="sp_american_football">Americký futbal</string>
+    <string name="sp_baseball">Bejzbal</string>
+    <string name="sp_cycling">Cyklistika</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Bojové športy</string>
+    <string name="sp_handball">Hádzaná</string>
+    <string name="sp_volleyball">Volejbal</string>
+    <string name="sp_athletics">Atletika</string>
+    <string name="sp_winter">Zimné športy</string>
+    <string name="sp_other">Ostatné športy</string>
+    <string name="sp_l_f1">Formula 1</string>
+    <string name="sp_l_tests">Ragbyové testovacie zápasy</string>
+    <string name="sp_l_rwc">Majstrovstvá sveta v ragby</string>
+    <string name="sp_showing">VYSIELA</string>
+    <string name="sp_maybe">MOŽNO</string>
+    <string name="sp_no_channel">Nenašiel sa žiadny kanál</string>
+    <string name="sp_showing_on">Vysiela: %s</string>
+    <string name="sp_maybe_on">Možno: %s</string>
+    <string name="sp_no_channel_long">Zdá sa, že tento zápas nevysiela žiadny z vašich kanálov.</string>
+    <string name="sp_final">Koniec</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Do konca dňa nie je v TV sprievodcovi žiadny šport</string>
+    <string name="sp_empty_mine">Nič pre vaše tímy. Sledujte tím z jeho zápasu (dlhé stlačenie OK) alebo v Nastavenia › Šport.</string>
+    <string name="sp_empty_scores">V ten deň nie sú vo vašich ligách žiadne zápasy</string>
+    <string name="sp_scores_failed">Niektoré výsledky sa nepodarilo aktualizovať</string>
+    <string name="sp_loading">Načítava sa…</string>
+    <string name="sp_watch_on">Sledovať na %s</string>
+    <string name="sp_follow">Sledovať %s</string>
+    <string name="sp_unfollow">Prestať sledovať %s</string>
+    <string name="sp_followed">Sledujete %s</string>
+    <string name="sp_unfollowed">Už nesledujete %s</string>
+    <string name="sp_channels">Kanály</string>
+    <string name="sp_settings_scores">Výsledky a rozpisy z internetu</string>
+    <string name="sp_settings_privacy">Sťahuje verejné výsledky a rozpisy zápasov z ESPN pre vybrané ligy, od včera do zajtra, a to iba keď je zobrazená obrazovka Šport. ESPN tak vidí vašu IP adresu, verziu aplikácie a ktoré ligy a dni sa prezerajú. Nič o vašich playlistoch ani kanáloch sa neodosiela.</string>
+    <string name="sp_settings_leagues">Ligy</string>
+    <string name="sp_settings_leagues_n">Vybrané: %d</string>
+    <string name="sp_settings_teams">Obľúbené tímy</string>
+    <string name="sp_settings_teams_none">Žiadne</string>
+    <string name="sp_settings_add_team">Pridať tím</string>
+    <string name="sp_settings_team_name">Názov tímu, ako ho uvádzajú TV sprievodcovia</string>
+    <string name="sp_settings_remove_team_q">Prestať sledovať %s?</string>
+    <string name="sp_settings_remove">Odstrániť</string>
+    <string name="sp_settings_show_menu">Zobraziť Šport v hlavnom menu</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Server Jellyfin</string>
+    <string name="jf_looking">Hľadajú sa servery Jellyfin vo vašej sieti…</string>
+    <string name="jf_none_found">Žiadny server neodpovedal. Je v rovnakej sieti? Môžete zadať jeho adresu.</string>
+    <string name="jf_type_address">Zadať adresu</string>
+    <string name="jf_type_address_sub">napríklad 192.168.1.10:8096</string>
+    <string name="jf_search_again">Hľadať znova</string>
+    <string name="jf_checking">Kontroluje sa server…</string>
+    <string name="jf_no_server_at">Na adrese %1$s nie je server Jellyfin (%2$s)</string>
+    <string name="jf_sign_in">Prihlásiť sa do Jellyfin</string>
+    <string name="jf_quick">Rýchle pripojenie</string>
+    <string name="jf_quick_sub">zadajte kód v Jellyfin v telefóne: tu nie je potrebné písať heslo</string>
+    <string name="jf_user_password">Používateľské meno a heslo</string>
+    <string name="jf_quick_note">V Jellyfin v telefóne alebo počítači: Profil &gt; Rýchle pripojenie, potom zadajte tento kód.</string>
+    <string name="jf_waiting">Čaká sa…</string>
+    <string name="jf_quick_off">Rýchle pripojenie je na serveri vypnuté (Dashboard &gt; Všeobecné): použite heslo.</string>
+    <string name="jf_signed_in_as">Prihlásený ako %1$s</string>
+    <string name="jf_sign_in_failed">Prihlásenie zlyhalo: %1$s</string>
+    <string name="jf_refused">Server prihlásenie odmietol (401).</string>
+    <string name="jf_libraries">Knižnice</string>
+    <string name="jf_err_unreachable">Server je nedostupný: %1$s</string>
+    <string name="jf_err_http">chyba servera (HTTP %1$d)</string>
+    <string name="jf_err_not_found">server sa nenašiel</string>
+    <string name="jf_err_refused">spojenie odmietnuté</string>
+    <string name="jf_err_timeout">žiadna odpoveď</string>
+    <string name="jf_err_network">problém so sieťou</string>
+    <string name="jf_err_not_jellyfin">nie je to server Jellyfin</string>
+    <string name="jf_err_session">Prihlásenie do Jellyfin už nie je platné: prihláste sa znova v Nastavenia &gt; Playlisty.</string>
+    <string name="jf_settings">Parametre Jellyfin</string>
+    <string name="jf_account">Účet</string>
+    <string name="jf_sign_in_again">Prihlásiť sa znova</string>
+    <string name="jf_transcode">Vždy prekódovať</string>
+    <string name="jf_transcode_sub">server prevádza každé video (pre zariadenie, ktoré niektoré súbory neprehrá)</string>
+    <string name="jf_favs">Môj zoznam a obľúbené Jellyfin</string>
+    <string name="jf_favs_sub">synchronizované</string>
+    <string name="jf_max_bitrate">Maximálny dátový tok</string>
+    <string name="jf_no_limit">Bez obmedzenia</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Nad ním server prevedie video na ľahší stream (server cez internet alebo slabá Wi-Fi)</string>
+    <string name="jf_no_library">Žiadna knižnica filmov ani seriálov</string>
+    <string name="jf_phone_quick">Prihlásiť sa cez Rýchle pripojenie na televízore</string>
+    <string name="jf_phone_quick_code">Kód pre Rýchle pripojenie: %1$s. Zadajte ho v Jellyfin (Profil &gt; Rýchle pripojenie) a dokončite to na televízore.</string>
+    <string name="jf_phone_need_server">Najprv zadajte adresu servera</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanály: %1$d, filmy: %2$d, seriály: %3$d</string>
+    <string name="ps_phone_setup">Spravovať z telefónu</string>
+    <string name="ps_phone_setup_sub">naskenujte QR kód: pridávajte, upravujte alebo odstraňujte playlisty</string>
+    <string name="ps_scan_wizard">Alebo naskenujte telefónom a pridajte playlist z neho</string>
+    <string name="ps_scan_note">Naskenujte fotoaparátom telefónu (rovnaká Wi-Fi ako televízor). Stránka funguje, kým je táto obrazovka otvorená; kód sa mení po každom potvrdení.</string>
+    <string name="ps_no_network">Tento televízor nemá sieťovú adresu.</string>
+    <string name="ps_phone_busy">Kontrolujú sa playlisty odoslané z telefónu…</string>
+    <string name="ps_phone_applied">Uložené z telefónu. Pre ďalšie zmeny naskenujte nový kód.</string>
+    <string name="ps_web_intro">Pridávajte a spravujte playlisty z tohto telefónu. Na televízore sa nič nezmení, kým nestlačíte Potvrdiť.</string>
+    <string name="ps_undo">Späť</string>
+    <string name="ps_up">Posunúť nahor</string>
+    <string name="ps_down">Posunúť nadol</string>
+    <string name="ps_validate">Potvrdiť</string>
+    <string name="ps_checking">Kontrolujú sa playlisty…</string>
+    <string name="ps_done">Uložené v televízore. QR kód sa zmenil: pre ďalšie zmeny ho naskenujte znova.</string>
+    <string name="ps_done_wizard">Uložené v televízore, ktorý teraz zobrazuje playlist. Pre ďalšie zmeny naskenujte QR kód znova.</string>
+    <string name="ps_rescan">Naskenujte znova QR kód zobrazený na televízore.</string>
+    <string name="ps_pass_keep">nechajte prázdne na zachovanie</string>
+    <string name="ps_new">nový</string>
+    <string name="ps_to_delete">bude vymazaný</string>
+    <string name="ps_changed">zmenený</string>
+    <string name="ps_detected">Rozpoznané ako %1$s</string>
+    <string name="ps_none">Zatiaľ žiadny playlist.</string>
+    <string name="ps_local">súbor v televízore</string>
+    <string name="ps_edit">Upraviť</string>
+    <string name="ps_close">Zavrieť</string>
+    <string name="ps_failed_some">Nič sa nezmenilo: opravte playlisty označené červenou.</string>
+    <string name="ps_unreachable">Televízor nie je dostupný. Zobrazuje jeho obrazovka stále QR kód?</string>
+    <string name="ps_edit_hint">Vyberte playlist na úpravu alebo pridajte nový.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d zmena zatiaľ nepotvrdená</item>
+        <item quantity="few">%d zmeny zatiaľ nepotvrdené</item>
+        <item quantity="many">%d zmeny zatiaľ nepotvrdenej</item>
+        <item quantity="other">%d zmien zatiaľ nepotvrdených</item>
+    </plurals>
+    <string name="ps_nothing">Žiadna zmena na potvrdenie.</string>
+    <string name="ps_err_required">%1$s: povinné</string>
+    <string name="ps_err_url">%1$s: neplatná adresa</string>
+    <string name="ps_err_mac">Nie je to MAC adresa (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Zahrňte TV kanály, VOD alebo oboje</string>
+    <string name="ps_err_stale">Playlisty sa medzitým na televízore zmenili: znova načítajte túto stránku.</string>
+    <string name="ps_err_soon">V tejto verzii zatiaľ nie je k dispozícii</string>
+    <string name="ps_err_type">Neznámy typ playlistu</string>
+    <string name="ps_err_too_many">Príliš veľa playlistov</string>
+    <string name="ps_err_too_long">Pole je príliš dlhé</string>
+    <!-- updater -->
+    <string name="upd_check">Skontrolovať aktualizácie</string>
+    <string name="upd_none">Nie je k dispozícii žiadna aktualizácia</string>
+    <string name="upd_update">Aktualizujte aplikáciu</string>
+    <string name="upd_new_version">K dispozícii je nová verzia %s</string>
+    <string name="upd_downloading">Sťahuje sa nová verzia…</string>
+    <string name="upd_download_failed">Nepodarilo sa stiahnuť súbor apk</string>
+    <string name="upd_install_failed">Nepodarilo sa nainštalovať súbor apk. Skúste aktualizovať manuálne.</string>
+    <string name="upd_allow_unknown">Povoľte inštaláciu aplikácií z neznámych zdrojov</string>
+    <!-- dns -->
+    <string name="private_dns">Súkromné DNS</string>
+    <string name="dns_off">Vypnuté</string>
+    <string name="dns_off_sub">bežné DNS z routera: použite s Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automaticky</string>
+    <string name="dns_auto_sub">predvolené nastavenie Androidu: šifrované, ak to DNS siete umožňuje</string>
+    <string name="dns_providers">Poskytovatelia</string>
+    <string name="dns_without">Bez poskytovateľa</string>
+    <string name="dns_other">Iný poskytovateľ</string>
+    <string name="dns_other_sub">jeho názov hostiteľa DNS-over-TLS (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">Názov hostiteľa DNS-over-TLS</string>
+    <string name="dns_invalid">Nie je to názov hostiteľa (napríklad dns.adguard-dns.com)</string>
+    <string name="dns_note">Ak zariadenie po zmene stratí internet, názov hostiteľa je nesprávny alebo poskytovateľ nefunguje: vyberte iného alebo Vypnuté. Zmena sa vykonáva cez ladenie cez sieť.</string>
+    <string name="dns_set">Súkromné DNS: %1$s</string>
+    <string name="dns_ads">blokuje reklamy a sledovače</string>
+    <string name="dns_family">reklamy, sledovače a stránky pre dospelých</string>
+    <string name="dns_ads_nolog">reklamy a sledovače, bez záznamov</string>
+    <string name="dns_malware">blokuje stránky so škodlivým softvérom</string>
+    <string name="dns_fast">rýchle, nič neblokuje</string>
+    <string name="dns_nothing">nič neblokuje</string>
+    <string name="allow_debugging">Povoliť ladenie USB?</string>
+    <string name="allow_debugging_msg">Zariadenie sa teraz pýta „Povoliť ladenie USB?“ pre %1$s: začiarknite „Vždy povoliť z tohto počítača“ a stlačte OK.\n\nŽiadne okno? Pre vývojárov &gt; „Odvolať autorizácie na ladenie cez USB“ a skúste to znova.</string>
+    <string name="adb_off_title">Ladenie cez sieť je vypnuté</string>
+    <string name="adb_off_msg">Súkromné DNS sa mení cez vlastný port na ladenie tohto zariadenia (%1$d).\n\nNastavenia &gt; Systém &gt; Informácie: stlačte 7-krát „Zostava operačného systému Android TV“, potom v sekcii Pre vývojárov zapnite Ladenie cez USB a Ladenie cez sieť (na niektorých zariadeniach: „ADB cez sieť“).</string>
+    <string name="open_developer_options">Otvoriť nastavenia Pre vývojárov</string>
+    <string name="did_not_work">Nepodarilo sa</string>
+    <string name="adb_failed_msg">%1$s.\n\nSkúste to znova a prijmite „Povoliť ladenie USB?“ (začiarknite „Vždy povoliť z tohto počítača“). Ak sa zariadenie už nepýta: Pre vývojárov &gt; „Odvolať autorizácie na ladenie cez USB“ a skúste to znova.</string>
+    <string name="adb_not_accepted">„Povoliť ladenie USB?“ nebolo prijaté</string>
+    <string name="adb_refused">„Povoliť ladenie USB?“ bolo odmietnuté</string>
+    <string name="adb_no_answer">Zariadenie neodpovedalo</string>
+    <string name="wd_title">Bezdrôtové ladenie</string>
+    <string name="wd_step1">1. Zapnite bezdrôtové ladenie</string>
+    <string name="wd_step1_sub">Pre vývojárov &gt; Bezdrôtové ladenie, cez Wi-Fi. Nemáte ponuku Pre vývojárov? Nastavenia &gt; Informácie o telefóne: 7-krát klepnite na „Číslo zostavy“.</string>
+    <string name="wd_step2">2. Klepnite na „Spárovať zariadenie pomocou párovacieho kódu“</string>
+    <string name="wd_step2_sub">Nechajte to okno otvorené, kým zadáte kód: použite rozdelenú obrazovku alebo odpovedzte na upozornenie.</string>
+    <string name="wd_step3">3. Zadajte párovací kód</string>
+    <string name="wd_searching">Hľadá sa párovací port…</string>
+    <string name="wd_port_found">Párovací port sa našiel: %1$d</string>
+    <string name="wd_code">Párovací kód</string>
+    <string name="wd_port">Port (číslo za dvojbodkou)</string>
+    <string name="wd_notify">Zadajte párovací kód zobrazený v okne párovania.</string>
+    <string name="wd_pairing">Páruje sa…</string>
+    <string name="wd_wrong_code">Nesprávny párovací kód: skontrolujte ho a skúste to znova.</string>
+    <string name="wd_no_pairing">Okno párovania je zatvorené alebo sa zmenil jeho port: znova klepnite na „Spárovať zariadenie pomocou párovacieho kódu“.</string>
+    <string name="wd_off">Bezdrôtové ladenie je vypnuté: znova ho zapnite v ponuke Pre vývojárov.</string>
+    <string name="wd_no_wifi">Súkromný DNS sa mení cez bezdrôtové ladenie, ktoré potrebuje Wi-Fi: pripojte sa k Wi-Fi a skúste to znova.</string>
+    <string name="wd_bad_code">Párovací kód má 6 číslic.</string>
+    <string name="wd_failed">Bezdrôtové ladenie nefungovalo (%1$s). Znova otvorte okno párovania a skúste to znova.</string>
+    <string name="dns_grant">Alebo raz z počítača (potom už ladenie nie je potrebné): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Vyrovnávacia pamäť</string>
+    <string name="c_images">Obrázky (logá a plagáty)</string>
+    <string name="c_epg">Dáta TV sprievodcu</string>
+    <string name="c_updates">Stiahnuté aktualizácie</string>
+    <string name="c_temp">Dočasné súbory</string>
+    <string name="c_total">Spolu</string>
+    <string name="c_clear">Vymazať</string>
+    <string name="c_clear_all">Vymazať všetko</string>
+    <string name="c_clear_q">Vymazať: %1$s?</string>
+    <string name="c_kept">Playlisty, nastavenia, obľúbené, história, Môj zoznam, pripomienky a nahrávky zostanú zachované.</string>
+    <string name="c_epg_again">TV sprievodca sa hneď potom znova aktualizuje.</string>
+    <string name="c_image_limit">Veľkosť vyrovnávacej pamäte obrázkov</string>
+    <string name="c_auto">Automaticky (%1$s)</string>
+    <string name="c_cleared">Vyrovnávacia pamäť vymazaná</string>
+    <!-- terms -->
+    <string name="terms_title">Podmienky používania</string>
+    <string name="terms_text">Pred používaním aplikácie Teluma si prečítajte tieto Podmienky používania. Používaním aplikácie ich prijímate. Ak ich neprijímate, aplikáciu nepoužívajte.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Prehrávač médií, nič viac&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma je iba prehrávač médií. Neposkytuje, nehostí, nepredáva ani nešíri žiadne kanály, streamy ani iný obsah a nie je spojená so žiadnym poskytovateľom obsahu. Aby ste mohli čokoľvek sledovať, pridávate vlastné playlisty, TV sprievodcov a servery. Teluma nepodporuje používanie nelegálnych zdrojov obsahu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Zadarmo a s otvoreným zdrojovým kódom&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma je zadarmo: nič sa nekupuje, nemá predplatné ani reklamy a každá funkcia je dostupná všetkým. Je to slobodný softvér pod licenciou MIT License: môžete ho používať, kopírovať, upravovať a zdieľať v súlade s touto licenciou. Zdrojový kód a súbor LICENSE nájdete na https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vaša zodpovednosť&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Za to, čo do aplikácie Teluma pridáte a čo s ňou sledujete alebo nahrávate, zodpovedáte výlučne vy. Používajte iba zdroje, na ktorých používanie máte právo, a dodržiavajte zákony svojej krajiny. Nepoužívajte Teluma na sledovanie, nahrávanie ani zdieľanie obsahu bez súhlasu jeho držiteľov práv.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vaše súkromie&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nezhromažďuje žiadne osobné údaje a neodosiela žiadne štatistiky. Pripája sa iba k playlistom, TV sprievodcom, serverom a obrázkom, ktoré pridáte, a ku git.thoxy.xyz kvôli kontrole aktualizácií, ak sú automatické aktualizácie zapnuté. Vaše playlisty, nastavenia a história zostávajú vo vašom zariadení. Ak zadáte vlastné kľúče API pre TMDB, OMDb alebo OpenSubtitles alebo zapnete online vyhľadávanie častí na preskočenie (IntroDB), všetko predvolene vypnuté, názvy filmov a seriálov, ktoré otvoríte, alebo ich ID na IMDb sa vyhľadávajú v týchto službách. Značka úvodu sa do IntroDB odošle, len ak sa ju rozhodnete zdieľať.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Služby tretích strán&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Playlisty, TV sprievodcov a servery, ktoré pridáte, prevádzkujú iné osoby. Platia pre ne ich vlastné podmienky a Teluma nemá žiadnu kontrolu nad tým, čo ponúkajú, ako dobre fungujú ani či zostanú dostupné.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Bez záruky&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma sa poskytuje „tak, ako je“, bez akejkoľvek záruky, výslovnej alebo predpokladanej, vrátane vhodnosti na konkrétny účel. Nemusí fungovať so všetkými zdrojmi alebo zariadeniami a môže kedykoľvek prestať fungovať.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Obmedzenie zodpovednosti&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;V rozsahu povolenom zákonom autori aplikácie Teluma nezodpovedajú za žiadnu škodu ani stratu vzniknutú používaním aplikácie alebo obsahu, ku ktorému sa jej prostredníctvom dostanete. Nič v týchto Podmienkach neobmedzuje práva, ktorých obmedzenie zákony vašej krajiny nedovoľujú.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Autorské práva&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma neukladá ani nehostí žiadny mediálny obsah. Ak sa domnievate, že nejaký stream porušuje vaše práva, obráťte sa na poskytovateľa, ktorý ho šíri. Otázky týkajúce sa samotnej aplikácie môžete posielať cez https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Zmeny&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tieto Podmienky sa môžu s novými verziami aplikácie Teluma meniť. Ak sa podstatne zmenia, aplikácia ich znova zobrazí, aby ste si ich mohli prečítať a prijať.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jazyk&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tieto Podmienky sú preložené pre vaše pohodlie. Ak sa jednotlivé verzie líšia, rozhodujúca je anglická verzia.</string>
+    <string name="terms_confirm">Ťuknutím na Súhlasím potvrdzujete, že ste si tieto Podmienky prečítali a súhlasíte s nimi.</string>
+    <string name="terms_accept">Súhlasím</string>
+    <string name="terms_decline">Odmietnuť a ukončiť</string>
+    <string name="a_terms">Podmienky používania</string>
+    <string name="privacy_text">Teluma nemá žiadny účet, žiadnu analytiku ani reklamy. Nezhromažďuje žiadne osobné údaje a neposiela nič o vás ani o tom, ako ju používate, svojim autorom ani nikomu inému.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Čo zostáva vo vašom zariadení&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma vo vašom zariadení uchováva: vaše playlisty a účty, ktoré k nim zadáte, TV sprievodcov a zoznamy kanálov, filmov a seriálov, vaše obľúbené, Môj zoznam, históriu a priebeh pozerania, pripomienky, vaše nastavenia, sieťové úložiská, ktoré nastavíte (aj s ich heslami), SSH kľúč aplikácie a vyrovnávaciu pamäť obrázkov a údajov sprievodcu. To všetko zostáva v súkromnom úložisku aplikácie; nahrávky a zálohy sa ukladajú do priečinka, ktorý si zvolíte. Odinštalovaním aplikácie Teluma alebo vymazaním jej údajov sa všetko odstráni. Súbor zálohy obsahuje vaše playlisty aj s ich účtami a vaše nastavenia: uchovávajte ho na bezpečnom mieste.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Sieťové pripojenia&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma sa pripája iba k: playlistom, TV sprievodcom, streamom a obrázkom (logá, plagáty), ktoré pridáte, na adresách, ktoré uvádzajú; ku git.thoxy.xyz kvôli kontrole a stiahnutiu aktualizácií, ak sú zapnuté automatické aktualizácie alebo keď ich skontrolujete sami; k sieťovým úložiskám (SMB, SFTP) a serverom Jellyfin, ktoré nastavíte. Ako každá webová stránka, aj tieto servery vidia IP adresu vášho zariadenia a to, o čo žiada.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Voliteľné služby&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tieto služby sa používajú, len ak ich zapnete alebo zadáte vlastný kľúč: ESPN pre výsledky v sekcii Šport; TMDB, OMDb a OpenSubtitles pre informácie o filmoch a seriáloch a pre titulky; IntroDB a SkipMe.db na vyhľadanie úvodov a záverečných titulkov na preskočenie. Teluma im posiela len to, čo vyhľadávanie potrebuje (názov, rok, ligu), a platia ich vlastné zásady ochrany osobných údajov.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Nastavenie z telefónu&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kým je na obrazovke QR kód na nastavenie z telefónu, Teluma prevádzkuje vo vašej lokálnej sieti malú webovú stránku. Dá sa otvoriť iba tajnou adresou z QR kódu, ktorá sa zakaždým mení, a zastaví sa, keď QR kód zmizne.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontakt&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Otázky k týmto zásadám alebo k aplikácii: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Zmeny&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tieto zásady sa môžu meniť s novými verziami aplikácie Teluma. Aktuálne znenie nájdete vždy v Nastavenia &gt; Informácie.</string>
+    <!-- mobile -->
+    <string name="m_more">Viac</string>
+    <string name="m_exit_fullscreen">Ukončiť celú obrazovku</string>
+    <string name="m_volume">Hlasitosť</string>
+    <string name="m_brightness">Jas</string>
+    <string name="m_speed">Rýchlosť prehrávania</string>
+    <string name="m_speed_normal">Normálna</string>
+    <string name="m_rewind">Späť o %1$d s</string>
+    <string name="m_forward">Dopredu o %1$d s</string>
+    <string name="m_schedule">Program</string>
+    <string name="m_next">Nasleduje</string>
+    <string name="m_episodes">Epizódy</string>
+    <string name="m_categories">Kategórie</string>
+    <string name="m_find_category">Nájsť kategóriu</string>
+</resources>

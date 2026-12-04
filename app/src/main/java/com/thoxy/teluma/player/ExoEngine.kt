@@ -1,0 +1,705 @@
+package com.thoxy.teluma.player
+
+import android.content.Context
+import android.net.Uri
+import android.view.SurfaceView
+import android.view.View
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.text.Cue
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.VideoSize
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+import com.thoxy.teluma.App
+import com.thoxy.teluma.util.Http
+
+@OptIn(UnstableApi::class)
+class ExoEngine(ctx: Context) : Engine, Player.Listener {
+    override val name = "ExoPlayer"
+    private val ctx = ctx
+    /**
+     * The picture's surface. A new one replaces it before another film or after live TV ([freshSurface]): on Amlogic
+     * boxes the last picture of the previous stream, kept by the surface, goes back to the video layer as soon as the
+     * player shows again, sets the HDMI output for it (HDR10 of another film) and leaves a Dolby Vision start black.
+     */
+    private var surface: SurfaceView = newSurface()
+    override val view: View get() = surface
+    /** a picture was shown on [surface] */
+    private var shown = false
+    /** the player waits for [surface] to exist before it opens the stream (no codec started on a placeholder surface) */
+    private var waitSurface = false
+    private var pendingPrepare = false
+    private val prepareAnyway = Runnable { if (pendingPrepare) { pendingPrepare = false; waitSurface = false; prepareNow() } }
+
+    private fun newSurface(): SurfaceView = SurfaceView(ctx).also { v ->
+        v.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+            override fun surfaceCreated(h: android.view.SurfaceHolder) {
+                if (v !== surface || !pendingPrepare) return
+                // after the player's own callback (added first) took the surface
+                App.main.post { if (v === surface && pendingPrepare) { App.main.removeCallbacks(prepareAnyway); prepareAnyway.run() } }
+            }
+            override fun surfaceChanged(h: android.view.SurfaceHolder, f: Int, w: Int, hh: Int) {}
+            override fun surfaceDestroyed(h: android.view.SurfaceHolder) {}
+        })
+    }
+
+    override fun freshSurface(): Boolean {
+        if (!shown || released) return false
+        player.stop()
+        surface = newSurface()
+        shown = false
+        waitSurface = true
+        player.setVideoSurfaceView(surface)
+        return true
+    }
+    override var listener: Engine.Listener? = null
+
+    private val http = DefaultHttpDataSource.Factory()
+        .setUserAgent(Http.ua())
+        .setAllowCrossProtocolRedirects(true)
+        .setConnectTimeoutMs(15_000)
+        .setReadTimeoutMs(20_000)
+    private val selector = DefaultTrackSelector(ctx).apply {
+        parameters = buildUponParameters()
+            // subtitles only when asked for (Playback decides per channel)
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            .setTunnelingEnabled(App.prefs.tunneling)
+            .apply { if (App.prefs.surround) setPreferredAudioMimeTypes(MimeTypes.AUDIO_E_AC3_JOC, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_DTS) }
+            .setSelectUndeterminedTextLanguage(true)
+            .build()
+    }
+    private val player: ExoPlayer
+    private var retries = 0
+    private var lastUrl: String? = null
+    private var startMs = 0L
+    /** the address says what the stream is (.m3u8, .ts): no second guess when it fails */
+    private var typedUrl = false
+    private var triedHls = false
+    /** the stream was loaded again as HLS after it failed as a file: it is remembered as HLS ([knownHls]) once it plays */
+    private var hlsRetry = false
+    /** opened as HLS at once because the address was HLS earlier ([knownHls]), not yet confirmed by playing */
+    private var guessedHls = false
+    private var released = false
+    /** decoders that failed on the current stream: the next one in line (often the software one) gets its chance */
+    private val badDecoders = HashSet<String>()
+    private var reportedTracks = false
+    private val tsFlags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or
+        DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS
+    private val dataSources: DefaultDataSource.Factory
+    private val gate = ConnGate()
+    private var userAgent = Http.ua()
+    // a refusal of the server (404, 403...) fails at once: the player tries the stream again itself, 5 times 3 s apart
+    // ("Retrying (1/5)..." on screen, as the reference); other load errors are retried by the loader
+    private val loadErrors = object : DefaultLoadErrorHandlingPolicy(6) {
+        override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+            // a one-use link is never opened twice: the player asks the provider for a new one instead
+            if (singleUse || info.exception is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) C.TIME_UNSET else super.getRetryDelayMsFor(info)
+    }
+    private val retry = Runnable { if (!released && lastUrl != null) { player.prepare(); player.playWhenReady = true } }
+
+    /** DRM of the current stream (from the playlist), used by [drmProvider] */
+    private var drm: com.thoxy.teluma.data.Drm? = null
+    /** headers of the current stream from the playlist, the user agent apart (Referer, Origin, Cookie...) */
+    @Volatile private var extraHeaders: Map<String, String> = emptyMap()
+
+    /**
+     * DRM session of the current stream: Widevine / PlayReady / ClearKey license servers through the media item's
+     * configuration; ClearKey keys given in the playlist answered locally. None when the stream has no DRM.
+     */
+    private val drmProvider = androidx.media3.exoplayer.drm.DrmSessionManagerProvider { item ->
+        val d = drm
+        if (d != null && d.scheme == com.thoxy.teluma.data.Drm.CLEARKEY && d.keys.isNotEmpty()) {
+            androidx.media3.exoplayer.drm.DefaultDrmSessionManager.Builder()
+                .setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, androidx.media3.exoplayer.drm.FrameworkMediaDrm.DEFAULT_PROVIDER)
+                .setMultiSession(false)
+                .build(androidx.media3.exoplayer.drm.LocalMediaDrmCallback(d.clearKeyJson().toByteArray(Charsets.UTF_8)))
+        } else if (item.localConfiguration?.drmConfiguration != null) {
+            androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(http) }.get(item)
+        } else androidx.media3.exoplayer.drm.DrmSessionManager.DRM_UNSUPPORTED
+    }
+
+    init {
+        val p = App.prefs
+        val buf = p.buffer.coerceIn(5, 300) * 1000
+        val start = p.prebufferMs.coerceIn(250, 30_000)
+        val rebuf = p.rebufferMs.coerceIn(500, 30_000)
+        val min = maxOf(rebuf, start, minOf(15_000, buf))
+        val extractors = DefaultExtractorsFactory()
+            .setTsExtractorFlags(tsFlags)
+            // CEA-608 captions in the H.264 SEI of streams that do not declare them (most IPTV): offered as a track
+            // ("Closed captions 1"), as older ExoPlayer versions and the reference do. 1.11 offers none by default.
+            .setTsSubtitleFormats(listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()))
+            .setTsExtractorTimestampSearchBytes(1500 * 188)
+            .setConstantBitrateSeekingEnabled(true)
+        // playlists and manifests come compressed when the server can (zstd, br, gzip, deflate), media never;
+        // the playlist's headers of the stream (Referer, Cookie...) go on every request, through both paths
+        // on a channel change, the new stream's connections wait for the old one's to close (one-connection accounts)
+        dataSources = DefaultDataSource.Factory(ctx, androidx.media3.datasource.ResolvingDataSource.Factory(GatedDataSource.Factory(CompressedDataSource.Factory(http, { userAgent }, { archive }), gate)) { spec ->
+            val h = extraHeaders
+            if (h.isEmpty()) spec else spec.withAdditionalHeaders(h)
+        })
+        val sources = DefaultMediaSourceFactory(dataSources, extractors).setLoadErrorHandlingPolicy(loadErrors).setDrmSessionManagerProvider(drmProvider)
+        // software decoders on request (Settings > Playback > decoders); fall back to anything if none exists
+        val codecSelector = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
+            val all = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(mime, secure, tunneling)
+            val wantSw = if (MimeTypes.isAudio(mime)) com.thoxy.teluma.data.Custom.nowSwAudio ?: p.swAudio else if (MimeTypes.isVideo(mime)) com.thoxy.teluma.data.Custom.nowSwVideo ?: p.swVideo else false
+            val usable = if (badDecoders.isEmpty()) all else all.filter { it.name !in badDecoders }
+            if (wantSw) usable.filter { it.softwareOnly }.ifEmpty { usable } else usable
+        }
+        val renderers = object : DefaultRenderersFactory(ctx) {
+            // passthrough off: always decode to PCM (no capabilities but stereo PCM); on: what the device and the TV take.
+            // The sound output is kept from one channel to the next (WarmAudioOutputProvider).
+            override fun buildAudioSink(context: android.content.Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? =
+                androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                    .setAudioOutputProvider(WarmAudioOutputProvider(androidx.media3.exoplayer.audio.TelumaAudioOutputs.audioTrackProvider(context,
+                        if (p.passthrough) null else androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)))
+                    .setEnableFloatOutput(enableFloatOutput).setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams).build()
+
+            // the audio renderer is the clock of the player: the one built here can report it shifted (audio offset)
+            override fun buildAudioRenderers(context: android.content.Context, extensionRendererMode: Int, mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+                enableDecoderFallback: Boolean, audioSink: androidx.media3.exoplayer.audio.AudioSink, eventHandler: android.os.Handler,
+                eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
+                val from = out.size
+                super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out)
+                for (i in from until out.size) if (out[i].javaClass == androidx.media3.exoplayer.audio.MediaCodecAudioRenderer::class.java)
+                    out[i] = OffsetAudioRenderer(context, codecAdapterFactory, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink)
+            }
+
+            // Dolby Vision without a decoder for its profile: the base layer on the usual decoder ([BaseLayerVideoRenderer])
+            override fun buildVideoRenderers(context: android.content.Context, extensionRendererMode: Int, mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+                enableDecoderFallback: Boolean, eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+                allowedVideoJoiningTimeMs: Long, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
+                val from = out.size
+                super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
+                for (i in from until out.size) if (out[i].javaClass == androidx.media3.exoplayer.video.MediaCodecVideoRenderer::class.java)
+                    out[i] = BaseLayerVideoRenderer(context, androidx.media3.exoplayer.video.MediaCodecVideoRenderer.Builder(context)
+                        .setCodecAdapterFactory(codecAdapterFactory).setMediaCodecSelector(mediaCodecSelector)
+                        .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs).setEnableDecoderFallback(enableDecoderFallback)
+                        .setEventHandler(eventHandler).setEventListener(eventListener)
+                        .setMaxDroppedFramesToNotify(androidx.media3.exoplayer.DefaultRenderersFactory.MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY))
+            }
+
+            // closed captions of the H.264 / MPEG-2 picture (CEA-608 / 708) are not turned into cues while the stream
+            // is read: the text renderer decodes them itself, so they are a subtitle track like in the reference
+            override fun buildTextRenderers(context: android.content.Context, output: androidx.media3.exoplayer.text.TextOutput,
+                outputLooper: android.os.Looper, extensionRendererMode: Int, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
+                @Suppress("DEPRECATION") // still the only way to decode CEA-608/708 in the text renderer
+                out += androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }
+            }
+        }.setEnableDecoderFallback(true).setMediaCodecSelector(codecSelector)
+        player = ExoPlayer.Builder(ctx, renderers)
+            .setMediaSourceFactory(sources)
+            .setTrackSelector(selector)
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf).setPrioritizeTimeOverSizeThresholds(true).build())
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+        player.setVideoSurfaceView(surface)
+        player.addListener(this)
+    }
+
+    /** the zap timeline ([ZapTrace]): no work when it is off */
+    private val trace = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+        override fun onLoadStarted(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, l: androidx.media3.exoplayer.source.LoadEventInfo, m: androidx.media3.exoplayer.source.MediaLoadData, retry: Int) =
+            ZapTrace.mark("exo.loadStarted type=${m.dataType} track=${m.trackType} ${l.uri.lastPathSegment}")
+        override fun onLoadCompleted(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, l: androidx.media3.exoplayer.source.LoadEventInfo, m: androidx.media3.exoplayer.source.MediaLoadData) =
+            ZapTrace.mark("exo.loadCompleted type=${m.dataType} track=${m.trackType} ${l.bytesLoaded} B in ${l.loadDurationMs} ms ${l.uri.lastPathSegment}")
+        override fun onVideoDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) {
+            videoDecoder = name
+            ZapTrace.mark("exo.videoDecoder $name (${initializationDurationMs} ms)")
+        }
+        override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, f: Format, e: androidx.media3.exoplayer.DecoderReuseEvaluation?) =
+            ZapTrace.mark("exo.videoFormat ${f.sampleMimeType} ${f.width}x${f.height} reuse=${e?.result}")
+        override fun onRenderedFirstFrame(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) =
+            ZapTrace.mark("exo.FIRST_FRAME pos=${t.currentPlaybackPositionMs}")
+        override fun onAudioEnabled(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, c: androidx.media3.exoplayer.DecoderCounters) = ZapTrace.mark("exo.audioEnabled")
+        override fun onAudioDisabled(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, c: androidx.media3.exoplayer.DecoderCounters) = ZapTrace.mark("exo.audioDisabled")
+        override fun onAudioInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, f: Format, e: androidx.media3.exoplayer.DecoderReuseEvaluation?) =
+            ZapTrace.mark("exo.audioFormat ${f.sampleMimeType} ${f.channelCount}ch ${f.language} reuse=${e?.result}")
+        override fun onAudioDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
+            ZapTrace.mark("exo.audioDecoder $name (${initializationDurationMs} ms)")
+        override fun onAudioTrackInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, c: androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig) =
+            ZapTrace.mark("exo.audioTrackInit enc=${c.encoding} ${c.sampleRate} Hz buf=${c.bufferSize} tunneling=${c.tunneling}")
+        override fun onAudioTrackReleased(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, c: androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig) =
+            ZapTrace.mark("exo.audioTrackReleased enc=${c.encoding}")
+        override fun onAudioPositionAdvancing(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, playoutStartSystemTimeMs: Long) =
+            ZapTrace.mark("exo.AUDIO_PLAYING (playout ${playoutStartSystemTimeMs - System.currentTimeMillis()} ms from now) pos=${t.currentPlaybackPositionMs}")
+        override fun onPlaybackStateChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, state: Int) = ZapTrace.mark("exo.state $state")
+        override fun onIsPlayingChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, playing: Boolean) = ZapTrace.mark("exo.isPlaying $playing")
+        override fun onTracksChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, tracks: androidx.media3.common.Tracks) {
+            if (!ZapTrace.on || tracks.isEmpty) return
+            val a = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+            ZapTrace.mark("exo.tracks audio=${a.size} selected=" + a.flatMap { g -> (0 until g.length).filter { g.isTrackSelected(it) }.map { g.getTrackFormat(it).let { f -> "${f.sampleMimeType}/${f.language}/${f.channelCount}ch" } } })
+        }
+        override fun onDroppedVideoFrames(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, n: Int, elapsedMs: Long) = ZapTrace.mark("exo.dropped $n frames")
+    }
+    init { player.addAnalyticsListener(trace) }
+
+    /**
+     * Frame rate of streams that do not state one (MPEG-TS, most HLS): the shortest gap between the presentation times
+     * of the first [FPS_FRAMES] pictures (a dropped picture only makes one gap longer), as the reference shows "25 FPS" for them.
+     */
+    @Volatile private var measuredFps = 0f
+    private var fpsLastUs = -1L
+    private var fpsMinGapUs = Long.MAX_VALUE
+    private var fpsFrames = 0
+    private val frameMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
+        if (measuredFps > 0f) return@VideoFrameMetadataListener
+        val gap = pts - fpsLastUs
+        fpsLastUs = pts
+        // two pictures with almost the same time (renditions of an HLS stream joining) say nothing of the rate
+        if (gap < 4_000 || gap > 1_000_000) return@VideoFrameMetadataListener
+        if (gap < fpsMinGapUs) fpsMinGapUs = gap
+        if (++fpsFrames >= FPS_FRAMES) measuredFps = 1_000_000f / fpsMinGapUs
+    }
+    /** the video decoder of what plays (a Dolby Vision one or not: what the information line says) */
+    @Volatile private var videoDecoder: String? = null
+
+    private fun stateFps(): Float = player.videoFormat?.frameRate?.takeIf { it > 0 } ?: measuredFps
+
+    override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
+        userAgent = opts?.userAgent?.ifBlank { null } ?: Http.ua()
+        http.setUserAgent(userAgent)
+        extraHeaders = opts?.extraHeaders.orEmpty()
+        drm = opts?.drm
+        App.main.removeCallbacks(retry)
+        retries = 0
+        lastUrl = url
+        gate.next(wait = !overlapOk)
+        this.startMs = startMs.coerceAtLeast(0)
+        val lower = url.lowercase().substringBefore('?')
+        val mime = when {
+            opts?.isDash(url) == true -> MimeTypes.APPLICATION_MPD
+            opts?.manifest == "hls" -> MimeTypes.APPLICATION_M3U8
+            lower.endsWith(".mpd") -> MimeTypes.APPLICATION_MPD
+            lower.endsWith(".m3u8") || lower.endsWith(".m3u") -> MimeTypes.APPLICATION_M3U8
+            lower.endsWith(".ts") -> MimeTypes.VIDEO_MP2T
+            else -> null
+        }
+        typedUrl = mime != null
+        // an address that turned out to be HLS earlier in the session is opened as HLS at once, instead of first as a
+        // file that fails to parse: the state is then the one the HLS retry below leaves (tried, no type)
+        guessedHls = mime == null && url.startsWith("http", true) && url.substringBefore('?') in knownHls
+        triedHls = guessedHls
+        hlsRetry = false
+        badDecoders.clear()
+        videoDecoder = null
+        reportedTracks = false
+        measuredFps = 0f; fpsLastUs = -1L; fpsMinGapUs = Long.MAX_VALUE; fpsFrames = 0
+        player.setVideoFrameMetadataListener(frameMeter)
+        addedSubs.clear()
+        lastMime = mime
+        load(url, if (guessedHls) MimeTypes.APPLICATION_M3U8 else mime)
+    }
+
+    /** subtitle files added to what plays (online subtitles), and the type of the stream to load it again with them */
+    private val addedSubs = ArrayList<MediaItem.SubtitleConfiguration>()
+    private var lastMime: String? = null
+
+    override fun addSubtitle(path: String, lang: String?, label: String?): Boolean {
+        val url = lastUrl ?: return false
+        addedSubs += MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(java.io.File(path))).setMimeType(MimeTypes.APPLICATION_SUBRIP)
+            .setLanguage(lang).setLabel(label).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build()
+        // the stream again from where it is, the new file among its subtitle tracks, picked
+        startMs = player.currentPosition.coerceAtLeast(0)
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_TEXT)
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).apply { if (lang != null) setPreferredTextLanguages(lang) }.build()
+        reportedTracks = false
+        guessedHls = false; hlsRetry = false
+        load(url, lastMime)
+        return true
+    }
+
+    private fun drmConfig(): MediaItem.DrmConfiguration? {
+        val d = drm ?: return null
+        val uuid = when (d.scheme) {
+            com.thoxy.teluma.data.Drm.WIDEVINE -> C.WIDEVINE_UUID
+            com.thoxy.teluma.data.Drm.PLAYREADY -> C.PLAYREADY_UUID
+            com.thoxy.teluma.data.Drm.CLEARKEY -> if (d.keys.isEmpty()) C.CLEARKEY_UUID else return null
+            else -> return null
+        }
+        return MediaItem.DrmConfiguration.Builder(uuid).apply {
+            d.licenseUrl?.let { setLicenseUri(it) }
+            if (d.headers.isNotEmpty()) setLicenseRequestHeaders(d.headers)
+        }.build()
+    }
+
+    /** subtitle files of the next stream, given beside it */
+    @Volatile private var sideSubs: List<SideSub> = emptyList()
+    override fun sideSubtitles(subs: List<SideSub>) { sideSubs = subs }
+
+    private fun subtitleConfigs(): List<MediaItem.SubtitleConfiguration> = sideSubs.map { s ->
+        MediaItem.SubtitleConfiguration.Builder(Uri.parse(s.url))
+            .setMimeType(when (s.format) { "ass", "ssa" -> MimeTypes.TEXT_SSA; "vtt", "webvtt" -> MimeTypes.TEXT_VTT; else -> MimeTypes.APPLICATION_SUBRIP })
+            .setLanguage(s.lang).setLabel(s.title).build()
+    }
+
+    private fun load(url: String, mime: String?) {
+        val item = MediaItem.Builder().setUri(LocalMedia.path(url)?.let { Uri.fromFile(java.io.File(it)) } ?: Uri.parse(url)).apply {
+            if (mime != null) setMimeType(mime); drmConfig()?.let { setDrmConfiguration(it) }
+            if (sideSubs.isNotEmpty() || addedSubs.isNotEmpty()) setSubtitleConfigurations(subtitleConfigs() + addedSubs)
+        }.build()
+        // with subtitle files added from the player, the default sources merge them in (the HLS reading options below are left out then)
+        if (mime == MimeTypes.APPLICATION_M3U8 && addedSubs.isEmpty()) {
+            // HLS segments get the same lenient TS reading as plain TS streams (the default factory reads them strictly)
+            player.setMediaSource(androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSources)
+                .setExtractorFactory(androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(tsFlags, true))
+                // prepared from its first segment: the CEA-608 captions of a picture whose playlist does not declare them
+                // show up as a track ("Closed captions 1"), as on the reference; from the playlist alone they would not
+                .setAllowChunklessPreparation(false)
+                .setDrmSessionManagerProvider(drmProvider)
+                .setLoadErrorHandlingPolicy(loadErrors).createMediaSource(item), startMs)
+        } else player.setMediaItem(item, startMs)
+        App.main.removeCallbacks(prepareAnyway)
+        if (waitSurface && surface.holder.surface?.isValid != true) {
+            // the new surface comes with the next layout; a player that is not on screen does not wait long
+            pendingPrepare = true
+            App.main.postDelayed(prepareAnyway, SURFACE_WAIT_MS)
+            return
+        }
+        pendingPrepare = false; waitSurface = false
+        prepareNow()
+    }
+
+    private fun prepareNow() {
+        if (released) return
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    override fun stop() { App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway); pendingPrepare = false; player.stop(); player.clearMediaItems(); lastUrl = null }
+    override fun pause() { player.playWhenReady = false }
+    override fun resume() { player.playWhenReady = true }
+    override val isPlaying get() = player.playWhenReady
+    override fun seekTo(ms: Long) = player.seekTo(ms.coerceAtLeast(0))
+    override val position get() = player.currentPosition
+    override val duration get() = player.duration.let { if (it == C.TIME_UNSET || player.isCurrentMediaItemLive) 0 else it }
+
+    override fun tracks(type: Int): List<Track> {
+        val t = exoType(type)
+        val out = ArrayList<Track>()
+        for ((gi, g) in player.currentTracks.groups.withIndex()) {
+            if (g.type != t) continue
+            for (i in 0 until g.length) {
+                // a sound this device cannot decode is still offered (the reference decodes AC-3 / DTS in software):
+                // picking it hands the stream to mpv. Pictures and subtitles it cannot show are left out.
+                val ok = g.isTrackSupported(i, true)
+                if (!ok && (type != Engine.TRACK_AUDIO || !App.prefs.exoFallback)) continue
+                out += track("$gi:$i", type, g.getTrackFormat(i), g.isTrackSelected(i), ok)
+            }
+        }
+        return out
+    }
+
+    private fun track(id: String, type: Int, f: Format, selected: Boolean, supported: Boolean = true): Track {
+        var flags = 0
+        if (f.selectionFlags and C.SELECTION_FLAG_FORCED != 0) flags = flags or Track.FORCED
+        if (f.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0) flags = flags or Track.DEFAULT
+        val r = f.roleFlags
+        if (r and (C.ROLE_FLAG_CAPTION or C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND) != 0) flags = flags or Track.SDH
+        if (r and C.ROLE_FLAG_COMMENTARY != 0) flags = flags or Track.COMMENTARY
+        if (r and C.ROLE_FLAG_ALTERNATE != 0) flags = flags or Track.ALTERNATE
+        if (r and C.ROLE_FLAG_SUPPLEMENTARY != 0) flags = flags or Track.SUPPLEMENTARY
+        if (r and C.ROLE_FLAG_DESCRIBES_VIDEO != 0) flags = flags or Track.DESCRIBES_VIDEO
+        val mime = f.sampleMimeType ?: f.codecs?.let { MimeTypes.getMediaMimeType(it) }
+        // text parsed while the stream is read comes as media3 cues: the original format is in codecs
+        val codec = if (mime == MimeTypes.APPLICATION_MEDIA3_CUES) Codecs.ofMime(f.codecs) else Codecs.ofMime(mime)
+        val bitrate = f.averageBitrate.takeIf { it > 0 } ?: f.peakBitrate.takeIf { it > 0 } ?: f.bitrate.coerceAtLeast(0)
+        // an HLS rendition says nothing of its sound until it plays: the decoder's format tells it then
+        val channels = f.channelCount.takeIf { it > 0 } ?: if (selected && type == Engine.TRACK_AUDIO) player.audioFormat?.channelCount?.coerceAtLeast(0) ?: 0 else 0
+        return Track(id, type, f.language, f.label, codec, channels, bitrate,
+            f.width.coerceAtLeast(0), f.height.coerceAtLeast(0), flags, selected, supported)
+    }
+
+    override fun selectTrack(type: Int, id: String?) {
+        val t = exoType(type)
+        val b = player.trackSelectionParameters.buildUpon()
+        if (id == null) { b.clearOverridesOfType(t).setTrackTypeDisabled(t, true) } else {
+            // an id that is not of this engine's tracks (kept from another stream or engine) selects nothing
+            val at = id.split(':').mapNotNull { it.toIntOrNull() }
+            if (at.size != 2) return
+            val (gi, i) = at
+            val g = player.currentTracks.groups.getOrNull(gi) ?: return
+            if (i !in 0 until g.length) return
+            // no decoder here for that sound: mpv plays the stream (the choice was kept by language and codec)
+            if (!g.isTrackSupported(i, true)) { listener?.onUnsupportedTracks(audio = true, video = false); return }
+            b.setTrackTypeDisabled(t, false).setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
+        }
+        player.trackSelectionParameters = b.build()
+    }
+
+    override fun prefer(audio: List<String>, text: List<String>) {
+        // the choices of the last stream go: this one starts on the preferred languages
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverrides()
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+            .setPreferredAudioLanguages(*audio.toTypedArray())
+            .setPreferredTextLanguages(*text.toTypedArray())
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, text.isEmpty())
+            .build()
+    }
+
+    override val drawsSubtitles = false
+
+    private fun exoType(type: Int) = when (type) { Engine.TRACK_AUDIO -> C.TRACK_TYPE_AUDIO; Engine.TRACK_TEXT -> C.TRACK_TYPE_TEXT; else -> C.TRACK_TYPE_VIDEO }
+
+    override fun badges(): List<String> = Engine.badgesOf(player.videoFormat?.height ?: 0, stateFps(), player.audioFormat?.channelCount ?: 0)
+
+    override fun info(): String {
+        val v = player.videoFormat; val a = player.audioFormat
+        return listOfNotNull(
+            v?.let { "${it.width}×${it.height}" + (if (it.frameRate > 0) " %.0ffps".format(it.frameRate) else "") + " " + (it.sampleMimeType?.substringAfter('/') ?: "") },
+            v?.let { Hdr.label(it.sampleMimeType, it.codecs, it.colorInfo?.colorTransfer ?: -1, videoDecoder?.contains("dolby-vision", true) ?: true) },
+            a?.let { "${it.sampleMimeType?.substringAfter('/')} ${it.channelCount}ch" },
+            v?.bitrate?.takeIf { it > 0 }?.let { "%.1f Mbps".format(it / 1e6) },
+        ).joinToString("  ·  ")
+    }
+
+    /**
+     * Audio offset: the video follows the clock of the audio renderer, so that clock is reported [ms] later (audio
+     * heard later than the picture) or earlier. Nothing is resampled or buffered; the picture catches up or waits.
+     */
+    override fun setAudioDelay(ms: Int): Boolean { audioOffsetUs = ms * 1000L; return true }
+    override fun setSpeed(speed: Float): Boolean { player.setPlaybackSpeed(speed); return true }
+
+    @Volatile private var audioOffsetUs = 0L
+    /** restarts after a failure of the audio output, since the last time pictures came */
+    private var audioRetries = 0
+
+    private inner class OffsetAudioRenderer(
+        ctx: Context, codecs: androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Factory, selector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+        fallback: Boolean, handler: android.os.Handler, events: androidx.media3.exoplayer.audio.AudioRendererEventListener, sink: androidx.media3.exoplayer.audio.AudioSink,
+    ) : androidx.media3.exoplayer.audio.MediaCodecAudioRenderer(ctx, codecs, selector, fallback, handler, events, sink) {
+        override fun getPositionUs(): Long = super.getPositionUs() + audioOffsetUs
+    }
+
+    override var volume: Float
+        get() = player.volume
+        set(v) { player.volume = v }
+
+    override val frameRate get() = stateFps()
+    @Volatile override var archive = false
+    @Volatile override var singleUse = false
+    override var overlapOk = false
+    private var httpCode = 0
+    override val lastHttpCode get() = httpCode
+
+    /** the video track is left out of the selection: no decoding, and adaptive streams load the sound only */
+    override fun setVideoEnabled(on: Boolean) {
+        if (released) return
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build()
+    }
+
+    override fun release() {
+        released = true; lastUrl = null
+        App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway)
+        player.removeListener(this); player.release()
+    }
+
+    // ---- Player.Listener
+
+    override fun onPlaybackStateChanged(state: Int) {
+        // idle = stopped or failed: both are reported on their own (an error must not be wiped by "not buffering")
+        if (state == Player.STATE_IDLE) return
+        listener?.onBuffering(state == Player.STATE_BUFFERING)
+        if (state == Player.STATE_READY) {
+            retries = 0; audioRetries = 0
+            guessedHls = false
+            if (hlsRetry) { hlsRetry = false; lastUrl?.let { knownHls += it.substringBefore('?') } }
+        }
+        if (state == Player.STATE_ENDED) listener?.onEnded()
+    }
+
+    override fun onRenderedFirstFrame() { shown = true }
+
+    override fun onVideoSizeChanged(size: VideoSize) {
+        if (size.width > 0 && size.height > 0) listener?.onVideoSize((size.width * size.pixelWidthHeightRatio).toInt(), size.height)
+    }
+
+    override fun onCues(cueGroup: CueGroup) {
+        listener?.onCues(cueGroup.cues.mapNotNull { c ->
+            if (c.text.isNullOrEmpty() && c.bitmap == null) return@mapNotNull null
+            fun f(v: Float) = if (v == Cue.DIMEN_UNSET) Sub.UNSET else v
+            fun anchor(a: Int) = when (a) { Cue.ANCHOR_TYPE_START -> 0; Cue.ANCHOR_TYPE_END -> 2; Cue.ANCHOR_TYPE_MIDDLE -> 1; else -> -1 }
+            Sub(c.text, c.bitmap, f(c.line), c.lineType == Cue.LINE_TYPE_NUMBER, anchor(c.lineAnchor).let { if (it < 0) 0 else it },
+                f(c.position), anchor(c.positionAnchor).let { if (it < 0) 1 else it }, f(c.size), f(c.bitmapHeight), c.textAlignment,
+                if (c.windowColorSet) c.windowColor else null)
+        })
+    }
+
+    /**
+     * A stream whose sound or picture this device has no decoder for (AC-3, DTS, MPEG-2...) does not fail: it would
+     * play mute or black. Reported as a format problem so mpv can take it.
+     */
+    override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+        if (!tracks.isEmpty) listener?.onTracksChanged()
+        if (reportedTracks || tracks.isEmpty) return
+        val noAudio = tracks.containsType(C.TRACK_TYPE_AUDIO) && !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true)
+        val noVideo = tracks.containsType(C.TRACK_TYPE_VIDEO) && !tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
+        if (noVideo && unplayableDv(tracks)) { reportedTracks = true; listener?.onUnplayable(App.app.getString(com.thoxy.teluma.R.string.p_dv5_unsupported)); return }
+        if (noAudio || noVideo) { reportedTracks = true; listener?.onUnsupportedTracks(audio = noAudio, video = noVideo) }
+    }
+
+    /**
+     * The picture is Dolby Vision without a base layer another decoder could play (profile 5, 10.0) and no decoder
+     * here declares it: nothing shows it right (mpv neither: green and purple colours).
+     */
+    private fun unplayableDv(tracks: androidx.media3.common.Tracks): Boolean = tracks.groups.any { g ->
+        g.type == C.TRACK_TYPE_VIDEO && (0 until g.length).any { i ->
+            val f = g.getTrackFormat(i)
+            f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION &&
+                Hdr.baseLayerMime(Hdr.dvProfile(f.codecs), f.colorInfo?.colorTransfer ?: -1, f.colorInfo?.colorRange == C.COLOR_RANGE_FULL) == null
+        }
+    }
+
+    /** The decoder named in the error chain, when a decoder is what failed. */
+    private fun failedDecoder(error: PlaybackException): androidx.media3.exoplayer.mediacodec.MediaCodecInfo? {
+        var c: Throwable? = error.cause
+        while (c != null) {
+            if (c is androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException) return c.codecInfo
+            c = c.cause
+        }
+        return null
+    }
+
+    /** true when another decoder was put in line and playback restarted */
+    private fun tryNextDecoder(error: PlaybackException): Boolean {
+        val bad = failedDecoder(error) ?: return false
+        if (!badDecoders.add(bad.name)) return false
+        val left = try { androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(bad.mimeType, false, false).filter { it.name !in badDecoders } } catch (_: Exception) { emptyList() }
+        if (left.isEmpty()) return false
+        // software decoding of full HD and above is beyond a TV box: mpv (its own decoders) does better there
+        val height = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat?.height ?: player.videoFormat?.height ?: 0
+        if (MimeTypes.isVideo(bad.mimeType) && height > 720 && left.all { it.softwareOnly }) return false
+        listener?.onBuffering(true)
+        player.prepare(); player.playWhenReady = true
+        return true
+    }
+
+    private companion object {
+        /**
+         * Addresses without a type (no .m3u8) that turned out to be HLS, for the session (without the query, which often
+         * holds a token): each zap to them would otherwise open them as a file, fail to parse and load them again.
+         */
+        val knownHls: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+    }
+
+    override fun onPlayerError(error: PlaybackException) {
+        val code = error.errorCode
+        if (code == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            player.seekToDefaultPosition(); player.prepare(); return
+        }
+        val url = lastUrl
+        // opened as HLS from memory, and it does not parse as HLS (any more): forgotten, and opened the plain way, as the
+        // first time (which tries HLS again if the file fails to parse); 3001..3004 are the parsing errors (container, manifest)
+        if (guessedHls && url != null && code in 3001..3004) {
+            guessedHls = false; triedHls = false
+            knownHls -= url.substringBefore('?')
+            listener?.onBuffering(true)
+            load(url, null)
+            return
+        }
+        // HLS behind an address without .m3u8 (portal links, redirects): the container sniffing fails on the playlist text
+        val unknownContainer = code == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED || code == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
+        if (unknownContainer && !typedUrl && !triedHls && url != null && url.startsWith("http", true)) {
+            triedHls = true
+            hlsRetry = true
+            listener?.onBuffering(true)
+            load(url, MimeTypes.APPLICATION_M3U8)
+            return
+        }
+        // a certificate this device refuses (expired, self-signed): reported as something the other engine may play
+        // (mpv does not check certificates, as the reference plays such streams); without it, the usual error
+        if (Retry.isTls(error)) {
+            httpCode = 0
+            listener?.onError(error.errorCodeName.removePrefix("ERROR_CODE_").replace('_', ' ').lowercase() + (error.message?.let { " — $it" } ?: ""), true)
+            return
+        }
+        // live streams drop: reconnect a few times before giving up
+        // (a refusal by the server, 403 / 404..., was already retried 6 times by the loader: report it, the caller keeps trying;
+        // a one-use link is not opened again either: the caller asks for a new one)
+        val network = code in 2000..2999 && code != PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+        if (network && !singleUse && retries < 5 && url != null) {
+            retries++
+            listener?.onBuffering(true)
+            App.main.removeCallbacks(retry)
+            App.main.postDelayed(retry, 1000L * retries)
+            return
+        }
+        // the audio output failed (track could not start or a write failed, e.g. after an HDMI / audio route change):
+        // the stream itself is fine, so the player starts again where it was instead of freezing until a zap
+        if (code in 5000..5999 && audioRetries < 3 && url != null) {
+            audioRetries++
+            listener?.onBuffering(true)
+            App.main.removeCallbacks(retry)
+            App.main.postDelayed(retry, 300L * audioRetries)
+            return
+        }
+        // the hardware decoder gave up while it claimed to handle the format: the next decoder may play it
+        if (code in 4001..4003 && tryNextDecoder(error)) return
+        val format = code in 3000..3999 || code in 4000..4999
+        httpCode = generateSequence(error.cause) { it.cause }.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode ?: 0
+        listener?.onError(error.errorCodeName.removePrefix("ERROR_CODE_").replace('_', ' ').lowercase() + (error.message?.let { " — $it" } ?: ""), format)
+    }
+}
+
+/** pictures counted to measure the frame rate of a stream that does not state it */
+private const val FPS_FRAMES = 25
+/** longest wait for a new video surface before the stream opens anyway */
+private const val SURFACE_WAIT_MS = 600L
+
+/**
+ * The video renderer, with the base layer of a Dolby Vision picture for a decoder without Dolby Vision when no
+ * decoder here declares the picture's profile: Media3 does it for profiles 8, 9 and 10, not for 4 and 7 (dual layer:
+ * the HDR10 base layer plays, the enhancement layer is left out, as Kodi does). Profile 5 has no such layer.
+ */
+@OptIn(UnstableApi::class)
+private class BaseLayerVideoRenderer(private val ctx: Context, b: androidx.media3.exoplayer.video.MediaCodecVideoRenderer.Builder) : androidx.media3.exoplayer.video.MediaCodecVideoRenderer(b) {
+    private fun baseMime(f: Format): String? = if (f.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) null
+        else Hdr.baseLayerMime(Hdr.dvProfile(f.codecs), f.colorInfo?.colorTransfer ?: -1, f.colorInfo?.colorRange == C.COLOR_RANGE_FULL)
+
+    /**
+     * [f] as its base layer alone, which is what the usual decoder is asked about: with the Dolby Vision type and
+     * profile left in, Media3 answers "not supported" for every decoder of another type (it only knows the base layer
+     * of profiles 4, 8, 9 and 10), so the base layer of a profile 7 picture was never found playable.
+     */
+    private fun baseFormat(f: Format, mime: String): Format = f.buildUpon().setSampleMimeType(mime).setCodecs(null).build()
+
+    override fun supportsFormat(selector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector, format: Format): Int {
+        val r = super.supportsFormat(selector, format)
+        if (androidx.media3.exoplayer.RendererCapabilities.getFormatSupport(r) == C.FORMAT_HANDLED) return r
+        val mime = baseMime(format) ?: return r
+        val base = selector.getDecoderInfos(mime, false, false)
+        val asBase = baseFormat(format, mime)
+        return if (base.any { it.isFormatSupported(ctx, asBase) }) androidx.media3.exoplayer.RendererCapabilities.create(C.FORMAT_HANDLED,
+            androidx.media3.exoplayer.RendererCapabilities.ADAPTIVE_NOT_SEAMLESS, androidx.media3.exoplayer.RendererCapabilities.TUNNELING_NOT_SUPPORTED) else r
+    }
+
+    override fun getDecoderInfos(selector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector, format: Format, requiresSecureDecoder: Boolean): List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> {
+        val l = super.getDecoderInfos(selector, format, requiresSecureDecoder)
+        val mime = baseMime(format) ?: return l
+        if (l.any { it.mimeType == mime }) return l
+        // first the Dolby Vision decoders that declare this profile, then the usual decoder with the base layer, and
+        // last the Dolby Vision decoders that do not declare it (a box with decoders for 5 and 8 only, given a 7):
+        // sorted together they all count as "not supported" and the ones that cannot play it came first
+        val (declared, others) = l.partition { it.isFormatSupported(ctx, format) }
+        val base = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfosSortedByFormatSupport(ctx,
+            selector.getDecoderInfos(mime, requiresSecureDecoder, false), baseFormat(format, mime))
+        return declared + base + others
+    }
+}

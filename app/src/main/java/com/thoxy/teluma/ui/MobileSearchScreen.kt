@@ -1,0 +1,152 @@
+package com.thoxy.teluma.ui
+
+import android.graphics.drawable.GradientDrawable
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.thoxy.teluma.App
+import com.thoxy.teluma.R
+import com.thoxy.teluma.data.Channel
+import com.thoxy.teluma.data.Group
+import com.thoxy.teluma.data.Program
+import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.data.Vod
+import com.thoxy.teluma.util.Time
+import com.thoxy.teluma.util.dp
+import com.thoxy.teluma.util.dpf
+import com.thoxy.teluma.util.style
+import com.thoxy.teluma.util.visible
+
+/**
+ * Search of the touch interface: a field (keyboard or voice), chips for the kind of result (all, channels,
+ * programmes, movies, series), the results by kind. [scope] (Movies or Series) starts on that kind.
+ */
+class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
+    MobilePage(act, act.getString(R.string.search), if (scope == null) Section.SEARCH else Section.NONE) {
+    private val input = EditText(act)
+    private val chips = Chips(act)
+    private val results = MobileRows(act)
+    private class Hit(val kind: Int, val row: MobileRows.Row, val go: () -> Unit)
+    private var hits: List<Hit> = emptyList()
+    private var kind = when (scope) { Vod.MOVIE -> MOVIES; Vod.SERIES -> SERIES; else -> ALL }
+    private var gen = 0
+    /** the search running on App.io: cancelled by the next one and when the screen goes, so its scan of the guide stops */
+    private var signal: android.os.CancellationSignal? = null
+    private val run = Runnable { search(input.text.toString().trim()) }
+
+    init {
+        val field = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply { setColor(M.RAISED); cornerRadius = dpf(24f) }
+            setPadding(dp(16), 0, dp(4), 0)
+        }
+        input.apply {
+            hint = act.getString(R.string.search_hint); setSingleLine(); style(16f, M.TEXT); setHintTextColor(M.TEXT3)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            background = null; setPadding(0, dp(12), 0, dp(12))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) { App.main.removeCallbacks(run); App.main.postDelayed(run, 350) }
+            })
+            setOnEditorActionListener { _, _, _ -> hideKeyboard(); true }
+        }
+        field.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        field.addView(act.iconButton(R.drawable.ic_mic, act.getString(R.string.v_search_speak)) {
+            if (!act.voiceSearch(act.getString(R.string.v_search_speak)) { said -> input.setText(said); input.setSelection(said.length) }) act.toast(act.getString(R.string.v_no_results))
+        })
+        root.addView(field, LinearLayout.LayoutParams(-1, dp(M.TOUCH + 4)).apply { setMargins(dp(12), 0, dp(12), dp(6)) })
+        addChips(chips, 2)
+        chips.set(listOf(R.string.all, R.string.v_channels, R.string.v_programs, R.string.v_movies, R.string.v_series).map { Chips.Chip(act.getString(it)) }, kind)
+        chips.onPick = { i -> kind = i; show() }
+        val body = FrameLayout(act)
+        body.addView(results, FrameLayout.LayoutParams(-1, -1))
+        body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
+        root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+        results.onRow = { r -> hideKeyboard(); (r.tag as? Hit)?.go?.invoke() }
+        empty.text = act.getString(R.string.search_hint)
+        empty.visible(true)
+    }
+
+    private fun hideKeyboard() { act.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(input.windowToken, 0) }
+
+    private fun search(q: String) {
+        val pl = Repo.playlist ?: return
+        // a search still running for an older text must not post its results over the cleared field
+        if (q.length < 2) { gen++; signal?.cancel(); signal = null; hits = emptyList(); show(); return }
+        val g = ++gen
+        signal?.cancel()
+        val sig = android.os.CancellationSignal().also { signal = it }
+        val chans = Repo.channels
+        val all = Repo.allGroup
+        App.io.execute { try {
+            val out = ArrayList<Hit>()
+            val ql = q.lowercase()
+            val matches = chans.filter { ql in it.name.lowercase() }
+            (if (App.prefs.searchFavFirst) matches.sortedByDescending { it.fav } else matches).take(60).forEach { c ->
+                val now = com.thoxy.teluma.data.Epg.now(c)
+                out += Hit(CHANNELS, MobileRows.Row(c.name, now?.title ?: c.group, c.logo, icon = R.drawable.ic_tv, wideImg = true), { act.watchChannel(c, all) })
+            }
+            val byEpg = chans.groupBy { it.epg }
+            val now = Time.now()
+            App.db.searchPrograms(pl.id, q, now - 7 * 86_400_000L, signal = sig).forEach { (key, p) ->
+                val c = byEpg[key]?.firstOrNull() ?: return@forEach
+                val archive = p.stop <= now && c.hasCatchup && p.stop > now - c.catchupDays * 86_400_000L
+                if (p.stop <= now && !archive && !App.prefs.searchPastNoCatchup) return@forEach
+                out += Hit(PROGRAMS, MobileRows.Row(p.title, c.name + "  ·  " + Time.day(p.start) + " " + Time.range(p.start, p.stop), c.logo, wideImg = true,
+                    progress = if (p.isNow(now)) p.progress(now) else -1f, mark = if (archive) R.drawable.ic_history else 0), { openProgram(c, p, all) })
+            }
+            App.db.searchVod(pl.id, q, signal = sig).forEach { v ->
+                val series = v.kind != Vod.MOVIE
+                out += Hit(if (series) SERIES else MOVIES, MobileRows.Row(if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name,
+                    listOfNotNull(v.year, v.group).joinToString("  ·  "), v.img, icon = if (series) R.drawable.ic_series_outline else R.drawable.ic_movie_outline), { act.push(if (series) SeriesScreen(act, v) else MovieScreen(act, v)) })
+            }
+            App.main.post { if (g == gen) { hits = out; show() } }
+        } catch (_: android.os.OperationCanceledException) {
+            // a later search (or the screen closing) cancelled this one: nothing to show
+        } }
+    }
+
+    /** the results of the chip picked, under a heading per kind when all are shown */
+    private fun show() {
+        val rows = ArrayList<MobileRows.Row>()
+        val names = listOf(0, R.string.v_channels, R.string.v_programs, R.string.v_movies, R.string.v_series)
+        for (k in CHANNELS..SERIES) {
+            if (kind != ALL && kind != k) continue
+            val l = hits.filter { it.kind == k }
+            if (l.isEmpty()) continue
+            if (kind == ALL) rows += MobileRows.Row(act.getString(names[k]) + "  " + l.size, header = true)
+            l.forEach { h -> rows += MobileRows.Row(h.row.title, h.row.sub, h.row.img, h.row.icon, h.row.progress, h.row.mark, wideImg = h.row.wideImg, tag = h) }
+        }
+        results.rows = rows
+        val q = input.text.toString().trim()
+        empty.text = act.getString(if (q.length < 2) R.string.search_hint else R.string.v_no_results)
+        empty.visible(rows.isEmpty())
+    }
+
+    private fun openProgram(c: Channel, p: Program, g: Group?) {
+        val now = Time.now()
+        if (p.stop <= now) { if (act.playCatchup(c, p, g)) act.push(act.player()) else act.programSheet(c, p, g) }
+        else if (p.start <= now) act.watchChannel(c, g)
+        else act.programSheet(c, p, g)
+    }
+
+    override fun onShow() { if (hits.isEmpty()) { input.requestFocus(); act.getSystemService(InputMethodManager::class.java)?.showSoftInput(input, 0) } }
+    override fun onHide() { hideKeyboard() }
+    override fun onDestroy() { signal?.cancel(); signal = null }
+    override fun reselected() { input.setText(""); input.requestFocus() }
+
+    companion object {
+        const val ALL = 0
+        const val CHANNELS = 1
+        const val PROGRAMS = 2
+        const val MOVIES = 3
+        const val SERIES = 4
+    }
+
+}

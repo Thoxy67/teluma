@@ -1,0 +1,418 @@
+package com.thoxy.teluma.player
+
+import android.content.Context
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.View
+import com.thoxy.teluma.App
+import com.thoxy.teluma.util.Http
+import dev.jdtech.mpv.MPVLib
+import java.util.Locale
+
+/** libmpv (ffmpeg inside): plays what MediaCodec/ExoPlayer cannot (odd TS, AC3/DTS, interlaced, ...). */
+class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObserver {
+    override val name = "mpv"
+    private val surface = SurfaceView(ctx)
+    override val view: View get() = surface
+    override var listener: Engine.Listener? = null
+
+    private val app = ctx.applicationContext
+    private val mpv: MPVLib = MPVLib.create(app) ?: throw IllegalStateException("libmpv failed to start")
+    // written by the mpv event thread, read by the UI
+    @Volatile private var pos = 0.0
+    @Volatile private var dur = 0.0
+    @Volatile private var paused = false
+    private var hasSurface = false
+    private var pendingStart = 0L
+    private var released = false
+
+    /** the system caption style changed (Settings > Accessibility > Captions): mpv's text subtitles follow it at once */
+    private val captions = object : android.view.accessibility.CaptioningManager.CaptioningChangeListener() {
+        override fun onEnabledChanged(enabled: Boolean) = applySubStyle()
+        override fun onUserStyleChanged(userStyle: android.view.accessibility.CaptioningManager.CaptionStyle) = applySubStyle()
+        override fun onFontScaleChanged(fontScale: Float) = applySubStyle()
+    }
+
+    private fun applySubStyle() {
+        if (released) return
+        for ((k, v) in SubStyle.mpvOptions(app)) try { mpv.setPropertyString(k, v) } catch (_: Throwable) {}
+    }
+
+    /** the screen changed its mode (auto frame rate, a new HDMI sink): mpv times its frames by the new refresh rate */
+    private val displays = object : android.hardware.display.DisplayManager.DisplayListener {
+        override fun onDisplayAdded(id: Int) {}
+        override fun onDisplayRemoved(id: Int) {}
+        override fun onDisplayChanged(id: Int) {
+            if (released || id != android.view.Display.DEFAULT_DISPLAY) return
+            refreshRate()?.let { try { mpv.setPropertyString("display-fps-override", it) } catch (_: Throwable) {} }
+        }
+    }
+
+    /** the refresh rate of the screen's mode of the moment, as mpv takes it; null when the system does not tell */
+    private fun refreshRate(): String? = try {
+        app.getSystemService(android.hardware.display.DisplayManager::class.java)?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+            ?.mode?.refreshRate?.takeIf { it > 1f }?.toString()
+    } catch (_: Throwable) { null }
+
+    init {
+        // demuxer cache (native memory): small on boxes with 1-2 GB of RAM, where a big one gets the app killed
+        val am = ctx.getSystemService(android.app.ActivityManager::class.java)
+        val mi = android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+        val cacheMb = when {
+            am?.isLowRamDevice == true || mi.totalMem in 1..(1500L shl 20) -> 24
+            mi.totalMem in 1..(2600L shl 20) || Runtime.getRuntime().maxMemory() <= 300L shl 20 -> 48
+            else -> 96
+        }
+        val o = mapOf(
+            "vo" to "gpu", "gpu-context" to "android", "opengl-es" to "yes",
+            "hwdec" to if (App.prefs.mpvHw) "mediacodec,mediacodec-copy" else "no",
+            "hwdec-codecs" to "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1",
+            "ao" to "audiotrack,opensles", "audio-set-media-role" to "yes",
+            "tls-verify" to "no", "cache" to "yes", "cache-pause" to "yes",
+            "cache-pause-initial" to if (App.prefs.prebufferMs >= 1000) "yes" else "no",
+            // after a stall mpv resumes once this much is buffered again (the start is cache-pause-initial's business);
+            // the picture comes back ~0.45 s after that much is in (measured: 2.5 s -> 2.9-3.0 s, 3 s -> 3.3-3.6 s after the
+            // data), ExoPlayer's ~0.2 s: 0.25 s less makes both resume about when the reference does (3.0-3.3 s at 3 s)
+            "cache-pause-wait" to rebufferWait,
+            "cache-secs" to "${App.prefs.buffer.coerceIn(5, 300)}",
+            "demuxer-max-bytes" to "${cacheMb * 1024 * 1024}", "demuxer-max-back-bytes" to "${minOf(16, cacheMb / 2) * 1024 * 1024}",
+            "demuxer-readahead-secs" to "${App.prefs.buffer.coerceIn(5, 300)}",
+            "network-timeout" to "20", "stream-lavf-o" to MpvOptions.RECONNECT,
+            "keepaspect" to "no", "idle" to "yes", "force-window" to "no", "input-default-bindings" to "no",
+            "user-agent" to Http.ua(), "alang" to "", "slang" to "", "sid" to "no",
+            // closed captions of the H.264 / MPEG-2 picture are a track like the others (ExoPlayer offers them too)
+            "sub-create-cc-track" to "yes",
+            "save-position-on-quit" to "no", "vd-lavc-film-grain" to "cpu",
+            "video-sync" to "audio", "interpolation" to "no", "deinterlace" to "auto",
+            "audio-spdif" to MpvOptions.spdif(App.prefs.passthrough, outputTakes(ctx)),
+            "vd-lavc-threads" to "0",
+        )
+        // mpv's own defaults are those of a desktop GPU (lanczos and hermite scalers in linear light, dithering, the HDR
+        // peak measured by a compute shader on every frame): a 4K HDR film stuttered on a Mali-G31 box where the mpv app,
+        // which starts from this profile, played it smoothly. First, so that the options below still have the last word
+        mpv.setOptionString("profile", "fast")
+        for ((k, v) in o) mpv.setOptionString(k, v)
+        // Android's GPU context tells mpv no refresh rate: without one it cannot tell a late frame from one on time
+        refreshRate()?.let { mpv.setOptionString("display-fps-override", it) }
+        // text subtitles look like the system caption style (Settings > Accessibility > Captions), as ExoPlayer's do
+        for ((k, v) in SubStyle.mpvOptions(ctx)) mpv.setOptionString(k, v)
+        mpv.init()
+        app.getSystemService(android.view.accessibility.CaptioningManager::class.java)?.addCaptioningChangeListener(captions)
+        try { app.getSystemService(android.hardware.display.DisplayManager::class.java)?.registerDisplayListener(displays, android.os.Handler(android.os.Looper.getMainLooper())) } catch (_: Throwable) {}
+        // the library asks for verbose messages: hundreds of logcat lines per stream, each through JNI. Warnings are enough.
+        try { mpv.requestLogMessages("warn") } catch (_: Throwable) {}
+        mpv.addObserver(this)
+        for ((p, f) in listOf(
+            "time-pos" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE, "duration" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
+            "pause" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "paused-for-cache" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
+            "video-out-params/dw" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "video-out-params/dh" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
+            "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "aid" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "sid" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
+        )) mpv.observeProperty(p, f)
+        surface.holder.addCallback(this)
+    }
+
+    /**
+     * mpv waits for cache-pause-wait seconds of stream both at the start (cache-pause-initial) and after a stall: the
+     * start would wait for the rebuffer amount (3 s by default) instead of the prebuffer one (1.5 s), as ExoPlayer
+     * does. The start gets the prebuffer amount, and the rebuffer amount comes back once the stream plays.
+     */
+    private val rebufferWait get() = "%.2f".format(Locale.US, (App.prefs.rebufferMs - 250).coerceAtLeast(500) / 1000.0)
+    private val startWait get() = "%.2f".format(Locale.US, App.prefs.prebufferMs.coerceIn(250, 30_000) / 1000.0)
+    @Volatile private var starting = false
+    @Volatile private var restarted = false
+    @Volatile private var cachePaused = false
+    @Volatile private var restartPos = 0.0
+
+    /** the stream plays: later stalls wait for the rebuffer amount again */
+    private fun started() {
+        if (!starting) return
+        starting = false
+        try { mpv.setPropertyString("cache-pause-wait", rebufferWait) } catch (_: Throwable) {}
+    }
+
+    /**
+     * Which undecoded sounds ([MpvOptions.SPDIF]) the sound output of the moment takes (HDMI sink, its EDID), as
+     * ExoPlayer finds out for its own passthrough. When that cannot be asked, all of them, as before.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun outputTakes(ctx: Context): (String) -> Boolean = try {
+        val caps = androidx.media3.exoplayer.audio.AudioCapabilities.getCapabilities(ctx, androidx.media3.common.AudioAttributes.DEFAULT, null, emptyList())
+        val takes: (String) -> Boolean = { name ->
+            when (name) {
+                "ac3" -> caps.supportsEncoding(androidx.media3.common.C.ENCODING_AC3)
+                "eac3" -> caps.supportsEncoding(androidx.media3.common.C.ENCODING_E_AC3) || caps.supportsEncoding(androidx.media3.common.C.ENCODING_E_AC3_JOC)
+                "dts" -> caps.supportsEncoding(androidx.media3.common.C.ENCODING_DTS)
+                "dts-hd" -> caps.supportsEncoding(androidx.media3.common.C.ENCODING_DTS_HD)
+                "truehd" -> caps.supportsEncoding(androidx.media3.common.C.ENCODING_DOLBY_TRUEHD)
+                else -> false
+            }
+        }
+        takes
+    } catch (_: Throwable) { { _: String -> true } }
+
+    private var dw = 0L
+    private var dh = 0L
+
+    override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
+        val h = MpvOptions.headers(opts?.extraHeaders.orEmpty())
+        mpv.setPropertyString("user-agent", opts?.userAgent?.ifBlank { null } ?: h.userAgent ?: Http.ua())
+        applyOpts(opts, h)
+        mpv.setPropertyString("start", if (startMs > 0) "%.1f".format(Locale.US, startMs / 1000.0) else "none")
+        pendingStart = startMs
+        pos = 0.0; dur = 0.0
+        starting = true; restarted = false
+        mpv.setPropertyString("cache-pause-wait", startWait)
+        listener?.onBuffering(true)
+        if (hasSurface) load(url) else pendingUrl = url
+    }
+
+    private var pendingUrl: String? = null
+
+    /**
+     * The playlist's headers for this stream (they would stay for the next one otherwise): Referer as mpv's referrer,
+     * the others as http-header-fields (one item each, commas in values kept). ClearKey keys go to ffmpeg's demuxers
+     * (decryption_key: one key, MP4 / CENC); Widevine and PlayReady cannot be played by mpv.
+     */
+    private fun applyOpts(opts: com.thoxy.teluma.data.StreamOpts?, h: MpvOptions.Headers) {
+        try {
+            mpv.setPropertyString("referrer", h.referrer)
+            mpv.command(arrayOf("change-list", "http-header-fields", "clr", ""))
+            for (f in h.fields) mpv.command(arrayOf("change-list", "http-header-fields", "append", f))
+            mpv.command(arrayOf("change-list", "demuxer-lavf-o", "clr", ""))
+            val key = opts?.drm?.takeIf { it.scheme == com.thoxy.teluma.data.Drm.CLEARKEY }?.keys?.values?.firstOrNull()
+            if (key != null) {
+                mpv.command(arrayOf("change-list", "demuxer-lavf-o", "append", "decryption_key=$key"))
+                mpv.command(arrayOf("change-list", "demuxer-lavf-o", "append", "cenc_decryption_key=$key"))
+            }
+        } catch (_: Throwable) { /* an older libmpv without one of these: the stream is tried without */ }
+    }
+
+    private fun load(url: String) {
+        // a recording or another local file: opened here, mpv gets its descriptor (see LocalMedia.mpvTarget)
+        mpv.command(arrayOf("loadfile", LocalMedia.mpvTarget(url, ::openFd), "replace"))
+        mpv.setPropertyBoolean("pause", false)
+    }
+
+    /** A local path or a content:// URI opened read-only; the descriptor is detached: mpv owns and closes it. */
+    private fun openFd(target: String): Int? {
+        val pfd = if (target.startsWith("/")) android.os.ParcelFileDescriptor.open(java.io.File(target), android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            else app.contentResolver.openFileDescriptor(android.net.Uri.parse(target), "r")
+        return pfd?.detachFd()
+    }
+
+    override fun addSubtitle(path: String, lang: String?, label: String?): Boolean =
+        try { mpv.command(arrayOf("sub-add", path, "select", label.orEmpty(), lang.orEmpty())); true } catch (_: Throwable) { false }
+
+    override fun stop() { pendingUrl = null; mpv.command(arrayOf("stop")) }
+    override fun pause() = mpv.setPropertyBoolean("pause", true)
+    override fun resume() = mpv.setPropertyBoolean("pause", false)
+    override val isPlaying get() = !paused
+    override fun seekTo(ms: Long) = mpv.command(arrayOf("seek", "%.2f".format(Locale.US, ms / 1000.0), "absolute"))
+    override val position get() = (pos * 1000).toLong()
+    override val duration get() = (dur * 1000).toLong()
+
+    override fun tracks(type: Int): List<Track> {
+        val want = when (type) { Engine.TRACK_AUDIO -> "audio"; Engine.TRACK_TEXT -> "sub"; else -> "video" }
+        val n = mpv.getPropertyInt("track-list/count") ?: 0
+        val out = ArrayList<Track>()
+        // an MP4 file states the bitrate of each track (btrt / esds, read by ExoPlayer): libavformat gives the same figure
+        val mp4 = mpv.getPropertyString("file-format").orEmpty().let { "mp4" in it || "mov" in it }
+        for (i in 0 until n) {
+            if (mpv.getPropertyString("track-list/$i/type") != want) continue
+            val id = mpv.getPropertyInt("track-list/$i/id") ?: continue
+            fun b(k: String) = mpv.getPropertyBoolean("track-list/$i/$k") == true
+            val codec = Codecs.ofFfmpeg(mpv.getPropertyString("track-list/$i/codec"))
+            // no decoder in this build (teletext needs libzvbi): ExoPlayer does not offer them either
+            if (codec == "dvb_teletext") continue
+            var flags = 0
+            if (b("forced")) flags = flags or Track.FORCED
+            if (b("default")) flags = flags or Track.DEFAULT
+            if (b("hearing-impaired") || codec == "cea608") flags = flags or Track.SDH
+            if (b("visual-impaired")) flags = flags or Track.DESCRIBES_VIDEO
+            out += Track(id.toString(), type, mpv.getPropertyString("track-list/$i/lang"), mpv.getPropertyString("track-list/$i/title"), codec,
+                mpv.getPropertyInt("track-list/$i/demux-channel-count") ?: 0, if (mp4 || codec in BITRATE_CODECS) mpv.getPropertyInt("track-list/$i/demux-bitrate") ?: 0 else 0,
+                mpv.getPropertyInt("track-list/$i/demux-w") ?: 0, mpv.getPropertyInt("track-list/$i/demux-h") ?: 0, flags, b("selected"))
+        }
+        // closed captions of the picture come first, as ExoPlayer lists them (with the video track they ride on)
+        return when (type) {
+            Engine.TRACK_TEXT -> out.sortedBy { if (it.codec == "cea608" || it.codec == "cea708") 0 else 1 }
+            // ExoPlayer lists the sounds of the device's decoders first, then those of its software decoder (AC-3, DTS...
+            // on most boxes): the reference shows them in that order, so this list does too
+            Engine.TRACK_AUDIO -> out.sortedBy { if (Codecs.platformDecodes(it.codec)) 0 else 1 }
+            else -> out
+        }
+    }
+
+    override fun selectTrack(type: Int, id: String?) {
+        val p = when (type) { Engine.TRACK_AUDIO -> "aid"; Engine.TRACK_TEXT -> "sid"; else -> "vid" }
+        mpv.setPropertyString(p, id ?: "no")
+    }
+
+    override fun prefer(audio: List<String>, text: List<String>) {
+        // options for the next file: the picks of the last one are dropped
+        mpv.setPropertyString("alang", audio.joinToString(","))
+        mpv.setPropertyString("aid", "auto")
+        mpv.setPropertyString("slang", text.joinToString(","))
+        mpv.setPropertyString("sid", if (text.isEmpty()) "no" else "auto")
+    }
+
+    override val drawsSubtitles = true
+
+    private companion object {
+        /** ExoPlayer knows the bitrate of these sounds only (from their frame headers): the same names with both engines */
+        val BITRATE_CODECS = setOf("ac3", "eac3", "dts")
+    }
+
+    override fun badges(): List<String> = Engine.badgesOf(mpv.getPropertyInt("video-params/h") ?: 0,
+        (mpv.getPropertyDouble("container-fps") ?: mpv.getPropertyDouble("estimated-vf-fps") ?: 0.0).toFloat(),
+        mpv.getPropertyInt("audio-params/channel-count") ?: 0)
+
+    override fun info(): String = listOfNotNull(
+        mpv.getPropertyInt("video-params/w")?.let { w -> "$w×${mpv.getPropertyInt("video-params/h")}" },
+        mpv.getPropertyString("video-codec")?.substringBefore(' '),
+        // the transfer of the picture (mpv draws it itself, tone-mapped for the screen)
+        when (mpv.getPropertyString("video-params/gamma")) { "pq" -> "HDR10"; "hlg" -> "HLG"; else -> null },
+        mpv.getPropertyString("hwdec-current")?.takeIf { it != "no" }?.let { "hw:$it" },
+        mpv.getPropertyString("audio-codec-name")?.let { a -> a + (mpv.getPropertyInt("audio-params/channel-count")?.let { " ${it}ch" } ?: "") },
+        mpv.getPropertyDouble("estimated-vf-fps")?.let { "%.0ffps".format(it) },
+        // frames the decoder or the screen could not show in time: a picture that stutters says so here
+        ((mpv.getPropertyInt("frame-drop-count") ?: 0) + (mpv.getPropertyInt("decoder-frame-drop-count") ?: 0)).takeIf { it > 0 }?.let { "drop:$it" },
+    ).joinToString("  ·  ")
+
+    override var volume: Float
+        get() = (mpv.getPropertyDouble("volume") ?: 100.0).toFloat() / 100f
+        set(v) { mpv.setPropertyDouble("volume", v * 100.0) }
+
+    override val frameRate get() = (mpv.getPropertyDouble("container-fps") ?: 0.0).toFloat()
+
+    override fun setAudioDelay(ms: Int): Boolean { mpv.setPropertyDouble("audio-delay", ms / 1000.0); return true }
+    override fun setSpeed(speed: Float): Boolean { mpv.setPropertyDouble("speed", speed.toDouble()); return true }
+
+    /** the video track chosen before the pictures went off ("vid=no"), given back after */
+    private var vidBefore: String? = null
+
+    override fun setVideoEnabled(on: Boolean) {
+        if (released) return
+        try {
+            if (!on) { if (vidBefore == null) vidBefore = mpv.getPropertyString("vid")?.takeIf { it != "no" } ?: "auto"; mpv.setPropertyString("vid", "no") }
+            else vidBefore?.let { vidBefore = null; mpv.setPropertyString("vid", it) }
+        } catch (_: Throwable) {}
+    }
+
+    override fun release() {
+        if (released) return
+        released = true
+        app.getSystemService(android.view.accessibility.CaptioningManager::class.java)?.removeCaptioningChangeListener(captions)
+        try { app.getSystemService(android.hardware.display.DisplayManager::class.java)?.unregisterDisplayListener(displays) } catch (_: Throwable) {}
+        surface.holder.removeCallback(this)
+        mpv.removeObserver(this)
+        try { mpv.command(arrayOf("stop")) } catch (_: Throwable) {}
+        if (hasSurface) { mpv.detachSurface(); hasSurface = false }
+        mpv.destroy()
+    }
+
+    // ---- surface
+
+    override fun surfaceCreated(holder: SurfaceHolder) {
+        if (released) return
+        mpv.attachSurface(holder.surface)
+        hasSurface = true
+        mpv.setOptionString("force-window", "yes")
+        val u = pendingUrl
+        pendingUrl = null
+        if (u != null) load(u) else mpv.setPropertyString("vo", "gpu")
+    }
+
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        if (!released) mpv.setPropertyString("android-surface-size", "${width}x$height")
+    }
+
+    override fun surfaceDestroyed(holder: SurfaceHolder) {
+        if (released) return
+        mpv.setPropertyString("vo", "null")
+        mpv.setOptionString("force-window", "no")
+        mpv.detachSurface()
+        hasSurface = false
+    }
+
+    // ---- events (mpv thread)
+
+    override fun eventProperty(property: String) {
+        when (property) { "track-list", "aid", "sid" -> App.main.post { if (!released) listener?.onTracksChanged() } }
+    }
+    override fun eventProperty(property: String, value: Long) {
+        when (property) {
+            "video-out-params/dw" -> { dw = value; size(); ZapTrace.mark("mpv.videoOut $value", first = true) }
+            "video-out-params/dh" -> { dh = value; size() }
+        }
+    }
+
+    private fun size() {
+        val w = dw.toInt(); val h = dh.toInt()
+        if (w > 0 && h > 0) App.main.post { listener?.onVideoSize(w, h) }
+    }
+
+    override fun eventProperty(property: String, value: Double) {
+        when (property) {
+            "time-pos" -> { pos = value; if (starting && restarted && !cachePaused && value > restartPos + 0.2) started() }
+            "duration" -> dur = value
+        }
+    }
+
+    override fun eventProperty(property: String, value: Boolean) {
+        when (property) {
+            "pause" -> paused = value
+            "paused-for-cache" -> {
+                ZapTrace.mark("mpv.pausedForCache $value")
+                cachePaused = value
+                if (!value && restarted) started()
+                App.main.post { listener?.onBuffering(value) }
+            }
+        }
+    }
+
+    override fun eventProperty(property: String, value: String) {}
+
+    /** subtitle files of the next stream: added once the file is loaded (sub-add needs it) */
+    @Volatile private var sideSubs: List<SideSub> = emptyList()
+    override fun sideSubtitles(subs: List<SideSub>) { sideSubs = subs }
+
+    override fun event(eventId: Int) {
+        if (ZapTrace.on) when (eventId) {
+            MPVLib.MpvEvent.MPV_EVENT_START_FILE -> ZapTrace.mark("mpv.startFile")
+            MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> ZapTrace.mark("mpv.fileLoaded")
+            MPVLib.MpvEvent.MPV_EVENT_AUDIO_RECONFIG -> ZapTrace.mark("mpv.audioReconfig")
+            MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG -> ZapTrace.mark("mpv.videoReconfig")
+            MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> ZapTrace.mark("mpv.PLAYBACK_RESTART (picture and sound run)")
+        }
+        when (eventId) {
+            MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> App.main.post { listener?.onBuffering(false) }
+        }
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) startTracks()
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) { restartPos = pos; restarted = true }
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) for (s in sideSubs)
+            try { mpv.command(arrayOf("sub-add", s.url, "auto", s.title ?: s.lang ?: s.format, s.lang ?: "")) } catch (_: Throwable) {}
+    }
+
+    /**
+     * The file is open, its sound not started yet: the sound Playback would pick is selected here, on mpv's event thread
+     * (the main thread can be held by mpv while it opens the stream, and the track list reaches it only once the
+     * stream plays: the stream would start on mpv's pick and switch a moment later).
+     */
+    private fun startTracks() {
+        if (released) return
+        try {
+            val all = tracks(Engine.TRACK_AUDIO)
+            val a = listener?.startAudio(all) ?: return
+            if (!a.selected) { ZapTrace.mark("mpv starts on audio $a"); mpv.setPropertyString("aid", a.id) }
+        } catch (_: Throwable) {}
+    }
+
+    override fun eventEndFile(reason: Int, error: Int) {
+        // reason: 0 eof, 2 stop, 3 quit, 4 error, 5 redirect
+        when (reason) {
+            0 -> App.main.post { listener?.onEnded() }
+            4 -> App.main.post { listener?.onError("mpv error $error", false) }
+        }
+    }
+}

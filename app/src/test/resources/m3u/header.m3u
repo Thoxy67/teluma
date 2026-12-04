@@ -1,0 +1,8 @@
+#EXTM3U url-tvg="http://epg.one/a.xml.gz,http://epg.two/b.xml" x-tvg-url="http://epg.three/c.xml http://epg.one/a.xml.gz" tvg-shift="-1.5" catchup="append" catchup-source="?archive={utc}" catchup-days="4" refresh="3600" m3uautoload=1 cache=500 deinterlace=1
+#EXTINF:-1 tvg-id="one",Inherits everything
+http://h/one.ts
+#EXTINF:-1 tvg-id="two" tvg-shift="2" catchup="shift" catchup-days="7",Own values
+http://h/two.ts
+#EXTM3U tvg-url="http://epg.four/d.xml"
+#EXTINF:-1,After a second header
+http://h/three.ts

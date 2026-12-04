@@ -1,0 +1,6 @@
+{"total_pages":1,"total_count":4,"per_page":60,"page":1,"data":[
+ {"id":"5164746","type":"subtitle","attributes":{"subtitle_id":"5164746","language":"en","download_count":120345,"hearing_impaired":false,"hd":true,"fps":23.976,"release":"Inception.2010.1080p.BluRay.x264","files":[{"file_id":5274788,"cd_number":1,"file_name":"Inception.2010.1080p.BluRay.x264.srt"}],"feature_details":{"feature_id":12345,"feature_type":"Movie","year":2010,"title":"Inception","imdb_id":1375666,"tmdb_id":27205}}},
+ {"id":"6000001","type":"subtitle","attributes":{"subtitle_id":"6000001","language":"fr","download_count":2210,"hearing_impaired":false,"release":"Inception.2010.FRENCH.720p","files":[{"file_id":6100001,"cd_number":1,"file_name":"inception.fr.srt"}],"feature_details":{"title":"Inception","year":2010}}},
+ {"id":"6000002","type":"subtitle","attributes":{"subtitle_id":"6000002","language":"fr","download_count":15400,"hearing_impaired":true,"release":"Inception.2010.MULTi.1080p","files":[{"file_id":6100002,"cd_number":1,"file_name":"inception.sdh.fr.srt"}],"feature_details":{"title":"Inception","year":2010}}},
+ {"id":"6000003","type":"subtitle","attributes":{"subtitle_id":"6000003","language":"de","download_count":9999,"hearing_impaired":false,"release":"Inception German","files":[],"feature_details":{"title":"Inception","year":2010}}}
+]}

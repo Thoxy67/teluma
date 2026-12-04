@@ -1,0 +1,91 @@
+package com.thoxy.teluma.feature
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.thoxy.teluma.App
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Settings > General > Backup / Restore, like the reference: the backup holds the app's data and settings (playlists,
+ * favourites, history, watching progress, My list, reminders, hidden and locked items, what was changed on channels and
+ * groups, every setting); restoring replaces all of it, then the playlists and guides are downloaded again.
+ * Not kept: what is downloaded again anyway (channels, films, programmes), recordings (files of this device) and the
+ * self-updater's state. The file is JSON, named like the reference's (app name, date and time, version code).
+ */
+object Backup {
+    /** extension of the backup files: the restore picker lists only these */
+    const val EXT = ".json"
+    private const val FORMAT = 1
+    private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "flag")
+    private val PREFS = listOf("teluma", "teluma_custom")
+
+    /** e.g. Teluma_backup_20261202_204224_v12.json */
+    fun fileName(ctx: Context): String {
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        @Suppress("DEPRECATION") val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        return "Teluma_backup_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date()) + "_v" + code + EXT
+    }
+
+    /** The backup as JSON text. Reads the database: not for the UI thread. */
+    fun write(ctx: Context): String {
+        val o = JSONObject().put("app", ctx.packageName).put("format", FORMAT)
+        val prefs = JSONObject()
+        for (name in PREFS) prefs.put(name, prefsJson(ctx.getSharedPreferences(name, Context.MODE_PRIVATE)))
+        o.put("prefs", prefs)
+        val tables = JSONObject()
+        for (t in TABLES) tables.put(t, JSONArray().apply {
+            for (row in App.db.rows(t)) put(JSONObject().apply { for ((k, v) in row) if (v !is ByteArray) put(k, v ?: JSONObject.NULL) })
+        })
+        o.put("tables", tables)
+        return o.toString()
+    }
+
+    /** Replaces the data and settings with the backup's. Throws on a file that is not a backup of this app. */
+    fun read(ctx: Context, json: String) {
+        val o = JSONObject(json)
+        require(o.optString("app") == ctx.packageName && o.has("tables"))
+        val tables = o.getJSONObject("tables")
+        val rows = TABLES.filter { tables.has(it) }.associateWith { t ->
+            val a = tables.getJSONArray(t)
+            (0 until a.length()).map { i -> a.getJSONObject(i).let { r -> r.keys().asSequence().associateWith { k -> r.get(k).takeIf { it != JSONObject.NULL } } } }
+        }
+        App.db.replaceAll(rows)
+        val prefs = o.optJSONObject("prefs") ?: JSONObject()
+        for (name in PREFS) {
+            val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
+            val ed = p.edit().clear()
+            prefs.optJSONArray(name)?.let { a -> for (i in 0 until a.length()) put(ed, a.getJSONArray(i)) }
+            ed.commit()
+        }
+        // the terms were accepted on this device
+        App.prefs.termsAccepted = true
+    }
+
+    /** [key, type, value] for each setting (b boolean, i int, l long, f float, s string, set string set) */
+    private fun prefsJson(p: SharedPreferences) = JSONArray().apply {
+        for ((k, v) in p.all) when (v) {
+            is Boolean -> put(JSONArray().put(k).put("b").put(v))
+            is Int -> put(JSONArray().put(k).put("i").put(v))
+            is Long -> put(JSONArray().put(k).put("l").put(v))
+            is Float -> put(JSONArray().put(k).put("f").put(v.toDouble()))
+            is String -> put(JSONArray().put(k).put("s").put(v))
+            is Set<*> -> put(JSONArray().put(k).put("set").put(JSONArray(v.map { it.toString() })))
+        }
+    }
+
+    private fun put(ed: SharedPreferences.Editor, e: JSONArray) {
+        val k = e.getString(0)
+        when (e.getString(1)) {
+            "b" -> ed.putBoolean(k, e.getBoolean(2))
+            "i" -> ed.putInt(k, e.getInt(2))
+            "l" -> ed.putLong(k, e.getLong(2))
+            "f" -> ed.putFloat(k, e.getDouble(2).toFloat())
+            "s" -> ed.putString(k, e.getString(2))
+            "set" -> e.getJSONArray(2).let { a -> ed.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
+        }
+    }
+}

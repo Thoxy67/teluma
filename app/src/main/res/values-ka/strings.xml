@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/ka.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">დღეს</string>
+    <string name="yesterday">გუშინ</string>
+    <string name="tomorrow">ხვალ</string>
+    <string name="err_login">მომხმარებლის სახელი ან პაროლი არასწორია</string>
+    <string name="favorites">რჩეულები</string>
+    <string name="recent">ბოლოს ნანახი</string>
+    <string name="sync_running">განახლება უკვე მიმდინარეობს</string>
+    <string name="updating_playlist">მიმდინარეობს განახლება: %1$s…</string>
+    <string name="updating_vod">%1$d არხი · იტვირთება ფილმები და სერიალები…</string>
+    <string name="count_info">%1$d არხი · %2$d ფილმი/ეპიზოდი</string>
+    <string name="updating_epg">TV პროგრამის განახლება (%1$d/%2$d)…</string>
+    <string name="about">პროგრამის შესახებ</string>
+    <string name="add_playlist">პლეილისტის დამატება</string>
+    <string name="aspect">გვერდების თანაფარდობა</string>
+    <string name="audio_track">აუდიო ბილიკი</string>
+    <string name="back_again">გასასვლელად კიდევ ერთხელ დააჭირეთ „უკან“</string>
+    <string name="delete">წაშლა</string>
+    <string name="done">შესრულებულია</string>
+    <string name="epg_sources">სატელევიზიო პროგრამის წყაროები</string>
+    <string name="groups">ჯგუფები</string>
+    <string name="loading">იტვირთება…</string>
+    <string name="minutes">%1$d წუთი</string>
+    <string name="movies">ფილმები</string>
+    <string name="no_file_picker">ამ მოწყობილობაზე ფაილის ამრჩევი არ არის</string>
+    <string name="off">გამორთვა</string>
+    <string name="on">ჩართვა</string>
+    <string name="password">პაროლი</string>
+    <string name="player">პლეიერი</string>
+    <string name="search">ძებნა</string>
+    <string name="series">სერიალები</string>
+    <string name="settings">პარამეტრები</string>
+    <string name="sleep_timer">ძილის ტაიმერი</string>
+    <string name="subtitles">სუბტიტრები</string>
+    <string name="tv">ტელევიზია</string>
+    <string name="tv_guide">TV პროგრამა</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">მომხმარებლის სახელი</string>
+    <string name="video_track">ვიდეოს ხარისხი</string>
+    <string name="welcome">დაიწყეთ საკუთარი პლეილისტის დამატებით</string>
+    <string name="xtream">Xtream კოდები</string>
+    <string name="stalker">Stalker პორტალი</string>
+    <string name="mac_address">მაკ მისამართი</string>
+    <string name="serial_number">სერიული ნომერი</string>
+    <string name="device_id">მოწყობილობის ID</string>
+    <string name="optional">არასავალდებულო</string>
+    <string name="err_playlist_processing">პლეილისტის დამუშავებისას მოხდა შეცდომა. დარწმუნდით, რომ შეიყვანეთ სწორი მონაცემები და შეამოწმეთ თქვენი ინტერნეტ კავშირი.</string>
+    <string name="err_server_data">სერვერიდან მონაცემების მიღება ვერ მოხერხდა</string>
+    <string name="audio_delay">აუდიოს დაყოვნება</string>
+    <string name="history">ისტორია</string>
+    <string name="welcome_title">%1$s არ გთავაზობთ არანაირ კონტენტს</string>
+    <string name="playlists_menu">პლეილისტები</string>
+    <string name="st_epg">EPG (TV პროგრამა)</string>
+    <string name="st_appearance">ინტერფეისი</string>
+    <string name="st_playback">პლეიერი</string>
+    <string name="st_remote">დისტანციური მართვა</string>
+    <string name="st_advanced">სხვა</string>
+    <string name="multiview">მულტი-ხედვა</string>
+    <string name="st_parental">მშობელთა კონტროლი</string>
+    <string name="t_may_not_work">შეიძლება ყველა მოწყობილობაზე არ იმუშაოს</string>
+    <string name="t_not_set">არ არის დაყენებული</string>
+    <string name="t_enable_playlist">პლეილისტის ჩართვა</string>
+    <string name="t_update_options">განახლების პარამეტრები</string>
+    <string name="t_update_interval">განახლების ინტერვალი საათებში</string>
+    <string name="t_none">არცერთი</string>
+    <string name="t_update_on_start">განახლება აპლიკაციის გაშვებისას</string>
+    <string name="t_logos_folder">ლოგოებისს საქაღალდე</string>
+    <string name="t_channel_options">არხის პარამეტრები</string>
+    <string-array name="theme_colors">
+        <item>წითელი</item>
+        <item>ვარდისფერი</item>
+        <item>იასამნისფერი</item>
+        <item>ინდიგო</item>
+        <item>ლურჯი</item>
+        <item>ცისფერი</item>
+        <item>ჩაისფერი</item>
+        <item>მწვანე</item>
+        <item>ლაიმი</item>
+        <item>ყვითელი</item>
+        <item>ქარვისფერი</item>
+        <item>ნარინჯისფერი</item>
+        <item>ყავისფერი</item>
+        <item>რუხი</item>
+        <item>რუხი-ლურჯი</item>
+        <item>მუქი ნაცრისფერი</item>
+        <item>მუქი</item>
+        <item>შავი</item>
+    </string-array>
+    <string name="save">შენახვა</string>
+    <string name="t_logo_priority">ლოგოების პრიორიტეტი</string>
+    <string name="t_apply_changes">ცვლილებების დადასტურება</string>
+    <string name="t_group_sort">ჯგუფების დახარისხება</string>
+    <string-array name="logo_priority">
+        <item>თავდაპირველი</item>
+        <item>პლეილისტებიდან ლოგოების უპირატესობის მიანიჭება</item>
+        <item>სატელევიზიო პროგრამიდან ლოგოების უპირატესობის მიანიჭება</item>
+        <item>საქაღალდიდან ლოგოების უპირატესობის მიანიჭება</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>თავდაპირველი</item>
+        <item>პლეილისტის თანმიმდევრობა</item>
+        <item>სახელის მიხედვით</item>
+        <item>ხელით</item>
+    </string-array>
+    <string name="t_fav_status">რჩეულის სტატუსის შეცვლა</string>
+    <string name="t_exit">გასვლა</string>
+    <string name="t_channel_list">არხების სია</string>
+    <string name="v_cancel">გაუქმება</string>
+    <string name="v_delete">წაშლა</string>
+    <string name="v_yes">დიახ</string>
+    <string name="v_no">არა</string>
+    <string name="p_clear">გასუფთავება</string>
+    <string name="p_clear_history_q">გსურთ ისტორიის გასუფთავება?</string>
+    <string name="p_stop_rec_q">შეწყდეს ჩაწერა?</string>
+    <string name="f_folder_path">საქაღალდის მისამართი</string>
+    <string name="f_select_folder">აირჩიეთ საქაღალდე</string>
+    <string name="f_rec_desc">აირჩიეთ ერთ-ერთი ნაპოვნი საცავი, აირჩიეთ საქაღალდე ან შეიყვანეთ მისამართი ხელით</string>
+    <string name="f_rec_failed">ჩანაწერების საქაღალდის შეცვლა ვერ მოხერხდა</string>
+    <string name="t_logos_folder_desc">შეიყვანეთ ლოგოების საქაღალდის მისამართი ან აირჩიეთ იგი</string>
+    <string name="conn_limit">კავშირების ლიმიტი ამოიწურა (ანგარიშის მაქსიმუმი: %1$d)</string>
+    <!-- guide -->
+    <string name="name">სახელი</string>
+    <string name="g_search">ძებნა</string>
+    <string name="g_watch_start">თავიდან დაწყება</string>
+    <string name="g_external">გახსენი გარე პლეიერში</string>
+    <string name="g_record">ჩაწერა</string>
+    <string name="g_schedule_rec">ჩაწერის დაგეგმვა</string>
+    <string name="g_custom_rec">მორგებული ჩაწერა</string>
+    <string name="g_new_rec">ახალი ჩანაწერი</string>
+    <string name="g_all_rec">ყველა ჩანაწერი</string>
+    <string name="g_fav_add">რჩეულებში დამატება</string>
+    <string name="g_fav_remove">რჩეულებიდან ამოშლა</string>
+    <string name="g_fav_added">დამატებულია რჩეულებში</string>
+    <string name="g_fav_removed">ამოშლილია რჩეულებიდან</string>
+    <string name="g_lock_ch">არხის დაბლოკვა</string>
+    <string name="g_unlock_ch">არხის განბლოკვა</string>
+    <string name="g_ch_locked">არხი დაბლოკილია</string>
+    <string name="g_ch_unlocked">არხი განბლოკილია</string>
+    <string name="g_hide_ch">არხის დამალვა</string>
+    <string name="g_hide_ch_q">გსურთ არხის დამალვა?</string>
+    <string name="g_hide_ch_msg">შეგიძლიათ არხის ისევ გამოჩენა \"ხილვადობის მართვის\" მენიუდან</string>
+    <string name="g_assign_epg">ტელეპროგრამის მინიჭება</string>
+    <string name="g_unassign">მინიჭების გაუქმება</string>
+    <string name="g_ch_options">არხის პარამეტრები</string>
+    <string name="g_fav_manage">რჩეულების მართვა</string>
+    <string name="g_lock_manage">ბლოკირების მართვა</string>
+    <string name="g_vis_manage">ხილვადობის მართვა</string>
+    <string name="g_reorder">არხების გადაადგილება</string>
+    <string name="g_copy">არხების დაკოპირება</string>
+    <string name="g_create_group">ჯგუფის შექმნა</string>
+    <string name="g_group_options">ჯგუფის პარამეტრები</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: სტატუსის შეცვლა&lt;br&gt;&lt;b&gt;მარცხენა&lt;/b&gt;: ყველაფრის განულება&lt;br&gt;&lt;b&gt;მარჯვენა&lt;/b&gt;: ყველაფრის დაყენება</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: არჩევა&lt;br&gt;&lt;b&gt;ზემოთ/ქვემოთ&lt;/b&gt;: გადაადგილება&lt;br&gt;&lt;b&gt;მარცხნივ/მარჯვნიც&lt;/b&gt;: დასაწყისში/დასასრულში გადაადგილება</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: არჩევა&lt;br&gt;&lt;b&gt;მარცხნივ&lt;/b&gt;: არჩევის პარამეტრები&lt;br&gt;&lt;b&gt;მარჯვნიც&lt;/b&gt;: კოპირება/გადაადგილება</string>
+    <string name="g_reset_all_q">დაბრუნდეს ყველაფერი თავდაპირველ მდგომარეობაში?</string>
+    <string name="g_reset_msg">თქვენ დაკარგავთ ცვლილებებს მიმდინარე ჯგუფში</string>
+    <string name="g_reset">განულება</string>
+    <string name="g_set_all_q">დავაყენოთ ყველა?</string>
+    <string name="g_set">დაყენება</string>
+    <string name="g_ch_name">არხის დასახელება</string>
+    <string name="g_restore_ch_name">არხის დასახელების აღდგენა</string>
+    <string name="g_name_editor">არხის სახელების რედაქტორი</string>
+    <string name="g_audio_dec">აუდიო დეკოდერი</string>
+    <string name="g_video_dec">ვიდეო დეკოდერი</string>
+    <string name="g_hw">აპარატურული</string>
+    <string name="g_sw">პროგრამული</string>
+    <string name="g_use_external">გამოიყენეთ გარე პლეიერი</string>
+    <string name="g_epg_offset">სატელევიზიო პროგრამის დროის ცვლა, სთ:წთ</string>
+    <string name="g_group_name">ჯგუფის სახელი</string>
+    <string name="g_restore_group_name">ჯგუფის სახელის აღდგენა</string>
+    <string name="g_ch_sort">არხების დახარისხება</string>
+    <string name="g_sort_playlist">პლეილისტში არსებული თანმიმდევრობით</string>
+    <string name="g_sort_name">სახელის მიხედვით</string>
+    <string name="g_sort_manual">მექანიკური</string>
+    <string name="g_show_hidden_groups">არხების ჩვენება დამალული ჯგუფებიდან</string>
+    <string name="g_only_favs">მხოლოდ რჩეული არხების ჩვენება</string>
+    <string name="g_lock_group">ჯგუფის დაბლოკვა</string>
+    <string name="g_unlock_group">ჯგუფის განბლოკვა</string>
+    <string name="g_group_locked">ჯგუფი დაბლოკილია</string>
+    <string name="g_group_unlocked">ჯგუფი განბლოკილია</string>
+    <string name="g_hide_group">ჯგუფის დამალვა</string>
+    <string name="g_hide_group_q">გსურთ ჯგუფის დამალვა?</string>
+    <string name="g_hide_group_msg">თქვენ შეგიძლიათ ისევ გამოაჩინოთ ჯგუფი პლეილისტის პარამეტრებიდან</string>
+    <string name="g_manage_groups">ჯგუფების მართვა</string>
+    <string name="g_delete_group">ჯგუფის წაშლა</string>
+    <string name="g_delete_group_q">გსურთ ჯგუფის წაშლა?</string>
+    <string name="g_delete_group_msg">ჯგუფი \"%s\" წაიშლება</string>
+    <string name="g_group_created">ჯგუფი შექმნილია</string>
+    <string name="g_parent_playlist">მშობლის პლეილისტი</string>
+    <string name="g_all_playlists">ყველა პლეილისტი</string>
+    <string name="g_no_channels">არხები არ არის</string>
+    <string name="g_all_channels">ყველა არხი</string>
+    <string name="g_favorites">რჩეულები</string>
+    <string name="g_first_hint">&lt;b&gt;ხანგრძლივი OK&lt;/b&gt;: მენიუს გახსნა&lt;br&gt; &lt;b&gt;მარცხნივ&lt;/b&gt;: ჯგუფების ჩვენება&lt;br&gt; &lt;b&gt;ხანგრძლივი მარცხნივ&lt;/b&gt;: წარსულ პროგრამებზე გადასვლა</string>
+    <string name="g_long_back_hint">პლეიერში დასაბრუნებლად ხანგრძლივად დააჭირეთ \"უკან დაბრუნების\" ღილაკს</string>
+    <string name="g_select_all">ყველას მონიშვნა</string>
+    <string name="g_deselect_all">ყველა მონიშვნის გაუქმება</string>
+    <string name="g_invert_sel">შებრუნებული მონიშვნა</string>
+    <string name="g_copy_verb">კოპირება</string>
+    <string name="g_move">გადატანა</string>
+    <string name="g_copied">არხები კოპირებულია</string>
+    <string name="g_moved">არხები გადატანილია</string>
+    <string name="g_pin_create">მშობლის კონტროლის დასაყენებლად შექმენით PIN</string>
+    <string name="g_no">არა</string>
+    <string name="g_yes">დიახ</string>
+    <string name="g_start_date">დაწყების თარიღი</string>
+    <string name="g_start_time">დაწყების დრო</string>
+    <string name="g_duration">ხანგრძლივობა, სთ: წთ</string>
+    <string name="g_rec_scheduled">ჩაწერა დაგეგმილია</string>
+    <string name="g_remind">შეხსენება</string>
+    <string name="g_full_scan">სრული სკანირება</string>
+    <string name="g_unassigned">დაუდგენელი არხები</string>
+    <string name="g_cancel">გაუქმება</string>
+    <string name="g_two_or_more">უნდა იყოს 2 ან მეტი არხი</string>
+    <string name="g_no_channel_in_group">მოცემულ ჯგუფში არხები არ არის</string>
+    <string name="g_no_catchup">არქივი არ არის ხელმისაწვდომი</string>
+    <string name="g_no_info">არ არის ინფორმაცია</string>
+    <string name="g_back_live">პირდაპირ ეთერზე დაბრუნება</string>
+    <string name="g_off">გამორთვა</string>
+    <string name="g_repeat">განმეორება</string>
+    <string name="g_select_groups">აირჩიეთ ჯგუფები</string>
+    <string name="g_on">ჩართვა</string>
+    <string name="g_apply">დასტური</string>
+    <string name="g_prog_desc">პროგრამის აღწერა</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv ვერ გაეშვა: %1$s</string>
+    <string name="ctl_pause">პაუზა</string>
+    <string name="ctl_play">ჩართვა</string>
+    <string name="ctl_live">პირდაპირი ეთერი</string>
+    <string name="ctl_channels">არხები</string>
+    <string name="ctl_more">მეტი პარამეტრი</string>
+    <string name="ctl_next">შემდეგი ეპიზოდი</string>
+    <string name="reload">ნაკადის ხელახლა ჩატვირთვა</string>
+    <string name="ms">%1$d მწმ</string>
+    <string name="p_apply_all">ყველა არხზე გავრცელება</string>
+    <string name="p_cc_note">სუბტიტრები შეიძლება ყოველთვის არ იყოს წარმოდგენილი ხელმისაწვდომი პარამემტრების მიუხედავად</string>
+    <string name="p_cc_all">სუბტიტრების ჩვენება ყველა არხისთვის, თუ ის ხელმისაწვდომია</string>
+    <string name="p_cc_system">სუბტიტრების სისტემური პარამეტრები</string>
+    <string name="p_cc_system_fail">სუბტიტრების სისტემური პარამეტრები მიუწვდომელია</string>
+    <string name="p_cc">დახურული სუბტიტრები</string>
+    <string name="p_mono">მონო</string>
+    <string name="p_stereo">სტერეო</string>
+    <string name="p_dv5_unsupported">ეს ვიდეო არის Dolby Vision პროფილ 5-ში, რომელსაც ეს მოწყობილობა ვერ აჩვენებს.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f მბიტ/წმ</string>
+    <string name="tk_mono">მონო</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">ალტერნატიული</string>
+    <string name="tk_cc">დახურული სუბტიტრები</string>
+    <string name="tk_commentary">კომენტარი</string>
+    <string name="tk_supplementary">დამატებითი</string>
+    <string name="tk_stereo">სტერეო</string>
+    <string name="tk_surround">მოცულობითი ხმა</string>
+    <string name="tk_surround_51">5.1 მოცულობითი ხმა</string>
+    <string name="tk_surround_71">7.1 მოცულობითი ხმა</string>
+    <string name="tk_unknown">უცნობი</string>
+    <string-array name="display_modes">
+        <item>სტანდარტული</item>
+        <item>მთელი ეკრანი</item>
+        <item>გადიდებული</item>
+        <item>გადიდება - 2.35:1</item>
+        <item>შემცირებული</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">ეკრანის დამატება</string>
+    <string name="mv_search_add">ძებნა და დამატება</string>
+    <string name="mv_change">არხის შეცვლა</string>
+    <string name="mv_pause">პაუზა</string>
+    <string name="mv_play">ჩართვა</string>
+    <string name="mv_enlarge">ეკრანის გადიდება</string>
+    <string name="mv_reduce">ეკრანის შემცირება</string>
+    <string name="mv_fullscreen">მთელ ეკრანზე</string>
+    <string name="mv_remove">ეკრანის წაშლა</string>
+    <string name="mv_hint">მენიუს საჩვენებლად დააჭირეთ OK</string>
+    <string name="mv_limit">თქვენს პროვაიდერს შეუძლია შეზღუდოს ერთდროული ჩართვების რაოდენობა</string>
+    <string name="mv_exit">გასასვლელად დააჭირეთ ისევ</string>
+    <string name="p_error">მოხდა შეცდომა</string>
+    <string name="p_code">კოდი %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. ხელახლა ცდა (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d წუთი დარჩა</string>
+    <string name="p_sleep_on">ძილის ტაიმერი ჩართულია</string>
+    <string name="p_sleep_off">ძილის ტაიმერი გამორთულია</string>
+    <string name="live_other_source">იკვრება: %1$s</string>
+    <string name="p_skip_intro">ინტროს გამოტოვება</string>
+    <string name="p_intro">ინტრო</string>
+    <string name="p_intro_start">ინტრო აქ იწყება</string>
+    <string name="p_intro_end">ინტრო აქ მთავრდება</string>
+    <string name="p_intro_clear">ამ სერიალის ინტროს დავიწყება</string>
+    <string name="p_intro_note">სერიალისთვის ერთხელ მოინიშნება, შემდეგ კი „ინტროს გამოტოვება“ ყველა ეპიზოდში იქნება შემოთავაზებული.</string>
+    <string name="p_intro_saved">ინტრო შენახულია ამ სერიალისთვის</string>
+    <string name="p_still_q">ისევ უყურებთ?</string>
+    <string name="p_still_sub">რამდენიმე ეპიზოდი ზედიზედ ჩაირთო. ჩავრთოთ შემდეგი?</string>
+    <string name="p_still_continue">გაგრძელება</string>
+    <string name="p_still_stop">შეჩერება</string>
+    <string name="p_subs_online">სუბტიტრების ონლაინ ძიება</string>
+    <string name="p_subs_searching">სუბტიტრების ძიება…</string>
+    <string name="p_subs_none">სუბტიტრები ვერ მოიძებნა</string>
+    <string name="p_subs_failed">სუბტიტრები მიუწვდომელია: %1$s</string>
+    <string name="p_subs_loaded">სუბტიტრები დაემატა</string>
+    <string name="p_subs_failed_engine">ამ პლეერს სუბტიტრების დამატება არ შეუძლია</string>
+    <string name="p_skip_credits">ტიტრების გამოტოვება</string>
+    <string name="p_skip_recap">შეჯამების გამოტოვება</string>
+    <string name="p_skip_preview">ანონსის გამოტოვება</string>
+    <string name="p_skip_commercial">რეკლამის გამოტოვება</string>
+    <string name="p_intro_share">ამ ნიშნის გაზიარება IntroDB-სთან</string>
+    <string name="p_intro_shared">ნიშანი გაზიარდა IntroDB-სთან, გმადლობთ</string>
+    <string name="p_intro_share_failed">ნიშნის გაზიარება ვერ მოხერხდა: %1$s</string>
+    <string name="p_bg_audio">მხოლოდ ხმა / ფონი</string>
+    <string name="p_bg_channel">დაკვრა</string>
+    <!-- vod -->
+    <string name="all">ყველა</string>
+    <string name="cast">მსახიობები: %1$s</string>
+    <string name="continue_watching">ყურების გაგრძელება</string>
+    <string name="director">რეჟისორი: %1$s</string>
+    <string name="nothing_here">აქ არაფერია</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">ყველა ფილმი</string>
+    <string name="v_all_series">ყველა სერიალი</string>
+    <string name="v_no_movies">ფილმები არ არის</string>
+    <string name="v_no_series">სერიალები არ არის</string>
+    <string name="v_watch">ყურება</string>
+    <string name="v_watch_start">ჩართვა დასაწყისიდან</string>
+    <string name="v_resume">გაგრძელება</string>
+    <string name="v_external">გახსენი გარე პლეიერში</string>
+    <string name="v_trailer">თრეილერის ნახვა</string>
+    <string name="v_trailer_failed">თრეილერის ჩართვა ვერ მოხერხდა</string>
+    <string name="v_add_mylist">ჩემს სიაში დამატება</string>
+    <string name="v_remove_mylist">ჩემი სიიდან ამოღება</string>
+    <string name="v_added_mylist">დამატებულია ჩემს სიაში</string>
+    <string name="v_removed_mylist">ამოღებულია ჩემი სიიდან</string>
+    <string name="v_actors">როლებში:</string>
+    <string name="v_director">რეჟისორი:</string>
+    <string name="v_audio">აუდიო:</string>
+    <string name="v_subs">სუბტიტრები:</string>
+    <string name="v_hm" formatted="false">%d სთ %d მ</string>
+    <string name="v_season">სეზონი</string>
+    <string name="v_hide_group">ჯგუფის დამალვა</string>
+    <string name="v_hide_group_q">გსურთ ჯგუფის დამალვა?</string>
+    <string name="v_hide_group_sub">თქვენ შეგიძლიათ ისევ გამოაჩინოთ ჯგუფი პლეილისტის პარამეტრებიდან</string>
+    <string name="v_sort_playlist">პლეილისტში არსებული თანმიმდევრობით</string>
+    <string name="v_sort_name">სახელის მიხედვით</string>
+    <string name="v_sort_rating">რეიტინგის მიხედვით</string>
+    <string name="v_sort">დახარისხება</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d სეზონი</item>
+        <item quantity="other">%d სეზონები</item>
+    </plurals>
+    <string name="v_new_episodes">ახალი ეპიზოდები</string>
+    <!-- search -->
+    <string name="search_hint">არხები, პროგრამები, ფილმები, სერიალები…</string>
+    <string name="v_search">ძებნა</string>
+    <string name="v_search_speak">თქვით საძიებო ფრაზა</string>
+    <string name="v_search_in">%1$s-ის ძიება</string>
+    <string name="v_search_speak_in">თქვით %1$s-ის საძიებლად</string>
+    <string name="v_search_history">ძიების ისტორია</string>
+    <string name="v_no_history">ისტორია არ არის</string>
+    <string name="v_clear_history_q">გსურთ ისტორიის გასუფთავება?</string>
+    <string name="v_no_results">არაფერი მოიძებნა</string>
+    <string name="v_channels">არხები</string>
+    <string name="v_programs">პროგრამები</string>
+    <string name="v_movies">ფილმები</string>
+    <string name="v_series">სერიალები</string>
+    <string name="v_search_voice">უპირატესობა მიანიჭეთ ხმოვან ძიებას</string>
+    <string name="v_search_show_history">მაჩვენე ძიების ისტორია</string>
+    <string name="v_search_fav_first">ფავორიტი არხების ჩვენება პირველ რიგში</string>
+    <string name="v_search_past">წარსული პროგრამების ჩვენება არქივის გარეშე</string>
+    <string name="v_search_stay">არხების გადართვისას დარჩით საძიებო ეკრანზე</string>
+    <!-- lists -->
+    <string name="mylist">ჩემი სია</string>
+    <string name="mylist_added">დამატებულია ჩემს სიაში</string>
+    <string name="mylist_removed">ამოღებულია ჩემი სიიდან</string>
+    <string name="mylist_toggle">ჩემს სიაში დამატება / ამოშლა</string>
+    <string name="reminder">შეხსენება</string>
+    <string name="reminders">შეხსენება</string>
+    <string name="reminder_added">შეხსენება დამატებულია</string>
+    <string name="reminder_deleted">შეხსენება წაშლილია</string>
+    <string-array name="reminder_actions">
+        <item>ყურება</item>
+        <item>მოგვიანებით ნახვა</item>
+        <item>გაუქმება</item>
+    </string-array>
+    <string name="v_mylist">ჩემი სია</string>
+    <string name="v_history">ისტორია</string>
+    <string name="v_my_tv">ჩემი ტვ პროგრამა</string>
+    <string name="v_my_reminders">ჩემი შეხსენებები</string>
+    <string name="v_my_movies">ჩემი ფილმები</string>
+    <string name="v_my_series">ჩემი სერიალები</string>
+    <string name="v_no_programs">გადაცემის პროგრამა არ არის</string>
+    <string name="v_no_reminders">შეხსენებები არ არის</string>
+    <string name="v_remind_before">პროგრამის დაწყებამდე შეხსენება, წთ</string>
+    <string name="v_delete_reminder_q">წაიშალოს შეხსენება?</string>
+    <string name="v_delete_program_q">წაიშალოს პროგრამა?</string>
+    <string name="v_delete_all_programs_q">წაიშალოს ყველა პროგრამა?</string>
+    <string name="v_remove_history">ისტორიიდან წაშლა</string>
+    <!-- recordings -->
+    <string name="remind">შეხსენება</string>
+    <string name="recordings">ჩანაწერები</string>
+    <string name="record">ჩაწერა</string>
+    <string name="schedule_recording">ჩაწერის დაგეგმვა</string>
+    <string name="recording_scheduled">ჩაწერა დაგეგმილია</string>
+    <string name="recording_running">მიმდინარეობს ჩაწერა</string>
+    <string name="rec_scheduled">დაგეგმილი</string>
+    <string name="rec_running">იწერება</string>
+    <string name="rec_done">დასრულდა</string>
+    <string name="rec_failed">ვერ შესრულდა</string>
+    <string name="rec_stop">ჩაწერის შეწყვეტა</string>
+    <string name="v_no_recordings">ჩანაწერები არ არის</string>
+    <string name="v_recordings">ჩანაწერები</string>
+    <string name="v_rec_folder">ჩანაწერების საქაღალდე</string>
+    <string name="v_rec_before">ჩაწერის დაწყება პროგრამის დაწყებამდე, წთ</string>
+    <string name="v_rec_after">პროგრამის დასრულების შემდეგ ჩაწერის შეწყვეტა, წთ</string>
+    <string name="v_delete_recording_q">წაიშალოს ჩანაწერი?</string>
+    <string name="v_stop_recording">ჩაწერის შეწყვეტა</string>
+    <string name="v_cancel_recording">ჩაწერის გაუქმება</string>
+    <string name="v_cancel_recording_q">გაუქმდეს ჩაწერა?</string>
+    <string name="v_stop">შეწყვეტა</string>
+    <string name="rec_warning">ჩაწერა შეიძლება არ იმუშაოს ყველა არხზე და შეიძლება მოითხოვოს ერთზე მეტი სერვერის კავშირი. თქვენ შეგიძლიათ შეცვალოთ ფაილების ჩაწერის საქაღალდე პარამეტრებში.</string>
+    <string name="rec_warning_ok">ჩაწერა</string>
+    <string name="rec_until_end">ჩაწერა გაგრძელდება პროგრამის დასრულებამდე</string>
+    <string name="rec_one_hour">ჩაწერა გაგრძელდება 1 საათის განმავლობაში</string>
+    <string name="conn_rec_warn">ჩაწერა იკავებს თქვენი ანგარიშის ბოლო თავისუფალ კავშირს: დაკვრა შეიძლება შეწყდეს</string>
+    <!-- settings.general -->
+    <string name="autoplay">ბოლო არხის ჩართვა აპლიკაციის გაშვებისას</string>
+    <string name="st_general">საერთო</string>
+    <string name="restore">მონაცემების აღდგენა</string>
+    <string name="needs_android">საჭიროა Android %1$s</string>
+    <string name="t_boot_start">აპლიკაციის გაშვება Android-ის ჩართვისას</string>
+    <string name="t_wake_start">აპლიკაციის გაშვება ლოდინის რეჟიმიდან გამოსვლისას</string>
+    <string name="t_exit_confirm">გასვლის დადასტურება „უკან“ ღილაკზე მეორედ დაჭერით</string>
+    <string name="t_udp_proxy">UDP პროქსი (მისამართი:პორტი)</string>
+    <string name="t_backup">მონაცემების სარეზერვო ასლი</string>
+    <string name="f_no_folders">საქაღალდეები არ არის</string>
+    <string name="t_pip_home">მთავარი ღილაკის დაჭერით გადართეთ სურათის სურათზე რეჟიმში</string>
+    <string name="fp_storage">მეხსიერება</string>
+    <string name="fp_backup_desc">აირჩიეთ საქაღალდე სარეზერვო ფაილის შესანახად</string>
+    <string name="fp_restore_desc">აირჩიეთ სარეზერვო ფაილი აღდგენისთვის</string>
+    <string name="fp_rec_desc">აირჩიეთ საქაღალდე ჩანაწერების შესანახად</string>
+    <string name="fp_restricted">ფაილურ სისტემაზე წვდომა შეიძლება შეზღუდული იყოს. ასევე შეგიძლიათ გამოიყენოთ სისტემის ამომრჩევი.</string>
+    <string name="fp_restricted_backup">ფაილურ სისტემაზე წვდომა შეიძლება შეზღუდული იყოს. სარეზერვო ასლის ფაილი ასევე შეგიძლიათ გახსნათ ოფციით სისტემის ამომრჩევი ან ფაილების მენეჯერი.</string>
+    <string name="fp_save">შენახვა</string>
+    <string name="fp_select">არჩევა</string>
+    <string name="fp_system">სისტემის ამომრჩევი</string>
+    <string name="fp_no_system">სისტემის ამომრჩევი ვერ მოიძებნა</string>
+    <string name="fp_no_files">ფაილები არ არის</string>
+    <string name="bk_creating">მიმდინარეობს სარეზერვო ასლის შექმნა…</string>
+    <string name="bk_created">სარეზერვო ასლი შეიქმნა</string>
+    <string name="bk_failed">სარეზერვო ასლის შექმნა ვერ მოხერხდა</string>
+    <string name="rs_question">აღვადგინოთ მონაცემები?</string>
+    <string name="rs_message">თქვენი ამჟამინდელი მონაცემები და პარამეტრები შეიცვლება მონაცემებით და პარამეტრებით სარეზერვო ასლიდან. აპლიკაცია გადაიტვირთება აღდგენის პროცესის დასასრულებლად. შეიძლება დაგჭირდეთ მისი ხელით დაწყება.</string>
+    <string name="rs_restore">აღდგენა</string>
+    <string name="rs_restoring">მიმდინარეობს მონაცემების აღდგენა…</string>
+    <string name="rs_done">მონაცემები აღდგენილია</string>
+    <string name="rs_failed">მონაცემების აღდგენა ვერ მოხერხდა</string>
+    <string name="rs_file">სარეზერვო ფაილი</string>
+    <string name="rs_file_desc">შეიყვანეთ სარეზერვო ფაილის ბმული, მაგ. Dropbox-ზე ან Google Drive-ზე, ან აირჩიეთ ადგილობრივი სარეზერვო ფაილი</string>
+    <string name="rs_local">აირჩიეთ ადგილობრივი სარეზერვო საშუალება</string>
+    <string name="t_home_rows">რიგები Android TV-ის მთავარ ეკრანზე</string>
+    <string name="t_home_rows_sub">რჩეულები, ბოლოს ნანახი არხები და დაუსრულებელი ფილმები</string>
+    <string name="fp_setup_smb">SMB-ის დაყენება</string>
+    <string name="fp_setup_sftp">SFTP-ის დაყენება</string>
+    <string name="fp_delete_storage_q">წაიშალოს მეხსიერება?</string>
+    <string name="net_server_name">სერვერის სახელი</string>
+    <string name="net_share">გაზიარებული საქაღალდე</string>
+    <string name="net_domain">დომენი</string>
+    <string name="net_folder">საქაღალდე</string>
+    <string name="net_port">პორტი</string>
+    <string name="net_use_key">შესვლა აპლიკაციის გასაღებით</string>
+    <string name="net_show_key">აპლიკაციის გასაღები</string>
+    <string name="net_key_desc">ამ გასაღებით შესასვლელად დაამატეთ ეს ხაზი სერვერზე თქვენი ანგარიშის ფაილში ~/.ssh/authorized_keys.</string>
+    <string name="net_test">კავშირის შემოწმება</string>
+    <string name="net_testing">მიმდინარეობს დაკავშირება…</string>
+    <string name="net_ok">დაკავშირება წარმატებით დასრულდა</string>
+    <string name="net_failed">დაკავშირება ვერ მოხერხდა: %1$s</string>
+    <string name="net_unreachable">%1$s მიუწვდომელია</string>
+    <string name="net_host_key_q">ენდობით ამ სერვერს?</string>
+    <string name="net_host_key">სერვერი წარმოადგენს ამ %1$s გასაღებს:\n%2$s\nენდეთ მას მხოლოდ იმ შემთხვევაში, თუ ეს თქვენი სერვერის გასაღებია.</string>
+    <string name="net_host_key_changed">გაფრთხილება: ამ სერვერის გასაღები შეიცვალა. ახლა ის წარმოადგენს ამ %1$s გასაღებს:\n%2$s\nშესაძლოა, ვინმე კავშირს ითვალთვალებს. ენდეთ ახალ გასაღებს მხოლოდ იმ შემთხვევაში, თუ იცით, რომ სერვერის გასაღები შეიცვალა.</string>
+    <string name="net_trust">ნდობა</string>
+    <string name="t_pip_leave">სურათი სურათში აპიდან გასვლისას</string>
+    <string name="t_bg_audio">ხმის დაკვრის გაგრძელება ფონურ რეჟიმში</string>
+    <string name="t_bg_audio_sub">დამალული აპით ან გამორთული ეკრანით</string>
+    <!-- settings.playlists -->
+    <string name="catchup">არქივი</string>
+    <string name="t_stalker_settings">Stalker პორტალის პარამეტრები</string>
+    <string name="delete_playlist_q">გსურთ პლეილისტის წაშლა?</string>
+    <string name="delete_playlist_sub">ყველა არხი ამ პლეილისტიდან აღარ იქნება ხელმისაწვდომი</string>
+    <string name="t_update_all">ყველა პლეილისტის განახლება</string>
+    <string name="t_pl_sort">პლეილისტების დახარისხება</string>
+    <string name="t_pl_reorder">პლეილისტების გადაადგილება</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d წყარო</item>
+        <item quantity="other">%d წყაროები</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes-ის პარამეტრები</string>
+    <string name="t_manage_groups">ჯგუფების მართვა</string>
+    <string name="t_update_playlist">პლეილისტის განახლება</string>
+    <string name="t_delete_playlist">პლეილისტის წაშლა</string>
+    <string name="t_cu_type">ტიპი</string>
+    <string name="t_cu_days">ხანგრძლივობა, დღეები</string>
+    <string name="t_cu_offset">დაწყების დროის ცვლა, სთ:წთ:წმ</string>
+    <string name="t_output_format">ნაკადის ფორმატი</string>
+    <string name="t_expiry">მოქმედების ვადა</string>
+    <string name="acc_expired">ანგარიშს ვადა გაუვიდა %1$s</string>
+    <string name="acc_expires">ანგარიშს ვადა გასდის %1$s</string>
+    <string name="acc_status">ანგარიშის სტატუსი: %1$s</string>
+    <string name="t_reorder_groups">ჯგუფების გადაადგილება</string>
+    <string name="t_show_all_groups">ყველა ჯგუფის ჩვენება</string>
+    <string name="t_hide_all_groups">ყველა ჯგუფის დამალვა</string>
+    <string name="t_show_new_groups">ახლად დამატებული ჯგუფების ჩვენება</string>
+    <string-array name="catchup_types">
+        <item>არცერთი</item>
+        <item>ავტომატური</item>
+        <item>Xtream კოდები</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">პროგრამის განახლება</string>
+    <string name="t_manage_sources">წყაროების მართვა</string>
+    <string name="t_sources_priority">შეცვალეთ წყაროების პრიორიტეტი</string>
+    <string name="t_epg_priority">სატელევიზიო პროგრამის წყაროების პრიორიტეტი</string>
+    <string name="t_assigned_sources">მინიჭებული წყაროები</string>
+    <string name="t_unassigned_sources">გამოუყენებელი წყაროები</string>
+    <string name="t_default_named">თავდაპირველი (%1$s)</string>
+    <string name="t_default_src">(თავდაპირველი)</string>
+    <string name="t_add_source">წყაროს დამატება</string>
+    <string name="t_epg_sources_note">EPG წყაროები პლეილისტის პარამეტრებში უნდა მიენიჭოს</string>
+    <string name="t_source_name">წყაროს სახელი</string>
+    <string name="t_time_offset">დროის ცვლა, სთ:წთ</string>
+    <string name="t_default_source">თავდაპირველი წყარო</string>
+    <string name="t_delete_source">წყაროს წაშლა</string>
+    <string name="t_cannot_delete_default">პლეილისტის საკუთარი პროგრამის წაშლა შეუძლებელია</string>
+    <string name="t_epg_past_days">პროგრამის შესანახი წარსული დღეები</string>
+    <string name="t_store_desc">პროგრამების აღწერების შენახვა</string>
+    <string name="t_epg_on_playlist">განახლება პლეილისტების შეცვლისას</string>
+    <string name="t_clear_epg">პროგრამის გასუფთავება</string>
+    <string name="t_last_update">ბოლო განახლების სტატუსი</string>
+    <string name="t_epg_status">სატელევიზიო პროგრამა განახლდა %1$d არხებისთვის %2$s</string>
+    <string name="t_no_guide">არხები გიდის გარეშე</string>
+    <string name="t_no_guide_none">ყველა არხს აქვს გიდი</string>
+    <!-- settings.appearance -->
+    <string name="layout">განლაგება</string>
+    <string-array name="layouts">
+        <item>ავტომატური</item>
+        <item>ტელევიზია</item>
+        <item>მობილური</item>
+    </string-array>
+    <string name="t_pl_group_all">არხების დააჯგუფება პლეილისტების მიხედვით „ყველა პლეილისტი\"-ს კატეგორიაში</string>
+    <string name="t_logos">ლოგოები</string>
+    <string name="t_language">ენა</string>
+    <string name="t_text_size">ტექსტის ზომა</string>
+    <string name="t_theme_colors">ფერთა თემა</string>
+    <string name="t_ui_alpha">მომხმარებლის ინტერფეისის გამჭვირვალობა, %</string>
+    <string name="t_system">სისტემა</string>
+    <string-array name="text_sizes">
+        <item>პატარა</item>
+        <item>საშუალო</item>
+        <item>დიდი</item>
+        <item>ძალიან დიდი</item>
+    </string-array>
+    <string name="t_bg_color">ფონის ფერი</string>
+    <string name="t_highlight_color">აქცენტის ფერი</string>
+    <string name="t_selected_text_color">შერჩევის ფერი</string>
+    <string name="t_channel_sort">არხების დახარისხება</string>
+    <string name="t_preview">გადახედვა</string>
+    <string name="t_name_editor">არხების სახელების რედაქტორი</string>
+    <string name="t_show_numbers">არხის ნომრების ჩვენება</string>
+    <string name="t_show_names">არხების სახელების ჩვენება</string>
+    <string name="t_two_line_names">არხების სახელები ორ ხაზზე</string>
+    <string name="t_show_catchup_icon">არქივის ხატულის ჩვენება არხების სიაში</string>
+    <string name="t_highlight_current_channel">მიმდინარე არხის სხვა ფერით გამოყოფა</string>
+    <string name="t_two_line_titles">პროგრამების სათაურები ორ ხაზზე</string>
+    <string name="t_highlight_now">მიმდინარე პროგრამების გამოყოფა</string>
+    <string name="t_highlight_progress_only">მხოლოდ პროგრესის გამოყოფა</string>
+    <string name="t_now_indicator">მიმდინარე დროის ინდიკატორის ჩვენება</string>
+    <string name="t_animated_scroll">არხების ანიმირებული გადახვევა</string>
+    <string name="t_stay_on_guide">TV პროგრამაში დარჩენა არხის შეცვლისას გადაფარვის რეჟიმში</string>
+    <string name="t_back_to_now">„უკან“ ღილაკით მიმდინარე პროგრამებზე დაბრუნება</string>
+    <string name="t_keep_time">დროის შენარჩუნება არხის შეცვლისას</string>
+    <string name="t_info_panel">საინფორმაციო პანელი</string>
+    <string name="t_history_recent">ისტორია / ბოლო არხები</string>
+    <string name="t_menu">მენიუ</string>
+    <string name="t_clock">საათი</string>
+    <string name="t_panels_timeout">პანელების შეყოვნება, წმ</string>
+    <string name="t_black_on_zap">შავი ეკრანის ჩვენება არხის გადართვისას</string>
+    <string name="t_highlight_now_color">მიმდინარე პროგრამების ფერით გამოყოფა</string>
+    <string name="t_dim_past">წარსული პროგრამების დაბნელება</string>
+    <string name="t_overlay_mode">გადაფარვის რეჟიმი</string>
+    <string name="t_show_programs">პროგრამების ჩვენება</string>
+    <string name="t_show_description">პროგრამის აღწერის ჩვენება</string>
+    <string name="t_autoplay_channels">არხების ავტომატური დაკვრა</string>
+    <string name="t_stay_on_list">სიაში დარჩენა არხის შეცვლისას</string>
+    <string name="t_preview_mode">გადახედვის რეჟიმი</string>
+    <string name="t_animated_transition">ანიმაციური გადასვლა</string>
+    <string name="t_info_on_zap">ინფო პანელის ჩვენება ქვემოთ არხის შეცვლისას</string>
+    <string name="t_show_time">დროის ჩვენება</string>
+    <string name="t_show_date">თარიღის ჩვენება საათზე</string>
+    <string name="t_show_playlist_group">პლეილისტის და ჯგუფის სახელის ჩვენება</string>
+    <string name="t_desc_on_zap_only">აღწერის ჩვენება მხოლოდ არხის შეცვლისას</string>
+    <string name="t_media_props">მედია ინფორმაციის ჩვენება</string>
+    <string name="t_resolution_labels">ვიდეოს გარჩევადობის ჩვენება ნიშნულების ნაცვლად</string>
+    <string name="t_history_days">ისტორიის დღეები</string>
+    <string name="t_history_delay">დაყოვნება ისტორიაში დამატებამდე, წმ</string>
+    <string name="t_show_current_programs">მიმდინარე პროგრამების ჩვენება</string>
+    <string name="t_past_without_catchup">წარსული პროგრამების ჩვენება არქივის გარეშე</string>
+    <string name="t_recent_count">ბოლო არხების რაოდენობა</string>
+    <string name="t_recent_delay">დაყოვნება ბოლოს ნანახი არხების დამატებამდე, წმ</string>
+    <string name="t_reorder_buttons">ღილაკების გადაადგილება</string>
+    <string name="t_visible_buttons">ხილული ღილაკები</string>
+    <string name="t_hidden_buttons">დამალული ღილაკები</string>
+    <string name="t_position">პოზიცია</string>
+    <string name="t_ui_alpha_short">გამჭირვალობა</string>
+    <string name="t_cat_all_playlists">კატეგორიის „ყველა პლეილისტი“ ჩვენება</string>
+    <string name="t_cat_favorites">კატეგორიის „რჩეულები“ ჩვენება</string>
+    <string name="t_cat_all_channels">კატეგორიის „ყველა არხი“ ჩვენება</string>
+    <string name="t_fuzzy_logo_match">ლოგოს ფაილების არაზუსტი შესაბამისობა</string>
+    <string name="t_clear_logo_cache">ლოგოების ქეშის გასუფთავება</string>
+    <string name="t_white">თეთრი</string>
+    <string-array name="channel_sort">
+        <item>პლეილისტის თანმიმდევრობა</item>
+        <item>სახელის მიხედვით</item>
+        <item>ნომრის მიხედვით</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>ზევით მარჯვნივ</item>
+        <item>ზევით მარცხნივ</item>
+        <item>ქვემოთ მარჯვნივ</item>
+        <item>ქვემოთ მარცხნივ</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>დაბალი</item>
+        <item>საშუალო</item>
+        <item>მაღალი</item>
+    </string-array>
+    <string name="t_logos_priority_note">აირჩიეთ გსურთ უპირატესობა მიანიჭოთ პლეილისტში მითითებულ ლოგოებს, ლოგოებს ადგილობრივი საქაღალდიდან ან ლოგოებს, რომლებიც მითითებულია სატელევიზიო პროგრამაში. თქვენ შეგიძლიათ უგულებელყოთ ლოგოების პრიორიტეტი ცალკეული პლეილისტისთვის მის პარამეტრებში.</string>
+    <string name="t_logos_cache_cleared">ლოგოს ქეში გასუფთავებულია</string>
+    <string name="t_clean_names">არხების სახელების გასუფთავება</string>
+    <string name="t_clean_names_sub">ქვეყნის პრეფიქსებისა და ხარისხის ნიშნების გარეშე: „FR| TF1 FHD“ გამოჩნდება როგორც „TF1“</string>
+    <!-- settings.player -->
+    <string name="buffer">მაქსიმალური ბუფერი</string>
+    <string name="exo_fallback">mpv-ზე გადართვა, როცა ExoPlayer ვერ ახერხებს დეკოდირებას</string>
+    <string name="player_engine">ვიდეო პლეიერი</string>
+    <string name="seconds">%1$d წმ</string>
+    <string-array name="aspects">
+        <item>მორგება</item>
+        <item>შევსება (ჩამოჭრა)</item>
+        <item>გაჭიმვა</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">წინასწარი ჩატვირთვა დაკვრამდე</string>
+    <string name="rebuffer">წინასწარი ჩატვირთვა შეფერხების შემდეგ</string>
+    <string name="st_buffer">ბუფერიზაცია</string>
+    <string name="afr">კადრების ავტომატური სიხშირე (AFR)</string>
+    <string name="t_buffer">ბუფერი</string>
+    <string name="t_hardware">აპარატურული</string>
+    <string name="t_software">პროგრამული</string>
+    <string name="t_audio_decoder">აუდიო დეკოდერი</string>
+    <string name="t_video_decoder">ვიდეო დეკოდერი</string>
+    <string name="t_surround">მოცულობითი აუდიო ბილიკის ნაგულისხმევად არჩევა</string>
+    <string name="t_passthrough">აუდიო გატარება</string>
+    <string name="t_tunneling">გვირაბიანი დაკვრა</string>
+    <string name="t_external_player">გარე პლეიერის გამოყენება</string>
+    <string name="t_time_jumps">დროში გადახტომები</string>
+    <string-array name="buffer_presets">
+        <item>არცერთი</item>
+        <item>პატარა</item>
+        <item>საშუალო</item>
+        <item>დიდი</item>
+        <item>ძალიან დიდი</item>
+    </string-array>
+    <string name="t_buffer_note">ბუფერის ზომა განსაზღვრავს, რამდენი ვიდეო უნდა ჩამოიტვირთოს დაკვრის დაწყებამდე. გაზარდეთ, თუ ბუფერიზაცია ხშირად ხდება. ამან შეიძლება შეანელოს არხების გადართვა.</string>
+    <string name="t_audio_dec_note">სცადეთ პროგრამული აუდიო დეკოდერი, თუ აპარატურულთან პრობლემები გაქვთ.</string>
+    <string name="t_video_dec_note">სცადეთ პროგრამული ვიდეო დეკოდერი, თუ აპარატურულთან პრობლემები გაქვთ.</string>
+    <string name="t_afr_live">AFR-ის ჩართვა პირდაპირი ეთერისთვის</string>
+    <string name="t_afr_vod">AFR-ის ჩართვა VOD-ისთვის</string>
+    <string name="t_afr_refresh">ეკრანის განახლების სიხშირის შეცვლა</string>
+    <string name="t_afr_5060">განახლების სიხშირის შეცვლა მხოლოდ 50/60 FPS-ისთვის</string>
+    <string name="t_afr_resolution">ეკრანის გარჩევადობის შეცვლა</string>
+    <string name="t_afr_delay">შეფერხება გადართვამდე, წმ</string>
+    <string name="t_afr_note">ჩართეთ, თუ გსურთ, რომ ტელევიზორის განახლების სიხშირე ვიდეო ნაკადს მიჰყვებოდეს. დაკვრა შეიძლება უფრო გლუვი გახდეს. ზოგიერთი მოწყობილობა არ არის თავსებადი.</string>
+    <string name="t_jump_bar_back">გადახტომა პროგრესის ზოლზე (უკან)</string>
+    <string name="t_jump_bar_fwd">გადახტომა პროგრესის ზოლზე (წინ)</string>
+    <string name="t_jump_rw">დროში გადახტომა RW ღილაკით</string>
+    <string name="t_jump_ff">დროში გადახტომა FF ღილაკით</string>
+    <string name="t_n_min">%1$d წუთი</string>
+    <string name="t_n_sec">%1$d წამი</string>
+    <string-array name="external_player">
+        <item>არა</item>
+        <item>დიახ</item>
+        <item>მხოლოდ VOD</item>
+    </string-array>
+    <string name="t_live_failover">იგივე არხი სხვა დასაკრავი სიიდან</string>
+    <string name="t_live_failover_sub">როცა არხი განმეორებითი ცდების შემდეგაც არ მუშაობს</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">გადახვევის პარამეტრები</string>
+    <string name="t_rc_rwff">RW/FF/პაუზა ღილაკების გამოყენება გადახვევისთვის/პაუზისთვის არქივის ყურებისას</string>
+    <string name="t_rc_rw_live">RW ღილაკის გამოყენება არქივის პირდაპირ ეთერში გადასახვევად</string>
+    <string name="t_rc_lr">მარცხნივ/მარჯვნივ ღილაკების გამოყენება გადასახვევად არქივის ყურებისას</string>
+    <string name="t_rc_left_live">მარცხნივ ღილაკის გამოყენება არქივის პირდაპირ ეთერში გადასახვევად</string>
+    <string name="t_rc_ud">ქვემოთ/ზემოთ ღილაკების გამოყენება გადასახვევად არქივის ყურებისას</string>
+    <string name="t_rc_down_live">ქვემოთ ღილაკის გამოყენება არქივის პირდაპირ ეთერში გადასახვევად</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">ხანგრძლივი OK</string>
+    <string name="km_k_back">უკან</string>
+    <string name="km_k_long_back">ხანგრძლივი უკან</string>
+    <string name="km_k_left">მარცხნივ</string>
+    <string name="km_k_long_left">ხანგრძლივი მარცხნივ</string>
+    <string name="km_k_right">მარჯვნივ</string>
+    <string name="km_k_long_right">ხანგრძლივი მარჯვნივ</string>
+    <string name="km_k_up">ზემოთ</string>
+    <string name="km_k_long_up">ხანგრძლივი ზემოთ</string>
+    <string name="km_k_down">ქვემოთ</string>
+    <string name="km_k_long_down">ხანგრძლივი ქვემოთ</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">ხმის აწევა</string>
+    <string name="km_k_vol_down">ხმის დაწევა</string>
+    <string name="km_k_mute">უხმო რეჟიმი</string>
+    <string name="km_k_menu">მენიუ</string>
+    <string name="km_k_long_menu">ხანგრძლივი მენიუ</string>
+    <string name="km_k_play">ჩართვა/პაუზა</string>
+    <string name="km_k_long_play">ხანგრძლივი ჩართვა/პაუზა</string>
+    <string name="km_k_stop">შეჩერება</string>
+    <string name="km_k_rw">გადახვევა უკან (RW)</string>
+    <string name="km_k_ff">გადახვევა წინ (FF)</string>
+    <string name="km_k_record">ჩაწერა</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">ინფო</string>
+    <string name="km_k_guide">გზამკვლევი</string>
+    <string name="km_k_red">წითელი</string>
+    <string name="km_k_green">მწვანე</string>
+    <string name="km_k_yellow">ყვითელი</string>
+    <string name="km_k_blue">ლურჯი</string>
+    <string name="km_restore">პირვანდელ მდგომარეობაში აღდგენა</string>
+    <string name="km_a_ignore">იგნორირება</string>
+    <string name="km_a_watch">არხის ყურება</string>
+    <string name="km_a_watch_start">თავიდან დაწყება</string>
+    <string name="km_a_external">გახსენი გარე პლეიერში</string>
+    <string name="km_a_menu">მენიუს ჩვენება</string>
+    <string name="km_a_groups">ჯგუფების ჩვენება</string>
+    <string name="km_a_desc">პროგრამის აღწერილობის ჩვენება</string>
+    <string name="km_a_prev_progs">გადადით წინა პროგრამებზე</string>
+    <string name="km_a_next_progs">გადადით შემდეგ პროგრამებზე</string>
+    <string name="km_a_page_up">გვერდის გადახვევა არხების ზემოთ</string>
+    <string name="km_a_page_down">გვერდის გადახვევა არხების ქვემოთ</string>
+    <string name="km_a_search">ძებნა</string>
+    <string name="km_a_settings">პარამეტრები</string>
+    <string name="km_a_ch_options">არხის პარამეტრები</string>
+    <string name="km_a_group_options">ჯგუფის პარამეტრები</string>
+    <string name="km_a_movies">ფილმები</string>
+    <string name="km_a_series">სერიალები</string>
+    <string name="km_a_recordings">ჩანაწერები</string>
+    <string name="km_a_custom_rec">მორგებული ჩაწერა</string>
+    <string name="km_a_mylist">ჩემი სია</string>
+    <string name="km_a_fav">რჩეულის სტატუსის შეცვლა</string>
+    <string name="km_a_fav_manage">რჩეულების მართვა</string>
+    <string name="km_a_lock_manage">ბლოკირების მართვა</string>
+    <string name="km_a_vis_manage">ხილვადობის მართვა</string>
+    <string name="km_a_reorder">არხების გადაადგილება</string>
+    <string name="km_a_copy">არხების დაკოპირება</string>
+    <string name="km_a_to_player">პლეიერში დაბრუნება</string>
+    <string name="km_a_to_now">მიმდინარე პროგრამებზე დაბრუნება</string>
+    <string name="km_a_back">უკან დაბრუნება</string>
+    <string name="km_a_exit">გასვლა</string>
+    <string name="km_a_guide_ov">სატელევიზიო გზამკვლევის ჩვენება გადაფარვის რეჟიმში</string>
+    <string name="km_a_guide_groups_ov">სატელევიზიო გზამკვლევის ჯგუფების ჩვენება გადაფარვის რეჟიმში</string>
+    <string name="km_a_guide_pv">სატელევიზიო გზამკვლევის ჩვენება გადახედვის რეჟიმში</string>
+    <string name="km_a_guide_groups_pv">სატელევიზიო გზამკვლევის ჯგუფების ჩვენება გადახედვის რეჟიმში</string>
+    <string name="km_a_list_ov">არხების სიის ჩვენება გადაფარვის რეჟიმში</string>
+    <string name="km_a_list_groups_ov">არხების სიის ჯგუფების ჩვენება გადაფარვის რეჟიმში</string>
+    <string name="km_a_list_pv">არხების სიის ჩვენება გადახედვის რეჟიმში</string>
+    <string name="km_a_list_groups_pv">არხების სიის ჯგუფების ჩვენება გადახედვის რეჟიმში</string>
+    <string name="km_a_info_ctrl">საინფორმაციო პანელის და მართვის პანელის ჩვენება</string>
+    <string name="km_a_info">საინფორმაციო პანელის ჩვენება</string>
+    <string name="km_a_ctrl">მართვის პანელის ჩვენება</string>
+    <string name="km_a_next_ch">შემდეგი არხის ჩართვა</string>
+    <string name="km_a_prev_ch">წინა არხის ჩართვა</string>
+    <string name="km_a_recent_ch">ბოლოს ნანახი არხის ჩართვა</string>
+    <string name="km_a_info_next">შემდეგი არხის საინფორმაციო პანელის ჩვენება</string>
+    <string name="km_a_info_prev">წინა არხის საინფორმაციო პანელის ჩვენება</string>
+    <string name="km_a_press_ok">არხის ჩასართავად დააჭირეთ OK-ს</string>
+    <string name="km_a_vol_up">ხმის აწევა</string>
+    <string name="km_a_vol_down">ხმის დაწევა</string>
+    <string name="km_a_mute">ხმის ჩართვა/გამორთვა</string>
+    <string name="km_a_play_pause">ჩართვა/პაუზა</string>
+    <string name="km_a_stop">დაკვრის შეწყვეტა</string>
+    <string name="km_a_restart">მიმდინარე პროგრამის თავიდან ყურება</string>
+    <string name="km_a_live">პირდაპირ ეთერში გადასვლა</string>
+    <string name="km_a_history">ისტორია</string>
+    <string name="km_a_rec">ჩაწერის დაწყება/შეწყვეტა</string>
+    <string name="km_a_multiview">მულტი-ხედვა</string>
+    <string name="km_a_pip">სურათი-სურათში</string>
+    <string name="km_a_video_tracks">ვიდეო ბილიკები</string>
+    <string name="km_a_audio_tracks">აუდიო ბილიკები</string>
+    <string name="km_a_audio_offset">აუდიო დაბალანსება</string>
+    <string name="km_a_subtitles">სუბტიტრები</string>
+    <string name="km_a_display">ჩვენების რეჟიმი</string>
+    <string name="km_a_sleep">ძილის ტაიმერი</string>
+    <string name="km_restore_q">აღდგეს პირვანდელ მდგომარეობაში?</string>
+    <string name="km_restore_msg">თქვენ დაკარგავთ დისტანციური მართვის კონფიგურაციებს</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">შეიყვანეთ PIN</string>
+    <string name="pin_wrong">PIN არასწორია. კიდევ სცადეთ.</string>
+    <string name="pin_new">შეიყვანეთ ახალი PIN</string>
+    <string name="t_change_pin">PIN კოდის შეცვლა</string>
+    <string name="t_pin_method">PIN-ის შეყვანის მეთოდი</string>
+    <string name="t_keyboard">კლავიატურა</string>
+    <string name="t_pin_keep">არ მოითხოვოს პინ-კოდი განბლოკვის შემდეგ</string>
+    <string name="t_pin_only_channels">არ არის საჭირო მხოლოდ არხებისთვის</string>
+    <string name="t_pin_required_for">PIN საჭიროა</string>
+    <string name="t_pin_playlists">პარამეტრები | პლეილისტები</string>
+    <string name="t_pin_epg">პარამეტრები | სატელევიზიო პროგრამა (EPG)</string>
+    <string-array name="pin_keep">
+        <item>ყოველთვის მოითხოვოს</item>
+        <item>დაუბლოკავ არხზე გადართვამდე</item>
+        <item>შემდეგი აპლიკაციის დაწყებამდე</item>
+    </string-array>
+    <string name="pin_current">შეიყვანეთ მიმდინარე PIN</string>
+    <string name="pin_confirm">დაადასტურეთ PIN</string>
+    <string name="pin_mismatch">PIN არ ემთხვევა. კიდევ სცადეთ.</string>
+    <string name="pin_blocked">თქვენ არასწორად შეიყვანეთ PIN 5-ჯერ. ხელახლა სცადეთ %d წამში.</string>
+    <string name="t_pin_picker">ამომრჩევი</string>
+    <string name="p_channel_options">არხის პარამეტრები</string>
+    <string name="p_group_options">ჯგუფის პარამეტრები</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">ჩანაწერი</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">ფავორიტი არხების ჩვენება პირველ რიგში</string>
+    <string name="t_search_history">მაჩვენე ძიების ისტორია</string>
+    <string name="t_search_past">წარსული პროგრამების ჩვენება არქივის გარეშე</string>
+    <string name="t_voice_search">უპირატესობა მიანიჭეთ ხმოვან ძიებას</string>
+    <string name="t_default_action">საწყისი მოქმედება</string>
+    <string name="t_popup_timeout">Popup ფანჯრის შეყოვნება, წმ</string>
+    <string name="t_wake_sleep">ძილის რეჟიმიდან გამოსვლა</string>
+    <string name="t_vod_next">შემდეგი ეპიზოდის ავტომატური ჩართვა</string>
+    <string name="t_search_stay">არხების გადართვისას დარჩით საძიებო ეკრანზე</string>
+    <string name="t_still_watching">3 ეპიზოდის შემდეგ კითხვა „ისევ უყურებთ?“</string>
+    <string name="t_api_keys">API გასაღებები</string>
+    <string name="t_api_keys_note">არასავალდებულოა და გამორთულია, სანამ ცარიელია. თქვენი საკუთარი TMDB, OMDb ან OpenSubtitles გასაღებით, თქვენ მიერ გახსნილი სათაურები იქ მოიძებნება დამატებითი ინფორმაციისა და სუბტიტრებისთვის.</string>
+    <string name="t_auto_skip">ინტროების, შეჯამებებისა და ანონსების ავტომატური გამოტოვება</string>
+    <string name="t_online_segments">გამოსატოვებელი ნაწილების ონლაინ ძიება (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">ვერსია</string>
+    <string name="a_auto_update">აპლიკაციის ავტომატური განახლება</string>
+    <string name="a_privacy">კონფიდენციალურობის პოლიტიკა</string>
+    <string name="a_device_name">მოწყობილობის სახელი</string>
+    <string name="a_license">ლიცენზია</string>
+    <string name="a_author">ავტორი</string>
+    <!-- wizard -->
+    <string name="wz_type">პლეილისტის ტიპი</string>
+    <string name="wz_next">შემდეგი</string>
+    <string name="wz_back">წინა</string>
+    <string name="wz_server">სერვერის მისამართი</string>
+    <string name="wz_include_live">მოიცავს სატელევიზიო არხებს</string>
+    <string name="wz_include_vod">მოიცავს VOD</string>
+    <string name="wz_m3u_address">პლეილისტის მისამართი</string>
+    <string name="wz_loading">მუშავდება…</string>
+    <string name="wz_failed">შეცდომა</string>
+    <string name="wz_loaded">პლეილისტი დამუშავებულია</string>
+    <string name="wz_channels">არხები: %1$d</string>
+    <string name="wz_movies">ფილმები: %1$d</string>
+    <string name="wz_series">სერიალები: %1$d</string>
+    <string name="wz_name">პლეილისტის სახელი</string>
+    <string name="wz_apply">დასტური</string>
+    <string name="wz_m3u">M3U პლეილისტი</string>
+    <string name="wz_enter_url">ჩაწერე მისამართი</string>
+    <string name="wz_paste">ჩასმა ბუფერიდან</string>
+    <string name="wz_paste_playlist_url">ჩასვით პლეილისტის მისამართი</string>
+    <string name="wz_paste_playlist_url_sub">შეგიძლიათ შეცვალოთ პლეილისტის URL, თუ მისი ფორმატი მსგავსია</string>
+    <string name="wz_use_default_source">ნაგულისხმევი წყაროს გამოყენება</string>
+    <string name="wz_tv_list">ტვ პლეილისტი</string>
+    <string name="wz_vod_list">VOD პლეილისტი (სატელევიზიო არხების გარეშე)</string>
+    <string name="wz_local">აირჩიეთ ადგილობრივი პლეილისტი</string>
+    <string name="wz_failed_sub">პლეილისტის დამუშავებისას მოხდა შეცდომა. დარწმუნდით, რომ შეიყვანეთ სწორი მონაცემები და შეამოწმეთ თქვენი ინტერნეტ კავშირი.</string>
+    <string name="wz_epg_url">სატელევიზიო პროგრამის მისამართი</string>
+    <string name="wz_epg_sub">შეიყვანეთ სატელევიზიო პროგრამის მისამართი პლეილისტისთვის. თქვენ შეგიძლიათ დაამატოთ ან შეცვალოთ იგი მოგვიანებით პარამეტრებში. მხარდაჭერილია მხოლოდ XMLTV ფორმატი.</string>
+    <string name="wz_continue">გაგრძელება</string>
+    <string name="wz_m3u_desc">დასაკრავი სიის ბმული ან ამ მოწყობილობის ფაილი</string>
+    <string name="wz_xtream_desc">თქვენი პროვაიდერის სერვერი, მომხმარებელი და პაროლი</string>
+    <string name="wz_stalker_desc">პორტალის მისამართი და მიმღების MAC მისამართი</string>
+    <string name="wz_jellyfin_desc">თქვენი ფილმები და სერიალები Jellyfin სერვერიდან</string>
+    <string name="wz_required">სავალდებულოა</string>
+    <string name="wz_pick_one">აირჩიეთ ერთი მაინც</string>
+    <string name="wz_m3u_or_file">შეიყვანეთ მისამართი ან აირჩიეთ ფაილი</string>
+    <string name="wz_step">ნაბიჯი %1$d / %2$d</string>
+    <string name="wz_show_password">პაროლის ჩვენება</string>
+    <string name="wz_hide_password">პაროლის დამალვა</string>
+    <string name="wz_clear">გასუფთავება</string>
+    <!-- dialogs -->
+    <string name="f_all_files">აპლიკაციის გამართულად მუშაობისთვის, ნება მიეცით %s-ს ჰქონდეს წვდომა ყველა ფაილზე</string>
+    <string name="r_watch_later">მოგვიანებით ნახვა</string>
+    <string name="r_dismiss">გაუქმება</string>
+    <string name="dont_show_again">მეტჯერ აღარ მაჩვენო</string>
+    <string name="exact_alarms_q">აპლიკაციის გამართულად მუშაობისთვის, ნება მიეცით Teluma-ს დააყენოს მაღვიძარები და შეხსენებები</string>
+    <string name="overlay_q">აპლიკაციის გამართულად მუშაობისთვის, ნება მიეცით Teluma-ს გამოჩნდეს ზემოდან სხვა აპლიკაციებზე</string>
+    <!-- sport -->
+    <string name="sport">სპორტი</string>
+    <string name="sp_all">ყველა სპორტი</string>
+    <string name="sp_my_teams">ჩემი გუნდები</string>
+    <string name="sp_scores_yesterday">გუშინდელი შედეგები</string>
+    <string name="sp_scores_today">დღევანდელი შედეგები</string>
+    <string name="sp_scores_tomorrow">ხვალინდელი თამაშები</string>
+    <string name="sp_live">პირდაპირი ეთერი</string>
+    <string name="sp_later">დღეს მოგვიანებით</string>
+    <string name="sp_in_guide">TV პროგრამაში</string>
+    <string name="sp_others">სხვა</string>
+    <string name="sp_scores">შედეგები</string>
+    <string name="sp_football">ფეხბურთი</string>
+    <string name="sp_rugby">რაგბი</string>
+    <string name="sp_tennis">ჩოგბურთი</string>
+    <string name="sp_motor">ავტოსპორტი</string>
+    <string name="sp_basketball">კალათბურთი</string>
+    <string name="sp_hockey">ყინულის ჰოკეი</string>
+    <string name="sp_american_football">ამერიკული ფეხბურთი</string>
+    <string name="sp_baseball">ბეისბოლი</string>
+    <string name="sp_cycling">ველოსპორტი</string>
+    <string name="sp_golf">გოლფი</string>
+    <string name="sp_combat">საბრძოლო სპორტი</string>
+    <string name="sp_handball">ხელბურთი</string>
+    <string name="sp_volleyball">ფრენბურთი</string>
+    <string name="sp_athletics">მძლეოსნობა</string>
+    <string name="sp_winter">ზამთრის სპორტი</string>
+    <string name="sp_other">სხვა სპორტი</string>
+    <string name="sp_l_f1">ფორმულა 1</string>
+    <string name="sp_l_tests">რაგბის სატესტო მატჩები</string>
+    <string name="sp_l_rwc">რაგბის მსოფლიო თასი</string>
+    <string name="sp_showing">აჩვენებს</string>
+    <string name="sp_maybe">შესაძლოა</string>
+    <string name="sp_no_channel">არხი ვერ მოიძებნა</string>
+    <string name="sp_showing_on">აჩვენებს: %s</string>
+    <string name="sp_maybe_on">შესაძლოა: %s</string>
+    <string name="sp_no_channel_long">როგორც ჩანს, თქვენი არცერთი არხი ამ თამაშს არ აჩვენებს.</string>
+    <string name="sp_final">დასრულდა</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">დღის დარჩენილ ნაწილში TV პროგრამაში სპორტი არ არის</string>
+    <string name="sp_empty_mine">თქვენი გუნდებისთვის არაფერია. გამოიწერეთ გუნდი მისი თამაშიდან (ხანგრძლივი OK) ან „პარამეტრები › სპორტი“ განყოფილებაში.</string>
+    <string name="sp_empty_scores">ამ დღეს თქვენს ლიგებში თამაშები არ არის</string>
+    <string name="sp_scores_failed">ზოგიერთი შედეგის განახლება ვერ მოხერხდა</string>
+    <string name="sp_loading">იტვირთება…</string>
+    <string name="sp_watch_on">ყურება: %s</string>
+    <string name="sp_follow">გამოწერა: %s</string>
+    <string name="sp_unfollow">გამოწერის გაუქმება: %s</string>
+    <string name="sp_followed">გამოწერილია: %s</string>
+    <string name="sp_unfollowed">გამოწერა გაუქმდა: %s</string>
+    <string name="sp_channels">არხები</string>
+    <string name="sp_settings_scores">შედეგები და განრიგი ინტერნეტიდან</string>
+    <string name="sp_settings_privacy">ჩამოტვირთავს საჯარო შედეგებს და განრიგს ESPN-დან თქვენ მიერ არჩეული ლიგებისთვის, გუშინდელიდან ხვალინდელამდე, მხოლოდ მაშინ, როცა „სპორტი“ ეკრანზეა. ESPN ამ დროს ხედავს თქვენს IP მისამართს, აპლიკაციის ვერსიას და რომელ ლიგებსა და დღეებს ათვალიერებთ. თქვენი პლეილისტების ან არხების შესახებ არაფერი იგზავნება.</string>
+    <string name="sp_settings_leagues">ლიგები</string>
+    <string name="sp_settings_leagues_n">არჩეულია %d</string>
+    <string name="sp_settings_teams">რჩეული გუნდები</string>
+    <string name="sp_settings_teams_none">არცერთი</string>
+    <string name="sp_settings_add_team">გუნდის დამატება</string>
+    <string name="sp_settings_team_name">გუნდის სახელი, როგორც TV პროგრამებში წერია</string>
+    <string name="sp_settings_remove_team_q">გავაუქმოთ %s-ის გამოწერა?</string>
+    <string name="sp_settings_remove">წაშლა</string>
+    <string name="sp_settings_show_menu">სპორტის ჩვენება მთავარ მენიუში</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin სერვერი</string>
+    <string name="jf_looking">ვეძებთ Jellyfin სერვერებს თქვენს ქსელში…</string>
+    <string name="jf_none_found">არცერთმა სერვერმა არ უპასუხა. იმავე ქსელშია? შეგიძლიათ მისამართი ხელით შეიყვანოთ.</string>
+    <string name="jf_type_address">მისამართის შეყვანა</string>
+    <string name="jf_type_address_sub">მაგალითად, 192.168.1.10:8096</string>
+    <string name="jf_search_again">ხელახლა ძიება</string>
+    <string name="jf_checking">მოწმდება სერვერი…</string>
+    <string name="jf_no_server_at">%1$s-ზე Jellyfin სერვერი არ არის (%2$s)</string>
+    <string name="jf_sign_in">Jellyfin-ში შესვლა</string>
+    <string name="jf_quick">სწრაფი კავშირი</string>
+    <string name="jf_quick_sub">შეიყვანეთ კოდი Jellyfin-ში ტელეფონზე: აქ პაროლის აკრეფა არ დაგჭირდებათ</string>
+    <string name="jf_user_password">მომხმარებლის სახელი და პაროლი</string>
+    <string name="jf_quick_note">Jellyfin-ში ტელეფონზე ან კომპიუტერზე: თქვენი პროფილი &gt; სწრაფი კავშირი, შემდეგ შეიყვანეთ ეს კოდი.</string>
+    <string name="jf_waiting">ველოდებით…</string>
+    <string name="jf_quick_off">სწრაფი კავშირი სერვერზე გამორთულია (სამუშაო დაფა &gt; ზოგადი): გამოიყენეთ პაროლი.</string>
+    <string name="jf_signed_in_as">შესული ხართ, როგორც %1$s</string>
+    <string name="jf_sign_in_failed">შესვლა ვერ მოხერხდა: %1$s</string>
+    <string name="jf_refused">სერვერმა შესვლა უარყო (401).</string>
+    <string name="jf_libraries">ბიბლიოთეკები</string>
+    <string name="jf_err_unreachable">სერვერი მიუწვდომელია: %1$s</string>
+    <string name="jf_err_http">სერვერის შეცდომა (HTTP %1$d)</string>
+    <string name="jf_err_not_found">სერვერი ვერ მოიძებნა</string>
+    <string name="jf_err_refused">კავშირი უარყოფილია</string>
+    <string name="jf_err_timeout">პასუხი არ არის</string>
+    <string name="jf_err_network">ქსელის პრობლემა</string>
+    <string name="jf_err_not_jellyfin">ეს არ არის Jellyfin სერვერი</string>
+    <string name="jf_err_session">Jellyfin-ში შესვლა აღარ მოქმედებს: ხელახლა შედით „პარამეტრები &gt; პლეილისტები“ განყოფილებაში.</string>
+    <string name="jf_settings">Jellyfin-ის პარამეტრები</string>
+    <string name="jf_account">მომხმარებლის ანგარიში</string>
+    <string name="jf_sign_in_again">ხელახლა შესვლა</string>
+    <string name="jf_transcode">ყოველთვის ტრანსკოდირება</string>
+    <string name="jf_transcode_sub">სერვერი ყველა ვიდეოს გარდაქმნის (მოწყობილობისთვის, რომელიც ზოგიერთ ფაილს ვერ უკრავს)</string>
+    <string name="jf_favs">ჩემი სია და Jellyfin-ის რჩეულები</string>
+    <string name="jf_favs_sub">სინქრონიზებული</string>
+    <string name="jf_max_bitrate">მაქსიმალური ბიტრეიტი</string>
+    <string name="jf_no_limit">ლიმიტის გარეშე</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">მის ზემოთ სერვერი ვიდეოს უფრო მსუბუქ ნაკადად გარდაქმნის (სერვერი ინტერნეტით ან სუსტი Wi-Fi)</string>
+    <string name="jf_no_library">ფილმების ან სერიალების ბიბლიოთეკა არ არის</string>
+    <string name="jf_phone_quick">შესვლა სწრაფი კავშირით ტელევიზორზე</string>
+    <string name="jf_phone_quick_code">სწრაფი კავშირის კოდი: %1$s. შეიყვანეთ Jellyfin-ში (თქვენი პროფილი &gt; სწრაფი კავშირი), შემდეგ დაასრულეთ ტელევიზორზე.</string>
+    <string name="jf_phone_need_server">ჯერ შეიყვანეთ სერვერის მისამართი</string>
+    <!-- phone_setup -->
+    <string name="t_counts">არხები: %1$d, ფილმები: %2$d, სერიალები: %3$d</string>
+    <string name="ps_phone_setup">მართვა ტელეფონიდან</string>
+    <string name="ps_phone_setup_sub">დაასკანერეთ QR კოდი: დაამატეთ, შეცვალეთ ან წაშალეთ პლეილისტები</string>
+    <string name="ps_scan_wizard">ან დაასკანერეთ ტელეფონით, რომ პლეილისტი მისგან დაამატოთ</string>
+    <string name="ps_scan_note">დაასკანერეთ ტელეფონის კამერით (იგივე Wi-Fi, რაც ტელევიზორზე). გვერდი მუშაობს, სანამ ეს ეკრანი ღიაა; კოდი ყოველი დადასტურების შემდეგ იცვლება.</string>
+    <string name="ps_no_network">ამ ტელევიზორს ქსელის მისამართი არ აქვს.</string>
+    <string name="ps_phone_busy">მოწმდება ტელეფონიდან გამოგზავნილი პლეილისტები…</string>
+    <string name="ps_phone_applied">შენახულია ტელეფონიდან. სხვა ცვლილებებისთვის დაასკანერეთ ახალი კოდი.</string>
+    <string name="ps_web_intro">დაამატეთ და მართეთ პლეილისტები ამ ტელეფონიდან. ტელევიზორზე არაფერი შეიცვლება, სანამ „დადასტურებას“ არ დააჭერთ.</string>
+    <string name="ps_undo">გაუქმება</string>
+    <string name="ps_up">ზემოთ აწევა</string>
+    <string name="ps_down">ქვემოთ ჩამოწევა</string>
+    <string name="ps_validate">დადასტურება</string>
+    <string name="ps_checking">მოწმდება პლეილისტები…</string>
+    <string name="ps_done">შენახულია ტელევიზორზე. QR კოდი შეიცვალა: სხვა ცვლილებებისთვის ხელახლა დაასკანერეთ.</string>
+    <string name="ps_done_wizard">შენახულია ტელევიზორზე, რომელიც ახლა პლეილისტს აჩვენებს. სხვა ცვლილებებისთვის ხელახლა დაასკანერეთ QR კოდი.</string>
+    <string name="ps_rescan">ხელახლა დაასკანერეთ ტელევიზორზე ნაჩვენები QR კოდი.</string>
+    <string name="ps_pass_keep">შესანარჩუნებლად დატოვეთ ცარიელი</string>
+    <string name="ps_new">ახალი</string>
+    <string name="ps_to_delete">წაიშლება</string>
+    <string name="ps_changed">შეცვლილი</string>
+    <string name="ps_detected">ამოცნობილია, როგორც %1$s</string>
+    <string name="ps_none">პლეილისტი ჯერ არ არის.</string>
+    <string name="ps_local">ფაილი ტელევიზორზე</string>
+    <string name="ps_edit">რედაქტირება</string>
+    <string name="ps_close">დახურვა</string>
+    <string name="ps_failed_some">არაფერი შეცვლილა: გაასწორეთ წითლად მონიშნული პლეილისტები.</string>
+    <string name="ps_unreachable">ტელევიზორთან დაკავშირება ვერ ხერხდება. მის ეკრანზე ისევ ჩანს QR კოდი?</string>
+    <string name="ps_edit_hint">აირჩიეთ პლეილისტი მის შესაცვლელად, ან დაამატეთ ახალი.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d ცვლილება ჯერ არ არის დადასტურებული</item>
+        <item quantity="other">%d ცვლილება ჯერ არ არის დადასტურებული</item>
+    </plurals>
+    <string name="ps_nothing">დასადასტურებელი ცვლილება არ არის.</string>
+    <string name="ps_err_required">%1$s: სავალდებულოა</string>
+    <string name="ps_err_url">%1$s: არასწორი მისამართი</string>
+    <string name="ps_err_mac">ეს არ არის MAC მისამართი (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">ჩართეთ TV არხები, VOD ან ორივე</string>
+    <string name="ps_err_stale">ამასობაში ტელევიზორზე პლეილისტები შეიცვალა: გადატვირთეთ ეს გვერდი.</string>
+    <string name="ps_err_soon">ამ ვერსიაში ჯერ მიუწვდომელია</string>
+    <string name="ps_err_type">პლეილისტის უცნობი ტიპი</string>
+    <string name="ps_err_too_many">ძალიან ბევრი პლეილისტი</string>
+    <string name="ps_err_too_long">ერთ-ერთი ველი ძალიან გრძელია</string>
+    <!-- updater -->
+    <string name="upd_check">განახლებების შემოწმება</string>
+    <string name="upd_none">განახლება არ არის ხელმისაწვდომი</string>
+    <string name="upd_update">განაახლეთ აპლიკაცია</string>
+    <string name="upd_new_version">ხელმისაწვდომია ახალი ვერსია %s</string>
+    <string name="upd_downloading">მიმდინარეობს ახალი ვერსიის ჩამოტვირთვა…</string>
+    <string name="upd_download_failed">apk-ფაილი ვერ ჩამოიტვირთა</string>
+    <string name="upd_install_failed">apk-ფაილის დაყენება ვერ მოხერხდა. სცადეთ ხელით განახლება.</string>
+    <string name="upd_allow_unknown">გთხოვთ, დაუშვათ აპების ინსტალაცია უცნობი წყაროებიდან</string>
+    <!-- dns -->
+    <string name="private_dns">პირადი DNS</string>
+    <string name="dns_off">გამორთული</string>
+    <string name="dns_off_sub">როუტერის ჩვეულებრივი DNS: გამოიყენეთ Pi-hole / AdGuard Home-თან ერთად</string>
+    <string name="dns_auto">ავტომატური</string>
+    <string name="dns_auto_sub">Android-ის ნაგულისხმევი: დაშიფრული, როცა ქსელის DNS ამის საშუალებას იძლევა</string>
+    <string name="dns_providers">პროვაიდერები</string>
+    <string name="dns_without">პროვაიდერის გარეშე</string>
+    <string name="dns_other">სხვა პროვაიდერი</string>
+    <string name="dns_other_sub">მისი DNS-over-TLS ჰოსტის სახელი (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS ჰოსტის სახელი</string>
+    <string name="dns_invalid">ეს არ არის ჰოსტის სახელი (მაგალითად, dns.adguard-dns.com)</string>
+    <string name="dns_note">თუ ცვლილების შემდეგ მოწყობილობა ინტერნეტს კარგავს, ჰოსტის სახელი არასწორია ან პროვაიდერი არ მუშაობს: აირჩიეთ სხვა ან „გამორთული“. ცვლილება ქსელით გამართვას იყენებს.</string>
+    <string name="dns_set">პირადი DNS: %1$s</string>
+    <string name="dns_ads">ბლოკავს რეკლამას და ტრეკერებს</string>
+    <string name="dns_family">რეკლამა, ტრეკერები და ზრდასრულთა საიტები</string>
+    <string name="dns_ads_nolog">რეკლამა და ტრეკერები, ჟურნალების გარეშე</string>
+    <string name="dns_malware">ბლოკავს მავნე საიტებს</string>
+    <string name="dns_fast">სწრაფი, არაფერს ბლოკავს</string>
+    <string name="dns_nothing">არაფერს ბლოკავს</string>
+    <string name="allow_debugging">გააქტიურდეს USB გამართვა?</string>
+    <string name="allow_debugging_msg">მოწყობილობა ახლა კითხულობს „გააქტიურდეს USB გამართვა?“ %1$s-ისთვის: მონიშნეთ „ყოველთვის დართე ნება ამ კომპიუტერიდან“ და დააჭირეთ OK-ს.\n\nფანჯარა არ ჩანს? „პარამეტრები დეველოპერებისთვის“ &gt; „USB საშუალებით გამართვის შესაძლებლობის გამორთვა“, შემდეგ კვლავ სცადეთ.</string>
+    <string name="adb_off_title">ქსელით გამართვა გამორთულია</string>
+    <string name="adb_off_msg">პირადი DNS იცვლება ამავე მოწყობილობის გამართვის პორტით (%1$d).\n\nპარამეტრები &gt; სისტემა &gt; შესახებ: 7-ჯერ დააჭირეთ „Android TV OS build“-ს, შემდეგ „პარამეტრები დეველოპერებისთვის“-ში ჩართეთ „USB გამართვა“ და ქსელით გამართვა (ზოგიერთ მოწყობილობაზე: „ADB ქსელით“).</string>
+    <string name="open_developer_options">„პარამეტრები დეველოპერებისთვის“-ის გახსნა</string>
+    <string name="did_not_work">არ გამოვიდა</string>
+    <string name="adb_failed_msg">%1$s.\n\nკვლავ სცადეთ და დაეთანხმეთ „გააქტიურდეს USB გამართვა?“ (მონიშნეთ „ყოველთვის დართე ნება ამ კომპიუტერიდან“). თუ მოწყობილობა მას აღარ აჩვენებს: „პარამეტრები დეველოპერებისთვის“ &gt; „USB საშუალებით გამართვის შესაძლებლობის გამორთვა“, შემდეგ კვლავ სცადეთ.</string>
+    <string name="adb_not_accepted">„გააქტიურდეს USB გამართვა?“ არ იქნა მიღებული</string>
+    <string name="adb_refused">„გააქტიურდეს USB გამართვა?“ უარყოფილია</string>
+    <string name="adb_no_answer">მოწყობილობამ არ უპასუხა</string>
+    <string name="wd_title">უსადენო გამართვა</string>
+    <string name="wd_step1">1. ჩართეთ უსადენო გამართვა</string>
+    <string name="wd_step1_sub">დეველოპერთა პარამეტრები &gt; უსადენო გამართვა, Wi-Fi-ზე. დეველოპერთა პარამეტრები არ ჩანს? პარამეტრები &gt; ტელეფონის შესახებ: 7-ჯერ შეეხეთ „ანაწყობის ნომერს“.</string>
+    <string name="wd_step2">2. შეეხეთ „მოწყობილობის დაწყვილება დაწყვილების კოდით“</string>
+    <string name="wd_step2_sub">კოდის აკრეფისას ეს ფანჯარა ღია დატოვეთ: გამოიყენეთ ეკრანის გაყოფა ან უპასუხეთ შეტყობინებას.</string>
+    <string name="wd_step3">3. შეიყვანეთ დაწყვილების კოდი</string>
+    <string name="wd_searching">დაწყვილების პორტის ძიება…</string>
+    <string name="wd_port_found">დაწყვილების პორტი ნაპოვნია: %1$d</string>
+    <string name="wd_code">დაწყვილების კოდი</string>
+    <string name="wd_port">პორტი (რიცხვი ორწერტილის შემდეგ)</string>
+    <string name="wd_notify">აკრიფეთ დაწყვილების ფანჯარაში ნაჩვენები კოდი.</string>
+    <string name="wd_pairing">მიმდინარეობს დაწყვილება…</string>
+    <string name="wd_wrong_code">დაწყვილების კოდი არასწორია: გადაამოწმეთ და ისევ ცადეთ.</string>
+    <string name="wd_no_pairing">დაწყვილების ფანჯარა დახურულია ან მისი პორტი შეიცვალა: ისევ შეეხეთ „მოწყობილობის დაწყვილება დაწყვილების კოდით“.</string>
+    <string name="wd_off">უსადენო გამართვა გამორთულია: ისევ ჩართეთ დეველოპერთა პარამეტრებში.</string>
+    <string name="wd_no_wifi">პირადი DNS იცვლება უსადენო გამართვით, რომელსაც Wi-Fi სჭირდება: დაუკავშირდით Wi-Fi-ს და ისევ ცადეთ.</string>
+    <string name="wd_bad_code">დაწყვილების კოდი 6-ციფრიანია.</string>
+    <string name="wd_failed">უსადენო გამართვამ არ იმუშავა (%1$s). ისევ გახსენით დაწყვილების ფანჯარა და ხელახლა ცადეთ.</string>
+    <string name="dns_grant">ან ერთხელ, კომპიუტერიდან (შემდეგ გამართვა აღარ დაგჭირდებათ): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">ქეში</string>
+    <string name="c_images">სურათები (ლოგოები და პოსტერები)</string>
+    <string name="c_epg">TV პროგრამის მონაცემები</string>
+    <string name="c_updates">ჩამოტვირთული განახლებები</string>
+    <string name="c_temp">დროებითი ფაილები</string>
+    <string name="c_total">სულ</string>
+    <string name="c_clear">გასუფთავება</string>
+    <string name="c_clear_all">ყველაფრის გასუფთავება</string>
+    <string name="c_clear_q">გავასუფთაოთ: %1$s?</string>
+    <string name="c_kept">პლეილისტები, პარამეტრები, რჩეულები, ისტორია, ჩემი სია, შეხსენებები და ჩანაწერები შენარჩუნდება.</string>
+    <string name="c_epg_again">TV პროგრამა ამის შემდეგ მაშინვე ხელახლა განახლდება.</string>
+    <string name="c_image_limit">სურათების ქეშის ზომა</string>
+    <string name="c_auto">ავტომატური (%1$s)</string>
+    <string name="c_cleared">ქეში გასუფთავდა</string>
+    <!-- terms -->
+    <string name="terms_title">გამოყენების პირობები</string>
+    <string name="terms_text">გთხოვთ, Teluma-ს გამოყენებამდე წაიკითხოთ გამოყენების ეს პირობები. აპლიკაციის გამოყენებით თქვენ მათ ეთანხმებით. თუ არ ეთანხმებით, ნუ გამოიყენებთ აპლიკაციას.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;მედია პლეიერი და მეტი არაფერი&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma მხოლოდ მედია პლეიერია. ის არ აწვდის, არ მასპინძლობს, არ ყიდის და არ ავრცელებს არცერთ არხს, ნაკადს ან სხვა კონტენტს და არ არის დაკავშირებული არცერთ კონტენტის მომწოდებელთან. რაიმეს საყურებლად თქვენ თავად ამატებთ საკუთარ პლეილისტებს, TV პროგრამებს და სერვერებს. Teluma არ უჭერს მხარს კონტენტის უკანონო წყაროების გამოყენებას.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;უფასო და ღია კოდით&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma უფასოა: არაფრის ყიდვა არ არის საჭირო, არ არის გამოწერა, არ არის რეკლამა და ყველა ფუნქცია ყველასთვის ხელმისაწვდომია. ეს არის თავისუფალი პროგრამა MIT License ლიცენზიით: შეგიძლიათ გამოიყენოთ, დააკოპიროთ, შეცვალოთ და გააზიაროთ იგი ამ ლიცენზიის შესაბამისად. საწყისი კოდი და LICENSE ფაილი განთავსებულია მისამართზე https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;თქვენი პასუხისმგებლობა&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;მხოლოდ თქვენ ხართ პასუხისმგებელი იმაზე, რასაც Teluma-ში ამატებთ და რასაც მისით უყურებთ ან იწერთ. გამოიყენეთ მხოლოდ ის წყაროები, რომელთა გამოყენების უფლებაც გაქვთ, და დაიცავით თქვენი ქვეყნის კანონები. ნუ გამოიყენებთ Teluma-ს კონტენტის საყურებლად, ჩასაწერად ან გასაზიარებლად მისი უფლებების მფლობელების ნებართვის გარეშე.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;თქვენი კონფიდენციალურობა&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma არ აგროვებს პერსონალურ მონაცემებს და არ აგზავნის სტატისტიკას. ის უკავშირდება მხოლოდ თქვენ მიერ დამატებულ პლეილისტებს, TV პროგრამებს, სერვერებს და სურათებს, ასევე git.thoxy.xyz-ს განახლებების შესამოწმებლად, როცა ავტომატური განახლება ჩართულია. თქვენი პლეილისტები, პარამეტრები და ისტორია თქვენს მოწყობილობაზე რჩება. თუ შეიყვანთ საკუთარ TMDB, OMDb ან OpenSubtitles API გასაღებებს ან ჩართავთ გამოსატოვებელი ნაწილების ონლაინ ძიებას (IntroDB), ყველა ნაგულისხმევად გამორთულია, თქვენ მიერ გახსნილი ფილმებისა და სერიალების სათაურები ან მათი IMDb იდენტიფიკატორები ამ სერვისებში მოიძებნება. ინტროს ნიშანი IntroDB-ს მხოლოდ მაშინ ეგზავნება, თუ მის გაზიარებას აირჩევთ.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;მესამე მხარის სერვისები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;თქვენ მიერ დამატებულ პლეილისტებს, TV პროგრამებს და სერვერებს სხვა პირები მართავენ. მათზე ვრცელდება მათივე პირობები და Teluma ვერ აკონტროლებს, რას სთავაზობენ ისინი, რამდენად კარგად მუშაობენ ან დარჩებიან თუ არა ხელმისაწვდომი.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;გარანტიის არარსებობა&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma მოწოდებულია „როგორც არის“, ყოველგვარი გარანტიის გარეშე, პირდაპირი თუ ნაგულისხმევი, მათ შორის კონკრეტული მიზნისთვის ვარგისიანობის გარანტიის გარეშე. შესაძლოა ის ყველა წყაროსთან ან მოწყობილობასთან არ იმუშაოს და ნებისმიერ დროს შეწყვიტოს მუშაობა.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;პასუხისმგებლობის შეზღუდვა&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;კანონით დაშვებულ ფარგლებში Teluma-ს ავტორები არ არიან პასუხისმგებელი რაიმე ზიანზე ან დანაკარგზე, რომელიც გამოწვეულია აპლიკაციის ან მისი მეშვეობით მიღებული კონტენტის გამოყენებით. ამ პირობებში არაფერი ზღუდავს იმ უფლებებს, რომელთა შეზღუდვასაც თქვენი ქვეყნის კანონი არ უშვებს.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;საავტორო უფლებები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma არ ინახავს და არ მასპინძლობს მედია კონტენტს. თუ მიგაჩნიათ, რომ რომელიმე ნაკადი არღვევს თქვენს უფლებებს, დაუკავშირდით მის მომწოდებელს. თავად აპლიკაციასთან დაკავშირებული კითხვები შეგიძლიათ გამოგზავნოთ მისამართზე https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;ცვლილებები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;ეს პირობები შეიძლება შეიცვალოს Teluma-ს ახალ ვერსიებთან ერთად. თუ ისინი არსებითად შეიცვლება, აპლიკაცია მათ ხელახლა გაჩვენებთ, რათა წაიკითხოთ და დაეთანხმოთ.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;ენა&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;ეს პირობები მოხერხებულობისთვის არის თარგმნილი. ვერსიებს შორის სხვაობის შემთხვევაში უპირატესობა ინგლისურ ვერსიას ენიჭება.</string>
+    <string name="terms_confirm">„თანხმობაზე“ დაჭერით ადასტურებთ, რომ წაიკითხეთ და ეთანხმებით ამ პირობებს.</string>
+    <string name="terms_accept">თანხმობა</string>
+    <string name="terms_decline">უარყოფა და გასვლა</string>
+    <string name="a_terms">გამოყენების პირობები</string>
+    <string name="privacy_text">Teluma-ს არ აქვს ანგარიში, ანალიტიკა და რეკლამა. ის არ აგროვებს პერსონალურ მონაცემებს და არაფერს უგზავნის თქვენ შესახებ ან იმის შესახებ, თუ როგორ იყენებთ მას, არც თავის ავტორებს და არც სხვა ვინმეს.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;რა რჩება თქვენს მოწყობილობაზე&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma თქვენს მოწყობილობაზე ინახავს: თქვენს პლეილისტებს და მათთვის შეყვანილ ანგარიშებს, TV პროგრამებს და არხების, ფილმებისა და სერიალების სიებს, რჩეულებს, „ჩემს სიას“, ისტორიას და ყურების პროგრესს, შეხსენებებს, თქვენს პარამეტრებს, თქვენ მიერ დაყენებულ ქსელურ მეხსიერებებს (მათი პაროლებით), აპლიკაციის SSH გასაღებს და სურათებისა და პროგრამის მონაცემების ქეშს. ეს ყველაფერი აპლიკაციის პირად მეხსიერებაში რჩება; ჩანაწერები და სარეზერვო ასლები თქვენ მიერ არჩეულ საქაღალდეში ინახება. Teluma-ს წაშლა ან მისი მონაცემების გასუფთავება ყველაფერს შლის. სარეზერვო ფაილი შეიცავს თქვენს პლეილისტებს მათი ანგარიშებით და თქვენს პარამეტრებს: შეინახეთ ის უსაფრთხო ადგილას.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;ქსელური კავშირები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma უკავშირდება მხოლოდ: თქვენ მიერ დამატებულ პლეილისტებს, TV პროგრამებს, ნაკადებს და სურათებს (ლოგოებს, პოსტერებს) მათ მიერ მითითებულ მისამართებზე; git.thoxy.xyz-ს, განახლებების შესამოწმებლად და ჩამოსატვირთად, როცა ავტომატური განახლება ჩართულია ან როცა თავად ამოწმებთ; თქვენ მიერ დაყენებულ ქსელურ მეხსიერებებს (SMB, SFTP) და Jellyfin სერვერებს. როგორც ნებისმიერი ვებსაიტი, ეს სერვერები ხედავენ თქვენი მოწყობილობის IP მისამართს და იმას, რასაც ის ითხოვს.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;დამატებითი სერვისები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;ეს სერვისები გამოიყენება მხოლოდ მაშინ, როცა მათ ჩართავთ ან საკუთარ გასაღებს შეიყვანთ: ESPN — „სპორტის“ განყოფილების შედეგებისთვის; TMDB, OMDb და OpenSubtitles — ფილმებისა და სერიალების შესახებ ინფორმაციისა და სუბტიტრებისთვის; IntroDB და SkipMe.db — გამოსატოვებელი ინტროებისა და ტიტრების მოსაძებნად. Teluma მათ მხოლოდ იმას უგზავნის, რაც ძიებას სჭირდება (სათაური, წელი, ლიგა), და მოქმედებს მათი საკუთარი კონფიდენციალურობის პოლიტიკა.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;დაყენება ტელეფონიდან&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;სანამ ტელეფონიდან დაყენების QR კოდი ეკრანზეა, Teluma თქვენს ლოკალურ ქსელში პატარა ვებგვერდს უშვებს. მისი გახსნა მხოლოდ QR კოდის საიდუმლო მისამართით შეიძლება, რომელიც ყოველ ჯერზე იცვლება, და ის ჩერდება, როგორც კი QR კოდი გაქრება.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;კონტაქტი&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;კითხვები ამ პოლიტიკის ან აპლიკაციის შესახებ: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;ცვლილებები&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;ეს პოლიტიკა შეიძლება შეიცვალოს Teluma-ს ახალ ვერსიებთან ერთად. მოქმედი ვერსია ყოველთვის არის „პარამეტრები &gt; პროგრამის შესახებ“ განყოფილებაში.</string>
+    <!-- mobile -->
+    <string name="m_more">მეტი</string>
+    <string name="m_exit_fullscreen">სრული ეკრანიდან გასვლა</string>
+    <string name="m_volume">ხმა</string>
+    <string name="m_brightness">სიკაშკაშე</string>
+    <string name="m_speed">დაკვრის სიჩქარე</string>
+    <string name="m_speed_normal">ჩვეულებრივი</string>
+    <string name="m_rewind">%1$d წმ უკან</string>
+    <string name="m_forward">%1$d წმ წინ</string>
+    <string name="m_schedule">განრიგი</string>
+    <string name="m_next">შემდეგ</string>
+    <string name="m_episodes">ეპიზოდები</string>
+    <string name="m_categories">კატეგორიები</string>
+    <string name="m_find_category">კატეგორიის ძებნა</string>
+</resources>

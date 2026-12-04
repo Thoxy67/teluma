@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/nl.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Vandaag</string>
+    <string name="yesterday">Gisteren</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="err_login">Onjuiste gebruikersnaam of wachtwoord</string>
+    <string name="favorites">Favorieten</string>
+    <string name="recent">Recent bekeken</string>
+    <string name="sync_running">Er loopt al een update</string>
+    <string name="updating_playlist">%1$s bijwerken…</string>
+    <string name="updating_vod">%1$d kanalen · films en series laden…</string>
+    <string name="count_info">%1$d kanalen · %2$d films/afleveringen</string>
+    <string name="updating_epg">TV gids bijwerken (%1$d/%2$d)…</string>
+    <string name="about">Over</string>
+    <string name="add_playlist">Afspeellijst toevoegen</string>
+    <string name="aspect">Beeldverhouding</string>
+    <string name="audio_track">Audiospoor</string>
+    <string name="back_again">Druk nogmaals op Terug om af te sluiten</string>
+    <string name="delete">Verwijderen</string>
+    <string name="done">Klaar</string>
+    <string name="epg_sources">EPG bronnen</string>
+    <string name="groups">Groepen</string>
+    <string name="loading">Laden…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Films</string>
+    <string name="no_file_picker">Geen bestandskiezer op dit apparaat</string>
+    <string name="off">Uit</string>
+    <string name="on">Aan</string>
+    <string name="password">Wachtwoord</string>
+    <string name="player">Speler</string>
+    <string name="search">Zoeken</string>
+    <string name="series">Series</string>
+    <string name="settings">Instellingen</string>
+    <string name="sleep_timer">Slaaptimer</string>
+    <string name="subtitles">Ondertiteling</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV gids</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Gebruikersnaam</string>
+    <string name="video_track">Videokwaliteit</string>
+    <string name="welcome">Begin met het toevoegen van uw afspeellijst</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portaal</string>
+    <string name="mac_address">MAC adres</string>
+    <string name="serial_number">Serienummer</string>
+    <string name="device_id">Apparaat ID</string>
+    <string name="optional">optioneel</string>
+    <string name="err_playlist_processing">Er is een fout opgetreden tijdens het verwerken van de afspeellijst. Zorg ervoor dat U de juiste gegevens heeft ingevoerd en controleer uw internetverbinding.</string>
+    <string name="err_server_data">Het ophalen van gegevens van de server is mislukt</string>
+    <string name="audio_delay">Audiovertraging</string>
+    <string name="history">Geschiedenis</string>
+    <string name="welcome_title">%1$s levert geen enkele inhoud</string>
+    <string name="playlists_menu">Afspeellijsten</string>
+    <string name="st_epg">EPG (TV gids)</string>
+    <string name="st_appearance">Uiterlijk</string>
+    <string name="st_playback">Speler</string>
+    <string name="st_remote">Afstandsbediening</string>
+    <string name="st_advanced">Overige</string>
+    <string name="multiview">Multi-view</string>
+    <string name="st_parental">Ouderlijk toezicht</string>
+    <string name="t_may_not_work">Werkt mogelijk niet op elk apparaat</string>
+    <string name="t_not_set">Niet ingesteld</string>
+    <string name="t_enable_playlist">Afspeellijst inschakelen</string>
+    <string name="t_update_options">Update opties</string>
+    <string name="t_update_interval">Update-interval in uren</string>
+    <string name="t_none">Geen</string>
+    <string name="t_update_on_start">Bijwerken bij het starten van de app</string>
+    <string name="t_logos_folder">Logo map</string>
+    <string name="t_channel_options">Kanaal opties</string>
+    <string-array name="theme_colors">
+        <item>Rood</item>
+        <item>Roze</item>
+        <item>Paars</item>
+        <item>Indigo</item>
+        <item>Blauw</item>
+        <item>Cyaan</item>
+        <item>Teal</item>
+        <item>Groen</item>
+        <item>Lime</item>
+        <item>Geel</item>
+        <item>Amber</item>
+        <item>Oranje</item>
+        <item>Bruin</item>
+        <item>Grijs</item>
+        <item>Blauwgrijs</item>
+        <item>Donkergrijs</item>
+        <item>Donker</item>
+        <item>Zwart</item>
+    </string-array>
+    <string name="save">Opslaan</string>
+    <string name="t_logo_priority">Logo\'s prioriteit</string>
+    <string name="t_apply_changes">Wijzigingen toepassen</string>
+    <string name="t_group_sort">Groepen sorteren</string>
+    <string-array name="logo_priority">
+        <item>Standaard</item>
+        <item>Prefereer logo\'s uit de afspeellijst</item>
+        <item>Prefereer logo\'s van EPG</item>
+        <item>Prefereer logo\'s uit lokale map</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Standaard</item>
+        <item>Volgorde afspeellijst</item>
+        <item>Op naam</item>
+        <item>Handmatig</item>
+    </string-array>
+    <string name="t_fav_status">Favorietenstatus wijzigen</string>
+    <string name="t_exit">Afsluiten</string>
+    <string name="t_channel_list">Kanaallijst</string>
+    <string name="v_cancel">Annuleer</string>
+    <string name="v_delete">Verwijderen</string>
+    <string name="v_yes">Ja</string>
+    <string name="v_no">Nee</string>
+    <string name="p_clear">Verwijderen</string>
+    <string name="p_clear_history_q">Geschiedenis wissen?</string>
+    <string name="p_stop_rec_q">Stop opnames?</string>
+    <string name="f_folder_path">Map pad</string>
+    <string name="f_select_folder">Selecteer map</string>
+    <string name="f_rec_desc">Kies een van de gevonden opslagapparaten, selecteer een map of voer het pad handmatig in</string>
+    <string name="f_rec_failed">Kan de opnames folder niet wijzigen</string>
+    <string name="t_logos_folder_desc">Voer het pad van een map met logo\'s in of selecteer deze</string>
+    <string name="conn_limit">Verbindingslimiet bereikt (maximum van het account: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Naam</string>
+    <string name="g_search">Zoeken</string>
+    <string name="g_watch_start">Bekijk vanaf begin</string>
+    <string name="g_external">Open in externe speler</string>
+    <string name="g_record">Opname</string>
+    <string name="g_schedule_rec">Plan opname</string>
+    <string name="g_custom_rec">Aangepaste opname</string>
+    <string name="g_new_rec">Nieuwe opname</string>
+    <string name="g_all_rec">Alle opnames</string>
+    <string name="g_fav_add">Toevoegen aan Favorieten</string>
+    <string name="g_fav_remove">Verwijder uit Favorieten</string>
+    <string name="g_fav_added">Toegevoegd aan Favorieten</string>
+    <string name="g_fav_removed">Verwijderd uit Favorieten</string>
+    <string name="g_lock_ch">Blokkeer kanaal</string>
+    <string name="g_unlock_ch">Deblokkeer kanaal</string>
+    <string name="g_ch_locked">Kanaal is geblokkeerd</string>
+    <string name="g_ch_unlocked">Kanaal is gedeblokkeerd</string>
+    <string name="g_hide_ch">Verberg kanaal</string>
+    <string name="g_hide_ch_q">Verberg kanaal?</string>
+    <string name="g_hide_ch_msg">U kunt het kanaal opnieuw zichtbaar maken in de modus \"Zichtbaarheid beheren\"</string>
+    <string name="g_assign_epg">EPG toewijzen</string>
+    <string name="g_unassign">Toewijzing ongedaan maken</string>
+    <string name="g_ch_options">Kanaal opties</string>
+    <string name="g_fav_manage">Beheer favorieten</string>
+    <string name="g_lock_manage">Beheer blokkering</string>
+    <string name="g_vis_manage">Zichtbaarheid beheren</string>
+    <string name="g_reorder">Kanalen opnieuw ordenen</string>
+    <string name="g_copy">Kopieer kanalen</string>
+    <string name="g_create_group">Maak een groep</string>
+    <string name="g_group_options">Groep opties</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: verander status&lt;br&gt;&lt;b&gt;Links&lt;/b&gt;: reset all&lt;br&gt;&lt;b&gt;Rechts&lt;/b&gt;: Instellen</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: wissel selectie&lt;br&gt;&lt;b&gt;Omhoog/Omlaag&lt;/b&gt;: verplaats&lt;br&gt;&lt;b&gt;Links/Rechts&lt;/b&gt;: verplaats naar boven/beneden</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: selectie wisselen&lt;br&gt;&lt;b&gt;Links&lt;/b&gt;: selectie opties&lt;br&gt;&lt;b&gt;Rechts&lt;/b&gt;: kopiëren/verplaatsen</string>
+    <string name="g_reset_all_q">Reset alles?</string>
+    <string name="g_reset_msg">U verliest de veranderingen in de huidige groep</string>
+    <string name="g_reset">Reset</string>
+    <string name="g_set_all_q">Stel alles in?</string>
+    <string name="g_set">Instellen</string>
+    <string name="g_ch_name">Kanaal naam</string>
+    <string name="g_restore_ch_name">Herstel kanaal naam</string>
+    <string name="g_name_editor">Kanaal namen bewerken</string>
+    <string name="g_audio_dec">Audiodecoder</string>
+    <string name="g_video_dec">Videodecoder</string>
+    <string name="g_hw">Hardware</string>
+    <string name="g_sw">Software</string>
+    <string name="g_use_external">Gebruik externe speler</string>
+    <string name="g_epg_offset">EPG tijdsverschuiving, h: min</string>
+    <string name="g_group_name">Groep naam</string>
+    <string name="g_restore_group_name">Herstel groep naam</string>
+    <string name="g_ch_sort">Kanalen sorteren</string>
+    <string name="g_sort_playlist">Op volgorde in afspeellijst</string>
+    <string name="g_sort_name">Op naam</string>
+    <string name="g_sort_manual">Handmatig</string>
+    <string name="g_show_hidden_groups">Toon kanalen uit verborgen groepen</string>
+    <string name="g_only_favs">Toon enkel Favorieten</string>
+    <string name="g_lock_group">Blokkeer groep</string>
+    <string name="g_unlock_group">Deblokkeer groep</string>
+    <string name="g_group_locked">Groep is geblokkeerd</string>
+    <string name="g_group_unlocked">Groep is gedeblokkeerd</string>
+    <string name="g_hide_group">Verberg groep</string>
+    <string name="g_hide_group_q">Verberg groep?</string>
+    <string name="g_hide_group_msg">U kunt de groep opnieuw zichtbaar maken in de afspeellijst instellingen</string>
+    <string name="g_manage_groups">Beheer groepen</string>
+    <string name="g_delete_group">Verwijder groep</string>
+    <string name="g_delete_group_q">Verwijder groep?</string>
+    <string name="g_delete_group_msg">Groep \"%s\" zal worden verwijderd</string>
+    <string name="g_group_created">Groep is aangemaakt</string>
+    <string name="g_parent_playlist">Bovenliggende afspeellijst</string>
+    <string name="g_all_playlists">Alle afspeellijsten</string>
+    <string name="g_no_channels">Geen kanalen</string>
+    <string name="g_all_channels">Alle kanalen</string>
+    <string name="g_favorites">Favorieten</string>
+    <string name="g_first_hint">&lt;b&gt;Lang OK&lt;/b&gt;: open menu&lt;br&gt;&lt;b&gt;Links&lt;/b&gt;: Toon groepen&lt;br&gt;&lt;b&gt;Lang links&lt;/b&gt;: Naar eerdere programma\'s navigeren</string>
+    <string name="g_long_back_hint">Houdt de Terug-knop ingedrukt om terug te keren naar de speler</string>
+    <string name="g_select_all">Selecteer alles</string>
+    <string name="g_deselect_all">Deselecteer alles</string>
+    <string name="g_invert_sel">Omgekeerde selectie</string>
+    <string name="g_copy_verb">Kopiëren</string>
+    <string name="g_move">Verplaats</string>
+    <string name="g_copied">Kanalen gekopieerd</string>
+    <string name="g_moved">Kanalen verplaatst</string>
+    <string name="g_pin_create">Maak een pincode om ouderlijk toezicht in te stellen</string>
+    <string name="g_no">Nee</string>
+    <string name="g_yes">Ja</string>
+    <string name="g_start_date">Start datum</string>
+    <string name="g_start_time">Start tijd</string>
+    <string name="g_duration">Duur, h:min</string>
+    <string name="g_rec_scheduled">Opname is gepland</string>
+    <string name="g_remind">Herinneren</string>
+    <string name="g_full_scan">Volledige scan</string>
+    <string name="g_unassigned">Niet toegewezen kanalen</string>
+    <string name="g_cancel">Annuleer</string>
+    <string name="g_two_or_more">Er moeten 2 of meer kanalen zijn</string>
+    <string name="g_no_channel_in_group">Er is geen kanaal in de huidige groep</string>
+    <string name="g_no_catchup">Geen Catchup beschikbaar</string>
+    <string name="g_no_info">Geen informatie</string>
+    <string name="g_back_live">Terug naar live</string>
+    <string name="g_off">Uit</string>
+    <string name="g_repeat">Herhalen</string>
+    <string name="g_select_groups">Selecteer groepen</string>
+    <string name="g_on">Aan</string>
+    <string name="g_apply">Toepassen</string>
+    <string name="g_prog_desc">Programma beschrijving</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv kon niet starten: %1$s</string>
+    <string name="ctl_pause">Pauze</string>
+    <string name="ctl_play">Afspelen</string>
+    <string name="ctl_live">Live</string>
+    <string name="ctl_channels">Kanalen</string>
+    <string name="ctl_more">Meer opties</string>
+    <string name="ctl_next">Volgende aflevering</string>
+    <string name="reload">Stream opnieuw laden</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Toepassen op alle kanalen</string>
+    <string name="p_cc_note">Ondertiteling is mogelijk niet altijd aanwezig ondanks de beschikbare optie</string>
+    <string name="p_cc_all">Toon ondertitels voor alle kanalen indien beschikbaar</string>
+    <string name="p_cc_system">Systeem instellingen voor ondertitels</string>
+    <string name="p_cc_system_fail">Kan de systeem instellingen voor ondertitels niet openen</string>
+    <string name="p_cc">CC</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Deze video is in Dolby Vision profiel 5, dat dit apparaat niet kan weergeven.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mbps</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternatief</string>
+    <string name="tk_cc">CC</string>
+    <string name="tk_commentary">Commentaar</string>
+    <string name="tk_supplementary">Aanvullend</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Surroundgeluid</string>
+    <string name="tk_surround_51">5.1 surroundgeluid</string>
+    <string name="tk_surround_71">7.1 surroundgeluid</string>
+    <string name="tk_unknown">Onbekend</string>
+    <string-array name="display_modes">
+        <item>Normaal</item>
+        <item>Volledig</item>
+        <item>Zoom</item>
+        <item>Zoom - 2.35:1</item>
+        <item>Verkleind</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Voeg scherm toe</string>
+    <string name="mv_search_add">Zoek en voeg toe</string>
+    <string name="mv_change">Verander kanaal</string>
+    <string name="mv_pause">Pauze</string>
+    <string name="mv_play">Afspelen</string>
+    <string name="mv_enlarge">Vergroot scherm</string>
+    <string name="mv_reduce">Verklein scherm</string>
+    <string name="mv_fullscreen">Volledig scherm</string>
+    <string name="mv_remove">Verwijder scherm</string>
+    <string name="mv_hint">Druk op OK om menu te tonen</string>
+    <string name="mv_limit">Uw provider kan het aantal gelijktijdige connecties limiteren</string>
+    <string name="mv_exit">Druk opnieuw om af te sluiten</string>
+    <string name="p_error">Er is een fout opgetreden</string>
+    <string name="p_code">code %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Nieuwe poging (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">nog %d min</string>
+    <string name="p_sleep_on">Sleep timer is aan</string>
+    <string name="p_sleep_off">Sleep timer is uit</string>
+    <string name="live_other_source">Afgespeeld vanuit %1$s</string>
+    <string name="p_skip_intro">Intro overslaan</string>
+    <string name="p_intro">Intro</string>
+    <string name="p_intro_start">Intro begint hier</string>
+    <string name="p_intro_end">Intro eindigt hier</string>
+    <string name="p_intro_clear">Intro van deze serie vergeten</string>
+    <string name="p_intro_note">Eén keer gemarkeerd voor de serie, wordt \'Intro overslaan\' daarna bij elke aflevering aangeboden.</string>
+    <string name="p_intro_saved">Intro opgeslagen voor deze serie</string>
+    <string name="p_still_q">Kijkt u nog?</string>
+    <string name="p_still_sub">Er zijn meerdere afleveringen achter elkaar afgespeeld. De volgende afspelen?</string>
+    <string name="p_still_continue">Doorgaan</string>
+    <string name="p_still_stop">Stoppen</string>
+    <string name="p_subs_online">Online ondertitels zoeken</string>
+    <string name="p_subs_searching">Ondertitels zoeken…</string>
+    <string name="p_subs_none">Geen ondertitels gevonden</string>
+    <string name="p_subs_failed">Ondertitels niet beschikbaar: %1$s</string>
+    <string name="p_subs_loaded">Ondertitels toegevoegd</string>
+    <string name="p_subs_failed_engine">Deze speler kan geen ondertitels toevoegen</string>
+    <string name="p_skip_credits">Aftiteling overslaan</string>
+    <string name="p_skip_recap">Terugblik overslaan</string>
+    <string name="p_skip_preview">Vooruitblik overslaan</string>
+    <string name="p_skip_commercial">Reclame overslaan</string>
+    <string name="p_intro_share">Deze markering delen met IntroDB</string>
+    <string name="p_intro_shared">Markering gedeeld met IntroDB, bedankt</string>
+    <string name="p_intro_share_failed">Kan de markering niet delen: %1$s</string>
+    <string name="p_bg_audio">Alleen geluid / achtergrond</string>
+    <string name="p_bg_channel">Afspelen</string>
+    <!-- vod -->
+    <string name="all">Alle</string>
+    <string name="cast">Cast: %1$s</string>
+    <string name="continue_watching">Verder kijken</string>
+    <string name="director">Regie: %1$s</string>
+    <string name="nothing_here">Hier is niets</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Alle Films</string>
+    <string name="v_all_series">Alle Series</string>
+    <string name="v_no_movies">Geen Films</string>
+    <string name="v_no_series">Geen Series</string>
+    <string name="v_watch">Bekijk</string>
+    <string name="v_watch_start">Speel vanaf het begin</string>
+    <string name="v_resume">Hervatten</string>
+    <string name="v_external">Open in externe speler</string>
+    <string name="v_trailer">Trailer bekijken</string>
+    <string name="v_trailer_failed">Kan trailer niet afspelen</string>
+    <string name="v_add_mylist">Toevoegen aan mijn lijst</string>
+    <string name="v_remove_mylist">Verwijder uit mijn lijst</string>
+    <string name="v_added_mylist">Toegevoegd aan mijn lijst</string>
+    <string name="v_removed_mylist">Verwijderd uit mijn lijst</string>
+    <string name="v_actors">Cast:</string>
+    <string name="v_director">Regisseur:</string>
+    <string name="v_audio">Audio:</string>
+    <string name="v_subs">Ondertitels:</string>
+    <string name="v_hm" formatted="false">%dh %dm</string>
+    <string name="v_season">Seizoen</string>
+    <string name="v_hide_group">Verberg groep</string>
+    <string name="v_hide_group_q">Verberg groep?</string>
+    <string name="v_hide_group_sub">U kunt de groep opnieuw zichtbaar maken in de afspeellijst instellingen</string>
+    <string name="v_sort_playlist">Op volgorde in afspeellijst</string>
+    <string name="v_sort_name">Op naam</string>
+    <string name="v_sort_rating">Op beoordeling</string>
+    <string name="v_sort">Sortering</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d seizoen</item>
+        <item quantity="other">%d seizoenen</item>
+    </plurals>
+    <string name="v_new_episodes">Nieuwe afleveringen</string>
+    <!-- search -->
+    <string name="search_hint">Kanalen, programma\'s, films, series…</string>
+    <string name="v_search">Zoeken</string>
+    <string name="v_search_speak">Spreek om te zoeken</string>
+    <string name="v_search_in">%1$s zoeken</string>
+    <string name="v_search_speak_in">Spreek om %1$s te zoeken</string>
+    <string name="v_search_history">Zoek geschiedenis</string>
+    <string name="v_no_history">Geen geschiedenis</string>
+    <string name="v_clear_history_q">Geschiedenis wissen?</string>
+    <string name="v_no_results">Niks gevonden</string>
+    <string name="v_channels">Kanalen</string>
+    <string name="v_programs">Programma\'s</string>
+    <string name="v_movies">Films</string>
+    <string name="v_series">Series</string>
+    <string name="v_search_voice">Voorkeur voor spraakgestuurd zoeken</string>
+    <string name="v_search_show_history">Toon zoekgeschiedenis</string>
+    <string name="v_search_fav_first">Toon Favoriete Kanalen eerst</string>
+    <string name="v_search_past">Toon vorige programma\'s zonder catchup</string>
+    <string name="v_search_stay">Blijf op het zoekscherm wanneer u van kanaal wisselt</string>
+    <!-- lists -->
+    <string name="mylist">Mijn lijst</string>
+    <string name="mylist_added">Toegevoegd aan mijn lijst</string>
+    <string name="mylist_removed">Verwijderd uit mijn lijst</string>
+    <string name="mylist_toggle">Toevoegen aan / verwijderen uit Mijn lijst</string>
+    <string name="reminder">Herinnering</string>
+    <string name="reminders">Herinneringen</string>
+    <string name="reminder_added">Reminder is toegevoegd</string>
+    <string name="reminder_deleted">Reminder is verwijderd</string>
+    <string-array name="reminder_actions">
+        <item>Bekijk</item>
+        <item>Bekijk later</item>
+        <item>Negeren</item>
+    </string-array>
+    <string name="v_mylist">Mijn lijst</string>
+    <string name="v_history">Geschiedenis</string>
+    <string name="v_my_tv">Mijn TV programma\'s</string>
+    <string name="v_my_reminders">Mijn herinneringen</string>
+    <string name="v_my_movies">Mijn Films</string>
+    <string name="v_my_series">Mijn Series</string>
+    <string name="v_no_programs">Geen programma\'s</string>
+    <string name="v_no_reminders">Geen reminders</string>
+    <string name="v_remind_before">Remind voor programma start, min</string>
+    <string name="v_delete_reminder_q">Verwijder reminder?</string>
+    <string name="v_delete_program_q">Verwijder programma?</string>
+    <string name="v_delete_all_programs_q">Verwijder alle programma\'s?</string>
+    <string name="v_remove_history">Verwijderen uit geschiedenis</string>
+    <!-- recordings -->
+    <string name="remind">Herinner mij</string>
+    <string name="recordings">Opnames</string>
+    <string name="record">Opname</string>
+    <string name="schedule_recording">Plan opname</string>
+    <string name="recording_scheduled">Opname gepland</string>
+    <string name="recording_running">Opname bezig</string>
+    <string name="rec_scheduled">Gepland</string>
+    <string name="rec_running">Neemt op</string>
+    <string name="rec_done">Klaar</string>
+    <string name="rec_failed">Mislukt</string>
+    <string name="rec_stop">Stop opnames</string>
+    <string name="v_no_recordings">Geen opnames</string>
+    <string name="v_recordings">Opnames</string>
+    <string name="v_rec_folder">Opnames folder</string>
+    <string name="v_rec_before">Start met opnemen voor programma start, min</string>
+    <string name="v_rec_after">Stop met opnemen na programma einde, min</string>
+    <string name="v_delete_recording_q">Verwijder opname?</string>
+    <string name="v_stop_recording">Stop opnames</string>
+    <string name="v_cancel_recording">Annuleer opname</string>
+    <string name="v_cancel_recording_q">Annuleer opname?</string>
+    <string name="v_stop">Stoppen</string>
+    <string name="rec_warning">Mogelijkerwijs werkt Opname niet op elk kanaal en vereist mogelijk meer dan één serververbinding. U kunt de folder voor opname bestanden wijzigen in het scherm Opnames.</string>
+    <string name="rec_warning_ok">Opname</string>
+    <string name="rec_until_end">De opname loopt door tot het einde van het programma</string>
+    <string name="rec_one_hour">De opname loopt 1 uur door</string>
+    <string name="conn_rec_warn">De opname gebruikt de laatste vrije verbinding van je account: wat nu speelt kan stoppen</string>
+    <!-- settings.general -->
+    <string name="autoplay">Laatste kanaal afspelen bij het starten van de app</string>
+    <string name="st_general">Algemeen</string>
+    <string name="restore">Herstel gegevens</string>
+    <string name="needs_android">Vereist Android %1$s</string>
+    <string name="t_boot_start">App starten wanneer Android opstart</string>
+    <string name="t_wake_start">App starten bij ontwaken uit stand-by</string>
+    <string name="t_exit_confirm">Afsluiten bevestigen door nogmaals op Terug te drukken</string>
+    <string name="t_udp_proxy">UDP proxy (adres:poort)</string>
+    <string name="t_backup">Back-up van gegevens</string>
+    <string name="f_no_folders">Geen mappen</string>
+    <string name="t_pip_home">Schakel naar beeld-in-beeld-modus als U op Home drukt</string>
+    <string name="fp_storage">Opslag</string>
+    <string name="fp_backup_desc">Selecteer een opslaglocatie om het backup bestand op te slaan</string>
+    <string name="fp_restore_desc">Selecteer het backup bestand die u wilt herstellen</string>
+    <string name="fp_rec_desc">Selecteer een map voor het opslaan van uw opnames</string>
+    <string name="fp_restricted">Toegang tot het bestandssysteem kan beperkt zijn. U kunt ook Systeemkiezer gebruiken.</string>
+    <string name="fp_restricted_backup">Toegang tot het bestandssysteem kan beperkt zijn. U kunt een back-upbestand ook openen via Systeemkiezer of Bestandsbeheer.</string>
+    <string name="fp_save">Opslaan</string>
+    <string name="fp_select">Selecteer</string>
+    <string name="fp_system">Systeemkiezer</string>
+    <string name="fp_no_system">Systeemkiezer niet gevonden</string>
+    <string name="fp_no_files">Geen bestanden</string>
+    <string name="bk_creating">Backup aan het maken…</string>
+    <string name="bk_created">Backup voltooid</string>
+    <string name="bk_failed">Backup maken mislukt</string>
+    <string name="rs_question">Gegevens herstellen?</string>
+    <string name="rs_message">Uw huidige gegevens en instellingen worden vervangen door de gegevens en instellingen uit de back-up. De app wordt opnieuw gestart om het herstel te voltooien. In sommige gevallen moet u hem handmatig starten.</string>
+    <string name="rs_restore">Herstel</string>
+    <string name="rs_restoring">Gegevens herstellen…</string>
+    <string name="rs_done">Gegevens hersteld</string>
+    <string name="rs_failed">Kan gegevens niet herstellen</string>
+    <string name="rs_file">Backup bestand</string>
+    <string name="rs_file_desc">Voer de link naar het backup bestand in, b.v. op Dropbox of Google Drive, of selecteer een lokaal backup bestand</string>
+    <string name="rs_local">Selecteer lokale back-up</string>
+    <string name="t_home_rows">Rijen op het Android TV-startscherm</string>
+    <string name="t_home_rows_sub">Favorieten, recent bekeken zenders en niet uitgekeken films</string>
+    <string name="fp_setup_smb">Instellingen SMB</string>
+    <string name="fp_setup_sftp">Instellingen SFTP</string>
+    <string name="fp_delete_storage_q">Delete opslag?</string>
+    <string name="net_server_name">Server naam</string>
+    <string name="net_share">Gedeelde map</string>
+    <string name="net_domain">Domein</string>
+    <string name="net_folder">Map</string>
+    <string name="net_port">Poort</string>
+    <string name="net_use_key">Aanmelden met de sleutel van de app</string>
+    <string name="net_show_key">Sleutel van de app</string>
+    <string name="net_key_desc">Om met deze sleutel aan te melden, voegt u deze regel toe aan het bestand ~/.ssh/authorized_keys van uw account op de server.</string>
+    <string name="net_test">Verbinding testen</string>
+    <string name="net_testing">Verbinden…</string>
+    <string name="net_ok">Verbinding geslaagd</string>
+    <string name="net_failed">Verbinding mislukt: %1$s</string>
+    <string name="net_unreachable">%1$s is niet bereikbaar</string>
+    <string name="net_host_key_q">Deze server vertrouwen?</string>
+    <string name="net_host_key">De server toont deze %1$s-sleutel:\n%2$s\nVertrouw hem alleen als het de sleutel van uw server is.</string>
+    <string name="net_host_key_changed">Waarschuwing: de sleutel van deze server is gewijzigd. Hij toont nu deze %1$s-sleutel:\n%2$s\nMogelijk onderschept iemand de verbinding. Vertrouw de nieuwe sleutel alleen als u weet dat de sleutel van de server is gewijzigd.</string>
+    <string name="net_trust">Vertrouwen</string>
+    <string name="t_pip_leave">Beeld-in-beeld bij het verlaten van de app</string>
+    <string name="t_bg_audio">Geluid op de achtergrond blijven afspelen</string>
+    <string name="t_bg_audio_sub">Met de app verborgen of het scherm uit</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Terugkijken</string>
+    <string name="t_stalker_settings">Stalker Portaal parameters</string>
+    <string name="delete_playlist_q">Verwijder afspeellijst</string>
+    <string name="delete_playlist_sub">Alle kanalen uit deze afspeellijst zullen niet langer beschikbaar zijn</string>
+    <string name="t_update_all">Update alle afspeellijsten</string>
+    <string name="t_pl_sort">Afspeellijsten sorteren</string>
+    <string name="t_pl_reorder">Afspeellijst opnieuw ordenen</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d bron</item>
+        <item quantity="other">%d bronnen</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes-instellingen</string>
+    <string name="t_manage_groups">Beheer groepen</string>
+    <string name="t_update_playlist">Afspeellijst bijwerken</string>
+    <string name="t_delete_playlist">Afspeellijst verwijderen</string>
+    <string name="t_cu_type">Type</string>
+    <string name="t_cu_days">Duur, dagen</string>
+    <string name="t_cu_offset">Start tijdverschuiving, h: min: sec</string>
+    <string name="t_output_format">Uitvoer formaat</string>
+    <string name="t_expiry">Vervaldatum</string>
+    <string name="acc_expired">Account verlopen op %1$s</string>
+    <string name="acc_expires">Account verloopt op %1$s</string>
+    <string name="acc_status">Accountstatus: %1$s</string>
+    <string name="t_reorder_groups">Groepen opnieuw ordenen</string>
+    <string name="t_show_all_groups">Toon alle groepen</string>
+    <string name="t_hide_all_groups">Verberg alle groepen</string>
+    <string name="t_show_new_groups">Laat nieuw toegevoegde groepen zien</string>
+    <string-array name="catchup_types">
+        <item>Geen</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Gids bijwerken</string>
+    <string name="t_manage_sources">Bronnen beheren</string>
+    <string name="t_sources_priority">Prioriteit van bronnen wijzigen</string>
+    <string name="t_epg_priority">Prioriteit EPG-bronnen</string>
+    <string name="t_assigned_sources">Toegewezen bronnen</string>
+    <string name="t_unassigned_sources">Niet-toegewezen bronnen</string>
+    <string name="t_default_named">Standaard (%1$s)</string>
+    <string name="t_default_src">(standaard)</string>
+    <string name="t_add_source">Bron toevoegen</string>
+    <string name="t_epg_sources_note">EPG-bronnen moeten in de instellingen van de afspeellijst worden toegewezen</string>
+    <string name="t_source_name">Bronnaam</string>
+    <string name="t_time_offset">Tijdverschuiving, h: min</string>
+    <string name="t_default_source">Standaard bron</string>
+    <string name="t_delete_source">Bron verwijderen</string>
+    <string name="t_cannot_delete_default">De eigen gids van de afspeellijst kan niet worden verwijderd</string>
+    <string name="t_epg_past_days">Aantal afgelopen dagen gids bewaren</string>
+    <string name="t_store_desc">Programmabeschrijvingen opslaan</string>
+    <string name="t_epg_on_playlist">Bijwerken wanneer afspeellijsten wijzigen</string>
+    <string name="t_clear_epg">Gids legen</string>
+    <string name="t_last_update">Status laatste update</string>
+    <string name="t_epg_status">EPG is bijgewerkt voor %1$d kanalen op %2$s</string>
+    <string name="t_no_guide">Zenders zonder gids</string>
+    <string name="t_no_guide_none">Alle zenders hebben een gids</string>
+    <!-- settings.appearance -->
+    <string name="layout">Indeling</string>
+    <string-array name="layouts">
+        <item>Automatisch</item>
+        <item>TV</item>
+        <item>Mobiel</item>
+    </string-array>
+    <string name="t_pl_group_all">Groepeer kanalen op afspeellijst</string>
+    <string name="t_logos">Logos</string>
+    <string name="t_language">Taal</string>
+    <string name="t_text_size">Tekstgrootte</string>
+    <string name="t_theme_colors">Kleurthema</string>
+    <string name="t_ui_alpha">Transparantie gebruikersinterface, %</string>
+    <string name="t_system">Syteem</string>
+    <string-array name="text_sizes">
+        <item>Klein</item>
+        <item>Gemiddeld</item>
+        <item>Groot</item>
+        <item>Heel groot</item>
+    </string-array>
+    <string name="t_bg_color">Achtergrond kleur</string>
+    <string name="t_highlight_color">Accentkleur</string>
+    <string name="t_selected_text_color">Selectie kleur</string>
+    <string name="t_channel_sort">Kanalen sorteren</string>
+    <string name="t_preview">Voorbeeld</string>
+    <string name="t_name_editor">Kanaalnamen bewerken</string>
+    <string name="t_show_numbers">Toon kanaal nummers</string>
+    <string name="t_show_names">Kanaalnamen tonen</string>
+    <string name="t_two_line_names">Kanaalnamen op twee regels</string>
+    <string name="t_show_catchup_icon">Terugkijkpictogram tonen in de kanaallijst</string>
+    <string name="t_highlight_current_channel">Huidig kanaal in een andere kleur markeren</string>
+    <string name="t_two_line_titles">Programmatitels op twee regels</string>
+    <string name="t_highlight_now">Huidige programma\'s markeren</string>
+    <string name="t_highlight_progress_only">Alleen de voortgang markeren</string>
+    <string name="t_now_indicator">Indicator huidige tijd tonen</string>
+    <string name="t_animated_scroll">Geanimeerd scrollen door kanalen</string>
+    <string name="t_stay_on_guide">In de TV gids blijven bij het wisselen van kanaal in overlay-modus</string>
+    <string name="t_back_to_now">Met Terug teruggaan naar de huidige programma\'s</string>
+    <string name="t_keep_time">Tijdstip behouden bij wisselen van zender</string>
+    <string name="t_info_panel">Info paneel</string>
+    <string name="t_history_recent">Geschiedenis / recente kanalen</string>
+    <string name="t_menu">Menu</string>
+    <string name="t_clock">Klok</string>
+    <string name="t_panels_timeout">Scherm time-out, sec</string>
+    <string name="t_black_on_zap">Zwart scherm tonen bij het wisselen van kanaal</string>
+    <string name="t_highlight_now_color">Huidige programma\'s in kleur markeren</string>
+    <string name="t_dim_past">Afgelopen programma\'s dimmen</string>
+    <string name="t_overlay_mode">Overlay modus</string>
+    <string name="t_show_programs">Programma\'s tonen</string>
+    <string name="t_show_description">Programmabeschrijving tonen</string>
+    <string name="t_autoplay_channels">Kanalen automatisch afspelen</string>
+    <string name="t_stay_on_list">In de lijst blijven bij het wisselen van kanaal</string>
+    <string name="t_preview_mode">Voorbeeld modus</string>
+    <string name="t_animated_transition">Geanimeerde overgang</string>
+    <string name="t_info_on_zap">Infopaneel onderaan tonen bij het wisselen van kanaal</string>
+    <string name="t_show_time">Tijd tonen</string>
+    <string name="t_show_date">Datum bij de klok tonen</string>
+    <string name="t_show_playlist_group">Naam van afspeellijst en groep tonen</string>
+    <string name="t_desc_on_zap_only">Beschrijving alleen tonen bij het wisselen van kanaal</string>
+    <string name="t_media_props">Toon media eigenschappen</string>
+    <string name="t_resolution_labels">Videoresolutie tonen in plaats van labels</string>
+    <string name="t_history_days">Dagen geschiedenis</string>
+    <string name="t_history_delay">Vertraging voor toevoegen aan geschiedenis, s</string>
+    <string name="t_show_current_programs">Huidige programma\'s tonen</string>
+    <string name="t_past_without_catchup">Afgelopen programma\'s zonder terugkijken tonen</string>
+    <string name="t_recent_count">Aantal recente kanalen</string>
+    <string name="t_recent_delay">Vertraging voordat u toevoegt aan recente kanalen, sec</string>
+    <string name="t_reorder_buttons">Configureer knoppen</string>
+    <string name="t_visible_buttons">Zichtbare knoppen</string>
+    <string name="t_hidden_buttons">Verborgen knoppen</string>
+    <string name="t_position">Positie</string>
+    <string name="t_ui_alpha_short">Transparantie</string>
+    <string name="t_cat_all_playlists">Categorie “Alle afspeellijsten” tonen</string>
+    <string name="t_cat_favorites">Categorie “Favorieten” tonen</string>
+    <string name="t_cat_all_channels">Categorie “Alle kanalen” tonen</string>
+    <string name="t_fuzzy_logo_match">Onnauwkeurig matchen voor logo bestanden</string>
+    <string name="t_clear_logo_cache">Logo cache legen</string>
+    <string name="t_white">Wit</string>
+    <string-array name="channel_sort">
+        <item>Volgorde afspeellijst</item>
+        <item>Op naam</item>
+        <item>Op nummer</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Rechts boven</item>
+        <item>Links boven</item>
+        <item>Rechts onder</item>
+        <item>Links onder</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Laag</item>
+        <item>Gemiddeld</item>
+        <item>Hoog</item>
+    </string-array>
+    <string name="t_logos_priority_note">Selecteer of u de voorkeur wilt geven aan logo\'s afkomstig uit de afspeellijsten, logo\'s uit een lokale map of logo\'s afkomstig uit de EPG. Je kunt de logo prioriteit, voor individuele afspeellijsten, in de instellingen van de afspeellijst overrulen.</string>
+    <string name="t_logos_cache_cleared">De logo cache is opgeschoond</string>
+    <string name="t_clean_names">Zendernamen opschonen</string>
+    <string name="t_clean_names_sub">Zonder landvoorvoegsels en kwaliteitslabels: ‘FR| TF1 FHD’ wordt ‘TF1’</string>
+    <!-- settings.player -->
+    <string name="buffer">Maximale buffer</string>
+    <string name="exo_fallback">Overschakelen naar mpv als ExoPlayer niet kan decoderen</string>
+    <string name="player_engine">Videospeler</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Passend</item>
+        <item>Vullen (bijsnijden)</item>
+        <item>Uitrekken</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Vooraf laden voor het afspelen</string>
+    <string name="rebuffer">Vooraf laden na een hapering</string>
+    <string name="st_buffer">Buffering</string>
+    <string name="afr">Automatische framerate (AFR)</string>
+    <string name="t_buffer">Buffer</string>
+    <string name="t_hardware">Hardware</string>
+    <string name="t_software">Software</string>
+    <string name="t_audio_decoder">Audiodecoder</string>
+    <string name="t_video_decoder">Videodecoder</string>
+    <string name="t_surround">Standaard het surround-audiospoor kiezen</string>
+    <string name="t_passthrough">Audio doorvoer</string>
+    <string name="t_tunneling">Getunneld afspelen</string>
+    <string name="t_external_player">Externe speler gebruiken</string>
+    <string name="t_time_jumps">Tijdsprongen</string>
+    <string-array name="buffer_presets">
+        <item>Geen</item>
+        <item>Klein</item>
+        <item>Gemiddeld</item>
+        <item>Groot</item>
+        <item>Heel groot</item>
+    </string-array>
+    <string name="t_buffer_note">De buffergrootte bepaalt hoeveel video moet worden gedownload voordat het afspelen begint. Verhoog deze als er vaak gebufferd wordt. Het kan het wisselen van kanaal vertragen.</string>
+    <string name="t_audio_dec_note">Probeer de software-audiodecoder als u problemen hebt met de hardwaredecoder.</string>
+    <string name="t_video_dec_note">Probeer de software-videodecoder als u problemen hebt met de hardwaredecoder.</string>
+    <string name="t_afr_live">AFR inschakelen voor live-tv</string>
+    <string name="t_afr_vod">AFR inschakelen voor VOD</string>
+    <string name="t_afr_refresh">Vernieuwingsfrequentie van het scherm wijzigen</string>
+    <string name="t_afr_5060">Vernieuwingsfrequentie alleen wijzigen bij 50/60 FPS</string>
+    <string name="t_afr_resolution">Schermresolutie wijzigen</string>
+    <string name="t_afr_delay">Vertraging voor schakelen, sec</string>
+    <string name="t_afr_note">Schakel dit in als u wilt dat de vernieuwingsfrequentie van uw tv de videostream volgt. Het afspelen kan vloeiender worden. Sommige apparaten zijn niet compatibel.</string>
+    <string name="t_jump_bar_back">Sprong op de voortgangsbalk (terug)</string>
+    <string name="t_jump_bar_fwd">Sprong op de voortgangsbalk (vooruit)</string>
+    <string name="t_jump_rw">Tijdsprong met de RW-knop</string>
+    <string name="t_jump_ff">Tijdsprong met de FF-knop</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d sec</string>
+    <string-array name="external_player">
+        <item>Nee</item>
+        <item>Ja</item>
+        <item>Alleen VOD</item>
+    </string-array>
+    <string name="t_live_failover">Dezelfde zender uit een andere afspeellijst</string>
+    <string name="t_live_failover_sub">Als een zender na de nieuwe pogingen nog steeds faalt</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Spoel opties</string>
+    <string name="t_rc_rwff">Gebruik RW/FF/Pause om te zoeken/pauzeren terwijl U de catchup functie gebruikt</string>
+    <string name="t_rc_rw_live">Gebruik RW, om livestreams met catchup functie, terug te spoelen</string>
+    <string name="t_rc_lr">Gebruik Links/Rechts om te zoeken tijdens het kijken van catchup</string>
+    <string name="t_rc_left_live">Gebruik Links, om livestreams met catchup functie, terug te spoelen</string>
+    <string name="t_rc_ud">Gebruik Omlaag/Omhoog om te zoeken tijdens het gebruik van de catch-up functie</string>
+    <string name="t_rc_down_live">Gebruik Omlaag om de livestream terug te spoelen tijdens het gebruik van de catch-up functie</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Lang OK</string>
+    <string name="km_k_back">Terug</string>
+    <string name="km_k_long_back">Lang Terug</string>
+    <string name="km_k_left">Links</string>
+    <string name="km_k_long_left">Lang Links</string>
+    <string name="km_k_right">Rechts</string>
+    <string name="km_k_long_right">Lang Rechts</string>
+    <string name="km_k_up">Omhoog</string>
+    <string name="km_k_long_up">Lang Omhoog</string>
+    <string name="km_k_down">Beneden</string>
+    <string name="km_k_long_down">Lang Beneden</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Volume omhoog</string>
+    <string name="km_k_vol_down">Volume omlaag</string>
+    <string name="km_k_mute">Dempen</string>
+    <string name="km_k_menu">Menu</string>
+    <string name="km_k_long_menu">Lang Menu</string>
+    <string name="km_k_play">Play/Pause</string>
+    <string name="km_k_long_play">Lang spelen/pauze</string>
+    <string name="km_k_stop">Stop</string>
+    <string name="km_k_rw">Terugspoelen (RW)</string>
+    <string name="km_k_ff">Snel vooruit (FF)</string>
+    <string name="km_k_record">Opname</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Gids</string>
+    <string name="km_k_red">Rood</string>
+    <string name="km_k_green">Groen</string>
+    <string name="km_k_yellow">Geel</string>
+    <string name="km_k_blue">Blauw</string>
+    <string name="km_restore">Herstel standaardwaarden</string>
+    <string name="km_a_ignore">Negeer</string>
+    <string name="km_a_watch">Bekijk kanaal</string>
+    <string name="km_a_watch_start">Bekijk vanaf begin</string>
+    <string name="km_a_external">Open in externe speler</string>
+    <string name="km_a_menu">Toon menu</string>
+    <string name="km_a_groups">Toon groepen</string>
+    <string name="km_a_desc">Toon programma beschrijving</string>
+    <string name="km_a_prev_progs">Blader naar vorige programma\'s</string>
+    <string name="km_a_next_progs">Blader naar volgende programma\'s</string>
+    <string name="km_a_page_up">Schuif kanalen pagina omhoog</string>
+    <string name="km_a_page_down">Schuif kanalen pagina naar beneden</string>
+    <string name="km_a_search">Zoeken</string>
+    <string name="km_a_settings">Instellingen</string>
+    <string name="km_a_ch_options">Kanaal opties</string>
+    <string name="km_a_group_options">Groep opties</string>
+    <string name="km_a_movies">Films</string>
+    <string name="km_a_series">Series</string>
+    <string name="km_a_recordings">Opnames</string>
+    <string name="km_a_custom_rec">Aangepaste opname</string>
+    <string name="km_a_mylist">Mijn lijst</string>
+    <string name="km_a_fav">Verander Favorieten status</string>
+    <string name="km_a_fav_manage">Beheer favorieten</string>
+    <string name="km_a_lock_manage">Beheer blokkering</string>
+    <string name="km_a_vis_manage">Zichtbaarheid beheren</string>
+    <string name="km_a_reorder">Kanalen opnieuw ordenen</string>
+    <string name="km_a_copy">Kopieer kanalen</string>
+    <string name="km_a_to_player">Terug naar de player</string>
+    <string name="km_a_to_now">Terug naar huidige programma\'s</string>
+    <string name="km_a_back">Ga terug</string>
+    <string name="km_a_exit">Afsluiten</string>
+    <string name="km_a_guide_ov">Laat TV-gids zien in overlay modus</string>
+    <string name="km_a_guide_groups_ov">Laat TV-gids groepen zien in overlay modus</string>
+    <string name="km_a_guide_pv">Laat TV-gids zien in preview modus</string>
+    <string name="km_a_guide_groups_pv">Laat TV-gids groepen zien in preview modus</string>
+    <string name="km_a_list_ov">Toon kanalen lijst in overlay modus</string>
+    <string name="km_a_list_groups_ov">Toon kanalenlijstgroepen in overlay-modus</string>
+    <string name="km_a_list_pv">Toon kanalen lijst in preview modus</string>
+    <string name="km_a_list_groups_pv">Toon kanalenlijstgroepen in voorbeeldmodus</string>
+    <string name="km_a_info_ctrl">Toon info- en bedieningspaneel</string>
+    <string name="km_a_info">Toon info paneel</string>
+    <string name="km_a_ctrl">Toon bedieningspaneel</string>
+    <string name="km_a_next_ch">Ga naar volgende kanaal</string>
+    <string name="km_a_prev_ch">Ga naar vorig kanaal</string>
+    <string name="km_a_recent_ch">Schakel het meest recente kanaal in</string>
+    <string name="km_a_info_next">Toon info panel voor volgende kanaal</string>
+    <string name="km_a_info_prev">Toon info paneel voor het vorige kanaal</string>
+    <string name="km_a_press_ok">Druk op OK om het kanaal in te schakelen</string>
+    <string name="km_a_vol_up">Volume omhoog</string>
+    <string name="km_a_vol_down">Volume omlaag</string>
+    <string name="km_a_mute">Volume dempen</string>
+    <string name="km_a_play_pause">Afspelen/pauzeren</string>
+    <string name="km_a_stop">Stop afspelen</string>
+    <string name="km_a_restart">Herstart huidige programma</string>
+    <string name="km_a_live">Ga naar live stream</string>
+    <string name="km_a_history">Geschiedenis</string>
+    <string name="km_a_rec">Start/stop opname</string>
+    <string name="km_a_multiview">Multi-view</string>
+    <string name="km_a_pip">Beeld-in-beeld</string>
+    <string name="km_a_video_tracks">video tracks</string>
+    <string name="km_a_audio_tracks">Geluidssporen</string>
+    <string name="km_a_audio_offset">Audiovertraging</string>
+    <string name="km_a_subtitles">Ondertiteling</string>
+    <string name="km_a_display">Weergave modus</string>
+    <string name="km_a_sleep">Slaaptimer</string>
+    <string name="km_restore_q">Herstel standaardwaarden?</string>
+    <string name="km_restore_msg">U verliest de aanpassingen van uw afstandsbediening</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Voer PIN in</string>
+    <string name="pin_wrong">PIN is fout, Probeer opnieuw.</string>
+    <string name="pin_new">Voer nieuwe PIN in</string>
+    <string name="t_change_pin">Pincode wijzigen</string>
+    <string name="t_pin_method">Invoermethode PIN</string>
+    <string name="t_keyboard">Toetsenbord</string>
+    <string name="t_pin_keep">Geen pincode nodig na het ontgrendelen</string>
+    <string name="t_pin_only_channels">Niet vereist enkel voor kanalen</string>
+    <string name="t_pin_required_for">PIN vereist voor</string>
+    <string name="t_pin_playlists">Instellingen | Afspeellijst</string>
+    <string name="t_pin_epg">Instellingen | EPG</string>
+    <string-array name="pin_keep">
+        <item>Altijd nodig</item>
+        <item>Tot het overschakelen naar niet geblokkeerd kanaal</item>
+        <item>Tot de volgende app start</item>
+    </string-array>
+    <string name="pin_current">Voer huidige PIN in</string>
+    <string name="pin_confirm">Bevestig PIN</string>
+    <string name="pin_mismatch">PIN komt niet overeen, Probeer opnieuw.</string>
+    <string name="pin_blocked">U hebt 5 keer de verkeerde PIN ingevoerd. Probeer het opnieuw in %d sec.</string>
+    <string name="t_pin_picker">Kiezer</string>
+    <string name="p_channel_options">Kanaal opties</string>
+    <string name="p_group_options">Groep opties</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Opname</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Toon Favoriete Kanalen eerst</string>
+    <string name="t_search_history">Toon zoekgeschiedenis</string>
+    <string name="t_search_past">Toon vorige programma\'s zonder catchup</string>
+    <string name="t_voice_search">Voorkeur voor spraakgestuurd zoeken</string>
+    <string name="t_default_action">Standaard actie</string>
+    <string name="t_popup_timeout">Time-out pop-up, sec</string>
+    <string name="t_wake_sleep">Ontwaak uit slaap modus</string>
+    <string name="t_vod_next">Volgende aflevering automatisch afspelen</string>
+    <string name="t_search_stay">Blijf op het zoekscherm wanneer u van kanaal wisselt</string>
+    <string name="t_still_watching">Na 3 afleveringen vragen \'Kijkt u nog?\'</string>
+    <string name="t_api_keys">API-sleutels</string>
+    <string name="t_api_keys_note">Optioneel en uit zolang leeg. Met uw eigen TMDB-, OMDb- of OpenSubtitles-sleutel worden de titels die u opent daar opgezocht voor ontbrekende gegevens en ondertitels.</string>
+    <string name="t_auto_skip">Intro\'s, terugblikken en vooruitblikken automatisch overslaan</string>
+    <string name="t_online_segments">Online zoeken naar over te slaan delen (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Versie</string>
+    <string name="a_auto_update">App automatisch bijwerken</string>
+    <string name="a_privacy">Privacybeleid</string>
+    <string name="a_device_name">Apparaatnaam</string>
+    <string name="a_license">Licentie</string>
+    <string name="a_author">Auteur</string>
+    <!-- wizard -->
+    <string name="wz_type">Afspeellijst type</string>
+    <string name="wz_next">Volgende</string>
+    <string name="wz_back">Vorige</string>
+    <string name="wz_server">Server adres</string>
+    <string name="wz_include_live">Inclusief tv-kanalen</string>
+    <string name="wz_include_vod">Inclusief VOD</string>
+    <string name="wz_m3u_address">URL Afspeellijst</string>
+    <string name="wz_loading">Verwerken…</string>
+    <string name="wz_failed">Fout</string>
+    <string name="wz_loaded">Afspeellijst verwerkt</string>
+    <string name="wz_channels">Kanalen: %1$d</string>
+    <string name="wz_movies">Films: %1$d</string>
+    <string name="wz_series">Series: %1$d</string>
+    <string name="wz_name">Afspeellijst naam</string>
+    <string name="wz_apply">Toepassen</string>
+    <string name="wz_m3u">M3U afspeellijst</string>
+    <string name="wz_enter_url">URL invoeren</string>
+    <string name="wz_paste">Plakken van klembord</string>
+    <string name="wz_paste_playlist_url">Plak de URL van de afspeellijst</string>
+    <string name="wz_paste_playlist_url_sub">U kunt de URL van de afspeellijst aanpassen als het formaat vergelijkbaar is</string>
+    <string name="wz_use_default_source">Gebruik standaard bron</string>
+    <string name="wz_tv_list">TV afspeellijst</string>
+    <string name="wz_vod_list">VOD afspeellijst</string>
+    <string name="wz_local">Selecteer lokale afspeellijst</string>
+    <string name="wz_failed_sub">Er is een fout opgetreden tijdens het verwerken van de afspeellijst. Zorg ervoor dat U de juiste gegevens heeft ingevoerd en controleer uw internetverbinding.</string>
+    <string name="wz_epg_url">EPG-URL</string>
+    <string name="wz_epg_sub">Voer eventueel een EPG-URL in voor de afspeellijst. Je kunt het ook later toevoegen of wijzigen in de instellingen. XMLTV-formaat wordt alleen ondersteund.</string>
+    <string name="wz_continue">Doorgaan</string>
+    <string name="wz_m3u_desc">Een playlistlink of een bestand op dit apparaat</string>
+    <string name="wz_xtream_desc">Server, gebruikersnaam en wachtwoord van je provider</string>
+    <string name="wz_stalker_desc">Portaaladres en het MAC-adres van een box</string>
+    <string name="wz_jellyfin_desc">Je films en series van een Jellyfin-server</string>
+    <string name="wz_required">Verplicht</string>
+    <string name="wz_pick_one">Kies er minstens één</string>
+    <string name="wz_m3u_or_file">Voer een adres in of kies een bestand</string>
+    <string name="wz_step">Stap %1$d van %2$d</string>
+    <string name="wz_show_password">Wachtwoord tonen</string>
+    <string name="wz_hide_password">Wachtwoord verbergen</string>
+    <string name="wz_clear">Wissen</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Om de applicatie correct te laten werken, moet u %s toegang geven tot alle bestanden</string>
+    <string name="r_watch_later">Bekijk later</string>
+    <string name="r_dismiss">Negeren</string>
+    <string name="dont_show_again">Niet meer tonen</string>
+    <string name="exact_alarms_q">Om de applicatie correct te laten werken, moet u Teluma toestemming geven om alarmen en herinneringen in te stellen</string>
+    <string name="overlay_q">Om de applicatie correct te laten werken, moet u Teluma toestemming geven om over andere apps heen weer te geven</string>
+    <!-- sport -->
+    <string name="sport">Sport</string>
+    <string name="sp_all">Alle sporten</string>
+    <string name="sp_my_teams">Mijn teams</string>
+    <string name="sp_scores_yesterday">Uitslagen van gisteren</string>
+    <string name="sp_scores_today">Uitslagen van vandaag</string>
+    <string name="sp_scores_tomorrow">Wedstrijden van morgen</string>
+    <string name="sp_live">Live</string>
+    <string name="sp_later">Later vandaag</string>
+    <string name="sp_in_guide">In de TV gids</string>
+    <string name="sp_others">Overige</string>
+    <string name="sp_scores">Uitslagen</string>
+    <string name="sp_football">Voetbal</string>
+    <string name="sp_rugby">Rugby</string>
+    <string name="sp_tennis">Tennis</string>
+    <string name="sp_motor">Motorsport</string>
+    <string name="sp_basketball">Basketbal</string>
+    <string name="sp_hockey">IJshockey</string>
+    <string name="sp_american_football">American football</string>
+    <string name="sp_baseball">Honkbal</string>
+    <string name="sp_cycling">Wielrennen</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Vechtsporten</string>
+    <string name="sp_handball">Handbal</string>
+    <string name="sp_volleyball">Volleybal</string>
+    <string name="sp_athletics">Atletiek</string>
+    <string name="sp_winter">Wintersporten</string>
+    <string name="sp_other">Andere sporten</string>
+    <string name="sp_l_f1">Formule 1</string>
+    <string name="sp_l_tests">Rugby-testwedstrijden</string>
+    <string name="sp_l_rwc">WK rugby</string>
+    <string name="sp_showing">TE ZIEN</string>
+    <string name="sp_maybe">MISSCHIEN</string>
+    <string name="sp_no_channel">Geen kanaal gevonden</string>
+    <string name="sp_showing_on">Te zien op: %s</string>
+    <string name="sp_maybe_on">Misschien: %s</string>
+    <string name="sp_no_channel_long">Geen van uw kanalen lijkt deze wedstrijd uit te zenden.</string>
+    <string name="sp_final">Eindstand</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Geen sport meer in de TV gids voor de rest van de dag</string>
+    <string name="sp_empty_mine">Niets voor uw teams. Volg een team via een van zijn wedstrijden (OK lang ingedrukt) of in Instellingen › Sport.</string>
+    <string name="sp_empty_scores">Geen wedstrijden van uw competities op die dag</string>
+    <string name="sp_scores_failed">Sommige uitslagen konden niet worden bijgewerkt</string>
+    <string name="sp_loading">Laden…</string>
+    <string name="sp_watch_on">Kijken op %s</string>
+    <string name="sp_follow">%s volgen</string>
+    <string name="sp_unfollow">%s niet meer volgen</string>
+    <string name="sp_followed">U volgt %s</string>
+    <string name="sp_unfollowed">U volgt %s niet meer</string>
+    <string name="sp_channels">Kanalen</string>
+    <string name="sp_settings_scores">Uitslagen en speelschema\'s van internet</string>
+    <string name="sp_settings_privacy">Downloadt openbare uitslagen en wedstrijdprogramma\'s van ESPN voor de competities die u kiest, van gisteren tot morgen, alleen zolang Sport op het scherm staat. ESPN ziet daarbij uw IP-adres, de app-versie en welke competities en dagen worden bekeken. Er wordt niets over uw afspeellijsten of kanalen verzonden.</string>
+    <string name="sp_settings_leagues">Competities</string>
+    <string name="sp_settings_leagues_n">%d geselecteerd</string>
+    <string name="sp_settings_teams">Favoriete teams</string>
+    <string name="sp_settings_teams_none">Geen</string>
+    <string name="sp_settings_add_team">Team toevoegen</string>
+    <string name="sp_settings_team_name">Teamnaam, zoals in de TV gids</string>
+    <string name="sp_settings_remove_team_q">%s niet meer volgen?</string>
+    <string name="sp_settings_remove">Wissen</string>
+    <string name="sp_settings_show_menu">Sport tonen in het hoofdmenu</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin-​server</string>
+    <string name="jf_looking">Zoeken naar Jellyfin-servers op uw netwerk …</string>
+    <string name="jf_none_found">Geen server heeft geantwoord. Staat hij op hetzelfde netwerk? U kunt het adres invoeren.</string>
+    <string name="jf_type_address">Adres invoeren</string>
+    <string name="jf_type_address_sub">bijvoorbeeld 192.168.1.10:8096</string>
+    <string name="jf_search_again">Opnieuw zoeken</string>
+    <string name="jf_checking">Server controleren …</string>
+    <string name="jf_no_server_at">Geen Jellyfin-server op %1$s (%2$s)</string>
+    <string name="jf_sign_in">Aanmelden bij Jellyfin</string>
+    <string name="jf_quick">Quick Connect</string>
+    <string name="jf_quick_sub">voer een code in Jellyfin op uw telefoon in: hier hoeft u geen wachtwoord te typen</string>
+    <string name="jf_user_password">Gebruikersnaam en wachtwoord</string>
+    <string name="jf_quick_note">In Jellyfin op uw telefoon of computer: uw profiel &gt; Quick Connect, en voer dan deze code in.</string>
+    <string name="jf_waiting">Wachten …</string>
+    <string name="jf_quick_off">Quick Connect staat uit op de server (Controlepaneel &gt; Algemeen): gebruik het wachtwoord.</string>
+    <string name="jf_signed_in_as">Aangemeld als %1$s</string>
+    <string name="jf_sign_in_failed">Aanmelden mislukt: %1$s</string>
+    <string name="jf_refused">De server heeft het aanmelden geweigerd (401).</string>
+    <string name="jf_libraries">Bibliotheken</string>
+    <string name="jf_err_unreachable">Server niet bereikbaar: %1$s</string>
+    <string name="jf_err_http">serverfout (HTTP %1$d)</string>
+    <string name="jf_err_not_found">server niet gevonden</string>
+    <string name="jf_err_refused">verbinding geweigerd</string>
+    <string name="jf_err_timeout">geen antwoord</string>
+    <string name="jf_err_network">netwerkprobleem</string>
+    <string name="jf_err_not_jellyfin">geen Jellyfin-server</string>
+    <string name="jf_err_session">De Jellyfin-aanmelding is niet meer geldig: meld u opnieuw aan via Instellingen &gt; Afspeellijsten.</string>
+    <string name="jf_settings">Jellyfin-instellingen</string>
+    <string name="jf_account">Account</string>
+    <string name="jf_sign_in_again">Opnieuw aanmelden</string>
+    <string name="jf_transcode">Altijd transcoderen</string>
+    <string name="jf_transcode_sub">de server converteert elke video (voor een box die sommige bestanden niet kan afspelen)</string>
+    <string name="jf_favs">Mijn lijst en Jellyfin-favorieten</string>
+    <string name="jf_favs_sub">worden gesynchroniseerd</string>
+    <string name="jf_max_bitrate">Maximale bitrate</string>
+    <string name="jf_no_limit">Geen limiet</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Daarboven zet de server de video om naar een lichtere stream (server via internet of zwakke wifi)</string>
+    <string name="jf_no_library">Geen film- of seriebibliotheek</string>
+    <string name="jf_phone_quick">Aanmelden met Quick Connect op de tv</string>
+    <string name="jf_phone_quick_code">Quick Connect-code: %1$s. Voer deze in Jellyfin in (uw profiel &gt; Quick Connect) en rond daarna af op de tv.</string>
+    <string name="jf_phone_need_server">Voer eerst het serveradres in</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanalen: %1$d, films: %2$d, series: %3$d</string>
+    <string name="ps_phone_setup">Beheren vanaf uw telefoon</string>
+    <string name="ps_phone_setup_sub">scan een QR-code: afspeellijsten toevoegen, bewerken of verwijderen</string>
+    <string name="ps_scan_wizard">Of scan met uw telefoon om de afspeellijst daarvandaan toe te voegen</string>
+    <string name="ps_scan_note">Scan met de camera van de telefoon (zelfde wifi als de tv). De pagina werkt zolang dit scherm open is; de code verandert na elke bevestiging.</string>
+    <string name="ps_no_network">Deze tv heeft geen netwerkadres.</string>
+    <string name="ps_phone_busy">De vanaf de telefoon verzonden afspeellijsten controleren…</string>
+    <string name="ps_phone_applied">Opgeslagen vanaf de telefoon. Scan de nieuwe code voor andere wijzigingen.</string>
+    <string name="ps_web_intro">Voeg de afspeellijsten toe en beheer ze vanaf deze telefoon. Er verandert niets op de tv totdat u op Bevestigen drukt.</string>
+    <string name="ps_undo">Ongedaan maken</string>
+    <string name="ps_up">Omhoog</string>
+    <string name="ps_down">Omlaag</string>
+    <string name="ps_validate">Bevestigen</string>
+    <string name="ps_checking">Afspeellijsten controleren…</string>
+    <string name="ps_done">Opgeslagen op de tv. De QR-code is gewijzigd: scan hem opnieuw voor andere wijzigingen.</string>
+    <string name="ps_done_wizard">Opgeslagen op de tv, die nu de afspeellijst toont. Scan de QR-code opnieuw voor andere wijzigingen.</string>
+    <string name="ps_rescan">Scan de QR-code op de tv opnieuw.</string>
+    <string name="ps_pass_keep">leeg laten om te behouden</string>
+    <string name="ps_new">nieuw</string>
+    <string name="ps_to_delete">wordt verwijderd</string>
+    <string name="ps_changed">gewijzigd</string>
+    <string name="ps_detected">Herkend als %1$s</string>
+    <string name="ps_none">Nog geen afspeellijst.</string>
+    <string name="ps_local">bestand op de tv</string>
+    <string name="ps_edit">Bewerken</string>
+    <string name="ps_close">Sluiten</string>
+    <string name="ps_failed_some">Er is niets gewijzigd: corrigeer de rood gemarkeerde afspeellijsten.</string>
+    <string name="ps_unreachable">De tv is niet bereikbaar. Toont het scherm nog de QR-code?</string>
+    <string name="ps_edit_hint">Kies een afspeellijst om te bewerken, of voeg er een toe.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d wijziging nog niet bevestigd</item>
+        <item quantity="other">%d wijzigingen nog niet bevestigd</item>
+    </plurals>
+    <string name="ps_nothing">Geen wijziging om te bevestigen.</string>
+    <string name="ps_err_required">%1$s: verplicht</string>
+    <string name="ps_err_url">%1$s: geen geldig adres</string>
+    <string name="ps_err_mac">Geen MAC-adres (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Neem tv-kanalen, VOD of beide op</string>
+    <string name="ps_err_stale">De afspeellijsten zijn intussen op de tv gewijzigd: laad deze pagina opnieuw.</string>
+    <string name="ps_err_soon">Nog niet beschikbaar in deze versie</string>
+    <string name="ps_err_type">Onbekend type afspeellijst</string>
+    <string name="ps_err_too_many">Te veel afspeellijsten</string>
+    <string name="ps_err_too_long">Een veld is te lang</string>
+    <!-- updater -->
+    <string name="upd_check">Controleren op updates</string>
+    <string name="upd_none">Geen update beschikbaar</string>
+    <string name="upd_update">Update de app</string>
+    <string name="upd_new_version">Nieuwe versie %s is beschikbaar</string>
+    <string name="upd_downloading">Nieuwe versie aan het downloaden…</string>
+    <string name="upd_download_failed">Mislukt om apk bestand te downloaden</string>
+    <string name="upd_install_failed">Kan apk-bestand niet installeren. Probeer handmatig bij te werken.</string>
+    <string name="upd_allow_unknown">A.u.b. sta installatie van apps van onbekende bronnen toe</string>
+    <!-- dns -->
+    <string name="private_dns">Privé-DNS</string>
+    <string name="dns_off">Uit</string>
+    <string name="dns_off_sub">gewone DNS van uw router: gebruik dit met een Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatisch</string>
+    <string name="dns_auto_sub">standaard van Android: versleuteld als de DNS van het netwerk dit toestaat</string>
+    <string name="dns_providers">Providers</string>
+    <string name="dns_without">Zonder provider</string>
+    <string name="dns_other">Andere provider</string>
+    <string name="dns_other_sub">de DNS-over-TLS-hostnaam (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS-hostnaam</string>
+    <string name="dns_invalid">Geen hostnaam (bijvoorbeeld dns.adguard-dns.com)</string>
+    <string name="dns_note">Als het apparaat na een wijziging geen internet meer heeft, is de hostnaam fout of is de provider niet bereikbaar: kies een andere of Uit. Het wijzigen gebeurt via netwerkfoutopsporing.</string>
+    <string name="dns_set">Privé-DNS: %1$s</string>
+    <string name="dns_ads">blokkeert advertenties en trackers</string>
+    <string name="dns_family">advertenties, trackers en sites voor volwassenen</string>
+    <string name="dns_ads_nolog">advertenties en trackers, geen logs</string>
+    <string name="dns_malware">blokkeert malwaresites</string>
+    <string name="dns_fast">snel, blokkeert niets</string>
+    <string name="dns_nothing">blokkeert niets</string>
+    <string name="allow_debugging">USB-foutopsporing toestaan?</string>
+    <string name="allow_debugging_msg">Het apparaat vraagt nu “USB-foutopsporing toestaan?” voor %1$s: vink “Altijd toestaan vanaf deze computer” aan en druk op OK.\n\nGeen venster? Ontwikkelaarsopties &gt; “Autorisatie USB-foutopsporing intrekken” en probeer het opnieuw.</string>
+    <string name="adb_off_title">Netwerkfoutopsporing staat uit</string>
+    <string name="adb_off_msg">Privé-DNS wordt gewijzigd via de eigen foutopsporingspoort van dit apparaat (%1$d).\n\nInstellingen &gt; Systeem &gt; Over: druk 7 keer op “OS-build van Android TV” en zet daarna in Ontwikkelaarsopties USB-foutopsporing en netwerkfoutopsporing aan (op sommige apparaten: “ADB via netwerk”).</string>
+    <string name="open_developer_options">Ontwikkelaarsopties openen</string>
+    <string name="did_not_work">Het is niet gelukt</string>
+    <string name="adb_failed_msg">%1$s.\n\nProbeer het opnieuw en accepteer “USB-foutopsporing toestaan?” (vink “Altijd toestaan vanaf deze computer” aan). Als het apparaat de vraag niet meer toont: Ontwikkelaarsopties &gt; “Autorisatie USB-foutopsporing intrekken” en probeer het opnieuw.</string>
+    <string name="adb_not_accepted">“USB-foutopsporing toestaan?” is niet geaccepteerd</string>
+    <string name="adb_refused">“USB-foutopsporing toestaan?” is geweigerd</string>
+    <string name="adb_no_answer">Het apparaat antwoordde niet</string>
+    <string name="wd_title">Draadloze foutopsporing</string>
+    <string name="wd_step1">1. Zet draadloze foutopsporing aan</string>
+    <string name="wd_step1_sub">Ontwikkelaarsopties &gt; Draadloze foutopsporing, via wifi. Geen ontwikkelaarsopties? Instellingen &gt; Over de telefoon: tik 7 keer op \'Buildnummer\'.</string>
+    <string name="wd_step2">2. Tik op \'Apparaat koppelen met koppelingscode\'</string>
+    <string name="wd_step2_sub">Houd dat venster open terwijl je de code typt: gebruik gesplitst scherm of beantwoord de melding.</string>
+    <string name="wd_step3">3. Voer de koppelingscode in</string>
+    <string name="wd_searching">Koppelingspoort zoeken…</string>
+    <string name="wd_port_found">Koppelingspoort gevonden: %1$d</string>
+    <string name="wd_code">Koppelingscode</string>
+    <string name="wd_port">Poort (het getal na de dubbele punt)</string>
+    <string name="wd_notify">Typ de koppelingscode uit het koppelingsvenster.</string>
+    <string name="wd_pairing">Koppelen…</string>
+    <string name="wd_wrong_code">Verkeerde koppelingscode: controleer hem en probeer het opnieuw.</string>
+    <string name="wd_no_pairing">Het koppelingsvenster is gesloten of de poort is gewijzigd: tik opnieuw op \'Apparaat koppelen met koppelingscode\'.</string>
+    <string name="wd_off">Draadloze foutopsporing staat uit: zet het weer aan in Ontwikkelaarsopties.</string>
+    <string name="wd_no_wifi">Privé-DNS wordt gewijzigd via draadloze foutopsporing, die wifi nodig heeft: maak verbinding met wifi en probeer het opnieuw.</string>
+    <string name="wd_bad_code">De koppelingscode heeft 6 cijfers.</string>
+    <string name="wd_failed">Draadloze foutopsporing werkte niet (%1$s). Open het koppelingsvenster opnieuw en probeer het nog eens.</string>
+    <string name="dns_grant">Of één keer vanaf een computer (daarna is geen foutopsporing meer nodig): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Cache</string>
+    <string name="c_images">Afbeeldingen (logo\'s en posters)</string>
+    <string name="c_epg">Gegevens TV gids</string>
+    <string name="c_updates">Gedownloade updates</string>
+    <string name="c_temp">Tijdelijke bestanden</string>
+    <string name="c_total">Totaal</string>
+    <string name="c_clear">Verwijderen</string>
+    <string name="c_clear_all">Alles legen</string>
+    <string name="c_clear_q">Legen: %1$s?</string>
+    <string name="c_kept">Afspeellijsten, instellingen, favorieten, geschiedenis, Mijn lijst, herinneringen en opnames blijven behouden.</string>
+    <string name="c_epg_again">De TV gids wordt direct daarna opnieuw bijgewerkt.</string>
+    <string name="c_image_limit">Grootte afbeeldingscache</string>
+    <string name="c_auto">Automatisch (%1$s)</string>
+    <string name="c_cleared">Cache geleegd</string>
+    <!-- terms -->
+    <string name="terms_title">Gebruiksvoorwaarden</string>
+    <string name="terms_text">Lees deze gebruiksvoorwaarden voordat u Teluma gebruikt. Door de app te gebruiken, aanvaardt u ze. Als u ze niet aanvaardt, gebruik de app dan niet.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Een mediaspeler, meer niet&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma is uitsluitend een mediaspeler. Teluma levert, host, verkoopt of verspreidt geen kanalen, streams of andere inhoud en is niet verbonden aan een inhoudsaanbieder. Om iets te bekijken, voegt u uw eigen afspeellijsten, tv-gidsen en servers toe. Teluma moedigt het gebruik van illegale bronnen niet aan.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Gratis en open source&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma is gratis: er valt niets te kopen, er is geen abonnement, geen reclame, en elke functie is voor iedereen beschikbaar. Het is vrije software onder de MIT License: u mag het onder die licentie gebruiken, kopiëren, aanpassen en delen. De broncode en het bestand LICENSE staan op https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Uw verantwoordelijkheid&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;U alleen bent verantwoordelijk voor wat u aan Teluma toevoegt en voor wat u ermee bekijkt of opneemt. Gebruik alleen bronnen die u mag gebruiken en houd u aan de wetten van uw land. Gebruik Teluma niet om inhoud te bekijken, op te nemen of te delen zonder toestemming van de rechthebbenden.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Uw privacy&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma verzamelt geen persoonsgegevens en verstuurt geen statistieken. De app maakt alleen verbinding met de afspeellijsten, tv-gidsen, servers en afbeeldingen die u toevoegt, en met git.thoxy.xyz om op updates te controleren wanneer automatische updates zijn ingeschakeld. Uw afspeellijsten, instellingen en geschiedenis blijven op uw apparaat. Als u uw eigen API-sleutels voor TMDB, OMDb of OpenSubtitles invoert, of het online zoeken naar over te slaan delen (IntroDB) inschakelt, allemaal standaard uit, worden de titels van de films en series die u opent, of hun IMDb-ID\'s, bij die diensten opgezocht. Een intromarkering wordt alleen naar IntroDB gestuurd als u ervoor kiest die te delen.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Diensten van derden&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;De afspeellijsten, tv-gidsen en servers die u toevoegt, worden door anderen beheerd. Hun eigen voorwaarden zijn van toepassing, en Teluma heeft geen invloed op wat zij aanbieden, hoe goed ze werken of of ze beschikbaar blijven.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Geen garantie&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma wordt geleverd „zoals het is”, zonder enige garantie, uitdrukkelijk of stilzwijgend, met inbegrip van geschiktheid voor een bepaald doel. Het werkt mogelijk niet met elke bron of elk apparaat en kan op elk moment ophouden te werken.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Beperking van aansprakelijkheid&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Voor zover de wet dat toestaat, zijn de auteurs van Teluma niet aansprakelijk voor schade of verlies als gevolg van het gebruik van de app of van de inhoud die via de app wordt bereikt. Niets in deze voorwaarden beperkt rechten die volgens de wet van uw land niet mogen worden beperkt.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Auteursrechtelijke bezwaren&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma slaat geen media-inhoud op en host die ook niet. Als u meent dat een stream inbreuk maakt op uw rechten, neem dan contact op met de aanbieder die de stream levert. Vragen over de app zelf kunt u stellen via https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Wijzigingen&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Deze voorwaarden kunnen wijzigen met nieuwe versies van Teluma. Als ze aanzienlijk wijzigen, toont de app ze opnieuw zodat u ze kunt lezen en aanvaarden.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Taal&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Deze voorwaarden zijn voor het gemak vertaald. Bij verschillen tussen de versies heeft de Engelse versie voorrang.</string>
+    <string name="terms_confirm">Door op Accepteren te tikken, bevestigt u dat u deze voorwaarden hebt gelezen en ermee akkoord gaat.</string>
+    <string name="terms_accept">Accepteren</string>
+    <string name="terms_decline">Weigeren en afsluiten</string>
+    <string name="a_terms">Gebruiksvoorwaarden</string>
+    <string name="privacy_text">Teluma heeft geen account, geen analytics en geen reclame. De app verzamelt geen persoonsgegevens en stuurt niets over u of uw gebruik naar de makers of naar wie dan ook.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Wat op uw apparaat blijft&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma bewaart op uw apparaat: uw afspeellijsten en de accounts die u daarvoor invoert, de tv-gidsen en de lijsten met kanalen, films en series, uw favorieten, Mijn lijst, de geschiedenis en kijkvoortgang, herinneringen, uw instellingen, de netwerkopslag die u instelt (met de wachtwoorden), de SSH-sleutel van de app en een cache met afbeeldingen en gidsgegevens. Dit alles blijft in de privéopslag van de app; opnames en back-ups gaan naar de map die u kiest. Als u Teluma verwijdert of de gegevens ervan wist, wordt alles verwijderd. Een back-upbestand bevat uw afspeellijsten, met hun accounts, en uw instellingen: bewaar het op een veilige plek.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Netwerkverbindingen&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma maakt alleen verbinding met: de afspeellijsten, tv-gidsen, streams en afbeeldingen (logo\'s, posters) die u toevoegt, op de adressen die zij opgeven; git.thoxy.xyz, om updates te zoeken en te downloaden, wanneer automatische updates zijn ingeschakeld of wanneer u zelf zoekt; de netwerkopslag (SMB, SFTP) en de Jellyfin-servers die u instelt. Zoals elke website zien deze servers het IP-adres van uw apparaat en wat het opvraagt.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Optionele diensten&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Deze diensten worden alleen gebruikt als u ze inschakelt of uw eigen sleutel invoert: ESPN, voor de uitslagen in het onderdeel Sport; TMDB, OMDb en OpenSubtitles, voor informatie over films en series en voor ondertitels; IntroDB en SkipMe.db, om de intro\'s en aftitelingen op te zoeken die u kunt overslaan. Teluma stuurt ze alleen wat de zoekopdracht nodig heeft (een titel, een jaar, een competitie), en hun eigen privacybeleid is van toepassing.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Instellen vanaf een telefoon&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Zolang de QR-code om vanaf een telefoon in te stellen op het scherm staat, draait Teluma een kleine webpagina op uw lokale netwerk. Die kan alleen worden geopend met het geheime adres van de QR-code, dat elke keer verandert, en stopt zodra de QR-code verdwijnt.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Contact&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Vragen over dit beleid of de app: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Wijzigingen&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dit beleid kan veranderen met nieuwe versies van Teluma. Het actuele beleid staat altijd onder Instellingen &gt; Over.</string>
+    <!-- mobile -->
+    <string name="m_more">Meer</string>
+    <string name="m_exit_fullscreen">Volledig scherm sluiten</string>
+    <string name="m_volume">Volume</string>
+    <string name="m_brightness">Helderheid</string>
+    <string name="m_speed">Afspeelsnelheid</string>
+    <string name="m_speed_normal">Normaal</string>
+    <string name="m_rewind">%1$d seconden terug</string>
+    <string name="m_forward">%1$d seconden vooruit</string>
+    <string name="m_schedule">Programma</string>
+    <string name="m_next">Hierna</string>
+    <string name="m_episodes">Afleveringen</string>
+    <string name="m_categories">Categorieën</string>
+    <string name="m_find_category">Categorie zoeken</string>
+</resources>

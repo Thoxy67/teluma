@@ -1,0 +1,21 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="news.uk" tvg-name="UK: News" tvg-logo="http://x/n.png" group-title="UK | News",UK: News
+http://srv:8080/live/user/pass/101.ts
+#EXTINF:-1 tvg-id="" tvg-name="FR: Sport" tvg-logo="" group-title="FR | Sport",FR: Sport
+http://srv:8080/user/pass/102
+#EXTINF:-1 tvg-name="The Movie (2019)" tvg-logo="http://x/m.jpg" group-title="VOD | Action",The Movie (2019)
+http://srv:8080/movie/user/pass/2001.mkv
+#EXTINF:-1 tvg-name="Another Film" group-title="VOD | Drama",Another Film
+http://srv:8080/movie/user/pass/2002.mp4
+#EXTINF:-1 tvg-name="Great Show S01 E02" tvg-logo="http://x/s.jpg" group-title="Series | Drama",Great Show S01 E02
+http://srv:8080/series/user/pass/3001.mkv
+#EXTINF:-1 tvg-name="Great Show S01E03" group-title="Series | Drama",Great Show S01E03
+http://srv:8080/series/user/pass/3002.mp4
+#EXTINF:-1 group-title="Series | Kids",Cartoon - S02.E10
+http://srv:8080/series/user/pass/3003.avi
+#EXTINF:-1 group-title="Local",Home video s1e1
+http://nas/videos/home.mp4
+#EXTINF:-1 tvg-type="movie" group-title="Typed",Typed movie
+http://cdn/stream/abc
+#EXTINF:-1 group-title="Live",Live S01E01 Channel
+http://srv/live/stream.m3u8

@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/sv.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Idag</string>
+    <string name="yesterday">Igår</string>
+    <string name="tomorrow">Imorgon</string>
+    <string name="err_login">Fel användarnamn eller lösenord</string>
+    <string name="favorites">Favoriter</string>
+    <string name="recent">Nyligen sedda</string>
+    <string name="sync_running">En uppdatering pågår redan</string>
+    <string name="updating_playlist">Uppdaterar %1$s…</string>
+    <string name="updating_vod">%1$d kanaler · laddar filmer och serier…</string>
+    <string name="count_info">%1$d kanaler · %2$d filmer/avsnitt</string>
+    <string name="updating_epg">Uppdaterar TV-guiden (%1$d/%2$d)…</string>
+    <string name="about">Om</string>
+    <string name="add_playlist">Lägg till spellista</string>
+    <string name="aspect">Bildformat</string>
+    <string name="audio_track">Ljudspår</string>
+    <string name="back_again">Tryck på Bakåt igen för att avsluta</string>
+    <string name="delete">Radera</string>
+    <string name="done">Klar</string>
+    <string name="epg_sources">EPG-källor</string>
+    <string name="groups">Grupper</string>
+    <string name="loading">Laddar…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Filmer</string>
+    <string name="no_file_picker">Ingen filväljare på den här enheten</string>
+    <string name="off">Av</string>
+    <string name="on">På</string>
+    <string name="password">Lösenord</string>
+    <string name="player">Spelare</string>
+    <string name="search">Sök</string>
+    <string name="series">Serier</string>
+    <string name="settings">Inställningar</string>
+    <string name="sleep_timer">Sov timer</string>
+    <string name="subtitles">Undertexter</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV-guide</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Användarnamn</string>
+    <string name="video_track">Videokvalitet</string>
+    <string name="welcome">Börja med att lägga till din spellista</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC-adress</string>
+    <string name="serial_number">Serienummer</string>
+    <string name="device_id">Enhets-ID</string>
+    <string name="optional">valfri</string>
+    <string name="err_playlist_processing">Ett fel inträffade vid bearbetningen av spellistan. Se till att du har angett rätt data och kontrollera din Internet-anslutning.</string>
+    <string name="err_server_data">Det gick inte att hämta data från servern</string>
+    <string name="audio_delay">Ljudfördröjning</string>
+    <string name="history">Historik</string>
+    <string name="welcome_title">%1$s tillhandahåller inga källor till TV-kanaler</string>
+    <string name="playlists_menu">Spellista</string>
+    <string name="st_epg">EPG (TV-guide)</string>
+    <string name="st_appearance">Utseende</string>
+    <string name="st_playback">Spelare</string>
+    <string name="st_remote">Fjärrkontroll</string>
+    <string name="st_advanced">Övrigt</string>
+    <string name="multiview">Multi-view</string>
+    <string name="st_parental">Föräldrakontroll</string>
+    <string name="t_may_not_work">Fungerar kanske inte på alla enheter</string>
+    <string name="t_not_set">Inte angett</string>
+    <string name="t_enable_playlist">Aktivera spellistan</string>
+    <string name="t_update_options">Uppdateringsalternativ</string>
+    <string name="t_update_interval">Uppdateringsintervall i timmar</string>
+    <string name="t_none">Inga</string>
+    <string name="t_update_on_start">Uppdatera när appen startar</string>
+    <string name="t_logos_folder">Logotypmapp</string>
+    <string name="t_channel_options">Kanalalternativ</string>
+    <string-array name="theme_colors">
+        <item>Röd</item>
+        <item>Rosa</item>
+        <item>Lila</item>
+        <item>Indigo</item>
+        <item>Blå</item>
+        <item>Cyan</item>
+        <item>Teal</item>
+        <item>Grön</item>
+        <item>Lime</item>
+        <item>Gul</item>
+        <item>Bärnsten</item>
+        <item>Orange</item>
+        <item>Brun</item>
+        <item>Grå</item>
+        <item>Blågrå</item>
+        <item>Mörkgrå</item>
+        <item>Mörk</item>
+        <item>Svart</item>
+    </string-array>
+    <string name="save">Spara</string>
+    <string name="t_logo_priority">Logotyp prioritering</string>
+    <string name="t_apply_changes">Tillämpa ändringar</string>
+    <string name="t_group_sort">Gruppsortering</string>
+    <string-array name="logo_priority">
+        <item>Standard</item>
+        <item>Föredra logotyper från spellista</item>
+        <item>Föredra logotyper från EPG</item>
+        <item>Föredra logotyper från mappar</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Standard</item>
+        <item>Spellistans ordning</item>
+        <item>Efter namn</item>
+        <item>Manuellt</item>
+    </string-array>
+    <string name="t_fav_status">Ändra favoritstatus</string>
+    <string name="t_exit">Avsluta</string>
+    <string name="t_channel_list">Kanallista</string>
+    <string name="v_cancel">Avbryt</string>
+    <string name="v_delete">Radera</string>
+    <string name="v_yes">Ja</string>
+    <string name="v_no">Nej</string>
+    <string name="p_clear">Rensa</string>
+    <string name="p_clear_history_q">Rensa historik?</string>
+    <string name="p_stop_rec_q">Stoppa inspelning?</string>
+    <string name="f_folder_path">Map skökväg</string>
+    <string name="f_select_folder">Välj katalog</string>
+    <string name="f_rec_desc">Välj en av de hittade lagringsenheterna, välj en mapp eller ange sökvägen manuellt</string>
+    <string name="f_rec_failed">Misslyckades med att välja inspelningskatalog</string>
+    <string name="t_logos_folder_desc">Ange sökvägen till en mapp med logotyper eller välj den</string>
+    <string name="conn_limit">Gränsen för anslutningar är nådd (kontots maximum: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Namn</string>
+    <string name="g_search">Sök</string>
+    <string name="g_watch_start">Titta från början</string>
+    <string name="g_external">Öppna i extern spelare</string>
+    <string name="g_record">Spela in</string>
+    <string name="g_schedule_rec">Schemalägg inspelning</string>
+    <string name="g_custom_rec">Anpassad inspelning</string>
+    <string name="g_new_rec">Ny inspelning</string>
+    <string name="g_all_rec">Alla inspelningar</string>
+    <string name="g_fav_add">Lägg till favorit</string>
+    <string name="g_fav_remove">Ta bort från Favoriter</string>
+    <string name="g_fav_added">Tillagd i Favoriter</string>
+    <string name="g_fav_removed">Borttagen från Favoriter</string>
+    <string name="g_lock_ch">Blockera kanal</string>
+    <string name="g_unlock_ch">Ta bort blockering kanal</string>
+    <string name="g_ch_locked">Kanalen är blockerad</string>
+    <string name="g_ch_unlocked">Kanalen är oblockerad</string>
+    <string name="g_hide_ch">Dölj kanal</string>
+    <string name="g_hide_ch_q">Dölj kanal?</string>
+    <string name="g_hide_ch_msg">Du kan visa kanalen igen i läget \"Hantera synlighet!</string>
+    <string name="g_assign_epg">Tilldela EPG</string>
+    <string name="g_unassign">Ta bort tilldelning</string>
+    <string name="g_ch_options">Kanalalternativ</string>
+    <string name="g_fav_manage">Hantera favoriter</string>
+    <string name="g_lock_manage">Hantera blockering</string>
+    <string name="g_vis_manage">Hantera synlighet</string>
+    <string name="g_reorder">Ordna om kanaler</string>
+    <string name="g_copy">Kopiera kanaler</string>
+    <string name="g_create_group">Skapa grupp</string>
+    <string name="g_group_options">Gruppalternativ</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: ändra status&lt;br&gt;&lt;b&gt;vänster&lt;/b&gt;: nollställ allt&lt;br&gt;&lt;b&gt;höger&lt;/b&gt;: set all</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: skifta val&lt;br&gt;&lt;b&gt;Upp/Ner&lt;/b&gt;: flytta&lt;br&gt;&lt;b&gt;Vänster/Höger&lt;/b&gt;: flytta högst upp/längst ner</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: växla val&lt;br&gt;&lt;b&gt;Vänster&lt;/b&gt;: valalternativ&lt;br&gt;&lt;b&gt;höger&lt;/b&gt;: kopiera /flytta</string>
+    <string name="g_reset_all_q">Nollställ allt?</string>
+    <string name="g_reset_msg">Du kommer förlora ändringarna i nuvarande grupp</string>
+    <string name="g_reset">Nollställ</string>
+    <string name="g_set_all_q">Ställ in alla?</string>
+    <string name="g_set">Ställ in</string>
+    <string name="g_ch_name">Kanal namn</string>
+    <string name="g_restore_ch_name">Återställ kanal namn</string>
+    <string name="g_name_editor">Kanalnamns redigering</string>
+    <string name="g_audio_dec">Ljud avkodare</string>
+    <string name="g_video_dec">Video avkodare</string>
+    <string name="g_hw">Hårdvara</string>
+    <string name="g_sw">Mjukvara</string>
+    <string name="g_use_external">Använd extern spelare</string>
+    <string name="g_epg_offset">EPG-tidsförskjutning, h:min</string>
+    <string name="g_group_name">Grupp namn</string>
+    <string name="g_restore_group_name">Återställ grupp namn</string>
+    <string name="g_ch_sort">Sortera kanaler</string>
+    <string name="g_sort_playlist">Enligt ordningen i spellistan</string>
+    <string name="g_sort_name">Vid namn</string>
+    <string name="g_sort_manual">Manuellt</string>
+    <string name="g_show_hidden_groups">Visa kanaler i dolda grupper</string>
+    <string name="g_only_favs">Visa endast favoriter</string>
+    <string name="g_lock_group">Blockera grupp</string>
+    <string name="g_unlock_group">Ta bort blockering grupp</string>
+    <string name="g_group_locked">Grupp är blockerad</string>
+    <string name="g_group_unlocked">Grupp är oblockerad</string>
+    <string name="g_hide_group">Dölj grupp</string>
+    <string name="g_hide_group_q">Dölj grupp?</string>
+    <string name="g_hide_group_msg">Du kan visa gruppen igen under spellist-inställningar</string>
+    <string name="g_manage_groups">Hantera grupper</string>
+    <string name="g_delete_group">Ta bort grupp</string>
+    <string name="g_delete_group_q">Ta bort grupp?</string>
+    <string name="g_delete_group_msg">Grupp \"%s\" raderas</string>
+    <string name="g_group_created">Grupp är skapad</string>
+    <string name="g_parent_playlist">Överordnad spellista</string>
+    <string name="g_all_playlists">Alla spellistor</string>
+    <string name="g_no_channels">Inga kanaler</string>
+    <string name="g_all_channels">Alla kanaler</string>
+    <string name="g_favorites">Favoriter</string>
+    <string name="g_first_hint">&lt;b&gt;Långtryck OK&lt;/b&gt;: öppna meny&lt;br&gt;&lt;b&gt;Vänster&lt;/b&gt;: visa grupper&lt;br&gt;&lt;b&gt;Långtryck vänster&lt;/b&gt;: navigera till senaste program</string>
+    <string name="g_long_back_hint">Tryck länge på bakåtknappen för att återgå till spelaren</string>
+    <string name="g_select_all">Markera alla</string>
+    <string name="g_deselect_all">Avmarkera alla</string>
+    <string name="g_invert_sel">Invertera val</string>
+    <string name="g_copy_verb">Kopiera</string>
+    <string name="g_move">Flytta</string>
+    <string name="g_copied">Kanaler kopierade</string>
+    <string name="g_moved">Kanalerna är flyttade</string>
+    <string name="g_pin_create">För föräldrakontroll, skapa PIN</string>
+    <string name="g_no">Nej</string>
+    <string name="g_yes">Ja</string>
+    <string name="g_start_date">Start datum</string>
+    <string name="g_start_time">Start tid</string>
+    <string name="g_duration">Varaktighet, h:min</string>
+    <string name="g_rec_scheduled">Inspelning är schemalagd</string>
+    <string name="g_remind">Påminn</string>
+    <string name="g_full_scan">Full genomsökning</string>
+    <string name="g_unassigned">Icke tilldelade kanaler</string>
+    <string name="g_cancel">Avbryt</string>
+    <string name="g_two_or_more">Det ska vara 2 eller mer kanaler</string>
+    <string name="g_no_channel_in_group">Det är inga kanaler i nuvarande grupp</string>
+    <string name="g_no_catchup">Ingen catch-up tillgänglig</string>
+    <string name="g_no_info">Ingen information</string>
+    <string name="g_back_live">Tillbaka till live</string>
+    <string name="g_off">Av</string>
+    <string name="g_repeat">Repetera</string>
+    <string name="g_select_groups">Välj grupper</string>
+    <string name="g_on">På</string>
+    <string name="g_apply">Tillämpa</string>
+    <string name="g_prog_desc">Program beskrivning</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv kunde inte starta: %1$s</string>
+    <string name="ctl_pause">Paus</string>
+    <string name="ctl_play">Spela</string>
+    <string name="ctl_live">Live</string>
+    <string name="ctl_channels">Kanaler</string>
+    <string name="ctl_more">Fler alternativ</string>
+    <string name="ctl_next">Nästa avsnitt</string>
+    <string name="reload">Ladda om strömmen</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Tillämpa på alla kanaler</string>
+    <string name="p_cc_note">Undertext är inte alltid tillgängliga trots valmöjligheten</string>
+    <string name="p_cc_all">Visa undertext på alla kanaler om tillgängligt</string>
+    <string name="p_cc_system">Systeminställningar för undertext</string>
+    <string name="p_cc_system_fail">Kan inte öppna systeminställningar för Textning</string>
+    <string name="p_cc">Undertexter</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Den här videon är i Dolby Vision profil 5, som den här enheten inte kan visa.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mbit/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternativ</string>
+    <string name="tk_cc">Undertexter</string>
+    <string name="tk_commentary">Kommentar</string>
+    <string name="tk_supplementary">Tillägg</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Surroundljud</string>
+    <string name="tk_surround_51">5.1-kanaligt surroundljud</string>
+    <string name="tk_surround_71">7.1-kanaligt surroundljud</string>
+    <string name="tk_unknown">Okänt</string>
+    <string-array name="display_modes">
+        <item>Normal</item>
+        <item>Full</item>
+        <item>Förstora</item>
+        <item>Förstora - 2.35:1</item>
+        <item>Förminska</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Lägg till skärm</string>
+    <string name="mv_search_add">Sök och lägg till</string>
+    <string name="mv_change">Byt kanal</string>
+    <string name="mv_pause">Paus</string>
+    <string name="mv_play">Spela</string>
+    <string name="mv_enlarge">Förstora skärm</string>
+    <string name="mv_reduce">Förminska skärm</string>
+    <string name="mv_fullscreen">Full skärm</string>
+    <string name="mv_remove">Ta bort skärm</string>
+    <string name="mv_hint">Tryck OK för att visa meny</string>
+    <string name="mv_limit">Din leverantör kanske har begränsat antal samtidiga anslutningar</string>
+    <string name="mv_exit">Tryck igen för att avsluta</string>
+    <string name="p_error">Ett fel uppstod</string>
+    <string name="p_code">kod %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Försöker igen (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d min kvar</string>
+    <string name="p_sleep_on">Sov timer är på</string>
+    <string name="p_sleep_off">Sov timer är av</string>
+    <string name="live_other_source">Spelas från %1$s</string>
+    <string name="p_skip_intro">Hoppa över intro</string>
+    <string name="p_intro">Intro</string>
+    <string name="p_intro_start">Introt börjar här</string>
+    <string name="p_intro_end">Introt slutar här</string>
+    <string name="p_intro_clear">Glöm introt för den här serien</string>
+    <string name="p_intro_note">Markeras en gång per serie, sedan erbjuds ”Hoppa över intro” i varje avsnitt.</string>
+    <string name="p_intro_saved">Intro sparat för den här serien</string>
+    <string name="p_still_q">Tittar du fortfarande?</string>
+    <string name="p_still_sub">Flera avsnitt har spelats i rad. Spela nästa?</string>
+    <string name="p_still_continue">Fortsätt</string>
+    <string name="p_still_stop">Stoppa</string>
+    <string name="p_subs_online">Sök undertexter online</string>
+    <string name="p_subs_searching">Söker undertexter…</string>
+    <string name="p_subs_none">Inga undertexter hittades</string>
+    <string name="p_subs_failed">Undertexter är inte tillgängliga: %1$s</string>
+    <string name="p_subs_loaded">Undertexter tillagda</string>
+    <string name="p_subs_failed_engine">Den här spelaren kan inte lägga till undertexter</string>
+    <string name="p_skip_credits">Hoppa över eftertexter</string>
+    <string name="p_skip_recap">Hoppa över sammanfattning</string>
+    <string name="p_skip_preview">Hoppa över förhandstitt</string>
+    <string name="p_skip_commercial">Hoppa över reklam</string>
+    <string name="p_intro_share">Dela den här markeringen med IntroDB</string>
+    <string name="p_intro_shared">Markeringen delad med IntroDB, tack</string>
+    <string name="p_intro_share_failed">Det gick inte att dela markeringen: %1$s</string>
+    <string name="p_bg_audio">Endast ljud / bakgrund</string>
+    <string name="p_bg_channel">Uppspelning</string>
+    <!-- vod -->
+    <string name="all">Alla</string>
+    <string name="cast">Skådespelare: %1$s</string>
+    <string name="continue_watching">Fortsätt titta</string>
+    <string name="director">Regissör: %1$s</string>
+    <string name="nothing_here">Inget här</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Alla filmer</string>
+    <string name="v_all_series">Alla serier</string>
+    <string name="v_no_movies">Inga filmer</string>
+    <string name="v_no_series">Inga serier</string>
+    <string name="v_watch">Titta</string>
+    <string name="v_watch_start">Spela från början</string>
+    <string name="v_resume">Återuppta</string>
+    <string name="v_external">Öppna i extern spelare</string>
+    <string name="v_trailer">Se trailer</string>
+    <string name="v_trailer_failed">Det gick inte att spela upp trailern</string>
+    <string name="v_add_mylist">Lägg till i Min lista</string>
+    <string name="v_remove_mylist">Ta bort från Min lista</string>
+    <string name="v_added_mylist">Tillagd i Min lista</string>
+    <string name="v_removed_mylist">Borttagen från Min lista</string>
+    <string name="v_actors">Skådespelare:</string>
+    <string name="v_director">Regissör:</string>
+    <string name="v_audio">Ljud:</string>
+    <string name="v_subs">Undertexter:</string>
+    <string name="v_hm" formatted="false">%dh %dm</string>
+    <string name="v_season">Säsong</string>
+    <string name="v_hide_group">Dölj grupp</string>
+    <string name="v_hide_group_q">Dölj grupp?</string>
+    <string name="v_hide_group_sub">Du kan visa gruppen igen under spellist-inställningar</string>
+    <string name="v_sort_playlist">Enligt ordningen i spellistan</string>
+    <string name="v_sort_name">Vid namn</string>
+    <string name="v_sort_rating">Efter betyg</string>
+    <string name="v_sort">Sortering</string>
+    <plurals name="v_seasons">
+        <item quantity="one">säsong %d</item>
+        <item quantity="other">%d säsonger</item>
+    </plurals>
+    <string name="v_new_episodes">Nya avsnitt</string>
+    <!-- search -->
+    <string name="search_hint">Kanaler, program, filmer, serier…</string>
+    <string name="v_search">Sök</string>
+    <string name="v_search_speak">Säg det du söker efter</string>
+    <string name="v_search_in">Sök: %1$s</string>
+    <string name="v_search_speak_in">Tala för att söka: %1$s</string>
+    <string name="v_search_history">Sökhistorik</string>
+    <string name="v_no_history">Ingen historik</string>
+    <string name="v_clear_history_q">Rensa historik?</string>
+    <string name="v_no_results">Hittade inget</string>
+    <string name="v_channels">Kanaler</string>
+    <string name="v_programs">Program</string>
+    <string name="v_movies">Filmer</string>
+    <string name="v_series">Serier</string>
+    <string name="v_search_voice">Föredrar röstsökning</string>
+    <string name="v_search_show_history">Visa sökhistorik</string>
+    <string name="v_search_fav_first">Visa favorit kanaler först</string>
+    <string name="v_search_past">Visa tidigare program utan catch-up</string>
+    <string name="v_search_stay">Stanna i sökskärmen när du byter kanal</string>
+    <!-- lists -->
+    <string name="mylist">Min lista</string>
+    <string name="mylist_added">Tillagd i Min lista</string>
+    <string name="mylist_removed">Borttagen från Min lista</string>
+    <string name="mylist_toggle">Lägg till i / ta bort från Min lista</string>
+    <string name="reminder">Påminnelse</string>
+    <string name="reminders">Påminnelser</string>
+    <string name="reminder_added">Påminnelse tillagd</string>
+    <string name="reminder_deleted">Påminnelse borttagen</string>
+    <string-array name="reminder_actions">
+        <item>Titta</item>
+        <item>Titta senare</item>
+        <item>Avfärda</item>
+    </string-array>
+    <string name="v_mylist">Min lista</string>
+    <string name="v_history">Historik</string>
+    <string name="v_my_tv">Mina TV-program</string>
+    <string name="v_my_reminders">Mina påminnelser</string>
+    <string name="v_my_movies">Mina filmer</string>
+    <string name="v_my_series">Mina serier</string>
+    <string name="v_no_programs">Inga program</string>
+    <string name="v_no_reminders">Inga påminnelser</string>
+    <string name="v_remind_before">Påminn innan programmet startar, min</string>
+    <string name="v_delete_reminder_q">Ta bort påminnelse?</string>
+    <string name="v_delete_program_q">Ta bort program?</string>
+    <string name="v_delete_all_programs_q">Ta bort alla program?</string>
+    <string name="v_remove_history">Ta bort från Historik</string>
+    <!-- recordings -->
+    <string name="remind">Påminn mig</string>
+    <string name="recordings">Inspelningar</string>
+    <string name="record">Spela in</string>
+    <string name="schedule_recording">Schemalägg inspelning</string>
+    <string name="recording_scheduled">Inspelningen är schemalagd</string>
+    <string name="recording_running">Inspelning pågår</string>
+    <string name="rec_scheduled">Schemalagd</string>
+    <string name="rec_running">Spelar in</string>
+    <string name="rec_done">Klar</string>
+    <string name="rec_failed">Misslyckades</string>
+    <string name="rec_stop">Stoppa inspelning</string>
+    <string name="v_no_recordings">Inga inspelningar</string>
+    <string name="v_recordings">Inspelningar</string>
+    <string name="v_rec_folder">Inspelningskatalog</string>
+    <string name="v_rec_before">Starta inspelning innan programmet startar, min</string>
+    <string name="v_rec_after">Avsluta inspelning efter att programmet slutar, min</string>
+    <string name="v_delete_recording_q">Radera inspelning?</string>
+    <string name="v_stop_recording">Stoppa inspelning</string>
+    <string name="v_cancel_recording">Avbryt inspelning</string>
+    <string name="v_cancel_recording_q">Avbryt inspelning?</string>
+    <string name="v_stop">Stoppa</string>
+    <string name="rec_warning">Inspelning kanske inte fungerar på alla kanaler och kan kräva mer än en serveranslutning. Du kan ändra mappen för inspelning av filer under inställningar.</string>
+    <string name="rec_warning_ok">Spela in</string>
+    <string name="rec_until_end">Inspelningen fortsätter till programmets slut</string>
+    <string name="rec_one_hour">Inspelningen fortsätter i 1 timme</string>
+    <string name="conn_rec_warn">Inspelningen tar kontots sista lediga anslutning: det som spelas kan stanna</string>
+    <!-- settings.general -->
+    <string name="autoplay">Starta senaste kanalen när appen startar</string>
+    <string name="st_general">Allmänt</string>
+    <string name="restore">Återställ data</string>
+    <string name="needs_android">Kräver Android %1$s</string>
+    <string name="t_boot_start">Starta appen när Android startar</string>
+    <string name="t_wake_start">Starta appen vid väckning från viloläge</string>
+    <string name="t_exit_confirm">Bekräfta avslut med ett andra tryck på Bakåt</string>
+    <string name="t_udp_proxy">UDP proxy (adressport)</string>
+    <string name="t_backup">Säkerhetskopiering av data</string>
+    <string name="f_no_folders">Inga mappar</string>
+    <string name="t_pip_home">Byt till bild-i-bild läge när du trycker på Hem-knappen</string>
+    <string name="fp_storage">Lagringplats</string>
+    <string name="fp_backup_desc">Välj en mapp att säkerhetskopiera till</string>
+    <string name="fp_restore_desc">Välj en säkerhetskopia att återställa från</string>
+    <string name="fp_rec_desc">Välj en katalog där inspelningarna ska sparas</string>
+    <string name="fp_restricted">Åtkomsten till filsystemet kan vara begränsad. Du kan också använda Systemväljare.</string>
+    <string name="fp_restricted_backup">Åtkomsten till filsystemet kan vara begränsad. Du kan också öppna en säkerhetskopiefil via Systemväljare eller Filhanterare.</string>
+    <string name="fp_save">Spara</string>
+    <string name="fp_select">Välj</string>
+    <string name="fp_system">Systemväljare</string>
+    <string name="fp_no_system">Systemväljaren hittades inte</string>
+    <string name="fp_no_files">Inga filer</string>
+    <string name="bk_creating">Skapar säkerhetskopia…</string>
+    <string name="bk_created">Säkerhetskopia skapades</string>
+    <string name="bk_failed">Misslyckades att skapa säkerhetskopia</string>
+    <string name="rs_question">Återställ data?</string>
+    <string name="rs_message">Dina nuvarande data och inställningar kommer skrivas över av säkerhetskopian. Appen kommer startas om för att slutföra återställningen. Du kan behöva starta manuellt.</string>
+    <string name="rs_restore">Återställ</string>
+    <string name="rs_restoring">Återställer data…</string>
+    <string name="rs_done">Data återställt</string>
+    <string name="rs_failed">Återställning av data misslyckade</string>
+    <string name="rs_file">Säkerhetskopiefil</string>
+    <string name="rs_file_desc">Ange länk till säkerhetskopian, exempelvis Dropbox, Google Drive, eller välj en lokal säkerhetsfil</string>
+    <string name="rs_local">Välj lokal säkerhetskopia</string>
+    <string name="t_home_rows">Rader på Android TV-startskärmen</string>
+    <string name="t_home_rows_sub">Favoriter, nyligen sedda kanaler och ofärdiga filmer</string>
+    <string name="fp_setup_smb">Ställ in SMB</string>
+    <string name="fp_setup_sftp">Ställ in SFTP</string>
+    <string name="fp_delete_storage_q">Radera lagring?</string>
+    <string name="net_server_name">Server-namn</string>
+    <string name="net_share">Utdelning</string>
+    <string name="net_domain">Domän</string>
+    <string name="net_folder">Mapp</string>
+    <string name="net_port">Port</string>
+    <string name="net_use_key">Logga in med appens nyckel</string>
+    <string name="net_show_key">Appens nyckel</string>
+    <string name="net_key_desc">För att logga in med den här nyckeln lägger du till den här raden i filen ~/.ssh/authorized_keys för ditt konto på servern.</string>
+    <string name="net_test">Testa anslutningen</string>
+    <string name="net_testing">Ansluter…</string>
+    <string name="net_ok">Anslutningen lyckades</string>
+    <string name="net_failed">Anslutningen misslyckades: %1$s</string>
+    <string name="net_unreachable">%1$s kan inte nås</string>
+    <string name="net_host_key_q">Lita på den här servern?</string>
+    <string name="net_host_key">Servern visar den här %1$s-nyckeln:\n%2$s\nLita bara på den om det är din servers nyckel.</string>
+    <string name="net_host_key_changed">Varning: den här serverns nyckel har ändrats. Den visar nu den här %1$s-nyckeln:\n%2$s\nNågon kan avlyssna anslutningen. Lita bara på den nya nyckeln om du vet att serverns nyckel har ändrats.</string>
+    <string name="net_trust">Lita på</string>
+    <string name="t_pip_leave">Bild-i-bild när appen lämnas</string>
+    <string name="t_bg_audio">Fortsätt spela ljudet i bakgrunden</string>
+    <string name="t_bg_audio_sub">Med appen dold eller skärmen avstängd</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Catch-up</string>
+    <string name="t_stalker_settings">Stalker Portal parametrar</string>
+    <string name="delete_playlist_q">Ta bort spellista?</string>
+    <string name="delete_playlist_sub">Alla kanaler från denna spellista kommer inte längre vara tillgängliga</string>
+    <string name="t_update_all">Uppdatera alla spellistor</string>
+    <string name="t_pl_sort">Sorterar spellistor</string>
+    <string name="t_pl_reorder">Ordna om spellista</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d källa</item>
+        <item quantity="other">%d källor</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes-inställningar</string>
+    <string name="t_manage_groups">Hantera grupper</string>
+    <string name="t_update_playlist">Uppdatera spellistan</string>
+    <string name="t_delete_playlist">Radera spellistan</string>
+    <string name="t_cu_type">Typ</string>
+    <string name="t_cu_days">Varaktighet, dagar</string>
+    <string name="t_cu_offset">Start tid tidsskillnad, h:min:sec</string>
+    <string name="t_output_format">Utgående format</string>
+    <string name="t_expiry">Utgångsdatum</string>
+    <string name="acc_expired">Kontot gick ut %1$s</string>
+    <string name="acc_expires">Kontot går ut %1$s</string>
+    <string name="acc_status">Kontostatus: %1$s</string>
+    <string name="t_reorder_groups">Ordna om grupper</string>
+    <string name="t_show_all_groups">Visa alla grupper</string>
+    <string name="t_hide_all_groups">Dölj alla grupper</string>
+    <string name="t_show_new_groups">Visa nyligen tillagda grupper</string>
+    <string-array name="catchup_types">
+        <item>Inga</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Uppdatera guiden</string>
+    <string name="t_manage_sources">Hantera källor</string>
+    <string name="t_sources_priority">Ändrå källans prioritet</string>
+    <string name="t_epg_priority">EPG-källans prioritet</string>
+    <string name="t_assigned_sources">Tilldelade källor</string>
+    <string name="t_unassigned_sources">Ej tilldelade källor</string>
+    <string name="t_default_named">Standard (%1$s)</string>
+    <string name="t_default_src">(standard)</string>
+    <string name="t_add_source">Lägg till en källa</string>
+    <string name="t_epg_sources_note">EPG-källor måste tilldelas i spellistans inställningar</string>
+    <string name="t_source_name">Källnamn</string>
+    <string name="t_time_offset">Tidsförskjutning, h:min</string>
+    <string name="t_default_source">Standard källa</string>
+    <string name="t_delete_source">Radera källan</string>
+    <string name="t_cannot_delete_default">Spellistans egen guide kan inte raderas</string>
+    <string name="t_epg_past_days">Antal tidigare dagar att spara i guiden</string>
+    <string name="t_store_desc">Spara programbeskrivningar</string>
+    <string name="t_epg_on_playlist">Uppdatera när spellistor ändras</string>
+    <string name="t_clear_epg">Rensa guiden</string>
+    <string name="t_last_update">Status för senaste uppdatering</string>
+    <string name="t_epg_status">EPG har uppdaterats för %1$d kanaler, %2$s</string>
+    <string name="t_no_guide">Kanaler utan guide</string>
+    <string name="t_no_guide_none">Alla kanaler har en guide</string>
+    <!-- settings.appearance -->
+    <string name="layout">Layout</string>
+    <string-array name="layouts">
+        <item>Automatisk</item>
+        <item>TV</item>
+        <item>Mobil</item>
+    </string-array>
+    <string name="t_pl_group_all">Gruppera kanaler enligt spellistor i \"Alla Spellistor\" kategorin</string>
+    <string name="t_logos">Logotyper</string>
+    <string name="t_language">Språk</string>
+    <string name="t_text_size">Textstorlek</string>
+    <string name="t_theme_colors">Färgtema</string>
+    <string name="t_ui_alpha">Användargränssnitt genomskinlighet, %</string>
+    <string name="t_system">System</string>
+    <string-array name="text_sizes">
+        <item>Liten</item>
+        <item>Mellan</item>
+        <item>Stor</item>
+        <item>Mycket stor</item>
+    </string-array>
+    <string name="t_bg_color">Bakgrundsfärg</string>
+    <string name="t_highlight_color">Accentfärg</string>
+    <string name="t_selected_text_color">Urvalsfärg</string>
+    <string name="t_channel_sort">Kanalsortering</string>
+    <string name="t_preview">Förhandsvisning</string>
+    <string name="t_name_editor">Redigering av kanalnamn</string>
+    <string name="t_show_numbers">Visa Kanalnummer</string>
+    <string name="t_show_names">Visa kanalnamn</string>
+    <string name="t_two_line_names">Kanalnamn på två rader</string>
+    <string name="t_show_catchup_icon">Visa catch-up-ikonen i kanallistan</string>
+    <string name="t_highlight_current_channel">Markera aktuell kanal med en annan färg</string>
+    <string name="t_two_line_titles">Programtitlar på två rader</string>
+    <string name="t_highlight_now">Markera pågående program</string>
+    <string name="t_highlight_progress_only">Markera endast förloppet</string>
+    <string name="t_now_indicator">Visa indikator för aktuell tid</string>
+    <string name="t_animated_scroll">Animerad kanalrullning</string>
+    <string name="t_stay_on_guide">Stanna i TV-guiden vid kanalbyte i överläggningsläge</string>
+    <string name="t_back_to_now">Använd Bakåt för att återgå till pågående program</string>
+    <string name="t_keep_time">Behåll tiden vid kanalbyte</string>
+    <string name="t_info_panel">Infopanel</string>
+    <string name="t_history_recent">Historik / senaste kanaler</string>
+    <string name="t_menu">Meny</string>
+    <string name="t_clock">Klocka</string>
+    <string name="t_panels_timeout">Panelens fördröjning, sek.</string>
+    <string name="t_black_on_zap">Visa svart skärm vid kanalbyte</string>
+    <string name="t_highlight_now_color">Markera pågående program med färg</string>
+    <string name="t_dim_past">Tona ned tidigare program</string>
+    <string name="t_overlay_mode">Överläggningsläge</string>
+    <string name="t_show_programs">Visa program</string>
+    <string name="t_show_description">Visa programbeskrivningen</string>
+    <string name="t_autoplay_channels">Spela upp kanaler automatiskt</string>
+    <string name="t_stay_on_list">Stanna i listan vid kanalbyte</string>
+    <string name="t_preview_mode">Förhandsvisningsläge</string>
+    <string name="t_animated_transition">Animerad övergång</string>
+    <string name="t_info_on_zap">Visa infopanelen längst ned vid kanalbyte</string>
+    <string name="t_show_time">Visa tiden</string>
+    <string name="t_show_date">Visa datumet på klockan</string>
+    <string name="t_show_playlist_group">Visa spellistans och gruppens namn</string>
+    <string name="t_desc_on_zap_only">Visa beskrivningen endast vid kanalbyte</string>
+    <string name="t_media_props">Visa video-egenskaper</string>
+    <string name="t_resolution_labels">Visa videoupplösningen i stället för etiketter</string>
+    <string name="t_history_days">Dagar med historik</string>
+    <string name="t_history_delay">Fördröjning innan tillägg i historiken, s</string>
+    <string name="t_show_current_programs">Visa pågående program</string>
+    <string name="t_past_without_catchup">Visa tidigare program utan catch-up</string>
+    <string name="t_recent_count">Antal senaste kanaler</string>
+    <string name="t_recent_delay">Fördröjning innan du lägger till tidigare kanaler, sek</string>
+    <string name="t_reorder_buttons">Ordna om knappar</string>
+    <string name="t_visible_buttons">Synliga knappar</string>
+    <string name="t_hidden_buttons">Dolda knappar</string>
+    <string name="t_position">Placera</string>
+    <string name="t_ui_alpha_short">Genomskinlighet</string>
+    <string name="t_cat_all_playlists">Visa kategorin ”Alla spellistor”</string>
+    <string name="t_cat_favorites">Visa kategorin ”Favoriter”</string>
+    <string name="t_cat_all_channels">Visa kategorin ”Alla kanaler”</string>
+    <string name="t_fuzzy_logo_match">Inexakt matchning för logotyp-filer</string>
+    <string name="t_clear_logo_cache">Rensa logotyper cache</string>
+    <string name="t_white">Vit</string>
+    <string-array name="channel_sort">
+        <item>Spellistans ordning</item>
+        <item>Efter namn</item>
+        <item>Efter nummer</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Överst höger</item>
+        <item>Överst vänster</item>
+        <item>Nederst höger</item>
+        <item>Nederst vänster</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Låg</item>
+        <item>Mellan</item>
+        <item>Hög</item>
+    </string-array>
+    <string name="t_logos_priority_note">Välj om du vill föredra logotyper som anges i spellistor, logotyper från den lokala mappen eller de logotyper som anges i EPG. Du kan åsidosätta logotyper prioritet för enskilda spellistor under spellistans inställningar.</string>
+    <string name="t_logos_cache_cleared">Logotyper cache är rensad</string>
+    <string name="t_clean_names">Rensa kanalnamn</string>
+    <string name="t_clean_names_sub">Utan landsprefix och kvalitetsmärkningar: ”FR| TF1 FHD” visas som ”TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Maximal buffert</string>
+    <string name="exo_fallback">Byt till mpv när ExoPlayer inte kan avkoda</string>
+    <string name="player_engine">Videospelare</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Anpassa</item>
+        <item>Fyll (beskär)</item>
+        <item>Sträck ut</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Förladdning före uppspelning</string>
+    <string name="rebuffer">Förladdning efter avbrott</string>
+    <string name="st_buffer">Buffring</string>
+    <string name="afr">Automatisk bildfrekvens (AFR)</string>
+    <string name="t_buffer">Buffert</string>
+    <string name="t_hardware">Hårdvara</string>
+    <string name="t_software">Mjukvara</string>
+    <string name="t_audio_decoder">Ljud avkodare</string>
+    <string name="t_video_decoder">Video avkodare</string>
+    <string name="t_surround">Välj surroundljudspåret som standard</string>
+    <string name="t_passthrough">Ljud genomströmming</string>
+    <string name="t_tunneling">Tunneluppspelning</string>
+    <string name="t_external_player">Använd extern spelare</string>
+    <string name="t_time_jumps">Tidshopp</string>
+    <string-array name="buffer_presets">
+        <item>Inga</item>
+        <item>Liten</item>
+        <item>Mellan</item>
+        <item>Stor</item>
+        <item>Mycket stor</item>
+    </string-array>
+    <string name="t_buffer_note">Buffertstorleken anger hur mycket video som måste laddas ned innan uppspelningen startar. Öka den om buffring sker ofta. Det kan göra kanalbyten långsammare.</string>
+    <string name="t_audio_dec_note">Prova mjukvaruavkodaren för ljud om du har problem med hårdvaruavkodaren.</string>
+    <string name="t_video_dec_note">Prova mjukvaruavkodaren för video om du har problem med hårdvaruavkodaren.</string>
+    <string name="t_afr_live">Aktivera AFR för live-TV</string>
+    <string name="t_afr_vod">Aktivera AFR för VOD</string>
+    <string name="t_afr_refresh">Ändra skärmens uppdateringsfrekvens</string>
+    <string name="t_afr_5060">Ändra uppdateringsfrekvensen endast för 50/60 FPS</string>
+    <string name="t_afr_resolution">Ändra skärmupplösningen</string>
+    <string name="t_afr_delay">Fördröjning innan byte, sekunder</string>
+    <string name="t_afr_note">Aktivera detta om du vill att TV:ns uppdateringsfrekvens ska följa videoströmmen. Uppspelningen kan bli jämnare. Vissa enheter är inte kompatibla.</string>
+    <string name="t_jump_bar_back">Hopp i förloppsfältet (bakåt)</string>
+    <string name="t_jump_bar_fwd">Hopp i förloppsfältet (framåt)</string>
+    <string name="t_jump_rw">Tidshopp med RW-knappen</string>
+    <string name="t_jump_ff">Tidshopp med FF-knappen</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d sek</string>
+    <string-array name="external_player">
+        <item>Nej</item>
+        <item>Ja</item>
+        <item>Endast VOD</item>
+    </string-array>
+    <string name="t_live_failover">Samma kanal från en annan spellista</string>
+    <string name="t_live_failover_sub">När en kanal fortfarande inte fungerar efter de nya försöken</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Sökningsalternativ</string>
+    <string name="t_rc_rwff">Använd RW/FF för söka/pausa när ser på catch-up</string>
+    <string name="t_rc_rw_live">Använd RW för återspola live ström med catch-up</string>
+    <string name="t_rc_lr">Använd vänster/höger för sökning när du tittar på catch-up</string>
+    <string name="t_rc_left_live">Använd vänster för spola tillbaka live ström med catch-up</string>
+    <string name="t_rc_ud">Använd Ner/Upp för att söka medan du tittar på catch-up</string>
+    <string name="t_rc_down_live">Använd Ner för att spola tillbaka livestream med catch-up</string>
+    <string name="km_k_ok">Ok</string>
+    <string name="km_k_long_ok">Lång OK</string>
+    <string name="km_k_back">Bakåt</string>
+    <string name="km_k_long_back">Lång bakåt</string>
+    <string name="km_k_left">Vänster</string>
+    <string name="km_k_long_left">Lång Vänster</string>
+    <string name="km_k_right">Höger</string>
+    <string name="km_k_long_right">Lång Höger</string>
+    <string name="km_k_up">Upp</string>
+    <string name="km_k_long_up">Lång Upp</string>
+    <string name="km_k_down">Ner</string>
+    <string name="km_k_long_down">Lång Ner</string>
+    <string name="km_k_ch_up">Kanalbyte +</string>
+    <string name="km_k_ch_down">Kanalbyte -</string>
+    <string name="km_k_vol_up">Öka volym</string>
+    <string name="km_k_vol_down">Minska volym</string>
+    <string name="km_k_mute">Tyst</string>
+    <string name="km_k_menu">Meny</string>
+    <string name="km_k_long_menu">Lång meny</string>
+    <string name="km_k_play">Spela/Pausa</string>
+    <string name="km_k_long_play">Lång Spela/Pausa</string>
+    <string name="km_k_stop">Stoppa</string>
+    <string name="km_k_rw">Återspola</string>
+    <string name="km_k_ff">Snabbspela</string>
+    <string name="km_k_record">Inspelning</string>
+    <string name="km_k_backspace">Backsteg</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Guide</string>
+    <string name="km_k_red">Röd</string>
+    <string name="km_k_green">Grön</string>
+    <string name="km_k_yellow">Gul</string>
+    <string name="km_k_blue">Blå</string>
+    <string name="km_restore">Återställ till standard</string>
+    <string name="km_a_ignore">Ignorera</string>
+    <string name="km_a_watch">Titta på kanal</string>
+    <string name="km_a_watch_start">Titta från början</string>
+    <string name="km_a_external">Öppna i extern spelare</string>
+    <string name="km_a_menu">Visa meny</string>
+    <string name="km_a_groups">Visa grupper</string>
+    <string name="km_a_desc">Visa programbeskrivning</string>
+    <string name="km_a_prev_progs">Rulla till föregående program</string>
+    <string name="km_a_next_progs">Rulla till nästa program</string>
+    <string name="km_a_page_up">Sidrulla kanaler upp</string>
+    <string name="km_a_page_down">Sidrulla kanaler ner</string>
+    <string name="km_a_search">Sök</string>
+    <string name="km_a_settings">Inställningar</string>
+    <string name="km_a_ch_options">Kanalalternativ</string>
+    <string name="km_a_group_options">Gruppalternativ</string>
+    <string name="km_a_movies">Filmer</string>
+    <string name="km_a_series">Serier</string>
+    <string name="km_a_recordings">Inspelningar</string>
+    <string name="km_a_custom_rec">Anpassad inspelning</string>
+    <string name="km_a_mylist">Min lista</string>
+    <string name="km_a_fav">Ändra favorit status</string>
+    <string name="km_a_fav_manage">Hantera favoriter</string>
+    <string name="km_a_lock_manage">Hantera blockering</string>
+    <string name="km_a_vis_manage">Hantera synlighet</string>
+    <string name="km_a_reorder">Ordna om kanaler</string>
+    <string name="km_a_copy">Kopiera kanaler</string>
+    <string name="km_a_to_player">Återvänd till spelare</string>
+    <string name="km_a_to_now">Återvänd till nuvarande program</string>
+    <string name="km_a_back">Tillbaka</string>
+    <string name="km_a_exit">Avsluta</string>
+    <string name="km_a_guide_ov">Visa TV-guide i överläggningsläge</string>
+    <string name="km_a_guide_groups_ov">Visa TV-guide grupper i överläggningsläge</string>
+    <string name="km_a_guide_pv">Visa TV-guide i förhandsgranskningsläge</string>
+    <string name="km_a_guide_groups_pv">Visa TV-guide grupper i förhandsgranskningsläge</string>
+    <string name="km_a_list_ov">Visa kanallista i överläggningsläge</string>
+    <string name="km_a_list_groups_ov">Visa kanallist grupper i överläggningsläge</string>
+    <string name="km_a_list_pv">Visa kanaler i förhandsvisning läge</string>
+    <string name="km_a_list_groups_pv">Visa kanallist grupper i förhandsvisningsläge</string>
+    <string name="km_a_info_ctrl">Visa infopanel och kontrollpanel</string>
+    <string name="km_a_info">Visa info panel</string>
+    <string name="km_a_ctrl">Visa kontrollpanel</string>
+    <string name="km_a_next_ch">Byt till nästa kanal</string>
+    <string name="km_a_prev_ch">Byt till föregående kanal</string>
+    <string name="km_a_recent_ch">Byt till senaste kanal</string>
+    <string name="km_a_info_next">Visa info panel för nästa kanal</string>
+    <string name="km_a_info_prev">Visa info panel föregående kanal</string>
+    <string name="km_a_press_ok">Tryck OK för byte av kanal</string>
+    <string name="km_a_vol_up">Höj Volym</string>
+    <string name="km_a_vol_down">Minska Volym</string>
+    <string name="km_a_mute">Tyst Volym</string>
+    <string name="km_a_play_pause">Play/Pause</string>
+    <string name="km_a_stop">Stoppa uppspelning</string>
+    <string name="km_a_restart">Återstarta nuvarande program</string>
+    <string name="km_a_live">Gå till live ström</string>
+    <string name="km_a_history">Historik</string>
+    <string name="km_a_rec">Starta/stoppa inspelning</string>
+    <string name="km_a_multiview">Multi-view</string>
+    <string name="km_a_pip">Bild-i-Bild</string>
+    <string name="km_a_video_tracks">Videospår</string>
+    <string name="km_a_audio_tracks">Ljudspår</string>
+    <string name="km_a_audio_offset">Ljud offset</string>
+    <string name="km_a_subtitles">Undertext</string>
+    <string name="km_a_display">Visnings läge</string>
+    <string name="km_a_sleep">Sov timer</string>
+    <string name="km_restore_q">Återställ till standard?</string>
+    <string name="km_restore_msg">Du kommer förlora dina fjärrkontrolls anpassningar</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Ange PIN</string>
+    <string name="pin_wrong">Felaktig PIN. Försök igen.</string>
+    <string name="pin_new">Ange ny PIN</string>
+    <string name="t_change_pin">Ändra PIN-koden</string>
+    <string name="t_pin_method">Inmatningsmetod för PIN</string>
+    <string name="t_keyboard">Tangentbord</string>
+    <string name="t_pin_keep">Kräv inte PIN-kod efter att du har låst upp</string>
+    <string name="t_pin_only_channels">Krävs inte för endast kanaler</string>
+    <string name="t_pin_required_for">PIN krävs för</string>
+    <string name="t_pin_playlists">Inställningar | Spellista</string>
+    <string name="t_pin_epg">Inställningar | EPG</string>
+    <string-array name="pin_keep">
+        <item>Begär alltid</item>
+        <item>Tills byte av oblockerad kanal</item>
+        <item>Tills nästa appstart</item>
+    </string-array>
+    <string name="pin_current">Ange nuvarande PIN</string>
+    <string name="pin_confirm">Bekräfta PIN</string>
+    <string name="pin_mismatch">PIN stämmer inte överens. Försök igen</string>
+    <string name="pin_blocked">Du har angivit fel PIN 5 ggr. Försök igen om %d sekunder.</string>
+    <string name="t_pin_picker">Plockare</string>
+    <string name="p_channel_options">Kanalalternativ</string>
+    <string name="p_group_options">Gruppalternativ</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Inspelning</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Visa favorit kanaler först</string>
+    <string name="t_search_history">Visa sökhistorik</string>
+    <string name="t_search_past">Visa tidigare program utan catch-up</string>
+    <string name="t_voice_search">Föredrar röstsökning</string>
+    <string name="t_default_action">Standardval</string>
+    <string name="t_popup_timeout">Popup timeout, sek</string>
+    <string name="t_wake_sleep">Vakna från viloläge</string>
+    <string name="t_vod_next">Spela upp nästa avsnitt automatiskt</string>
+    <string name="t_search_stay">Stanna i sökskärmen när du byter kanal</string>
+    <string name="t_still_watching">Fråga ”Tittar du fortfarande?” efter 3 avsnitt</string>
+    <string name="t_api_keys">API-nycklar</string>
+    <string name="t_api_keys_note">Valfritt och av så länge fälten är tomma. Med din egen TMDB-, OMDb- eller OpenSubtitles-nyckel slås titlarna du öppnar upp där för saknade uppgifter och undertexter.</string>
+    <string name="t_auto_skip">Hoppa över intron, sammanfattningar och förhandstittar automatiskt</string>
+    <string name="t_online_segments">Sök efter delar att hoppa över online (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Version</string>
+    <string name="a_auto_update">Uppdatera appen automatiskt</string>
+    <string name="a_privacy">Integritetspolicy</string>
+    <string name="a_device_name">Enhetsnamn</string>
+    <string name="a_license">Licens</string>
+    <string name="a_author">Upphovsperson</string>
+    <!-- wizard -->
+    <string name="wz_type">Typ av spellista</string>
+    <string name="wz_next">Nästa</string>
+    <string name="wz_back">Föregående</string>
+    <string name="wz_server">Server-adress</string>
+    <string name="wz_include_live">Inkludera TV-kanaler</string>
+    <string name="wz_include_vod">Inkludera VOD</string>
+    <string name="wz_m3u_address">URL Spellista</string>
+    <string name="wz_loading">Bearbetar…</string>
+    <string name="wz_failed">Fel</string>
+    <string name="wz_loaded">Spellistan är klar</string>
+    <string name="wz_channels">Kanaler: %1$d</string>
+    <string name="wz_movies">Filmer: %1$d</string>
+    <string name="wz_series">Serier: %1$d</string>
+    <string name="wz_name">Namn på spellista</string>
+    <string name="wz_apply">Tillämpa</string>
+    <string name="wz_m3u">M3U spellista</string>
+    <string name="wz_enter_url">Ange URL</string>
+    <string name="wz_paste">Klistra In</string>
+    <string name="wz_paste_playlist_url">Klistra in spellistans URL</string>
+    <string name="wz_paste_playlist_url_sub">Du kan ändra spellistans URL om formatet är liknande</string>
+    <string name="wz_use_default_source">Använd standardkälla</string>
+    <string name="wz_tv_list">TV spellista</string>
+    <string name="wz_vod_list">VOD spellista (inga TV-kanaler)</string>
+    <string name="wz_local">Välj lokal spellista</string>
+    <string name="wz_failed_sub">Ett fel inträffade vid bearbetningen av spellistan. Se till att du har angett rätt data och kontrollera din Internet-anslutning.</string>
+    <string name="wz_epg_url">EPG-URL</string>
+    <string name="wz_epg_sub">Ange EPG-URL för spellistan. Du kan lägga till eller ändra senare under inställningar. XMLTV-format stöds endast.</string>
+    <string name="wz_continue">Fortsätt</string>
+    <string name="wz_m3u_desc">En spellistelänk eller en fil på den här enheten</string>
+    <string name="wz_xtream_desc">Server, användarnamn och lösenord från din leverantör</string>
+    <string name="wz_stalker_desc">Portaladress och MAC-adressen till en box</string>
+    <string name="wz_jellyfin_desc">Dina filmer och serier från en Jellyfin-server</string>
+    <string name="wz_required">Obligatoriskt</string>
+    <string name="wz_pick_one">Välj minst en</string>
+    <string name="wz_m3u_or_file">Ange en adress eller välj en fil</string>
+    <string name="wz_step">Steg %1$d av %2$d</string>
+    <string name="wz_show_password">Visa lösenord</string>
+    <string name="wz_hide_password">Dölj lösenord</string>
+    <string name="wz_clear">Rensa</string>
+    <!-- dialogs -->
+    <string name="f_all_files">För att appen ska fungera korrekt, låt %s komma åt alla filer</string>
+    <string name="r_watch_later">Titta senare</string>
+    <string name="r_dismiss">Avfärda</string>
+    <string name="dont_show_again">Visa inte igen</string>
+    <string name="exact_alarms_q">För att appen ska fungera korrekt, låt Teluma ställa in larm och påminnelser</string>
+    <string name="overlay_q">För att appen ska fungera korrekt, låt Teluma visas över andra appar</string>
+    <!-- sport -->
+    <string name="sport">Sport</string>
+    <string name="sp_all">All sport</string>
+    <string name="sp_my_teams">Mina lag</string>
+    <string name="sp_scores_yesterday">Gårdagens resultat</string>
+    <string name="sp_scores_today">Dagens resultat</string>
+    <string name="sp_scores_tomorrow">Morgondagens matcher</string>
+    <string name="sp_live">Live</string>
+    <string name="sp_later">Senare i dag</string>
+    <string name="sp_in_guide">I TV-guiden</string>
+    <string name="sp_others">Övrigt</string>
+    <string name="sp_scores">Resultat</string>
+    <string name="sp_football">Fotboll</string>
+    <string name="sp_rugby">Rugby</string>
+    <string name="sp_tennis">Tennis</string>
+    <string name="sp_motor">Motorsport</string>
+    <string name="sp_basketball">Basket</string>
+    <string name="sp_hockey">Ishockey</string>
+    <string name="sp_american_football">Amerikansk fotboll</string>
+    <string name="sp_baseball">Baseboll</string>
+    <string name="sp_cycling">Cykling</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Kampsport</string>
+    <string name="sp_handball">Handboll</string>
+    <string name="sp_volleyball">Volleyboll</string>
+    <string name="sp_athletics">Friidrott</string>
+    <string name="sp_winter">Vintersport</string>
+    <string name="sp_other">Övriga sporter</string>
+    <string name="sp_l_f1">Formel 1</string>
+    <string name="sp_l_tests">Rugbylandskamper</string>
+    <string name="sp_l_rwc">VM i rugby</string>
+    <string name="sp_showing">VISAS</string>
+    <string name="sp_maybe">KANSKE</string>
+    <string name="sp_no_channel">Ingen kanal hittades</string>
+    <string name="sp_showing_on">Visas på: %s</string>
+    <string name="sp_maybe_on">Kanske: %s</string>
+    <string name="sp_no_channel_long">Ingen av dina kanaler verkar visa den här matchen.</string>
+    <string name="sp_final">Slutresultat</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Ingen mer sport i TV-guiden i dag</string>
+    <string name="sp_empty_mine">Inget för dina lag. Följ ett lag från dess match (lång OK) eller under Inställningar › Sport.</string>
+    <string name="sp_empty_scores">Inga matcher för dina ligor den dagen</string>
+    <string name="sp_scores_failed">Vissa resultat kunde inte uppdateras</string>
+    <string name="sp_loading">Laddar…</string>
+    <string name="sp_watch_on">Titta på %s</string>
+    <string name="sp_follow">Följ %s</string>
+    <string name="sp_unfollow">Sluta följa %s</string>
+    <string name="sp_followed">Följer %s</string>
+    <string name="sp_unfollowed">Följer inte längre %s</string>
+    <string name="sp_channels">Kanaler</string>
+    <string name="sp_settings_scores">Resultat och spelschema från internet</string>
+    <string name="sp_settings_privacy">Hämtar offentliga resultat och spelscheman från ESPN för de ligor du väljer, från i går till i morgon, endast medan Sport visas på skärmen. ESPN ser då din IP-adress, appversionen och vilka ligor och dagar som visas. Inget om dina spellistor eller kanaler skickas.</string>
+    <string name="sp_settings_leagues">Ligor</string>
+    <string name="sp_settings_leagues_n">%d valda</string>
+    <string name="sp_settings_teams">Favoritlag</string>
+    <string name="sp_settings_teams_none">Ingen</string>
+    <string name="sp_settings_add_team">Lägg till ett lag</string>
+    <string name="sp_settings_team_name">Lagnamn, som det står i TV-guiden</string>
+    <string name="sp_settings_remove_team_q">Sluta följa %s?</string>
+    <string name="sp_settings_remove">Ta bort</string>
+    <string name="sp_settings_show_menu">Visa Sport i huvudmenyn</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin-​server</string>
+    <string name="jf_looking">Söker efter Jellyfin-servrar i ditt nätverk …</string>
+    <string name="jf_none_found">Ingen server svarade. Finns den i samma nätverk? Du kan skriva in dess adress.</string>
+    <string name="jf_type_address">Skriv in adressen</string>
+    <string name="jf_type_address_sub">till exempel 192.168.1.10:8096</string>
+    <string name="jf_search_again">Sök igen</string>
+    <string name="jf_checking">Kontrollerar servern …</string>
+    <string name="jf_no_server_at">Ingen Jellyfin-server på %1$s (%2$s)</string>
+    <string name="jf_sign_in">Logga in på Jellyfin</string>
+    <string name="jf_quick">Snabbanslutning</string>
+    <string name="jf_quick_sub">skriv in en kod i Jellyfin på telefonen: inget lösenord att skriva här</string>
+    <string name="jf_user_password">Användarnamn och lösenord</string>
+    <string name="jf_quick_note">I Jellyfin på telefonen eller datorn: din profil &gt; Snabbanslutning, skriv sedan in den här koden.</string>
+    <string name="jf_waiting">Väntar …</string>
+    <string name="jf_quick_off">Snabbanslutning är avstängt på servern (Kontrollpanel &gt; Allmänt): använd lösenordet.</string>
+    <string name="jf_signed_in_as">Inloggad som %1$s</string>
+    <string name="jf_sign_in_failed">Inloggningen misslyckades: %1$s</string>
+    <string name="jf_refused">Servern nekade inloggningen (401).</string>
+    <string name="jf_libraries">Bibliotek</string>
+    <string name="jf_err_unreachable">Servern kan inte nås: %1$s</string>
+    <string name="jf_err_http">serverfel (HTTP %1$d)</string>
+    <string name="jf_err_not_found">servern hittades inte</string>
+    <string name="jf_err_refused">anslutningen nekades</string>
+    <string name="jf_err_timeout">inget svar</string>
+    <string name="jf_err_network">nätverksproblem</string>
+    <string name="jf_err_not_jellyfin">inte en Jellyfin-server</string>
+    <string name="jf_err_session">Jellyfin-inloggningen är inte längre giltig: logga in igen under Inställningar &gt; Spellista.</string>
+    <string name="jf_settings">Jellyfin-inställningar</string>
+    <string name="jf_account">Konto</string>
+    <string name="jf_sign_in_again">Logga in igen</string>
+    <string name="jf_transcode">Omkoda alltid</string>
+    <string name="jf_transcode_sub">servern konverterar varje video (för en box som inte kan spela vissa filer)</string>
+    <string name="jf_favs">Min lista och Jellyfin-favoriter</string>
+    <string name="jf_favs_sub">hålls synkroniserade</string>
+    <string name="jf_max_bitrate">Maximal bithastighet</string>
+    <string name="jf_no_limit">Ingen gräns</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Över den konverterar servern videon till en lättare ström (en server via internet eller svagt Wi-Fi)</string>
+    <string name="jf_no_library">Inget film- eller seriebibliotek</string>
+    <string name="jf_phone_quick">Logga in med Snabbanslutning på TV:n</string>
+    <string name="jf_phone_quick_code">Snabbanslutningskod: %1$s. Skriv in den i Jellyfin (din profil &gt; Snabbanslutning) och slutför sedan på TV:n.</string>
+    <string name="jf_phone_need_server">Skriv in serverns adress först</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanaler: %1$d, filmer: %2$d, serier: %3$d</string>
+    <string name="ps_phone_setup">Hantera från telefonen</string>
+    <string name="ps_phone_setup_sub">skanna en QR-kod: lägg till, redigera eller ta bort spellistor</string>
+    <string name="ps_scan_wizard">Eller skanna med telefonen för att lägga till spellistan därifrån</string>
+    <string name="ps_scan_note">Skanna med telefonens kamera (samma Wi-Fi som TV:n). Sidan fungerar medan den här skärmen är öppen; koden ändras efter varje bekräftelse.</string>
+    <string name="ps_no_network">Den här TV:n har ingen nätverksadress.</string>
+    <string name="ps_phone_busy">Kontrollerar spellistorna som skickats från telefonen…</string>
+    <string name="ps_phone_applied">Sparat från telefonen. Skanna den nya koden för fler ändringar.</string>
+    <string name="ps_web_intro">Lägg till och hantera spellistorna från den här telefonen. Inget ändras på TV:n förrän du trycker på Bekräfta.</string>
+    <string name="ps_undo">Ångra</string>
+    <string name="ps_up">Flytta upp</string>
+    <string name="ps_down">Flytta ned</string>
+    <string name="ps_validate">Bekräfta</string>
+    <string name="ps_checking">Kontrollerar spellistorna…</string>
+    <string name="ps_done">Sparat på TV:n. QR-koden har ändrats: skanna den igen för fler ändringar.</string>
+    <string name="ps_done_wizard">Sparat på TV:n, som nu visar spellistan. Skanna QR-koden igen för fler ändringar.</string>
+    <string name="ps_rescan">Skanna QR-koden som visas på TV:n igen.</string>
+    <string name="ps_pass_keep">lämna tomt för att behålla det</string>
+    <string name="ps_new">ny</string>
+    <string name="ps_to_delete">raderas</string>
+    <string name="ps_changed">ändrad</string>
+    <string name="ps_detected">Identifierad som %1$s</string>
+    <string name="ps_none">Ingen spellista ännu.</string>
+    <string name="ps_local">fil på TV:n</string>
+    <string name="ps_edit">Redigera</string>
+    <string name="ps_close">Stäng</string>
+    <string name="ps_failed_some">Inget ändrades: rätta spellistorna som är markerade i rött.</string>
+    <string name="ps_unreachable">TV:n kan inte nås. Visar skärmen fortfarande QR-koden?</string>
+    <string name="ps_edit_hint">Välj en spellista för att redigera den, eller lägg till en.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d ändring har inte bekräftats ännu</item>
+        <item quantity="other">%d ändringar har inte bekräftats ännu</item>
+    </plurals>
+    <string name="ps_nothing">Ingen ändring att bekräfta.</string>
+    <string name="ps_err_required">%1$s: obligatoriskt</string>
+    <string name="ps_err_url">%1$s: inte en giltig adress</string>
+    <string name="ps_err_mac">Inte en MAC-adress (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Inkludera TV-kanaler, VOD eller båda</string>
+    <string name="ps_err_stale">Spellistorna har ändrats på TV:n under tiden: ladda om sidan.</string>
+    <string name="ps_err_soon">Inte tillgängligt i den här versionen ännu</string>
+    <string name="ps_err_type">Okänd typ av spellista</string>
+    <string name="ps_err_too_many">För många spellistor</string>
+    <string name="ps_err_too_long">Ett fält är för långt</string>
+    <!-- updater -->
+    <string name="upd_check">Sök efter uppdateringar</string>
+    <string name="upd_none">Ingen uppdatering tillgänglig</string>
+    <string name="upd_update">Uppdatera appen</string>
+    <string name="upd_new_version">Ny version %s är tillgänglig</string>
+    <string name="upd_downloading">Ladda hem den nya version…</string>
+    <string name="upd_download_failed">Misslyckades att ladda ner apk-fil</string>
+    <string name="upd_install_failed">Misslyckade att installera apk-fil. Försök att uppdatera manuellt.</string>
+    <string name="upd_allow_unknown">Tillåt att installering av appar från okända källor</string>
+    <!-- dns -->
+    <string name="private_dns">Privat DNS</string>
+    <string name="dns_off">Av</string>
+    <string name="dns_off_sub">vanlig DNS från din router: använd detta med Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatisk</string>
+    <string name="dns_auto_sub">Androids standard: krypterad när nätverkets DNS tillåter det</string>
+    <string name="dns_providers">Leverantörer</string>
+    <string name="dns_without">Utan leverantör</string>
+    <string name="dns_other">En annan leverantör</string>
+    <string name="dns_other_sub">dess DNS-over-TLS-värdnamn (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS-värdnamn</string>
+    <string name="dns_invalid">Inte ett värdnamn (till exempel dns.adguard-dns.com)</string>
+    <string name="dns_note">Om enheten tappar internet efter en ändring är värdnamnet fel eller leverantören nere: välj en annan eller Av. Ändringen görs via nätverksfelsökning.</string>
+    <string name="dns_set">Privat DNS: %1$s</string>
+    <string name="dns_ads">blockerar annonser och spårare</string>
+    <string name="dns_family">annonser, spårare och vuxensajter</string>
+    <string name="dns_ads_nolog">annonser och spårare, inga loggar</string>
+    <string name="dns_malware">blockerar skadliga sajter</string>
+    <string name="dns_fast">snabb, blockerar inget</string>
+    <string name="dns_nothing">blockerar inget</string>
+    <string name="allow_debugging">Ska USB-felsökning tillåtas?</string>
+    <string name="allow_debugging_msg">Enheten frågar nu ”Ska USB-felsökning tillåtas?” för %1$s: markera ”Tillåt alltid på den här datorn” och tryck på OK.\n\nInget fönster? Utvecklaralternativ &gt; ”Återkalla åtkomst till USB-felsökning” och försök sedan igen.</string>
+    <string name="adb_off_title">Nätverksfelsökning är av</string>
+    <string name="adb_off_msg">Privat DNS ändras via enhetens egen felsökningsport (%1$d).\n\nInställningar &gt; System &gt; Om: tryck 7 gånger på ”Underversion av Android TV:s operativsystem” och gå sedan till Utvecklaralternativ: aktivera USB-felsökning och Nätverksfelsökning (på vissa enheter: ”ADB via nätverk”).</string>
+    <string name="open_developer_options">Öppna Utvecklaralternativ</string>
+    <string name="did_not_work">Det fungerade inte</string>
+    <string name="adb_failed_msg">%1$s.\n\nFörsök igen och godkänn ”Ska USB-felsökning tillåtas?” (markera ”Tillåt alltid på den här datorn”). Om enheten inte längre visar frågan: Utvecklaralternativ &gt; ”Återkalla åtkomst till USB-felsökning” och försök sedan igen.</string>
+    <string name="adb_not_accepted">”Ska USB-felsökning tillåtas?” godkändes inte</string>
+    <string name="adb_refused">”Ska USB-felsökning tillåtas?” nekades</string>
+    <string name="adb_no_answer">Enheten svarade inte</string>
+    <string name="wd_title">Trådlös felsökning</string>
+    <string name="wd_step1">1. Aktivera trådlös felsökning</string>
+    <string name="wd_step1_sub">Utvecklaralternativ &gt; Trådlös felsökning, via wifi. Inga utvecklaralternativ? Inställningar &gt; Om telefonen: tryck 7 gånger på ”Versionsnummer”.</string>
+    <string name="wd_step2">2. Tryck på ”Parkoppla enhet med kod”</string>
+    <string name="wd_step2_sub">Håll fönstret öppet medan du skriver koden: använd delad skärm eller svara på aviseringen.</string>
+    <string name="wd_step3">3. Ange parkopplingskoden</string>
+    <string name="wd_searching">Söker efter parkopplingsporten…</string>
+    <string name="wd_port_found">Parkopplingsport hittad: %1$d</string>
+    <string name="wd_code">Parkopplingskod</string>
+    <string name="wd_port">Port (talet efter kolon)</string>
+    <string name="wd_notify">Skriv parkopplingskoden som visas i parkopplingsfönstret.</string>
+    <string name="wd_pairing">Parkopplar…</string>
+    <string name="wd_wrong_code">Fel parkopplingskod: kontrollera den och försök igen.</string>
+    <string name="wd_no_pairing">Parkopplingsfönstret är stängt eller porten har ändrats: tryck på ”Parkoppla enhet med kod” igen.</string>
+    <string name="wd_off">Trådlös felsökning är av: aktivera den igen i Utvecklaralternativ.</string>
+    <string name="wd_no_wifi">Privat DNS ändras via trådlös felsökning, som kräver wifi: anslut till wifi och försök igen.</string>
+    <string name="wd_bad_code">Parkopplingskoden har 6 siffror.</string>
+    <string name="wd_failed">Trådlös felsökning fungerade inte (%1$s). Öppna parkopplingsfönstret igen och försök på nytt.</string>
+    <string name="dns_grant">Eller en gång från en dator (sedan behövs ingen felsökning): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Cache</string>
+    <string name="c_images">Bilder (logotyper och affischer)</string>
+    <string name="c_epg">TV-guidedata</string>
+    <string name="c_updates">Nedladdade uppdateringar</string>
+    <string name="c_temp">Tillfälliga filer</string>
+    <string name="c_total">Totalt</string>
+    <string name="c_clear">Rensa</string>
+    <string name="c_clear_all">Rensa allt</string>
+    <string name="c_clear_q">Rensa: %1$s?</string>
+    <string name="c_kept">Spellistor, inställningar, favoriter, historik, Min lista, påminnelser och inspelningar behålls.</string>
+    <string name="c_epg_again">TV-guiden uppdateras igen direkt efteråt.</string>
+    <string name="c_image_limit">Storlek på bildcachen</string>
+    <string name="c_auto">Automatisk (%1$s)</string>
+    <string name="c_cleared">Cachen har rensats</string>
+    <!-- terms -->
+    <string name="terms_title">Användarvillkor</string>
+    <string name="terms_text">Läs dessa användarvillkor innan du använder Teluma. Genom att använda appen godkänner du dem. Om du inte godkänner dem ska du inte använda appen.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;En mediaspelare, inget mer&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma är endast en mediaspelare. Den tillhandahåller, lagrar, säljer eller distribuerar inga kanaler, strömmar eller annat innehåll och är inte knuten till någon innehållsleverantör. För att titta på något lägger du till dina egna spellistor, TV-guider och servrar. Teluma ställer sig inte bakom användning av olagliga innehållskällor.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Gratis och öppen källkod&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma är gratis: det finns inget att köpa, ingen prenumeration, ingen reklam, och alla funktioner är tillgängliga för alla. Det är fri programvara under MIT License: du får använda, kopiera, ändra och dela den enligt den licensen. Källkoden och filen LICENSE finns på https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ditt ansvar&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Du ensam ansvarar för vad du lägger till i Teluma och för vad du tittar på eller spelar in med den. Använd endast källor som du har rätt att använda och följ lagarna i ditt land. Använd inte Teluma för att titta på, spela in eller dela innehåll utan tillstånd från rättighetsinnehavarna.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Din integritet&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma samlar inte in några personuppgifter och skickar ingen statistik. Den ansluter endast till de spellistor, TV-guider, servrar och bilder som du lägger till, samt till git.thoxy.xyz för att söka efter uppdateringar när automatiska uppdateringar är aktiverade. Dina spellistor, inställningar och din historik stannar på din enhet. Om du anger egna API-nycklar för TMDB, OMDb eller OpenSubtitles, eller slår på onlinesökning efter delar att hoppa över (IntroDB), allt av som standard, slås titlarna på filmerna och serierna du öppnar, eller deras IMDb-id, upp hos de tjänsterna. En intromarkering skickas bara till IntroDB om du väljer att dela den.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tredjepartstjänster&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;De spellistor, TV-guider och servrar som du lägger till drivs av andra. Deras egna villkor gäller, och Teluma har ingen kontroll över vad de erbjuder, hur väl de fungerar eller om de förblir tillgängliga.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ingen garanti&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma tillhandahålls ”i befintligt skick”, utan garantier av något slag, vare sig uttryckliga eller underförstådda, inklusive lämplighet för ett visst ändamål. Den kanske inte fungerar med alla källor eller enheter och kan sluta fungera när som helst.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ansvarsbegränsning&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;I den utsträckning som lagen tillåter ansvarar upphovspersonerna bakom Teluma inte för någon skada eller förlust som uppstår genom användning av appen eller av innehåll som nås via den. Ingenting i dessa villkor begränsar rättigheter som lagen i ditt land inte tillåter att begränsas.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Upphovsrättsfrågor&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma lagrar och tillhandahåller inget medieinnehåll. Om du anser att en ström gör intrång i dina rättigheter, kontakta leverantören som tillhandahåller den. Frågor om själva appen kan skickas via https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ändringar&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dessa villkor kan ändras med nya versioner av Teluma. Om de ändras väsentligt visar appen dem igen så att du kan läsa och godkänna dem.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Språk&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dessa villkor är översatta för enkelhetens skull. Om versionerna skiljer sig åt har den engelska versionen företräde.</string>
+    <string name="terms_confirm">Genom att trycka på Acceptera bekräftar du att du har läst och godkänner dessa villkor.</string>
+    <string name="terms_accept">Acceptera</string>
+    <string name="terms_decline">Avböj och avsluta</string>
+    <string name="a_terms">Användarvillkor</string>
+    <string name="privacy_text">Teluma har inget konto, ingen analys och ingen reklam. Appen samlar inte in några personuppgifter och skickar ingenting om dig eller hur du använder den till sina utvecklare eller till någon annan.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Det som stannar på din enhet&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma sparar på din enhet: dina spellistor och de konton du anger för dem, TV-guiderna och listorna över kanaler, filmer och serier, dina favoriter, Min lista, historik och tittarförlopp, påminnelser, dina inställningar, de nätverkslagringar du ställer in (med deras lösenord), appens SSH-nyckel och en cache med bilder och guidedata. Allt detta stannar i appens privata lagring; inspelningar och säkerhetskopior hamnar i den mapp du väljer. Om du avinstallerar Teluma eller rensar dess data raderas allt. En säkerhetskopiefil innehåller dina spellistor, med deras konton, och dina inställningar: förvara den på ett säkert ställe.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Nätverksanslutningar&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ansluter bara till: de spellistor, TV-guider, strömmar och bilder (logotyper, affischer) du lägger till, på de adresser de anger; git.thoxy.xyz, för att söka efter och hämta uppdateringar, när automatiska uppdateringar är aktiverade eller när du söker själv; de nätverkslagringar (SMB, SFTP) och Jellyfin-servrar du ställer in. Som alla webbplatser ser dessa servrar din enhets IP-adress och vad den begär.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Valfria tjänster&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dessa tjänster används bara när du slår på dem eller anger en egen nyckel: ESPN, för resultaten i Sport-avsnittet; TMDB, OMDb och OpenSubtitles, för information om filmer och serier och för undertexter; IntroDB och SkipMe.db, för att hitta intron och eftertexter att hoppa över. Teluma skickar bara det som sökningen behöver (en titel, ett år, en liga), och deras egna integritetspolicyer gäller.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Inställning från en telefon&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Medan QR-koden för inställning från en telefon visas på skärmen kör Teluma en liten webbsida på ditt lokala nätverk. Den kan bara öppnas med QR-kodens hemliga adress, som ändras varje gång, och den stängs när QR-koden försvinner.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontakt&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Frågor om denna policy eller appen: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ändringar&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Denna policy kan ändras med nya versioner av Teluma. Den aktuella versionen finns alltid under Inställningar &gt; Om.</string>
+    <!-- mobile -->
+    <string name="m_more">Mer</string>
+    <string name="m_exit_fullscreen">Avsluta helskärm</string>
+    <string name="m_volume">Volym</string>
+    <string name="m_brightness">Ljusstyrka</string>
+    <string name="m_speed">Uppspelningshastighet</string>
+    <string name="m_speed_normal">Normal</string>
+    <string name="m_rewind">Bakåt %1$d s</string>
+    <string name="m_forward">Framåt %1$d s</string>
+    <string name="m_schedule">Tablå</string>
+    <string name="m_next">Härnäst</string>
+    <string name="m_episodes">Avsnitt</string>
+    <string name="m_categories">Kategorier</string>
+    <string name="m_find_category">Hitta en kategori</string>
+</resources>

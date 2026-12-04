@@ -1,0 +1,21 @@
+#EXTM3U
+#EXTINF:-1 catchup="default" catchup-source="http://arc/{utc}-{utcend}.ts" catchup-days="3",Default
+http://h/default.ts
+#EXTINF:-1 catchup="append" catchup-source="?from={start}&dur={duration}",Append
+http://h/append.m3u8
+#EXTINF:-1 catchup="shift" catchup-days="5",Shift
+http://h/shift.ts
+#EXTINF:-1 catchup-type="flussonic-hls" catchup-days="2",Flussonic HLS
+http://fs/ch/index.m3u8?token=x
+#EXTINF:-1 catchup="flussonic-ts" catchup-days="2",Flussonic TS
+http://fs/ch/mono.m3u8
+#EXTINF:-1 catchup="xc" catchup-days="7",XC
+http://xc:8080/live/u/p/77.ts
+#EXTINF:-1 catchup="vod" catchup-source="http://vod/{Y}{m}{d}{H}{M}{S}.mp4",Vod
+http://h/vod.ts
+#EXTINF:-1 timeshift="6",Timeshift attribute
+http://h/ts.ts
+#EXTINF:-1 tvg-rec="3",Tvg rec
+http://h/rec.ts
+#EXTINF:-1 catchup="Disabled",Off
+http://h/off.ts

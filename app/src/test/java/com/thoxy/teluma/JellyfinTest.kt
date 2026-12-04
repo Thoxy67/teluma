@@ -1,0 +1,344 @@
+package com.thoxy.teluma
+
+import com.thoxy.teluma.data.Jellyfin
+import com.thoxy.teluma.data.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+class JellyfinTest {
+
+    /** A server in memory: answers by "METHOD path", records the requests. */
+    private class Server : Jellyfin.Transport {
+        class Req(val method: String, val url: String, val headers: Map<String, String>, val body: String?)
+        val log = ArrayList<Req>()
+        val routes = LinkedHashMap<String, (Req) -> Jellyfin.Reply>()
+        /** tokens the server no longer accepts */
+        val dead = HashSet<String>()
+
+        override fun send(method: String, url: String, headers: Map<String, String>, body: String?): Jellyfin.Reply {
+            val r = Req(method, url, headers, body)
+            log += r
+            val path = url.removePrefix("http://jf:8096").substringBefore('?')
+            val token = Regex("Token=\"([^\"]+)\"").find(headers["Authorization"].orEmpty())?.groupValues?.get(1)
+            if (token != null && token in dead) return Jellyfin.Reply(401, "")
+            val h = routes["$method $path"] ?: return Jellyfin.Reply(404, "")
+            return h(r)
+        }
+
+        fun on(key: String, code: Int = 200, body: String = "") { routes[key] = { Jellyfin.Reply(code, body) } }
+        fun body(i: Int) = Json.parse(log[i].body!!) as Map<*, *>
+    }
+
+    private val auth = """{"AccessToken":"tok1","ServerId":"srv","User":{"Id":"u1","Name":"alice"}}"""
+
+    private fun client(s: Server, acc: Jellyfin.Account = Jellyfin.Account("u1", "tok1", "alice", "dev1")) = Jellyfin("http://jf:8096/", acc, "Box \"X\"", s)
+
+    @Test fun accountPacksAndUnpacks() {
+        val a = Jellyfin.Account("u1", "t", "alice", "dev", true, "p\"w", "sid", "Home", setOf("l1", "l2"), true)
+        assertEquals(a, Jellyfin.Account.unpack(a.pack()))
+        // a broken row is a signed-out account, not a crash
+        assertFalse(Jellyfin.Account.unpack("garbage").signedIn)
+    }
+
+    @Test fun addressesToTry() {
+        assertEquals(listOf("http://192.168.1.10:8096", "http://192.168.1.10"), Jellyfin.candidates(" 192.168.1.10/ "))
+        assertEquals(listOf("http://h:8920"), Jellyfin.candidates("h:8920"))
+        assertEquals(listOf("https://jf.example.org"), Jellyfin.candidates("https://jf.example.org"))
+        assertEquals(listOf("http://[fe80::1]:8096", "http://[fe80::1]"), Jellyfin.candidates("[fe80::1]"))
+        assertEquals(emptyList<String>(), Jellyfin.candidates("  "))
+    }
+
+    @Test fun itemUrls() {
+        val u = Jellyfin.url(12, "abc")
+        assertEquals("jf://12/abc", u)
+        assertEquals(12L to "abc", Jellyfin.parseUrl(u))
+        assertTrue(Jellyfin.isUrl(u))
+        assertNull(Jellyfin.parseUrl("jf://x/abc"))
+        assertNull(Jellyfin.parseUrl("jf://12/"))
+        assertNull(Jellyfin.parseUrl("http://h/abc"))
+        assertFalse(Jellyfin.isUrl(null))
+    }
+
+    @Test fun authorizationHeader() {
+        val s = Server()
+        s.on("GET /System/Info/Public", body = """{"ServerName":"Home","Id":"srv"}""")
+        assertEquals("Home" to "srv", client(s, Jellyfin.Account(deviceId = "dev9")).info())
+        val a = s.log[0].headers["Authorization"]!!
+        assertEquals("MediaBrowser Client=\"Teluma\", Device=\"Box X\", DeviceId=\"dev9\", Version=\"1.0\"", a)
+        assertEquals(a, s.log[0].headers["X-Emby-Authorization"])
+        assertEquals("http://jf:8096/System/Info/Public", s.log[0].url)
+    }
+
+    @Test fun notJellyfin() {
+        val s = Server()
+        s.on("GET /System/Info/Public", body = "<html>router</html>")
+        try { client(s).info(); fail() } catch (f: Jellyfin.Failure) { assertEquals(Jellyfin.Failure.RESPONSE, f.code) }
+    }
+
+    @Test fun passwordSignIn() {
+        val s = Server()
+        s.on("POST /Users/AuthenticateByName", body = auth)
+        val a = client(s, Jellyfin.Account(deviceId = "dev1")).signIn("alice", "pw")
+        assertEquals("u1", a.userId); assertEquals("tok1", a.token); assertEquals("alice", a.userName); assertEquals("srv", a.serverId)
+        assertTrue(a.withPassword); assertEquals("pw", a.password); assertEquals("dev1", a.deviceId)
+        assertEquals(mapOf("Username" to "alice", "Pw" to "pw"), s.body(0))
+        // refused
+        s.on("POST /Users/AuthenticateByName", 401)
+        try { client(s).signIn("alice", "bad"); fail() } catch (f: Jellyfin.Failure) { assertEquals(Jellyfin.Failure.AUTH, f.code) }
+    }
+
+    @Test fun quickConnect() {
+        val s = Server()
+        s.on("GET /QuickConnect/Enabled", body = "true")
+        s.on("POST /QuickConnect/Initiate", body = """{"Authenticated":false,"Secret":"SEC","Code":"299025"}""")
+        var allowed = false
+        s.routes["GET /QuickConnect/Connect"] = { r ->
+            assertTrue(r.url.endsWith("?secret=SEC"))
+            Jellyfin.Reply(200, """{"Authenticated":$allowed,"Secret":"SEC","Code":"299025"}""")
+        }
+        s.on("POST /Users/AuthenticateWithQuickConnect", body = auth)
+        val c = client(s, Jellyfin.Account(deviceId = "dev1"))
+        val q = c.quickStart()
+        assertEquals("299025", q.code); assertEquals("SEC", q.secret)
+        assertNull(c.quickPoll(q.secret))
+        allowed = true
+        val a = c.quickPoll(q.secret)!!
+        assertEquals("tok1", a.token); assertFalse(a.withPassword); assertEquals("", a.password)
+        assertEquals(mapOf("Secret" to "SEC"), s.body(s.log.size - 1))
+        // switched off on the server
+        s.on("GET /QuickConnect/Enabled", body = "false")
+        try { c.quickStart(); fail() } catch (f: Jellyfin.Failure) { assertEquals(Jellyfin.Failure.QUICK_OFF, f.code) }
+    }
+
+    @Test fun signsInAgainOn401() {
+        val s = Server()
+        s.dead += "old"
+        s.on("POST /Users/AuthenticateByName", body = auth)
+        s.on("GET /Users/u1/Views", body = """{"Items":[{"Id":"l1","Name":"Films","CollectionType":"movies"},{"Id":"l2","Name":"Music","CollectionType":"music"},
+            {"Id":"l3","Name":"Séries","CollectionType":"tvshows"}]}""")
+        val c = client(s, Jellyfin.Account("u1", "old", "alice", "dev1", true, "pw", skip = setOf("l3")))
+        var saved: Jellyfin.Account? = null
+        c.onAccount = { saved = it }
+        val libs = c.libraries()
+        assertEquals(listOf("Films", "Séries"), libs.map { it.name })
+        assertTrue(libs[0].movies); assertFalse(libs[1].movies)
+        assertEquals("tok1", c.account.token)
+        // what the user chose stays
+        assertEquals(setOf("l3"), saved!!.skip)
+        assertEquals(listOf("GET", "POST", "GET"), s.log.map { it.method })
+        // a Quick Connect account cannot: the error says to sign in again
+        val q = client(s, Jellyfin.Account("u1", "old", "alice", "dev1", false))
+        try { q.libraries(); fail() } catch (f: Jellyfin.Failure) { assertEquals(Jellyfin.Failure.AUTH, f.code) }
+    }
+
+    @Test fun pagesThroughALibrary() {
+        val s = Server()
+        val all = (1..7).map { """{"Id":"m$it","Name":"Movie $it","Type":"Movie","ProductionYear":2020,"CommunityRating":7.25,"RunTimeTicks":42000000000,
+            "ImageTags":{"Primary":"p$it"},"UserData":{"Played":${it == 2},"PlaybackPositionTicks":${if (it == 3) 1200000000 else 0},"IsFavorite":${it == 4},
+            "LastPlayedDate":"2026-12-02T21:55:04.8726925Z"}}""" }
+        s.routes["GET /Users/u1/Items"] = { r ->
+            val q = r.url.substringAfter('?').split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+            assertEquals("lib1", q["ParentId"]); assertEquals("Movie", q["IncludeItemTypes"]); assertEquals("true", q["Recursive"])
+            val start = q["StartIndex"]!!.toInt(); val limit = q["Limit"]!!.toInt()
+            Jellyfin.Reply(200, """{"Items":[${all.drop(start).take(limit).joinToString(",")}],"TotalRecordCount":7,"StartIndex":$start}""")
+        }
+        val got = ArrayList<Jellyfin.Item>()
+        val c = client(s)
+        c.all("lib1", "Movie", pageSize = 3) { got += it }
+        assertEquals(7, got.size)
+        assertEquals(3, s.log.size)
+        val m = got[2]
+        assertEquals("m3", m.id); assertEquals(2020, m.year); assertEquals(7.25, m.rating, 0.001); assertEquals(4_200_000L, m.runtimeMs)
+        assertEquals(120_000L, m.positionMs); assertFalse(m.played)
+        assertTrue(got[1].played); assertTrue(got[3].favorite)
+        assertEquals(1796248504872L, m.lastPlayed)
+        assertEquals("http://jf:8096/Items/m3/Images/Primary?maxWidth=320&quality=90&tag=p3", c.poster(m))
+    }
+
+    @Test fun episodesAndDetails() {
+        val s = Server()
+        s.on("GET /Shows/ser/Episodes", body = """{"Items":[{"Id":"e1","Name":"Pilot","Type":"Episode","IndexNumber":1,"ParentIndexNumber":1,"SeriesId":"ser",
+            "ImageTags":{"Primary":"t1"},"ParentBackdropItemId":"ser","ParentBackdropImageTags":["bd"],"RunTimeTicks":3600000000}],"TotalRecordCount":1}""")
+        s.on("GET /Users/u1/Items/ser", body = """{"Id":"ser","Name":"Show","Type":"Series","Overview":"About","Genres":["Drama","Test"],
+            "People":[{"Name":"Ann","Type":"Actor"},{"Name":"Dan","Type":"Director"}],"RemoteTrailers":[{"Url":"https://youtu.be/x"}],"BackdropImageTags":["b1"]}""")
+        val c = client(s)
+        val e = c.episodes("ser").single()
+        assertEquals(1, e.season); assertEquals(1, e.episode); assertEquals(360_000L, e.runtimeMs)
+        assertEquals("http://jf:8096/Items/ser/Images/Backdrop?maxWidth=1280&quality=90&tag=bd", c.backdrop(e))
+        val d = c.item("ser")
+        assertEquals("About", d.overview); assertEquals(listOf("Drama", "Test"), d.genres)
+        assertEquals(listOf("Ann" to "Actor", "Dan" to "Director"), d.people)
+        assertEquals("https://youtu.be/x", d.trailer)
+        assertEquals("http://jf:8096/Items/ser/Images/Backdrop?maxWidth=1280&quality=90&tag=b1", c.backdrop(d))
+    }
+
+    @Test fun directPlayOrTranscode() {
+        val s = Server()
+        s.on("POST /Items/m1/PlaybackInfo", body = """{"PlaySessionId":"ps1","MediaSources":[{"Id":"src1","SupportsDirectPlay":true,"SupportsDirectStream":true}]}""")
+        val c = client(s)
+        val d = c.stream("m1", 90_000)
+        assertFalse(d.transcoded); assertEquals("DirectPlay", d.method)
+        assertEquals("http://jf:8096/Videos/m1/stream?static=true&MediaSourceId=src1&PlaySessionId=ps1&DeviceId=dev1&api_key=tok1", d.url)
+        val b = s.body(0)
+        assertEquals(900_000_000L, b["StartTimeTicks"]); assertEquals(true, b["EnableDirectPlay"]); assertEquals(-1L, b["SubtitleStreamIndex"])
+        assertTrue(s.log[0].url.endsWith("?UserId=u1"))
+        // the server cannot send the file as it is (or the account asks for it): its HLS transcoding
+        s.on("POST /Items/m1/PlaybackInfo", body = """{"PlaySessionId":"ps2","MediaSources":[{"Id":"src1","SupportsDirectPlay":false,"SupportsDirectStream":false,
+            "TranscodingUrl":"/videos/m1/master.m3u8?MediaSourceId=src1&ApiKey=k"}]}""")
+        val t = c.stream("m1")
+        assertTrue(t.transcoded); assertEquals("Transcode", t.method)
+        assertEquals("http://jf:8096/videos/m1/master.m3u8?MediaSourceId=src1&ApiKey=k", t.url)
+        val tc = client(s, Jellyfin.Account("u1", "tok1", "alice", "dev1", transcode = true))
+        assertTrue(tc.stream("m1").transcoded)
+        assertEquals(false, s.body(s.log.size - 1)["EnableDirectPlay"])
+    }
+
+    @Test fun progressReports() {
+        val s = Server()
+        for (k in listOf("POST /Sessions/Playing", "POST /Sessions/Playing/Progress", "POST /Sessions/Playing/Stopped", "POST /Users/u1/PlayedItems/m1",
+                "DELETE /Users/u1/FavoriteItems/m1")) s.on(k, 204)
+        val c = client(s)
+        val st = Jellyfin.Stream("u", "m1", "src1", "ps1", false)
+        c.started(st, 0)
+        c.progress(st, 61_500, true)
+        c.stopped(st, 125_000)
+        c.setPlayed("m1", true)
+        c.setFavourite("m1", false)
+        assertEquals(listOf("/Sessions/Playing", "/Sessions/Playing/Progress", "/Sessions/Playing/Stopped", "/Users/u1/PlayedItems/m1", "/Users/u1/FavoriteItems/m1"),
+            s.log.map { it.url.removePrefix("http://jf:8096") })
+        assertEquals(mapOf("ItemId" to "m1", "MediaSourceId" to "src1", "PlaySessionId" to "ps1", "PositionTicks" to 0L, "IsPaused" to false,
+            "CanSeek" to true, "PlayMethod" to "DirectPlay"), s.body(0))
+        assertEquals(615_000_000L, s.body(1)["PositionTicks"]); assertEquals(true, s.body(1)["IsPaused"]); assertEquals("timeupdate", s.body(1)["EventName"])
+        assertEquals(1_250_000_000L, s.body(2)["PositionTicks"])
+        assertEquals("DELETE", s.log[4].method)
+        // an empty 204 answer is fine, an error is not
+        s.on("POST /Sessions/Playing/Stopped", 500)
+        try { c.stopped(st, 0); fail() } catch (f: Jellyfin.Failure) { assertEquals(500, f.status) }
+    }
+
+    @Test fun discoveryAnswer() {
+        val f = Jellyfin.parseDiscovery("""{"Address":"http://10.88.0.5:8096/","Id":"abc","Name":"Home","EndpointAddress":null}""", "192.168.1.103")!!
+        assertEquals("abc", f.id); assertEquals("Home", f.name); assertEquals("http://10.88.0.5:8096", f.address)
+        // a server in a container advertises its own address: the one the answer came from is the fallback
+        assertEquals("http://192.168.1.103:8096", f.fallback)
+        val same = Jellyfin.parseDiscovery("""{"Address":"https://192.168.1.103:8920","Id":"abc","Name":"Home"}""", "192.168.1.103")!!
+        assertNull(same.fallback)
+        val noAddr = Jellyfin.parseDiscovery("""{"Id":"x","Name":""}""", "10.0.0.2")!!
+        assertEquals("http://10.0.0.2:8096", noAddr.address); assertEquals("Jellyfin", noAddr.name)
+        assertNull(Jellyfin.parseDiscovery("who is JellyfinServer?", "10.0.0.2"))
+        assertNull(Jellyfin.parseDiscovery("{}", "10.0.0.2"))
+        assertEquals("who is JellyfinServer?", Jellyfin.DISCOVERY_MESSAGE)
+        assertEquals(7359, Jellyfin.DISCOVERY_PORT)
+    }
+
+    /** The real discovery round trip on the loopback: a fake server answers the broadcast message. */
+    @Test fun discoveryOverUdp() {
+        java.net.DatagramSocket(0, java.net.InetAddress.getLoopbackAddress()).use { srv ->
+            srv.soTimeout = 3000
+            val t = Thread {
+                runCatching {
+                    while (true) {
+                        val buf = ByteArray(256); val p = java.net.DatagramPacket(buf, buf.size); srv.receive(p)
+                        if (String(p.data, 0, p.length) != Jellyfin.DISCOVERY_MESSAGE) continue
+                        val a = """{"Address":"http://127.0.0.1:8096","Id":"loop","Name":"Loop"}""".toByteArray()
+                        srv.send(java.net.DatagramPacket(a, a.size, p.address, p.port))
+                    }
+                }
+            }
+            t.isDaemon = true; t.start()
+            val found = ArrayList<Jellyfin.Companion.Found>()
+            Jellyfin.discover(1500, port = srv.localPort, extra = listOf("127.0.0.1")) { found += it }
+            assertNotNull(found.firstOrNull { it.id == "loop" && it.address == "http://127.0.0.1:8096" })
+        }
+    }
+
+    @Test fun dates() {
+        assertEquals(0L, Jellyfin.date(""))
+        assertEquals(1796248504000L, Jellyfin.date("2026-12-02T21:55:04Z"))
+        assertEquals(1796248504870L, Jellyfin.date("2026-12-02T21:55:04.87Z"))
+        assertEquals(0L, Jellyfin.date("yesterday"))
+    }
+
+    @Test fun externalSubtitles() {
+        @Suppress("UNCHECKED_CAST")
+        val src = Json.parse("""{"Id":"src1","MediaStreams":[
+            {"Type":"Video","Index":0,"Codec":"h264"},
+            {"Type":"Subtitle","Index":2,"Codec":"subrip","Language":"fre","DisplayTitle":"Français","IsExternal":true,"DeliveryMethod":"External",
+             "DeliveryUrl":"/Videos/it1/src1/Subtitles/2/0/Stream.srt?api_key=tok"},
+            {"Type":"Subtitle","Index":3,"Codec":"ass","Language":"eng","IsExternal":true,"DeliveryMethod":"External"},
+            {"Type":"Subtitle","Index":4,"Codec":"subrip","Language":"ger","DeliveryMethod":"Embed"},
+            {"Type":"Subtitle","Index":5,"Codec":"pgssub","IsExternal":true,"DeliveryMethod":"External"}]}""") as Map<String, Any?>
+        val l = Jellyfin.externalSubtitles(src, "http://jf:8096", "it1", "src1", "tok")
+        assertEquals(listOf("http://jf:8096/Videos/it1/src1/Subtitles/2/0/Stream.srt?api_key=tok",
+            "http://jf:8096/Videos/it1/src1/Subtitles/3/0/Stream.ass?api_key=tok"), l.map { it.url })
+        assertEquals(listOf("srt", "ass"), l.map { it.format })
+        assertEquals("fre", l[0].lang); assertEquals("Français", l[0].title)
+        // the profile offers the external method, so the server lists them as such
+        val profile = (Jellyfin.playbackBody("u", 0, false)["DeviceProfile"] as Map<*, *>)["SubtitleProfiles"] as List<*>
+        assertTrue(profile.contains(mapOf("Format" to "srt", "Method" to "External")))
+    }
+
+    @Test fun bitrateLimitAndBoxCodecs() {
+        // I2: the account's limit in Mbit/s, kept with the account
+        val a = Jellyfin.Account("u1", "t", "alice", "dev", maxMbps = 8)
+        assertEquals(8, Jellyfin.Account.unpack(a.pack()).maxMbps)
+        assertEquals(0, Jellyfin.Account.unpack(Jellyfin.Account("u1", "t").pack().replace(",\"mbr\":0", "")).maxMbps)
+        val s = Server()
+        s.on("POST /Items/m1/PlaybackInfo", body = """{"PlaySessionId":"ps1","MediaSources":[{"Id":"src1","SupportsDirectPlay":true}]}""")
+        client(s, a.copy(token = "tok1")).stream("m1", 90_000, setOf("h264", "mpeg2video"))
+        val b = s.body(0)
+        assertEquals(8_000_000L, b["MaxStreamingBitrate"])
+        // I5: where the film resumes
+        assertEquals(900_000_000L, b["StartTimeTicks"])
+        val profile = b["DeviceProfile"] as Map<*, *>
+        assertEquals(8_000_000L, profile["MaxStaticBitrate"])
+        // I3: the codecs the box plays, the server converts the others
+        assertEquals("h264,mpeg2video", ((profile["DirectPlayProfiles"] as List<*>)[0] as Map<*, *>)["VideoCodec"])
+        // no limit and unknown decoders: as before
+        val open = Jellyfin.playbackBody("u", 0, false)
+        assertEquals(200_000_000L, open["MaxStreamingBitrate"])
+        assertNull((((open["DeviceProfile"] as Map<*, *>)["DirectPlayProfiles"] as List<*>)[0] as Map<*, *>)["VideoCodec"])
+        val hw = Jellyfin.videoCodecs(listOf("video/avc", "video/hevc", "audio/mp4a-latm"))
+        assertTrue("hevc" in hw && "h264" in hw && "vp9" !in hw && "av1" !in hw)
+        assertTrue("av1" in Jellyfin.videoCodecs(listOf("video/av01", "video/x-vnd.on2.vp9")))
+    }
+
+    @Test fun transcodeAddressStaysFullLength() {
+        assertEquals("http://jf/videos/m1/master.m3u8?MediaSourceId=s&api_key=k", Jellyfin.fullLength("http://jf/videos/m1/master.m3u8?MediaSourceId=s&StartTimeTicks=900&api_key=k"))
+        assertEquals("http://jf/a.m3u8", Jellyfin.fullLength("http://jf/a.m3u8?StartTimeTicks=1"))
+        assertEquals("http://jf/a.m3u8", Jellyfin.fullLength("http://jf/a.m3u8"))
+    }
+
+    @Test fun transcodingJobEnds() {
+        // I4: a transcoded session that ends stops its ffmpeg job; a file played as it is has none to stop
+        val s = Server()
+        s.on("POST /Items/m1/PlaybackInfo", body = """{"PlaySessionId":"ps9","MediaSources":[{"Id":"src1","SupportsDirectPlay":false,"TranscodingUrl":"/videos/m1/master.m3u8?StartTimeTicks=5&x=1"}]}""")
+        s.on("DELETE /Videos/ActiveEncodings", 204)
+        val c = client(s)
+        val st = c.stream("m1", 1000)
+        assertEquals("http://jf:8096/videos/m1/master.m3u8?x=1", st.url)
+        c.stopEncoding(st)
+        val del = s.log.last()
+        assertEquals("DELETE", del.method)
+        assertTrue("PlaySessionId=ps9" in del.url && "DeviceId=dev1" in del.url)
+        val n = s.log.size
+        c.stopEncoding(Jellyfin.Stream("u", "m1", "src1", "ps1", transcoded = false))
+        assertEquals(n, s.log.size)
+    }
+
+    @Test fun trackLanguagesAreNamedOnceInTheFileOrder() {
+        java.util.Locale.setDefault(java.util.Locale.ENGLISH)
+        val streams = listOf<Any?>(
+            mapOf("Type" to "Video", "Language" to "eng"),
+            mapOf("Type" to "Audio", "Language" to "fre"), mapOf("Type" to "Audio", "Language" to "eng"), mapOf("Type" to "Audio", "Language" to "fre"),
+            mapOf("Type" to "Subtitle", "Language" to "und", "Title" to "Forced"), mapOf("Type" to "Subtitle", "Language" to "ger"),
+        )
+        assertEquals(listOf("French", "English"), Jellyfin.languages(streams, "Audio"))
+        assertEquals(listOf("Forced", "German"), Jellyfin.languages(streams, "Subtitle"))
+    }
+}

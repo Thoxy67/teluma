@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="__LANG__" dir="__DIR__"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><meta name="referrer" content="no-referrer"><title>Teluma</title>
+<!-- Teluma's phone setup page: feature/PhoneSetup.kt serves it with the app's own texts, in the app's language -->
+<style>
+:root{--bg:#101114;--bg2:#131619;--card:#1b1e21;--card2:#232629;--line:#2e3236;--field:#101114;--t:#f0f0f1;--d:#aaabac;--a:#3d8bff;--on-a:#fff;
+ --err:#ff4d5e;--err-bg:#ff4d5e1f;--ok:#3ddc97;--ok-bg:#3ddc971f;--warn:#f5c451;--warn-bg:#f5c4511f;--r:14px;--focus:0 0 0 3px #3d8bff99}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--bg2:#fff;--card:#fff;--card2:#eef0f3;--line:#dde0e5;--field:#fff;--t:#16181b;--d:#5d6168;--a:#1f6fe5;
+ --err:#d62839;--err-bg:#d628391a;--ok:#11845b;--ok-bg:#11845b1a;--warn:#9a6a00;--warn-bg:#f5c4512e;--focus:0 0 0 3px #1f6fe566}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--t);
+ padding-bottom:calc(132px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+:focus{outline:none}:focus-visible{box-shadow:var(--focus);border-radius:10px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;gap:12px;padding:20px 0 4px}
+header.top svg{width:44px;height:44px;flex:none;border-radius:11px}
+h1{font-size:1.45rem;line-height:1.2;margin:0;font-weight:650}
+.intro{color:var(--d);margin:10px 0 22px;max-width:60ch}
+h2{font-size:.8rem;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--d);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:900px){.grid.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
+ aside#editor{position:sticky;top:16px}}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card.sel{border-color:var(--a)}.card.err{border-color:var(--err)}.card.del .nm{text-decoration:line-through;color:var(--d)}
+.head{display:flex;align-items:center;gap:12px;padding:12px 12px 4px 16px;min-height:60px}
+.info{flex:1;min-width:0}.nm{font-weight:600;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--d);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:2px}
+.tag{font-size:.72rem;font-weight:650;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--t);white-space:nowrap}
+.tag.new{background:var(--a);color:var(--on-a)}.tag.chg{background:var(--warn-bg);color:var(--warn)}.tag.del{background:var(--err-bg);color:var(--err)}.tag.det{background:var(--ok-bg);color:var(--ok)}
+.note{margin:6px 16px 10px;font-size:.88rem;white-space:pre-line;padding:8px 10px;border-radius:10px}
+.note.bad{color:var(--err);background:var(--err-bg)}.note.good{color:var(--ok);background:var(--ok-bg)}
+.acts{display:flex;gap:8px;padding:6px 12px 12px;flex-wrap:wrap}
+.b{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:.92rem;font-weight:550}
+.b:disabled{opacity:.4;cursor:default}.b.on{background:var(--a);border-color:var(--a);color:var(--on-a)}.b.danger{color:var(--err)}
+.acts .grow{flex:1}
+.sw{position:relative;display:inline-flex;align-items:center;min-width:52px;min-height:44px;cursor:pointer;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
+.sw i:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px #0005}
+.sw input:checked+i{background:var(--a)}.sw input:checked+i:before{transform:translateX(20px)}
+.sw input:focus-visible+i{box-shadow:var(--focus)}.sw input:disabled+i{opacity:.4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h3{margin:0 0 4px;font-size:1.1rem}.panel .sub{color:var(--d);font-size:.9rem;margin:0 0 6px}
+form{display:grid;gap:14px;margin-top:10px}
+.card form{padding:4px 16px 16px;border-top:1px solid var(--line);margin-top:0;padding-top:14px}
+.fl{display:grid;gap:6px;font-size:.9rem;color:var(--d)}
+.fl input,.fl textarea{width:100%;min-height:46px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--t);font-size:16px}
+.fl textarea{min-height:76px;resize:vertical}.fl input:focus-visible,.fl textarea:focus-visible{border-color:var(--a);box-shadow:var(--focus);border-radius:10px}
+.fl input[readonly]{color:var(--d)}.fl small{color:var(--d);font-size:.8rem}
+.row2{display:grid;gap:14px}@media (min-width:520px){.row2{grid-template-columns:1fr 1fr}}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;color:var(--t)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.types .b{min-height:52px}
+.empty{color:var(--d);padding:18px;border:1px dashed var(--line);border-radius:var(--r);text-align:center}
+.hint{color:var(--d);font-size:.92rem;text-align:center;padding:28px 12px}
+.addbox{margin-top:12px}.addbox>.b{width:100%;min-height:50px}
+footer.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ border-top:1px solid var(--line);padding:10px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+footer.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#status{flex:1 1 220px;min-width:0;font-size:.9rem;color:var(--d);white-space:pre-line}
+#status.bad{color:var(--err)}#status.good{color:var(--ok)}#status.pend{color:var(--warn)}
+#go{flex:0 1 auto;min-height:50px;padding:0 28px;border-radius:12px;border:0;background:var(--a);color:var(--on-a);font-weight:650;font-size:1rem;cursor:pointer}
+#go:disabled{opacity:.45;cursor:default}
+@media (max-width:519px){#go{flex:1 1 100%}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .9s linear infinite;vertical-align:-2px;margin-inline-end:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}*{transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+<header class="top"><svg viewBox="30 30 48 48" role="img" aria-hidden="true"><rect x="30" y="30" width="48" height="48" fill="#101114"/>
+<path fill="#ff4d5e" d="M36,33h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3z"/>
+<path fill="#3ddc97" d="M51,33h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3z"/>
+<path fill="#3d8bff" d="M66,33h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3z"/>
+<path fill="#fff" fill-opacity=".12" d="M36,48h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3zM66,48h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3zM36,63h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3zM66,63h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3z"/>
+<path fill="#f0f0f1" d="M51,48h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3zM51,63h6a3,3 0,0 1,3,3v6a3,3 0,0 1,-3,3h-6a3,3 0,0 1,-3,-3v-6a3,3 0,0 1,3,-3z"/></svg>
+<h1 id="app"></h1></header>
+<p class="intro" id="intro"></p>
+<main class="grid" id="grid">
+<section aria-labelledby="hPl"><h2 id="hPl"></h2><ul class="list" id="list"></ul>
+<div class="addbox"><button class="b" id="add" type="button" aria-expanded="false" aria-controls="types"></button>
+<div class="types" id="types" role="group" hidden></div></div>
+<!-- Jellyfin accounts: shown once the server lists "jellyfin" in "types" -->
+<section id="jf" hidden aria-labelledby="hJf" style="margin-top:24px"><h2 id="hJf"></h2><ul class="list" id="jfList"></ul></section>
+</section>
+<aside id="editor" hidden aria-live="polite"></aside>
+</main></div>
+<footer class="bar"><div class="wrap"><div id="status" role="status" aria-live="polite"></div><button id="go" type="button"></button></div></footer>
+<script>
+"use strict";
+const T="__TEXTS__";
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const TYPE_NAMES={m3u:T.m3u,xtream:T.xtream,stalker:T.stalker,jellyfin:T.jellyfin};
+const opt=s=>s+" ("+T.optional.toLowerCase()+")";
+// the fields of the TV assistant for each type ("old": only once the playlist exists, as in Settings)
+const FIELDS={
+ m3u:[["name",T.name],["url",T.m3uUrl,"url"],["epg",T.epg,"area"]],
+ xtream:[["name",T.name],["url",T.server,"url"],["user",T.user],["pass",T.pass,"pass"],["live",T.live,"bool"],["vod",T.vod,"bool"],["epg",T.epg,"area","old"]],
+ stalker:[["name",T.name],["url",T.server,"url"],["mac",T.mac],["login",opt(T.user)],["password",opt(T.pass),"pass"],
+  ["device_id",opt(T.deviceId)],["device_id2",opt(T.deviceId+" 2")],["serial",opt(T.serial)],["live",T.live,"bool"],["vod",T.vod,"bool"],["epg",T.epg,"area","old"]],
+ jellyfin:[["name",T.name],["url",T.server,"url"],["user",T.user],["pass",T.pass,"pass"]]};
+const isJf=it=>it.cur.type=="jellyfin";
+// the next card of the same list (playlists, Jellyfin accounts) in direction d, -1 when none
+function nb(i,d){for(let j=i+d;j>=0&&j<items.length;j+=d)if(isJf(items[j])==isJf(items[i]))return j;return -1}
+function li(it){return document.querySelector('li[data-ref="'+CSS.escape(it.ref)+'"]')}
+const KEYS=["name","url","user","pass","mac","login","password","device_id","device_id2","serial","epg","live","vod","enabled"];
+const wide=matchMedia("(min-width:900px)");
+let st=null,items=[],nNew=0,reordered=false,locked=false,busy=false,sel=null,uid=0;
+const plural=new Intl.PluralRules(document.documentElement.lang||"en");
+// the app's plural forms by sample number (Android and Intl both follow CLDR): the one whose category matches n
+function pendingText(n){const f=T.pendingForms||{},c=plural.select(n);for(const k in f)if(plural.select(+k)==c)return f[k].replace("111111",n);return (c=="one"?T.pendingOne:T.pendingOther).replace("111111",n)}
+
+$("app").textContent=T.app;$("intro").textContent=T.intro;$("hPl").textContent=T.playlists;$("hJf").textContent=T.jellyfin;
+$("add").textContent="+ "+T.add;$("types").setAttribute("aria-label",T.type);$("go").textContent=T.validate;
+
+function status(msg,kind,spin){const s=$("status");s.className=kind||"";s.textContent="";if(spin)s.appendChild(el("span","spin"));s.appendChild(document.createTextNode(msg||""))}
+function counts(c,jf){return !c?"":(jf?T.countsVod:T.counts).replace("111",c[0]).replace("222",c[1]).replace("333",c[2])}
+function pick(o){const r={};for(const k of KEYS)if(o[k]!==undefined)r[k]=o[k];return r}
+function changed(it){if(!it.orig)return true;const a=pick(it.orig),b=pick(it.cur);for(const k of KEYS){
+ if(k=="pass"||k=="password"){if(b[k])return true;continue}if(String(a[k]??"")!==String(b[k]??""))return true}return false}
+function pending(){return items.filter(it=>it.del||changed(it)).length+(reordered?1:0)}
+function label(it){return it.cur.name||(it.cur.url||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||TYPE_NAMES[it.cur.type]}
+// the pending count; an error message stays until the user changes something ([force])
+function footer(force){if(locked||busy)return;if(!force&&$("status").classList.contains("bad"))return;const n=pending();
+ if(!n){status("");return}
+ status(pendingText(n),"pend")}
+
+async function load(){
+ status("",null,true);
+ let r;try{r=await fetch("api/sources",{cache:"no-store"})}catch(e){status(T.unreachable,"bad");return}
+ if(r.status==404){lock(T.rescan,"bad");return}
+ st=await r.json();
+ items=st.sources.map(s=>({ref:"id:"+s.id,orig:s,cur:Object.assign({},s,{pass:"",password:""}),del:false}));
+ if(st.types.includes("jellyfin"))$("jf").hidden=false;
+ const ty=$("types");ty.innerHTML="";
+ for(const t of st.types){const b=el("button","b",TYPE_NAMES[t]);b.type="button";b.onclick=()=>addNew(t);ty.appendChild(b)}
+ status("");render()}
+
+function addNew(type){
+ const cur={type,name:"",url:type=="m3u"?"":"http://",user:"",pass:"",mac:type=="stalker"?st.mac:"",login:"",password:"",device_id:"",device_id2:"",serial:"",epg:"",live:true,vod:true,enabled:true};
+ const it={ref:"new:"+(++nNew),orig:null,cur,del:false};items.push(it);sel=it;
+ $("types").hidden=true;$("add").setAttribute("aria-expanded","false");render();focusForm()}
+$("add").onclick=()=>{if(locked)return;const h=!$("types").hidden;$("types").hidden=h;$("add").setAttribute("aria-expanded",String(!h));if(!h)$("types").querySelector("button")?.focus()};
+function focusForm(){const f=(wide.matches?$("editor"):document.querySelector(".card.sel"))?.querySelector("input:not([type=checkbox]):not([readonly])");if(f)f.focus()}
+
+function render(){
+ const L=$("list"),J=$("jfList");L.innerHTML="";J.innerHTML="";
+ if(!items.some(it=>!isJf(it)))L.appendChild(el("li","empty",T.none));
+ if(!items.some(isJf))J.appendChild(el("li","empty",T.none));
+ items.forEach((it,i)=>(isJf(it)?J:L).appendChild(card(it,i)));
+ const ed=$("editor"),split=wide.matches&&!locked;
+ $("grid").classList.toggle("split",split);ed.hidden=!split;ed.innerHTML="";
+ if(split){if(sel&&!sel.del&&items.includes(sel))ed.appendChild(panel(sel));else ed.appendChild(el("div","panel hint",T.editHint))}
+ $("go").disabled=locked||busy;$("add").disabled=locked||busy;footer()}
+wide.addEventListener("change",render);
+
+function card(it,i){
+ const li=el("li","card"+(it===sel&&!it.del?" sel":"")+(it.err?" err":"")+(it.del?" del":""));li.dataset.ref=it.ref;
+ const head=el("div","head"),info=el("div","info");
+ info.appendChild(el("div","nm",label(it)));
+ const meta=el("div","meta");meta.appendChild(el("span","tag",TYPE_NAMES[it.cur.type]));
+ if(it.del)meta.appendChild(el("span","tag del",T.toDelete));else if(!it.orig)meta.appendChild(el("span","tag new",T.isNew));else if(changed(it))meta.appendChild(el("span","tag chg",T.changed));
+ if(it.detected)meta.appendChild(el("span","tag det",T.detected.replace("%1$s",TYPE_NAMES[it.detected])));
+ if(it.orig)meta.appendChild(el("span","",(it.orig.local?T.local+" · ":"")+counts(it.orig.counts,isJf(it))));
+ info.appendChild(meta);head.appendChild(info);
+ // switched on: several playlists can be on together
+ const sw=el("label","sw"),cb=el("input");cb.type="checkbox";cb.checked=!!it.cur.enabled;cb.disabled=it.del||locked||busy;
+ sw.append(cb,el("i"),el("span","sr",T.enabled+" · "+label(it)));cb.onchange=()=>{it.cur.enabled=cb.checked;render();footer(true)};head.appendChild(sw);li.appendChild(head);
+ if(it.err)li.appendChild(el("div","note bad",it.err));
+ if(it.ok)li.appendChild(el("div","note good",it.ok));
+ const acts=el("div","acts"),off=locked||busy;
+ const btn=(txt,aria,fn,dis,cls)=>{const b=el("button","b"+(cls?" "+cls:""),txt);b.type="button";if(aria)b.setAttribute("aria-label",aria+" · "+label(it));b.disabled=dis;b.onclick=fn;acts.appendChild(b);return b};
+ btn("↑",T.up,()=>move(i,-1),off||nb(i,-1)<0);btn("↓",T.down,()=>move(i,1),off||nb(i,1)<0);
+ const open=it===sel;const e=btn(open&&!wide.matches?T.close:T.edit,null,()=>{sel=open&&!wide.matches?null:it;render();if(sel)focusForm()},off||it.del,"grow"+(open?" on":""));
+ e.setAttribute("aria-expanded",String(open));
+ btn(it.del?T.undo:T.delete,null,()=>{if(!it.orig){items.splice(i,1);if(sel===it)sel=null}else{it.del=!it.del;if(sel===it)sel=null}it.err=null;render();footer(true)},off,it.del?"":"danger");
+ li.appendChild(acts);
+ if(open&&!it.del&&!wide.matches&&!locked)li.appendChild(form(it));
+ return li}
+
+function move(i,d){const j=nb(i,d);if(j<0)return;const it=items[i];[items[i],items[j]]=[items[j],items[i]];reordered=true;render();footer(true);
+ const b=li(it)?.querySelectorAll(".acts button")[d<0?0:1];if(b&&!b.disabled)b.focus()}
+
+function panel(it){const p=el("div","panel");p.appendChild(el("h3","",label(it)));
+ p.appendChild(el("p","sub",TYPE_NAMES[it.cur.type]+(it.orig?" · "+counts(it.orig.counts,isJf(it)):" · "+T.isNew)));
+ if(it.err)p.appendChild(el("div","note bad",it.err));p.appendChild(form(it));return p}
+
+function form(it){
+ const f=el("form");f.noValidate=true;f.onsubmit=e=>{e.preventDefault();$("go").focus()};
+ const bools=el("div");
+ for(const [k,lab,kind,only] of FIELDS[it.cur.type]){
+  if(only=="old"&&!it.orig)continue;
+  const id="f"+(++uid);
+  if(kind=="bool"){const r=el("div","tog"),l=el("label","",lab);l.htmlFor=id;const w=el("span","sw"),x=el("input");x.id=id;x.type="checkbox";x.checked=!!it.cur[k];
+   x.onchange=()=>{it.cur[k]=x.checked;touched(it)};w.append(x,el("i"));r.append(l,w);bools.appendChild(r);continue}
+  const l=el("label","fl");l.htmlFor=id;l.appendChild(document.createTextNode(lab));let x;
+  if(kind=="area"){x=el("textarea")}else{x=el("input");x.type=kind=="pass"?"password":kind=="url"?"url":"text";if(kind=="url")x.inputMode="url"}
+  x.id=id;x.autocapitalize="none";x.autocomplete=kind=="pass"?"new-password":"off";x.spellcheck=false;x.value=it.cur[k]??"";
+  if(k=="mac")x.placeholder="00:1A:79:12:34:56";
+  if(kind=="pass"&&it.orig&&it.orig.hasPass){x.placeholder="••••••";const s=el("small","",T.passKeep);s.id=id+"h";x.setAttribute("aria-describedby",s.id);l.append(x,s)}else l.appendChild(x);
+  if(k=="url"&&it.orig&&it.orig.local)x.readOnly=true;
+  x.oninput=()=>{it.cur[k]=x.value;touched(it)};f.appendChild(l)}
+ if(bools.children.length)f.appendChild(bools);
+ // a new Jellyfin account can also sign in with Quick Connect: the TV shows the code and finishes
+ if(isJf(it)&&!it.orig){const b=el("button","b",T.jfQuick);b.type="button";b.disabled=locked||busy;b.onclick=()=>jfQuick(it);f.appendChild(b)}
+ return f}
+
+async function jfQuick(it){
+ const u=(it.cur.url||"").trim();if(!u||/^https?:\/\/$/.test(u)){status(T.jfNeedServer,"bad");return}
+ busy=true;render();status(T.checking,null,true);
+ let r,j=null;
+ try{r=await fetch("api/jf/quick",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:u})});if(r.status!=404)j=await r.json()}
+ catch(e){busy=false;render();status(T.unreachable,"bad");return}
+ busy=false;
+ if(r.status==404){lock(T.rescan,"bad");return}
+ if(j&&j.ok){items.splice(items.indexOf(it),1);if(sel===it)sel=null;render();status(j.message,"good");return}
+ render();status((j&&j.message)||T.unreachable,"bad")}
+
+// typing updates the tags and the footer without rebuilding the form (the field keeps its keyboard)
+function touched(it){it.err=null;footer(true);const i=items.indexOf(it),c=li(it);if(!c)return;
+ const fresh=card(it,i);c.replaceChild(fresh.querySelector(".head"),c.querySelector(".head"));c.querySelector(".note.bad")?.remove();c.classList.remove("err");
+ const h=document.querySelector("#editor h3");if(h)h.textContent=label(it)}
+
+function lock(msg,kind){locked=true;sel=null;status(msg,kind);$("types").hidden=true;render()}
+
+$("go").onclick=async()=>{
+ if(locked||busy)return;
+ if(!pending()){status(T.nothing);return}
+ busy=true;for(const it of items){it.err=null;it.ok=null}render();status(T.checking,null,true);
+ const sources=items.filter(it=>!it.del).map(it=>{const s=Object.assign({ref:it.ref,type:it.cur.type},pick(it.cur));if(it.orig)s.id=it.orig.id;return s});
+ let r,j=null;
+ try{r=await fetch("api/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rev:st.rev,reordered,sources})});
+  if(r.status!=404)j=await r.json()}catch(e){busy=false;render();status(T.unreachable,"bad");return}
+ busy=false;
+ if(r.status==404){lock(T.rescan,"bad");return}
+ if(!j){render();status(T.unreachable,"bad");return}
+ if(j.ok){
+  for(const res of j.results||[]){const it=items.find(x=>x.ref==res.ref);if(!it)continue;
+   if(res.type!=res.asked){it.detected=res.type;it.cur.type=res.type}
+   it.ok=counts(res.counts,res.type=="jellyfin");it.cur.name=res.name}
+  items=items.filter(it=>!it.del);
+  lock(j.message,"good");return}
+ let first=null;
+ for(const e of j.errors||[]){const it=items.find(x=>x.ref==e.ref);if(it){it.err=e.message;if(!first)first=it}}
+ if(first&&!first.del)sel=first;
+ render();status(j.message||T.unreachable,"bad");
+ document.querySelector(".card.err")?.scrollIntoView({block:"center",behavior:"smooth"})};
+
+window.addEventListener("beforeunload",e=>{if(!locked&&pending()){e.preventDefault();e.returnValue=""}});
+load();
+</script></body></html>

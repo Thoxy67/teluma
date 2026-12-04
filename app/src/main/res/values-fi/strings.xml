@@ -1,0 +1,1145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/fi.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Tänään</string>
+    <string name="yesterday">Eilen</string>
+    <string name="tomorrow">Huomenna</string>
+    <string name="err_login">Väärä käyttäjätunnus tai salasana</string>
+    <string name="favorites">Suosikit</string>
+    <string name="recent">Äskettäin katsotut</string>
+    <string name="sync_running">Päivitys on jo käynnissä</string>
+    <string name="updating_playlist">Päivitetään %1$s…</string>
+    <string name="updating_vod">%1$d kanavaa · ladataan elokuvia ja sarjoja…</string>
+    <string name="count_info">%1$d kanavaa · %2$d elokuvaa/jaksoa</string>
+    <string name="updating_epg">Päivitetään TV-opasta (%1$d/%2$d)…</string>
+    <string name="about">Tietoja</string>
+    <string name="add_playlist">Lisää kanavalista</string>
+    <string name="aspect">Kuvasuhde</string>
+    <string name="audio_track">Ääniraita</string>
+    <string name="back_again">Poistu painamalla Takaisin uudelleen</string>
+    <string name="delete">Poista</string>
+    <string name="done">Valmis</string>
+    <string name="epg_sources">EPG-lähteet</string>
+    <string name="groups">Ryhmät</string>
+    <string name="loading">Ladataan…</string>
+    <string name="minutes">%1$d minuuttia</string>
+    <string name="movies">Elokuvat</string>
+    <string name="no_file_picker">Tässä laitteessa ei ole tiedostonvalitsinta</string>
+    <string name="off">Poissa päältä</string>
+    <string name="on">Päällä</string>
+    <string name="password">Salasana</string>
+    <string name="player">Soitin</string>
+    <string name="search">Etsi</string>
+    <string name="series">Sarjat</string>
+    <string name="settings">Asetukset</string>
+    <string name="sleep_timer">Uniajastin</string>
+    <string name="subtitles">Tekstitykset</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV-opas</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Käyttäjätunnus</string>
+    <string name="video_track">Videon laatu</string>
+    <string name="welcome">Aloita lisäämällä kanavalistasi</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC-osoite</string>
+    <string name="serial_number">Sarjanumero</string>
+    <string name="device_id">Laitetunnus</string>
+    <string name="optional">valinnainen</string>
+    <string name="err_playlist_processing">Kanavalistan käsittelyssä on tapahtunut virhe. Varmista, että olet syöttänyt oikeat tiedot ja tarkasta Internet-yhteytesi toiminta.</string>
+    <string name="err_server_data">Palvelimelta ei saatu dataa</string>
+    <string name="audio_delay">Äänen viive</string>
+    <string name="history">Historia</string>
+    <string name="welcome_title">%1$s on vain katselusovellus. Kanavalistan saat vain palveluntarjoajalta</string>
+    <string name="playlists_menu">Kanavalistat</string>
+    <string name="st_epg">EPG (TV-opas)</string>
+    <string name="st_appearance">Ulkoasu</string>
+    <string name="st_playback">Soitin</string>
+    <string name="st_remote">Kaukosäädin</string>
+    <string name="st_advanced">Muuta</string>
+    <string name="multiview">Monikatselu</string>
+    <string name="st_parental">Käytönvalvonta</string>
+    <string name="t_may_not_work">Ei välttämättä toimi kaikissa laitteissa</string>
+    <string name="t_not_set">Ei asetettu</string>
+    <string name="t_enable_playlist">Ota kanavalista käyttöön</string>
+    <string name="t_update_options">Päivitysasetukset</string>
+    <string name="t_update_interval">Päivitysväli tunteina</string>
+    <string name="t_none">Ei valintaa</string>
+    <string name="t_update_on_start">Päivitä sovelluksen käynnistyessä</string>
+    <string name="t_logos_folder">Logokansio</string>
+    <string name="t_channel_options">Kanava-asetukset</string>
+    <string-array name="theme_colors">
+        <item>Punainen</item>
+        <item>Vaaleanpunainen</item>
+        <item>Violetti</item>
+        <item>Sinivioletti</item>
+        <item>Sininen</item>
+        <item>Turkoosi</item>
+        <item>Petroli</item>
+        <item>Vihreä</item>
+        <item>Lime</item>
+        <item>Keltainen</item>
+        <item>Meripihka</item>
+        <item>Oranssi</item>
+        <item>Ruskea</item>
+        <item>Harmaa</item>
+        <item>Siniharmaa</item>
+        <item>Tummanharmaa</item>
+        <item>Tumma</item>
+        <item>Musta</item>
+    </string-array>
+    <string name="save">Tallenna</string>
+    <string name="t_logo_priority">Logojen prioriteetti</string>
+    <string name="t_apply_changes">Tallenna muutokset</string>
+    <string name="t_group_sort">Ryhmien järjestys</string>
+    <string-array name="logo_priority">
+        <item>Oletus</item>
+        <item>Suosi logoja kanavalistasta</item>
+        <item>Suosi logoja EPG:stä</item>
+        <item>Suosi logoja kansiosta</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Oletus</item>
+        <item>Kanavalistan järjestys</item>
+        <item>Nimen mukaan</item>
+        <item>Manuaalisesti</item>
+    </string-array>
+    <string name="t_fav_status">Muuta suosikkitilaa</string>
+    <string name="t_exit">Poistu</string>
+    <string name="t_channel_list">Kanavalista</string>
+    <string name="v_cancel">Peruuta</string>
+    <string name="v_delete">Poista</string>
+    <string name="v_yes">Kyllä</string>
+    <string name="v_no">Ei</string>
+    <string name="p_clear">Tyhjennä</string>
+    <string name="p_clear_history_q">Tyhjennä historia?</string>
+    <string name="p_stop_rec_q">Pysäytä tallennus?</string>
+    <string name="f_folder_path">Kansion polku</string>
+    <string name="f_select_folder">Valitse kansio</string>
+    <string name="f_rec_desc">Valitse jokin löydetyistä tallennuslaitteista, valitse kansio tai anna polku manuaalisesti</string>
+    <string name="f_rec_failed">Tallennuskansion vaihtaminen epäonnistui</string>
+    <string name="t_logos_folder_desc">Kirjoita kansiopolku logokansioon tai valitse se</string>
+    <string name="conn_limit">Yhteysraja täynnä (tilin enimmäismäärä: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Nimi</string>
+    <string name="g_search">Etsi</string>
+    <string name="g_watch_start">Katso alusta</string>
+    <string name="g_external">Avaa ulkoisessa soittimessa</string>
+    <string name="g_record">Tallenna</string>
+    <string name="g_schedule_rec">Ajasta tallennus</string>
+    <string name="g_custom_rec">Mukautettu tallennus</string>
+    <string name="g_new_rec">Uusi tallennus</string>
+    <string name="g_all_rec">Kaikki tallennukset</string>
+    <string name="g_fav_add">Lisää suosikkeihin</string>
+    <string name="g_fav_remove">Poista suosikeista</string>
+    <string name="g_fav_added">Lisätty suosikkeihin</string>
+    <string name="g_fav_removed">Poistettu suosikeista</string>
+    <string name="g_lock_ch">Estä kanava</string>
+    <string name="g_unlock_ch">Poista kanavan esto</string>
+    <string name="g_ch_locked">Kanava on estetty</string>
+    <string name="g_ch_unlocked">Kanavan esto on poistettu</string>
+    <string name="g_hide_ch">Piilota kanava</string>
+    <string name="g_hide_ch_q">Piilota kanava?</string>
+    <string name="g_hide_ch_msg">Saat kanavan takaisin näkyviin \"Hallitse näkyvyyttä\" -tilassa</string>
+    <string name="g_assign_epg">Määritä EPG</string>
+    <string name="g_unassign">Poista määritys</string>
+    <string name="g_ch_options">Kanava-asetukset</string>
+    <string name="g_fav_manage">Hallitse suosikkeja</string>
+    <string name="g_lock_manage">Hallitse estoja</string>
+    <string name="g_vis_manage">Hallitse näkyvyyttä</string>
+    <string name="g_reorder">Uudelleenjärjestele kanavat</string>
+    <string name="g_copy">Kopioi kanavat</string>
+    <string name="g_create_group">Luo ryhmä</string>
+    <string name="g_group_options">Ryhmäasetukset</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: muuta&lt;br/&gt;&lt;b&gt;Vasen&lt;/b&gt;: nollaa kaikki&lt;br/&gt;&lt;b&gt;Oikea&lt;/b&gt;: aseta kaikki</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: tee valinnat&lt;br/&gt;&lt;b&gt;Ylös/Alas&lt;/b&gt;: siirrä&lt;br/&gt;&lt;b&gt;Vasen/Oikea&lt;/b&gt;: siirrä alkuun/loppuun</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: tee valinnat&lt;br/&gt;&lt;b&gt;Vasen&lt;/b&gt;: valintamahdollisuudet&lt;br/&gt;&lt;b&gt;Oikea&lt;/b&gt;: kopioi/siirrä</string>
+    <string name="g_reset_all_q">Nollaa kaikki?</string>
+    <string name="g_reset_msg">Menetät kaikki tekemäsi muutokset nykyisessä ryhmässä</string>
+    <string name="g_reset">Nollaa</string>
+    <string name="g_set_all_q">Aseta kaikki?</string>
+    <string name="g_set">Aseta</string>
+    <string name="g_ch_name">Kanavan nimi</string>
+    <string name="g_restore_ch_name">Palauta kanavan nimi</string>
+    <string name="g_name_editor">Kanavanimien muokkaus</string>
+    <string name="g_audio_dec">Äänen dekooderi</string>
+    <string name="g_video_dec">Videon dekooderi</string>
+    <string name="g_hw">Laitteisto</string>
+    <string name="g_sw">Ohjelmisto</string>
+    <string name="g_use_external">Käytä ulkoista soitinta</string>
+    <string name="g_epg_offset">EPG:n aikasiirtymä, tuntia:minuuttia</string>
+    <string name="g_group_name">Ryhmän nimi</string>
+    <string name="g_restore_group_name">Palauta ryhmän nimi</string>
+    <string name="g_ch_sort">Kanavien järjestely</string>
+    <string name="g_sort_playlist">Kanavalistan järjestyksessä</string>
+    <string name="g_sort_name">Nimen mukaan</string>
+    <string name="g_sort_manual">Manuaalisesti</string>
+    <string name="g_show_hidden_groups">Näytä kanavat piilotetuista ryhmistä</string>
+    <string name="g_only_favs">Näytä vain suosikit</string>
+    <string name="g_lock_group">Estä ryhmä</string>
+    <string name="g_unlock_group">Poista ryhmän esto</string>
+    <string name="g_group_locked">Ryhmä on estetty</string>
+    <string name="g_group_unlocked">Ryhmän esto on poistettu</string>
+    <string name="g_hide_group">Piilota ryhmä</string>
+    <string name="g_hide_group_q">Piilota ryhmä?</string>
+    <string name="g_hide_group_msg">Saat ryhmän takaisin näkyviin kanavalistan asetuksista</string>
+    <string name="g_manage_groups">Hallitse ryhmiä</string>
+    <string name="g_delete_group">Poista ryhmä</string>
+    <string name="g_delete_group_q">Poista ryhmä?</string>
+    <string name="g_delete_group_msg">Ryhmä \"%s\" popistetaan</string>
+    <string name="g_group_created">Ryhmä luotu</string>
+    <string name="g_parent_playlist">Ylätason lista</string>
+    <string name="g_all_playlists">Kaikki kanavalistat</string>
+    <string name="g_no_channels">Ei kanavia</string>
+    <string name="g_all_channels">Kaikki kanavat</string>
+    <string name="g_favorites">Suosikit</string>
+    <string name="g_first_hint">&lt;b&gt;OK (pitkä painallus)&lt;/b&gt;: avaa valikko&lt;br&gt;&lt;b&gt;Vasen&lt;/b&gt;: näytä ryhmät&lt;br&gt;&lt;b&gt;Vasen (pitkä painallus&lt;/b&gt;: näytä menneet ohjelmat</string>
+    <string name="g_long_back_hint">Paina Takaisin -nappia pitkään palataksesi soittimeen</string>
+    <string name="g_select_all">Valitse kaikki</string>
+    <string name="g_deselect_all">Poista kaikki valinnat</string>
+    <string name="g_invert_sel">Käänteinen valinta</string>
+    <string name="g_copy_verb">Kopioi</string>
+    <string name="g_move">Siirrä</string>
+    <string name="g_copied">Kanavat on kopioitu</string>
+    <string name="g_moved">Kanavat on siirretty</string>
+    <string name="g_pin_create">Käyttääksesi käytönvalvontaa luo PIN-koodi</string>
+    <string name="g_no">Ei</string>
+    <string name="g_yes">Kyllä</string>
+    <string name="g_start_date">Aloituspäivä</string>
+    <string name="g_start_time">Aloitusaika</string>
+    <string name="g_duration">Kesto, tuntia:minuuttia</string>
+    <string name="g_rec_scheduled">Tallennus on ajastettu</string>
+    <string name="g_remind">Muistuta</string>
+    <string name="g_full_scan">Täysi haku</string>
+    <string name="g_unassigned">Määrittämättömät kanavat</string>
+    <string name="g_cancel">Peruuta</string>
+    <string name="g_two_or_more">Valitse vähintään kaksi kanavaa</string>
+    <string name="g_no_channel_in_group">Nykyisessä ryhmässä ei ole kanavia</string>
+    <string name="g_no_catchup">Ajansiirto ei käytettävissä</string>
+    <string name="g_no_info">Ei tietoja</string>
+    <string name="g_back_live">Takaisin suoraan</string>
+    <string name="g_off">Poissa päältä</string>
+    <string name="g_repeat">Toista</string>
+    <string name="g_select_groups">Valitse ryhmät</string>
+    <string name="g_on">Päällä</string>
+    <string name="g_apply">Käytä</string>
+    <string name="g_prog_desc">Ohjelman kuvaus</string>
+    <!-- player -->
+    <string name="mpv_failed">mpv:n käynnistys epäonnistui: %1$s</string>
+    <string name="ctl_pause">Tauko</string>
+    <string name="ctl_play">Toista</string>
+    <string name="ctl_live">Live</string>
+    <string name="ctl_channels">Kanavat</string>
+    <string name="ctl_more">Lisää vaihtoehtoja</string>
+    <string name="ctl_next">Seuraava jakso</string>
+    <string name="reload">Lataa virta uudelleen</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Käytä kaikilla kanavilla</string>
+    <string name="p_cc_note">Tekstitykset eivät aina välttämättä ole esillä asetuksista huolimatta</string>
+    <string name="p_cc_all">Näytä tekstitykset kaikilla kanavilla, jos saatavilla</string>
+    <string name="p_cc_system">Tekstityksen järjestelmäasetukset</string>
+    <string name="p_cc_system_fail">Tekstityksen järjestelmäasetuksia ei pystytä avaamaan</string>
+    <string name="p_cc">Tekstitykset</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Tämä video on Dolby Vision -profiilissa 5, jota tämä laite ei pysty näyttämään.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Vaihtoehtoinen</string>
+    <string name="tk_cc">Tekstitykset</string>
+    <string name="tk_commentary">Kommenttiraita</string>
+    <string name="tk_supplementary">Lisämateriaali</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Surround-ääni</string>
+    <string name="tk_surround_51">5.1-surround-ääni</string>
+    <string name="tk_surround_71">7.1-surround-ääni</string>
+    <string name="tk_unknown">Tuntematon</string>
+    <string-array name="display_modes">
+        <item>Normaali</item>
+        <item>Täysi</item>
+        <item>Zoomattu</item>
+        <item>Zoomattu - 2.35:1</item>
+        <item>Pienennetty</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Lisää ruutu</string>
+    <string name="mv_search_add">Etsi ja lisää</string>
+    <string name="mv_change">Vaihda kanavaa</string>
+    <string name="mv_pause">Tauko</string>
+    <string name="mv_play">Toista</string>
+    <string name="mv_enlarge">Suurenna ruutu</string>
+    <string name="mv_reduce">Pienennä ruutu</string>
+    <string name="mv_fullscreen">Koko näyttö</string>
+    <string name="mv_remove">Poista ruutu</string>
+    <string name="mv_hint">Paina OK nähdäksesi valikon</string>
+    <string name="mv_limit">Palveluntarjoajasi voi rajoittaa yhtäaikaisien yhteyksien määrää</string>
+    <string name="mv_exit">Paina uudestaan poistuaksesi</string>
+    <string name="p_error">Tapahtui virhe</string>
+    <string name="p_code">virhekoodi %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Yritetään uudelleen (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d minuuttia jäljellä</string>
+    <string name="p_sleep_on">Uniajastin on päällä</string>
+    <string name="p_sleep_off">Uniajastin on poissa päältä</string>
+    <string name="live_other_source">Toistetaan lähteestä %1$s</string>
+    <string name="p_skip_intro">Ohita intro</string>
+    <string name="p_intro">Intro</string>
+    <string name="p_intro_start">Intro alkaa tästä</string>
+    <string name="p_intro_end">Intro päättyy tähän</string>
+    <string name="p_intro_clear">Unohda tämän sarjan intro</string>
+    <string name="p_intro_note">Merkitään kerran sarjaa kohden, minkä jälkeen ”Ohita intro” tarjotaan joka jaksossa.</string>
+    <string name="p_intro_saved">Intro tallennettu tälle sarjalle</string>
+    <string name="p_still_q">Katsotko vielä?</string>
+    <string name="p_still_sub">Useita jaksoja on toistettu peräkkäin. Toistetaanko seuraava?</string>
+    <string name="p_still_continue">Jatka</string>
+    <string name="p_still_stop">Lopeta</string>
+    <string name="p_subs_online">Hae tekstityksiä verkosta</string>
+    <string name="p_subs_searching">Haetaan tekstityksiä…</string>
+    <string name="p_subs_none">Tekstityksiä ei löytynyt</string>
+    <string name="p_subs_failed">Tekstitykset eivät ole saatavilla: %1$s</string>
+    <string name="p_subs_loaded">Tekstitykset lisätty</string>
+    <string name="p_subs_failed_engine">Tämä soitin ei voi lisätä tekstityksiä</string>
+    <string name="p_skip_credits">Ohita lopputekstit</string>
+    <string name="p_skip_recap">Ohita kertaus</string>
+    <string name="p_skip_preview">Ohita ennakko</string>
+    <string name="p_skip_commercial">Ohita mainos</string>
+    <string name="p_intro_share">Jaa tämä merkintä IntroDB:hen</string>
+    <string name="p_intro_shared">Merkintä jaettu IntroDB:hen, kiitos</string>
+    <string name="p_intro_share_failed">Merkintää ei voitu jakaa: %1$s</string>
+    <string name="p_bg_audio">Vain ääni / tausta</string>
+    <string name="p_bg_channel">Toisto</string>
+    <!-- vod -->
+    <string name="all">Kaikki</string>
+    <string name="cast">Näyttelijät: %1$s</string>
+    <string name="continue_watching">Jatka katsomista</string>
+    <string name="director">Ohjaaja: %1$s</string>
+    <string name="nothing_here">Täällä ei ole mitään</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Kaikki elokuvat</string>
+    <string name="v_all_series">Kaikki ohjelmat</string>
+    <string name="v_no_movies">Ei elokuvia</string>
+    <string name="v_no_series">Ei ohjelmia</string>
+    <string name="v_watch">Katso</string>
+    <string name="v_watch_start">Toista alusta</string>
+    <string name="v_resume">Jatka</string>
+    <string name="v_external">Avaa ulkoisessa soittimessa</string>
+    <string name="v_trailer">Katso traileri</string>
+    <string name="v_trailer_failed">Trailerin näyttäminen epäonnistui</string>
+    <string name="v_add_mylist">Lisää omalle listalle</string>
+    <string name="v_remove_mylist">Poista omalta listalta</string>
+    <string name="v_added_mylist">Lisätty omalle listalle</string>
+    <string name="v_removed_mylist">Poistettu omalta listalta</string>
+    <string name="v_actors">Näyttelijät:</string>
+    <string name="v_director">Ohjaaja:</string>
+    <string name="v_audio">Ääni:</string>
+    <string name="v_subs">Tekstitys:</string>
+    <string name="v_hm" formatted="false">%d h %d min</string>
+    <string name="v_season">Kausi</string>
+    <string name="v_hide_group">Piilota ryhmä</string>
+    <string name="v_hide_group_q">Piilota ryhmä?</string>
+    <string name="v_hide_group_sub">Saat ryhmän takaisin näkyviin kanavalistan asetuksista</string>
+    <string name="v_sort_playlist">Kanavalistan järjestyksessä</string>
+    <string name="v_sort_name">Nimen mukaan</string>
+    <string name="v_sort_rating">Arvostelun mukaan</string>
+    <string name="v_sort">Lajittelu</string>
+    <plurals name="v_seasons">
+        <item quantity="one">Yksi kausi</item>
+        <item quantity="other">%d kautta</item>
+    </plurals>
+    <string name="v_new_episodes">Uusia jaksoja</string>
+    <!-- search -->
+    <string name="search_hint">Kanavat, ohjelmat, elokuvat, sarjat…</string>
+    <string name="v_search">Etsi</string>
+    <string name="v_search_speak">Hae puhumalla</string>
+    <string name="v_search_in">Haku: %1$s</string>
+    <string name="v_search_speak_in">Puhehaku: %1$s</string>
+    <string name="v_search_history">Hakuhistoria</string>
+    <string name="v_no_history">Ei historiaa</string>
+    <string name="v_clear_history_q">Tyhjennä historia?</string>
+    <string name="v_no_results">Mitään ei löytynyt</string>
+    <string name="v_channels">Kanavat</string>
+    <string name="v_programs">Ohjelmat</string>
+    <string name="v_movies">Elokuvat</string>
+    <string name="v_series">Ohjelmat</string>
+    <string name="v_search_voice">Käytä ensisijaisesti äänihakua</string>
+    <string name="v_search_show_history">Näytä hakuhistoria</string>
+    <string name="v_search_fav_first">Näytä suosikkikanavat ensimmäisenä</string>
+    <string name="v_search_past">Näytä menneet ohjelmat, joissa ajansiirtotoiminto ei ole käytettävissä</string>
+    <string name="v_search_stay">Pysy hakuruudussa kanavia vaihdettaessa</string>
+    <!-- lists -->
+    <string name="mylist">Oma lista</string>
+    <string name="mylist_added">Lisätty omalle listalle</string>
+    <string name="mylist_removed">Poistettu omalta listalta</string>
+    <string name="mylist_toggle">Lisää omalle listalle / poista siltä</string>
+    <string name="reminder">Muistutus</string>
+    <string name="reminders">Muistutukset</string>
+    <string name="reminder_added">Muistutus lisätty</string>
+    <string name="reminder_deleted">Muistutus poistettu</string>
+    <string-array name="reminder_actions">
+        <item>Katso</item>
+        <item>Katso myöhemmin</item>
+        <item>Poistu</item>
+    </string-array>
+    <string name="v_mylist">Oma lista</string>
+    <string name="v_history">Historia</string>
+    <string name="v_my_tv">TV-ohjelmani</string>
+    <string name="v_my_reminders">Omat muistutukset</string>
+    <string name="v_my_movies">Elokuvani</string>
+    <string name="v_my_series">Ohjelmani</string>
+    <string name="v_no_programs">Ei ohjelmia</string>
+    <string name="v_no_reminders">Ei muistutuksia</string>
+    <string name="v_remind_before">Muistuta ennen ohjelmn alkua, minuuttia</string>
+    <string name="v_delete_reminder_q">Poista muistutus?</string>
+    <string name="v_delete_program_q">Poista ohjelma?</string>
+    <string name="v_delete_all_programs_q">Poista kaikki ohjelmat?</string>
+    <string name="v_remove_history">Poista historiasta</string>
+    <!-- recordings -->
+    <string name="remind">Muistuta minua</string>
+    <string name="recordings">Tallennukset</string>
+    <string name="record">Tallenna</string>
+    <string name="schedule_recording">Ajasta tallennus</string>
+    <string name="recording_scheduled">Tallennus ajastettu</string>
+    <string name="recording_running">Tallennus käynnissä</string>
+    <string name="rec_scheduled">Ajastettu</string>
+    <string name="rec_running">Tallennetaan</string>
+    <string name="rec_done">Valmis</string>
+    <string name="rec_failed">Epäonnistui</string>
+    <string name="rec_stop">Pysäytä tallennus</string>
+    <string name="v_no_recordings">Ei tallennuksia</string>
+    <string name="v_recordings">Tallennukset</string>
+    <string name="v_rec_folder">Tallennuskansio</string>
+    <string name="v_rec_before">Aloita tallennus ennen ohjelman alkua (minuuttia)</string>
+    <string name="v_rec_after">Lopeta tallennus ohjelman päätyttyä (minuuttia)</string>
+    <string name="v_delete_recording_q">Poista tallennus?</string>
+    <string name="v_stop_recording">Pysäytä tallennus</string>
+    <string name="v_cancel_recording">Peruuta tallennus</string>
+    <string name="v_cancel_recording_q">Peruuta tallennus?</string>
+    <string name="v_stop">Pysäytä</string>
+    <string name="rec_warning">Tallennus ei välttämättä toimi kaikilla kanavilla ja voi tarvita useamman yhteyden palvelimelle. Voit vaihtaa tallennuskansiota asetuksissa.</string>
+    <string name="rec_warning_ok">Tallenna</string>
+    <string name="rec_until_end">Tallennus asetettu päälle ohjelman loppuun asti</string>
+    <string name="rec_one_hour">Tallennus asetettu päälle tunniksi</string>
+    <string name="conn_rec_warn">Tallennus vie tilisi viimeisen vapaan yhteyden: toisto voi pysähtyä</string>
+    <!-- settings.general -->
+    <string name="autoplay">Käynnistä viimeisin kanava sovelluksen käynnistyessä</string>
+    <string name="st_general">Yleiset</string>
+    <string name="restore">Palauta tiedot</string>
+    <string name="needs_android">Vaatii Android %1$s -version</string>
+    <string name="t_boot_start">Käynnistä sovellus Androidin käynnistyessä</string>
+    <string name="t_wake_start">Käynnistä sovellus valmiustilasta herätessä</string>
+    <string name="t_exit_confirm">Vahvista poistuminen painamalla Takaisin toisen kerran</string>
+    <string name="t_udp_proxy">UDP-välityspalvelin (osoite:portti)</string>
+    <string name="t_backup">Tietojen varmuuskopiointi</string>
+    <string name="f_no_folders">Ei kansioita</string>
+    <string name="t_pip_home">Vaihda kuva-kuvassa -tilaan painamalla Home-nappia</string>
+    <string name="fp_storage">Tallennustila</string>
+    <string name="fp_backup_desc">Valitse kansio johon varmuuskopiotiedosto tallennetaan</string>
+    <string name="fp_restore_desc">Valitse palautettava varmuuskopio</string>
+    <string name="fp_rec_desc">Valitse kansiio, johon tallennukset tallennetaan</string>
+    <string name="fp_restricted">Pääsy tiedostojärjestelmään voi olla rajoitettu. Voit myös käyttää valintaa System picker -sovellus.</string>
+    <string name="fp_restricted_backup">Pääsy tiedostojärjestelmään voi olla rajoitettu. Voit myös avata varmuuskopiotiedoston käyttämällä valintaa System picker -sovellus tai Tiedostonhallinta.</string>
+    <string name="fp_save">Tallenna</string>
+    <string name="fp_select">Valitse</string>
+    <string name="fp_system">System picker -sovellus</string>
+    <string name="fp_no_system">Järjestelmänvalitsinta ei löydy</string>
+    <string name="fp_no_files">Ei tiedostoja</string>
+    <string name="bk_creating">Luodaan varmuuskopiota...</string>
+    <string name="bk_created">Varmuuskopio luotu</string>
+    <string name="bk_failed">Varmuuskopion luonti epäonnistuo</string>
+    <string name="rs_question">Palauta tiedot?</string>
+    <string name="rs_message">Nykyiset tiedot ja asetukset korvataan varmuuskopion tiedoilla. Sovellus uudelleenkäynnistyy palautuksen jälkeen. Voit joutua käynnistämään sovelluksen uudestaan itse.</string>
+    <string name="rs_restore">Palauta</string>
+    <string name="rs_restoring">Palautetaan tietoja...</string>
+    <string name="rs_done">Tiedot palautettu</string>
+    <string name="rs_failed">Tietojen palauttaminen epäonnistui</string>
+    <string name="rs_file">Varmuuskopio tiedosto</string>
+    <string name="rs_file_desc">Kirjoita linkki varmuuskopiotiedostoon (esim. Dropbox tai Google Drive) tai valitse paikallinen varmuuskopiotiedosto</string>
+    <string name="rs_local">Valitse paikallinen varmuuskopio</string>
+    <string name="t_home_rows">Rivit Android TV:n aloitusnäytöllä</string>
+    <string name="t_home_rows_sub">Suosikit, äskettäin katsotut kanavat ja kesken jääneet elokuvat</string>
+    <string name="fp_setup_smb">Määrittele SMB-jako</string>
+    <string name="fp_setup_sftp">Määrittele SFTP-yhteys</string>
+    <string name="fp_delete_storage_q">Poista tallennustila?</string>
+    <string name="net_server_name">Palvelimen nimi</string>
+    <string name="net_share">Jako</string>
+    <string name="net_domain">Toimialue</string>
+    <string name="net_folder">Kansio</string>
+    <string name="net_port">Portti</string>
+    <string name="net_use_key">Kirjaudu sovelluksen avaimella</string>
+    <string name="net_show_key">Sovelluksen avain</string>
+    <string name="net_key_desc">Jos haluat kirjautua tällä avaimella, lisää tämä rivi palvelimella olevan tilisi tiedostoon ~/.ssh/authorized_keys.</string>
+    <string name="net_test">Testaa yhteys</string>
+    <string name="net_testing">Yhdistetään…</string>
+    <string name="net_ok">Yhteys onnistui</string>
+    <string name="net_failed">Yhteys epäonnistui: %1$s</string>
+    <string name="net_unreachable">%1$s ei ole tavoitettavissa</string>
+    <string name="net_host_key_q">Luotetaanko tähän palvelimeen?</string>
+    <string name="net_host_key">Palvelin esittää tämän %1$s-avaimen:\n%2$s\nLuota siihen vain, jos se on palvelimesi avain.</string>
+    <string name="net_host_key_changed">Varoitus: tämän palvelimen avain on muuttunut. Se esittää nyt tämän %1$s-avaimen:\n%2$s\nJoku saattaa siepata yhteyden. Luota uuteen avaimeen vain, jos tiedät, että palvelimen avain on vaihdettu.</string>
+    <string name="net_trust">Luota</string>
+    <string name="t_pip_leave">Kuva kuvassa sovelluksesta poistuttaessa</string>
+    <string name="t_bg_audio">Jatka äänen toistoa taustalla</string>
+    <string name="t_bg_audio_sub">Kun sovellus on piilossa tai näyttö sammutettu</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Ajansiirtotoiminto</string>
+    <string name="t_stalker_settings">Stalker Portal -määritykset</string>
+    <string name="delete_playlist_q">Poista kanavalista?</string>
+    <string name="delete_playlist_sub">Kaikki kanavat tällä kanavalistalla poistetaan</string>
+    <string name="t_update_all">Päivitä kaikki kanavalistat</string>
+    <string name="t_pl_sort">Kanavalistojen järjestely</string>
+    <string name="t_pl_reorder">Uudelleenjärjestele kanavalistat</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d lähde</item>
+        <item quantity="other">%d lähdettä</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes -asetukset</string>
+    <string name="t_manage_groups">Hallitse ryhmiä</string>
+    <string name="t_update_playlist">Päivitä kanavalista</string>
+    <string name="t_delete_playlist">Poista kanavalista</string>
+    <string name="t_cu_type">Tyyppi</string>
+    <string name="t_cu_days">Kesto, päivää</string>
+    <string name="t_cu_offset">Aloitusajan siirtymä, tuntia:minuuttia:sekuntia</string>
+    <string name="t_output_format">Videon muoto</string>
+    <string name="t_expiry">Vanhenemispäivä</string>
+    <string name="acc_expired">Tili vanheni %1$s</string>
+    <string name="acc_expires">Tili vanhenee %1$s</string>
+    <string name="acc_status">Tilin tila: %1$s</string>
+    <string name="t_reorder_groups">Uudelleenjärjestele ryhmät</string>
+    <string name="t_show_all_groups">Näytä kaikki ryhmät</string>
+    <string name="t_hide_all_groups">Piilota kaikki ryhmät</string>
+    <string name="t_show_new_groups">Näytä äskettäin lisätyt ryhmät</string>
+    <string-array name="catchup_types">
+        <item>Ei valintaa</item>
+        <item>Automaattinen</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic-palvelin</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Päivitä opas</string>
+    <string name="t_manage_sources">Hallitse lähteitä</string>
+    <string name="t_sources_priority">Muuta lähteiden prioriteettia</string>
+    <string name="t_epg_priority">EPG-lähteiden prioriteetti</string>
+    <string name="t_assigned_sources">Määritetyt lähteet</string>
+    <string name="t_unassigned_sources">Käytämätttömät lähteet</string>
+    <string name="t_default_named">Oletus (%1$s)</string>
+    <string name="t_default_src">(oletus)</string>
+    <string name="t_add_source">Lisää lähde</string>
+    <string name="t_epg_sources_note">EPG-lähteet on määritettävä kanavalistan asetuksissa</string>
+    <string name="t_source_name">Lähteen nimi</string>
+    <string name="t_time_offset">Aikasiirtymä, tuntia:minuuttia</string>
+    <string name="t_default_source">Oletuslähde</string>
+    <string name="t_delete_source">Poista lähde</string>
+    <string name="t_cannot_delete_default">Kanavalistan omaa opasta ei voi poistaa</string>
+    <string name="t_epg_past_days">Oppaan säilytettävät menneet päivät</string>
+    <string name="t_store_desc">Tallenna ohjelmakuvaukset</string>
+    <string name="t_epg_on_playlist">Päivitä, kun kanavalistat muuttuvat</string>
+    <string name="t_clear_epg">Tyhjennä opas</string>
+    <string name="t_last_update">Viimeisimmän päivityksen tila</string>
+    <string name="t_epg_status">EPG on päivitetty %1$d kanavalle %2$s</string>
+    <string name="t_no_guide">Kanavat ilman opasta</string>
+    <string name="t_no_guide_none">Kaikilla kanavilla on opas</string>
+    <!-- settings.appearance -->
+    <string name="layout">Asettelu</string>
+    <string-array name="layouts">
+        <item>Automaattinen</item>
+        <item>TV</item>
+        <item>Mobiili</item>
+    </string-array>
+    <string name="t_pl_group_all">Ryhmittele kanavat kanavalistojen mukaan \"Kaikki kanavalistat\" -kategoriassa</string>
+    <string name="t_logos">Logot</string>
+    <string name="t_language">Kieli</string>
+    <string name="t_text_size">Tekstin koko</string>
+    <string name="t_theme_colors">Värimaailma</string>
+    <string name="t_ui_alpha">Käyttöliittymän läpinäkyvyys, %</string>
+    <string name="t_system">Järjestelmä</string>
+    <string-array name="text_sizes">
+        <item>Pieni</item>
+        <item>Keskikoko</item>
+        <item>Iso</item>
+        <item>Erittäin suuri</item>
+    </string-array>
+    <string name="t_bg_color">Taustaväri</string>
+    <string name="t_highlight_color">Korostusväri</string>
+    <string name="t_selected_text_color">Valinnan väri</string>
+    <string name="t_channel_sort">Kanavien järjestys</string>
+    <string name="t_preview">Esikatselu</string>
+    <string name="t_name_editor">Kanavanimien muokkaus</string>
+    <string name="t_show_numbers">Näytä kanavanumerot</string>
+    <string name="t_show_names">Näytä kanavien nimet</string>
+    <string name="t_two_line_names">Kanavien nimet kahdella rivillä</string>
+    <string name="t_show_catchup_icon">Näytä ajansiirtokuvake kanavalistassa</string>
+    <string name="t_highlight_current_channel">Korosta nykyinen kanava eri värillä</string>
+    <string name="t_two_line_titles">Ohjelmien nimet kahdella rivillä</string>
+    <string name="t_highlight_now">Korosta meneillään olevat ohjelmat</string>
+    <string name="t_highlight_progress_only">Korosta vain edistyminen</string>
+    <string name="t_now_indicator">Näytä nykyisen ajan osoitin</string>
+    <string name="t_animated_scroll">Animoitu kanavien vieritys</string>
+    <string name="t_stay_on_guide">Pysy TV-oppaassa kanavaa vaihdettaessa peittotilassa</string>
+    <string name="t_back_to_now">Palaa meneillään oleviin ohjelmiin Takaisin-painikkeella</string>
+    <string name="t_keep_time">Säilytä kellonaika kanavaa vaihdettaessa</string>
+    <string name="t_info_panel">Inforuutu</string>
+    <string name="t_history_recent">Historia / viimeisimmät kanavat</string>
+    <string name="t_menu">Valikko</string>
+    <string name="t_clock">Kello</string>
+    <string name="t_panels_timeout">Ruutujen aikakatkaisu, sekuntia</string>
+    <string name="t_black_on_zap">Näytä musta ruutu kanavaa vaihdettaessa</string>
+    <string name="t_highlight_now_color">Korosta meneillään olevat ohjelmat värillä</string>
+    <string name="t_dim_past">Himmennä menneet ohjelmat</string>
+    <string name="t_overlay_mode">Peittotila</string>
+    <string name="t_show_programs">Näytä ohjelmat</string>
+    <string name="t_show_description">Näytä ohjelman kuvaus</string>
+    <string name="t_autoplay_channels">Toista kanavat automaattisesti</string>
+    <string name="t_stay_on_list">Pysy listassa kanavaa vaihdettaessa</string>
+    <string name="t_preview_mode">Esikatselutila</string>
+    <string name="t_animated_transition">Animoitu siirtymä</string>
+    <string name="t_info_on_zap">Näytä inforuutu alareunassa kanavaa vaihdettaessa</string>
+    <string name="t_show_time">Näytä kellonaika</string>
+    <string name="t_show_date">Näytä päivämäärä kellossa</string>
+    <string name="t_show_playlist_group">Näytä kanavalistan ja ryhmän nimi</string>
+    <string name="t_desc_on_zap_only">Näytä kuvaus vain kanavaa vaihdettaessa</string>
+    <string name="t_media_props">Näytä median ominaisuudet</string>
+    <string name="t_resolution_labels">Näytä videon resoluutio tunnisteiden sijaan</string>
+    <string name="t_history_days">Historian päivät</string>
+    <string name="t_history_delay">Viive ennen historiaan lisäämistä, s</string>
+    <string name="t_show_current_programs">Näytä meneillään olevat ohjelmat</string>
+    <string name="t_past_without_catchup">Näytä menneet ohjelmat ilman ajansiirtoa</string>
+    <string name="t_recent_count">Viimeisimpien kanavien määrä</string>
+    <string name="t_recent_delay">Viive ennen viimeaikaisiin kanaviin lisäämistä (sekuntia)</string>
+    <string name="t_reorder_buttons">Uudelleenjärjestä napit</string>
+    <string name="t_visible_buttons">Näkyvät napit</string>
+    <string name="t_hidden_buttons">Piilotetut napit</string>
+    <string name="t_position">Sijainti</string>
+    <string name="t_ui_alpha_short">Läpinäkyvyys</string>
+    <string name="t_cat_all_playlists">Näytä ”Kaikki kanavalistat” -kategoria</string>
+    <string name="t_cat_favorites">Näytä ”Suosikit”-kategoria</string>
+    <string name="t_cat_all_channels">Näytä ”Kaikki kanavat” -kategoria</string>
+    <string name="t_fuzzy_logo_match">Epätarkka täsmäytys logotiedostoille</string>
+    <string name="t_clear_logo_cache">Tyhjennä logojen välimuisti</string>
+    <string name="t_white">Valkoinen</string>
+    <string-array name="channel_sort">
+        <item>Kanavalistan järjestys</item>
+        <item>Nimen mukaan</item>
+        <item>Numeron mukaan</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Oikealla ylhäällä</item>
+        <item>Vasemmalla ylhäällä</item>
+        <item>Alhaalla oikealla</item>
+        <item>Vasemmalla alhaalla</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Matala</item>
+        <item>Keskitaso</item>
+        <item>Korkea</item>
+    </string-array>
+    <string name="t_logos_priority_note">Valitse haluatko logot ennemmin kanavalistoista, paikallisesta kansiosta vaiko EPG:stä. Voit määrittää logojen prioriteetin yksittäiselle kanavalistalle kanavalistan asetuksissa.</string>
+    <string name="t_logos_cache_cleared">Logojen välimuisti tyhjennetty</string>
+    <string name="t_clean_names">Siisti kanavien nimet</string>
+    <string name="t_clean_names_sub">Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Puskurin enimmäiskoko</string>
+    <string name="exo_fallback">Vaihda mpv:hen, kun ExoPlayer ei pysty dekoodaamaan</string>
+    <string name="player_engine">Videosoitin</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Sovita</item>
+        <item>Täytä (rajaa)</item>
+        <item>Venytä</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Esilataus ennen toistoa</string>
+    <string name="rebuffer">Esilataus katkoksen jälkeen</string>
+    <string name="st_buffer">Puskurointi</string>
+    <string name="afr">Automaattinen kuvataajuus (AFR)</string>
+    <string name="t_buffer">Puskuri</string>
+    <string name="t_hardware">Laitteisto</string>
+    <string name="t_software">Ohjelmisto</string>
+    <string name="t_audio_decoder">Äänen dekooderi</string>
+    <string name="t_video_decoder">Videon dekooderi</string>
+    <string name="t_surround">Valitse surround-ääniraita oletuksena</string>
+    <string name="t_passthrough">Äänen läpivienti</string>
+    <string name="t_tunneling">Tunneloitu toisto</string>
+    <string name="t_external_player">Käytä ulkoista soitinta</string>
+    <string name="t_time_jumps">Aikahypyt</string>
+    <string-array name="buffer_presets">
+        <item>Ei valintaa</item>
+        <item>Pieni</item>
+        <item>Keskitaso</item>
+        <item>Suuri</item>
+        <item>Erittäin suuri</item>
+    </string-array>
+    <string name="t_buffer_note">Puskurin koko määrää, kuinka paljon videota on ladattava ennen toiston alkamista. Kasvata sitä, jos puskurointia tapahtuu usein. Se voi hidastaa kanavan vaihtamista.</string>
+    <string name="t_audio_dec_note">Kokeile äänen ohjelmistodekooderia, jos laitteistodekooderin kanssa on ongelmia.</string>
+    <string name="t_video_dec_note">Kokeile videon ohjelmistodekooderia, jos laitteistodekooderin kanssa on ongelmia.</string>
+    <string name="t_afr_live">Ota AFR käyttöön live-TV:ssä</string>
+    <string name="t_afr_vod">Ota AFR käyttöön VOD-sisällössä</string>
+    <string name="t_afr_refresh">Vaihda näytön virkistystaajuutta</string>
+    <string name="t_afr_5060">Vaihda virkistystaajuutta vain 50/60 FPS:n videoille</string>
+    <string name="t_afr_resolution">Vaihda näytön resoluutiota</string>
+    <string name="t_afr_delay">Viive ennen vaihtamista, sekuntia</string>
+    <string name="t_afr_note">Ota tämä käyttöön, jos haluat television virkistystaajuuden seuraavan videovirtaa. Toisto voi olla sujuvampaa. Kaikki laitteet eivät ole yhteensopivia.</string>
+    <string name="t_jump_bar_back">Hyppy edistymispalkissa (taakse)</string>
+    <string name="t_jump_bar_fwd">Hyppy edistymispalkissa (eteen)</string>
+    <string name="t_jump_rw">Aikahyppy RW-painikkeella</string>
+    <string name="t_jump_ff">Aikahyppy FF-painikkeella</string>
+    <string name="t_n_min">%1$d minuuttia</string>
+    <string name="t_n_sec">%1$d sekuntia</string>
+    <string-array name="external_player">
+        <item>Ei</item>
+        <item>Kyllä</item>
+        <item>Vain VOD</item>
+    </string-array>
+    <string name="t_live_failover">Sama kanava toisesta soittolistasta</string>
+    <string name="t_live_failover_sub">Kun kanava ei toimi uusintayritystenkään jälkeen</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Hakuasetukset</string>
+    <string name="t_rc_rwff">Käytä kelausta ja taukoa etsimiseen ja tauon käyttöön ajansiirtotilassa</string>
+    <string name="t_rc_rw_live">Käytä RW:tä kelataksesi taaksepäin ajansiirtotilassa</string>
+    <string name="t_rc_lr">Käytä vasenta/oikeaa oikean paikan etsimiseen ajansiirtotilassa</string>
+    <string name="t_rc_left_live">Käytä vasenta kelataksesi taaksepäin ajansiirtotilassa</string>
+    <string name="t_rc_ud">Käytä ylös/alas -nappeja etsiäksesi ajansiirtotilassa</string>
+    <string name="t_rc_down_live">Käytä alas-nappia kelataksesi taaksepäin livelähetystä ajansiirto-ominaisuudella</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Pitkä OK</string>
+    <string name="km_k_back">Takaisin</string>
+    <string name="km_k_long_back">Pitkä takaisin</string>
+    <string name="km_k_left">Vasen</string>
+    <string name="km_k_long_left">Pitkä vasen</string>
+    <string name="km_k_right">Oikea</string>
+    <string name="km_k_long_right">Pitkä oikea</string>
+    <string name="km_k_up">Ylös</string>
+    <string name="km_k_long_up">Pitkä ylös</string>
+    <string name="km_k_down">Alas</string>
+    <string name="km_k_long_down">Pitkä alas</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Äänenvoimakkuus ylös</string>
+    <string name="km_k_vol_down">Äänenvoimakkuus alas</string>
+    <string name="km_k_mute">Mykistä</string>
+    <string name="km_k_menu">Valikko</string>
+    <string name="km_k_long_menu">Pitkä valikko</string>
+    <string name="km_k_play">Toista/tauko</string>
+    <string name="km_k_long_play">Pitkä toista/tauko</string>
+    <string name="km_k_stop">Pysätyä</string>
+    <string name="km_k_rw">Kelaa taakse</string>
+    <string name="km_k_ff">Kelaa eteenpäin</string>
+    <string name="km_k_record">Tallenna</string>
+    <string name="km_k_backspace">Askelpalautin</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Opas</string>
+    <string name="km_k_red">Punainen</string>
+    <string name="km_k_green">Vihreä</string>
+    <string name="km_k_yellow">Keltainen</string>
+    <string name="km_k_blue">Sininen</string>
+    <string name="km_restore">Palauta oletukset</string>
+    <string name="km_a_ignore">Hylkää</string>
+    <string name="km_a_watch">Katso kanavaa</string>
+    <string name="km_a_watch_start">Katso alusta</string>
+    <string name="km_a_external">Avaa ulkoisessa soittimessa</string>
+    <string name="km_a_menu">Näytä valikko</string>
+    <string name="km_a_groups">Näytä ryhmät</string>
+    <string name="km_a_desc">Näytä ohjelman kuvaus</string>
+    <string name="km_a_prev_progs">Vieritä edellisiin ohjelmiin</string>
+    <string name="km_a_next_progs">Vieritä seuraaviin ohjelmiin</string>
+    <string name="km_a_page_up">Vieritä kanavia ylöspäin</string>
+    <string name="km_a_page_down">Vieritä kanavia alaspäin</string>
+    <string name="km_a_search">Etsi</string>
+    <string name="km_a_settings">Asetukset</string>
+    <string name="km_a_ch_options">Kanava-asetukset</string>
+    <string name="km_a_group_options">Ryhmäasetukset</string>
+    <string name="km_a_movies">Elokuvat</string>
+    <string name="km_a_series">Ohjelmat</string>
+    <string name="km_a_recordings">Tallennukset</string>
+    <string name="km_a_custom_rec">Mukautettu tallennus</string>
+    <string name="km_a_mylist">Oma lista</string>
+    <string name="km_a_fav">Muuta suosikkitilaa</string>
+    <string name="km_a_fav_manage">Hallitse suosikkeja</string>
+    <string name="km_a_lock_manage">Hallitse estoja</string>
+    <string name="km_a_vis_manage">Hallitse näkyvyyttä</string>
+    <string name="km_a_reorder">Uudelleenjärjestele kanavat</string>
+    <string name="km_a_copy">Kopioi kanavat</string>
+    <string name="km_a_to_player">Palaa soittimeen</string>
+    <string name="km_a_to_now">Palaa nykyisiin ohjelmiin</string>
+    <string name="km_a_back">Siirry takaisin</string>
+    <string name="km_a_exit">Poistu</string>
+    <string name="km_a_guide_ov">Näytä TV-opas peittotilassa</string>
+    <string name="km_a_guide_groups_ov">Näytä TV-opasryhmät peittotilassa</string>
+    <string name="km_a_guide_pv">Näytä TV-opas esikatselutilassa</string>
+    <string name="km_a_guide_groups_pv">Näytä TV-oppaan ryhmät esikatselutilassa</string>
+    <string name="km_a_list_ov">Näytä kanavalista peittotilassa</string>
+    <string name="km_a_list_groups_ov">Näytä kanavalistaryhmät peittotilassa</string>
+    <string name="km_a_list_pv">Näytä kanavalista esikatselutilassa</string>
+    <string name="km_a_list_groups_pv">Näytä kanavalistaryhmät esikatselutilassa</string>
+    <string name="km_a_info_ctrl">Näytä inforuutu ja ohjauspaneeli</string>
+    <string name="km_a_info">Näytä inforuutu</string>
+    <string name="km_a_ctrl">Näytä ohjauspaneeli</string>
+    <string name="km_a_next_ch">Siirry seuraavalle kanavalle</string>
+    <string name="km_a_prev_ch">Siirry edelliselle kanavalle</string>
+    <string name="km_a_recent_ch">Valitse viimeisin kanava</string>
+    <string name="km_a_info_next">Näytä seuraavan kanavan inforuutu</string>
+    <string name="km_a_info_prev">Näytä edellisen kanavan inforuutu</string>
+    <string name="km_a_press_ok">Paina OK valitaksesi kanava</string>
+    <string name="km_a_vol_up">Lisää äänenvoimakkuutta</string>
+    <string name="km_a_vol_down">Äänenvoimakkuus alas</string>
+    <string name="km_a_mute">Mykistä ääni</string>
+    <string name="km_a_play_pause">Toista/tauko</string>
+    <string name="km_a_stop">Lopeta toisto</string>
+    <string name="km_a_restart">Aloita nykyinen ohjelma alusta</string>
+    <string name="km_a_live">Siirry meneillään olevaan lähetykseen</string>
+    <string name="km_a_history">Historia</string>
+    <string name="km_a_rec">Aloita/pysäytätallennus</string>
+    <string name="km_a_multiview">Monikatselu</string>
+    <string name="km_a_pip">Kuva kuvan sisällä</string>
+    <string name="km_a_video_tracks">Videoraidat</string>
+    <string name="km_a_audio_tracks">Ääniraidat</string>
+    <string name="km_a_audio_offset">Äänisiirtymä</string>
+    <string name="km_a_subtitles">Tekstitys</string>
+    <string name="km_a_display">Näyttötapa</string>
+    <string name="km_a_sleep">Uniajastin</string>
+    <string name="km_restore_q">Palauta oletukset?</string>
+    <string name="km_restore_msg">Menetät kaukosäätimen mukautukset</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Syötä PIN-koodi</string>
+    <string name="pin_wrong">Väärä PIN-koodi. Yritä uudelleen.</string>
+    <string name="pin_new">Syötä uusi PIN-koodi</string>
+    <string name="t_change_pin">Vaihda PIN-koodi</string>
+    <string name="t_pin_method">PIN-koodin syöttötapa</string>
+    <string name="t_keyboard">Näppäimistö</string>
+    <string name="t_pin_keep">Älä pyydä PIN-koodia avaamisen jälkeen</string>
+    <string name="t_pin_only_channels">Älä vaadi pelkästään kanaville</string>
+    <string name="t_pin_required_for">PIN-koodi vaaditaan</string>
+    <string name="t_pin_playlists">Asetukset | Kanavalistat</string>
+    <string name="t_pin_epg">Asetukset | EPG</string>
+    <string-array name="pin_keep">
+        <item>Vaadi aina</item>
+        <item>Suojaamattomalle kanavalle siirtymiseen asti</item>
+        <item>Sovelluksen seuraavaan uudelleenkäynnistykseen asti</item>
+    </string-array>
+    <string name="pin_current">Syötä nykyinen PIN-koodi</string>
+    <string name="pin_confirm">Vahvista PIN-koodi</string>
+    <string name="pin_mismatch">PIN-koodit eivät täsmää. Yritä uudelleen.</string>
+    <string name="pin_blocked">Syötit väärän PIN-koodin 5 kertaa. Yritä uudelleen %d sekunnin kuluttua.</string>
+    <string name="t_pin_picker">Valitsin</string>
+    <string name="p_channel_options">Kanava-asetukset</string>
+    <string name="p_group_options">Ryhmäasetukset</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Tallennus</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Näytä suosikkikanavat ensimmäisenä</string>
+    <string name="t_search_history">Näytä hakuhistoria</string>
+    <string name="t_search_past">Näytä menneet ohjelmat, joissa ajansiirtotoiminto ei ole käytettävissä</string>
+    <string name="t_voice_search">Käytä ensisijaisesti äänihakua</string>
+    <string name="t_default_action">Oletustoiminto</string>
+    <string name="t_popup_timeout">Popup-ikkuna esillä, sekuntia</string>
+    <string name="t_wake_sleep">Herätä lepotilasta</string>
+    <string name="t_vod_next">Jatka seuraavaan jaksoon automaattisesti</string>
+    <string name="t_search_stay">Pysy hakuruudussa kanavia vaihdettaessa</string>
+    <string name="t_still_watching">Kysy ”Katsotko vielä?” 3 jakson jälkeen</string>
+    <string name="t_api_keys">API-avaimet</string>
+    <string name="t_api_keys_note">Valinnainen ja pois päältä, kun kentät ovat tyhjiä. Omalla TMDB-, OMDb- tai OpenSubtitles-avaimellasi avaamasi nimikkeet haetaan sieltä puuttuvien tietojen ja tekstitysten löytämiseksi.</string>
+    <string name="t_auto_skip">Ohita introt, kertaukset ja ennakot automaattisesti</string>
+    <string name="t_online_segments">Hae ohitettavat osat verkosta (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Versio</string>
+    <string name="a_auto_update">Päivitä sovellus automaattisesti</string>
+    <string name="a_privacy">Tietosuojaseloste</string>
+    <string name="a_device_name">Laitteen nimi</string>
+    <string name="a_license">Lisenssi</string>
+    <string name="a_author">Tekijä</string>
+    <!-- wizard -->
+    <string name="wz_type">Listan tyyppi</string>
+    <string name="wz_next">Seuraava</string>
+    <string name="wz_back">Edellinen</string>
+    <string name="wz_server">Palvelimen osoite</string>
+    <string name="wz_include_live">Sisällytä TV-kanavat</string>
+    <string name="wz_include_vod">Sisällytä VOD-sisältö</string>
+    <string name="wz_m3u_address">Kanavalistan URL-osoite</string>
+    <string name="wz_loading">Käsitellään...</string>
+    <string name="wz_failed">Virhe</string>
+    <string name="wz_loaded">Kanavalista on käsitelty</string>
+    <string name="wz_channels">Kanavat: %1$d</string>
+    <string name="wz_movies">Elokuvat: %1$d</string>
+    <string name="wz_series">Ohjelmat: %1$d</string>
+    <string name="wz_name">Kanavalistan nimi</string>
+    <string name="wz_apply">Käytä</string>
+    <string name="wz_m3u">M3U-lista</string>
+    <string name="wz_enter_url">Kirjoita URL-osoite</string>
+    <string name="wz_paste">Liitä leikepöydältä</string>
+    <string name="wz_paste_playlist_url">Litä kanavalistan URL-osoite</string>
+    <string name="wz_paste_playlist_url_sub">Voit muokata kanavalistan URL-osoitetta, jos sen muoto on samanlainen</string>
+    <string name="wz_use_default_source">Käytä oletuslähdettä</string>
+    <string name="wz_tv_list">TV-kanavalista</string>
+    <string name="wz_vod_list">VOD-soittolista (ei TV-kanavia)</string>
+    <string name="wz_local">Valitse paikallinen soittolista</string>
+    <string name="wz_failed_sub">Kanavalistan käsittelyssä on tapahtunut virhe. Varmista, että olet syöttänyt oikeat tiedot ja tarkasta Internet-yhteytesi toiminta.</string>
+    <string name="wz_epg_url">EPG-osoite</string>
+    <string name="wz_epg_sub">Anna EPG-osoite kanavalistalle. Voit lisätä tai muuttaa sen myöhemmin asetuksissa. Vain XMLTV-muoto on tuettu.</string>
+    <string name="wz_continue">Jatka</string>
+    <string name="wz_m3u_desc">Soittolistan linkki tai tämän laitteen tiedosto</string>
+    <string name="wz_xtream_desc">Palveluntarjoajasi palvelin, käyttäjätunnus ja salasana</string>
+    <string name="wz_stalker_desc">Portaalin osoite ja boksin MAC-osoite</string>
+    <string name="wz_jellyfin_desc">Elokuvasi ja sarjasi Jellyfin-palvelimelta</string>
+    <string name="wz_required">Pakollinen</string>
+    <string name="wz_pick_one">Valitse vähintään yksi</string>
+    <string name="wz_m3u_or_file">Anna osoite tai valitse tiedosto</string>
+    <string name="wz_step">Vaihe %1$d/%2$d</string>
+    <string name="wz_show_password">Näytä salasana</string>
+    <string name="wz_hide_password">Piilota salasana</string>
+    <string name="wz_clear">Tyhjennä</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Jotta sovellus toimisi oikein sinun pitää sallia %slle oikeus kaikkiin tiedostoihin</string>
+    <string name="r_watch_later">Katso myöhemmin</string>
+    <string name="r_dismiss">Poistu</string>
+    <string name="dont_show_again">Älä näytä uudelleen</string>
+    <string name="exact_alarms_q">Jotta sovellus toimisi oikein, anna Telumalle oikeus asettaa hälytyksiä ja muistutuksia</string>
+    <string name="overlay_q">Jotta sovellus toimisi oikein, anna Telumalle oikeus näkyä muiden sovellusten päällä</string>
+    <!-- sport -->
+    <string name="sport">Urheilu</string>
+    <string name="sp_all">Kaikki lajit</string>
+    <string name="sp_my_teams">Omat joukkueet</string>
+    <string name="sp_scores_yesterday">Eilisen tulokset</string>
+    <string name="sp_scores_today">Päivän tulokset</string>
+    <string name="sp_scores_tomorrow">Huomisen ottelut</string>
+    <string name="sp_live">Live</string>
+    <string name="sp_later">Myöhemmin tänään</string>
+    <string name="sp_in_guide">TV-oppaassa</string>
+    <string name="sp_others">Muut</string>
+    <string name="sp_scores">Tulokset</string>
+    <string name="sp_football">Jalkapallo</string>
+    <string name="sp_rugby">Rugby</string>
+    <string name="sp_tennis">Tennis</string>
+    <string name="sp_motor">Moottoriurheilu</string>
+    <string name="sp_basketball">Koripallo</string>
+    <string name="sp_hockey">Jääkiekko</string>
+    <string name="sp_american_football">Amerikkalainen jalkapallo</string>
+    <string name="sp_baseball">Baseball</string>
+    <string name="sp_cycling">Pyöräily</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Kamppailulajit</string>
+    <string name="sp_handball">Käsipallo</string>
+    <string name="sp_volleyball">Lentopallo</string>
+    <string name="sp_athletics">Yleisurheilu</string>
+    <string name="sp_winter">Talviurheilu</string>
+    <string name="sp_other">Muut lajit</string>
+    <string name="sp_l_f1">Formula 1</string>
+    <string name="sp_l_tests">Rugbyn maaottelut</string>
+    <string name="sp_l_rwc">Rugbyn MM-kisat</string>
+    <string name="sp_showing">NÄYTETÄÄN</string>
+    <string name="sp_maybe">EHKÄ</string>
+    <string name="sp_no_channel">Kanavaa ei löytynyt</string>
+    <string name="sp_showing_on">Näytetään: %s</string>
+    <string name="sp_maybe_on">Ehkä: %s</string>
+    <string name="sp_no_channel_long">Mikään kanavistasi ei näytä lähettävän tätä ottelua.</string>
+    <string name="sp_final">Päättynyt</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">TV-oppaassa ei ole urheilua loppupäivänä</string>
+    <string name="sp_empty_mine">Ei mitään joukkueillesi. Seuraa joukkuetta sen ottelusta (pitkä OK) tai kohdassa Asetukset › Urheilu.</string>
+    <string name="sp_empty_scores">Ei otteluita liigoissasi sinä päivänä</string>
+    <string name="sp_scores_failed">Joitakin tuloksia ei voitu päivittää</string>
+    <string name="sp_loading">Ladataan…</string>
+    <string name="sp_watch_on">Katso kanavalla %s</string>
+    <string name="sp_follow">Seuraa: %s</string>
+    <string name="sp_unfollow">Lopeta seuraaminen: %s</string>
+    <string name="sp_followed">Seurataan: %s</string>
+    <string name="sp_unfollowed">Ei enää seurata: %s</string>
+    <string name="sp_channels">Kanavat</string>
+    <string name="sp_settings_scores">Tulokset ja otteluohjelmat internetistä</string>
+    <string name="sp_settings_privacy">Lataa ESPN:stä julkiset tulokset ja otteluohjelmat valitsemillesi liigoille eilisestä huomiseen, vain kun Urheilu on näytöllä. ESPN näkee tällöin IP-osoitteesi, sovelluksen version sekä katsotut liigat ja päivät. Kanavalistoistasi tai kanavistasi ei lähetetä mitään.</string>
+    <string name="sp_settings_leagues">Liigat</string>
+    <string name="sp_settings_leagues_n">%d valittu</string>
+    <string name="sp_settings_teams">Suosikkijoukkueet</string>
+    <string name="sp_settings_teams_none">–</string>
+    <string name="sp_settings_add_team">Lisää joukkue</string>
+    <string name="sp_settings_team_name">Joukkueen nimi TV-oppaiden kirjoitusasussa</string>
+    <string name="sp_settings_remove_team_q">Lopetetaanko %s seuraaminen?</string>
+    <string name="sp_settings_remove">Poista</string>
+    <string name="sp_settings_show_menu">Näytä Urheilu päävalikossa</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin-​palvelin</string>
+    <string name="jf_looking">Etsitään Jellyfin-palvelimia verkostasi …</string>
+    <string name="jf_none_found">Mikään palvelin ei vastannut. Onko se samassa verkossa? Voit kirjoittaa sen osoitteen.</string>
+    <string name="jf_type_address">Kirjoita osoite</string>
+    <string name="jf_type_address_sub">esimerkiksi 192.168.1.10:8096</string>
+    <string name="jf_search_again">Etsi uudelleen</string>
+    <string name="jf_checking">Tarkistetaan palvelinta …</string>
+    <string name="jf_no_server_at">Osoitteessa %1$s ei ole Jellyfin-palvelinta (%2$s)</string>
+    <string name="jf_sign_in">Kirjaudu Jellyfiniin</string>
+    <string name="jf_quick">Pikayhdistys</string>
+    <string name="jf_quick_sub">kirjoita koodi puhelimesi Jellyfiniin: tänne ei tarvitse kirjoittaa salasanaa</string>
+    <string name="jf_user_password">Käyttäjätunnus ja salasana</string>
+    <string name="jf_quick_note">Jellyfinissä puhelimella tai tietokoneella: profiilisi &gt; Pikayhdistys, ja kirjoita sitten tämä koodi.</string>
+    <string name="jf_waiting">Odotetaan …</string>
+    <string name="jf_quick_off">Pikayhdistys ei ole käytössä palvelimella (Hallintapaneeli &gt; Yleiset): käytä salasanaa.</string>
+    <string name="jf_signed_in_as">Kirjautunut käyttäjänä %1$s</string>
+    <string name="jf_sign_in_failed">Kirjautuminen epäonnistui: %1$s</string>
+    <string name="jf_refused">Palvelin hylkäsi kirjautumisen (401).</string>
+    <string name="jf_libraries">Kirjastot</string>
+    <string name="jf_err_unreachable">Palvelimeen ei saada yhteyttä: %1$s</string>
+    <string name="jf_err_http">palvelinvirhe (HTTP %1$d)</string>
+    <string name="jf_err_not_found">palvelinta ei löytynyt</string>
+    <string name="jf_err_refused">yhteys hylättiin</string>
+    <string name="jf_err_timeout">ei vastausta</string>
+    <string name="jf_err_network">verkko-ongelma</string>
+    <string name="jf_err_not_jellyfin">ei Jellyfin-palvelin</string>
+    <string name="jf_err_session">Jellyfin-kirjautuminen ei ole enää voimassa: kirjaudu uudelleen kohdassa Asetukset &gt; Kanavalistat.</string>
+    <string name="jf_settings">Jellyfin-määritykset</string>
+    <string name="jf_account">Tili</string>
+    <string name="jf_sign_in_again">Kirjaudu uudelleen</string>
+    <string name="jf_transcode">Transkoodaa aina</string>
+    <string name="jf_transcode_sub">palvelin muuntaa jokaisen videon (laitteelle, joka ei pysty toistamaan kaikkia tiedostoja)</string>
+    <string name="jf_favs">Oma lista ja Jellyfin-suosikit</string>
+    <string name="jf_favs_sub">pidetään synkronoituina</string>
+    <string name="jf_max_bitrate">Suurin bittinopeus</string>
+    <string name="jf_no_limit">Ei rajaa</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Sen yli palvelin muuntaa videon kevyemmäksi virraksi (palvelin internetin yli tai heikko Wi-Fi)</string>
+    <string name="jf_no_library">Ei elokuva- tai sarjakirjastoa</string>
+    <string name="jf_phone_quick">Kirjaudu Pikayhdistyksellä televisiossa</string>
+    <string name="jf_phone_quick_code">Pikayhdistyskoodi: %1$s. Kirjoita se Jellyfiniin (profiilisi &gt; Pikayhdistys) ja viimeistele sitten televisiossa.</string>
+    <string name="jf_phone_need_server">Kirjoita ensin palvelimen osoite</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanavat: %1$d, elokuvat: %2$d, sarjat: %3$d</string>
+    <string name="ps_phone_setup">Hallitse puhelimella</string>
+    <string name="ps_phone_setup_sub">skannaa QR-koodi: lisää, muokkaa tai poista kanavalistoja</string>
+    <string name="ps_scan_wizard">Tai skannaa puhelimella ja lisää kanavalista sieltä</string>
+    <string name="ps_scan_note">Skannaa puhelimen kameralla (sama Wi-Fi kuin televisiossa). Sivu toimii, kun tämä näkymä on auki; koodi vaihtuu jokaisen vahvistuksen jälkeen.</string>
+    <string name="ps_no_network">Tällä televisiolla ei ole verkko-osoitetta.</string>
+    <string name="ps_phone_busy">Tarkistetaan puhelimesta lähetettyjä kanavalistoja…</string>
+    <string name="ps_phone_applied">Tallennettu puhelimesta. Skannaa uusi koodi muita muutoksia varten.</string>
+    <string name="ps_web_intro">Lisää ja hallitse kanavalistoja tällä puhelimella. Televisiossa ei muutu mikään ennen kuin painat Vahvista.</string>
+    <string name="ps_undo">Kumoa</string>
+    <string name="ps_up">Siirrä ylös</string>
+    <string name="ps_down">Siirrä alas</string>
+    <string name="ps_validate">Vahvista</string>
+    <string name="ps_checking">Tarkistetaan kanavalistoja…</string>
+    <string name="ps_done">Tallennettu televisioon. QR-koodi on vaihtunut: skannaa se uudelleen muita muutoksia varten.</string>
+    <string name="ps_done_wizard">Tallennettu televisioon, joka näyttää nyt kanavalistan. Skannaa QR-koodi uudelleen muita muutoksia varten.</string>
+    <string name="ps_rescan">Skannaa televisiossa näkyvä QR-koodi uudelleen.</string>
+    <string name="ps_pass_keep">jätä tyhjäksi, jos haluat säilyttää sen</string>
+    <string name="ps_new">uusi</string>
+    <string name="ps_to_delete">poistetaan</string>
+    <string name="ps_changed">muutettu</string>
+    <string name="ps_detected">Tunnistettu: %1$s</string>
+    <string name="ps_none">Ei vielä kanavalistoja.</string>
+    <string name="ps_local">tiedosto televisiossa</string>
+    <string name="ps_edit">Muokkaa</string>
+    <string name="ps_close">Sulje</string>
+    <string name="ps_failed_some">Mitään ei muutettu: korjaa punaisella merkityt kanavalistat.</string>
+    <string name="ps_unreachable">Televisioon ei saada yhteyttä. Näkyykö sen ruudulla yhä QR-koodi?</string>
+    <string name="ps_edit_hint">Valitse muokattava kanavalista tai lisää uusi.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d muutos odottaa vahvistusta</item>
+        <item quantity="other">%d muutosta odottaa vahvistusta</item>
+    </plurals>
+    <string name="ps_nothing">Ei vahvistettavia muutoksia.</string>
+    <string name="ps_err_required">%1$s: pakollinen</string>
+    <string name="ps_err_url">%1$s: virheellinen osoite</string>
+    <string name="ps_err_mac">Ei MAC-osoite (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Sisällytä TV-kanavat, VOD tai molemmat</string>
+    <string name="ps_err_stale">Kanavalistat muuttuivat televisiossa sillä välin: lataa tämä sivu uudelleen.</string>
+    <string name="ps_err_soon">Ei vielä saatavilla tässä versiossa</string>
+    <string name="ps_err_type">Tuntematon kanavalistan tyyppi</string>
+    <string name="ps_err_too_many">Liian monta kanavalistaa</string>
+    <string name="ps_err_too_long">Kenttä on liian pitkä</string>
+    <!-- updater -->
+    <string name="upd_check">Tarkista päivitykset</string>
+    <string name="upd_none">Ei päivityksiä saatavilla</string>
+    <string name="upd_update">Päivitä sovellus</string>
+    <string name="upd_new_version">Uusi versio %s on saatavilla</string>
+    <string name="upd_downloading">Ladataan uutta versiota...</string>
+    <string name="upd_download_failed">APK-tiedoston lataus epäonnistui</string>
+    <string name="upd_install_failed">APK-tiedoston asennus epäonnistui. Yritä päivittää sovellus manuaalisesti.</string>
+    <string name="upd_allow_unknown">Salli sovellusten asennus tuntemattomista lähteistä</string>
+    <!-- dns -->
+    <string name="private_dns">Yksityinen DNS</string>
+    <string name="dns_off">Poissa päältä</string>
+    <string name="dns_off_sub">reitittimen tavallinen DNS: käytä tätä Pi-holen / AdGuard Homen kanssa</string>
+    <string name="dns_auto">Automaattinen</string>
+    <string name="dns_auto_sub">Androidin oletus: salattu, kun verkon DNS sallii sen</string>
+    <string name="dns_providers">Palveluntarjoajat</string>
+    <string name="dns_without">Ilman palveluntarjoajaa</string>
+    <string name="dns_other">Muu palveluntarjoaja</string>
+    <string name="dns_other_sub">sen DNS-over-TLS-isäntänimi (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS-isäntänimi</string>
+    <string name="dns_invalid">Ei kelvollinen isäntänimi (esimerkiksi dns.adguard-dns.com)</string>
+    <string name="dns_note">Jos laitteen internetyhteys katkeaa muutoksen jälkeen, isäntänimi on väärä tai palveluntarjoaja ei toimi: valitse toinen tai Pois päältä. Muutos tehdään verkkovianetsinnän kautta.</string>
+    <string name="dns_set">Yksityinen DNS: %1$s</string>
+    <string name="dns_ads">estää mainokset ja seurannan</string>
+    <string name="dns_family">mainokset, seuranta ja aikuissivustot</string>
+    <string name="dns_ads_nolog">mainokset ja seuranta, ei lokeja</string>
+    <string name="dns_malware">estää haittaohjelmasivustot</string>
+    <string name="dns_fast">nopea, ei estä mitään</string>
+    <string name="dns_nothing">ei estä mitään</string>
+    <string name="allow_debugging">Sallitaanko USB-vianetsintä?</string>
+    <string name="allow_debugging_msg">Laite kysyy nyt ”Sallitaanko USB-vianetsintä?” kohteelle %1$s: valitse ”Salli aina tällä tietokoneella” ja paina OK.\n\nEikö ikkunaa näy? Kehittäjäasetukset &gt; ”Peru USB-vianetsinnän käyttöoikeudet” ja yritä sitten uudelleen.</string>
+    <string name="adb_off_title">Verkkovianetsintä ei ole käytössä</string>
+    <string name="adb_off_msg">Yksityinen DNS vaihdetaan laitteen oman vianetsintäportin (%1$d) kautta.\n\nAsetukset &gt; Järjestelmä &gt; Tietoja: paina ”Android TV ‑käyttöjärjestelmän koontiversio” -kohtaa 7 kertaa ja siirry sitten Kehittäjäasetuksiin: ota käyttöön USB-vianetsintä ja Verkkovianetsintä (joissakin laitteissa: ”ADB verkon kautta”).</string>
+    <string name="open_developer_options">Avaa Kehittäjäasetukset</string>
+    <string name="did_not_work">Se ei onnistunut</string>
+    <string name="adb_failed_msg">%1$s.\n\nYritä uudelleen ja hyväksy ”Sallitaanko USB-vianetsintä?” (valitse ”Salli aina tällä tietokoneella”). Jos laite ei enää näytä kysymystä: Kehittäjäasetukset &gt; ”Peru USB-vianetsinnän käyttöoikeudet” ja yritä sitten uudelleen.</string>
+    <string name="adb_not_accepted">”Sallitaanko USB-vianetsintä?” -kysymystä ei hyväksytty</string>
+    <string name="adb_refused">”Sallitaanko USB-vianetsintä?” -kysymys hylättiin</string>
+    <string name="adb_no_answer">Laite ei vastannut</string>
+    <string name="wd_title">Langaton virheenkorjaus</string>
+    <string name="wd_step1">1. Laita langaton virheenkorjaus päälle</string>
+    <string name="wd_step1_sub">Kehittäjäasetukset &gt; Langaton virheenkorjaus, Wi-Fi-yhteydellä. Ei kehittäjäasetuksia? Asetukset &gt; Tietoja puhelimesta: napauta ”Koontiversio” 7 kertaa.</string>
+    <string name="wd_step2">2. Napauta ”Muodosta laitepari koodilla”</string>
+    <string name="wd_step2_sub">Pidä ikkuna auki koodia kirjoittaessasi: käytä jaettua näyttöä tai vastaa ilmoitukseen.</string>
+    <string name="wd_step3">3. Anna laiteparikoodi</string>
+    <string name="wd_searching">Etsitään laiteparin porttia…</string>
+    <string name="wd_port_found">Laiteparin portti löytyi: %1$d</string>
+    <string name="wd_code">Laiteparikoodi</string>
+    <string name="wd_port">Portti (kaksoispisteen jälkeinen numero)</string>
+    <string name="wd_notify">Kirjoita laiteparin muodostusikkunassa näkyvä koodi.</string>
+    <string name="wd_pairing">Muodostetaan laiteparia…</string>
+    <string name="wd_wrong_code">Väärä laiteparikoodi: tarkista se ja yritä uudelleen.</string>
+    <string name="wd_no_pairing">Laiteparin muodostusikkuna on suljettu tai sen portti muuttui: napauta uudelleen ”Muodosta laitepari koodilla”.</string>
+    <string name="wd_off">Langaton virheenkorjaus on pois päältä: laita se uudelleen päälle kehittäjäasetuksista.</string>
+    <string name="wd_no_wifi">Yksityinen DNS vaihdetaan langattoman virheenkorjauksen kautta, joka vaatii Wi-Fin: yhdistä Wi-Fiin ja yritä uudelleen.</string>
+    <string name="wd_bad_code">Laiteparikoodissa on 6 numeroa.</string>
+    <string name="wd_failed">Langaton virheenkorjaus ei toiminut (%1$s). Avaa laiteparin muodostusikkuna uudelleen ja yritä uudestaan.</string>
+    <string name="dns_grant">Tai kerran tietokoneelta (sen jälkeen virheenkorjausta ei enää tarvita): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Välimuisti</string>
+    <string name="c_images">Kuvat (logot ja julisteet)</string>
+    <string name="c_epg">TV-oppaan tiedot</string>
+    <string name="c_updates">Ladatut päivitykset</string>
+    <string name="c_temp">Väliaikaiset tiedostot</string>
+    <string name="c_total">Yhteensä</string>
+    <string name="c_clear">Tyhjennä</string>
+    <string name="c_clear_all">Tyhjennä kaikki</string>
+    <string name="c_clear_q">Tyhjennetäänkö: %1$s?</string>
+    <string name="c_kept">Kanavalistat, asetukset, suosikit, historia, Oma lista, muistutukset ja tallennukset säilytetään.</string>
+    <string name="c_epg_again">TV-opas päivitetään uudelleen heti sen jälkeen.</string>
+    <string name="c_image_limit">Kuvavälimuistin koko</string>
+    <string name="c_auto">Automaattinen (%1$s)</string>
+    <string name="c_cleared">Välimuisti tyhjennetty</string>
+    <!-- terms -->
+    <string name="terms_title">Käyttöehdot</string>
+    <string name="terms_text">Lue nämä käyttöehdot ennen Teluma-sovelluksen käyttöä. Käyttämällä sovellusta hyväksyt ne. Jos et hyväksy niitä, älä käytä sovellusta.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Mediasoitin, ei mitään muuta&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma on pelkkä mediasoitin. Se ei tarjoa, isännöi, myy eikä levitä kanavia, lähetysvirtoja tai muuta sisältöä, eikä se ole sidoksissa mihinkään sisällöntarjoajaan. Katsoaksesi jotain lisäät omat kanavalistasi, TV-oppaasi ja palvelimesi. Teluma ei hyväksy laittomien sisältölähteiden käyttöä.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ilmainen ja avointa lähdekoodia&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma on ilmainen: mitään ei tarvitse ostaa, ei ole tilausta eikä mainoksia, ja kaikki ominaisuudet ovat kaikkien käytettävissä. Se on vapaa ohjelmisto, jonka lisenssi on MIT License: saat käyttää, kopioida, muokata ja jakaa sitä kyseisen lisenssin ehtojen mukaisesti. Lähdekoodi ja LICENSE-tiedosto ovat osoitteessa https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Sinun vastuusi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Olet yksin vastuussa siitä, mitä lisäät Teluma-sovellukseen ja mitä katsot tai tallennat sillä. Käytä vain lähteitä, joiden käyttöön sinulla on oikeus, ja noudata maasi lakeja. Älä käytä Teluma-sovellusta sisällön katsomiseen, tallentamiseen tai jakamiseen ilman sen oikeudenhaltijoiden lupaa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Yksityisyytesi&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ei kerää henkilötietoja eikä lähetä tilastoja. Se muodostaa yhteyden vain lisäämiisi kanavalistoihin, TV-oppaisiin, palvelimiin ja kuviin sekä osoitteeseen git.thoxy.xyz päivitysten tarkistamiseksi, kun automaattiset päivitykset ovat käytössä. Kanavalistasi, asetuksesi ja historiasi pysyvät laitteessasi. Jos syötät omat TMDB-, OMDb- tai OpenSubtitles-API-avaimesi tai otat käyttöön ohitettavien osien haun verkosta (IntroDB), kaikki oletuksena pois päältä, avaamiesi elokuvien ja sarjojen nimet tai niiden IMDb-tunnisteet haetaan näistä palveluista. Intromerkintä lähetetään IntroDB:hen vain, jos päätät jakaa sen.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kolmansien osapuolten palvelut&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Lisäämiäsi kanavalistoja, TV-oppaita ja palvelimia ylläpitävät muut. Niihin sovelletaan niiden omia ehtoja, eikä Teluma voi vaikuttaa siihen, mitä ne tarjoavat, kuinka hyvin ne toimivat tai pysyvätkö ne saatavilla.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ei takuuta&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma toimitetaan ”sellaisenaan” ilman minkäänlaista nimenomaista tai oletettua takuuta, mukaan lukien soveltuvuus tiettyyn tarkoitukseen. Se ei välttämättä toimi kaikkien lähteiden tai laitteiden kanssa, ja se voi lakata toimimasta milloin tahansa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vastuunrajoitus&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Lain sallimissa rajoissa Teluma-sovelluksen tekijät eivät ole vastuussa vahingoista tai menetyksistä, jotka aiheutuvat sovelluksen tai sen kautta saavutetun sisällön käytöstä. Mikään näissä ehdoissa ei rajoita oikeuksia, joiden rajoittamista maasi laki ei salli.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Tekijänoikeusasiat&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ei tallenna eikä isännöi mediasisältöä. Jos katsot, että lähetysvirta loukkaa oikeuksiasi, ota yhteyttä palveluntarjoajaan, joka välittää sen. Itse sovellusta koskevia kysymyksiä voi lähettää osoitteessa https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Muutokset&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Nämä ehdot voivat muuttua Teluma-sovelluksen uusien versioiden myötä. Jos ne muuttuvat merkittävästi, sovellus näyttää ne uudelleen, jotta voit lukea ja hyväksyä ne.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kieli&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Nämä ehdot on käännetty käytön helpottamiseksi. Jos kieliversiot poikkeavat toisistaan, englanninkielinen versio on ensisijainen.</string>
+    <string name="terms_confirm">Valitsemalla Hyväksy vahvistat, että olet lukenut nämä ehdot ja hyväksyt ne.</string>
+    <string name="terms_accept">Hyväksy</string>
+    <string name="terms_decline">Hylkää ja poistu</string>
+    <string name="a_terms">Käyttöehdot</string>
+    <string name="privacy_text">Teluma-sovelluksessa ei ole tiliä, analytiikkaa eikä mainoksia. Se ei kerää henkilötietoja eikä lähetä mitään sinusta tai käytöstäsi tekijöilleen tai kenellekään muulle.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Mitä laitteeseesi jää&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma säilyttää laitteessasi: kanavalistasi ja niille syöttämäsi tilit, TV-oppaat sekä kanavien, elokuvien ja sarjojen luettelot, suosikkisi, Oman listan, historian ja katselun edistymisen, muistutukset, asetuksesi, määrittämäsi verkkotallennustilat (salasanoineen), sovelluksen SSH-avaimen sekä kuvien ja oppaan tietojen välimuistin. Kaikki tämä pysyy sovelluksen yksityisessä tallennustilassa; tallennukset ja varmuuskopiot menevät valitsemaasi kansioon. Teluma-sovelluksen poistaminen tai sen tietojen tyhjentäminen poistaa kaiken. Varmuuskopiotiedosto sisältää kanavalistasi tileineen sekä asetuksesi: säilytä se turvallisessa paikassa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Verkkoyhteydet&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma muodostaa yhteyden vain: lisäämiisi kanavalistoihin, TV-oppaisiin, lähetysvirtoihin ja kuviin (logot, julisteet) niiden ilmoittamissa osoitteissa; osoitteeseen git.thoxy.xyz päivitysten tarkistamiseksi ja lataamiseksi, kun automaattiset päivitykset ovat käytössä tai kun tarkistat itse; määrittämiisi verkkotallennustiloihin (SMB, SFTP) ja Jellyfin-palvelimiin. Kuten mikä tahansa verkkosivusto, nämä palvelimet näkevät laitteesi IP-osoitteen ja sen, mitä laite pyytää.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Valinnaiset palvelut&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Näitä palveluita käytetään vain, kun otat ne käyttöön tai syötät oman avaimesi: ESPN Urheilu-osion tuloksiin; TMDB, OMDb ja OpenSubtitles elokuvien ja sarjojen tietoihin sekä tekstityksiin; IntroDB ja SkipMe.db ohitettavien alkutunnusten ja lopputekstien hakemiseen. Teluma lähettää niille vain sen, mitä haku tarvitsee (nimen, vuoden, sarjan), ja niiden omat tietosuojakäytännöt ovat voimassa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Määritys puhelimella&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kun puhelimella tehtävän määrityksen QR-koodi on näytöllä, Teluma ylläpitää pientä verkkosivua lähiverkossasi. Sen voi avata vain QR-koodin salaisella osoitteella, joka vaihtuu joka kerta, ja se sulkeutuu heti, kun QR-koodi katoaa.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Yhteystiedot&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Kysymykset tästä selosteesta tai sovelluksesta: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Muutokset&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Tämä seloste voi muuttua Teluman uusien versioiden myötä. Voimassa oleva versio löytyy aina kohdasta Asetukset &gt; Tietoja.</string>
+    <!-- mobile -->
+    <string name="m_more">Lisää</string>
+    <string name="m_exit_fullscreen">Poistu koko näytöstä</string>
+    <string name="m_volume">Äänenvoimakkuus</string>
+    <string name="m_brightness">Kirkkaus</string>
+    <string name="m_speed">Toistonopeus</string>
+    <string name="m_speed_normal">Normaali</string>
+    <string name="m_rewind">%1$d s taaksepäin</string>
+    <string name="m_forward">%1$d s eteenpäin</string>
+    <string name="m_schedule">Ohjelmisto</string>
+    <string name="m_next">Seuraavaksi</string>
+    <string name="m_episodes">Jaksot</string>
+    <string name="m_categories">Kategoriat</string>
+    <string name="m_find_category">Etsi kategoria</string>
+</resources>

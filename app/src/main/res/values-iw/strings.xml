@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/iw.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">היום</string>
+    <string name="yesterday">אתמול</string>
+    <string name="tomorrow">מחר</string>
+    <string name="err_login">שם משתמש או סיסמה שגויים</string>
+    <string name="favorites">מועדפים</string>
+    <string name="recent">נצפו לאחרונה</string>
+    <string name="sync_running">עדכון כבר מתבצע</string>
+    <string name="updating_playlist">מעדכן את %1$s…</string>
+    <string name="updating_vod">%1$d ערוצים · טוען סרטים וסדרות…</string>
+    <string name="count_info">%1$d ערוצים · %2$d סרטים/פרקים</string>
+    <string name="updating_epg">מעדכן את לוח השידורים (%1$d/%2$d)…</string>
+    <string name="about">אודות</string>
+    <string name="add_playlist">הוסף רשימת ניגון</string>
+    <string name="aspect">יחס גובה-רוחב</string>
+    <string name="audio_track">ערוץ שמע</string>
+    <string name="back_again">לחץ שוב על חזרה כדי לצאת</string>
+    <string name="delete">מחק</string>
+    <string name="done">סיים</string>
+    <string name="epg_sources">מקורות לוח שידורים</string>
+    <string name="groups">קבוצות</string>
+    <string name="loading">טוען…</string>
+    <string name="minutes">%1$d דקות</string>
+    <string name="movies">סרטים</string>
+    <string name="no_file_picker">אין בוחר קבצים במכשיר זה</string>
+    <string name="off">כבוי</string>
+    <string name="on">פועל</string>
+    <string name="password">סיסמא</string>
+    <string name="player">נגן</string>
+    <string name="search">חפש</string>
+    <string name="series">סדרות</string>
+    <string name="settings">הגדרות</string>
+    <string name="sleep_timer">שעון עצר שינה</string>
+    <string name="subtitles">כתוביות</string>
+    <string name="tv">טלוויזיה</string>
+    <string name="tv_guide">מדריך טלוויזיה</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">שם משתמש</string>
+    <string name="video_track">איכות וידאו</string>
+    <string name="welcome">התחל בהוספת רשימת הניגון שלך</string>
+    <string name="xtream">אקסטרים קודס (Xtream Codes)</string>
+    <string name="stalker">פורטל סטוקר (Stalker Portal)</string>
+    <string name="mac_address">כתובת MAC</string>
+    <string name="serial_number">מספר סידורי</string>
+    <string name="device_id">מזהה המכשיר</string>
+    <string name="optional">אופציונאלי</string>
+    <string name="err_playlist_processing">ארעה שגיאה במהלך עיבוד רשימת הניגון. וודא שסיפקת את המידע הנכון ובדוק את חיבור האינטרנט שלך.</string>
+    <string name="err_server_data">נכשל בקבלת מידע מהשרת</string>
+    <string name="audio_delay">השהיית שמע</string>
+    <string name="history">היסטוריה</string>
+    <string name="welcome_title">%1$s אינה מספקת תוכן כלשהו</string>
+    <string name="playlists_menu">רשימות ניגון</string>
+    <string name="st_epg">EPG (לוח שידורים)</string>
+    <string name="st_appearance">תצוגה</string>
+    <string name="st_playback">נגן</string>
+    <string name="st_remote">שלט</string>
+    <string name="st_advanced">אחר</string>
+    <string name="multiview">צפייה מרובה</string>
+    <string name="st_parental">נעילת הורים</string>
+    <string name="t_may_not_work">ייתכן שלא יעבוד בכל המכשירים</string>
+    <string name="t_not_set">לא מוגדרת</string>
+    <string name="t_enable_playlist">הפעל את רשימת הניגון</string>
+    <string name="t_update_options">אפשרויות עדכון</string>
+    <string name="t_update_interval">מרווח עדכון בשעות</string>
+    <string name="t_none">ללא</string>
+    <string name="t_update_on_start">עדכן בעת הפעלת האפליקציה</string>
+    <string name="t_logos_folder">תיקיית לוגואים</string>
+    <string name="t_channel_options">אפשרויות ערוצים</string>
+    <string-array name="theme_colors">
+        <item>אדום</item>
+        <item>ורוד</item>
+        <item>סגול</item>
+        <item>אינדיגו</item>
+        <item>כחול</item>
+        <item>טורקיז</item>
+        <item>ירקרק</item>
+        <item>ירוק</item>
+        <item>ירוק ליים</item>
+        <item>צהוב</item>
+        <item>צהוב ענבר</item>
+        <item>כתום</item>
+        <item>חום</item>
+        <item>אפור</item>
+        <item>אפור-כחלחל</item>
+        <item>אפור כהה</item>
+        <item>כהה</item>
+        <item>שחור</item>
+    </string-array>
+    <string name="save">שמור</string>
+    <string name="t_logo_priority">עדיפות לוגואים</string>
+    <string name="t_apply_changes">אשר שינויים</string>
+    <string name="t_group_sort">מיון קבוצות</string>
+    <string-array name="logo_priority">
+        <item>ברירת מחדל</item>
+        <item>העדף לוגואים מרשימת הניגון שלך</item>
+        <item>העדף לוגואים מלוח שידורים</item>
+        <item>העדף לוגואים מתיקייה</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>ברירת מחדל</item>
+        <item>סדר רשימת הניגון</item>
+        <item>לפי שם</item>
+        <item>ידני</item>
+    </string-array>
+    <string name="t_fav_status">שנה סטטוס מועדף</string>
+    <string name="t_exit">יציאה</string>
+    <string name="t_channel_list">רשימת ערוצים</string>
+    <string name="v_cancel">ביטול</string>
+    <string name="v_delete">מחק</string>
+    <string name="v_yes">כן</string>
+    <string name="v_no">לא</string>
+    <string name="p_clear">נקה</string>
+    <string name="p_clear_history_q">לנקות היסטוריה?</string>
+    <string name="p_stop_rec_q">להפסיק את הקלטה?</string>
+    <string name="f_folder_path">נתיב תיקייה</string>
+    <string name="f_select_folder">בחר תיקייה</string>
+    <string name="f_rec_desc">בחר אחד מהתקני האחסון שזוהו, בחר ספרייה או הזן את הנתיב ידנית</string>
+    <string name="f_rec_failed">נכשל בשינוי ספריית ההקלטות</string>
+    <string name="t_logos_folder_desc">ספק את נתיב התיקייה עם הלוגואים או בחר אותה</string>
+    <string name="conn_limit">הגעת למגבלת החיבורים (מקסימום לחשבון: %1$d)</string>
+    <!-- guide -->
+    <string name="name">שם</string>
+    <string name="g_search">חפש</string>
+    <string name="g_watch_start">צפה מתחילת התוכנית</string>
+    <string name="g_external">פתח בנגן חיצוני</string>
+    <string name="g_record">הקלט</string>
+    <string name="g_schedule_rec">קבע הקלטה</string>
+    <string name="g_custom_rec">הקלטה מותאמת אישית</string>
+    <string name="g_new_rec">הקלטה חדשה</string>
+    <string name="g_all_rec">כל ההקלטות</string>
+    <string name="g_fav_add">הוסף למועדפים</string>
+    <string name="g_fav_remove">הסר מהמועדפים</string>
+    <string name="g_fav_added">נוסף למועדפים</string>
+    <string name="g_fav_removed">הוסר מהמועדפים</string>
+    <string name="g_lock_ch">חסום ערוץ</string>
+    <string name="g_unlock_ch">פתח חסימת ערוץ</string>
+    <string name="g_ch_locked">הערוץ חסום</string>
+    <string name="g_ch_unlocked">חסימת הערוץ הוסרה</string>
+    <string name="g_hide_ch">הסתר ערוץ</string>
+    <string name="g_hide_ch_q">להסתיר את הערוץ?</string>
+    <string name="g_hide_ch_msg">תוכל להראות את הערוץ שנית בהגדרות מצב \"נהל נראות\"</string>
+    <string name="g_assign_epg">התאם לוח שידורים</string>
+    <string name="g_unassign">בטל שיוך</string>
+    <string name="g_ch_options">אפשרויות ערוצים</string>
+    <string name="g_fav_manage">נהל מועדפים</string>
+    <string name="g_lock_manage">ניהול חסימות</string>
+    <string name="g_vis_manage">נהל נראות</string>
+    <string name="g_reorder">סידור ערוצים</string>
+    <string name="g_copy">העתק ערוצים</string>
+    <string name="g_create_group">צור קבוצה</string>
+    <string name="g_group_options">אפשרויות קבוצה</string>
+    <string name="g_manage_hint">&lt;b&gt;בחירה&lt;/b&gt;: שנה סטטוס&lt;br/&gt;&lt;b&gt;שמאלה&lt;/b&gt;: אפס הכל&lt;br/&gt;&lt;b&gt;ימינה&lt;/b&gt;: set all</string>
+    <string name="g_reorder_hint">&lt;b&gt;בחירה&lt;/b&gt;: מתג בחירה&lt;br/&gt;&lt;b&gt;למעלה/למטה&lt;/b&gt;: הזז&lt;br/&gt;&lt;b&gt;שמאלה/ימינה&lt;/b&gt;: הזז לראשון/אחרון</string>
+    <string name="g_copy_hint">&lt;b&gt;בחירה&lt;/b&gt;:מתג בחירה&lt;br/&gt;&lt;b&gt;שמאלה&lt;/b&gt;: אופציות בחירה&lt;br/&gt;&lt;b&gt;ימינה&lt;/b&gt;: העתק/העבר</string>
+    <string name="g_reset_all_q">לאפס הכל?</string>
+    <string name="g_reset_msg">אתה תאבד את השינויים בקבוצה הנוכחית</string>
+    <string name="g_reset">אפס</string>
+    <string name="g_set_all_q">להגדיר הכל?</string>
+    <string name="g_set">הגדר</string>
+    <string name="g_ch_name">שם הערוץ</string>
+    <string name="g_restore_ch_name">שחזר את שם הערוץ</string>
+    <string name="g_name_editor">עורך שמות ערוצים</string>
+    <string name="g_audio_dec">מפענח שמע</string>
+    <string name="g_video_dec">מפענח תמונה</string>
+    <string name="g_hw">חומרה</string>
+    <string name="g_sw">תוכנה</string>
+    <string name="g_use_external">השתמש בנגן חיצוני</string>
+    <string name="g_epg_offset">קיזוז זמן לוח שידורים, שעות:דקות</string>
+    <string name="g_group_name">שם קבוצה</string>
+    <string name="g_restore_group_name">שחזר שם קבוצה</string>
+    <string name="g_ch_sort">מיון ערוצים</string>
+    <string name="g_sort_playlist">לפי הסדר ברשימת הניגון</string>
+    <string name="g_sort_name">לפי שם</string>
+    <string name="g_sort_manual">ידני</string>
+    <string name="g_show_hidden_groups">הצג ערוצים מקבוצות נסתרות</string>
+    <string name="g_only_favs">הצג מועדפים בלבד</string>
+    <string name="g_lock_group">חסום קבוצה</string>
+    <string name="g_unlock_group">בטל חסימת קבוצה</string>
+    <string name="g_group_locked">הקבוצה חסומה</string>
+    <string name="g_group_unlocked">חסימת הקבוצה הוסרה</string>
+    <string name="g_hide_group">הסתר קבוצה</string>
+    <string name="g_hide_group_q">להסתיר את הקבוצה?</string>
+    <string name="g_hide_group_msg">תוכל להראות את הקבוצה מחדש בהגדרות רשימות הניגון</string>
+    <string name="g_manage_groups">ניהול קבוצות</string>
+    <string name="g_delete_group">מחק קבוצה</string>
+    <string name="g_delete_group_q">למחוק את הקבוצה?</string>
+    <string name="g_delete_group_msg">הקבוצה \"%s\" תמחק</string>
+    <string name="g_group_created">קבוצה נוצרה</string>
+    <string name="g_parent_playlist">רשימת ניגון אב</string>
+    <string name="g_all_playlists">כל רשימות הניגון</string>
+    <string name="g_no_channels">אין ערוצים</string>
+    <string name="g_all_channels">כל הערוצים</string>
+    <string name="g_favorites">מועדפים</string>
+    <string name="g_first_hint">&lt;b&gt;בחירה ארוכה&lt;/b&gt;: פתח תפריט&lt;br&gt;&lt;b&gt;שמאלה&lt;/b&gt;: הצג קבוצות&lt;br&gt;&lt;b&gt;שמאלה ארוך&lt;/b&gt;:נווט לתוכניות בעבר</string>
+    <string name="g_long_back_hint">לחיצה ארוכה על לחצן חזרה אחורה תחזיר לתצוגת נגן במסך מלא</string>
+    <string name="g_select_all">בחר הכל</string>
+    <string name="g_deselect_all">בטל בחירה של הכל</string>
+    <string name="g_invert_sel">הפוך בחירה</string>
+    <string name="g_copy_verb">העתק</string>
+    <string name="g_move">הזז</string>
+    <string name="g_copied">הערוצים הועתקו</string>
+    <string name="g_moved">הערוצים הוזזו</string>
+    <string name="g_pin_create">להגדיר נעילת הורים, צור קוד</string>
+    <string name="g_no">לא</string>
+    <string name="g_yes">כן</string>
+    <string name="g_start_date">תאריך התחלה</string>
+    <string name="g_start_time">שעת התחלה</string>
+    <string name="g_duration">משך זמן, שעה:דקות</string>
+    <string name="g_rec_scheduled">ההקלטה נקבעה</string>
+    <string name="g_remind">תזכורת</string>
+    <string name="g_full_scan">סריקה מלאה</string>
+    <string name="g_unassigned">ערוצים לא משוייכים</string>
+    <string name="g_cancel">ביטול</string>
+    <string name="g_two_or_more">יש צורך בלפחות 2 ערוצים</string>
+    <string name="g_no_channel_in_group">אין אף ערוץ בקבוצה הנוכחית</string>
+    <string name="g_no_catchup">אין ארכיון זמין</string>
+    <string name="g_no_info">אין מידע</string>
+    <string name="g_back_live">חזרה לשידור החי</string>
+    <string name="g_off">כבוי</string>
+    <string name="g_repeat">חזור על עצמו</string>
+    <string name="g_select_groups">בחר קבוצות</string>
+    <string name="g_on">פועל</string>
+    <string name="g_apply">אשר</string>
+    <string name="g_prog_desc">תיאור התוכנית</string>
+    <!-- player -->
+    <string name="mpv_failed">הפעלת mpv נכשלה: %1$s</string>
+    <string name="ctl_pause">השהיה</string>
+    <string name="ctl_play">נגן</string>
+    <string name="ctl_live">ישיר</string>
+    <string name="ctl_channels">ערוצים</string>
+    <string name="ctl_more">אפשרויות נוספות</string>
+    <string name="ctl_next">הפרק הבא</string>
+    <string name="reload">טען מחדש את השידור</string>
+    <string name="ms">%1$d מ״ש</string>
+    <string name="p_apply_all">בצע לכלל הערוצים</string>
+    <string name="p_cc_note">כתוביות לא תמיד מופיעות למרות האפשרויות הקיימות</string>
+    <string name="p_cc_all">הראה כתוביות לכל הערוצים אם זמין</string>
+    <string name="p_cc_system">הגדרות מערכת לכתוביות</string>
+    <string name="p_cc_system_fail">אין אפשרות לפתוח הגדרות מערכת לכתוביות</string>
+    <string name="p_cc">כתוביות</string>
+    <string name="p_mono">מונו</string>
+    <string name="p_stereo">סטריאו</string>
+    <string name="p_dv5_unsupported">הסרטון הזה הוא ב-Dolby Vision פרופיל 5, שהמכשיר הזה לא יכול להציג.</string>
+    <string name="tk_join">%1$s‏, %2$s</string>
+    <string name="tk_mbps">%1$.2f מגה סיביות לשנייה</string>
+    <string name="tk_mono">מונו</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">חלופי</string>
+    <string name="tk_cc">כתוביות</string>
+    <string name="tk_commentary">פרשנות</string>
+    <string name="tk_supplementary">משלים</string>
+    <string name="tk_stereo">סטריאו</string>
+    <string name="tk_surround">סראונד</string>
+    <string name="tk_surround_51">סראונד 5.1</string>
+    <string name="tk_surround_71">סראונד 7.1</string>
+    <string name="tk_unknown">לא ידוע</string>
+    <string-array name="display_modes">
+        <item>נורמלי</item>
+        <item>מלא</item>
+        <item>זום</item>
+        <item>זום - 2.35:1</item>
+        <item>חתוך</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">הוסף מסך</string>
+    <string name="mv_search_add">חפש והוסף</string>
+    <string name="mv_change">שנה ערוץ</string>
+    <string name="mv_pause">השהיה</string>
+    <string name="mv_play">נגן</string>
+    <string name="mv_enlarge">הגדל מסך</string>
+    <string name="mv_reduce">הקטן מסך</string>
+    <string name="mv_fullscreen">מסך מלא</string>
+    <string name="mv_remove">הסר מסך</string>
+    <string name="mv_hint">לחץ בחירה להצגת התפריט</string>
+    <string name="mv_limit">ספק התוכן שלך עלול להגביל את מספר החיבורים בו-זמנית</string>
+    <string name="mv_exit">לחץ שנית על מנת לצאת</string>
+    <string name="p_error">קרתה תקלה</string>
+    <string name="p_code">קוד %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. מנסה שוב (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d דקות נותרו</string>
+    <string name="p_sleep_on">שעון עצר לשינה מופעל</string>
+    <string name="p_sleep_off">שעון עצר לשינה כבוי</string>
+    <string name="live_other_source">מנגן מתוך %1$s</string>
+    <string name="p_skip_intro">דילוג על הפתיח</string>
+    <string name="p_intro">פתיח</string>
+    <string name="p_intro_start">הפתיח מתחיל כאן</string>
+    <string name="p_intro_end">הפתיח מסתיים כאן</string>
+    <string name="p_intro_clear">שכח את הפתיח של הסדרה הזו</string>
+    <string name="p_intro_note">מסמנים פעם אחת לסדרה, ואז „דילוג על הפתיח” מוצע בכל פרק.</string>
+    <string name="p_intro_saved">הפתיח נשמר לסדרה הזו</string>
+    <string name="p_still_q">עדיין צופים?</string>
+    <string name="p_still_sub">כמה פרקים הופעלו ברצף. להפעיל את הבא?</string>
+    <string name="p_still_continue">המשך</string>
+    <string name="p_still_stop">עצור</string>
+    <string name="p_subs_online">חיפוש כתוביות ברשת</string>
+    <string name="p_subs_searching">מחפש כתוביות…</string>
+    <string name="p_subs_none">לא נמצאו כתוביות</string>
+    <string name="p_subs_failed">הכתוביות אינן זמינות: %1$s</string>
+    <string name="p_subs_loaded">הכתוביות נוספו</string>
+    <string name="p_subs_failed_engine">נגן זה אינו יכול להוסיף כתוביות</string>
+    <string name="p_skip_credits">דילוג על הקרדיטים</string>
+    <string name="p_skip_recap">דילוג על התקציר</string>
+    <string name="p_skip_preview">דילוג על הקדימון</string>
+    <string name="p_skip_commercial">דילוג על הפרסומת</string>
+    <string name="p_intro_share">שיתוף הסימון הזה עם IntroDB</string>
+    <string name="p_intro_shared">הסימון שותף עם IntroDB, תודה</string>
+    <string name="p_intro_share_failed">לא ניתן לשתף את הסימון: %1$s</string>
+    <string name="p_bg_audio">צליל בלבד / רקע</string>
+    <string name="p_bg_channel">הפעלה</string>
+    <!-- vod -->
+    <string name="all">הכל</string>
+    <string name="cast">שחקנים: %1$s</string>
+    <string name="continue_watching">המשך צפייה</string>
+    <string name="director">במאי: %1$s</string>
+    <string name="nothing_here">אין כאן כלום</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">כל הסרטים</string>
+    <string name="v_all_series">כל הסדרות</string>
+    <string name="v_no_movies">אין סרטים</string>
+    <string name="v_no_series">אין סדרות</string>
+    <string name="v_watch">צפה</string>
+    <string name="v_watch_start">נגן מההתחלה</string>
+    <string name="v_resume">המשך</string>
+    <string name="v_external">פתח בנגן חיצוני</string>
+    <string name="v_trailer">צפה בקדימון</string>
+    <string name="v_trailer_failed">נכשל בנגינת קדימון</string>
+    <string name="v_add_mylist">הוסף לרשימה שלי</string>
+    <string name="v_remove_mylist">הסר מהרשימה שלי</string>
+    <string name="v_added_mylist">נוסף לרשימה שלי</string>
+    <string name="v_removed_mylist">הוסר מהרשימה שלי</string>
+    <string name="v_actors">שחקנים:</string>
+    <string name="v_director">במאי:</string>
+    <string name="v_audio">שמע:</string>
+    <string name="v_subs">כתוביות:</string>
+    <string name="v_hm" formatted="false">%d ש׳ %d דק׳</string>
+    <string name="v_season">עונה</string>
+    <string name="v_hide_group">הסתר קבוצה</string>
+    <string name="v_hide_group_q">להסתיר את הקבוצה?</string>
+    <string name="v_hide_group_sub">תוכל להראות את הקבוצה מחדש בהגדרות רשימות הניגון</string>
+    <string name="v_sort_playlist">לפי הסדר ברשימת הניגון</string>
+    <string name="v_sort_name">לפי שם</string>
+    <string name="v_sort_rating">לפי ניקוד</string>
+    <string name="v_sort">סידור</string>
+    <plurals name="v_seasons">
+        <item quantity="one">עונה %d</item>
+        <item quantity="two">%d עונות</item>
+        <item quantity="many">%d עונות</item>
+        <item quantity="other">%d עונות</item>
+    </plurals>
+    <string name="v_new_episodes">פרקים חדשים</string>
+    <!-- search -->
+    <string name="search_hint">ערוצים, תוכניות, סרטים, סדרות…</string>
+    <string name="v_search">חפש</string>
+    <string name="v_search_speak">צריך לדבר בקול כדי לבצע חיפוש</string>
+    <string name="v_search_in">חיפוש של %1$s</string>
+    <string name="v_search_speak_in">יש לדבר כדי לחפש %1$s</string>
+    <string name="v_search_history">היסטוריית חיפוש</string>
+    <string name="v_no_history">אין היסטוריה</string>
+    <string name="v_clear_history_q">לנקות היסטוריה?</string>
+    <string name="v_no_results">לא נמצא</string>
+    <string name="v_channels">ערוצים</string>
+    <string name="v_programs">תוכניות</string>
+    <string name="v_movies">סרטים</string>
+    <string name="v_series">סדרות</string>
+    <string name="v_search_voice">העדף חיפוש קולי</string>
+    <string name="v_search_show_history">הצג היסטוריית חיפוש</string>
+    <string name="v_search_fav_first">הראה ערוצים מעודפים ראשית</string>
+    <string name="v_search_past">הצג תוכניות עבר ללא ארכיון</string>
+    <string name="v_search_stay">הישאר על מסך החיפוש כאשר מחליפים ערוצים</string>
+    <!-- lists -->
+    <string name="mylist">הרשימה שלי</string>
+    <string name="mylist_added">נוסף לרשימה שלי</string>
+    <string name="mylist_removed">הוסר מהרשימה שלי</string>
+    <string name="mylist_toggle">הוסף ל/הסר מהרשימה שלי</string>
+    <string name="reminder">תזכורת</string>
+    <string name="reminders">תזכורות</string>
+    <string name="reminder_added">תזכורת נוספה</string>
+    <string name="reminder_deleted">תזכורת נמחקה</string>
+    <string-array name="reminder_actions">
+        <item>צפה</item>
+        <item>צפה מאוחר יותר</item>
+        <item>בטל</item>
+    </string-array>
+    <string name="v_mylist">הרשימה שלי</string>
+    <string name="v_history">היסטוריה</string>
+    <string name="v_my_tv">תוכניות הטלוויזיה שלי</string>
+    <string name="v_my_reminders">התזכורות שלי</string>
+    <string name="v_my_movies">הסרטים שלי</string>
+    <string name="v_my_series">הסדרות שלי</string>
+    <string name="v_no_programs">אין תוכניות</string>
+    <string name="v_no_reminders">אין תזכורות</string>
+    <string name="v_remind_before">תזכר אותי לפני תחילת התוכנית, דקות</string>
+    <string name="v_delete_reminder_q">למחוק את התזכורת?</string>
+    <string name="v_delete_program_q">למחוק תוכנית?</string>
+    <string name="v_delete_all_programs_q">למחוק את כל התוכניות?</string>
+    <string name="v_remove_history">הסר מההיסטוריה</string>
+    <!-- recordings -->
+    <string name="remind">הזכר לי</string>
+    <string name="recordings">הקלטות</string>
+    <string name="record">הקלט</string>
+    <string name="schedule_recording">קבע הקלטה</string>
+    <string name="recording_scheduled">ההקלטה נקבעה</string>
+    <string name="recording_running">הקלטה מתבצעת</string>
+    <string name="rec_scheduled">מתוזמן</string>
+    <string name="rec_running">מקליט</string>
+    <string name="rec_done">הסתיים</string>
+    <string name="rec_failed">נכשל</string>
+    <string name="rec_stop">הפסק הקלטה</string>
+    <string name="v_no_recordings">אין הקלטות</string>
+    <string name="v_recordings">הקלטות</string>
+    <string name="v_rec_folder">ספריית הקלטות</string>
+    <string name="v_rec_before">התחל הקלטה לפני תחילת התוכנית, דקות</string>
+    <string name="v_rec_after">הפסק הקלטה לאחר סיום התוכנית, דקות</string>
+    <string name="v_delete_recording_q">למחוק את ההקלטה?</string>
+    <string name="v_stop_recording">הפסק הקלטה</string>
+    <string name="v_cancel_recording">בטל הקלטה</string>
+    <string name="v_cancel_recording_q">לבטל את ההקלטה?</string>
+    <string name="v_stop">עצור</string>
+    <string name="rec_warning">הקלטות עלולות לא לעבוד על מספר ערוצים ועלולות לדרוש יותר מחיבור אחד מהספק. אתה יכול לשנות את מיקום ספריית ההקלטות בהגדרות.</string>
+    <string name="rec_warning_ok">הקלט</string>
+    <string name="rec_until_end">ההקלטה תימשך עד לסיום התוכנית</string>
+    <string name="rec_one_hour">ההקלטה תימשך שעה אחת</string>
+    <string name="conn_rec_warn">ההקלטה תופסת את החיבור הפנוי האחרון של החשבון: מה שמתנגן עלול להיעצר</string>
+    <!-- settings.general -->
+    <string name="autoplay">הפעל את הערוץ האחרון בעת הפעלת האפליקציה</string>
+    <string name="st_general">כללי</string>
+    <string name="restore">שחזר מגיבוי</string>
+    <string name="needs_android">דורש Android %1$s</string>
+    <string name="t_boot_start">הפעל את האפליקציה עם הפעלת Android</string>
+    <string name="t_wake_start">הפעל את האפליקציה ביציאה ממצב המתנה</string>
+    <string name="t_exit_confirm">אשר יציאה בלחיצה שנייה על חזרה</string>
+    <string name="t_udp_proxy">פרוקסי UDP (address:port)</string>
+    <string name="t_backup">גיבוי נתונים</string>
+    <string name="f_no_folders">אין תיקיות</string>
+    <string name="t_pip_home">עבור למצב תמונה בתוך תמונה בעת לחיצה על בית בשלט</string>
+    <string name="fp_storage">אחסון</string>
+    <string name="fp_backup_desc">בחר את התיקייה לשמור את קובץ הגיבוי בה</string>
+    <string name="fp_restore_desc">בחר את קובץ הגיבוי לשיחזור</string>
+    <string name="fp_rec_desc">בחר ספרייה לשמירת ההקלטות</string>
+    <string name="fp_restricted">הגישה למערכת הקבצים עשויה להיות מוגבלת. ניתן גם להשתמש בבוחר המערכת.</string>
+    <string name="fp_restricted_backup">הגישה למערכת הקבצים עשויה להיות מוגבלת. ניתן גם לפתוח קובץ גיבוי באמצעות בוחר המערכת או מנהל קבצים.</string>
+    <string name="fp_save">שמור</string>
+    <string name="fp_select">בחר</string>
+    <string name="fp_system">בוחר המערכת</string>
+    <string name="fp_no_system">מנהל הקבצים של המערכת לא נמצא</string>
+    <string name="fp_no_files">אין קבצים</string>
+    <string name="bk_creating">יוצר גיבוי...</string>
+    <string name="bk_created">הגיבוי נוצר</string>
+    <string name="bk_failed">יצירת קובץ הגיבוי נכשל</string>
+    <string name="rs_question">לשחזר את הגיבוי?</string>
+    <string name="rs_message">כל המדע וההגדרות הנוכחיות יוחלפו עם המידע וההגדרות מהגיבוי. האפליקציה תאתחל את עצמה בסיום תהליך השיחזור. אתה עלול להידרש להפעיל אותה ידנית.</string>
+    <string name="rs_restore">שחזר</string>
+    <string name="rs_restoring">משחזר מגיבוי...</string>
+    <string name="rs_done">הנתונים שוחזרו</string>
+    <string name="rs_failed">שיחזור מגיבוי נכשל</string>
+    <string name="rs_file">קובץ גיבוי</string>
+    <string name="rs_file_desc">ספק קישור לקובץ גיבוי, לדוגמה, בכונן גוגל או דרופבוס, או בחר קובץ גיבוי מקומי</string>
+    <string name="rs_local">בחר גיבוי מקומי</string>
+    <string name="t_home_rows">שורות במסך הבית של Android TV</string>
+    <string name="t_home_rows_sub">מועדפים, ערוצים שנצפו לאחרונה וסרטים שלא הסתיימו</string>
+    <string name="fp_setup_smb">הגדרת תיקיות רשת (SMB)</string>
+    <string name="fp_setup_sftp">הגדרת תיקיות רשת (SFTP)</string>
+    <string name="fp_delete_storage_q">למחוק את האחסון?</string>
+    <string name="net_server_name">שם השרת</string>
+    <string name="net_share">שיתוף</string>
+    <string name="net_domain">דומיין</string>
+    <string name="net_folder">תיקייה</string>
+    <string name="net_port">פורט</string>
+    <string name="net_use_key">התחברות עם המפתח של האפליקציה</string>
+    <string name="net_show_key">המפתח של האפליקציה</string>
+    <string name="net_key_desc">כדי להתחבר עם המפתח הזה, הוסף את השורה הזו לקובץ ~/.ssh/authorized_keys של החשבון שלך בשרת.</string>
+    <string name="net_test">בדיקת חיבור</string>
+    <string name="net_testing">מתחבר…</string>
+    <string name="net_ok">החיבור הצליח</string>
+    <string name="net_failed">החיבור נכשל: %1$s</string>
+    <string name="net_unreachable">לא ניתן להתחבר אל %1$s</string>
+    <string name="net_host_key_q">לסמוך על השרת הזה?</string>
+    <string name="net_host_key">השרת מציג את מפתח ה-%1$s הזה:\n%2$s\nסמוך עליו רק אם זה המפתח של השרת שלך.</string>
+    <string name="net_host_key_changed">אזהרה: המפתח של השרת הזה השתנה. כעת הוא מציג את מפתח ה-%1$s הזה:\n%2$s\nייתכן שמישהו מיירט את החיבור. סמוך על המפתח החדש רק אם אתה יודע שהמפתח של השרת הוחלף.</string>
+    <string name="net_trust">לסמוך</string>
+    <string name="t_pip_leave">תמונה בתוך תמונה ביציאה מהאפליקציה</string>
+    <string name="t_bg_audio">להמשיך להשמיע את הצליל ברקע</string>
+    <string name="t_bg_audio_sub">כשהאפליקציה מוסתרת או המסך כבוי</string>
+    <!-- settings.playlists -->
+    <string name="catchup">ארכיון</string>
+    <string name="t_stalker_settings">פרמטרים פורטל סטוקר</string>
+    <string name="delete_playlist_q">למחוק את רשימת הניגון?</string>
+    <string name="delete_playlist_sub">כל הערוצים מרשימת הניגון הזו לא יהיו זמינים</string>
+    <string name="t_update_all">עדכן את כל רשימות הניגון</string>
+    <string name="t_pl_sort">מיון רשימות ניגון</string>
+    <string name="t_pl_reorder">סידור רשימות ניגון</string>
+    <plurals name="n_sources">
+        <item quantity="one">מקור %d</item>
+        <item quantity="two">%d מקורות</item>
+        <item quantity="many">%d מקורות</item>
+        <item quantity="other">%d מקורות</item>
+    </plurals>
+    <string name="t_xtream_settings">הגדרות Xtream Codes</string>
+    <string name="t_manage_groups">ניהול קבוצות</string>
+    <string name="t_update_playlist">עדכן את רשימת הניגון</string>
+    <string name="t_delete_playlist">מחק את רשימת הניגון</string>
+    <string name="t_cu_type">סוג</string>
+    <string name="t_cu_days">משך, ימים</string>
+    <string name="t_cu_offset">קיזוז זמן התחלה, שעות:דקות:שניות</string>
+    <string name="t_output_format">פורמט פלט</string>
+    <string name="t_expiry">תאריך תפוגה</string>
+    <string name="acc_expired">תוקף החשבון פג ב-%1$s</string>
+    <string name="acc_expires">תוקף החשבון יפוג ב-%1$s</string>
+    <string name="acc_status">מצב החשבון: %1$s</string>
+    <string name="t_reorder_groups">סידור קבוצות</string>
+    <string name="t_show_all_groups">הצג את על הקבוצות</string>
+    <string name="t_hide_all_groups">החבא את כל הקבוצות</string>
+    <string name="t_show_new_groups">הצג קבוצות חדשות שנוספו</string>
+    <string-array name="catchup_types">
+        <item>ללא</item>
+        <item>אוטומטי</item>
+        <item>אקסטרים קודס (Xtream Codes)</item>
+        <item>פלוסוני</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">עדכן את לוח השידורים</string>
+    <string name="t_manage_sources">נהל מקורות</string>
+    <string name="t_sources_priority">שנה עדיפות מקורות</string>
+    <string name="t_epg_priority">עדיפות מקורות לוח שידורים</string>
+    <string name="t_assigned_sources">מקורות משויכים</string>
+    <string name="t_unassigned_sources">מקורות לא משויכים</string>
+    <string name="t_default_named">ברירת מחדל (%1$s)</string>
+    <string name="t_default_src">(ברירת מחדל)</string>
+    <string name="t_add_source">הוסף מקור</string>
+    <string name="t_epg_sources_note">יש לשייך מקורות EPG בהגדרות רשימת הניגון</string>
+    <string name="t_source_name">שם מקור</string>
+    <string name="t_time_offset">קיזוז זמן, שעות:דקות</string>
+    <string name="t_default_source">מקור ברירת מחדל</string>
+    <string name="t_delete_source">מחק את המקור</string>
+    <string name="t_cannot_delete_default">לא ניתן למחוק את לוח השידורים של רשימת הניגון עצמה</string>
+    <string name="t_epg_past_days">ימים קודמים לשמירה בלוח השידורים</string>
+    <string name="t_store_desc">שמור תיאורי תוכניות</string>
+    <string name="t_epg_on_playlist">עדכן כאשר רשימות הניגון משתנות</string>
+    <string name="t_clear_epg">נקה את לוח השידורים</string>
+    <string name="t_last_update">מצב העדכון האחרון</string>
+    <string name="t_epg_status">לוח השידורים עודכן עבור %1$d ערוצים ב-%2$s</string>
+    <string name="t_no_guide">ערוצים ללא מדריך</string>
+    <string name="t_no_guide_none">לכל הערוצים יש מדריך</string>
+    <!-- settings.appearance -->
+    <string name="layout">פריסה</string>
+    <string-array name="layouts">
+        <item>אוטומטי</item>
+        <item>טלוויזיה</item>
+        <item>נייד</item>
+    </string-array>
+    <string name="t_pl_group_all">אחד ערוצים לפי רשימות ניגון בקטגוריית ״כל רשימות הניגון״</string>
+    <string name="t_logos">לוגואים</string>
+    <string name="t_language">שפה</string>
+    <string name="t_text_size">גודל טקסט</string>
+    <string name="t_theme_colors">ערכת הנושא \'צבעים\'</string>
+    <string name="t_ui_alpha">שקיפות ממשק משתמש, %</string>
+    <string name="t_system">מערכת</string>
+    <string-array name="text_sizes">
+        <item>קטן</item>
+        <item>בינוני</item>
+        <item>גדול</item>
+        <item>גדול מאד</item>
+    </string-array>
+    <string name="t_bg_color">צבע רקע</string>
+    <string name="t_highlight_color">צבע הדגשה</string>
+    <string name="t_selected_text_color">צבע בחירה</string>
+    <string name="t_channel_sort">מיון ערוצים</string>
+    <string name="t_preview">תצוגה מקדימה</string>
+    <string name="t_name_editor">עורך שמות ערוצים</string>
+    <string name="t_show_numbers">הצג מספרי ערוצים</string>
+    <string name="t_show_names">הצג שמות ערוצים</string>
+    <string name="t_two_line_names">שמות ערוצים בשתי שורות</string>
+    <string name="t_show_catchup_icon">הצג את סמל הארכיון ברשימת הערוצים</string>
+    <string name="t_highlight_current_channel">הדגש את הערוץ הנוכחי בצבע אחר</string>
+    <string name="t_two_line_titles">כותרות תוכניות בשתי שורות</string>
+    <string name="t_highlight_now">הדגש תוכניות נוכחיות</string>
+    <string name="t_highlight_progress_only">הדגש רק את ההתקדמות</string>
+    <string name="t_now_indicator">הצג את מחוון השעה הנוכחית</string>
+    <string name="t_animated_scroll">גלילת ערוצים מונפשת</string>
+    <string name="t_stay_on_guide">הישאר במדריך הטלוויזיה בעת החלפת ערוצים במצב שכבת-על</string>
+    <string name="t_back_to_now">השתמש בחזרה כדי לחזור לתוכניות הנוכחיות</string>
+    <string name="t_keep_time">שמירת השעה בעת החלפת ערוץ</string>
+    <string name="t_info_panel">פאנל אינפורמציה</string>
+    <string name="t_history_recent">היסטוריה / ערוצים אחרונים</string>
+    <string name="t_menu">תפריט</string>
+    <string name="t_clock">שעון</string>
+    <string name="t_panels_timeout">זמן תפוגה לפאנלים, שניות</string>
+    <string name="t_black_on_zap">הצג מסך שחור בעת החלפת ערוצים</string>
+    <string name="t_highlight_now_color">הדגש תוכניות נוכחיות בצבע</string>
+    <string name="t_dim_past">עמעם תוכניות שעברו</string>
+    <string name="t_overlay_mode">מצב שכבת-על</string>
+    <string name="t_show_programs">הצג תוכניות</string>
+    <string name="t_show_description">הצג את תיאור התוכנית</string>
+    <string name="t_autoplay_channels">נגן ערוצים אוטומטית</string>
+    <string name="t_stay_on_list">הישאר ברשימה בעת החלפת ערוצים</string>
+    <string name="t_preview_mode">מצב תצוגה מקדימה</string>
+    <string name="t_animated_transition">מעבר מונפש</string>
+    <string name="t_info_on_zap">הצג את חלונית המידע בתחתית בעת החלפת ערוצים</string>
+    <string name="t_show_time">הצג את השעה</string>
+    <string name="t_show_date">הצג את התאריך בשעון</string>
+    <string name="t_show_playlist_group">הצג את שם רשימת הניגון והקבוצה</string>
+    <string name="t_desc_on_zap_only">הצג את התיאור רק בעת החלפת ערוצים</string>
+    <string name="t_media_props">הצג מאפייני מדיה</string>
+    <string name="t_resolution_labels">הצג את רזולוציית הווידאו במקום תוויות</string>
+    <string name="t_history_days">ימי היסטוריה</string>
+    <string name="t_history_delay">השהיה לפני הוספה להיסטוריה, שנ׳</string>
+    <string name="t_show_current_programs">הצג תוכניות נוכחיות</string>
+    <string name="t_past_without_catchup">הצג תוכניות עבר ללא ארכיון</string>
+    <string name="t_recent_count">מספר הערוצים האחרונים</string>
+    <string name="t_recent_delay">השהיה לפני הוספה לערוצים לאחרונה, שניות</string>
+    <string name="t_reorder_buttons">סידור כפתורים</string>
+    <string name="t_visible_buttons">כפתורים גלויים</string>
+    <string name="t_hidden_buttons">כפתורים חבויים</string>
+    <string name="t_position">מיקום</string>
+    <string name="t_ui_alpha_short">שקיפות</string>
+    <string name="t_cat_all_playlists">הצג את הקטגוריה \"כל רשימות הניגון\"</string>
+    <string name="t_cat_favorites">הצג את הקטגוריה \"מועדפים\"</string>
+    <string name="t_cat_all_channels">הצג את הקטגוריה \"כל הערוצים\"</string>
+    <string name="t_fuzzy_logo_match">התאמה לא מדויקת של קבצי לוגואים</string>
+    <string name="t_clear_logo_cache">נקה זכרון מטמון של לוגואים</string>
+    <string name="t_white">לבן</string>
+    <string-array name="channel_sort">
+        <item>סדר רשימת הניגון</item>
+        <item>לפי שם</item>
+        <item>לפי מספר</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>ימינה עליון</item>
+        <item>שמאלה עליון</item>
+        <item>ימינה תחתון</item>
+        <item>שמאלה תחתון</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>נמוך</item>
+        <item>בינוני</item>
+        <item>גבוה</item>
+    </string-array>
+    <string name="t_logos_priority_note">בחר אם אתה מעדיף לוגואים מרשימות ניגון, לוגואים מתיקייה מקומית או לוגואים מלוח השידורים. אתה יכול לעקוף עדיפות לוגואים עבור כל רשימת ניגון באופן ספציפי דרך ההגדרות שלה.</string>
+    <string name="t_logos_cache_cleared">זכרון המטמון של לוגואים נוקה</string>
+    <string name="t_clean_names">ניקוי שמות הערוצים</string>
+    <string name="t_clean_names_sub">ללא קידומות מדינה ותגי איכות: ‏“FR| TF1 FHD” מוצג כ־“TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">מאגר מקסימלי</string>
+    <string name="exo_fallback">עבור ל-mpv כאשר ExoPlayer לא מצליח לפענח</string>
+    <string name="player_engine">נגן וידאו</string>
+    <string name="seconds">%1$d שנ׳</string>
+    <string-array name="aspects">
+        <item>התאמה</item>
+        <item>מילוי (חיתוך)</item>
+        <item>מתיחה</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">טעינה מוקדמת לפני ההפעלה</string>
+    <string name="rebuffer">טעינה מוקדמת אחרי עצירה</string>
+    <string name="st_buffer">אגירה</string>
+    <string name="afr">קצב פריימים אוטומטי (AFR)</string>
+    <string name="t_buffer">מאגר</string>
+    <string name="t_hardware">חומרה</string>
+    <string name="t_software">תוכנה</string>
+    <string name="t_audio_decoder">מפענח שמע</string>
+    <string name="t_video_decoder">מפענח תמונה</string>
+    <string name="t_surround">בחר ערוץ שמע היקפי כברירת מחדל</string>
+    <string name="t_passthrough">העברת אודיו</string>
+    <string name="t_tunneling">נגינה מושתת חומרה</string>
+    <string name="t_external_player">השתמש בנגן חיצוני</string>
+    <string name="t_time_jumps">קפיצות זמן</string>
+    <string-array name="buffer_presets">
+        <item>ללא</item>
+        <item>קטן</item>
+        <item>בינוני</item>
+        <item>גדול</item>
+        <item>גדול מאד</item>
+    </string-array>
+    <string name="t_buffer_note">גודל המאגר קובע כמה וידאו יש להוריד לפני תחילת הניגון. הגדל אותו אם יש אגירה לעתים קרובות. הדבר עלול להאט את החלפת הערוצים.</string>
+    <string name="t_audio_dec_note">נסה את מפענח השמע התוכנתי אם יש בעיות עם מפענח החומרה.</string>
+    <string name="t_video_dec_note">נסה את מפענח התמונה התוכנתי אם יש בעיות עם מפענח החומרה.</string>
+    <string name="t_afr_live">הפעל AFR לטלוויזיה בשידור חי</string>
+    <string name="t_afr_vod">הפעל AFR לווידאו לפי דרישה</string>
+    <string name="t_afr_refresh">שנה את קצב הרענון של המסך</string>
+    <string name="t_afr_5060">שנה את קצב הרענון רק עבור 50/60 FPS</string>
+    <string name="t_afr_resolution">שנה את רזולוציית המסך</string>
+    <string name="t_afr_delay">השהיה לפני החלפה, שניות</string>
+    <string name="t_afr_note">הפעל זאת אם ברצונך שקצב הרענון של הטלוויזיה יתאים לשידור הווידאו. הניגון עשוי להיות חלק יותר. חלק מהמכשירים אינם תואמים.</string>
+    <string name="t_jump_bar_back">קפיצה בסרגל ההתקדמות (אחורה)</string>
+    <string name="t_jump_bar_fwd">קפיצה בסרגל ההתקדמות (קדימה)</string>
+    <string name="t_jump_rw">קפיצת זמן בלחצן RW</string>
+    <string name="t_jump_ff">קפיצת זמן בלחצן FF</string>
+    <string name="t_n_min">%1$d דקות</string>
+    <string name="t_n_sec">%1$d שניות</string>
+    <string-array name="external_player">
+        <item>לא</item>
+        <item>כן</item>
+        <item>וידאו לפי דרישה בלבד</item>
+    </string-array>
+    <string name="t_live_failover">אותו ערוץ מרשימת השמעה אחרת</string>
+    <string name="t_live_failover_sub">כשערוץ עדיין נכשל אחרי הניסיונות החוזרים</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">אופציות חיפוש</string>
+    <string name="t_rc_rwff">השתמש ב- RW/FF/Pause עבור חיפוש/השהיה בזמן צפייה בארכיון</string>
+    <string name="t_rc_rw_live">השתמש ב-RW כדי לחזור אחורה בזמן שידור חי עם ארכיון</string>
+    <string name="t_rc_lr">השתמש בשמאלה/ימינה עבור חיפוש בזמן צפייה בארכיון</string>
+    <string name="t_rc_left_live">השתמש בשמאלה כדי לחזור אחורה בזמן שידור חי עם ארכיון</string>
+    <string name="t_rc_ud">השתמש למטה/למעלה עבור חיפוש בזמן צפייה בארכיון</string>
+    <string name="t_rc_down_live">השתמש למטה כדי להחזיר אחורה בזמן צפיה בשידור חי עם ארכיון</string>
+    <string name="km_k_ok">בחירה</string>
+    <string name="km_k_long_ok">בחירה ארוך</string>
+    <string name="km_k_back">חזור אחורה</string>
+    <string name="km_k_long_back">חזור אחורה ארוך</string>
+    <string name="km_k_left">שמאלה</string>
+    <string name="km_k_long_left">שמאלה ארוך</string>
+    <string name="km_k_right">ימינה</string>
+    <string name="km_k_long_right">ימינה ארוך</string>
+    <string name="km_k_up">למעלה</string>
+    <string name="km_k_long_up">למעלה ארוך</string>
+    <string name="km_k_down">למטה</string>
+    <string name="km_k_long_down">למטה ארוך</string>
+    <string name="km_k_ch_up">ערוץ+ (Pg+, Ch+)</string>
+    <string name="km_k_ch_down">ערוץ- (Pg-, Ch-)</string>
+    <string name="km_k_vol_up">מגביר קול</string>
+    <string name="km_k_vol_down">מנמיך קול</string>
+    <string name="km_k_mute">השתקה</string>
+    <string name="km_k_menu">תפריט</string>
+    <string name="km_k_long_menu">תפריט ארוך</string>
+    <string name="km_k_play">נגן/השהה</string>
+    <string name="km_k_long_play">נגן/השהה ארוך</string>
+    <string name="km_k_stop">עצור</string>
+    <string name="km_k_rw">החזר לאחור (RW)</string>
+    <string name="km_k_ff">מהר קדימה (FF)</string>
+    <string name="km_k_record">הקלט</string>
+    <string name="km_k_backspace">מחק</string>
+    <string name="km_k_info">מידע</string>
+    <string name="km_k_guide">מדריך</string>
+    <string name="km_k_red">אדום</string>
+    <string name="km_k_green">ירוק</string>
+    <string name="km_k_yellow">צהוב</string>
+    <string name="km_k_blue">כחול</string>
+    <string name="km_restore">שחזור לברירות מחדל</string>
+    <string name="km_a_ignore">התעלם</string>
+    <string name="km_a_watch">צפה בערוץ</string>
+    <string name="km_a_watch_start">צפה מתחילת התוכנית</string>
+    <string name="km_a_external">פתח בנגן חיצוני</string>
+    <string name="km_a_menu">הצג תפריט</string>
+    <string name="km_a_groups">הצג בקבוצות</string>
+    <string name="km_a_desc">הצג תיאור תוכנית</string>
+    <string name="km_a_prev_progs">גלול לתוכניות הקודמות</string>
+    <string name="km_a_next_progs">גלול לתוכניות הבאות</string>
+    <string name="km_a_page_up">דפדוף ערוצים למעלה</string>
+    <string name="km_a_page_down">דפדוף ערוצים למטה</string>
+    <string name="km_a_search">חפש</string>
+    <string name="km_a_settings">הגדרות</string>
+    <string name="km_a_ch_options">אפשרויות ערוצים</string>
+    <string name="km_a_group_options">אפשרויות קבוצה</string>
+    <string name="km_a_movies">סרטים</string>
+    <string name="km_a_series">סדרות</string>
+    <string name="km_a_recordings">הקלטות</string>
+    <string name="km_a_custom_rec">הקלטה מותאמת אישית</string>
+    <string name="km_a_mylist">הרשימה שלי</string>
+    <string name="km_a_fav">שנה סטטוס מועדף</string>
+    <string name="km_a_fav_manage">נהל מועדפים</string>
+    <string name="km_a_lock_manage">ניהול חסימות</string>
+    <string name="km_a_vis_manage">נהל נראות</string>
+    <string name="km_a_reorder">סידור ערוצים</string>
+    <string name="km_a_copy">העתק ערוצים</string>
+    <string name="km_a_to_player">חזור לנגן</string>
+    <string name="km_a_to_now">חזור לתוכניות נוכחיות</string>
+    <string name="km_a_back">לך אחורה</string>
+    <string name="km_a_exit">יציאה</string>
+    <string name="km_a_guide_ov">הצג מדריך תוכניות בתצוגת שכבת-על</string>
+    <string name="km_a_guide_groups_ov">הצג קבוצות במדריך התוכניות בתצוגת שכבת-על</string>
+    <string name="km_a_guide_pv">הצג מדריך תוכניות בתצוגה מקדימה</string>
+    <string name="km_a_guide_groups_pv">הצג קבוצות במדריך התוכניות בתצוגה מקדימה</string>
+    <string name="km_a_list_ov">הצג רשימת ערוצים בתצוגת שכבת-על</string>
+    <string name="km_a_list_groups_ov">הצג קבוצות רשימת ערוצים בתצוגת שכבת-על</string>
+    <string name="km_a_list_pv">הצג רשימת ערוצים בתצוגה מקדימה</string>
+    <string name="km_a_list_groups_pv">הצג קבוצות רשימת ערוצים בתצוגה מקדימה</string>
+    <string name="km_a_info_ctrl">הצג פאנל מידע ולוח בקרה</string>
+    <string name="km_a_info">הצג פאנל מידע</string>
+    <string name="km_a_ctrl">הצג לוח בקרה</string>
+    <string name="km_a_next_ch">הפעל את הערוץ הבא</string>
+    <string name="km_a_prev_ch">הפעל ערוץ קודם</string>
+    <string name="km_a_recent_ch">הפעל את הערוץ האחרון בשימוש</string>
+    <string name="km_a_info_next">הצג פאנל מידע עבור הערוץ הבא</string>
+    <string name="km_a_info_prev">הצג פאנל מידע עבור הערוץ הקודם</string>
+    <string name="km_a_press_ok">לחץ על לחצן הבחירה כדי להפעיל את הערוץ</string>
+    <string name="km_a_vol_up">הגבר את הקול</string>
+    <string name="km_a_vol_down">הנמך את הקול</string>
+    <string name="km_a_mute">השתק את הקול</string>
+    <string name="km_a_play_pause">נגן/השהה</string>
+    <string name="km_a_stop">עצור נגינה</string>
+    <string name="km_a_restart">הפעל תוכנית נוכחית מההתחלה</string>
+    <string name="km_a_live">גש לשידור החי</string>
+    <string name="km_a_history">היסטוריה</string>
+    <string name="km_a_rec">התחל/הפסק הקלטה</string>
+    <string name="km_a_multiview">צפייה מרובה</string>
+    <string name="km_a_pip">תמונה בתוך תמונה</string>
+    <string name="km_a_video_tracks">ערוצי וידאו</string>
+    <string name="km_a_audio_tracks">ערוצי שמע</string>
+    <string name="km_a_audio_offset">התאמת שמע</string>
+    <string name="km_a_subtitles">כתוביות</string>
+    <string name="km_a_display">מצב תצוגה</string>
+    <string name="km_a_sleep">שעון עצר שינה</string>
+    <string name="km_restore_q">לשחזר לברירות מחדל?</string>
+    <string name="km_restore_msg">אתה תאבד את כל ההתאמות האישיות בשלט</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">הכנס קוד</string>
+    <string name="pin_wrong">קוד שגוי. נסה שוב.</string>
+    <string name="pin_new">הכנס קוד חדש</string>
+    <string name="t_change_pin">שנה את קוד ה-PIN</string>
+    <string name="t_pin_method">שיטת הזנת PIN</string>
+    <string name="t_keyboard">מקלדת</string>
+    <string name="t_pin_keep">אל תדרוש קוד לאחר ביטול חסימה</string>
+    <string name="t_pin_only_channels">אל תדרוש עבור ערוצים בלבד</string>
+    <string name="t_pin_required_for">PIN נדרש עבור</string>
+    <string name="t_pin_playlists">הגדרות | רשימות ניגון</string>
+    <string name="t_pin_epg">הגדרות | לוח שידורים</string>
+    <string-array name="pin_keep">
+        <item>דרוש תמיד</item>
+        <item>עד למעבר לערוץ שלא חסום</item>
+        <item>עד להפעלה הבאה של האפליקציה</item>
+    </string-array>
+    <string name="pin_current">הכנס קוד נוכחי</string>
+    <string name="pin_confirm">וודא קוד</string>
+    <string name="pin_mismatch">קוד אינו תואם. נסה שוב.</string>
+    <string name="pin_blocked">הקשת קוד שגוי 5 פעמים. נסה שוב בעוד %d שניות.</string>
+    <string name="t_pin_picker">בחרן</string>
+    <string name="p_channel_options">אפשרויות ערוצים</string>
+    <string name="p_group_options">אפשרויות קבוצה</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">הקלטה</string>
+    <string name="t_vod">וידאו לפי דרישה</string>
+    <string name="t_search_fav_first">הראה ערוצים מעודפים ראשית</string>
+    <string name="t_search_history">הצג היסטוריית חיפוש</string>
+    <string name="t_search_past">הצג תוכניות עבר ללא ארכיון</string>
+    <string name="t_voice_search">העדף חיפוש קולי</string>
+    <string name="t_default_action">פעולת ברירת מחדל</string>
+    <string name="t_popup_timeout">תפוגת חלונית תזכורת, שניות</string>
+    <string name="t_wake_sleep">התעורר ממצב שינה</string>
+    <string name="t_vod_next">נגן אוטומטית את הפרק הבא</string>
+    <string name="t_search_stay">הישאר על מסך החיפוש כאשר מחליפים ערוצים</string>
+    <string name="t_still_watching">לשאול „עדיין צופים?” אחרי 3 פרקים</string>
+    <string name="t_api_keys">מפתחות API</string>
+    <string name="t_api_keys_note">אופציונלי וכבוי כל עוד ריק. עם מפתח TMDB, OMDb או OpenSubtitles משלך, הכותרים שאתה פותח ייבדקו שם כדי להשלים פרטים חסרים ולמצוא כתוביות.</string>
+    <string name="t_auto_skip">דילוג אוטומטי על פתיחים, תקצירים וקדימונים</string>
+    <string name="t_online_segments">חיפוש מקטעים לדילוג ברשת (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">גרסה</string>
+    <string name="a_auto_update">עדכן אפליקציה אוטומטית</string>
+    <string name="a_privacy">מדיניות פרטיות</string>
+    <string name="a_device_name">שם מכשיר</string>
+    <string name="a_license">רישיון</string>
+    <string name="a_author">מחבר</string>
+    <!-- wizard -->
+    <string name="wz_type">סוג רשימת ניגון</string>
+    <string name="wz_next">הבא</string>
+    <string name="wz_back">הקודם</string>
+    <string name="wz_server">כתובת שרת</string>
+    <string name="wz_include_live">כלול ערוצי טלוויזיה</string>
+    <string name="wz_include_vod">כלול וידאו לפי דרישה</string>
+    <string name="wz_m3u_address">כתובת רשימת ניגון (URL)</string>
+    <string name="wz_loading">מעבד...</string>
+    <string name="wz_failed">שגיאה</string>
+    <string name="wz_loaded">רשימת הניגון עובדה</string>
+    <string name="wz_channels">ערוצים: %1$d</string>
+    <string name="wz_movies">סרטים: %1$d</string>
+    <string name="wz_series">סדרות: %1$d</string>
+    <string name="wz_name">שם רשימת ניגון</string>
+    <string name="wz_apply">אשר</string>
+    <string name="wz_m3u">רשימת ניגון M3U</string>
+    <string name="wz_enter_url">הכנס כתובת (URL)</string>
+    <string name="wz_paste">הדבק מזיכרון</string>
+    <string name="wz_paste_playlist_url">הדבק את כתובת רשימת הניגון (URL)</string>
+    <string name="wz_paste_playlist_url_sub">אפשר לשנות את כתובת רשימת הניגון אם הפורמט שלה דומה</string>
+    <string name="wz_use_default_source">השתמש במקור ברירת מחדל</string>
+    <string name="wz_tv_list">רשימת ניגון טלוויזיה</string>
+    <string name="wz_vod_list">רשימת ניגון וידאו לפי דרישה (ללא ערוצי טלוויזיה)</string>
+    <string name="wz_local">בחר רשימת ניגון מקומית</string>
+    <string name="wz_failed_sub">ארעה שגיאה במהלך עיבוד רשימת הניגון. וודא שסיפקת את המידע הנכון ובדוק את חיבור האינטרנט שלך.</string>
+    <string name="wz_epg_url">כתובת לוח השידורים (URL)</string>
+    <string name="wz_epg_sub">הכנס כתובת לוח שידורים (URL) עבור רשימת הניגון שלך.אתה יכול להוסיף או לשנות מאוחר יותר בהגדרות. רק פורמט XMLTV נתמך.</string>
+    <string name="wz_continue">המשך</string>
+    <string name="wz_m3u_desc">קישור לרשימת השמעה או קובץ במכשיר זה</string>
+    <string name="wz_xtream_desc">שרת, שם משתמש וסיסמה מהספק שלך</string>
+    <string name="wz_stalker_desc">כתובת הפורטל וכתובת ה-MAC של ממיר</string>
+    <string name="wz_jellyfin_desc">הסרטים והסדרות שלך משרת Jellyfin</string>
+    <string name="wz_required">שדה חובה</string>
+    <string name="wz_pick_one">יש לבחור לפחות אחד</string>
+    <string name="wz_m3u_or_file">יש להזין כתובת או לבחור קובץ</string>
+    <string name="wz_step">שלב %1$d מתוך %2$d</string>
+    <string name="wz_show_password">הצגת הסיסמה</string>
+    <string name="wz_hide_password">הסתרת הסיסמה</string>
+    <string name="wz_clear">ניקוי</string>
+    <!-- dialogs -->
+    <string name="f_all_files">כדי שהאפליקציה תפעל כראוי, אנא אפשר ל-%s לגשת לכל הקבצים</string>
+    <string name="r_watch_later">צפה מאוחר יותר</string>
+    <string name="r_dismiss">בטל</string>
+    <string name="dont_show_again">אל תראה שוב</string>
+    <string name="exact_alarms_q">כדי שהאפליקציה תפעל כראוי, אנא אפשר ל-Teluma להגדיר התראות ותזכורות</string>
+    <string name="overlay_q">כדי שהאפליקציה תפעל כראוי, אנא אפשר ל-Teluma להופיע מעל אפליקציות אחרות</string>
+    <!-- sport -->
+    <string name="sport">ספורט</string>
+    <string name="sp_all">כל ענפי הספורט</string>
+    <string name="sp_my_teams">הקבוצות שלי</string>
+    <string name="sp_scores_yesterday">תוצאות אתמול</string>
+    <string name="sp_scores_today">תוצאות היום</string>
+    <string name="sp_scores_tomorrow">משחקי מחר</string>
+    <string name="sp_live">ישיר</string>
+    <string name="sp_later">מאוחר יותר היום</string>
+    <string name="sp_in_guide">במדריך הטלוויזיה</string>
+    <string name="sp_others">אחר</string>
+    <string name="sp_scores">תוצאות</string>
+    <string name="sp_football">כדורגל</string>
+    <string name="sp_rugby">רוגבי</string>
+    <string name="sp_tennis">טניס</string>
+    <string name="sp_motor">ספורט מוטורי</string>
+    <string name="sp_basketball">כדורסל</string>
+    <string name="sp_hockey">הוקי קרח</string>
+    <string name="sp_american_football">פוטבול אמריקאי</string>
+    <string name="sp_baseball">בייסבול</string>
+    <string name="sp_cycling">רכיבת אופניים</string>
+    <string name="sp_golf">גולף</string>
+    <string name="sp_combat">ספורט קרב</string>
+    <string name="sp_handball">כדוריד</string>
+    <string name="sp_volleyball">כדורעף</string>
+    <string name="sp_athletics">אתלטיקה</string>
+    <string name="sp_winter">ספורט חורף</string>
+    <string name="sp_other">ענפי ספורט אחרים</string>
+    <string name="sp_l_f1">פורמולה 1</string>
+    <string name="sp_l_tests">משחקי מבחן ברוגבי</string>
+    <string name="sp_l_rwc">גביע העולם ברוגבי</string>
+    <string name="sp_showing">משדר</string>
+    <string name="sp_maybe">אולי</string>
+    <string name="sp_no_channel">לא נמצא ערוץ</string>
+    <string name="sp_showing_on">משדר: %s</string>
+    <string name="sp_maybe_on">אולי: %s</string>
+    <string name="sp_no_channel_long">נראה שאף אחד מהערוצים שלך לא משדר את המשחק הזה.</string>
+    <string name="sp_final">סיום</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">אין ספורט במדריך הטלוויזיה להמשך היום</string>
+    <string name="sp_empty_mine">אין כלום עבור הקבוצות שלך. עקוב אחרי קבוצה מתוך המשחק שלה (לחיצה ארוכה על אישור) או בהגדרות › ספורט.</string>
+    <string name="sp_empty_scores">אין משחקים בליגות שלך ביום זה</string>
+    <string name="sp_scores_failed">לא ניתן היה לעדכן חלק מהתוצאות</string>
+    <string name="sp_loading">טוען…</string>
+    <string name="sp_watch_on">צפה ב-%s</string>
+    <string name="sp_follow">עקוב אחרי %s</string>
+    <string name="sp_unfollow">הפסק לעקוב אחרי %s</string>
+    <string name="sp_followed">עוקב אחרי %s</string>
+    <string name="sp_unfollowed">כבר לא עוקב אחרי %s</string>
+    <string name="sp_channels">ערוצים</string>
+    <string name="sp_settings_scores">תוצאות ולוחות משחקים מהאינטרנט</string>
+    <string name="sp_settings_privacy">מוריד תוצאות ולוחות משחקים ציבוריים מ-ESPN עבור הליגות שבחרת, מאתמול עד מחר, רק כאשר מסך הספורט מוצג. ESPN רואה אז את כתובת ה-IP שלך, את גרסת האפליקציה ואילו ליגות וימים נצפים. שום מידע על רשימות הניגון או הערוצים שלך אינו נשלח.</string>
+    <string name="sp_settings_leagues">ליגות</string>
+    <string name="sp_settings_leagues_n">נבחרו: %d</string>
+    <string name="sp_settings_teams">קבוצות מועדפות</string>
+    <string name="sp_settings_teams_none">ללא</string>
+    <string name="sp_settings_add_team">הוסף קבוצה</string>
+    <string name="sp_settings_team_name">שם הקבוצה, כפי שהוא כתוב בלוחות השידורים</string>
+    <string name="sp_settings_remove_team_q">להפסיק לעקוב אחרי %s?</string>
+    <string name="sp_settings_remove">הסר</string>
+    <string name="sp_settings_show_menu">הצג ספורט בתפריט הראשי</string>
+    <!-- jellyfin -->
+    <string name="jf_server">שרת Jellyfin</string>
+    <string name="jf_looking">מחפש שרתי Jellyfin ברשת שלך…</string>
+    <string name="jf_none_found">אף שרת לא הגיב. האם הוא באותה רשת? אפשר להקליד את הכתובת שלו.</string>
+    <string name="jf_type_address">הקלד את הכתובת</string>
+    <string name="jf_type_address_sub">לדוגמה 192.168.1.10:8096</string>
+    <string name="jf_search_again">חפש שוב</string>
+    <string name="jf_checking">בודק את השרת…</string>
+    <string name="jf_no_server_at">אין שרת Jellyfin בכתובת %1$s (%2$s)</string>
+    <string name="jf_sign_in">התחברות ל-Jellyfin</string>
+    <string name="jf_quick">חיבור-מהיר</string>
+    <string name="jf_quick_sub">הקלד קוד ב-Jellyfin בטלפון: אין צורך להקליד כאן סיסמה</string>
+    <string name="jf_user_password">שם משתמש וסיסמה</string>
+    <string name="jf_quick_note">ב-Jellyfin בטלפון או במחשב: הפרופיל שלך &gt; חיבור-מהיר, ואז הקלד את הקוד הזה.</string>
+    <string name="jf_waiting">ממתין…</string>
+    <string name="jf_quick_off">חיבור-מהיר כבוי בשרת (לוח בקרה &gt; כללי): השתמש בסיסמה.</string>
+    <string name="jf_signed_in_as">מחובר בתור %1$s</string>
+    <string name="jf_sign_in_failed">ההתחברות נכשלה: %1$s</string>
+    <string name="jf_refused">השרת דחה את ההתחברות (401).</string>
+    <string name="jf_libraries">ספריות</string>
+    <string name="jf_err_unreachable">לא ניתן להתחבר לשרת: %1$s</string>
+    <string name="jf_err_http">שגיאת שרת (HTTP %1$d)</string>
+    <string name="jf_err_not_found">השרת לא נמצא</string>
+    <string name="jf_err_refused">החיבור נדחה</string>
+    <string name="jf_err_timeout">אין תגובה</string>
+    <string name="jf_err_network">בעיית רשת</string>
+    <string name="jf_err_not_jellyfin">זה לא שרת Jellyfin</string>
+    <string name="jf_err_session">ההתחברות ל-Jellyfin כבר לא תקפה: התחבר שוב בהגדרות &gt; רשימות ניגון.</string>
+    <string name="jf_settings">פרמטרים של Jellyfin</string>
+    <string name="jf_account">חשבון</string>
+    <string name="jf_sign_in_again">התחבר שוב</string>
+    <string name="jf_transcode">המר תמיד</string>
+    <string name="jf_transcode_sub">השרת ממיר כל וידאו (למכשיר שלא מצליח לנגן חלק מהקבצים)</string>
+    <string name="jf_favs">הרשימה שלי ומועדפי Jellyfin</string>
+    <string name="jf_favs_sub">מסונכרנים</string>
+    <string name="jf_max_bitrate">קצב סיביות מרבי</string>
+    <string name="jf_no_limit">ללא הגבלה</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">מעליו השרת ממיר את הווידאו לזרם קל יותר (שרת דרך האינטרנט או Wi-Fi חלש)</string>
+    <string name="jf_no_library">אין ספריית סרטים או סדרות</string>
+    <string name="jf_phone_quick">התחבר עם חיבור-מהיר בטלוויזיה</string>
+    <string name="jf_phone_quick_code">קוד התחברות מהירה: %1$s. הקלד אותו ב-Jellyfin (הפרופיל שלך &gt; חיבור-מהיר), ואז סיים בטלוויזיה.</string>
+    <string name="jf_phone_need_server">הקלד קודם את כתובת השרת</string>
+    <!-- phone_setup -->
+    <string name="t_counts">ערוצים: %1$d, סרטים: %2$d, סדרות: %3$d</string>
+    <string name="ps_phone_setup">ניהול מהטלפון</string>
+    <string name="ps_phone_setup_sub">סרוק קוד QR: הוסף, ערוך או הסר רשימות ניגון</string>
+    <string name="ps_scan_wizard">או סרוק בטלפון כדי להוסיף ממנו את רשימת הניגון</string>
+    <string name="ps_scan_note">סרוק במצלמת הטלפון (באותה רשת Wi-Fi כמו הטלוויזיה). הדף פועל כל עוד מסך זה פתוח; הקוד משתנה אחרי כל אישור.</string>
+    <string name="ps_no_network">לטלוויזיה זו אין כתובת רשת.</string>
+    <string name="ps_phone_busy">בודק את רשימות הניגון שנשלחו מהטלפון…</string>
+    <string name="ps_phone_applied">נשמר מהטלפון. סרוק את הקוד החדש לשינויים נוספים.</string>
+    <string name="ps_web_intro">הוסף ונהל את רשימות הניגון מהטלפון הזה. שום דבר לא משתנה בטלוויזיה עד שתלחץ על \"אשר\".</string>
+    <string name="ps_undo">בטל</string>
+    <string name="ps_up">הזז למעלה</string>
+    <string name="ps_down">הזז למטה</string>
+    <string name="ps_validate">אשר</string>
+    <string name="ps_checking">בודק את רשימות הניגון…</string>
+    <string name="ps_done">נשמר בטלוויזיה. קוד ה-QR השתנה: סרוק אותו שוב לשינויים נוספים.</string>
+    <string name="ps_done_wizard">נשמר בטלוויזיה, שמציגה כעת את רשימת הניגון. סרוק שוב את קוד ה-QR לשינויים נוספים.</string>
+    <string name="ps_rescan">סרוק שוב את קוד ה-QR שמוצג בטלוויזיה.</string>
+    <string name="ps_pass_keep">השאר ריק כדי לשמור</string>
+    <string name="ps_new">חדשה</string>
+    <string name="ps_to_delete">תימחק</string>
+    <string name="ps_changed">שונתה</string>
+    <string name="ps_detected">זוהתה כ-%1$s</string>
+    <string name="ps_none">אין עדיין רשימת ניגון.</string>
+    <string name="ps_local">קובץ בטלוויזיה</string>
+    <string name="ps_edit">ערוך</string>
+    <string name="ps_close">סגירה</string>
+    <string name="ps_failed_some">שום דבר לא שונה: תקן את רשימות הניגון המסומנות באדום.</string>
+    <string name="ps_unreachable">לא ניתן להתחבר לטלוויזיה. האם המסך שלה עדיין מציג את קוד ה-QR?</string>
+    <string name="ps_edit_hint">בחר רשימת ניגון כדי לערוך אותה, או הוסף אחת.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">שינוי אחד שעדיין לא אושר</item>
+        <item quantity="two">%d שינויים שעדיין לא אושרו</item>
+        <item quantity="many">%d שינויים שעדיין לא אושרו</item>
+        <item quantity="other">%d שינויים שעדיין לא אושרו</item>
+    </plurals>
+    <string name="ps_nothing">אין שינוי לאישור.</string>
+    <string name="ps_err_required">%1$s: שדה חובה</string>
+    <string name="ps_err_url">%1$s: כתובת לא תקינה</string>
+    <string name="ps_err_mac">זו לא כתובת MAC (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">כלול ערוצי טלוויזיה, וידאו לפי דרישה או את שניהם</string>
+    <string name="ps_err_stale">רשימות הניגון בטלוויזיה השתנו בינתיים: טען מחדש את הדף.</string>
+    <string name="ps_err_soon">עדיין לא זמין בגרסה זו</string>
+    <string name="ps_err_type">סוג רשימת ניגון לא ידוע</string>
+    <string name="ps_err_too_many">יותר מדי רשימות ניגון</string>
+    <string name="ps_err_too_long">אחד השדות ארוך מדי</string>
+    <!-- updater -->
+    <string name="upd_check">בדיקת עדכונים</string>
+    <string name="upd_none">אין עדכון זמין</string>
+    <string name="upd_update">עדכן את האפליקציה</string>
+    <string name="upd_new_version">גרסה חדשה %s זמינה</string>
+    <string name="upd_downloading">מוריד את הגרסה החדשה...</string>
+    <string name="upd_download_failed">נכשל בהורדת קובץ ההתקנה</string>
+    <string name="upd_install_failed">נכשל בהתקנת האפליקציה מהקובץ. נסה לעדכן ידנית.</string>
+    <string name="upd_allow_unknown">אנא אפשר התקנה של אפליקציות ממקורות לא ידועים</string>
+    <!-- dns -->
+    <string name="private_dns">תקשורת DNS פרטית</string>
+    <string name="dns_off">מושבת</string>
+    <string name="dns_off_sub">DNS רגיל מהנתב: השתמש בזה עם Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">אוטומטי</string>
+    <string name="dns_auto_sub">ברירת המחדל של Android: מוצפן כאשר ה-DNS של הרשת מאפשר זאת</string>
+    <string name="dns_providers">ספקים</string>
+    <string name="dns_without">ללא ספק</string>
+    <string name="dns_other">ספק אחר</string>
+    <string name="dns_other_sub">שם המארח שלו ל-DNS-over-TLS (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">שם מארח DNS-over-TLS</string>
+    <string name="dns_invalid">זה לא שם מארח (לדוגמה dns.adguard-dns.com)</string>
+    <string name="dns_note">אם המכשיר מאבד את החיבור לאינטרנט אחרי שינוי, שם המארח שגוי או שהספק אינו פעיל: בחר ספק אחר או \"מושבת\". השינוי משתמש בניפוי באגים ברשת.</string>
+    <string name="dns_set">תקשורת DNS פרטית: %1$s</string>
+    <string name="dns_ads">חוסם פרסומות ורכיבי מעקב</string>
+    <string name="dns_family">פרסומות, רכיבי מעקב ואתרים למבוגרים</string>
+    <string name="dns_ads_nolog">פרסומות ורכיבי מעקב, ללא יומנים</string>
+    <string name="dns_malware">חוסם אתרים זדוניים</string>
+    <string name="dns_fast">מהיר, לא חוסם כלום</string>
+    <string name="dns_nothing">לא חוסם כלום</string>
+    <string name="allow_debugging">האם לאפשר ניפוי באגים ב-USB?</string>
+    <string name="allow_debugging_msg">המכשיר שואל עכשיו \"האם לאפשר ניפוי באגים ב-USB?\" עבור %1$s: סמן \"אפשר תמיד מהמחשב הזה\" ולחץ אישור.\n\nלא מופיע חלון? אפשרויות מפתח &gt; \"ביטול הרשאות לניפוי באגים ב-USB\", ואז נסה שוב.</string>
+    <string name="adb_off_title">ניפוי באגים ברשת כבוי</string>
+    <string name="adb_off_msg">תקשורת ה-DNS הפרטית משתנה דרך יציאת ניפוי הבאגים של המכשיר הזה עצמו (%1$d).\n\nהגדרות &gt; מערכת &gt; מידע כללי: לחץ 7 פעמים על \"Build של מערכת הפעלה של Android TV\", ואז באפשרויות מפתח: הפעל \"ניפוי באגים ב-USB\" ו\"ניפוי באגים ברשת\" (בחלק מהמכשירים: \"ADB ברשת\").</string>
+    <string name="open_developer_options">פתח אפשרויות מפתח</string>
+    <string name="did_not_work">זה לא עבד</string>
+    <string name="adb_failed_msg">%1$s.\n\nנסה שוב ואשר את \"האם לאפשר ניפוי באגים ב-USB?\" (סמן \"אפשר תמיד מהמחשב הזה\"). אם המכשיר כבר לא מציג זאת: אפשרויות מפתח &gt; \"ביטול הרשאות לניפוי באגים ב-USB\", ואז נסה שוב.</string>
+    <string name="adb_not_accepted">\"האם לאפשר ניפוי באגים ב-USB?\" לא אושר</string>
+    <string name="adb_refused">\"האם לאפשר ניפוי באגים ב-USB?\" נדחה</string>
+    <string name="adb_no_answer">המכשיר לא הגיב</string>
+    <string name="wd_title">ניפוי באגים אלחוטי</string>
+    <string name="wd_step1">1. מפעילים ניפוי באגים אלחוטי</string>
+    <string name="wd_step1_sub">אפשרויות למפתחים &gt; ניפוי באגים אלחוטי, ב-Wi-Fi. אין אפשרויות למפתחים? הגדרות &gt; מידע על הטלפון: מקישים 7 פעמים על \"מספר Build\".</string>
+    <string name="wd_step2">2. מקישים על \"התאמת מכשיר באמצעות קוד התאמה\"</string>
+    <string name="wd_step2_sub">צריך להשאיר את החלון פתוח בזמן הקלדת הקוד: אפשר להשתמש במסך מפוצל או להשיב להתראה.</string>
+    <string name="wd_step3">3. מזינים את קוד ההתאמה</string>
+    <string name="wd_searching">מתבצע חיפוש של יציאת ההתאמה…</string>
+    <string name="wd_port_found">נמצאה יציאת התאמה: %1$d</string>
+    <string name="wd_code">קוד התאמה</string>
+    <string name="wd_port">יציאה (המספר שאחרי הנקודתיים)</string>
+    <string name="wd_notify">מקלידים את קוד ההתאמה שמוצג בחלון ההתאמה.</string>
+    <string name="wd_pairing">מתבצעת התאמה…</string>
+    <string name="wd_wrong_code">קוד ההתאמה שגוי: כדאי לבדוק אותו ולנסות שוב.</string>
+    <string name="wd_no_pairing">חלון ההתאמה נסגר או שהיציאה שלו השתנתה: מקישים שוב על \"התאמת מכשיר באמצעות קוד התאמה\".</string>
+    <string name="wd_off">ניפוי הבאגים האלחוטי כבוי: צריך להפעיל אותו שוב באפשרויות למפתחים.</string>
+    <string name="wd_no_wifi">ה-DNS הפרטי משתנה דרך ניפוי באגים אלחוטי, שדורש Wi-Fi: מתחברים ל-Wi-Fi ומנסים שוב.</string>
+    <string name="wd_bad_code">קוד ההתאמה כולל 6 ספרות.</string>
+    <string name="wd_failed">ניפוי הבאגים האלחוטי לא עבד (%1$s). פותחים שוב את חלון ההתאמה ומנסים שוב.</string>
+    <string name="dns_grant">או פעם אחת ממחשב (אחר כך כבר אין צורך בניפוי באגים): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">מטמון</string>
+    <string name="c_images">תמונות (לוגואים ופוסטרים)</string>
+    <string name="c_epg">נתוני לוח השידורים</string>
+    <string name="c_updates">עדכונים שהורדו</string>
+    <string name="c_temp">קבצים זמניים</string>
+    <string name="c_total">סה״כ</string>
+    <string name="c_clear">נקה</string>
+    <string name="c_clear_all">נקה הכל</string>
+    <string name="c_clear_q">לנקות את %1$s?</string>
+    <string name="c_kept">רשימות הניגון, ההגדרות, המועדפים, ההיסטוריה, הרשימה שלי, התזכורות וההקלטות נשמרים.</string>
+    <string name="c_epg_again">לוח השידורים מתעדכן מחדש מיד לאחר מכן.</string>
+    <string name="c_image_limit">גודל מטמון התמונות</string>
+    <string name="c_auto">אוטומטי (%1$s)</string>
+    <string name="c_cleared">המטמון נוקה</string>
+    <!-- terms -->
+    <string name="terms_title">תנאי שימוש</string>
+    <string name="terms_text">אנא קרא את תנאי השימוש האלה לפני השימוש ב-Teluma. השימוש באפליקציה מהווה הסכמה להם. אם אינך מסכים להם, אל תשתמש באפליקציה.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;נגן מדיה, לא יותר&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma הוא נגן מדיה בלבד. הוא אינו מספק, מארח, מוכר או מפיץ ערוץ, שידור או תוכן אחר כלשהו, ואינו קשור לספק תוכן כלשהו. כדי לצפות במשהו, אתה מוסיף רשימות ניגון, לוחות שידורים ושרתים משלך. Teluma אינו תומך בשימוש במקורות תוכן בלתי חוקיים.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;חינמי וקוד פתוח&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma הוא חינמי: אין מה לקנות, אין מנוי, אין פרסומות, וכל התכונות זמינות לכולם. זוהי תוכנה חופשית תחת MIT License: מותר לך להשתמש בה, להעתיק אותה, לשנות אותה ולשתף אותה בהתאם לרישיון זה. קוד המקור וקובץ ה-LICENSE נמצאים בכתובת https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;האחריות שלך&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;אתה לבדך אחראי למה שאתה מוסיף ל-Teluma ולמה שאתה צופה בו או מקליט באמצעותו. השתמש רק במקורות שיש לך זכות להשתמש בהם, ופעל בהתאם לחוקי המדינה שלך. אל תשתמש ב-Teluma כדי לצפות בתוכן, להקליט אותו או לשתף אותו ללא רשות בעלי הזכויות בו.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;הפרטיות שלך&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma אינו אוסף מידע אישי ואינו שולח נתונים סטטיסטיים. הוא מתחבר רק לרשימות הניגון, לוחות השידורים, השרתים והתמונות שאתה מוסיף, ול-git.thoxy.xyz כדי לבדוק אם יש עדכונים כאשר העדכונים האוטומטיים מופעלים. רשימות הניגון, ההגדרות וההיסטוריה שלך נשארים במכשיר שלך. אם תזין מפתחות API משלך ל-TMDB, OMDb או OpenSubtitles, או תפעיל את החיפוש ברשת של מקטעים לדילוג (IntroDB), כולם כבויים כברירת מחדל, שמות הסרטים והסדרות שאתה פותח, או מזהי ה-IMDb שלהם, ייבדקו בשירותים אלה. סימון פתיח נשלח ל-IntroDB רק אם תבחר לשתף אותו.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;שירותי צד שלישי&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;רשימות הניגון, לוחות השידורים והשרתים שאתה מוסיף מופעלים על ידי אחרים. התנאים שלהם חלים עליהם, ול-Teluma אין שליטה על מה שהם מציעים, על איכות פעולתם או על המשך זמינותם.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;היעדר אחריות&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma מסופק \"כמות שהוא\" (AS IS), ללא אחריות מכל סוג, מפורשת או משתמעת, לרבות התאמה למטרה מסוימת. ייתכן שהוא לא יעבוד עם כל מקור או מכשיר, וייתכן שיפסיק לעבוד בכל עת.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;הגבלת חבות&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;במידה המרבית המותרת על פי החוק, מחברי Teluma אינם אחראים לכל נזק או אובדן הנובעים מהשימוש באפליקציה או בתוכן שהושג באמצעותה. דבר בתנאים אלה אינו מגביל זכויות שהחוק במדינתך אינו מאפשר להגביל.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;זכויות יוצרים&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma אינו מאחסן ואינו מארח תוכן מדיה. אם אתה סבור ששידור מסוים מפר את זכויותיך, פנה לספק שמשדר אותו. ניתן לשלוח שאלות על האפליקציה עצמה דרך https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;שינויים&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;תנאים אלה עשויים להשתנות עם גרסאות חדשות של Teluma. אם הם ישתנו באופן מהותי, האפליקציה תציג אותם שוב כדי שתוכל לקרוא אותם ולהסכים להם.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;שפה&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;תנאים אלה תורגמו לנוחותך. במקרה של סתירה בין הגרסאות, הגרסה האנגלית היא הקובעת.</string>
+    <string name="terms_confirm">בלחיצה על \"אני מסכים\", אתה מאשר שקראת תנאים אלה ואתה מסכים להם.</string>
+    <string name="terms_accept">אני מסכים</string>
+    <string name="terms_decline">סירוב ויציאה</string>
+    <string name="a_terms">תנאי שימוש</string>
+    <string name="privacy_text">ל-Teluma אין חשבון, אין ניתוח נתונים ואין פרסומות. הוא אינו אוסף מידע אישי ואינו שולח דבר עליך או על אופן השימוש שלך בו, לא למפתחיו ולא לאף אחד אחר.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;מה נשאר במכשיר שלך&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma שומר במכשיר שלך: את רשימות הניגון שלך ואת החשבונות שאתה מזין עבורן, את לוחות השידורים ואת רשימות הערוצים, הסרטים והסדרות, את המועדפים, את הרשימה שלי, את ההיסטוריה והתקדמות הצפייה, את התזכורות, את ההגדרות שלך, את אחסוני הרשת שאתה מגדיר (כולל הסיסמאות שלהם), את מפתח ה-SSH של האפליקציה ומטמון של תמונות ונתוני לוח השידורים. כל אלה נשארים באחסון הפרטי של האפליקציה; ההקלטות והגיבויים נשמרים בתיקייה שתבחר. הסרת ההתקנה של Teluma או מחיקת הנתונים שלו מוחקת הכול. קובץ גיבוי מכיל את רשימות הניגון שלך, יחד עם החשבונות שלהן, ואת ההגדרות שלך: שמור אותו במקום בטוח.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;חיבורי רשת&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma מתחבר רק אל: רשימות הניגון, לוחות השידורים, הזרמים והתמונות (לוגואים, כרזות) שאתה מוסיף, בכתובות שהם מציינים; git.thoxy.xyz, כדי לבדוק אם יש עדכונים ולהוריד אותם, כאשר העדכונים האוטומטיים מופעלים או כשאתה בודק בעצמך; אחסוני הרשת (SMB, SFTP) ושרתי Jellyfin שאתה מגדיר. כמו כל אתר אינטרנט, השרתים האלה רואים את כתובת ה-IP של המכשיר שלך ואת מה שהוא מבקש.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;שירותים אופציונליים&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;השירותים האלה משמשים רק כאשר אתה מפעיל אותם או מזין מפתח משלך: ESPN, לתוצאות במדור הספורט; TMDB, OMDb ו-OpenSubtitles, למידע על סרטים וסדרות ולכתוביות; IntroDB ו-SkipMe.db, לאיתור פתיחים וקרדיטים לדילוג. Teluma שולח אליהם רק את מה שהחיפוש צריך (שם, שנה, ליגה), ומדיניות הפרטיות של כל אחד מהם חלה עליהם.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;הגדרה מהטלפון&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;כל עוד קוד ה-QR להגדרה מהטלפון מוצג על המסך, Teluma מפעיל דף אינטרנט קטן ברשת המקומית שלך. אפשר לפתוח אותו רק באמצעות הכתובת הסודית שבקוד ה-QR, שמשתנה בכל פעם, והוא נסגר ברגע שקוד ה-QR נעלם.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;יצירת קשר&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;שאלות על המדיניות הזו או על האפליקציה: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;שינויים&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;מדיניות זו עשויה להשתנות בגרסאות חדשות של Teluma. הגרסה העדכנית נמצאת תמיד בהגדרות &gt; אודות.</string>
+    <!-- mobile -->
+    <string name="m_more">עוד</string>
+    <string name="m_exit_fullscreen">יציאה ממסך מלא</string>
+    <string name="m_volume">עוצמת קול</string>
+    <string name="m_brightness">בהירות</string>
+    <string name="m_speed">מהירות הפעלה</string>
+    <string name="m_speed_normal">רגילה</string>
+    <string name="m_rewind">אחורה %1$d שנ׳</string>
+    <string name="m_forward">קדימה %1$d שנ׳</string>
+    <string name="m_schedule">לוח שידורים</string>
+    <string name="m_next">הבא</string>
+    <string name="m_episodes">פרקים</string>
+    <string name="m_categories">קטגוריות</string>
+    <string name="m_find_category">חיפוש קטגוריה</string>
+</resources>

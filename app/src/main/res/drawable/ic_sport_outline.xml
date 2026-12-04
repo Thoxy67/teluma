@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sport: a football (Lucide "football" icon, ISC licence), drawn as 2-unit strokes -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12,7.055L7.297,10.472L4.392,9.528 M15.651,21.312L16.702,18.472L14.907,16.001L16.704,10.471L12,7.056L12,4 M16.702,18.472L19.728,18.35 M16.704,10.472L19.609,9.528L20.428,6.613 M19.609,9.528L21.985,11.405 M3.573,6.612L4.392,9.528L2.016,11.405 M7.297,10.472L9.094,16L14.907,16 M8.35,21.312L7.298,18.472L4.272,18.35 M9.094,16L7.298,18.472 M9.48,2.32L12,4L14.52,2.32" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2"
+        android:pathData="M2,12a10,10 0,1 0,20 0a10,10 0,1 0,-20 0" />
+</vector>

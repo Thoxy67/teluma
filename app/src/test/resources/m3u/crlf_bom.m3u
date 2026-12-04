@@ -1,0 +1,6 @@
+﻿#EXTM3U url-tvg="http://epg/x.xml"
+#EXTINF:-1 group-title="G",Café One  
+http://h/1.ts  
+
+#EXTINF:-1,Two
+http://h/2.ts

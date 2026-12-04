@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/pl.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Dzisiaj</string>
+    <string name="yesterday">Wczoraj</string>
+    <string name="tomorrow">Jutro</string>
+    <string name="err_login">Nieprawidłowa nazwa użytkownika lub hasło</string>
+    <string name="favorites">Ulubione</string>
+    <string name="recent">Ostatnio oglądane</string>
+    <string name="sync_running">Aktualizacja już trwa</string>
+    <string name="updating_playlist">Aktualizowanie %1$s…</string>
+    <string name="updating_vod">Kanały: %1$d · wczytywanie filmów i seriali…</string>
+    <string name="count_info">Kanały: %1$d · filmy/odcinki: %2$d</string>
+    <string name="updating_epg">Aktualizowanie przewodnika TV (%1$d/%2$d)…</string>
+    <string name="about">O aplikacji</string>
+    <string name="add_playlist">Dodaj listę</string>
+    <string name="aspect">Proporcje obrazu</string>
+    <string name="audio_track">Ścieżka dźwiękowa</string>
+    <string name="back_again">Naciśnij ponownie Powrót, aby wyjść</string>
+    <string name="delete">Usuń</string>
+    <string name="done">Gotowe</string>
+    <string name="epg_sources">Źródła przewodnika TV</string>
+    <string name="groups">Grupy</string>
+    <string name="loading">Wczytywanie…</string>
+    <string name="minutes">%1$d min.</string>
+    <string name="movies">Filmy</string>
+    <string name="no_file_picker">Brak selektora plików na tym urządzeniu</string>
+    <string name="off">Wyłączone</string>
+    <string name="on">Włączone</string>
+    <string name="password">Hasło</string>
+    <string name="player">Odtwarzacz</string>
+    <string name="search">Szukaj</string>
+    <string name="series">Seriale</string>
+    <string name="settings">Ustawienia</string>
+    <string name="sleep_timer">Wyłącznik czasowy</string>
+    <string name="subtitles">Napisy</string>
+    <string name="tv">TV na żywo</string>
+    <string name="tv_guide">Przewodnik TV</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Nazwa użytkownika</string>
+    <string name="video_track">Jakość wideo</string>
+    <string name="welcome">Zacznij od dodania własnej listy kanałów</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">Adres MAC</string>
+    <string name="serial_number">Numer seryjny</string>
+    <string name="device_id">Identyfikator urządzenia</string>
+    <string name="optional">opcjonalne</string>
+    <string name="err_playlist_processing">Wystąpił błąd podczas przetwarzania listy. Upewnij się, że wprowadziłeś prawidłowe dane i sprawdź swoje połączenie internetowe.</string>
+    <string name="err_server_data">Nie udało się pobrać danych z serwera</string>
+    <string name="audio_delay">Opóźnienie dźwięku</string>
+    <string name="history">Historia</string>
+    <string name="welcome_title">%1$s nie dostarcza żadnych treści</string>
+    <string name="playlists_menu">Listy kanałów</string>
+    <string name="st_epg">EPG (przewodnik TV)</string>
+    <string name="st_appearance">Wygląd</string>
+    <string name="st_playback">Odtwarzacz</string>
+    <string name="st_remote">Pilot</string>
+    <string name="st_advanced">Inne</string>
+    <string name="multiview">Wiele widoków</string>
+    <string name="st_parental">Kontrola rodzicielska</string>
+    <string name="t_may_not_work">Może nie działać na każdym urządzeniu</string>
+    <string name="t_not_set">Nie ustawiono</string>
+    <string name="t_enable_playlist">Włącz listę</string>
+    <string name="t_update_options">Opcje aktualizacji</string>
+    <string name="t_update_interval">Częstotliwość aktualizacji (godz.)</string>
+    <string name="t_none">Brak</string>
+    <string name="t_update_on_start">Aktualizuj przy starcie aplikacji</string>
+    <string name="t_logos_folder">Folder z logo</string>
+    <string name="t_channel_options">Opcje kanału</string>
+    <string-array name="theme_colors">
+        <item>Czerwony</item>
+        <item>Różowy</item>
+        <item>Fioletowy</item>
+        <item>Indygowy</item>
+        <item>Niebieski</item>
+        <item>Cyjanowy</item>
+        <item>Morski</item>
+        <item>Zielony</item>
+        <item>Limonkowy</item>
+        <item>Żółty</item>
+        <item>Bursztynowy</item>
+        <item>Pomarańczowy</item>
+        <item>Brązowy</item>
+        <item>Szary</item>
+        <item>Niebieskoszary</item>
+        <item>Ciemnoszary</item>
+        <item>Ciemny</item>
+        <item>Czarny</item>
+    </string-array>
+    <string name="save">Zapisz</string>
+    <string name="t_logo_priority">Priorytet dla logo</string>
+    <string name="t_apply_changes">Zastosuj zmiany</string>
+    <string name="t_group_sort">Sortowanie grup</string>
+    <string-array name="logo_priority">
+        <item>Domyślne</item>
+        <item>Preferuj logo z listy</item>
+        <item>Preferuj logo z przewodnika TV</item>
+        <item>Preferuj logo z folderu</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Domyślne</item>
+        <item>Kolejność na liście</item>
+        <item>Według nazwy</item>
+        <item>Ręcznie</item>
+    </string-array>
+    <string name="t_fav_status">Zmień status ulubionego</string>
+    <string name="t_exit">Wyjdź</string>
+    <string name="t_channel_list">Lista kanałów</string>
+    <string name="v_cancel">Anuluj</string>
+    <string name="v_delete">Usuń</string>
+    <string name="v_yes">Tak</string>
+    <string name="v_no">Nie</string>
+    <string name="p_clear">Wyczyść</string>
+    <string name="p_clear_history_q">Wyczyścić historię?</string>
+    <string name="p_stop_rec_q">Zatrzymać nagrywanie?</string>
+    <string name="f_folder_path">Ścieżka do folderu</string>
+    <string name="f_select_folder">Wybierz folder</string>
+    <string name="f_rec_desc">Wybierz jedno z wykrytych urządzeń pamięci, wybierz folder lub wprowadź ścieżkę ręcznie</string>
+    <string name="f_rec_failed">Nie udało się zmienić folderu nagrań</string>
+    <string name="t_logos_folder_desc">Wprowadź ścieżkę folderu z logo lub wybierz go</string>
+    <string name="conn_limit">Osiągnięto limit połączeń (maksimum konta: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Nazwa</string>
+    <string name="g_search">Szukaj</string>
+    <string name="g_watch_start">Oglądaj od początku</string>
+    <string name="g_external">Otwórz w zewnętrznym odtwarzaczu</string>
+    <string name="g_record">Nagraj</string>
+    <string name="g_schedule_rec">Zaplanuj nagrywanie</string>
+    <string name="g_custom_rec">Nagrywanie niestandardowe</string>
+    <string name="g_new_rec">Nowe nagrywanie</string>
+    <string name="g_all_rec">Wszystkie nagrania</string>
+    <string name="g_fav_add">Dodaj do ulubionych</string>
+    <string name="g_fav_remove">Usuń z Ulubionych</string>
+    <string name="g_fav_added">Dodane do Ulubionych</string>
+    <string name="g_fav_removed">Usunięte z Ulubionych</string>
+    <string name="g_lock_ch">Zablokuj kanał</string>
+    <string name="g_unlock_ch">Odblokuj kanał</string>
+    <string name="g_ch_locked">Kanał jest zablokowany</string>
+    <string name="g_ch_unlocked">Kanał jest odblokowany</string>
+    <string name="g_hide_ch">Ukryj kanał</string>
+    <string name="g_hide_ch_q">Ukryć kanał?</string>
+    <string name="g_hide_ch_msg">Będziesz mógł ponownie wyświetlić kanał w opcjach grupy</string>
+    <string name="g_assign_epg">Przypisz przewodnik TV</string>
+    <string name="g_unassign">Anuluj przypisanie</string>
+    <string name="g_ch_options">Opcje kanału</string>
+    <string name="g_fav_manage">Zarządzaj Ulubionymi</string>
+    <string name="g_lock_manage">Zarządzaj blokowaniem</string>
+    <string name="g_vis_manage">Zarządzaj widocznością</string>
+    <string name="g_reorder">Zmień kolejność kanałów</string>
+    <string name="g_copy">Kopiuj kanały</string>
+    <string name="g_create_group">Stwórz grupę</string>
+    <string name="g_group_options">Opcje grupy</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: zmień status&lt;br&gt;&lt;b&gt;Lewo&lt;/b&gt;: zresetuj wszystko&lt;br&gt;&lt;b&gt;Prawo&lt;/b&gt;: ustaw wszystko</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: przełącz wybór&lt;br&gt;&lt;b&gt;Góra/Dół&lt;/b&gt;: przesuń kanał&lt;br&gt;&lt;b&gt;Lewo/Prawo&lt;/b&gt;: przenieś na początek/koniec</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: przełącz wybór&lt;br&gt;&lt;b&gt;Lewo&lt;/b&gt;: opcje wyboru&lt;br&gt;&lt;b&gt;Prawo&lt;/b&gt;: kopiuj/przenieś</string>
+    <string name="g_reset_all_q">Zresetować wszystko?</string>
+    <string name="g_reset_msg">Stracisz zmiany w bieżącej grupie</string>
+    <string name="g_reset">Zresetuj</string>
+    <string name="g_set_all_q">Ustawić wszystko?</string>
+    <string name="g_set">Ustaw</string>
+    <string name="g_ch_name">Nazwa kanału</string>
+    <string name="g_restore_ch_name">Przywróć nazwę kanału</string>
+    <string name="g_name_editor">Edytor nazw kanałów</string>
+    <string name="g_audio_dec">Dekoder dźwięku</string>
+    <string name="g_video_dec">Dekoder wideo</string>
+    <string name="g_hw">Sprzętowy</string>
+    <string name="g_sw">Programowy</string>
+    <string name="g_use_external">Użyj zewnętrznego odtwarzacza</string>
+    <string name="g_epg_offset">Przesunięcie czasowe przewodnika TV, h:min</string>
+    <string name="g_group_name">Nazwa grupy</string>
+    <string name="g_restore_group_name">Przywróć nazwę grupy</string>
+    <string name="g_ch_sort">Sortowanie kanałów</string>
+    <string name="g_sort_playlist">Według kolejności na liście</string>
+    <string name="g_sort_name">Według nazwy</string>
+    <string name="g_sort_manual">Ręczne</string>
+    <string name="g_show_hidden_groups">Pokaż kanały z ukrytych grup</string>
+    <string name="g_only_favs">Pokaż tylko Ulubione</string>
+    <string name="g_lock_group">Zablokuj grupę</string>
+    <string name="g_unlock_group">Odblokuj grupę</string>
+    <string name="g_group_locked">Grupa jest zablokowana</string>
+    <string name="g_group_unlocked">Grupa jest odblokowana</string>
+    <string name="g_hide_group">Ukryj grupę</string>
+    <string name="g_hide_group_q">Ukryć grupę?</string>
+    <string name="g_hide_group_msg">Będziesz mógł ponownie wyświetlić grupę w ustawieniach listy</string>
+    <string name="g_manage_groups">Zarządzaj grupami</string>
+    <string name="g_delete_group">Usuń grupę</string>
+    <string name="g_delete_group_q">Usunąć grupę?</string>
+    <string name="g_delete_group_msg">Grupa \"%s\" zostanie usunięta</string>
+    <string name="g_group_created">Grupa została utworzona</string>
+    <string name="g_parent_playlist">Lista nadrzędna</string>
+    <string name="g_all_playlists">Wszystkie listy</string>
+    <string name="g_no_channels">Brak kanałów</string>
+    <string name="g_all_channels">Wszystkie kanały</string>
+    <string name="g_favorites">Ulubione</string>
+    <string name="g_first_hint">&lt;b&gt;Długie przytrzymanie OK&lt;/b&gt;: otwórz menu&lt;br&gt;&lt;b&gt;Lewo&lt;/b&gt;: pokaż grupy&lt;br&gt;&lt;b&gt;Długie przytrzymanie Lewo&lt;/b&gt;: przejdź do poprzednich programów</string>
+    <string name="g_long_back_hint">Dłużej przytrzymaj Powrót, aby powrócić do odtwarzacza</string>
+    <string name="g_select_all">Zaznacz wszystko</string>
+    <string name="g_deselect_all">Odznacz wszystko</string>
+    <string name="g_invert_sel">Odwróć zaznaczenie</string>
+    <string name="g_copy_verb">Kopiuj</string>
+    <string name="g_move">Przenieś</string>
+    <string name="g_copied">Kanały zostały skopiowane</string>
+    <string name="g_moved">Kanały zostały przeniesione</string>
+    <string name="g_pin_create">Aby ustawić kontrolę rodzicielską, ustal PIN</string>
+    <string name="g_no">Nie</string>
+    <string name="g_yes">Tak</string>
+    <string name="g_start_date">Data rozpoczęcia</string>
+    <string name="g_start_time">Czas rozpoczęcia</string>
+    <string name="g_duration">Czas trwania, h:min</string>
+    <string name="g_rec_scheduled">Nagrywanie zaplanowane</string>
+    <string name="g_remind">Przypomnij</string>
+    <string name="g_full_scan">Pełne skanowanie</string>
+    <string name="g_unassigned">Nieprzypisane kanały</string>
+    <string name="g_cancel">Anuluj</string>
+    <string name="g_two_or_more">Powinny istnieć 2 kanały lub więcej</string>
+    <string name="g_no_channel_in_group">Brak kanałów w bieżącej grupie</string>
+    <string name="g_no_catchup">Funkcja catch-up niedostępna</string>
+    <string name="g_no_info">Brak informacji</string>
+    <string name="g_back_live">Powrót na żywo</string>
+    <string name="g_off">Wyłączone</string>
+    <string name="g_repeat">Powtórz</string>
+    <string name="g_select_groups">Wybierz grupy</string>
+    <string name="g_on">Włączone</string>
+    <string name="g_apply">Zastosuj</string>
+    <string name="g_prog_desc">Opis programu</string>
+    <!-- player -->
+    <string name="mpv_failed">Nie udało się uruchomić mpv: %1$s</string>
+    <string name="ctl_pause">Pauza</string>
+    <string name="ctl_play">Odtwarzaj</string>
+    <string name="ctl_live">Na żywo</string>
+    <string name="ctl_channels">Kanały</string>
+    <string name="ctl_more">Więcej opcji</string>
+    <string name="ctl_next">Następny odcinek</string>
+    <string name="reload">Wczytaj strumień ponownie</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Zastosuj do wszystkich kanałów</string>
+    <string name="p_cc_note">Napisy mogą nie zawsze być obecne, pomimo dostępnych opcji</string>
+    <string name="p_cc_all">Pokaż napisy dla wszystkich kanałów, jeśli są dostępne</string>
+    <string name="p_cc_system">Ustawienia systemowe dla napisów</string>
+    <string name="p_cc_system_fail">Nie można otworzyć ustawień systemowych dla napisów</string>
+    <string name="p_cc">Napisy</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">Dźwięk stereo</string>
+    <string name="p_dv5_unsupported">Ten film jest w Dolby Vision profil 5, którego to urządzenie nie może wyświetlić.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Wersja alternatywna</string>
+    <string name="tk_cc">Napisy</string>
+    <string name="tk_commentary">Komentarz</string>
+    <string name="tk_supplementary">Materiały dodatkowe</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Dźwięk przestrzenny</string>
+    <string name="tk_surround_51">Dźwięk przestrzenny 5.1</string>
+    <string name="tk_surround_71">Dźwięk przestrzenny 7.1</string>
+    <string name="tk_unknown">Nieznany</string>
+    <string-array name="display_modes">
+        <item>Normalny</item>
+        <item>Wypełniony</item>
+        <item>Powiększony</item>
+        <item>Powiększenie - 2.35:1</item>
+        <item>Zredukowany</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Dodaj ekran</string>
+    <string name="mv_search_add">Wyszukaj i dodaj</string>
+    <string name="mv_change">Zmień kanał</string>
+    <string name="mv_pause">Pauza</string>
+    <string name="mv_play">Odtwarzaj</string>
+    <string name="mv_enlarge">Powiększ ekran</string>
+    <string name="mv_reduce">Zmniejsz ekran</string>
+    <string name="mv_fullscreen">Pełny ekran</string>
+    <string name="mv_remove">Usuń ekran</string>
+    <string name="mv_hint">Naciśnij OK, aby wyświetlić menu</string>
+    <string name="mv_limit">Twój dostawca może ograniczać liczbę jednoczesnych połączeń</string>
+    <string name="mv_exit">Naciśnij ponownie, aby wyjść</string>
+    <string name="p_error">Wystąpił błąd</string>
+    <string name="p_code">kod %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Ponawianie (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d min. pozostało</string>
+    <string name="p_sleep_on">Wyłącznik czasowy jest włączony</string>
+    <string name="p_sleep_off">Wyłącznik czasowy jest wyłączony</string>
+    <string name="live_other_source">Odtwarzanie z %1$s</string>
+    <string name="p_skip_intro">Pomiń czołówkę</string>
+    <string name="p_intro">Czołówka</string>
+    <string name="p_intro_start">Czołówka zaczyna się tutaj</string>
+    <string name="p_intro_end">Czołówka kończy się tutaj</string>
+    <string name="p_intro_clear">Zapomnij czołówkę tego serialu</string>
+    <string name="p_intro_note">Zaznaczona raz dla serialu, opcja „Pomiń czołówkę” pojawia się potem w każdym odcinku.</string>
+    <string name="p_intro_saved">Czołówka zapisana dla tego serialu</string>
+    <string name="p_still_q">Nadal oglądasz?</string>
+    <string name="p_still_sub">Kilka odcinków odtworzono pod rząd. Odtworzyć następny?</string>
+    <string name="p_still_continue">Kontynuuj</string>
+    <string name="p_still_stop">Zatrzymaj</string>
+    <string name="p_subs_online">Szukaj napisów online</string>
+    <string name="p_subs_searching">Szukanie napisów…</string>
+    <string name="p_subs_none">Nie znaleziono napisów</string>
+    <string name="p_subs_failed">Napisy niedostępne: %1$s</string>
+    <string name="p_subs_loaded">Dodano napisy</string>
+    <string name="p_subs_failed_engine">Ten odtwarzacz nie może dodać napisów</string>
+    <string name="p_skip_credits">Pomiń napisy końcowe</string>
+    <string name="p_skip_recap">Pomiń streszczenie</string>
+    <string name="p_skip_preview">Pomiń zapowiedź</string>
+    <string name="p_skip_commercial">Pomiń reklamę</string>
+    <string name="p_intro_share">Udostępnij ten znacznik w IntroDB</string>
+    <string name="p_intro_shared">Znacznik udostępniony w IntroDB, dziękujemy</string>
+    <string name="p_intro_share_failed">Nie udało się udostępnić znacznika: %1$s</string>
+    <string name="p_bg_audio">Tylko dźwięk / w tle</string>
+    <string name="p_bg_channel">Odtwarzanie</string>
+    <!-- vod -->
+    <string name="all">Wszystkie</string>
+    <string name="cast">Obsada: %1$s</string>
+    <string name="continue_watching">Kontynuuj oglądanie</string>
+    <string name="director">Reżyser: %1$s</string>
+    <string name="nothing_here">Nic tu nie ma</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Wszystkie filmy</string>
+    <string name="v_all_series">Wszystkie seriale</string>
+    <string name="v_no_movies">Brak filmów</string>
+    <string name="v_no_series">Brak seriali</string>
+    <string name="v_watch">Oglądaj</string>
+    <string name="v_watch_start">Odtwarzaj od początku</string>
+    <string name="v_resume">Wznów</string>
+    <string name="v_external">Otwórz w zewnętrznym odtwarzaczu</string>
+    <string name="v_trailer">Obejrzyj zwiastun</string>
+    <string name="v_trailer_failed">Nie udało się odtworzyć zwiastuna</string>
+    <string name="v_add_mylist">Dodaj do mojej listy</string>
+    <string name="v_remove_mylist">Usuń z mojej listy</string>
+    <string name="v_added_mylist">Dodano do mojej listy</string>
+    <string name="v_removed_mylist">Usunięto z mojej listy</string>
+    <string name="v_actors">Obsada:</string>
+    <string name="v_director">Reżyser:</string>
+    <string name="v_audio">Dźwięk:</string>
+    <string name="v_subs">Napisy:</string>
+    <string name="v_hm" formatted="false">%d godz. %d min</string>
+    <string name="v_season">Sezon</string>
+    <string name="v_hide_group">Ukryj grupę</string>
+    <string name="v_hide_group_q">Ukryć grupę?</string>
+    <string name="v_hide_group_sub">Będziesz mógł ponownie wyświetlić grupę w ustawieniach listy</string>
+    <string name="v_sort_playlist">Według kolejności na liście</string>
+    <string name="v_sort_name">Według nazwy</string>
+    <string name="v_sort_rating">Według oceny</string>
+    <string name="v_sort">Sortowanie</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d sezon</item>
+        <item quantity="few">%d sezony/ów</item>
+        <item quantity="many">%d sezony/ów</item>
+        <item quantity="other">%d sezony/ów</item>
+    </plurals>
+    <string name="v_new_episodes">Nowe odcinki</string>
+    <!-- search -->
+    <string name="search_hint">Kanały, programy, filmy, seriale…</string>
+    <string name="v_search">Szukaj</string>
+    <string name="v_search_speak">Powiedz, by wyszukać</string>
+    <string name="v_search_in">Szukaj: %1$s</string>
+    <string name="v_search_speak_in">Powiedz, by wyszukać: %1$s</string>
+    <string name="v_search_history">Historia wyszukiwania</string>
+    <string name="v_no_history">Brak historii</string>
+    <string name="v_clear_history_q">Wyczyścić historię?</string>
+    <string name="v_no_results">Nic nie znaleziono</string>
+    <string name="v_channels">Kanały</string>
+    <string name="v_programs">Programy</string>
+    <string name="v_movies">Filmy</string>
+    <string name="v_series">Seriale</string>
+    <string name="v_search_voice">Preferuj wyszukiwanie głosowe</string>
+    <string name="v_search_show_history">Pokaż historię wyszukiwania</string>
+    <string name="v_search_fav_first">Pokaż najpierw ulubione kanały</string>
+    <string name="v_search_past">Pokaż minione programy bez catch-up</string>
+    <string name="v_search_stay">Pozostań na ekranie wyszukiwania podczas przełączania kanałów</string>
+    <!-- lists -->
+    <string name="mylist">Moja lista</string>
+    <string name="mylist_added">Dodano do mojej listy</string>
+    <string name="mylist_removed">Usunięto z mojej listy</string>
+    <string name="mylist_toggle">Dodaj do / usuń z Mojej listy</string>
+    <string name="reminder">Przypomnienie</string>
+    <string name="reminders">Przypomnienia</string>
+    <string name="reminder_added">Przypomnienie dodane</string>
+    <string name="reminder_deleted">Przypomnienie usunięte</string>
+    <string-array name="reminder_actions">
+        <item>Oglądaj</item>
+        <item>Obejrzyj później</item>
+        <item>Odrzuć</item>
+    </string-array>
+    <string name="v_mylist">Moja lista</string>
+    <string name="v_history">Historia</string>
+    <string name="v_my_tv">Moje programy telewizyjne</string>
+    <string name="v_my_reminders">Moje przypomnienia</string>
+    <string name="v_my_movies">Moje filmy</string>
+    <string name="v_my_series">Moje seriale</string>
+    <string name="v_no_programs">Brak programów</string>
+    <string name="v_no_reminders">Brak przypomnień</string>
+    <string name="v_remind_before">Przypomnij przed rozpoczęciem programu, minuty</string>
+    <string name="v_delete_reminder_q">Usunąć przypomnienie?</string>
+    <string name="v_delete_program_q">Usunąć program?</string>
+    <string name="v_delete_all_programs_q">Usunąć wszystkie programy?</string>
+    <string name="v_remove_history">Usuń z historii</string>
+    <!-- recordings -->
+    <string name="remind">Przypomnij mi</string>
+    <string name="recordings">Nagrania</string>
+    <string name="record">Nagraj</string>
+    <string name="schedule_recording">Zaplanuj nagrywanie</string>
+    <string name="recording_scheduled">Nagrywanie zaplanowane</string>
+    <string name="recording_running">Trwa nagrywanie</string>
+    <string name="rec_scheduled">Zaplanowane</string>
+    <string name="rec_running">Nagrywanie</string>
+    <string name="rec_done">Gotowe</string>
+    <string name="rec_failed">Niepowodzenie</string>
+    <string name="rec_stop">Zatrzymaj nagrywanie</string>
+    <string name="v_no_recordings">Brak nagrań</string>
+    <string name="v_recordings">Nagrania</string>
+    <string name="v_rec_folder">Folder nagrań</string>
+    <string name="v_rec_before">Rozpocznij nagrywanie wcześniej, min</string>
+    <string name="v_rec_after">Zatrzymaj nagrywanie później, min</string>
+    <string name="v_delete_recording_q">Usunąć nagranie?</string>
+    <string name="v_stop_recording">Zatrzymaj nagrywanie</string>
+    <string name="v_cancel_recording">Anuluj nagrywanie</string>
+    <string name="v_cancel_recording_q">Anulować nagrywanie?</string>
+    <string name="v_stop">Zatrzymaj</string>
+    <string name="rec_warning">Nagrywanie może nie działać na wszystkich kanałach i może wymagać więcej niż jednego połączenia z serwerem. Możesz zmienić folder nagrań w ustawieniach.</string>
+    <string name="rec_warning_ok">Nagraj</string>
+    <string name="rec_until_end">Nagrywanie potrwa do końca programu</string>
+    <string name="rec_one_hour">Nagrywanie potrwa 1 godzinę</string>
+    <string name="conn_rec_warn">Nagrywanie zajmuje ostatnie wolne połączenie konta: odtwarzanie może się zatrzymać</string>
+    <!-- settings.general -->
+    <string name="autoplay">Uruchamiaj ostatni kanał przy starcie aplikacji</string>
+    <string name="st_general">Ogólne</string>
+    <string name="restore">Przywróć dane</string>
+    <string name="needs_android">Wymaga Androida %1$s</string>
+    <string name="t_boot_start">Uruchamiaj aplikację przy starcie Androida</string>
+    <string name="t_wake_start">Uruchamiaj aplikację po wybudzeniu z czuwania</string>
+    <string name="t_exit_confirm">Potwierdzaj wyjście ponownym naciśnięciem Powrót</string>
+    <string name="t_udp_proxy">UDP proxy (adres:port)</string>
+    <string name="t_backup">Kopia zapasowa danych</string>
+    <string name="f_no_folders">Brak folderów</string>
+    <string name="t_pip_home">Przełącz w tryb obraz-w-obrazie po naciśnięciu przycisku Dom</string>
+    <string name="fp_storage">Pamięć wewnętrzna</string>
+    <string name="fp_backup_desc">Wybierz folder do zapisu kopii zapasowej</string>
+    <string name="fp_restore_desc">Wybierz plik kopii zapasowej do przywrócenia</string>
+    <string name="fp_rec_desc">Wybierz folder, w którym chcesz zapisać nagrania</string>
+    <string name="fp_restricted">Dostęp do systemu plików może być ograniczony. Można też użyć opcji Selektor systemowy.</string>
+    <string name="fp_restricted_backup">Dostęp do systemu plików może być ograniczony. Plik kopii zapasowej można też otworzyć za pomocą opcji Selektor systemowy lub Menedżer plików.</string>
+    <string name="fp_save">Zapisz</string>
+    <string name="fp_select">Wybierz</string>
+    <string name="fp_system">Selektor systemowy</string>
+    <string name="fp_no_system">Nie znaleziono Selektora systemowego</string>
+    <string name="fp_no_files">Brak plików</string>
+    <string name="bk_creating">Tworzenie kopii zapasowej…</string>
+    <string name="bk_created">Kopia zapasowa utworzona</string>
+    <string name="bk_failed">Błąd podczas tworzenia kopii zapasowej</string>
+    <string name="rs_question">Przywrócić dane?</string>
+    <string name="rs_message">Twoje aktualne dane oraz ustawienia zostaną zastąpione danymi z pliku kopii zapasowej. Aplikacja zostanie uruchomiona ponownie w celu zakończenia procesu przywracania.</string>
+    <string name="rs_restore">Przywróć</string>
+    <string name="rs_restoring">Przywracanie danych…</string>
+    <string name="rs_done">Przywrócono dane</string>
+    <string name="rs_failed">Błąd podczas przywracania danych</string>
+    <string name="rs_file">Plik kopii zapasowej</string>
+    <string name="rs_file_desc">Wprowadź adres do pliku kopii zapasowej, na przykład z Dropbox lub Google Drive, lub wybierz lokalny plik.</string>
+    <string name="rs_local">Wybierz lokalną kopię zapasową</string>
+    <string name="t_home_rows">Rzędy na ekranie głównym Android TV</string>
+    <string name="t_home_rows_sub">Ulubione, ostatnio oglądane kanały i niedokończone filmy</string>
+    <string name="fp_setup_smb">Ustawienia SMB</string>
+    <string name="fp_setup_sftp">Ustawienia SFTP</string>
+    <string name="fp_delete_storage_q">Usunąć pamięć/dysk?</string>
+    <string name="net_server_name">Nazwa serwera</string>
+    <string name="net_share">Udział</string>
+    <string name="net_domain">Domena</string>
+    <string name="net_folder">Folder</string>
+    <string name="net_port">Port</string>
+    <string name="net_use_key">Zaloguj się kluczem aplikacji</string>
+    <string name="net_show_key">Klucz aplikacji</string>
+    <string name="net_key_desc">Aby logować się tym kluczem, dodaj ten wiersz do pliku ~/.ssh/authorized_keys swojego konta na serwerze.</string>
+    <string name="net_test">Testuj połączenie</string>
+    <string name="net_testing">Łączenie…</string>
+    <string name="net_ok">Połączono pomyślnie</string>
+    <string name="net_failed">Nie udało się połączyć: %1$s</string>
+    <string name="net_unreachable">Nie można połączyć się z %1$s</string>
+    <string name="net_host_key_q">Zaufać temu serwerowi?</string>
+    <string name="net_host_key">Serwer przedstawia ten klucz %1$s:\n%2$s\nZaufaj mu tylko wtedy, gdy jest to klucz twojego serwera.</string>
+    <string name="net_host_key_changed">Uwaga: klucz tego serwera się zmienił. Teraz przedstawia ten klucz %1$s:\n%2$s\nKtoś może przechwytywać połączenie. Zaufaj nowemu kluczowi tylko wtedy, gdy wiesz, że klucz serwera został zmieniony.</string>
+    <string name="net_trust">Zaufaj</string>
+    <string name="t_pip_leave">Obraz w obrazie po wyjściu z aplikacji</string>
+    <string name="t_bg_audio">Odtwarzaj dźwięk w tle</string>
+    <string name="t_bg_audio_sub">Gdy aplikacja jest ukryta lub ekran wyłączony</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Funkcja Catch-up</string>
+    <string name="t_stalker_settings">Parametry Stalker Portal</string>
+    <string name="delete_playlist_q">Usunąć listę?</string>
+    <string name="delete_playlist_sub">Wszystkie kanały z tej listy nie będą już dostępne</string>
+    <string name="t_update_all">Aktualizuj wszystkie listy</string>
+    <string name="t_pl_sort">Sortowanie list</string>
+    <string name="t_pl_reorder">Zmień kolejność list</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d źródło</item>
+        <item quantity="few">%d źródeł/ła</item>
+        <item quantity="many">%d źródeł/ła</item>
+        <item quantity="other">%d źródeł/ła</item>
+    </plurals>
+    <string name="t_xtream_settings">Ustawienia Xtream Codes</string>
+    <string name="t_manage_groups">Zarządzaj grupami</string>
+    <string name="t_update_playlist">Zaktualizuj listę</string>
+    <string name="t_delete_playlist">Usuń listę</string>
+    <string name="t_cu_type">Typ</string>
+    <string name="t_cu_days">Liczba dni wstecz</string>
+    <string name="t_cu_offset">Przesunięcie czasowe rozpoczęcia, h:min:sec</string>
+    <string name="t_output_format">Format wyjściowy</string>
+    <string name="t_expiry">Data wygaśnięcia</string>
+    <string name="acc_expired">Konto wygasło %1$s</string>
+    <string name="acc_expires">Konto wygasa %1$s</string>
+    <string name="acc_status">Stan konta: %1$s</string>
+    <string name="t_reorder_groups">Zmień kolejność grup</string>
+    <string name="t_show_all_groups">Pokaż wszystkie grupy</string>
+    <string name="t_hide_all_groups">Ukryj wszystkie grupy</string>
+    <string name="t_show_new_groups">Pokaż nowo dodane grupy</string>
+    <string-array name="catchup_types">
+        <item>Brak</item>
+        <item>Automatyczne</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Zaktualizuj przewodnik</string>
+    <string name="t_manage_sources">Zarządzaj źródłami</string>
+    <string name="t_sources_priority">Zmień priorytet dla źródeł</string>
+    <string name="t_epg_priority">Priorytet dla źródeł przewodnika TV</string>
+    <string name="t_assigned_sources">Przypisane źródła</string>
+    <string name="t_unassigned_sources">Nieprzypisane źródła</string>
+    <string name="t_default_named">Domyślne (%1$s)</string>
+    <string name="t_default_src">(domyślne)</string>
+    <string name="t_add_source">Dodaj źródło</string>
+    <string name="t_epg_sources_note">Źródła przewodnika TV należy przypisać w ustawieniach listy</string>
+    <string name="t_source_name">Nazwa źródła</string>
+    <string name="t_time_offset">Przesunięcie czasowe, h:min</string>
+    <string name="t_default_source">Domyślne źródło</string>
+    <string name="t_delete_source">Usuń źródło</string>
+    <string name="t_cannot_delete_default">Nie można usunąć przewodnika dostarczanego z listą</string>
+    <string name="t_epg_past_days">Dni wstecz zachowywane w przewodniku</string>
+    <string name="t_store_desc">Zapisuj opisy programów</string>
+    <string name="t_epg_on_playlist">Aktualizuj przy zmianie list</string>
+    <string name="t_clear_epg">Wyczyść przewodnik</string>
+    <string name="t_last_update">Stan ostatniej aktualizacji</string>
+    <string name="t_epg_status">Przewodnik TV zaktualizowany dla %1$d kanałów, dnia %2$s</string>
+    <string name="t_no_guide">Kanały bez przewodnika</string>
+    <string name="t_no_guide_none">Wszystkie kanały mają przewodnik</string>
+    <!-- settings.appearance -->
+    <string name="layout">Układ</string>
+    <string-array name="layouts">
+        <item>Automatyczny</item>
+        <item>TV</item>
+        <item>Mobilny</item>
+    </string-array>
+    <string name="t_pl_group_all">Grupuj kanały według list</string>
+    <string name="t_logos">Logo</string>
+    <string name="t_language">Język</string>
+    <string name="t_text_size">Rozmiar tekstu</string>
+    <string name="t_theme_colors">Kolor motywu</string>
+    <string name="t_ui_alpha">Przezroczystość interfejsu użytkownika, %</string>
+    <string name="t_system">Systemu</string>
+    <string-array name="text_sizes">
+        <item>Mała</item>
+        <item>Średnia</item>
+        <item>Duża</item>
+        <item>Bardzo duża</item>
+    </string-array>
+    <string name="t_bg_color">Kolor tła</string>
+    <string name="t_highlight_color">Kolor akcentu</string>
+    <string name="t_selected_text_color">Kolor zaznaczenia</string>
+    <string name="t_channel_sort">Sortowanie kanałów</string>
+    <string name="t_preview">Podgląd</string>
+    <string name="t_name_editor">Edytor nazw kanałów</string>
+    <string name="t_show_numbers">Pokaż numery kanałów</string>
+    <string name="t_show_names">Pokaż nazwy kanałów</string>
+    <string name="t_two_line_names">Nazwy kanałów w dwóch wierszach</string>
+    <string name="t_show_catchup_icon">Pokaż ikonę catch-up na liście kanałów</string>
+    <string name="t_highlight_current_channel">Wyróżnij bieżący kanał innym kolorem</string>
+    <string name="t_two_line_titles">Tytuły programów w dwóch wierszach</string>
+    <string name="t_highlight_now">Wyróżnij bieżące programy</string>
+    <string name="t_highlight_progress_only">Wyróżnij tylko postęp</string>
+    <string name="t_now_indicator">Pokaż wskaźnik bieżącej godziny</string>
+    <string name="t_animated_scroll">Animowane przewijanie kanałów</string>
+    <string name="t_stay_on_guide">Pozostań w przewodniku TV przy zmianie kanału w trybie nakładki</string>
+    <string name="t_back_to_now">Przycisk Powrót wraca do bieżących programów</string>
+    <string name="t_keep_time">Zachowaj godzinę przy zmianie kanału</string>
+    <string name="t_info_panel">Panel informacyjny</string>
+    <string name="t_history_recent">Historia / ostatnie kanały</string>
+    <string name="t_menu">Menu</string>
+    <string name="t_clock">Zegar</string>
+    <string name="t_panels_timeout">Limit czasu wyświetlania paneli, sekundy</string>
+    <string name="t_black_on_zap">Pokaż czarny ekran przy przełączaniu kanałów</string>
+    <string name="t_highlight_now_color">Wyróżnij bieżące programy kolorem</string>
+    <string name="t_dim_past">Przyciemnij minione programy</string>
+    <string name="t_overlay_mode">Tryb nakładki</string>
+    <string name="t_show_programs">Pokaż programy</string>
+    <string name="t_show_description">Pokaż opis programu</string>
+    <string name="t_autoplay_channels">Odtwarzaj kanały automatycznie</string>
+    <string name="t_stay_on_list">Pozostań na liście przy zmianie kanału</string>
+    <string name="t_preview_mode">Tryb podglądu</string>
+    <string name="t_animated_transition">Animowane przejście</string>
+    <string name="t_info_on_zap">Pokaż panel informacyjny na dole przy zmianie kanału</string>
+    <string name="t_show_time">Pokaż godzinę</string>
+    <string name="t_show_date">Pokaż datę na zegarze</string>
+    <string name="t_show_playlist_group">Pokaż nazwę listy i grupy</string>
+    <string name="t_desc_on_zap_only">Pokaż opis tylko przy zmianie kanału</string>
+    <string name="t_media_props">Pokaż właściwości odtwarzanego materiału</string>
+    <string name="t_resolution_labels">Pokaż rozdzielczość wideo zamiast etykiet</string>
+    <string name="t_history_days">Dni historii</string>
+    <string name="t_history_delay">Opóźnienie przed dodaniem do historii, s</string>
+    <string name="t_show_current_programs">Pokaż bieżące programy</string>
+    <string name="t_past_without_catchup">Pokaż minione programy bez catch-up</string>
+    <string name="t_recent_count">Liczba ostatnich kanałów</string>
+    <string name="t_recent_delay">Opóźnienie przed dodaniem do ostatnio oglądanych kanałów, sekundy</string>
+    <string name="t_reorder_buttons">Zmień kolejność przycisków</string>
+    <string name="t_visible_buttons">Widoczne przyciski</string>
+    <string name="t_hidden_buttons">Ukryte przyciski</string>
+    <string name="t_position">Pozycja</string>
+    <string name="t_ui_alpha_short">Przezroczystość</string>
+    <string name="t_cat_all_playlists">Pokaż kategorię „Wszystkie listy”</string>
+    <string name="t_cat_favorites">Pokaż kategorię „Ulubione”</string>
+    <string name="t_cat_all_channels">Pokaż kategorię „Wszystkie kanały”</string>
+    <string name="t_fuzzy_logo_match">Nieścisłe dopasowanie plików logo</string>
+    <string name="t_clear_logo_cache">Wyczyść pamięć podręczną logo</string>
+    <string name="t_white">Biały</string>
+    <string-array name="channel_sort">
+        <item>Kolejność na liście</item>
+        <item>Według nazwy</item>
+        <item>Według numeru</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Górny prawy</item>
+        <item>Górny lewy</item>
+        <item>Dolny prawy</item>
+        <item>Dolny lewy</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Niska</item>
+        <item>Średnia</item>
+        <item>Wysoka</item>
+    </string-array>
+    <string name="t_logos_priority_note">Wybierz, czy preferujesz logo z list, logo z folderu lokalnego czy logo z przewodnika TV. Możesz nadpisać priorytet dla logo dla poszczególnych list w ustawieniach listy</string>
+    <string name="t_logos_cache_cleared">Pamięć podręczna logo wyczyszczona</string>
+    <string name="t_clean_names">Oczyść nazwy kanałów</string>
+    <string name="t_clean_names_sub">Bez przedrostków kraju i oznaczeń jakości: „FR| TF1 FHD” wyświetla się jako „TF1”</string>
+    <!-- settings.player -->
+    <string name="buffer">Maksymalny bufor</string>
+    <string name="exo_fallback">Przełącz na mpv, gdy ExoPlayer nie może zdekodować</string>
+    <string name="player_engine">Odtwarzacz wideo</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Dopasuj</item>
+        <item>Wypełnij (przytnij)</item>
+        <item>Rozciągnij</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Buforowanie przed odtwarzaniem</string>
+    <string name="rebuffer">Buforowanie po zacięciu</string>
+    <string name="st_buffer">Buforowanie</string>
+    <string name="afr">Automatyczna liczba klatek (AFR)</string>
+    <string name="t_buffer">Bufor</string>
+    <string name="t_hardware">Sprzętowy</string>
+    <string name="t_software">Programowy</string>
+    <string name="t_audio_decoder">Dekoder dźwięku</string>
+    <string name="t_video_decoder">Dekoder wideo</string>
+    <string name="t_surround">Domyślnie wybieraj ścieżkę z dźwiękiem przestrzennym</string>
+    <string name="t_passthrough">Przekazywanie dźwięku</string>
+    <string name="t_tunneling">Odtwarzanie tunelowane</string>
+    <string name="t_external_player">Użyj zewnętrznego odtwarzacza</string>
+    <string name="t_time_jumps">Przeskoki czasowe</string>
+    <string-array name="buffer_presets">
+        <item>Brak</item>
+        <item>Mały</item>
+        <item>Średni</item>
+        <item>Duży</item>
+        <item>Bardzo duży</item>
+    </string-array>
+    <string name="t_buffer_note">Rozmiar bufora określa, ile wideo trzeba pobrać przed rozpoczęciem odtwarzania. Zwiększ go, jeśli buforowanie występuje często. Może to spowolnić przełączanie kanałów.</string>
+    <string name="t_audio_dec_note">Wypróbuj programowy dekoder dźwięku, jeśli masz problemy ze sprzętowym.</string>
+    <string name="t_video_dec_note">Wypróbuj programowy dekoder wideo, jeśli masz problemy ze sprzętowym.</string>
+    <string name="t_afr_live">Włącz AFR dla telewizji na żywo</string>
+    <string name="t_afr_vod">Włącz AFR dla VOD</string>
+    <string name="t_afr_refresh">Zmieniaj częstotliwość odświeżania ekranu</string>
+    <string name="t_afr_5060">Zmieniaj częstotliwość odświeżania tylko dla 50/60 FPS</string>
+    <string name="t_afr_resolution">Zmieniaj rozdzielczość ekranu</string>
+    <string name="t_afr_delay">Opóźnienie przed przełączeniem, sekundy</string>
+    <string name="t_afr_note">Włącz, jeśli chcesz, aby częstotliwość odświeżania telewizora dopasowywała się do strumienia wideo. Odtwarzanie może być płynniejsze. Niektóre urządzenia nie są zgodne.</string>
+    <string name="t_jump_bar_back">Przeskok na pasku postępu (wstecz)</string>
+    <string name="t_jump_bar_fwd">Przeskok na pasku postępu (naprzód)</string>
+    <string name="t_jump_rw">Przeskok przyciskiem RW</string>
+    <string name="t_jump_ff">Przeskok przyciskiem FF</string>
+    <string name="t_n_min">%1$d min.</string>
+    <string name="t_n_sec">%1$d sek.</string>
+    <string-array name="external_player">
+        <item>Nie</item>
+        <item>Tak</item>
+        <item>Tylko VOD</item>
+    </string-array>
+    <string name="t_live_failover">Ten sam kanał z innej playlisty</string>
+    <string name="t_live_failover_sub">Gdy kanał nadal nie działa po ponownych próbach</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Opcje przewijania w odtwarzaczu</string>
+    <string name="t_rc_rwff">Użyj RW/FF/Pauza do przewijania/pauzowania podczas oglądania materiału catch-up</string>
+    <string name="t_rc_rw_live">Użyj RW, aby przewinąć transmisję na żywo z catch-up</string>
+    <string name="t_rc_lr">Użyj Lewo/Prawo do przewijania podczas oglądania materiału catch-up</string>
+    <string name="t_rc_left_live">Użyj Lewo, aby przewinąć transmisję na żywo z catch-up</string>
+    <string name="t_rc_ud">Użyj Dół/Góra do przewijania podczas oglądania materiału catch-up</string>
+    <string name="t_rc_down_live">Użyj Dół, aby przewinąć transmisję na żywo z catch-up</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">OK (długie)</string>
+    <string name="km_k_back">Powrót</string>
+    <string name="km_k_long_back">Powrót (długie)</string>
+    <string name="km_k_left">Lewo</string>
+    <string name="km_k_long_left">Lewo (długie)</string>
+    <string name="km_k_right">Prawo</string>
+    <string name="km_k_long_right">Prawo (długie)</string>
+    <string name="km_k_up">Góra</string>
+    <string name="km_k_long_up">Góra (długie)</string>
+    <string name="km_k_down">Dół</string>
+    <string name="km_k_long_down">Dół (długie)</string>
+    <string name="km_k_ch_up">P+ (Pg+/Ch+)</string>
+    <string name="km_k_ch_down">P- (Pg-/Ch-)</string>
+    <string name="km_k_vol_up">Zwiększ głośność</string>
+    <string name="km_k_vol_down">Zmniejsz głośność</string>
+    <string name="km_k_mute">Wycisz</string>
+    <string name="km_k_menu">Menu</string>
+    <string name="km_k_long_menu">Menu (długie)</string>
+    <string name="km_k_play">Odtwarzaj/Pauza</string>
+    <string name="km_k_long_play">Odtwarzaj/Pauza (długie)</string>
+    <string name="km_k_stop">Zatrzymaj</string>
+    <string name="km_k_rw">Przewiń do tyłu (RW)</string>
+    <string name="km_k_ff">Przewiń do przodu (FF)</string>
+    <string name="km_k_record">Nagraj</string>
+    <string name="km_k_backspace">Backspace</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Przewodnik</string>
+    <string name="km_k_red">Czerwony</string>
+    <string name="km_k_green">Zielony</string>
+    <string name="km_k_yellow">Żółty</string>
+    <string name="km_k_blue">Niebieski</string>
+    <string name="km_restore">Przywróć domyślne</string>
+    <string name="km_a_ignore">Ignoruj</string>
+    <string name="km_a_watch">Oglądaj kanał</string>
+    <string name="km_a_watch_start">Oglądaj od początku</string>
+    <string name="km_a_external">Otwórz w zewnętrznym odtwarzaczu</string>
+    <string name="km_a_menu">Pokaż menu</string>
+    <string name="km_a_groups">Pokaż grupy</string>
+    <string name="km_a_desc">Pokaż opis programu</string>
+    <string name="km_a_prev_progs">Przewiń do poprzednich programów</string>
+    <string name="km_a_next_progs">Przewiń do następnych programów</string>
+    <string name="km_a_page_up">Przewiń stronę kanałów w górę</string>
+    <string name="km_a_page_down">Przewiń stronę kanałów w dół</string>
+    <string name="km_a_search">Szukaj</string>
+    <string name="km_a_settings">Ustawienia</string>
+    <string name="km_a_ch_options">Opcje kanału</string>
+    <string name="km_a_group_options">Opcje grupy</string>
+    <string name="km_a_movies">Filmy</string>
+    <string name="km_a_series">Seriale</string>
+    <string name="km_a_recordings">Nagrania</string>
+    <string name="km_a_custom_rec">Nagrywanie niestandardowe</string>
+    <string name="km_a_mylist">Moja lista</string>
+    <string name="km_a_fav">Zmień status Ulubionego kanału</string>
+    <string name="km_a_fav_manage">Zarządzaj Ulubionymi</string>
+    <string name="km_a_lock_manage">Zarządzaj blokowaniem</string>
+    <string name="km_a_vis_manage">Zarządzaj widocznością</string>
+    <string name="km_a_reorder">Zmień kolejność kanałów</string>
+    <string name="km_a_copy">Kopiuj kanały</string>
+    <string name="km_a_to_player">Wróć do odtwarzacza</string>
+    <string name="km_a_to_now">Wróć do bieżących programów</string>
+    <string name="km_a_back">Wróć</string>
+    <string name="km_a_exit">Wyjdź</string>
+    <string name="km_a_guide_ov">Pokaż przewodnik TV w trybie nakładki</string>
+    <string name="km_a_guide_groups_ov">Pokaż grupy przewodnika TV w trybie nakładki</string>
+    <string name="km_a_guide_pv">Pokaż przewodnik TV w trybie podglądu</string>
+    <string name="km_a_guide_groups_pv">Pokaż grupy przewodnika TV w trybie podglądu</string>
+    <string name="km_a_list_ov">Pokaż listę kanałów w trybie nakładki</string>
+    <string name="km_a_list_groups_ov">Pokaż grupy list kanałów w trybie nakładki</string>
+    <string name="km_a_list_pv">Pokaż listę kanałów w trybie podglądu</string>
+    <string name="km_a_list_groups_pv">Pokaż grupy list kanałów w trybie podglądu</string>
+    <string name="km_a_info_ctrl">Pokaż panel informacyjny i panel kontrolny</string>
+    <string name="km_a_info">Pokaż panel informacyjny</string>
+    <string name="km_a_ctrl">Pokaż panel kontrolny</string>
+    <string name="km_a_next_ch">Przełącz na następny kanał</string>
+    <string name="km_a_prev_ch">Przełącz na poprzedni kanał</string>
+    <string name="km_a_recent_ch">Przełącz na poprzednio oglądany kanał</string>
+    <string name="km_a_info_next">Pokaż panel informacyjny dla następnego kanału</string>
+    <string name="km_a_info_prev">Pokaż panel informacyjny dla poprzedniego kanału</string>
+    <string name="km_a_press_ok">Naciśnij OK, aby przełączyć na kanał</string>
+    <string name="km_a_vol_up">Zwiększ głośność</string>
+    <string name="km_a_vol_down">Zmniejsz głośność</string>
+    <string name="km_a_mute">Wycisz głośność</string>
+    <string name="km_a_play_pause">Odtwarzaj/Pauza</string>
+    <string name="km_a_stop">Zatrzymaj odtwarzanie</string>
+    <string name="km_a_restart">Uruchom ponownie bieżący program</string>
+    <string name="km_a_live">Przejdź do transmisji na żywo</string>
+    <string name="km_a_history">Historia</string>
+    <string name="km_a_rec">Rozpocznij/zatrzymaj nagrywanie</string>
+    <string name="km_a_multiview">Wiele widoków</string>
+    <string name="km_a_pip">Obraz-w-obrazie</string>
+    <string name="km_a_video_tracks">Ścieżki wideo</string>
+    <string name="km_a_audio_tracks">Ścieżki dźwiękowe</string>
+    <string name="km_a_audio_offset">Przesunięcie dźwięku</string>
+    <string name="km_a_subtitles">Napisy</string>
+    <string name="km_a_display">Tryb wyświetlania</string>
+    <string name="km_a_sleep">Wyłącznik czasowy</string>
+    <string name="km_restore_q">Przywrócić domyślne?</string>
+    <string name="km_restore_msg">Stracisz swoje ustawienia dla pilota</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Wprowadź PIN</string>
+    <string name="pin_wrong">Błędny PIN. Spróbuj ponownie.</string>
+    <string name="pin_new">Wprowadź nowy PIN</string>
+    <string name="t_change_pin">Zmień kod PIN</string>
+    <string name="t_pin_method">Sposób wprowadzania PIN</string>
+    <string name="t_keyboard">Klawiatura</string>
+    <string name="t_pin_keep">Nie wymagaj PINu po odblokowaniu</string>
+    <string name="t_pin_only_channels">Nie wymagaj tylko dla kanałów</string>
+    <string name="t_pin_required_for">PIN wymagany dla</string>
+    <string name="t_pin_playlists">Ustawienia | Listy kanałów</string>
+    <string name="t_pin_epg">Ustawienia | Przewodnik TV</string>
+    <string-array name="pin_keep">
+        <item>Zawsze wymagaj</item>
+        <item>Do przełączenia na niezablokowany kanał</item>
+        <item>Do następnego uruchomienia aplikacji</item>
+    </string-array>
+    <string name="pin_current">Wprowadź aktualny PIN</string>
+    <string name="pin_confirm">Potwierdź PIN</string>
+    <string name="pin_mismatch">PIN nie pasuje. Spróbuj ponownie.</string>
+    <string name="pin_blocked">Wprowadziłeś nieprawidłowy PIN 5 razy. Spróbuj ponownie za %d sekund.</string>
+    <string name="t_pin_picker">Selektor</string>
+    <string name="p_channel_options">Opcje kanału</string>
+    <string name="p_group_options">Opcje grupy</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Nagrywanie</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Pokaż najpierw ulubione kanały</string>
+    <string name="t_search_history">Pokaż historię wyszukiwania</string>
+    <string name="t_search_past">Pokaż minione programy bez catch-up</string>
+    <string name="t_voice_search">Preferuj wyszukiwanie głosowe</string>
+    <string name="t_default_action">Domyślna akcja</string>
+    <string name="t_popup_timeout">Limit czasu wyświetlania okienka z powiadomieniem, sekundy</string>
+    <string name="t_wake_sleep">Wyjdź z trybu uśpienia</string>
+    <string name="t_vod_next">Autoodtwarzanie następnego odcinka</string>
+    <string name="t_search_stay">Pozostań na ekranie wyszukiwania podczas przełączania kanałów</string>
+    <string name="t_still_watching">Pytaj „Nadal oglądasz?” po 3 odcinkach</string>
+    <string name="t_api_keys">Klucze API</string>
+    <string name="t_api_keys_note">Opcjonalne i wyłączone, dopóki puste. Z własnym kluczem TMDB, OMDb lub OpenSubtitles otwierane tytuły są tam wyszukiwane, aby uzupełnić brakujące informacje i znaleźć napisy.</string>
+    <string name="t_auto_skip">Automatycznie pomijaj czołówki, streszczenia i zapowiedzi</string>
+    <string name="t_online_segments">Szukaj online fragmentów do pominięcia (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Wersja</string>
+    <string name="a_auto_update">Automatyczna aktualizacja aplikacji</string>
+    <string name="a_privacy">Polityka prywatności</string>
+    <string name="a_device_name">Nazwa urządzenia</string>
+    <string name="a_license">Licencja</string>
+    <string name="a_author">Autor</string>
+    <!-- wizard -->
+    <string name="wz_type">Typ listy</string>
+    <string name="wz_next">Dalej</string>
+    <string name="wz_back">Poprzedni</string>
+    <string name="wz_server">Adres serwera</string>
+    <string name="wz_include_live">Zawiera kanały TV</string>
+    <string name="wz_include_vod">Zawiera VOD</string>
+    <string name="wz_m3u_address">Adres listy</string>
+    <string name="wz_loading">Przetwarzanie…</string>
+    <string name="wz_failed">Błąd</string>
+    <string name="wz_loaded">Lista gotowa</string>
+    <string name="wz_channels">Kanałów: %1$d</string>
+    <string name="wz_movies">Filmy: %1$d</string>
+    <string name="wz_series">Seriale: %1$d</string>
+    <string name="wz_name">Nazwa listy</string>
+    <string name="wz_apply">Zastosuj</string>
+    <string name="wz_m3u">Lista M3U</string>
+    <string name="wz_enter_url">Wprowadź adres</string>
+    <string name="wz_paste">Wklej ze schowka</string>
+    <string name="wz_paste_playlist_url">Wklej adres URL listy</string>
+    <string name="wz_paste_playlist_url_sub">Możesz zmienić adres listy, jeśli ma podobny format</string>
+    <string name="wz_use_default_source">Użyj domyślnego źródła</string>
+    <string name="wz_tv_list">Lista TV</string>
+    <string name="wz_vod_list">Lista VOD (bez kanałów TV)</string>
+    <string name="wz_local">Wybierz lokalną listę</string>
+    <string name="wz_failed_sub">Wystąpił błąd podczas przetwarzania listy. Upewnij się, że wprowadziłeś prawidłowe dane i sprawdź swoje połączenie internetowe.</string>
+    <string name="wz_epg_url">Adres EPG</string>
+    <string name="wz_epg_sub">Wprowadź adres URL przewodnika TV dla tej listy, jeśli go znasz. Możesz go później dodać lub zmienić w ustawieniach. Tylko format XMLTV jest wspierany.</string>
+    <string name="wz_continue">Dalej</string>
+    <string name="wz_m3u_desc">Link do playlisty lub plik z tego urządzenia</string>
+    <string name="wz_xtream_desc">Serwer, nazwa użytkownika i hasło od dostawcy</string>
+    <string name="wz_stalker_desc">Adres portalu i adres MAC dekodera</string>
+    <string name="wz_jellyfin_desc">Twoje filmy i seriale z serwera Jellyfin</string>
+    <string name="wz_required">Wymagane</string>
+    <string name="wz_pick_one">Wybierz co najmniej jedno</string>
+    <string name="wz_m3u_or_file">Wpisz adres lub wybierz plik</string>
+    <string name="wz_step">Krok %1$d z %2$d</string>
+    <string name="wz_show_password">Pokaż hasło</string>
+    <string name="wz_hide_password">Ukryj hasło</string>
+    <string name="wz_clear">Wyczyść</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Aby aplikacja działała poprawnie, zezwól %s na dostęp do wszystkich plików</string>
+    <string name="r_watch_later">Obejrzyj później</string>
+    <string name="r_dismiss">Odrzuć</string>
+    <string name="dont_show_again">Nie pokazuj ponownie</string>
+    <string name="exact_alarms_q">Aby aplikacja działała poprawnie, zezwól Teluma na ustawianie alarmów i przypomnień</string>
+    <string name="overlay_q">Aby aplikacja działała poprawnie, zezwól na wyświetlanie Teluma nad innymi aplikacjami</string>
+    <!-- sport -->
+    <string name="sport">Sport</string>
+    <string name="sp_all">Wszystkie sporty</string>
+    <string name="sp_my_teams">Moje drużyny</string>
+    <string name="sp_scores_yesterday">Wczorajsze wyniki</string>
+    <string name="sp_scores_today">Dzisiejsze wyniki</string>
+    <string name="sp_scores_tomorrow">Jutrzejsze mecze</string>
+    <string name="sp_live">Na żywo</string>
+    <string name="sp_later">Później dzisiaj</string>
+    <string name="sp_in_guide">W przewodniku TV</string>
+    <string name="sp_others">Inne</string>
+    <string name="sp_scores">Wyniki</string>
+    <string name="sp_football">Piłka nożna</string>
+    <string name="sp_rugby">Rugby</string>
+    <string name="sp_tennis">Tenis</string>
+    <string name="sp_motor">Sporty motorowe</string>
+    <string name="sp_basketball">Koszykówka</string>
+    <string name="sp_hockey">Hokej na lodzie</string>
+    <string name="sp_american_football">Futbol amerykański</string>
+    <string name="sp_baseball">Baseball</string>
+    <string name="sp_cycling">Kolarstwo</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Sporty walki</string>
+    <string name="sp_handball">Piłka ręczna</string>
+    <string name="sp_volleyball">Siatkówka</string>
+    <string name="sp_athletics">Lekkoatletyka</string>
+    <string name="sp_winter">Sporty zimowe</string>
+    <string name="sp_other">Inne sporty</string>
+    <string name="sp_l_f1">Formuła 1</string>
+    <string name="sp_l_tests">Mecze testowe rugby</string>
+    <string name="sp_l_rwc">Puchar Świata w rugby</string>
+    <string name="sp_showing">TRANSMITUJE</string>
+    <string name="sp_maybe">MOŻE</string>
+    <string name="sp_no_channel">Nie znaleziono kanału</string>
+    <string name="sp_showing_on">Transmituje: %s</string>
+    <string name="sp_maybe_on">Może: %s</string>
+    <string name="sp_no_channel_long">Wygląda na to, że żaden z twoich kanałów nie pokazuje tego meczu.</string>
+    <string name="sp_final">Koniec</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Brak sportu w przewodniku TV do końca dnia</string>
+    <string name="sp_empty_mine">Nic dla twoich drużyn. Obserwuj drużynę z poziomu jej meczu (długie OK) lub w Ustawienia › Sport.</string>
+    <string name="sp_empty_scores">Brak meczów w twoich ligach tego dnia</string>
+    <string name="sp_scores_failed">Nie udało się zaktualizować niektórych wyników</string>
+    <string name="sp_loading">Wczytywanie…</string>
+    <string name="sp_watch_on">Oglądaj na %s</string>
+    <string name="sp_follow">Obserwuj %s</string>
+    <string name="sp_unfollow">Przestań obserwować %s</string>
+    <string name="sp_followed">Obserwujesz %s</string>
+    <string name="sp_unfollowed">Już nie obserwujesz %s</string>
+    <string name="sp_channels">Kanały</string>
+    <string name="sp_settings_scores">Wyniki i terminarze z internetu</string>
+    <string name="sp_settings_privacy">Pobiera z ESPN publiczne wyniki i terminarze wybranych lig, od wczoraj do jutra, tylko gdy ekran Sport jest wyświetlany. ESPN widzi wtedy twój adres IP, wersję aplikacji oraz przeglądane ligi i dni. Żadne informacje o twoich listach ani kanałach nie są wysyłane.</string>
+    <string name="sp_settings_leagues">Ligi</string>
+    <string name="sp_settings_leagues_n">Wybrano: %d</string>
+    <string name="sp_settings_teams">Ulubione drużyny</string>
+    <string name="sp_settings_teams_none">Brak</string>
+    <string name="sp_settings_add_team">Dodaj drużynę</string>
+    <string name="sp_settings_team_name">Nazwa drużyny, tak jak w przewodnikach TV</string>
+    <string name="sp_settings_remove_team_q">Przestać obserwować %s?</string>
+    <string name="sp_settings_remove">Usuń</string>
+    <string name="sp_settings_show_menu">Pokaż Sport w menu głównym</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Serwer Jellyfin</string>
+    <string name="jf_looking">Wyszukiwanie serwerów Jellyfin w twojej sieci…</string>
+    <string name="jf_none_found">Żaden serwer nie odpowiedział. Czy jest w tej samej sieci? Możesz wpisać jego adres.</string>
+    <string name="jf_type_address">Wpisz adres</string>
+    <string name="jf_type_address_sub">na przykład 192.168.1.10:8096</string>
+    <string name="jf_search_again">Szukaj ponownie</string>
+    <string name="jf_checking">Sprawdzanie serwera…</string>
+    <string name="jf_no_server_at">Brak serwera Jellyfin pod adresem %1$s (%2$s)</string>
+    <string name="jf_sign_in">Zaloguj się do Jellyfin</string>
+    <string name="jf_quick">Szybkie łączenie</string>
+    <string name="jf_quick_sub">wpisz kod w Jellyfin na telefonie: tutaj nie trzeba wpisywać hasła</string>
+    <string name="jf_user_password">Nazwa użytkownika i hasło</string>
+    <string name="jf_quick_note">W Jellyfin na telefonie lub komputerze: Profil &gt; Szybkie łączenie, a potem wpisz ten kod.</string>
+    <string name="jf_waiting">Oczekiwanie…</string>
+    <string name="jf_quick_off">Szybkie łączenie jest wyłączone na serwerze (Kokpit &gt; Ogólne): użyj hasła.</string>
+    <string name="jf_signed_in_as">Zalogowano jako %1$s</string>
+    <string name="jf_sign_in_failed">Logowanie nie powiodło się: %1$s</string>
+    <string name="jf_refused">Serwer odrzucił logowanie (401).</string>
+    <string name="jf_libraries">Biblioteki</string>
+    <string name="jf_err_unreachable">Serwer nieosiągalny: %1$s</string>
+    <string name="jf_err_http">błąd serwera (HTTP %1$d)</string>
+    <string name="jf_err_not_found">nie znaleziono serwera</string>
+    <string name="jf_err_refused">połączenie odrzucone</string>
+    <string name="jf_err_timeout">brak odpowiedzi</string>
+    <string name="jf_err_network">problem z siecią</string>
+    <string name="jf_err_not_jellyfin">to nie jest serwer Jellyfin</string>
+    <string name="jf_err_session">Logowanie do Jellyfin straciło ważność: zaloguj się ponownie w Ustawienia &gt; Listy kanałów.</string>
+    <string name="jf_settings">Parametry Jellyfin</string>
+    <string name="jf_account">Konto</string>
+    <string name="jf_sign_in_again">Zaloguj się ponownie</string>
+    <string name="jf_transcode">Zawsze transkoduj</string>
+    <string name="jf_transcode_sub">serwer konwertuje każde wideo (dla urządzenia, które nie odtwarza niektórych plików)</string>
+    <string name="jf_favs">Moja lista i ulubione Jellyfin</string>
+    <string name="jf_favs_sub">synchronizowane</string>
+    <string name="jf_max_bitrate">Maksymalna przepływność</string>
+    <string name="jf_no_limit">Bez limitu</string>
+    <string name="jf_mbps">%1$d Mb/s</string>
+    <string name="jf_max_bitrate_sub">Powyżej serwer konwertuje wideo na lżejszy strumień (serwer przez internet lub słabe Wi-Fi)</string>
+    <string name="jf_no_library">Brak biblioteki filmów ani seriali</string>
+    <string name="jf_phone_quick">Zaloguj się przez Szybkie łączenie na telewizorze</string>
+    <string name="jf_phone_quick_code">Kod szybkiego łączenia: %1$s. Wpisz go w Jellyfin (Profil &gt; Szybkie łączenie), a potem dokończ na telewizorze.</string>
+    <string name="jf_phone_need_server">Najpierw wpisz adres serwera</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanały: %1$d, filmy: %2$d, seriale: %3$d</string>
+    <string name="ps_phone_setup">Zarządzaj z telefonu</string>
+    <string name="ps_phone_setup_sub">zeskanuj kod QR: dodawaj, edytuj lub usuwaj listy</string>
+    <string name="ps_scan_wizard">Albo zeskanuj telefonem, aby dodać listę z telefonu</string>
+    <string name="ps_scan_note">Zeskanuj aparatem telefonu (ta sama sieć Wi-Fi co telewizor). Strona działa, dopóki ten ekran jest otwarty; kod zmienia się po każdym zatwierdzeniu.</string>
+    <string name="ps_no_network">Ten telewizor nie ma adresu sieciowego.</string>
+    <string name="ps_phone_busy">Sprawdzanie list wysłanych z telefonu…</string>
+    <string name="ps_phone_applied">Zapisano z telefonu. Zeskanuj nowy kod, aby wprowadzić inne zmiany.</string>
+    <string name="ps_web_intro">Dodawaj listy i zarządzaj nimi z tego telefonu. Na telewizorze nic się nie zmieni, dopóki nie naciśniesz Zatwierdź.</string>
+    <string name="ps_undo">Cofnij</string>
+    <string name="ps_up">W górę</string>
+    <string name="ps_down">W dół</string>
+    <string name="ps_validate">Zatwierdź</string>
+    <string name="ps_checking">Sprawdzanie list…</string>
+    <string name="ps_done">Zapisano na telewizorze. Kod QR się zmienił: zeskanuj go ponownie, aby wprowadzić inne zmiany.</string>
+    <string name="ps_done_wizard">Zapisano na telewizorze, który pokazuje teraz listę. Zeskanuj ponownie kod QR, aby wprowadzić inne zmiany.</string>
+    <string name="ps_rescan">Zeskanuj ponownie kod QR wyświetlany na telewizorze.</string>
+    <string name="ps_pass_keep">zostaw puste, aby zachować</string>
+    <string name="ps_new">nowa</string>
+    <string name="ps_to_delete">zostanie usunięta</string>
+    <string name="ps_changed">zmieniona</string>
+    <string name="ps_detected">Wykryto jako %1$s</string>
+    <string name="ps_none">Brak list.</string>
+    <string name="ps_local">plik na telewizorze</string>
+    <string name="ps_edit">Edytuj</string>
+    <string name="ps_close">Zamknij</string>
+    <string name="ps_failed_some">Nic nie zmieniono: popraw listy oznaczone na czerwono.</string>
+    <string name="ps_unreachable">Nie można połączyć się z telewizorem. Czy nadal wyświetla kod QR?</string>
+    <string name="ps_edit_hint">Wybierz listę, aby ją edytować, albo dodaj nową.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d zmiana jeszcze niezatwierdzona</item>
+        <item quantity="few">%d zmiany jeszcze niezatwierdzone</item>
+        <item quantity="many">%d zmian jeszcze niezatwierdzonych</item>
+        <item quantity="other">%d zmiany jeszcze niezatwierdzonej</item>
+    </plurals>
+    <string name="ps_nothing">Brak zmian do zatwierdzenia.</string>
+    <string name="ps_err_required">%1$s: pole wymagane</string>
+    <string name="ps_err_url">%1$s: nieprawidłowy adres</string>
+    <string name="ps_err_mac">To nie jest adres MAC (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Uwzględnij kanały TV, VOD lub oba</string>
+    <string name="ps_err_stale">W międzyczasie listy na telewizorze się zmieniły: odśwież tę stronę.</string>
+    <string name="ps_err_soon">Jeszcze niedostępne w tej wersji</string>
+    <string name="ps_err_type">Nieznany typ listy</string>
+    <string name="ps_err_too_many">Za dużo list</string>
+    <string name="ps_err_too_long">Pole jest za długie</string>
+    <!-- updater -->
+    <string name="upd_check">Sprawdź aktualizacje</string>
+    <string name="upd_none">Brak dostępnych aktualizacji</string>
+    <string name="upd_update">Zaktualizuj aplikację</string>
+    <string name="upd_new_version">Dostępna jest nowa wersja %s</string>
+    <string name="upd_downloading">Pobieram nową wersję…</string>
+    <string name="upd_download_failed">Błąd podczas pobierania pliku apk</string>
+    <string name="upd_install_failed">Błąd podczas instalacji pliku apk. Spróbuj zaktualizować aplikację ręcznie.</string>
+    <string name="upd_allow_unknown">Zezwól na instalację aplikacji z nieznanych źródeł</string>
+    <!-- dns -->
+    <string name="private_dns">Prywatny DNS</string>
+    <string name="dns_off">Wyłączony</string>
+    <string name="dns_off_sub">zwykły DNS z routera: użyj z Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatyczny</string>
+    <string name="dns_auto_sub">domyślne ustawienie Androida: szyfrowany, gdy DNS sieci na to pozwala</string>
+    <string name="dns_providers">Dostawcy</string>
+    <string name="dns_without">Bez dostawcy</string>
+    <string name="dns_other">Inny dostawca</string>
+    <string name="dns_other_sub">jego nazwa hosta DNS-over-TLS (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">Nazwa hosta DNS-over-TLS</string>
+    <string name="dns_invalid">To nie jest nazwa hosta (na przykład dns.adguard-dns.com)</string>
+    <string name="dns_note">Jeśli po zmianie urządzenie traci dostęp do internetu, nazwa hosta jest błędna lub dostawca nie działa: wybierz innego lub Wyłączony. Zmiana odbywa się przez debugowanie sieciowe.</string>
+    <string name="dns_set">Prywatny DNS: %1$s</string>
+    <string name="dns_ads">blokuje reklamy i śledzenie</string>
+    <string name="dns_family">reklamy, śledzenie i strony dla dorosłych</string>
+    <string name="dns_ads_nolog">reklamy i śledzenie, bez logów</string>
+    <string name="dns_malware">blokuje strony ze złośliwym oprogramowaniem</string>
+    <string name="dns_fast">szybki, niczego nie blokuje</string>
+    <string name="dns_nothing">niczego nie blokuje</string>
+    <string name="allow_debugging">Zezwalać na debugowanie USB?</string>
+    <string name="allow_debugging_msg">Urządzenie pyta teraz „Zezwalać na debugowanie USB?” dla %1$s: zaznacz „Zawsze zezwalaj z tego komputera” i naciśnij OK.\n\nNie ma okna? Opcje programisty &gt; „Odwołaj dostęp do debugowania USB”, a potem spróbuj ponownie.</string>
+    <string name="adb_off_title">Debugowanie sieciowe jest wyłączone</string>
+    <string name="adb_off_msg">Prywatny DNS jest zmieniany przez własny port debugowania tego urządzenia (%1$d).\n\nUstawienia &gt; System &gt; Informacje: naciśnij 7 razy „Kompilacja systemu operacyjnego Android TV”, a potem w Opcjach programisty włącz Debugowanie USB i Debugowanie sieciowe (na niektórych urządzeniach: „ADB przez sieć”).</string>
+    <string name="open_developer_options">Otwórz Opcje programisty</string>
+    <string name="did_not_work">Nie udało się</string>
+    <string name="adb_failed_msg">%1$s.\n\nSpróbuj ponownie i zaakceptuj „Zezwalać na debugowanie USB?” (zaznacz „Zawsze zezwalaj z tego komputera”). Jeśli urządzenie już o to nie pyta: Opcje programisty &gt; „Odwołaj dostęp do debugowania USB”, a potem spróbuj ponownie.</string>
+    <string name="adb_not_accepted">Nie zaakceptowano „Zezwalać na debugowanie USB?”</string>
+    <string name="adb_refused">Odrzucono „Zezwalać na debugowanie USB?”</string>
+    <string name="adb_no_answer">Urządzenie nie odpowiedziało</string>
+    <string name="wd_title">Debugowanie bezprzewodowe</string>
+    <string name="wd_step1">1. Włącz debugowanie bezprzewodowe</string>
+    <string name="wd_step1_sub">Opcje programistyczne &gt; Debugowanie bezprzewodowe, przez Wi-Fi. Brak opcji programistycznych? Ustawienia &gt; Informacje o telefonie: kliknij 7 razy „Numer kompilacji”.</string>
+    <string name="wd_step2">2. Kliknij „Sparuj urządzenie za pomocą kodu parowania”</string>
+    <string name="wd_step2_sub">Nie zamykaj tego okna podczas wpisywania kodu: użyj podzielonego ekranu lub odpowiedz na powiadomienie.</string>
+    <string name="wd_step3">3. Wpisz kod parowania</string>
+    <string name="wd_searching">Szukanie portu parowania…</string>
+    <string name="wd_port_found">Znaleziono port parowania: %1$d</string>
+    <string name="wd_code">Kod parowania</string>
+    <string name="wd_port">Port (liczba po dwukropku)</string>
+    <string name="wd_notify">Wpisz kod parowania widoczny w oknie parowania.</string>
+    <string name="wd_pairing">Parowanie…</string>
+    <string name="wd_wrong_code">Błędny kod parowania: sprawdź go i spróbuj ponownie.</string>
+    <string name="wd_no_pairing">Okno parowania jest zamknięte lub zmienił się jego port: kliknij ponownie „Sparuj urządzenie za pomocą kodu parowania”.</string>
+    <string name="wd_off">Debugowanie bezprzewodowe jest wyłączone: włącz je ponownie w Opcjach programistycznych.</string>
+    <string name="wd_no_wifi">Prywatny DNS zmienia się przez debugowanie bezprzewodowe, które wymaga Wi-Fi: połącz się z Wi-Fi i spróbuj ponownie.</string>
+    <string name="wd_bad_code">Kod parowania ma 6 cyfr.</string>
+    <string name="wd_failed">Debugowanie bezprzewodowe nie zadziałało (%1$s). Otwórz ponownie okno parowania i spróbuj jeszcze raz.</string>
+    <string name="dns_grant">Lub jednorazowo z komputera (potem debugowanie nie jest już potrzebne): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Pamięć podręczna</string>
+    <string name="c_images">Obrazy (logo i plakaty)</string>
+    <string name="c_epg">Dane przewodnika TV</string>
+    <string name="c_updates">Pobrane aktualizacje</string>
+    <string name="c_temp">Pliki tymczasowe</string>
+    <string name="c_total">Razem</string>
+    <string name="c_clear">Wyczyść</string>
+    <string name="c_clear_all">Wyczyść wszystko</string>
+    <string name="c_clear_q">Wyczyścić: %1$s?</string>
+    <string name="c_kept">Listy, ustawienia, ulubione, historia, Moja lista, przypomnienia i nagrania zostaną zachowane.</string>
+    <string name="c_epg_again">Przewodnik TV zostanie od razu ponownie zaktualizowany.</string>
+    <string name="c_image_limit">Rozmiar pamięci podręcznej obrazów</string>
+    <string name="c_auto">Automatycznie (%1$s)</string>
+    <string name="c_cleared">Pamięć podręczna wyczyszczona</string>
+    <!-- terms -->
+    <string name="terms_title">Warunki korzystania</string>
+    <string name="terms_text">Przed rozpoczęciem korzystania z Teluma przeczytaj niniejsze Warunki korzystania. Korzystając z aplikacji, akceptujesz je. Jeśli ich nie akceptujesz, nie korzystaj z aplikacji.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Odtwarzacz multimediów, nic więcej&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jest wyłącznie odtwarzaczem multimediów. Nie dostarcza, nie hostuje, nie sprzedaje ani nie rozpowszechnia żadnych kanałów, strumieni ani innych treści i nie jest powiązana z żadnym dostawcą treści. Aby cokolwiek oglądać, dodajesz własne listy kanałów, przewodniki TV i serwery. Teluma nie popiera korzystania z nielegalnych źródeł treści.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Darmowa i otwartoźródłowa&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jest darmowa: nie ma w niej nic do kupienia, żadnej subskrypcji ani reklam, a każda funkcja jest dostępna dla wszystkich. Jest wolnym oprogramowaniem udostępnianym na licencji MIT License: możesz jej używać, kopiować, modyfikować i udostępniać zgodnie z tą licencją. Kod źródłowy i plik LICENSE znajdują się pod adresem https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Twoja odpowiedzialność&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Wyłącznie ty odpowiadasz za to, co dodajesz do Teluma, oraz za to, co za jej pomocą oglądasz lub nagrywasz. Korzystaj tylko ze źródeł, do których korzystania masz prawo, i przestrzegaj prawa obowiązującego w twoim kraju. Nie używaj Teluma do oglądania, nagrywania ani udostępniania treści bez zgody posiadaczy praw do nich.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Twoja prywatność&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nie zbiera żadnych danych osobowych i nie wysyła żadnych statystyk. Łączy się wyłącznie z dodanymi przez ciebie listami kanałów, przewodnikami TV, serwerami i obrazami oraz z git.thoxy.xyz w celu sprawdzenia aktualizacji, gdy automatyczne aktualizacje są włączone. Twoje listy kanałów, ustawienia i historia pozostają na twoim urządzeniu. Jeśli wpiszesz własne klucze API TMDB, OMDb lub OpenSubtitles albo włączysz wyszukiwanie online fragmentów do pominięcia (IntroDB), wszystko domyślnie wyłączone, tytuły otwieranych filmów i seriali lub ich identyfikatory IMDb są wyszukiwane w tych serwisach. Znacznik czołówki jest wysyłany do IntroDB tylko wtedy, gdy zdecydujesz się go udostępnić.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Usługi podmiotów trzecich&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Listy kanałów, przewodniki TV i serwery, które dodajesz, są prowadzone przez inne osoby. Obowiązują ich własne warunki, a Teluma nie ma wpływu na to, co oferują, jak dobrze działają ani czy pozostaną dostępne.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Brak gwarancji&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma jest dostarczana w stanie „takim, w jakim jest”, bez jakiejkolwiek gwarancji, wyraźnej lub dorozumianej, w tym gwarancji przydatności do określonego celu. Może nie działać z każdym źródłem lub urządzeniem i może w każdej chwili przestać działać.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ograniczenie odpowiedzialności&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;W zakresie dozwolonym przez prawo autorzy Teluma nie ponoszą odpowiedzialności za jakiekolwiek szkody lub straty wynikające z korzystania z aplikacji lub z treści dostępnych za jej pośrednictwem. Żadne postanowienie niniejszych Warunków nie ogranicza praw, których prawo twojego kraju nie pozwala ograniczyć.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Prawa autorskie&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma nie przechowuje ani nie hostuje żadnych treści multimedialnych. Jeśli uważasz, że jakiś strumień narusza twoje prawa, skontaktuj się z dostawcą, który go udostępnia. Pytania dotyczące samej aplikacji można przesyłać przez https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Zmiany&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Niniejsze Warunki mogą się zmieniać wraz z nowymi wersjami Teluma. Jeśli zmienią się w istotny sposób, aplikacja wyświetli je ponownie, aby można je było przeczytać i zaakceptować.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Język&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Niniejsze Warunki zostały przetłumaczone dla wygody użytkowników. W przypadku rozbieżności między wersjami rozstrzygające znaczenie ma wersja angielska.</string>
+    <string name="terms_confirm">Naciskając Akceptuję, potwierdzasz, że zapoznałeś się z niniejszymi Warunkami i akceptujesz je.</string>
+    <string name="terms_accept">Akceptuję</string>
+    <string name="terms_decline">Odrzuć i wyjdź</string>
+    <string name="a_terms">Warunki korzystania</string>
+    <string name="privacy_text">Teluma nie ma kont, analityki ani reklam. Nie zbiera żadnych danych osobowych i nie wysyła niczego o tobie ani o tym, jak z niej korzystasz, ani swoim autorom, ani nikomu innemu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Co zostaje na twoim urządzeniu&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma przechowuje na twoim urządzeniu: twoje listy kanałów i konta, które do nich podajesz, przewodniki TV oraz wykazy kanałów, filmów i seriali, ulubione, Moją listę, historię i postęp oglądania, przypomnienia, twoje ustawienia, skonfigurowane przez ciebie dyski sieciowe (wraz z hasłami), klucz SSH aplikacji oraz pamięć podręczną obrazów i danych przewodnika. Wszystko to pozostaje w prywatnej pamięci aplikacji; nagrania i kopie zapasowe trafiają do wybranego przez ciebie folderu. Odinstalowanie Teluma lub wyczyszczenie jej danych usuwa wszystko. Plik kopii zapasowej zawiera twoje listy kanałów wraz z kontami oraz twoje ustawienia: przechowuj go w bezpiecznym miejscu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Połączenia sieciowe&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma łączy się wyłącznie z: dodanymi przez ciebie listami kanałów, przewodnikami TV, strumieniami i obrazami (logo, plakaty), pod adresami, które one podają; git.thoxy.xyz, aby sprawdzać i pobierać aktualizacje, gdy automatyczne aktualizacje są włączone lub gdy sprawdzasz je samodzielnie; skonfigurowanymi przez ciebie dyskami sieciowymi (SMB, SFTP) i serwerami Jellyfin. Jak każda strona internetowa, te serwery widzą adres IP twojego urządzenia i to, o co ono prosi.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Usługi opcjonalne&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Te usługi są używane tylko wtedy, gdy je włączysz lub wpiszesz własny klucz: ESPN – do wyników w sekcji Sport; TMDB, OMDb i OpenSubtitles – do informacji o filmach i serialach oraz do napisów; IntroDB i SkipMe.db – do wyszukiwania czołówek i napisów końcowych do pominięcia. Teluma wysyła im tylko to, czego potrzebuje wyszukiwanie (tytuł, rok, ligę), a obowiązują ich własne polityki prywatności.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Konfiguracja z telefonu&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dopóki na ekranie jest kod QR do konfiguracji z telefonu, Teluma uruchamia małą stronę internetową w twojej sieci lokalnej. Można ją otworzyć tylko pod tajnym adresem z kodu QR, który za każdym razem się zmienia, a strona zostaje wyłączona, gdy kod QR zniknie.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontakt&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Pytania dotyczące tej polityki lub aplikacji: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Zmiany&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ta polityka może się zmieniać wraz z nowymi wersjami Teluma. Aktualna wersja jest zawsze dostępna w Ustawienia &gt; O aplikacji.</string>
+    <!-- mobile -->
+    <string name="m_more">Więcej</string>
+    <string name="m_exit_fullscreen">Zamknij pełny ekran</string>
+    <string name="m_volume">Głośność</string>
+    <string name="m_brightness">Jasność</string>
+    <string name="m_speed">Szybkość odtwarzania</string>
+    <string name="m_speed_normal">Normalna</string>
+    <string name="m_rewind">Cofnij o %1$d s</string>
+    <string name="m_forward">Przewiń o %1$d s</string>
+    <string name="m_schedule">Program</string>
+    <string name="m_next">Następnie</string>
+    <string name="m_episodes">Odcinki</string>
+    <string name="m_categories">Kategorie</string>
+    <string name="m_find_category">Znajdź kategorię</string>
+</resources>

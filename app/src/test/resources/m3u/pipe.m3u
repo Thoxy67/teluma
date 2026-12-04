@@ -1,0 +1,12 @@
+#EXTM3U
+#EXTINF:-1,Pipe all
+http://h/a.ts|User-Agent=Mozilla%2F5.0%20(X11)&Referer=http%3A%2F%2Fref%2F&Cookie=a%3D1%3B%20b%3D2&Origin=http://origin
+#EXTINF:-1,Pipe lowercase and bars
+http://h/b.m3u8?token=1|user-agent=Plain UA 1.0|referer=http://r2/
+#EXTINF:-1,Pipe custom header
+http://h/c.ts|X-Forwarded-For=1.2.3.4
+#EXTINF:-1,Pipe overrides VLC
+#EXTVLCOPT:http-user-agent=FromVlc
+http://h/d.ts|User-Agent=FromPipe
+#EXTINF:-1,Trailing bar
+http://h/e.ts|

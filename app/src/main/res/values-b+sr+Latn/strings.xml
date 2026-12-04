@@ -1,0 +1,1148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from i18n/b+sr+Latn.json by tools/i18n.py: do not edit, edit the JSON and run tools/i18n.py gen. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,Typos">
+    <!-- common -->
+    <string name="today">Danas</string>
+    <string name="yesterday">Juče</string>
+    <string name="tomorrow">Sutra</string>
+    <string name="err_login">Pogrešno korisničko ime ili lozinka</string>
+    <string name="favorites">Favoriti</string>
+    <string name="recent">Nedavno gledano</string>
+    <string name="sync_running">Ažuriranje je već u toku</string>
+    <string name="updating_playlist">Ažuriranje: %1$s…</string>
+    <string name="updating_vod">Kanala: %1$d · učitavanje filmova i serija…</string>
+    <string name="count_info">Kanala: %1$d · filmova/epizoda: %2$d</string>
+    <string name="updating_epg">Ažuriranje TV vodiča (%1$d/%2$d)…</string>
+    <string name="about">O aplikaciji</string>
+    <string name="add_playlist">Dodaj plejlistu</string>
+    <string name="aspect">Odnos slike</string>
+    <string name="audio_track">Audio zapis</string>
+    <string name="back_again">Ponovo pritisnite Nazad za izlaz</string>
+    <string name="delete">Obriši</string>
+    <string name="done">Gotovo</string>
+    <string name="epg_sources">EPG izvori</string>
+    <string name="groups">Grupe</string>
+    <string name="loading">Učitavanje…</string>
+    <string name="minutes">%1$d min</string>
+    <string name="movies">Filmovi</string>
+    <string name="no_file_picker">Na ovom uređaju nema birača fajlova</string>
+    <string name="off">Isključeno</string>
+    <string name="on">Uključeno</string>
+    <string name="password">Lozinka</string>
+    <string name="player">Plejer</string>
+    <string name="search">Pretraga</string>
+    <string name="series">Serije</string>
+    <string name="settings">Podešavanja</string>
+    <string name="sleep_timer">Tajmer spavanja</string>
+    <string name="subtitles">Titlovi</string>
+    <string name="tv">TV</string>
+    <string name="tv_guide">TV vodič</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="username">Korisničko ime</string>
+    <string name="video_track">Kvalitet videa</string>
+    <string name="welcome">Počnite dodavanjem svoje plejliste</string>
+    <string name="xtream">Xtream Codes</string>
+    <string name="stalker">Stalker Portal</string>
+    <string name="mac_address">MAC adresa</string>
+    <string name="serial_number">Serijski broj</string>
+    <string name="device_id">ID uređaja</string>
+    <string name="optional">opciono</string>
+    <string name="err_playlist_processing">Došlo je do greške prilikom obrade plejliste. Budite sigurni da ste uneli tačne podatke i proverite internet konekciju.</string>
+    <string name="err_server_data">Nabavljanje podataka sa servera nije uspelo</string>
+    <string name="audio_delay">Kašnjenje zvuka</string>
+    <string name="history">Istorija</string>
+    <string name="welcome_title">%1$s ne pruža nikakav sadržaj</string>
+    <string name="playlists_menu">Plejliste</string>
+    <string name="st_epg">EPG (TV vodič)</string>
+    <string name="st_appearance">Izgled</string>
+    <string name="st_playback">Plejer</string>
+    <string name="st_remote">Daljinski upravljač</string>
+    <string name="st_advanced">Ostalo</string>
+    <string name="multiview">Višestruki prikaz</string>
+    <string name="st_parental">Roditeljska kontrola</string>
+    <string name="t_may_not_work">Možda neće raditi na svim uređajima</string>
+    <string name="t_not_set">Nije podešeno</string>
+    <string name="t_enable_playlist">Omogući plejlistu</string>
+    <string name="t_update_options">Opcije ažuriranja</string>
+    <string name="t_update_interval">Interval ažuriranja u satima</string>
+    <string name="t_none">Nijedan</string>
+    <string name="t_update_on_start">Ažuriraj pri pokretanju aplikacije</string>
+    <string name="t_logos_folder">Folder logotipa</string>
+    <string name="t_channel_options">Opcije kanala</string>
+    <string-array name="theme_colors">
+        <item>Crvena</item>
+        <item>Ružičasta</item>
+        <item>Ljubičasta</item>
+        <item>Indigo</item>
+        <item>Plava</item>
+        <item>Cijan</item>
+        <item>Tirkizna</item>
+        <item>Zelena</item>
+        <item>Limeta</item>
+        <item>Žuta</item>
+        <item>Amber</item>
+        <item>Narandžasta</item>
+        <item>Smeđa</item>
+        <item>Siva</item>
+        <item>Plavo siva</item>
+        <item>Tamno siva</item>
+        <item>Tamna</item>
+        <item>Crna</item>
+    </string-array>
+    <string name="save">Sačuvaj</string>
+    <string name="t_logo_priority">Prioritet logotipa</string>
+    <string name="t_apply_changes">Primeni izmene</string>
+    <string name="t_group_sort">Sortiranje grupa</string>
+    <string-array name="logo_priority">
+        <item>Podrazumevano</item>
+        <item>Dati prednost logotipima iz plejliste</item>
+        <item>Dati prednost logotipima iz EPG-a</item>
+        <item>Dati prednost logotipima iz foldera</item>
+    </string-array>
+    <string-array name="group_sort">
+        <item>Podrazumevano</item>
+        <item>Redosled u plejlisti</item>
+        <item>Po imenu</item>
+        <item>Ručno</item>
+    </string-array>
+    <string name="t_fav_status">Promeni status favorita</string>
+    <string name="t_exit">Izađi</string>
+    <string name="t_channel_list">Lista kanala</string>
+    <string name="v_cancel">Otkaži</string>
+    <string name="v_delete">Obriši</string>
+    <string name="v_yes">Da</string>
+    <string name="v_no">Ne</string>
+    <string name="p_clear">Očisti</string>
+    <string name="p_clear_history_q">Očisti istoriju?</string>
+    <string name="p_stop_rec_q">Zaustavi snimanje?</string>
+    <string name="f_folder_path">Putanja foldera</string>
+    <string name="f_select_folder">Izaberite folder</string>
+    <string name="f_rec_desc">Izaberi jedan od pronađenih uređaja za skladištenje, izaberi folder ili ručno unesi putanju</string>
+    <string name="f_rec_failed">Neuspešna promena foldera snimaka</string>
+    <string name="t_logos_folder_desc">Unesite putanju do foldera sa logotipima ili ga izaberite</string>
+    <string name="conn_limit">Dostignuto je ograničenje veza (maksimum naloga: %1$d)</string>
+    <!-- guide -->
+    <string name="name">Ime</string>
+    <string name="g_search">Pretraga</string>
+    <string name="g_watch_start">Gledaj od početka</string>
+    <string name="g_external">Otvori u eksternom plejeru</string>
+    <string name="g_record">Snimaj</string>
+    <string name="g_schedule_rec">Zakaži snimanje</string>
+    <string name="g_custom_rec">Ručno snimanje</string>
+    <string name="g_new_rec">Novo snimanje</string>
+    <string name="g_all_rec">Svi snimci</string>
+    <string name="g_fav_add">Dodaj u Favoriti</string>
+    <string name="g_fav_remove">Ukloni iz Favoriti</string>
+    <string name="g_fav_added">Dodato u Favoriti</string>
+    <string name="g_fav_removed">Uklonjeno iz Favoriti</string>
+    <string name="g_lock_ch">Blokiraj kanal</string>
+    <string name="g_unlock_ch">Odblokiraj kanal</string>
+    <string name="g_ch_locked">Kanal je blokiran</string>
+    <string name="g_ch_unlocked">Kanal je odblokiran</string>
+    <string name="g_hide_ch">Sakrij kanal</string>
+    <string name="g_hide_ch_q">Sakrij kanal?</string>
+    <string name="g_hide_ch_msg">Možete ponovo da prikažete kanal u režimu \"Upravljaj vidljivošću\"</string>
+    <string name="g_assign_epg">Dodeli EPG</string>
+    <string name="g_unassign">Poništi</string>
+    <string name="g_ch_options">Opcije kanala</string>
+    <string name="g_fav_manage">Upravljaj favoritima</string>
+    <string name="g_lock_manage">Upravljaj blokiranjima</string>
+    <string name="g_vis_manage">Upravljaj vidljivošću</string>
+    <string name="g_reorder">Poređaj kanale</string>
+    <string name="g_copy">Kopiraj kanale</string>
+    <string name="g_create_group">Kreiraj grupu</string>
+    <string name="g_group_options">Opcije grupe</string>
+    <string name="g_manage_hint">&lt;b&gt;OK&lt;/b&gt;: promeni status&lt;br&gt;&lt;b&gt;Levo&lt;/b&gt;: resetuj sve&lt;br&gt;&lt;b&gt;Desno&lt;/b&gt;: podesi sve</string>
+    <string name="g_reorder_hint">&lt;b&gt;OK&lt;/b&gt;: prebacivanje izbora&lt;br&gt;&lt;b&gt;Gore/Dole&lt;/b&gt;: premesti&lt;br&gt;&lt;b&gt;Levo/Desno&lt;/b&gt;: premesti na vrh/dno</string>
+    <string name="g_copy_hint">&lt;b&gt;OK&lt;/b&gt;: prebacivanje izbora&lt;br&gt;&lt;b&gt;Levo&lt;/b&gt;: opcije izbora&lt;br&gt;&lt;b&gt;Desno&lt;/b&gt;: kopiraj/premesti</string>
+    <string name="g_reset_all_q">Resetuj sve?</string>
+    <string name="g_reset_msg">Izgubićete promene u trenutnoj grupi</string>
+    <string name="g_reset">Resetuj</string>
+    <string name="g_set_all_q">Podesi sve?</string>
+    <string name="g_set">Podesi</string>
+    <string name="g_ch_name">Ime kanala</string>
+    <string name="g_restore_ch_name">Vrati ime kanala</string>
+    <string name="g_name_editor">Uređivač imena kanala</string>
+    <string name="g_audio_dec">Audio dekoder</string>
+    <string name="g_video_dec">Video dekoder</string>
+    <string name="g_hw">Hardver</string>
+    <string name="g_sw">Softver</string>
+    <string name="g_use_external">Koristi eksterni plejer</string>
+    <string name="g_epg_offset">Pomak EPG vremena, s:min</string>
+    <string name="g_group_name">Ime grupe</string>
+    <string name="g_restore_group_name">Vrati ime grupe</string>
+    <string name="g_ch_sort">Sortiranje kanala</string>
+    <string name="g_sort_playlist">Po redu iz plejliste</string>
+    <string name="g_sort_name">Po imenu</string>
+    <string name="g_sort_manual">Ručno</string>
+    <string name="g_show_hidden_groups">Prikaži kanale iz skrivenih grupa</string>
+    <string name="g_only_favs">Prikaži samo favorite</string>
+    <string name="g_lock_group">Blokiraj grupu</string>
+    <string name="g_unlock_group">Odblokiraj grupu</string>
+    <string name="g_group_locked">Grupa je blokirana</string>
+    <string name="g_group_unlocked">Grupa je odblokirana</string>
+    <string name="g_hide_group">Sakrij grupu</string>
+    <string name="g_hide_group_q">Sakrij grupu?</string>
+    <string name="g_hide_group_msg">Možete ponovo da prikažete grupu u podešavanjima plejlista</string>
+    <string name="g_manage_groups">Upravljaj grupama</string>
+    <string name="g_delete_group">Obriši grupu</string>
+    <string name="g_delete_group_q">Obriši grupu?</string>
+    <string name="g_delete_group_msg">Grupa \"%s\" će biti obrisana</string>
+    <string name="g_group_created">Grupa je kreirana</string>
+    <string name="g_parent_playlist">Matična plejlista</string>
+    <string name="g_all_playlists">Sve plejliste</string>
+    <string name="g_no_channels">Nema kanala</string>
+    <string name="g_all_channels">Svi kanali</string>
+    <string name="g_favorites">Favoriti</string>
+    <string name="g_first_hint">&lt;b&gt;Dugo OK&lt;/b&gt;: otvori meni&lt;br&gt; &lt;b&gt;Levo&lt;/b&gt;: prikaži grupe&lt;br&gt; &lt;b&gt;Dugo Levo&lt;/b&gt;: idi na prošle programe</string>
+    <string name="g_long_back_hint">Dugo pritisni Nazad dugme za povratak u plejer</string>
+    <string name="g_select_all">Odaberi sve</string>
+    <string name="g_deselect_all">Poništi sve</string>
+    <string name="g_invert_sel">Obrni izbor</string>
+    <string name="g_copy_verb">Kopiraj</string>
+    <string name="g_move">Premesti</string>
+    <string name="g_copied">Kanali su kopirani</string>
+    <string name="g_moved">Kanali su premešteni</string>
+    <string name="g_pin_create">Da podesite roditeljsku kontrolu, kreirajte PIN</string>
+    <string name="g_no">Ne</string>
+    <string name="g_yes">Da</string>
+    <string name="g_start_date">Datum početka</string>
+    <string name="g_start_time">Vreme početka</string>
+    <string name="g_duration">Trajanje, s:min</string>
+    <string name="g_rec_scheduled">Snimanje je zakazano</string>
+    <string name="g_remind">Podseti</string>
+    <string name="g_full_scan">Puno skeniranje</string>
+    <string name="g_unassigned">Nedodeljeni kanali</string>
+    <string name="g_cancel">Otkaži</string>
+    <string name="g_two_or_more">Tu bi trebalo da budu 2 ili više kanala</string>
+    <string name="g_no_channel_in_group">Nema kanala u trenutnoj grupi</string>
+    <string name="g_no_catchup">Catch-up nije dostupan</string>
+    <string name="g_no_info">Nema informacija</string>
+    <string name="g_back_live">Nazad na uživo</string>
+    <string name="g_off">Isključeno</string>
+    <string name="g_repeat">Ponovi</string>
+    <string name="g_select_groups">Odaberi grupe</string>
+    <string name="g_on">Uključeno</string>
+    <string name="g_apply">Primeni</string>
+    <string name="g_prog_desc">Opis programa</string>
+    <!-- player -->
+    <string name="mpv_failed">Pokretanje mpv-a nije uspelo: %1$s</string>
+    <string name="ctl_pause">Pauziraj</string>
+    <string name="ctl_play">Pusti</string>
+    <string name="ctl_live">Uživo</string>
+    <string name="ctl_channels">Kanali</string>
+    <string name="ctl_more">Više opcija</string>
+    <string name="ctl_next">Sledeća epizoda</string>
+    <string name="reload">Ponovo učitaj strim</string>
+    <string name="ms">%1$d ms</string>
+    <string name="p_apply_all">Primeni na sve kanale</string>
+    <string name="p_cc_note">Skriveni titlovi možda neće uvek biti vidljivi bez obzira na dostupne opcije</string>
+    <string name="p_cc_all">Prikazuj skrivene titlove za sve kanale ako su dostupni</string>
+    <string name="p_cc_system">Sistemska podešavanja za skrivene titlove</string>
+    <string name="p_cc_system_fail">Nije moguće otvoriti sistemska podešavanja za skrivene titlove</string>
+    <string name="p_cc">Titl</string>
+    <string name="p_mono">mono</string>
+    <string name="p_stereo">stereo</string>
+    <string name="p_dv5_unsupported">Ovaj video je u Dolby Vision profilu 5, koji ovaj uređaj ne može da prikaže.</string>
+    <string name="tk_join">%1$s, %2$s</string>
+    <string name="tk_mbps">%1$.2f Mb/s</string>
+    <string name="tk_mono">Mono</string>
+    <string name="tk_size">%1$d × %2$d</string>
+    <string name="tk_alternate">Alternativno</string>
+    <string name="tk_cc">Titl</string>
+    <string name="tk_commentary">Komentar</string>
+    <string name="tk_supplementary">Dodatno</string>
+    <string name="tk_stereo">Stereo</string>
+    <string name="tk_surround">Prostorni zvuk</string>
+    <string name="tk_surround_51">Prostorni zvuk 5.1</string>
+    <string name="tk_surround_71">Prostorni zvuk 7.1</string>
+    <string name="tk_unknown">Nepoznato</string>
+    <string-array name="display_modes">
+        <item>Normalno</item>
+        <item>Pun prikaz</item>
+        <item>Zumirano</item>
+        <item>Zum – 2.35:1</item>
+        <item>Umanjeno</item>
+        <item>4:3</item>
+        <item>16:9</item>
+        <item>2.35:1</item>
+    </string-array>
+    <string name="mv_add">Dodaj ekran</string>
+    <string name="mv_search_add">Pretraži i dodaj</string>
+    <string name="mv_change">Promeni kanal</string>
+    <string name="mv_pause">Pauziraj</string>
+    <string name="mv_play">Pusti</string>
+    <string name="mv_enlarge">Uvećaj ekran</string>
+    <string name="mv_reduce">Umanji ekran</string>
+    <string name="mv_fullscreen">Ceo ekran</string>
+    <string name="mv_remove">Ukloni ekran</string>
+    <string name="mv_hint">Pritisnite OK da prikažete meni</string>
+    <string name="mv_limit">Vaš provajder može ograničiti broj istovremenih konekcija</string>
+    <string name="mv_exit">Pritisnite ponovo da izađete</string>
+    <string name="p_error">Došlo je do greške</string>
+    <string name="p_code">kod %d</string>
+    <string name="p_error_code">%1$s: %2$s</string>
+    <string name="p_retrying">%1$s. Ponovni pokušaj (%2$d/%3$d)...</string>
+    <string name="p_sleep_left">%d min preostalo</string>
+    <string name="p_sleep_on">Tajmer spavanja je uključen</string>
+    <string name="p_sleep_off">Tajmer spavanja je isključen</string>
+    <string name="live_other_source">Reprodukcija sa %1$s</string>
+    <string name="p_skip_intro">Preskoči uvod</string>
+    <string name="p_intro">Uvod</string>
+    <string name="p_intro_start">Uvod počinje ovde</string>
+    <string name="p_intro_end">Uvod se završava ovde</string>
+    <string name="p_intro_clear">Zaboravi uvod ove serije</string>
+    <string name="p_intro_note">Označava se jednom za seriju, a zatim se „Preskoči uvod” nudi u svakoj epizodi.</string>
+    <string name="p_intro_saved">Uvod sačuvan za ovu seriju</string>
+    <string name="p_still_q">Da li još gledate?</string>
+    <string name="p_still_sub">Nekoliko epizoda je pušteno zaredom. Pustiti sledeću?</string>
+    <string name="p_still_continue">Nastavi</string>
+    <string name="p_still_stop">Zaustavi</string>
+    <string name="p_subs_online">Pretraži titlove na mreži</string>
+    <string name="p_subs_searching">Pretraga titlova…</string>
+    <string name="p_subs_none">Titlovi nisu pronađeni</string>
+    <string name="p_subs_failed">Titlovi nisu dostupni: %1$s</string>
+    <string name="p_subs_loaded">Titlovi su dodati</string>
+    <string name="p_subs_failed_engine">Ovaj plejer ne može da doda titlove</string>
+    <string name="p_skip_credits">Preskoči odjavnu špicu</string>
+    <string name="p_skip_recap">Preskoči rezime</string>
+    <string name="p_skip_preview">Preskoči najavu</string>
+    <string name="p_skip_commercial">Preskoči reklamu</string>
+    <string name="p_intro_share">Podeli ovu oznaku sa IntroDB-om</string>
+    <string name="p_intro_shared">Oznaka podeljena sa IntroDB-om, hvala</string>
+    <string name="p_intro_share_failed">Oznaka nije mogla da se podeli: %1$s</string>
+    <string name="p_bg_audio">Samo zvuk / pozadina</string>
+    <string name="p_bg_channel">Reprodukcija</string>
+    <!-- vod -->
+    <string name="all">Sve</string>
+    <string name="cast">Uloge: %1$s</string>
+    <string name="continue_watching">Nastavi gledanje</string>
+    <string name="director">Reditelj: %1$s</string>
+    <string name="nothing_here">Ovde nema ničega</string>
+    <string name="season_episode">S%1$d E%2$d</string>
+    <string name="v_all_movies">Svi filmovi</string>
+    <string name="v_all_series">Sve serije</string>
+    <string name="v_no_movies">Nema filmova</string>
+    <string name="v_no_series">Nema serija</string>
+    <string name="v_watch">Gledaj</string>
+    <string name="v_watch_start">Gledaj od početka</string>
+    <string name="v_resume">Nastavi</string>
+    <string name="v_external">Otvori u eksternom plejeru</string>
+    <string name="v_trailer">Pogledaj trejler</string>
+    <string name="v_trailer_failed">Reprodukovanje trejlera nije uspelo</string>
+    <string name="v_add_mylist">Dodaj na Moja lista</string>
+    <string name="v_remove_mylist">Ukloni sa Moja lista</string>
+    <string name="v_added_mylist">Dodato na Moja lista</string>
+    <string name="v_removed_mylist">Uklonjeno sa Moja lista</string>
+    <string name="v_actors">Uloge:</string>
+    <string name="v_director">Reditelj:</string>
+    <string name="v_audio">Zvuk:</string>
+    <string name="v_subs">Titlovi:</string>
+    <string name="v_hm" formatted="false">%ds %dm</string>
+    <string name="v_season">Sezona</string>
+    <string name="v_hide_group">Sakrij grupu</string>
+    <string name="v_hide_group_q">Sakrij grupu?</string>
+    <string name="v_hide_group_sub">Možete ponovo da prikažete grupu u podešavanjima plejlista</string>
+    <string name="v_sort_playlist">Po redu iz plejliste</string>
+    <string name="v_sort_name">Po imenu</string>
+    <string name="v_sort_rating">Po oceni</string>
+    <string name="v_sort">Sortiranje</string>
+    <plurals name="v_seasons">
+        <item quantity="one">%d sezona</item>
+        <item quantity="few">%d sezone</item>
+        <item quantity="other">%d sezona</item>
+    </plurals>
+    <string name="v_new_episodes">Nove epizode</string>
+    <!-- search -->
+    <string name="search_hint">Kanali, programi, filmovi, serije…</string>
+    <string name="v_search">Pretraga</string>
+    <string name="v_search_speak">Izgovorite da biste pretraživali</string>
+    <string name="v_search_in">Pretražite %1$s</string>
+    <string name="v_search_speak_in">Izgovorite da biste pretražili %1$s</string>
+    <string name="v_search_history">Istorija pretrage</string>
+    <string name="v_no_history">Nema istorije</string>
+    <string name="v_clear_history_q">Očisti istoriju?</string>
+    <string name="v_no_results">Nema rezultata</string>
+    <string name="v_channels">Kanali</string>
+    <string name="v_programs">Programi</string>
+    <string name="v_movies">Filmovi</string>
+    <string name="v_series">Serije</string>
+    <string name="v_search_voice">Preferiraj glasovnu pretragu</string>
+    <string name="v_search_show_history">Prikaži istoriju pretrage</string>
+    <string name="v_search_fav_first">Prvo prikaži omiljene kanale</string>
+    <string name="v_search_past">Prikaži prošle programe bez catch-up-a</string>
+    <string name="v_search_stay">Ostani na ekranu pretrage pri promeni kanala</string>
+    <!-- lists -->
+    <string name="mylist">Moja lista</string>
+    <string name="mylist_added">Dodato na Moja lista</string>
+    <string name="mylist_removed">Uklonjeno sa Moja lista</string>
+    <string name="mylist_toggle">Dodaj na / ukloni sa Moja lista</string>
+    <string name="reminder">Podsetnik</string>
+    <string name="reminders">Podsetnici</string>
+    <string name="reminder_added">Podsetnik je dodat</string>
+    <string name="reminder_deleted">Podsetnik je obrisan</string>
+    <string-array name="reminder_actions">
+        <item>Gledaj</item>
+        <item>Gledaj kasnije</item>
+        <item>Odbaci</item>
+    </string-array>
+    <string name="v_mylist">Moja lista</string>
+    <string name="v_history">Istorija</string>
+    <string name="v_my_tv">Moji TV programi</string>
+    <string name="v_my_reminders">Moji podsetnici</string>
+    <string name="v_my_movies">Moji filmovi</string>
+    <string name="v_my_series">Moje serije</string>
+    <string name="v_no_programs">Nema programa</string>
+    <string name="v_no_reminders">Nema podsetnika</string>
+    <string name="v_remind_before">Podseti pre početka programa, min</string>
+    <string name="v_delete_reminder_q">Obriši podsetnik?</string>
+    <string name="v_delete_program_q">Obriši program?</string>
+    <string name="v_delete_all_programs_q">Obriši sve programe?</string>
+    <string name="v_remove_history">Ukloni iz istorije</string>
+    <!-- recordings -->
+    <string name="remind">Podseti me</string>
+    <string name="recordings">Snimci</string>
+    <string name="record">Snimaj</string>
+    <string name="schedule_recording">Zakaži snimanje</string>
+    <string name="recording_scheduled">Snimanje je zakazano</string>
+    <string name="recording_running">Snimanje u toku</string>
+    <string name="rec_scheduled">Zakazano</string>
+    <string name="rec_running">Snimanje</string>
+    <string name="rec_done">Gotovo</string>
+    <string name="rec_failed">Neuspelo</string>
+    <string name="rec_stop">Zaustavi snimanje</string>
+    <string name="v_no_recordings">Nema snimaka</string>
+    <string name="v_recordings">Snimci</string>
+    <string name="v_rec_folder">Folder snimaka</string>
+    <string name="v_rec_before">Započni snimanje pre početka programa, min</string>
+    <string name="v_rec_after">Zaustavi snimanje nakon završetka programa, min</string>
+    <string name="v_delete_recording_q">Obriši snimak?</string>
+    <string name="v_stop_recording">Zaustavi snimanje</string>
+    <string name="v_cancel_recording">Otkaži snimanje</string>
+    <string name="v_cancel_recording_q">Otkaži snimanje?</string>
+    <string name="v_stop">Zaustavi</string>
+    <string name="rec_warning">Snimanje možda neće raditi na svim kanalima i možda će zahtevati više od jedne konekcije ka serveru. Možete promeniti folder za fajlove snimaka u podešavanjima.</string>
+    <string name="rec_warning_ok">Snimaj</string>
+    <string name="rec_until_end">Snimanje će se nastaviti do kraja programa</string>
+    <string name="rec_one_hour">Snimanje će trajati 1 čas</string>
+    <string name="conn_rec_warn">Snimanje zauzima poslednju slobodnu vezu vašeg naloga: ono što se reprodukuje može da se zaustavi</string>
+    <!-- settings.general -->
+    <string name="autoplay">Pokreni poslednji kanal pri pokretanju aplikacije</string>
+    <string name="st_general">Opšta</string>
+    <string name="restore">Vrati podatke</string>
+    <string name="needs_android">Zahteva Android %1$s</string>
+    <string name="t_boot_start">Pokreni aplikaciju pri pokretanju Android-a</string>
+    <string name="t_wake_start">Pokreni aplikaciju pri buđenju iz stanja pripravnosti</string>
+    <string name="t_exit_confirm">Potvrdi izlaz drugim pritiskom na Nazad</string>
+    <string name="t_udp_proxy">UDP proxy (adresa:port)</string>
+    <string name="t_backup">Rezervna kopija podataka</string>
+    <string name="f_no_folders">Nema foldera</string>
+    <string name="t_pip_home">Prebaci na slika-u-slici mod pritiskom na dugme Home</string>
+    <string name="fp_storage">Skladište</string>
+    <string name="fp_backup_desc">Izaberite folder u koji želite da sačuvate fajl rezervne kopije</string>
+    <string name="fp_restore_desc">Izaberite fajl rezervne kopije iz kojeg ćete vratiti</string>
+    <string name="fp_rec_desc">Izaberi folder za čuvanje snimaka</string>
+    <string name="fp_restricted">Pristup sistemu fajlova može biti ograničen. Možete koristiti i Sistemski birač.</string>
+    <string name="fp_restricted_backup">Pristup sistemu fajlova može biti ograničen. Fajl rezervne kopije možete otvoriti i pomoću opcija Sistemski birač ili Menadžer fajlova.</string>
+    <string name="fp_save">Sačuvaj</string>
+    <string name="fp_select">Odaberi</string>
+    <string name="fp_system">Sistemski birač</string>
+    <string name="fp_no_system">Sistemski birač nije pronađen</string>
+    <string name="fp_no_files">Nema fajlova</string>
+    <string name="bk_creating">Kreiranje rezervne kopije…</string>
+    <string name="bk_created">Rezervna kopija kreirana</string>
+    <string name="bk_failed">Kreiranje rezervne kopije nije uspelo</string>
+    <string name="rs_question">Vrati podatke?</string>
+    <string name="rs_message">Vaši trenutni podaci i podešavanja će biti zamenjeni podacima i podešavanjima iz rezervne kopije. Aplikacija će se ponovo pokrenuti da završi proces vraćanja. Možda ćete morati ručno da je pokrenete.</string>
+    <string name="rs_restore">Vrati</string>
+    <string name="rs_restoring">Vraćanje podataka…</string>
+    <string name="rs_done">Podaci vraćeni</string>
+    <string name="rs_failed">Vraćanje podataka nije uspelo</string>
+    <string name="rs_file">Rezervna kopija</string>
+    <string name="rs_file_desc">Unesite link do rezervne kopije, npr. na Dropbox ili Google Disk, ili izaberite lokalni fajl na uređaju</string>
+    <string name="rs_local">Izaberite lokalnu rezervnu kopiju</string>
+    <string name="t_home_rows">Redovi na početnom ekranu Android TV-a</string>
+    <string name="t_home_rows_sub">Omiljeni, nedavno gledani kanali i nedovršeni filmovi</string>
+    <string name="fp_setup_smb">Podesi SMB</string>
+    <string name="fp_setup_sftp">Podesi SFTP</string>
+    <string name="fp_delete_storage_q">Obriši skladište?</string>
+    <string name="net_server_name">Ime servera</string>
+    <string name="net_share">Deljeni folder</string>
+    <string name="net_domain">Domen</string>
+    <string name="net_folder">Folder</string>
+    <string name="net_port">Port</string>
+    <string name="net_use_key">Prijava ključem aplikacije</string>
+    <string name="net_show_key">Ključ aplikacije</string>
+    <string name="net_key_desc">Da biste se prijavljivali ovim ključem, dodajte ovaj red u datoteku ~/.ssh/authorized_keys svog naloga na serveru.</string>
+    <string name="net_test">Testiraj vezu</string>
+    <string name="net_testing">Povezivanje…</string>
+    <string name="net_ok">Veza je uspešno uspostavljena</string>
+    <string name="net_failed">Povezivanje nije uspelo: %1$s</string>
+    <string name="net_unreachable">Nije moguće povezati se sa %1$s</string>
+    <string name="net_host_key_q">Verovati ovom serveru?</string>
+    <string name="net_host_key">Server predstavlja ovaj %1$s ključ:\n%2$s\nVerujte mu samo ako je to ključ vašeg servera.</string>
+    <string name="net_host_key_changed">Upozorenje: ključ ovog servera se promenio. Sada predstavlja ovaj %1$s ključ:\n%2$s\nNeko možda presreće vezu. Verujte novom ključu samo ako znate da je ključ servera promenjen.</string>
+    <string name="net_trust">Veruj</string>
+    <string name="t_pip_leave">Slika u slici pri izlasku iz aplikacije</string>
+    <string name="t_bg_audio">Nastavi reprodukciju zvuka u pozadini</string>
+    <string name="t_bg_audio_sub">Kada je aplikacija skrivena ili ekran isključen</string>
+    <!-- settings.playlists -->
+    <string name="catchup">Catch-up</string>
+    <string name="t_stalker_settings">Stalker portal parametri</string>
+    <string name="delete_playlist_q">Obriši plejlistu?</string>
+    <string name="delete_playlist_sub">Svi kanali iz ove plejliste više neće biti dostupni</string>
+    <string name="t_update_all">Ažuriraj sve plejliste</string>
+    <string name="t_pl_sort">Sortiranje plejlisti</string>
+    <string name="t_pl_reorder">Poređaj plejliste</string>
+    <plurals name="n_sources">
+        <item quantity="one">%d izvor</item>
+        <item quantity="few">%d izvori</item>
+        <item quantity="other">%d izvori</item>
+    </plurals>
+    <string name="t_xtream_settings">Xtream Codes podešavanja</string>
+    <string name="t_manage_groups">Upravljaj grupama</string>
+    <string name="t_update_playlist">Ažuriraj plejlistu</string>
+    <string name="t_delete_playlist">Obriši plejlistu</string>
+    <string name="t_cu_type">Tip</string>
+    <string name="t_cu_days">Trajanje, dana</string>
+    <string name="t_cu_offset">Pomak vremena pokretanja, s:min:sek</string>
+    <string name="t_output_format">Izlazni format</string>
+    <string name="t_expiry">Datum isteka</string>
+    <string name="acc_expired">Nalog je istekao %1$s</string>
+    <string name="acc_expires">Nalog ističe %1$s</string>
+    <string name="acc_status">Status naloga: %1$s</string>
+    <string name="t_reorder_groups">Poređaj grupe</string>
+    <string name="t_show_all_groups">Prikaži sve grupe</string>
+    <string name="t_hide_all_groups">Sakrij sve grupe</string>
+    <string name="t_show_new_groups">Prikaži novododate grupe</string>
+    <string-array name="catchup_types">
+        <item>Nijedan</item>
+        <item>Auto</item>
+        <item>Xtream Codes</item>
+        <item>Flussonic</item>
+    </string-array>
+    <!-- settings.epg -->
+    <string name="update_epg">Ažuriraj TV vodič</string>
+    <string name="t_manage_sources">Upravljaj izvorima</string>
+    <string name="t_sources_priority">Promeni prioritet izvora</string>
+    <string name="t_epg_priority">Prioritet EPG izvora</string>
+    <string name="t_assigned_sources">Dodeljeni izvori</string>
+    <string name="t_unassigned_sources">Nedodeljeni izvori</string>
+    <string name="t_default_named">Podrazumevano (%1$s)</string>
+    <string name="t_default_src">(podrazumevano)</string>
+    <string name="t_add_source">Dodaj izvor</string>
+    <string name="t_epg_sources_note">EPG izvori moraju biti dodeljeni u podešavanjima plejliste</string>
+    <string name="t_source_name">Ime izvora</string>
+    <string name="t_time_offset">Pomak vremena, s:min</string>
+    <string name="t_default_source">Podrazumevani izvor</string>
+    <string name="t_delete_source">Obriši izvor</string>
+    <string name="t_cannot_delete_default">Sopstveni vodič plejliste ne može se obrisati</string>
+    <string name="t_epg_past_days">Broj prošlih dana TV vodiča</string>
+    <string name="t_store_desc">Čuvaj opise programa</string>
+    <string name="t_epg_on_playlist">Ažuriraj kada se plejliste promene</string>
+    <string name="t_clear_epg">Očisti TV vodič</string>
+    <string name="t_last_update">Status poslednjeg ažuriranja</string>
+    <string name="t_epg_status">EPG je ažuriran za %1$d kanala - %2$s</string>
+    <string name="t_no_guide">Kanali bez vodiča</string>
+    <string name="t_no_guide_none">Svi kanali imaju vodič</string>
+    <!-- settings.appearance -->
+    <string name="layout">Raspored</string>
+    <string-array name="layouts">
+        <item>Automatski</item>
+        <item>TV</item>
+        <item>Mobilni</item>
+    </string-array>
+    <string name="t_pl_group_all">Grupiši kanale po plejlistama u \"Sve plejliste\" kategoriji</string>
+    <string name="t_logos">Logotipi</string>
+    <string name="t_language">Jezik</string>
+    <string name="t_text_size">Veličina teksta</string>
+    <string name="t_theme_colors">Tema boja</string>
+    <string name="t_ui_alpha">Transparentnost korisničkog interfejsa, %</string>
+    <string name="t_system">Sistem</string>
+    <string-array name="text_sizes">
+        <item>Mala</item>
+        <item>Srednja</item>
+        <item>Velika</item>
+        <item>Veoma velika</item>
+    </string-array>
+    <string name="t_bg_color">Pozadinska boja</string>
+    <string name="t_highlight_color">Boja akcenta</string>
+    <string name="t_selected_text_color">Boja izbora</string>
+    <string name="t_channel_sort">Sortiranje kanala</string>
+    <string name="t_preview">Pregled</string>
+    <string name="t_name_editor">Uređivač imena kanala</string>
+    <string name="t_show_numbers">Prikaži brojeve kanala</string>
+    <string name="t_show_names">Prikaži imena kanala</string>
+    <string name="t_two_line_names">Imena kanala u dva reda</string>
+    <string name="t_show_catchup_icon">Prikaži catch-up ikonicu na listi kanala</string>
+    <string name="t_highlight_current_channel">Istakni trenutni kanal drugom bojom</string>
+    <string name="t_two_line_titles">Naslovi programa u dva reda</string>
+    <string name="t_highlight_now">Istakni trenutne programe</string>
+    <string name="t_highlight_progress_only">Istakni samo napredak</string>
+    <string name="t_now_indicator">Prikaži oznaku trenutnog vremena</string>
+    <string name="t_animated_scroll">Animirano skrolovanje kanala</string>
+    <string name="t_stay_on_guide">Ostani u TV vodiču pri promeni kanala u režimu preklapanja</string>
+    <string name="t_back_to_now">Nazad vraća na trenutne programe</string>
+    <string name="t_keep_time">Zadrži vreme pri promeni kanala</string>
+    <string name="t_info_panel">Info panel</string>
+    <string name="t_history_recent">Istorija / nedavni kanali</string>
+    <string name="t_menu">Meni</string>
+    <string name="t_clock">Sat</string>
+    <string name="t_panels_timeout">Istek panela, sek</string>
+    <string name="t_black_on_zap">Prikaži crni ekran pri promeni kanala</string>
+    <string name="t_highlight_now_color">Istakni trenutne programe bojom</string>
+    <string name="t_dim_past">Zatamni prošle programe</string>
+    <string name="t_overlay_mode">Režim preklapanja</string>
+    <string name="t_show_programs">Prikaži programe</string>
+    <string name="t_show_description">Prikaži opis programa</string>
+    <string name="t_autoplay_channels">Automatski puštaj kanale</string>
+    <string name="t_stay_on_list">Ostani na listi pri promeni kanala</string>
+    <string name="t_preview_mode">Režim pregleda</string>
+    <string name="t_animated_transition">Animirana tranzicija</string>
+    <string name="t_info_on_zap">Prikaži info panel na dnu pri promeni kanala</string>
+    <string name="t_show_time">Prikaži vreme</string>
+    <string name="t_show_date">Prikaži datum uz sat</string>
+    <string name="t_show_playlist_group">Prikaži ime plejliste i grupe</string>
+    <string name="t_desc_on_zap_only">Prikaži opis samo pri promeni kanala</string>
+    <string name="t_media_props">Prikaži svojstva medija</string>
+    <string name="t_resolution_labels">Prikaži rezoluciju videa umesto oznaka</string>
+    <string name="t_history_days">Broj dana istorije</string>
+    <string name="t_history_delay">Odlaganje pre dodavanja u istoriju, sek</string>
+    <string name="t_show_current_programs">Prikaži trenutne programe</string>
+    <string name="t_past_without_catchup">Prikaži prošle programe bez catch-up-a</string>
+    <string name="t_recent_count">Broj nedavnih kanala</string>
+    <string name="t_recent_delay">Odlaganje pre dodavanja u nedavne kanale, sek</string>
+    <string name="t_reorder_buttons">Prerasporedi dugmiće</string>
+    <string name="t_visible_buttons">Vidljivi dugmići</string>
+    <string name="t_hidden_buttons">Skriveni dugmići</string>
+    <string name="t_position">Pozicija</string>
+    <string name="t_ui_alpha_short">Transparentnost</string>
+    <string name="t_cat_all_playlists">Prikaži kategoriju „Sve plejliste“</string>
+    <string name="t_cat_favorites">Prikaži kategoriju „Favoriti“</string>
+    <string name="t_cat_all_channels">Prikaži kategoriju „Svi kanali“</string>
+    <string name="t_fuzzy_logo_match">Netačno podudaranje za logotip fajlove</string>
+    <string name="t_clear_logo_cache">Očisti keš logotipa</string>
+    <string name="t_white">Bela</string>
+    <string-array name="channel_sort">
+        <item>Redosled u plejlisti</item>
+        <item>Po imenu</item>
+        <item>Po broju</item>
+    </string-array>
+    <string-array name="clock_positions">
+        <item>Gore desno</item>
+        <item>Gore levo</item>
+        <item>Dole desno</item>
+        <item>Dole levo</item>
+    </string-array>
+    <string-array name="clock_alpha">
+        <item>Niska</item>
+        <item>Srednja</item>
+        <item>Visoka</item>
+    </string-array>
+    <string name="t_logos_priority_note">Izaberite želite li da date prednost logotipima navedenih u plejlistama, logotipima iz lokalnih foldera ili logotipima navedenih u EPG-u. Možete nadjačati prioritet logotipa za pojedinačne plejliste u podešavanjima listi.</string>
+    <string name="t_logos_cache_cleared">Keš logotipa je očišćen</string>
+    <string name="t_clean_names">Očisti nazive kanala</string>
+    <string name="t_clean_names_sub">Bez prefiksa zemlje i oznaka kvaliteta: „FR| TF1 FHD“ se prikazuje kao „TF1“</string>
+    <!-- settings.player -->
+    <string name="buffer">Maksimalni bafer</string>
+    <string name="exo_fallback">Prebaci na mpv kada ExoPlayer ne može da dekodira</string>
+    <string name="player_engine">Video plejer</string>
+    <string name="seconds">%1$d s</string>
+    <string-array name="aspects">
+        <item>Uklopi</item>
+        <item>Popuni (opseci)</item>
+        <item>Razvuci</item>
+        <item>16:9</item>
+        <item>4:3</item>
+    </string-array>
+    <string name="prebuffer">Učitavanje pre reprodukcije</string>
+    <string name="rebuffer">Učitavanje posle zastoja</string>
+    <string name="st_buffer">Baferovanje</string>
+    <string name="afr">Automatska brzina kadrova (AFR)</string>
+    <string name="t_buffer">Bafer</string>
+    <string name="t_hardware">Hardver</string>
+    <string name="t_software">Softver</string>
+    <string name="t_audio_decoder">Audio dekoder</string>
+    <string name="t_video_decoder">Video dekoder</string>
+    <string name="t_surround">Podrazumevano izaberi surround audio zapis</string>
+    <string name="t_passthrough">Audio prolaz</string>
+    <string name="t_tunneling">Tunelirana reprodukcija</string>
+    <string name="t_external_player">Koristi eksterni plejer</string>
+    <string name="t_time_jumps">Vremenski skokovi</string>
+    <string-array name="buffer_presets">
+        <item>Nijedan</item>
+        <item>Mala</item>
+        <item>Srednja</item>
+        <item>Velika</item>
+        <item>Veoma velika</item>
+    </string-array>
+    <string name="t_buffer_note">Veličina bafera određuje koliko videa mora da se preuzme pre početka reprodukcije. Povećajte je ako se baferovanje često dešava. To može usporiti promenu kanala.</string>
+    <string name="t_audio_dec_note">Ako imate problema sa hardverskim audio dekoderom, probajte softverski.</string>
+    <string name="t_video_dec_note">Ako imate problema sa hardverskim video dekoderom, probajte softverski.</string>
+    <string name="t_afr_live">Omogući AFR za TV uživo</string>
+    <string name="t_afr_vod">Omogući AFR za VOD</string>
+    <string name="t_afr_refresh">Promeni frekvenciju osvežavanja ekrana</string>
+    <string name="t_afr_5060">Promeni frekvenciju osvežavanja samo za 50/60 FPS</string>
+    <string name="t_afr_resolution">Promeni rezoluciju ekrana</string>
+    <string name="t_afr_delay">Odlaganje pre prebacivanja, sek</string>
+    <string name="t_afr_note">Uključite ako želite da frekvencija osvežavanja televizora prati video strim. Reprodukcija može biti glatkija. Neki uređaji nisu kompatibilni.</string>
+    <string name="t_jump_bar_back">Skok na traci napretka (unazad)</string>
+    <string name="t_jump_bar_fwd">Skok na traci napretka (unapred)</string>
+    <string name="t_jump_rw">Vremenski skok dugmetom RW</string>
+    <string name="t_jump_ff">Vremenski skok dugmetom FF</string>
+    <string name="t_n_min">%1$d min</string>
+    <string name="t_n_sec">%1$d sek</string>
+    <string-array name="external_player">
+        <item>Ne</item>
+        <item>Da</item>
+        <item>Samo VOD</item>
+    </string-array>
+    <string name="t_live_failover">Isti kanal sa druge plejliste</string>
+    <string name="t_live_failover_sub">Kada kanal i dalje ne radi nakon ponovnih pokušaja</string>
+    <!-- settings.remote -->
+    <string name="t_move_options">Opcije premotavanja</string>
+    <string name="t_rc_rwff">Koristi RW/FF/Pauza za premotavanje/pauziranje pri gledanju catch-up-a</string>
+    <string name="t_rc_rw_live">Koristi RW za premotavanje prenosa sa catch-up-om</string>
+    <string name="t_rc_lr">Koristi Levo/Desno za premotavanje pri gledanju catch-up-a</string>
+    <string name="t_rc_left_live">Koristi Levo za premotavanje prenosa sa catch-up-om</string>
+    <string name="t_rc_ud">Koristi Dole/Gore za premotavanje pri gledanju catch-up-a</string>
+    <string name="t_rc_down_live">Koristi Dole za premotavanje prenosa sa catch-up-om</string>
+    <string name="km_k_ok">OK</string>
+    <string name="km_k_long_ok">Dugo OK</string>
+    <string name="km_k_back">Nazad</string>
+    <string name="km_k_long_back">Dugo Nazad</string>
+    <string name="km_k_left">Levo</string>
+    <string name="km_k_long_left">Dugo Levo</string>
+    <string name="km_k_right">Desno</string>
+    <string name="km_k_long_right">Dugo Desno</string>
+    <string name="km_k_up">Gore</string>
+    <string name="km_k_long_up">Dugo Gore</string>
+    <string name="km_k_down">Dole</string>
+    <string name="km_k_long_down">Dugo Dole</string>
+    <string name="km_k_ch_up">Pg+ (Ch+)</string>
+    <string name="km_k_ch_down">Pg- (Ch-)</string>
+    <string name="km_k_vol_up">Pojačavanje jačine zvuka</string>
+    <string name="km_k_vol_down">Smanjivanje jačine zvuka</string>
+    <string name="km_k_mute">Bez zvuka</string>
+    <string name="km_k_menu">Meni</string>
+    <string name="km_k_long_menu">Dugo meni</string>
+    <string name="km_k_play">Reprodukuj/Pauziraj</string>
+    <string name="km_k_long_play">Dugo Reprodukuj/Pauziraj</string>
+    <string name="km_k_stop">Zaustavi</string>
+    <string name="km_k_rw">Premotavanje unazad (RW)</string>
+    <string name="km_k_ff">Brzo unapred (FF)</string>
+    <string name="km_k_record">Snimaj</string>
+    <string name="km_k_backspace">Backspace taster</string>
+    <string name="km_k_info">Info</string>
+    <string name="km_k_guide">Vodič</string>
+    <string name="km_k_red">Crveno</string>
+    <string name="km_k_green">Zeleno</string>
+    <string name="km_k_yellow">Žuto</string>
+    <string name="km_k_blue">Plavo</string>
+    <string name="km_restore">Vrati na podrazumevano</string>
+    <string name="km_a_ignore">Ignoriši</string>
+    <string name="km_a_watch">Gledaj kanal</string>
+    <string name="km_a_watch_start">Gledaj od početka</string>
+    <string name="km_a_external">Otvori u eksternom plejeru</string>
+    <string name="km_a_menu">Prikaži meni</string>
+    <string name="km_a_groups">Prikaži grupe</string>
+    <string name="km_a_desc">Prikaži opis programa</string>
+    <string name="km_a_prev_progs">Skroluj do prethodnih programa</string>
+    <string name="km_a_next_progs">Skroluj do sledećih programa</string>
+    <string name="km_a_page_up">Skrolovanje stranice kanala gore</string>
+    <string name="km_a_page_down">Skrolovanje stranice kanala dole</string>
+    <string name="km_a_search">Pretraga</string>
+    <string name="km_a_settings">Podešavanja</string>
+    <string name="km_a_ch_options">Opcije kanala</string>
+    <string name="km_a_group_options">Opcije grupe</string>
+    <string name="km_a_movies">Filmovi</string>
+    <string name="km_a_series">Serije</string>
+    <string name="km_a_recordings">Snimci</string>
+    <string name="km_a_custom_rec">Ručno snimanje</string>
+    <string name="km_a_mylist">Moja lista</string>
+    <string name="km_a_fav">Promeni status favorita</string>
+    <string name="km_a_fav_manage">Upravljaj favoritima</string>
+    <string name="km_a_lock_manage">Upravljaj blokiranjima</string>
+    <string name="km_a_vis_manage">Upravljaj vidljivošću</string>
+    <string name="km_a_reorder">Poređaj kanale</string>
+    <string name="km_a_copy">Kopiraj kanale</string>
+    <string name="km_a_to_player">Povratak u plejer</string>
+    <string name="km_a_to_now">Povratak na trenutne programe</string>
+    <string name="km_a_back">Nazad</string>
+    <string name="km_a_exit">Izađi</string>
+    <string name="km_a_guide_ov">Prikaži TV vodič u režimu preklapanja</string>
+    <string name="km_a_guide_groups_ov">Prikaži grupe TV vodiča u režimu preklapanja</string>
+    <string name="km_a_guide_pv">Prikaži TV vodič u režimu pregleda</string>
+    <string name="km_a_guide_groups_pv">Prikaži grupe TV vodiča u režimu pregleda</string>
+    <string name="km_a_list_ov">Prikaži listu kanala u režimu preklapanja</string>
+    <string name="km_a_list_groups_ov">Prikaži grupe liste kanala u režimu preklapanja</string>
+    <string name="km_a_list_pv">Prikaži listu kanala u režimu pregleda</string>
+    <string name="km_a_list_groups_pv">Prikaži grupe liste kanala u režimu pregleda</string>
+    <string name="km_a_info_ctrl">Prikaži info panel i kontrolni panel</string>
+    <string name="km_a_info">Prikaži info panel</string>
+    <string name="km_a_ctrl">Prikaži kontrolni panel</string>
+    <string name="km_a_next_ch">Otvori sledeći kanal</string>
+    <string name="km_a_prev_ch">Otvori prethodni kanal</string>
+    <string name="km_a_recent_ch">Otvori nedavni kanal</string>
+    <string name="km_a_info_next">Prikaži info panel za sledeći kanal</string>
+    <string name="km_a_info_prev">Prikaži info panel za prethodni kanal</string>
+    <string name="km_a_press_ok">Pritisni OK za prebacivanje kanala</string>
+    <string name="km_a_vol_up">Jačina zvuka gore</string>
+    <string name="km_a_vol_down">Jačina zvuka dole</string>
+    <string name="km_a_mute">Isključi zvuk</string>
+    <string name="km_a_play_pause">Reprodukuj/Pauziraj</string>
+    <string name="km_a_stop">Zaustavi reprodukciju</string>
+    <string name="km_a_restart">Ponovo pokreni trenutni program</string>
+    <string name="km_a_live">Idi na uživo prenos</string>
+    <string name="km_a_history">Istorija</string>
+    <string name="km_a_rec">Započni/Zaustavi snimanje</string>
+    <string name="km_a_multiview">Višestruki prikaz</string>
+    <string name="km_a_pip">Slika-u-slici</string>
+    <string name="km_a_video_tracks">Video trake</string>
+    <string name="km_a_audio_tracks">Audio zapisi</string>
+    <string name="km_a_audio_offset">Audio pomak</string>
+    <string name="km_a_subtitles">Titlovi</string>
+    <string name="km_a_display">Režim prikaza</string>
+    <string name="km_a_sleep">Tajmer spavanja</string>
+    <string name="km_restore_q">Vrati na podrazumevano?</string>
+    <string name="km_restore_msg">Izgubićete podešavanja vašeg daljinskog upravljača</string>
+    <!-- settings.parental -->
+    <string name="pin_enter">Unesite PIN</string>
+    <string name="pin_wrong">PIN je pogrešan. Pokušajte ponovo.</string>
+    <string name="pin_new">Unesite novi PIN</string>
+    <string name="t_change_pin">Promeni PIN kod</string>
+    <string name="t_pin_method">Način unosa PIN-a</string>
+    <string name="t_keyboard">Tastatura</string>
+    <string name="t_pin_keep">Ne zahtevaj PIN nakon otključavanja</string>
+    <string name="t_pin_only_channels">Ne zahtevaj samo za kanale</string>
+    <string name="t_pin_required_for">PIN je potreban za</string>
+    <string name="t_pin_playlists">Podešavanja | Plejliste</string>
+    <string name="t_pin_epg">Podešavanja | EPG</string>
+    <string-array name="pin_keep">
+        <item>Uvek zahtevaj</item>
+        <item>Ne zahtevaj sve do prelaska na neblokiran kanal</item>
+        <item>Ne zahtevaj sve do ponovnog pokretanja aplikacije</item>
+    </string-array>
+    <string name="pin_current">Unesite trenutni PIN</string>
+    <string name="pin_confirm">Potvrdi PIN</string>
+    <string name="pin_mismatch">PIN se ne poklapa. Pokušajte ponovo.</string>
+    <string name="pin_blocked">Uneli ste pogrešan PIN 5 puta. Pokušajte ponovo za %d sek.</string>
+    <string name="t_pin_picker">Brojčanik</string>
+    <string name="p_channel_options">Opcije kanala</string>
+    <string name="p_group_options">Opcije grupe</string>
+    <!-- settings.advanced -->
+    <string name="t_recording">Snimak</string>
+    <string name="t_vod">VOD</string>
+    <string name="t_search_fav_first">Prvo prikaži omiljene kanale</string>
+    <string name="t_search_history">Prikaži istoriju pretrage</string>
+    <string name="t_search_past">Prikaži prošle programe bez catch-up-a</string>
+    <string name="t_voice_search">Preferiraj glasovnu pretragu</string>
+    <string name="t_default_action">Podrazumevana akcija</string>
+    <string name="t_popup_timeout">Zadržavanje notifikacije, sek</string>
+    <string name="t_wake_sleep">Probudi iz režima spavanja</string>
+    <string name="t_vod_next">Autoplej sledeće epizode</string>
+    <string name="t_search_stay">Ostani na ekranu pretrage pri promeni kanala</string>
+    <string name="t_still_watching">Posle 3 epizode pitaj „Da li još gledate?”</string>
+    <string name="t_api_keys">API ključevi</string>
+    <string name="t_api_keys_note">Opciono i isključeno dok je prazno. Sa sopstvenim ključem za TMDB, OMDb ili OpenSubtitles, naslovi koje otvorite traže se tamo radi podataka koji nedostaju i titlova.</string>
+    <string name="t_auto_skip">Automatski preskoči uvode, rezimee i najave</string>
+    <string name="t_online_segments">Pretraži delove za preskakanje na mreži (IntroDB)</string>
+    <!-- settings.about -->
+    <string name="t_version">Verzija</string>
+    <string name="a_auto_update">Automatski ažuriraj aplikaciju</string>
+    <string name="a_privacy">Politika privatnosti</string>
+    <string name="a_device_name">Ime uređaja</string>
+    <string name="a_license">Licenca</string>
+    <string name="a_author">Autor</string>
+    <!-- wizard -->
+    <string name="wz_type">Tip plejliste</string>
+    <string name="wz_next">Sledeći</string>
+    <string name="wz_back">Nazad</string>
+    <string name="wz_server">Adresa servera</string>
+    <string name="wz_include_live">Uključi TV kanale</string>
+    <string name="wz_include_vod">Uključi i VOD</string>
+    <string name="wz_m3u_address">URL plejliste</string>
+    <string name="wz_loading">Obrada…</string>
+    <string name="wz_failed">Greška</string>
+    <string name="wz_loaded">Plejlista je obrađena</string>
+    <string name="wz_channels">Kanala: %1$d</string>
+    <string name="wz_movies">Filmova: %1$d</string>
+    <string name="wz_series">Serije: %1$d</string>
+    <string name="wz_name">Ime plejliste</string>
+    <string name="wz_apply">Primeni</string>
+    <string name="wz_m3u">M3U plejlista</string>
+    <string name="wz_enter_url">Unesite URL</string>
+    <string name="wz_paste">Nalepi iz privremene memorije</string>
+    <string name="wz_paste_playlist_url">Nalepite URL plejliste</string>
+    <string name="wz_paste_playlist_url_sub">Možete izmeniti URL plejliste ako je njen format sličan</string>
+    <string name="wz_use_default_source">Koristi podrazumevani izvor</string>
+    <string name="wz_tv_list">TV plejlista</string>
+    <string name="wz_vod_list">VOD plejlista (bez TV kanala)</string>
+    <string name="wz_local">Izaberi lokalnu plejlistu</string>
+    <string name="wz_failed_sub">Došlo je do greške prilikom obrade plejliste. Budite sigurni da ste uneli tačne podatke i proverite internet konekciju.</string>
+    <string name="wz_epg_url">EPG URL</string>
+    <string name="wz_epg_sub">Unesite EPG URL za plejlistu. Možete ih kasnije dodati ili zameniti u podešavanjima. Samo XMLTV format je podržan.</string>
+    <string name="wz_continue">Nastavi</string>
+    <string name="wz_m3u_desc">Link liste ili datoteka na ovom uređaju</string>
+    <string name="wz_xtream_desc">Server, korisničko ime i lozinka vašeg provajdera</string>
+    <string name="wz_stalker_desc">Adresa portala i MAC adresa risivera</string>
+    <string name="wz_jellyfin_desc">Vaši filmovi i serije sa Jellyfin servera</string>
+    <string name="wz_required">Obavezno</string>
+    <string name="wz_pick_one">Izaberite bar jedno</string>
+    <string name="wz_m3u_or_file">Unesite adresu ili izaberite datoteku</string>
+    <string name="wz_step">Korak %1$d od %2$d</string>
+    <string name="wz_show_password">Prikaži lozinku</string>
+    <string name="wz_hide_password">Sakrij lozinku</string>
+    <string name="wz_clear">Obriši</string>
+    <!-- dialogs -->
+    <string name="f_all_files">Kako bi aplikacija radila ispravno, molim dozvolite %s-u pristup svim fajlovima</string>
+    <string name="r_watch_later">Gledaj kasnije</string>
+    <string name="r_dismiss">Odbaci</string>
+    <string name="dont_show_again">Ne prikazuj ponovo</string>
+    <string name="exact_alarms_q">Kako bi aplikacija radila ispravno, molim dozvolite Teluma da postavlja alarme i podsetnike</string>
+    <string name="overlay_q">Kako bi aplikacija radila ispravno, molim dozvolite Teluma da se prikazuje preko drugih aplikacija</string>
+    <!-- sport -->
+    <string name="sport">Sport</string>
+    <string name="sp_all">Svi sportovi</string>
+    <string name="sp_my_teams">Moji timovi</string>
+    <string name="sp_scores_yesterday">Jučerašnji rezultati</string>
+    <string name="sp_scores_today">Današnji rezultati</string>
+    <string name="sp_scores_tomorrow">Sutrašnje utakmice</string>
+    <string name="sp_live">Uživo</string>
+    <string name="sp_later">Kasnije danas</string>
+    <string name="sp_in_guide">U TV vodiču</string>
+    <string name="sp_others">Ostalo</string>
+    <string name="sp_scores">Rezultati</string>
+    <string name="sp_football">Fudbal</string>
+    <string name="sp_rugby">Ragbi</string>
+    <string name="sp_tennis">Tenis</string>
+    <string name="sp_motor">Motosport</string>
+    <string name="sp_basketball">Košarka</string>
+    <string name="sp_hockey">Hokej na ledu</string>
+    <string name="sp_american_football">Američki fudbal</string>
+    <string name="sp_baseball">Bejzbol</string>
+    <string name="sp_cycling">Biciklizam</string>
+    <string name="sp_golf">Golf</string>
+    <string name="sp_combat">Borilački sportovi</string>
+    <string name="sp_handball">Rukomet</string>
+    <string name="sp_volleyball">Odbojka</string>
+    <string name="sp_athletics">Atletika</string>
+    <string name="sp_winter">Zimski sportovi</string>
+    <string name="sp_other">Ostali sportovi</string>
+    <string name="sp_l_f1">Formula 1</string>
+    <string name="sp_l_tests">Ragbi test mečevi</string>
+    <string name="sp_l_rwc">SP u ragbiju</string>
+    <string name="sp_showing">EMITUJE</string>
+    <string name="sp_maybe">MOŽDA</string>
+    <string name="sp_no_channel">Kanal nije pronađen</string>
+    <string name="sp_showing_on">Emituje: %s</string>
+    <string name="sp_maybe_on">Možda: %s</string>
+    <string name="sp_no_channel_long">Izgleda da nijedan vaš kanal ne prikazuje ovu utakmicu.</string>
+    <string name="sp_final">Kraj</string>
+    <string name="sp_more_channels">+%d</string>
+    <string name="sp_empty">Nema sporta u TV vodiču do kraja dana</string>
+    <string name="sp_empty_mine">Ništa za vaše timove. Pratite tim iz njegove utakmice (dugo OK) ili u Podešavanja › Sport.</string>
+    <string name="sp_empty_scores">Tog dana nema utakmica u vašim ligama</string>
+    <string name="sp_scores_failed">Neki rezultati nisu mogli da se ažuriraju</string>
+    <string name="sp_loading">Učitavanje…</string>
+    <string name="sp_watch_on">Gledaj na %s</string>
+    <string name="sp_follow">Prati %s</string>
+    <string name="sp_unfollow">Prestani da pratiš %s</string>
+    <string name="sp_followed">Pratite %s</string>
+    <string name="sp_unfollowed">Više ne pratite %s</string>
+    <string name="sp_channels">Kanali</string>
+    <string name="sp_settings_scores">Rezultati i raspored sa interneta</string>
+    <string name="sp_settings_privacy">Preuzima javne rezultate i raspored utakmica sa ESPN-a za lige koje izaberete, od juče do sutra, samo dok je Sport na ekranu. ESPN tada vidi vašu IP adresu, verziju aplikacije i koje se lige i dani pregledaju. Ništa o vašim plejlistama ili kanalima se ne šalje.</string>
+    <string name="sp_settings_leagues">Lige</string>
+    <string name="sp_settings_leagues_n">Izabrano: %d</string>
+    <string name="sp_settings_teams">Omiljeni timovi</string>
+    <string name="sp_settings_teams_none">Nijedna</string>
+    <string name="sp_settings_add_team">Dodaj tim</string>
+    <string name="sp_settings_team_name">Ime tima, kako ga pišu TV vodiči</string>
+    <string name="sp_settings_remove_team_q">Prestati da pratite %s?</string>
+    <string name="sp_settings_remove">Ukloni</string>
+    <string name="sp_settings_show_menu">Prikaži Sport u glavnom meniju</string>
+    <!-- jellyfin -->
+    <string name="jf_server">Jellyfin server</string>
+    <string name="jf_looking">Traženje Jellyfin servera u vašoj mreži…</string>
+    <string name="jf_none_found">Nijedan server nije odgovorio. Da li je u istoj mreži? Možete uneti njegovu adresu.</string>
+    <string name="jf_type_address">Unesite adresu</string>
+    <string name="jf_type_address_sub">na primer 192.168.1.10:8096</string>
+    <string name="jf_search_again">Traži ponovo</string>
+    <string name="jf_checking">Provera servera…</string>
+    <string name="jf_no_server_at">Nema Jellyfin servera na %1$s (%2$s)</string>
+    <string name="jf_sign_in">Prijava na Jellyfin</string>
+    <string name="jf_quick">Brzo povezivanje</string>
+    <string name="jf_quick_sub">unesite kod u Jellyfin na telefonu: ovde ne treba unositi lozinku</string>
+    <string name="jf_user_password">Korisničko ime i lozinka</string>
+    <string name="jf_quick_note">U Jellyfin-u na telefonu ili računaru: vaš profil &gt; Brzo povezivanje, zatim unesite ovaj kod.</string>
+    <string name="jf_waiting">Čekanje…</string>
+    <string name="jf_quick_off">Brzo povezivanje je isključeno na serveru (Komandna tabla &gt; Opšto): koristite lozinku.</string>
+    <string name="jf_signed_in_as">Prijavljeni ste kao %1$s</string>
+    <string name="jf_sign_in_failed">Prijava nije uspela: %1$s</string>
+    <string name="jf_refused">Server je odbio prijavu (401).</string>
+    <string name="jf_libraries">Biblioteke</string>
+    <string name="jf_err_unreachable">Server nije dostupan: %1$s</string>
+    <string name="jf_err_http">greška servera (HTTP %1$d)</string>
+    <string name="jf_err_not_found">server nije pronađen</string>
+    <string name="jf_err_refused">veza je odbijena</string>
+    <string name="jf_err_timeout">nema odgovora</string>
+    <string name="jf_err_network">problem sa mrežom</string>
+    <string name="jf_err_not_jellyfin">nije Jellyfin server</string>
+    <string name="jf_err_session">Prijava na Jellyfin više nije važeća: ponovo se prijavite u Podešavanja &gt; Plejliste.</string>
+    <string name="jf_settings">Jellyfin parametri</string>
+    <string name="jf_account">Nalog</string>
+    <string name="jf_sign_in_again">Ponovo se prijavi</string>
+    <string name="jf_transcode">Uvek transkodiraj</string>
+    <string name="jf_transcode_sub">server konvertuje svaki video (za uređaj koji ne može da pusti neke fajlove)</string>
+    <string name="jf_favs">Moja lista i „Omiljeno“ u Jellyfin-u</string>
+    <string name="jf_favs_sub">sinhronizovano</string>
+    <string name="jf_max_bitrate">Najveći bitrate</string>
+    <string name="jf_no_limit">Bez ograničenja</string>
+    <string name="jf_mbps">%1$d Mbit/s</string>
+    <string name="jf_max_bitrate_sub">Iznad toga server pretvara video u lakši tok (server preko interneta ili slab Wi-Fi)</string>
+    <string name="jf_no_library">Nema biblioteke filmova ili serija</string>
+    <string name="jf_phone_quick">Prijava brzim povezivanjem na TV-u</string>
+    <string name="jf_phone_quick_code">Kod za brzo povezivanje: %1$s. Unesite ga u Jellyfin (vaš profil &gt; Brzo povezivanje), zatim završite na TV-u.</string>
+    <string name="jf_phone_need_server">Prvo unesite adresu servera</string>
+    <!-- phone_setup -->
+    <string name="t_counts">Kanala: %1$d, filmova: %2$d, serija: %3$d</string>
+    <string name="ps_phone_setup">Upravljajte sa telefona</string>
+    <string name="ps_phone_setup_sub">skenirajte QR kod: dodajte, izmenite ili uklonite plejliste</string>
+    <string name="ps_scan_wizard">Ili skenirajte telefonom i dodajte plejlistu sa njega</string>
+    <string name="ps_scan_note">Skenirajte kamerom telefona (isti Wi-Fi kao TV). Stranica radi dok je ovaj ekran otvoren; kod se menja posle svake potvrde.</string>
+    <string name="ps_no_network">Ovaj TV nema mrežnu adresu.</string>
+    <string name="ps_phone_busy">Provera plejlista poslatih sa telefona…</string>
+    <string name="ps_phone_applied">Sačuvano sa telefona. Za druge izmene skenirajte novi kod.</string>
+    <string name="ps_web_intro">Dodajte plejliste i upravljajte njima sa ovog telefona. Na TV-u se ništa ne menja dok ne pritisnete Potvrdi.</string>
+    <string name="ps_undo">Opozovi</string>
+    <string name="ps_up">Pomeri gore</string>
+    <string name="ps_down">Pomeri dole</string>
+    <string name="ps_validate">Potvrdi</string>
+    <string name="ps_checking">Provera plejlista…</string>
+    <string name="ps_done">Sačuvano na TV-u. QR kod se promenio: skenirajte ga ponovo za druge izmene.</string>
+    <string name="ps_done_wizard">Sačuvano na TV-u, koji sada prikazuje plejlistu. Ponovo skenirajte QR kod za druge izmene.</string>
+    <string name="ps_rescan">Ponovo skenirajte QR kod prikazan na TV-u.</string>
+    <string name="ps_pass_keep">ostavite prazno da ostane ista</string>
+    <string name="ps_new">novo</string>
+    <string name="ps_to_delete">biće obrisano</string>
+    <string name="ps_changed">izmenjeno</string>
+    <string name="ps_detected">Prepoznato kao %1$s</string>
+    <string name="ps_none">Još nema plejliste.</string>
+    <string name="ps_local">fajl na TV-u</string>
+    <string name="ps_edit">Izmeni</string>
+    <string name="ps_close">Zatvori</string>
+    <string name="ps_failed_some">Ništa nije promenjeno: ispravite plejliste označene crvenom bojom.</string>
+    <string name="ps_unreachable">TV nije dostupan. Da li je na njegovom ekranu još uvek QR kod?</string>
+    <string name="ps_edit_hint">Izaberite plejlistu da biste je izmenili ili dodajte novu.</string>
+    <plurals name="ps_pending">
+        <item quantity="one">%d izmena još nije potvrđena</item>
+        <item quantity="few">%d izmene još nisu potvrđene</item>
+        <item quantity="other">%d izmena još nije potvrđeno</item>
+    </plurals>
+    <string name="ps_nothing">Nema izmena za potvrdu.</string>
+    <string name="ps_err_required">%1$s: obavezno</string>
+    <string name="ps_err_url">%1$s: nije važeća adresa</string>
+    <string name="ps_err_mac">Nije MAC adresa (00:1A:79:12:34:56)</string>
+    <string name="ps_err_live_vod">Uključite TV kanale, VOD ili oboje</string>
+    <string name="ps_err_stale">Plejliste su se u međuvremenu promenile na TV-u: ponovo učitajte ovu stranicu.</string>
+    <string name="ps_err_soon">Još nije dostupno u ovoj verziji</string>
+    <string name="ps_err_type">Nepoznat tip plejliste</string>
+    <string name="ps_err_too_many">Previše plejlista</string>
+    <string name="ps_err_too_long">Polje je predugačko</string>
+    <!-- updater -->
+    <string name="upd_check">Proveri ima li ažuriranja</string>
+    <string name="upd_none">Nema dostupnih ažuriranja</string>
+    <string name="upd_update">Ažuriraj aplikaciju</string>
+    <string name="upd_new_version">Nova verzija %s je dostupna</string>
+    <string name="upd_downloading">Preuzimanje nove verzije…</string>
+    <string name="upd_download_failed">Preuzimanje apk fajla nije uspelo</string>
+    <string name="upd_install_failed">Instaliranje apk fajla nije uspelo. Pokušajte da ažurirate ručno.</string>
+    <string name="upd_allow_unknown">Molim dozvolite instalaciju aplikacija iz nepoznatih izvora</string>
+    <!-- dns -->
+    <string name="private_dns">Privatni DNS</string>
+    <string name="dns_off">Isključeno</string>
+    <string name="dns_off_sub">običan DNS vašeg rutera: koristite uz Pi-hole / AdGuard Home</string>
+    <string name="dns_auto">Automatski</string>
+    <string name="dns_auto_sub">podrazumevano u Android-u: šifrovano kada DNS mreže to dozvoljava</string>
+    <string name="dns_providers">Dobavljači</string>
+    <string name="dns_without">Bez dobavljača</string>
+    <string name="dns_other">Drugi dobavljač</string>
+    <string name="dns_other_sub">njegovo DNS-over-TLS ime hosta (NextDNS: &lt;id&gt;.dns.nextdns.io)</string>
+    <string name="dns_host">DNS-over-TLS ime hosta</string>
+    <string name="dns_invalid">Nije ime hosta (na primer dns.adguard-dns.com)</string>
+    <string name="dns_note">Ako uređaj posle promene izgubi internet, ime hosta je pogrešno ili dobavljač ne radi: izaberite drugog ili Isključeno. Promena koristi mrežno otklanjanje grešaka.</string>
+    <string name="dns_set">Privatni DNS: %1$s</string>
+    <string name="dns_ads">blokira reklame i praćenje</string>
+    <string name="dns_family">reklame, praćenje i sajtovi za odrasle</string>
+    <string name="dns_ads_nolog">reklame i praćenje, bez evidencije</string>
+    <string name="dns_malware">blokira zlonamerne sajtove</string>
+    <string name="dns_fast">brz, ništa ne blokira</string>
+    <string name="dns_nothing">ništa ne blokira</string>
+    <string name="allow_debugging">Želite li da dozvolite otklanjanje USB grešaka?</string>
+    <string name="allow_debugging_msg">Uređaj sada za %1$s pita „Želite li da dozvolite otklanjanje USB grešaka?“: označite „Uvek dozvoli sa ovog računara“ i pritisnite OK.\n\nNema prozora? Opcije za programere &gt; „Opozivanje odobrenja za uklanjanje USB grešaka“, pa pokušajte ponovo.</string>
+    <string name="adb_off_title">Mrežno otklanjanje grešaka je isključeno</string>
+    <string name="adb_off_msg">Privatni DNS se menja preko sopstvenog porta za otklanjanje grešaka ovog uređaja (%1$d).\n\nPodešavanja &gt; Sistem &gt; Osnovni podaci: pritisnite „Verzija operativnog sistema Android TV-a“ 7 puta, zatim u Opcijama za programere uključite Otklanjanje USB grešaka i Mrežno otklanjanje grešaka (na nekim uređajima: „ADB preko mreže“).</string>
+    <string name="open_developer_options">Otvori Opcije za programere</string>
+    <string name="did_not_work">Nije uspelo</string>
+    <string name="adb_failed_msg">%1$s.\n\nPokušajte ponovo i prihvatite „Želite li da dozvolite otklanjanje USB grešaka?“ (označite „Uvek dozvoli sa ovog računara“). Ako ga uređaj više ne prikazuje: Opcije za programere &gt; „Opozivanje odobrenja za uklanjanje USB grešaka“, pa pokušajte ponovo.</string>
+    <string name="adb_not_accepted">„Želite li da dozvolite otklanjanje USB grešaka?“ nije prihvaćeno</string>
+    <string name="adb_refused">„Želite li da dozvolite otklanjanje USB grešaka?“ je odbijeno</string>
+    <string name="adb_no_answer">Uređaj nije odgovorio</string>
+    <string name="wd_title">Bežično otklanjanje grešaka</string>
+    <string name="wd_step1">1. Uključite bežično otklanjanje grešaka</string>
+    <string name="wd_step1_sub">Opcije za programere &gt; Bežično otklanjanje grešaka, na WiFi-ju. Nema opcija za programere? Podešavanja &gt; Osnovni podaci o telefonu: dodirnite 7 puta „Broj verzije“.</string>
+    <string name="wd_step2">2. Dodirnite „Uparite uređaj pomoću koda za uparivanje“</string>
+    <string name="wd_step2_sub">Ostavite taj prozor otvoren dok unosite kôd: koristite podeljeni ekran ili odgovorite na obaveštenje.</string>
+    <string name="wd_step3">3. Unesite kôd za uparivanje</string>
+    <string name="wd_searching">Traži se port za uparivanje…</string>
+    <string name="wd_port_found">Pronađen port za uparivanje: %1$d</string>
+    <string name="wd_code">Kôd za uparivanje</string>
+    <string name="wd_port">Port (broj posle dvotačke)</string>
+    <string name="wd_notify">Unesite kôd za uparivanje prikazan u prozoru za uparivanje.</string>
+    <string name="wd_pairing">Uparivanje…</string>
+    <string name="wd_wrong_code">Pogrešan kôd za uparivanje: proverite ga i pokušajte ponovo.</string>
+    <string name="wd_no_pairing">Prozor za uparivanje je zatvoren ili mu se port promenio: ponovo dodirnite „Uparite uređaj pomoću koda za uparivanje“.</string>
+    <string name="wd_off">Bežično otklanjanje grešaka je isključeno: ponovo ga uključite u opcijama za programere.</string>
+    <string name="wd_no_wifi">Privatni DNS se menja preko bežičnog otklanjanja grešaka, za koje je potreban WiFi: povežite se na WiFi i pokušajte ponovo.</string>
+    <string name="wd_bad_code">Kôd za uparivanje ima 6 cifara.</string>
+    <string name="wd_failed">Bežično otklanjanje grešaka nije uspelo (%1$s). Ponovo otvorite prozor za uparivanje i pokušajte opet.</string>
+    <string name="dns_grant">Ili jednom sa računara (posle toga otklanjanje grešaka više nije potrebno): adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <!-- cache -->
+    <string name="c_cache">Keš</string>
+    <string name="c_images">Slike (logotipi i posteri)</string>
+    <string name="c_epg">Podaci TV vodiča</string>
+    <string name="c_updates">Preuzeta ažuriranja</string>
+    <string name="c_temp">Privremeni fajlovi</string>
+    <string name="c_total">Ukupno</string>
+    <string name="c_clear">Očisti</string>
+    <string name="c_clear_all">Očisti sve</string>
+    <string name="c_clear_q">Očistiti: %1$s?</string>
+    <string name="c_kept">Plejliste, podešavanja, favoriti, istorija, Moja lista, podsetnici i snimci se zadržavaju.</string>
+    <string name="c_epg_again">TV vodič se odmah potom ponovo ažurira.</string>
+    <string name="c_image_limit">Veličina keša slika</string>
+    <string name="c_auto">Automatski (%1$s)</string>
+    <string name="c_cleared">Keš je očišćen</string>
+    <!-- terms -->
+    <string name="terms_title">Uslovi korišćenja</string>
+    <string name="terms_text">Pre korišćenja aplikacije Teluma pročitajte ove Uslove korišćenja. Korišćenjem aplikacije prihvatate ih. Ako ih ne prihvatate, nemojte koristiti aplikaciju.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Medijski plejer, ništa više&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma je samo medijski plejer. Ne pruža, ne hostuje, ne prodaje i ne distribuira nikakve kanale, strimove niti drugi sadržaj i nije povezana ni sa jednim pružaocem sadržaja. Da biste bilo šta gledali, dodajete sopstvene plejliste, TV vodiče i servere. Teluma ne podržava korišćenje nezakonitih izvora sadržaja.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Besplatna i otvorenog koda&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma je besplatna: ništa se ne kupuje, nema pretplate ni reklama, a sve funkcije su dostupne svima. To je slobodan softver pod licencom MIT License: možete ga koristiti, kopirati, menjati i deliti pod uslovima te licence. Izvorni kod i datoteka LICENSE nalaze se na https://git.thoxy.xyz/thoxy/teluma.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vaša odgovornost&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Isključivo ste vi odgovorni za ono što dodate u Teluma i za ono što pomoću nje gledate ili snimate. Koristite samo izvore koje imate pravo da koristite i poštujte zakone svoje zemlje. Ne koristite Teluma za gledanje, snimanje ili deljenje sadržaja bez dozvole nosilaca prava.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Vaša privatnost&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ne prikuplja lične podatke i ne šalje statistiku. Povezuje se samo sa plejlistama, TV vodičima, serverima i slikama koje dodate, kao i sa git.thoxy.xyz radi provere ažuriranja kada je automatsko ažuriranje uključeno. Vaše plejliste, podešavanja i istorija ostaju na vašem uređaju. Ako unesete sopstvene API ključeve za TMDB, OMDb ili OpenSubtitles ili uključite pretragu delova za preskakanje na mreži (IntroDB), sve podrazumevano isključeno, naslovi filmova i serija koje otvorite ili njihovi IMDb ID-ovi traže se kod tih servisa. Oznaka uvoda šalje se IntroDB-u samo ako odlučite da je podelite.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Usluge trećih strana&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Plejliste, TV vodiče i servere koje dodate vode drugi ljudi. Na njih se primenjuju njihovi sopstveni uslovi, a Teluma nema nikakvu kontrolu nad tim šta nude, koliko dobro rade niti da li će ostati dostupni.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Bez garancije&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma se pruža „takva kakva jeste“, bez ikakve izričite ili prećutne garancije, uključujući pogodnost za određenu namenu. Možda neće raditi sa svim izvorima ili uređajima i može prestati da radi u bilo kom trenutku.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Ograničenje odgovornosti&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;U meri u kojoj to zakon dozvoljava, autori aplikacije Teluma nisu odgovorni ni za kakvu štetu ili gubitak nastao korišćenjem aplikacije ili sadržaja dostupnog preko nje. Ništa u ovim Uslovima ne ograničava prava koja zakon vaše zemlje ne dozvoljava da se ograniče.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Autorska prava&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma ne čuva i ne hostuje nikakav medijski sadržaj. Ako smatrate da neki strim krši vaša prava, obratite se pružaocu koji ga isporučuje. Pitanja o samoj aplikaciji mogu se poslati preko https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Izmene&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ovi Uslovi se mogu menjati sa novim verzijama aplikacije Teluma. Ako se značajno promene, aplikacija će ih ponovo prikazati kako biste mogli da ih pročitate i prihvatite.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Jezik&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ovi Uslovi su prevedeni radi lakšeg snalaženja. Ako se verzije razlikuju, merodavna je engleska verzija.</string>
+    <string name="terms_confirm">Dodirom na Prihvati potvrđujete da ste pročitali ove Uslove i da se sa njima slažete.</string>
+    <string name="terms_accept">Prihvati</string>
+    <string name="terms_decline">Odbij i izađi</string>
+    <string name="a_terms">Uslovi korišćenja</string>
+    <string name="privacy_text">Teluma nema nalog, analitiku ni reklame. Ne prikuplja lične podatke i ne šalje ništa o vama ili o tome kako je koristite ni svojim autorima ni bilo kome drugom.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Šta ostaje na vašem uređaju&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma na vašem uređaju čuva: vaše plejliste i naloge koje za njih unesete, TV vodiče i liste kanala, filmova i serija, vaše favorite, Moju listu, istoriju i napredak gledanja, podsetnike, vaša podešavanja, mrežna skladišta koja podesite (sa njihovim lozinkama), SSH ključ aplikacije i keš slika i podataka vodiča. Sve to ostaje u privatnom skladištu aplikacije; snimci i rezervne kopije idu u folder koji izaberete. Deinstaliranjem aplikacije Teluma ili brisanjem njenih podataka sve se briše. Datoteka rezervne kopije sadrži vaše plejliste, sa njihovim nalozima, i vaša podešavanja: čuvajte je na bezbednom mestu.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Mrežne veze&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Teluma se povezuje samo sa: plejlistama, TV vodičima, strimovima i slikama (logotipi, posteri) koje dodate, na adresama koje one navode; git.thoxy.xyz, radi provere i preuzimanja ažuriranja, kada je automatsko ažuriranje uključeno ili kada sami proverite; mrežnim skladištima (SMB, SFTP) i Jellyfin serverima koje podesite. Kao i svaki veb-sajt, ovi serveri vide IP adresu vašeg uređaja i šta on traži.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Opcione usluge&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ove usluge se koriste samo kada ih uključite ili unesete sopstveni ključ: ESPN, za rezultate u odeljku Sport; TMDB, OMDb i OpenSubtitles, za informacije o filmovima i serijama i za titlove; IntroDB i SkipMe.db, za pronalaženje uvoda i odjavnih špica za preskakanje. Teluma im šalje samo ono što je potrebno za pretragu (naslov, godinu, ligu), a važe njihove sopstvene politike privatnosti.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Podešavanje sa telefona&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Dok je na ekranu QR kod za podešavanje sa telefona, Teluma pokreće malu veb-stranicu na vašoj lokalnoj mreži. Ona se može otvoriti samo tajnom adresom iz QR koda, koja se svaki put menja, i gasi se čim QR kod nestane.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Kontakt&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Pitanja o ovoj politici ili aplikaciji: https://git.thoxy.xyz/thoxy/teluma/issues.&lt;br/&gt;&lt;br/&gt;&lt;big&gt;&lt;b&gt;Izmene&lt;/b&gt;&lt;/big&gt;&lt;br/&gt;&lt;br/&gt;Ova politika se može menjati sa novim verzijama aplikacije Teluma. Aktuelna verzija je uvek u Podešavanja &gt; O aplikaciji.</string>
+    <!-- mobile -->
+    <string name="m_more">Još</string>
+    <string name="m_exit_fullscreen">Izađi iz celog ekrana</string>
+    <string name="m_volume">Jačina zvuka</string>
+    <string name="m_brightness">Osvetljenost</string>
+    <string name="m_speed">Brzina reprodukcije</string>
+    <string name="m_speed_normal">Normalna</string>
+    <string name="m_rewind">Nazad %1$d s</string>
+    <string name="m_forward">Napred %1$d s</string>
+    <string name="m_schedule">Raspored</string>
+    <string name="m_next">Sledi</string>
+    <string name="m_episodes">Epizode</string>
+    <string name="m_categories">Kategorije</string>
+    <string name="m_find_category">Pronađi kategoriju</string>
+</resources>

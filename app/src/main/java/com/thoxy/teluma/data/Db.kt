@@ -1,0 +1,1067 @@
+package com.thoxy.teluma.data
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import android.database.sqlite.SQLiteStatement
+
+class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 10) {
+
+    init { setWriteAheadLoggingEnabled(true) }
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        db.execSQL("PRAGMA synchronous=NORMAL")
+        // Android checkpoints the log every 100 pages (400 KB), each time with an fsync: a guide update of a million
+        // programmes did it hundreds of times. 1000 pages (4 MB) still keeps the log small between updates.
+        // The pragma answers with a row (rawQuery, not execSQL); a refusal never stops the database from opening.
+        try { db.rawQuery("PRAGMA wal_autocheckpoint=1000", null).use { it.moveToFirst() } } catch (_: Exception) {}
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE playlist(id INTEGER PRIMARY KEY, name TEXT, type INTEGER, url TEXT, user TEXT, pass TEXT, epg TEXT DEFAULT '', epg_auto TEXT DEFAULT '', updated INTEGER DEFAULT 0, epg_updated INTEGER DEFAULT 0, info TEXT DEFAULT '', opts INTEGER DEFAULT 3)")
+        db.execSQL("CREATE TABLE channel(id INTEGER PRIMARY KEY, pl INTEGER, num INTEGER, name TEXT, logo TEXT, grp TEXT, url TEXT, epg TEXT, cu TEXT, cu_days INTEGER, cu_src TEXT, sid TEXT, k TEXT, ua TEXT)")
+        db.execSQL("CREATE INDEX channel_pl ON channel(pl, id)")
+        db.execSQL("CREATE TABLE vod(id INTEGER PRIMARY KEY, pl INTEGER, kind INTEGER, name TEXT, img TEXT, grp TEXT, url TEXT, sid TEXT, ext TEXT, rating TEXT, year TEXT, series TEXT, season INTEGER, episode INTEGER)")
+        db.execSQL("CREATE INDEX vod_pl ON vod(pl, kind, grp)")
+        db.execSQL("CREATE TABLE prog(pl INTEGER, ch TEXT, start INTEGER, stop INTEGER, title TEXT, descr TEXT)")
+        db.execSQL("CREATE INDEX prog_ch ON prog(pl, ch, start)")
+        db.execSQL("CREATE TABLE fav(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        db.execSQL("CREATE TABLE recent(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        db.execSQL("CREATE TABLE progress(k TEXT PRIMARY KEY, pl INTEGER, pos INTEGER, dur INTEGER, at INTEGER, title TEXT, img TEXT, url TEXT)")
+        v3(db)
+        v4(db)
+        v5(db)
+        v6(db)
+        v7(db)
+        v8(db)
+        v9(db)
+        v10(db)
+        sportIndexes(db)
+    }
+
+    /**
+     * Which of its two guide slots a playlist reads (see [stage]): 0 its own id, 1 [stage]. A guide update writes the
+     * other one and flips this column: the old guide is never moved, only dropped afterwards. Guides stored before
+     * are under the playlist's own id, slot 0.
+     */
+    private fun v10(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE playlist ADD COLUMN epg_slot INTEGER DEFAULT 0")
+    }
+
+    /**
+     * tvg-name of M3U channels (the guide matches it before the shown name), and the order the channel list is read in
+     * (pl, num, id): no temporary sort of the whole list when it loads. It also serves every "pl=?" lookup.
+     */
+    /**
+     * What SportDetect.storedVerdict says of a programme (0 no sport, 1 sport, 2 sport on a sports channel), worked
+     * out when the guide is stored. Left NULL on the rows of a guide stored before: [prepareSport] fills them once.
+     */
+    private fun v9(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE prog ADD COLUMN sp INTEGER")
+    }
+
+    /**
+     * Sport reads its programmes by a small covering index of the sport ones only (a few percent of the guide), not
+     * by a scan of every programme and its description. Made with the tables on a new install, and by [prepareSport]
+     * on a worker after an upgrade (building it over a big guide takes seconds). A plain index on (pl, start) was
+     * tried for the other window reads: slower, its order jumps all over a table stored channel after channel.
+     */
+    private fun sportIndexes(db: SQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS prog_sport ON prog(pl, stop, start, ch, title, cat, sp) WHERE sp>0")
+    }
+
+    /** season and episode of a programme (XMLTV episode-num, see Xmltv.packEp) */
+    private fun v8(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE prog ADD COLUMN ep INTEGER DEFAULT 0")
+    }
+
+    private fun v7(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE channel ADD COLUMN tvg_name TEXT")
+        db.execSQL("DROP INDEX IF EXISTS channel_pl")
+        db.execSQL("CREATE INDEX IF NOT EXISTS channel_order ON channel(pl, num, id)")
+    }
+
+    /** the sport categories of a programme (see SportDetect.storedCategories), for the Sport section */
+    private fun v6(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE prog ADD COLUMN cat TEXT")
+    }
+
+    /** logos the EPG gives its channels (XMLTV <channel><icon src>), by XMLTV channel id */
+    private fun v5(db: SQLiteDatabase) {
+        // every channel of the EPG sources (Assign EPG lists them, programmes or not)
+        db.execSQL("CREATE TABLE IF NOT EXISTS epgch(pl INTEGER, ch TEXT, name TEXT, src TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
+    }
+
+    private fun v4(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS chlogo(pl INTEGER, ch TEXT, url TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
+    }
+
+    private fun v3(db: SQLiteDatabase) {
+        // my list: programmes, movies, series kept for later
+        db.execSQL("CREATE TABLE IF NOT EXISTS mylist(pl INTEGER, k TEXT, kind INTEGER, title TEXT, img TEXT, sub TEXT, data TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        db.execSQL("CREATE TABLE IF NOT EXISTS reminder(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS recording(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER, url TEXT, file TEXT, state INTEGER, size INTEGER DEFAULT 0)")
+        // per playlist flags: kind 'hide' / 'lock', key "g:<group>" or "c:<channel key>"
+        db.execSQL("CREATE TABLE IF NOT EXISTS flag(pl INTEGER, kind TEXT, k TEXT, PRIMARY KEY(pl, kind, k)) WITHOUT ROWID")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
+        if (old < 2) db.execSQL("ALTER TABLE playlist ADD COLUMN opts INTEGER DEFAULT 3")
+        if (old < 3) v3(db)
+        if (old < 4) v4(db)
+        if (old < 5) v5(db)
+        if (old < 6) v6(db)
+        if (old < 7) v7(db)
+        if (old < 8) v8(db)
+        if (old < 9) v9(db)
+        if (old < 10) v10(db)
+    }
+
+    private val r get() = readableDatabase
+    private val w get() = writableDatabase
+
+    // ---- playlists
+
+    fun playlists(): List<Playlist> = r.rawQuery("SELECT id,name,type,url,user,pass,epg,epg_auto,updated,epg_updated,info,opts FROM playlist ORDER BY id", null).use { c ->
+        buildList { while (c.moveToNext()) add(Playlist(c.getLong(0), c.getString(1), c.getInt(2), c.getString(3), c.s(4), c.s(5), c.s(6), c.s(7), c.getLong(8), c.getLong(9), c.s(10), c.getInt(11))) }
+    }
+
+    fun addPlaylist(name: String, type: Int, url: String, user: String, pass: String, epg: String, opts: Int = 3): Long =
+        w.insert("playlist", null, ContentValues().apply {
+            put("name", name); put("type", type); put("url", url); put("user", user); put("pass", pass); put("epg", epg); put("opts", opts)
+        })
+
+    // The settings panels show these counts and are rebuilt on every click, on the UI thread: counting a big
+    // playlist or a million programmes each time froze them. Kept until the tables change.
+    private val countCache = HashMap<Long, Triple<Int, Int, Int>>()
+    private val epgCountCache = HashMap<Long, Int>()
+    private var countGen = 0
+    private fun countsChanged() { synchronized(countCache) { countGen++; countCache.clear(); epgCountCache.clear() }; dataGen++ }
+
+    /** Goes up whenever channels or programmes change: what was worked out of them (the Sport section) is then stale. */
+    @Volatile var dataGen = 0; private set
+
+    /** channels, movies, series of a playlist */
+    fun counts(pl: Long): Triple<Int, Int, Int> {
+        val gen = synchronized(countCache) { countCache[pl]?.let { return it }; countGen }
+        val a = arrayOf(pl.toString())
+        fun n(sql: String) = r.rawQuery(sql, a).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        return Triple(n("SELECT COUNT(*) FROM channel WHERE pl=?"), n("SELECT COUNT(*) FROM vod WHERE pl=? AND kind=0"),
+            n("SELECT COUNT(*) FROM vod WHERE pl=? AND kind=1") + n("SELECT COUNT(DISTINCT series) FROM vod WHERE pl=? AND kind=2"))
+            .also { synchronized(countCache) { if (gen == countGen) countCache[pl] = it } }
+    }
+
+    fun updatePlaylist(p: Playlist) {
+        w.update("playlist", ContentValues().apply {
+            put("name", p.name); put("epg", p.epg); put("epg_auto", p.epgAuto); put("updated", p.updated)
+            put("epg_updated", p.epgUpdated); put("info", p.info)
+        }, "id=?", arrayOf(p.id.toString()))
+    }
+
+    /** M3U address found to be an Xtream Codes account, or back to M3U (see XtreamDetect) */
+    fun updatePlaylistType(id: Long, type: Int) {
+        w.update("playlist", ContentValues().apply { put("type", type) }, "id=?", arrayOf(id.toString()))
+    }
+
+    fun updatePlaylistLogin(id: Long, url: String, user: String, pass: String, opts: Int) {
+        w.update("playlist", ContentValues().apply { put("url", url); put("user", user); put("pass", pass); put("opts", opts) }, "id=?", arrayOf(id.toString()))
+    }
+
+    fun clearEpg(pl: Long) {
+        // both guide slots ([stage]): the current one and what an update left in the other
+        val both = arrayOf(pl.toString(), stage(pl).toString())
+        w.delete("prog", "pl IN (?,?)", both)
+        w.delete("chlogo", "pl IN (?,?)", both)
+        w.update("playlist", ContentValues().apply { put("epg_updated", 0) }, "id=?", arrayOf(pl.toString()))
+        countsChanged()
+    }
+
+    // ---- housekeeping (feature/Cache.kt)
+
+    /** about how many bytes the guide takes (programmes and EPG logos: text plus the row overhead) */
+    fun epgBytes(): Long =
+        (r.rawQuery("SELECT COALESCE(SUM(LENGTH(ch) + LENGTH(title) + COALESCE(LENGTH(descr), 0) + 40), 0) FROM prog", null).use { if (it.moveToFirst()) it.getLong(0) else 0L }) +
+            (r.rawQuery("SELECT COALESCE(SUM(LENGTH(ch) + LENGTH(url) + 16), 0) FROM chlogo", null).use { if (it.moveToFirst()) it.getLong(0) else 0L })
+
+    /** Programmes that ended before [before] (older than any replay or past day kept): returns how many went. */
+    fun trimEpg(before: Long): Int {
+        val n = w.delete("prog", "stop<?", arrayOf(before.toString()))
+        if (n > 0) countsChanged()
+        return n
+    }
+
+    /** The whole guide of every playlist (Settings > About > Cache); the next EPG update fills it again. */
+    fun clearAllEpg() {
+        w.delete("prog", null, null)
+        w.delete("chlogo", null, null)
+        w.update("playlist", ContentValues().apply { put("epg_updated", 0) }, null, null)
+        countsChanged()
+    }
+
+    /** Gives the space of deleted rows back to the system when it is worth it (more than [minBytes] unused). */
+    fun vacuumIfWasteful(minBytes: Long = 16L shl 20): Boolean {
+        val free = w.rawQuery("PRAGMA freelist_count", null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
+        val page = w.rawQuery("PRAGMA page_size", null).use { if (it.moveToFirst()) it.getLong(0) else 4096L }
+        if (free * page < minBytes) return false
+        w.execSQL("VACUUM")
+        return true
+    }
+
+    fun deletePlaylist(id: Long) {
+        val a = arrayOf(id.toString())
+        w.beginTransaction()
+        try {
+            for (t in listOf("channel", "vod", "prog", "fav", "recent", "progress", "mylist", "reminder", "flag", "chlogo", "epgch")) w.delete(t, "pl=?", a)
+            // what an update that was cut off left aside
+            val st = arrayOf(stage(id).toString())
+            for (t in listOf("channel", "vod", "prog", "chlogo", "epgch")) w.delete(t, "pl=?", st)
+            w.delete("playlist", "id=?", a)
+            w.setTransactionSuccessful()
+        } finally { w.endTransaction() }
+        Custom.deletePlaylist(id)
+        countsChanged()
+    }
+
+    // ---- channels / vod (bulk replace on refresh)
+
+    /**
+     * The second id the rows of playlist [pl] may be kept under: a negative playlist id, never a playlist of its own.
+     * Channels, films and series: where an update writes until it is complete, which no screen reads; the finished
+     * list then takes the place of the old one in one short transaction ([Writer.commit]). The guide (prog, chlogo,
+     * epgch): one of two slots, [pl] (slot 0) and this id (slot 1), playlist.epg_slot naming the current one; an
+     * update writes the other and [EpgWriter.commit] flips the column. Either way an update that fails or is cut
+     * off leaves the old rows as they were.
+     */
+    fun stage(pl: Long) = -pl - 1
+
+    /**
+     * The guide id a playlist's programmes, EPG logos and EPG channels are read under, in place of the "?" of "pl=?"
+     * (same argument, the playlist id): its current slot ([stage]), worked out inside the statement, so that a
+     * reader sees the guide before or after a flip, never a stale slot. A scalar subquery that does not depend on
+     * the row is evaluated once: the indexes on (pl, ...) are still used.
+     */
+    private val GUIDE_PL = "(SELECT CASE epg_slot WHEN 1 THEN -id-1 ELSE id END FROM playlist WHERE id=?)"
+
+    /** rows written between two commits of an update: other writes (favourites, recents...) wait one batch at most */
+    private val BATCH = 5000
+    /** nor kept waiting longer than this while a slow download feeds the rows */
+    private val BATCH_NS = 500_000_000L
+    /** batches handed to the writing thread and not yet written: the parser waits beyond (bounded memory) */
+    private val BATCHES_WAITING = 2
+
+    /**
+     * The rows of an update, kept in memory and written [BATCH] at a time in one short transaction: the write lock is
+     * only held while rows are written, never while the update waits on the network (a panel's guide asked channel
+     * by channel took minutes, and adding a playlist or a Jellyfin server waited on it all along).
+     * The batches are written by a thread of their own while the next one is downloaded and parsed (a big guide
+     * spent as long writing as reading); it is started when a batch is handed over and ends as soon as none waits.
+     */
+    private inner class Rows {
+        private var rows = ArrayList<Pair<SQLiteStatement, Array<Any?>>>()
+        private var since = 0L
+        private val lock = java.util.concurrent.locks.ReentrantLock()
+        private val changed = lock.newCondition()
+        private val waiting = ArrayDeque<ArrayList<Pair<SQLiteStatement, Array<Any?>>>>()
+        /** a batch is being written; [thread]: the writing thread, null when none runs */
+        private var writing = false
+        private var thread: Thread? = null
+        /** the first failure of the writing thread: what was handed over after it is not written */
+        @Volatile private var failure: Throwable? = null
+
+        fun add(st: SQLiteStatement, vararg v: Any?) {
+            failure?.let { throw rethrown(it) }
+            if (rows.isEmpty()) since = System.nanoTime()
+            rows += st to arrayOf(*v)
+            if (rows.size >= BATCH || System.nanoTime() - since >= BATCH_NS) handOver()
+        }
+
+        /** The current batch to the writing thread, a new one started at once; waits while [BATCHES_WAITING] wait. */
+        private fun handOver() {
+            if (rows.isEmpty()) return
+            val b = rows
+            rows = ArrayList()
+            lock.lock()
+            try {
+                while (waiting.size >= BATCHES_WAITING && failure == null) changed.await()
+                failure?.let { throw rethrown(it) }
+                waiting.addLast(b)
+                if (thread == null) thread = Thread({ drain() }, "teluma-rows").also { it.start() }
+            } finally { lock.unlock() }
+        }
+
+        private fun drain() {
+            while (true) {
+                lock.lock()
+                val b = try {
+                    val x = waiting.removeFirstOrNull()
+                    if (x == null) { thread = null; changed.signalAll(); return }
+                    writing = true
+                    x
+                } finally { lock.unlock() }
+                var err: Throwable? = null
+                try { write(b) } catch (t: Throwable) { err = t }
+                lock.lock()
+                try {
+                    if (err != null) { if (failure == null) failure = err; waiting.clear() }
+                    writing = false
+                    changed.signalAll()
+                } finally { lock.unlock() }
+            }
+        }
+
+        private fun write(b: List<Pair<SQLiteStatement, Array<Any?>>>) {
+            w.beginTransactionNonExclusive()
+            try {
+                for ((st, v) in b) {
+                    st.clearBindings()
+                    for ((i, x) in v.withIndex()) when (x) {
+                        null -> st.bindNull(i + 1)
+                        is Long -> st.bindLong(i + 1, x)
+                        is Int -> st.bindLong(i + 1, x.toLong())
+                        else -> st.bindString(i + 1, x.toString())
+                    }
+                    st.executeInsert()
+                }
+                w.setTransactionSuccessful()
+            } finally { w.endTransaction() }
+        }
+
+        /** Every row added is written when this returns; a failure of the writing thread is thrown here. */
+        fun flush() {
+            handOver()
+            lock.lock()
+            try {
+                while ((waiting.isNotEmpty() || writing) && failure == null) changed.await()
+                failure?.let { throw rethrown(it) }
+            } finally { lock.unlock() }
+        }
+
+        /** Drops what is not written yet (the batch being written is waited for) and forgets a failure. */
+        fun clear() {
+            rows = ArrayList()
+            lock.lock()
+            try {
+                waiting.clear()
+                while (writing) changed.await()
+                failure = null
+            } finally { lock.unlock() }
+        }
+
+        /** the writing thread's failure, of its own type when unchecked (SQLiteException...) */
+        private fun rethrown(t: Throwable): Throwable = if (t is RuntimeException || t is Error) t else IllegalStateException("rows not written", t)
+    }
+
+    /**
+     * Writes a new channel / film / series list of a playlist aside ([stage]); [commit] then swaps in the sections
+     * that came complete, each on its own: a failed series download keeps the old series and still takes the new
+     * channels. Nothing is visible before [commit]; [abort] drops what was written.
+     */
+    inner class Writer(private val pl: Long) : M3u.Sink {
+        private val db = w
+        private val stagePl = stage(pl)
+        private val ch: SQLiteStatement = db.compileStatement("INSERT INTO channel(pl,num,name,logo,grp,url,epg,cu,cu_days,cu_src,sid,k,ua,tvg_name) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        private val vod: SQLiteStatement = db.compileStatement("INSERT INTO vod(pl,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        var channels = 0; var vods = 0
+        /** rows written of each kind: movies, series (Xtream / Stalker series rows and M3U episodes) */
+        var movies = 0; var series = 0
+        var skipVod = false; var skipLive = false
+        /** M3U lists, as on the reference: episodes are movies; [vodOnly] (a "VOD playlist") makes every entry a movie */
+        var episodesAsMovies = false; var vodOnly = false
+        private val rows = Rows()
+
+        fun begin() { rows.clear(); dropStage() }
+
+        private fun dropStage() {
+            val a = arrayOf(stagePl.toString())
+            db.delete("channel", "pl=?", a); db.delete("vod", "pl=?", a)
+        }
+
+        fun channel(num: Int, name: String, logo: String?, grp: String, url: String, epg: String?, cu: String?, cuDays: Int, cuSrc: String?, sid: String?, key: String, ua: String?, tvgName: String? = null) {
+            if (skipLive) return
+            rows.add(ch, stagePl, num, name, logo, grp, url, epg?.lowercase()?.trim() ?: "", cu, cuDays, cuSrc, sid, key, ua, tvgName)
+            channels++
+        }
+
+        fun vod(kind: Int, name: String, img: String?, grp: String, url: String?, sid: String?, ext: String?, rating: String?, year: String?, series: String? = null, season: Int = 0, episode: Int = 0) {
+            if (skipVod) return
+            rows.add(vod, stagePl, kind, name, img, grp, url, sid, ext, rating, year, series, season, episode)
+            vods++
+            if (kind == Vod.MOVIE) movies++ else this.series++
+        }
+
+        /** An M3U entry: a channel (its stream options go in the "ua" column), a movie or an episode. */
+        override fun add(e: M3u.Entry) {
+            if (e.kind == M3u.Entry.LIVE && vodOnly) vod(Vod.MOVIE, e.name, e.logo, e.group, e.url, null, e.ext, null, e.year)
+            else if (e.kind == Vod.EPISODE && episodesAsMovies) vod(Vod.MOVIE, e.name, e.logo, e.group, e.url, null, e.ext, null, e.year)
+            else if (e.kind == M3u.Entry.LIVE) channel(e.num, e.name, e.logo, e.group, e.url, e.tvgId, e.catchup, e.catchupDays, e.catchupSrc, null, e.key, e.opts?.encode(), e.tvgName)
+            else vod(e.kind, e.name, e.logo, e.group, e.url, null, e.ext, null, e.year, e.series, e.season, e.episode)
+        }
+
+        /**
+         * The new rows take the place of the old ones, for the sections asked: [live] channels, [movies] films,
+         * [series] series and episodes. The sections not asked keep their old rows; what was written for them goes.
+         */
+        fun commit(live: Boolean, movies: Boolean, series: Boolean) {
+            rows.flush()
+            db.beginTransactionNonExclusive()
+            try {
+                val a = arrayOf(pl.toString()); val st = arrayOf(stagePl.toString())
+                if (live) { db.delete("channel", "pl=?", a); db.execSQL("UPDATE channel SET pl=? WHERE pl=?", arrayOf<Any>(pl, stagePl)) }
+                val kinds = listOfNotNull("0".takeIf { movies }, "1,2".takeIf { series }).joinToString(",")
+                if (kinds.isNotEmpty()) {
+                    db.delete("vod", "pl=? AND kind IN ($kinds)", a)
+                    db.execSQL("UPDATE vod SET pl=? WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl, stagePl))
+                }
+                db.delete("channel", "pl=?", st); db.delete("vod", "pl=?", st)
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+            countsChanged()
+        }
+
+        /** Drops what was written: the old list stays. */
+        fun abort() {
+            rows.clear()
+            try { dropStage() } catch (_: Throwable) {}
+        }
+    }
+
+    fun channels(pl: Long): List<Channel> {
+        val favs = keys("fav", pl)
+        return r.rawQuery("SELECT id,num,name,logo,grp,url,epg,cu,cu_days,cu_src,sid,k,ua,tvg_name FROM channel WHERE pl=? ORDER BY num, id", arrayOf(pl.toString())).use { c ->
+            ArrayList<Channel>(c.count).apply {
+                while (c.moveToNext()) add(Channel(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5),
+                    c.getString(6), c.getString(7), c.getInt(8), c.getString(9), c.getString(10), c.getString(11), c.getString(12), c.getString(13)).also { it.fav = it.key in favs; it.pl = pl })
+            }
+        }
+    }
+
+    /**
+     * What the guide update needs of the channels (id, name, tvg-name, EPG id, key, Stalker id, archive days), without
+     * their addresses, logos, groups and options: a second full copy of a big list is not made during an update.
+     */
+    fun channelsForEpg(pl: Long): List<Channel> =
+        r.rawQuery("SELECT id,name,epg,cu_days,sid,k,tvg_name FROM channel WHERE pl=?", arrayOf(pl.toString())).use { c ->
+            ArrayList<Channel>(c.count).apply {
+                while (c.moveToNext()) add(Channel(c.getLong(0), 0, c.getString(1), null, "", "", c.getString(2), null, c.getInt(3), null,
+                    c.getString(4), c.getString(5), null, c.getString(6)).also { it.pl = pl })
+            }
+        }
+
+    /** The group names of a playlist's channels (Manage groups > show newly added groups). */
+    fun channelGroups(pl: Long): List<String> =
+        r.rawQuery("SELECT grp FROM channel WHERE pl=? GROUP BY grp", arrayOf(pl.toString())).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+
+    fun setChannelEpg(updates: Map<Long, String>) {
+        if (updates.isEmpty()) return
+        val st = w.compileStatement("UPDATE channel SET epg=? WHERE id=?")
+        w.beginTransactionNonExclusive()
+        try {
+            for ((id, e) in updates) { st.bindString(1, e); st.bindLong(2, id); st.executeUpdateDelete() }
+            w.setTransactionSuccessful()
+        } finally { w.endTransaction() }
+    }
+
+    fun vodGroups(pl: Long, kind: Int): List<Pair<String, Int>> {
+        val k = if (kind == Vod.SERIES) "kind IN (1,2)" else "kind=0"
+        val sql = if (kind == Vod.SERIES)
+            "SELECT grp, COUNT(DISTINCT CASE WHEN kind=2 THEN series ELSE id END) FROM vod WHERE pl=? AND $k GROUP BY grp ORDER BY MIN(id)"
+        else "SELECT grp, COUNT(*) FROM vod WHERE pl=? AND $k GROUP BY grp ORDER BY MIN(id)"
+        return r.rawQuery(sql, arrayOf(pl.toString())).use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.getInt(1)) } }
+    }
+
+    private val vodCols = "id,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,pl"
+    private fun Cursor.vod() = Vod(getLong(0), getInt(1), getString(2), getString(3), getString(4), getString(5), getString(6), getString(7), getString(8), getString(9), getString(10), getInt(11), getInt(12))
+        .also { it.pl = getLong(13) }
+
+    /** rows read per query of [vods]: well under the 2 MB a cursor window holds */
+    private val VOD_PAGE = 1000
+
+    /**
+     * Movies, or series (Xtream series rows + one row per M3U series), of a group (null = all), by id.
+     * One "ORDER BY id" over a whole kind planned as a sort of every row, and the cursor ran the statement again for
+     * each 2 MB window it filled (some sixty sorts for 200,000 films): the rows are read group by group in pages
+     * that follow the index (pl, kind, grp) in rowid order, nothing to sort, then put in id order here.
+     */
+    fun vods(pl: Long, kind: Int, group: String?): List<Vod> {
+        val k = if (kind == Vod.SERIES) 1 else 0
+        val out = ArrayList<Vod>()
+        val groups = if (group != null) listOf(group)
+            else r.rawQuery("SELECT DISTINCT grp FROM vod WHERE pl=? AND kind=$k", arrayOf(pl.toString())).use { c -> buildList<String> { while (c.moveToNext()) c.getString(0)?.let { add(it) } } }
+        for (g in groups) vodPages(pl, k, g, out)
+        // the one row of each M3U series (its first episode), only where the playlist has such episodes
+        if (kind == Vod.SERIES && r.rawQuery("SELECT 1 FROM vod WHERE pl=? AND kind=2 LIMIT 1", arrayOf(pl.toString())).use { it.moveToFirst() }) {
+            val args = mutableListOf(pl.toString(), pl.toString())
+            val g = if (group != null) { args += group; " AND grp=?" } else ""
+            r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND id IN (SELECT MIN(id) FROM vod WHERE pl=? AND kind=2 GROUP BY series)$g ORDER BY id",
+                args.toTypedArray()).use { c -> while (c.moveToNext()) out += c.vod() }
+        }
+        if (groups.size > 1 || kind == Vod.SERIES) out.sortBy { it.id }
+        return out
+    }
+
+    /** The rows of kind [k] in group [g], in id order, [VOD_PAGE] at a time from the last id read. */
+    private fun vodPages(pl: Long, k: Int, g: String, out: MutableList<Vod>) {
+        var last = Long.MIN_VALUE
+        while (true) {
+            var n = 0
+            r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=$k AND grp=? AND id>? ORDER BY id LIMIT $VOD_PAGE", arrayOf(pl.toString(), g, last.toString())).use { c ->
+                while (c.moveToNext()) { val v = c.vod(); out += v; last = v.id; n++ }
+            }
+            if (n < VOD_PAGE) return
+        }
+    }
+
+    /**
+     * The movies ([Vod.MOVIE]) or series ([Vod.SERIES], as [vods] gives them) whose [Vod.key] is one of [keys], by id:
+     * a few known titles (History, new episodes) without reading the whole catalogue. Only rows whose stream id,
+     * address or name is one of the keys are read, then their key is checked.
+     */
+    fun vodsByKeys(pl: Long, kind: Int, keys: Collection<String>): List<Vod> {
+        val want = keys.toHashSet()
+        val vals = want.mapNotNull { if (it.startsWith("v:")) it.substring(2) else null }
+        if (vals.isEmpty()) return emptyList()
+        val k = if (kind == Vod.SERIES) 1 else 0
+        val m3u = kind == Vod.SERIES && r.rawQuery("SELECT 1 FROM vod WHERE pl=? AND kind=2 LIMIT 1", arrayOf(pl.toString())).use { it.moveToFirst() }
+        val found = HashMap<Long, Vod>()
+        fun read(sql: String, args: Array<String>) = r.rawQuery(sql, args).use { c ->
+            while (c.moveToNext()) { val v = c.vod(); if (v.key in want) found[v.id] = v }
+        }
+        // 3 × 300 values and the playlist: under SQLite's 999 arguments
+        for (chunk in vals.chunked(300)) {
+            val q = chunk.joinToString(",") { "?" }
+            val match = "(sid IN ($q) OR url IN ($q) OR name IN ($q))"
+            val v = chunk.toTypedArray()
+            read("SELECT $vodCols FROM vod WHERE pl=? AND kind=$k AND $match", arrayOf(pl.toString()) + v + v + v)
+            if (m3u) read("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND id IN (SELECT MIN(id) FROM vod WHERE pl=? AND kind=2 GROUP BY series) AND $match",
+                arrayOf(pl.toString(), pl.toString()) + v + v + v)
+        }
+        return found.values.sortedBy { it.id }
+    }
+
+    fun m3uEpisodes(pl: Long, series: String): List<Vod> =
+        r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND series=? ORDER BY season, episode, id", arrayOf(pl.toString(), series)).use { c ->
+            buildList { while (c.moveToNext()) add(c.vod()) }
+        }
+
+    /** [signal]: cancels the search (OperationCanceledException) when the words typed change; same for the other searches. */
+    fun searchVod(pl: Long, q: String, limit: Int = 60, signal: android.os.CancellationSignal? = null): List<Vod> =
+        r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind IN (0,1) AND name LIKE ? ORDER BY kind, name LIMIT $limit", arrayOf(pl.toString(), "%$q%"), signal).use { c ->
+            buildList { while (c.moveToNext()) add(c.vod()) }
+        } + r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND series LIKE ? GROUP BY series LIMIT 20", arrayOf(pl.toString(), "%$q%"), signal).use { c ->
+            buildList { while (c.moveToNext()) add(c.vod()) }
+        }
+
+    /** [searchVod] with the reference's word matching ([SearchMatch]): TV layout search. */
+    fun searchVodWords(pl: Long, terms: List<String>, limit: Int = 60, signal: android.os.CancellationSignal? = null): List<Vod> {
+        val like = SearchMatch.like(terms)
+        // movies and series each up to [limit]: many movies found must not leave the series out
+        fun kind(k: Int) = r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=$k AND name LIKE ? ORDER BY name", arrayOf(pl.toString(), like), signal).use { c ->
+            buildList { while (c.moveToNext() && size < limit) c.vod().let { if (SearchMatch.matches(it.name, terms)) add(it) } }
+        }
+        return kind(0) + kind(1) + r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND series LIKE ? GROUP BY series", arrayOf(pl.toString(), like), signal).use { c ->
+            buildList { while (c.moveToNext() && size < 20) c.vod().let { if (SearchMatch.matches(it.series, terms)) add(it) } }
+        }
+    }
+
+    /** [searchPrograms] with the reference's word matching ([SearchMatch]): TV layout search. */
+    fun searchProgramsWords(pl: Long, terms: List<String>, from: Long, now: Long, limit: Int = 60, signal: android.os.CancellationSignal? = null): List<Pair<String, Program>> =
+        // the programmes on air and to come first: a word found everywhere must not fill the list with past ones
+        r.rawQuery("SELECT ch,start,stop,title FROM prog WHERE pl=$GUIDE_PL AND stop>? AND title LIKE ? ORDER BY stop<=?, start",
+            arrayOf(pl.toString(), from.toString(), SearchMatch.like(terms), now.toString()), signal).use { c ->
+            buildList { while (c.moveToNext() && size < limit) { val t = c.getString(3); if (SearchMatch.matches(t, terms)) add(c.getString(0) to Program(c.getLong(1), c.getLong(2), t)) } }
+        }
+
+    // ---- EPG
+
+    /**
+     * Writes a new guide of a playlist in batches into the guide slot it does not read ([stage]); [commit] makes it
+     * the current one by flipping playlist.epg_slot, then drops the old one. Readers never see a half guide, the old
+     * rows are never moved (rewriting every row and its index entries took the longest part of an update), and an
+     * update that fails leaves the old guide as it was.
+     */
+    inner class EpgWriter(private val pl: Long) : Xmltv.Sink {
+        private val db = w
+        /** the slot read now and the one written, as [begin] finds them (by default: slot 0 read) */
+        private var cur = pl
+        private var target = stage(pl)
+        private val st = db.compileStatement("INSERT INTO prog(pl,ch,start,stop,title,descr,cat,ep,sp) VALUES(?,?,?,?,?,?,?,?,?)")
+        var count = 0
+        private val logoSt = db.compileStatement("INSERT OR IGNORE INTO chlogo(pl,ch,url) VALUES(?,?,?)")
+        private val chSt = db.compileStatement("INSERT OR IGNORE INTO epgch(pl,ch,name,src) VALUES(?,?,?,?)")
+        private val rows = Rows()
+
+        /**
+         * Finds the current slot and empties the other one: what lies there is what an update that was cut off left
+         * (or, from versions before the slots, the aside of an update).
+         */
+        fun begin() {
+            rows.clear()
+            // the old guide of the update before may still be going ([commit]): it lies where this one writes
+            dropping?.let { try { it.join() } catch (_: InterruptedException) {} }
+            val slot = db.rawQuery("SELECT epg_slot FROM playlist WHERE id=?", arrayOf(pl.toString())).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+            cur = if (slot == 1) stage(pl) else pl
+            target = if (slot == 1) pl else stage(pl)
+            dropGuide(target)
+        }
+
+        /** a channel of source [src] (its first display name); a source listed first keeps it */
+        override fun channel(ch: String, name: String, src: String) { rows.add(chSt, target, ch, name, src) }
+        /** EPG logo of channel [ch]; the first source giving one keeps it */
+        override fun logo(ch: String, url: String) { rows.add(logoSt, target, ch, url) }
+        /** [cat]: what SportDetect.storedCategories keeps of the programme's categories */
+        override fun add(ch: String, start: Long, stop: Long, title: String, desc: String?, cat: String?, ep: Int) {
+            rows.add(st, target, ch, start, stop, title, desc, cat, ep, verdict(title, cat))
+            count++
+        }
+
+        // a guide gives the same titles day after day ("Journal", a series): each is judged once
+        private val verdicts = HashMap<String, Int>()
+        private fun verdict(title: String, cat: String?): Int {
+            if (verdicts.size > 50_000) verdicts.clear()
+            return verdicts.getOrPut(if (cat == null) title else title + '\u0000' + cat) { SportDetect.storedVerdict(title, cat) }
+        }
+
+        /**
+         * The new guide takes the place of the old one. [keepMissing] (a source failed): the channels the new guide
+         * has nothing for keep their old programmes, EPG channels and logos, instead of losing them to a hiccup.
+         * The swap is one short transaction (the copies of [keepMissing], the flip); the old slot is emptied after
+         * it, in small steps that let favourites and resume points through.
+         */
+        fun commit(keepMissing: Boolean = false) {
+            rows.flush()
+            var gone = false
+            db.beginTransactionNonExclusive()
+            try {
+                if (keepMissing) {
+                    db.execSQL("INSERT INTO prog(pl,ch,start,stop,title,descr,cat,ep,sp) SELECT ?,ch,start,stop,title,descr,cat,ep,sp FROM prog WHERE pl=? " +
+                        "AND ch NOT IN (SELECT DISTINCT ch FROM prog WHERE pl=?)", arrayOf<Any>(target, cur, target))
+                    db.execSQL("INSERT OR IGNORE INTO chlogo(pl,ch,url) SELECT ?,ch,url FROM chlogo WHERE pl=?", arrayOf<Any>(target, cur))
+                    db.execSQL("INSERT OR IGNORE INTO epgch(pl,ch,name,src) SELECT ?,ch,name,src FROM epgch WHERE pl=?", arrayOf<Any>(target, cur))
+                }
+                val flipped = db.compileStatement("UPDATE playlist SET epg_slot=? WHERE id=?").use { u ->
+                    u.bindLong(1, if (target == pl) 0L else 1L); u.bindLong(2, pl); u.executeUpdateDelete()
+                }
+                // the playlist was deleted meanwhile: nothing reads this guide
+                if (flipped == 0) { dropGuide(target); gone = true }
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+            if (gone) return
+            countsChanged()
+            // the old guide goes on a thread of its own: the update is done and shown, it does not wait for the cleaning.
+            // The next update's begin() waits for it, and empties the slot itself if this fails or is cut off
+            val old = cur
+            dropping = Thread({
+                try { dropGuide(old) } catch (e: Exception) { android.util.Log.w("Teluma", "EPG: old guide of playlist $pl left for the next update: $e") }
+            }, "teluma-epg-drop").also { it.start() }
+        }
+
+        fun abort() {
+            rows.clear()
+            try { dropGuide(target) } catch (_: Throwable) {}
+        }
+
+        /**
+         * Every guide row under the id [id]: programmes [DROP_STEP] at a time, each step its own short transaction
+         * (part of the caller's when there is one), so that other writes never wait for a whole guide to go.
+         */
+        private fun dropGuide(id: Long) {
+            val a = arrayOf(id.toString())
+            db.delete("chlogo", "pl=?", a)
+            db.delete("epgch", "pl=?", a)
+            db.compileStatement("DELETE FROM prog WHERE rowid IN (SELECT rowid FROM prog WHERE pl=? LIMIT $DROP_STEP)").use { d ->
+                d.bindLong(1, id)
+                while (d.executeUpdateDelete() > 0) {}
+            }
+        }
+    }
+
+    /** the thread emptying the slot of the guide an update just replaced (see [EpgWriter.commit]) */
+    @Volatile private var dropping: Thread? = null
+
+    /** programmes deleted per step when a guide slot is emptied */
+    private val DROP_STEP = 20_000
+
+    /** the longest a programme is taken to last when a window of the guide is read */
+    private val LONGEST_MS = 48 * 3_600_000L
+
+    /** EPG logos of a playlist: XMLTV channel id -> image address */
+    fun epgLogos(pl: Long): Map<String, String> = r.rawQuery("SELECT ch,url FROM chlogo WHERE pl=$GUIDE_PL", arrayOf(pl.toString())).use { c ->
+        HashMap<String, String>(c.count).apply { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
+    }
+
+    /**
+     * The programmes of the given channel keys that overlap [from]..[to] (all of them by default), ordered: key -> list.
+     * A window keeps the guide cache small: a day around the moment shown instead of every programme kept.
+     */
+    fun programs(pl: Long, keys: Collection<String>, from: Long = Long.MIN_VALUE, to: Long = Long.MAX_VALUE): Map<String, List<Program>> {
+        val out = HashMap<String, MutableList<Program>>()
+        val win = from != Long.MIN_VALUE || to != Long.MAX_VALUE
+        for (chunk in keys.chunked(400)) {
+            val q = chunk.joinToString(",") { "?" }
+            // the start bounded on both sides keeps the index range short (a programme is not taken to last two days)
+            val args = arrayOf(pl.toString()) + chunk.toTypedArray() +
+                (if (win) arrayOf((if (from == Long.MIN_VALUE) from else from - LONGEST_MS).toString(), to.toString(), from.toString()) else emptyArray())
+            r.rawQuery("SELECT ch,start,stop,title FROM prog WHERE pl=$GUIDE_PL AND ch IN ($q)" + (if (win) " AND start>? AND start<? AND stop>?" else "") + " ORDER BY ch,start", args).use { c ->
+                while (c.moveToNext()) out.getOrPut(c.getString(0)) { ArrayList() }.add(Program(c.getLong(1), c.getLong(2), c.getString(3)))
+            }
+        }
+        return out
+    }
+
+    fun epgChannelCount(pl: Long): Int {
+        val gen = synchronized(countCache) { epgCountCache[pl]?.let { return it }; countGen }
+        // like the reference, every channel the guide sources describe (300 on the test source), with or without programmes
+        val a = arrayOf(pl.toString())
+        return maxOf(r.rawQuery("SELECT COUNT(*) FROM epgch WHERE pl=$GUIDE_PL", a).use { if (it.moveToFirst()) it.getInt(0) else 0 },
+            r.rawQuery("SELECT COUNT(DISTINCT ch) FROM prog WHERE pl=$GUIDE_PL", a).use { if (it.moveToFirst()) it.getInt(0) else 0 })
+            .also { synchronized(countCache) { if (gen == countGen) epgCountCache[pl] = it } }
+    }
+
+    /** The description of a programme and its season / episode ([Xmltv.packEp], 0 for none). */
+    fun description(pl: Long, ch: String, start: Long): Pair<String?, Int> =
+        r.rawQuery("SELECT descr, ep FROM prog WHERE pl=$GUIDE_PL AND ch=? AND start=? LIMIT 1", arrayOf(pl.toString(), ch, start.toString())).use { c ->
+            if (c.moveToFirst()) c.getString(0) to (if (c.isNull(1)) 0 else c.getInt(1)) else null to 0
+        }
+
+    fun searchPrograms(pl: Long, q: String, from: Long, limit: Int = 60, signal: android.os.CancellationSignal? = null): List<Pair<String, Program>> =
+        r.rawQuery("SELECT ch,start,stop,title FROM prog WHERE pl=$GUIDE_PL AND stop>? AND title LIKE ? ORDER BY start LIMIT $limit", arrayOf(pl.toString(), from.toString(), "%$q%"), signal).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0) to Program(c.getLong(1), c.getLong(2), c.getString(3))) }
+        }
+
+    /** A programme as the Sport section reads it: XMLTV channel id, times, title, stored categories and verdict (prog.sp). */
+    class SportRow(val ch: String, val start: Long, val stop: Long, val title: String, val cat: String?, val sp: Int = SportDetect.SP_NO)
+
+    /**
+     * Makes the guide ready for Sport, once after the upgrade that brought prog.sp: the programmes stored before get
+     * their verdict, then the indexes are made. Seconds over a big guide, on the caller's (worker) thread; nothing to do
+     * afterwards (a new guide is stored with its verdicts).
+     */
+    fun prepareSport() {
+        if (sportReady) return
+        synchronized(this) {
+            if (sportReady) return
+            val db = w
+            val made = db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='index' AND name='prog_sport'", null).use { it.moveToFirst() }
+            if (!made) {
+                val t0 = System.nanoTime()
+                // read through first, written after: a cursor over rows that change under it may skip some
+                val marks = ArrayList<LongArray>()
+                db.rawQuery("SELECT rowid,title,cat FROM prog WHERE sp IS NULL", null).use { c ->
+                    while (c.moveToNext()) {
+                        val v = SportDetect.storedVerdict(c.getString(1) ?: "", c.getString(2))
+                        if (v != SportDetect.SP_NO) marks += longArrayOf(c.getLong(0), v.toLong())
+                    }
+                }
+                // "sp IS NULL": a row an update stored meanwhile has its own verdict
+                val up = db.compileStatement("UPDATE prog SET sp=? WHERE rowid=? AND sp IS NULL")
+                for (chunk in marks.chunked(BATCH)) {
+                    db.beginTransactionNonExclusive()
+                    try { for ((id, v) in chunk) { up.bindLong(1, v); up.bindLong(2, id); up.executeUpdateDelete() }; db.setTransactionSuccessful() }
+                    finally { db.endTransaction() }
+                }
+                up.close()
+                val n = marks.size
+                db.beginTransactionNonExclusive()
+                try {
+                    db.execSQL("UPDATE prog SET sp=0 WHERE sp IS NULL")
+                    sportIndexes(db)
+                    db.setTransactionSuccessful()
+                } finally { db.endTransaction() }
+                dataGen++
+                android.util.Log.i("Teluma", "Sport: $n sport programmes of the stored guide marked in ${(System.nanoTime() - t0) / 1_000_000} ms")
+            } else if (com.thoxy.teluma.App.prefs.i("sport_rules", 1) != SportDetect.RULES) rejudgeSport(db)
+            com.thoxy.teluma.App.prefs.setI("sport_rules", SportDetect.RULES)
+            sportReady = true
+        }
+    }
+    @Volatile private var sportReady = false
+
+    /** The stored guide judged again by new rules ([SportDetect.RULES]): only the verdicts that change are written. */
+    private fun rejudgeSport(db: SQLiteDatabase) {
+        val t0 = System.nanoTime()
+        val marks = ArrayList<LongArray>()
+        val memo = HashMap<String, Int>()
+        db.rawQuery("SELECT rowid,title,cat,sp FROM prog", null).use { c ->
+            while (c.moveToNext()) {
+                val title = c.getString(1) ?: ""
+                val cat = c.getString(2)
+                if (memo.size > 50_000) memo.clear()
+                val v = memo.getOrPut(if (cat == null) title else title + '\u0000' + cat) { SportDetect.storedVerdict(title, cat) }
+                if (c.isNull(3) || c.getInt(3) != v) marks += longArrayOf(c.getLong(0), v.toLong())
+            }
+        }
+        val up = db.compileStatement("UPDATE prog SET sp=? WHERE rowid=?")
+        for (chunk in marks.chunked(BATCH)) {
+            db.beginTransactionNonExclusive()
+            try { for ((id, v) in chunk) { up.bindLong(1, v); up.bindLong(2, id); up.executeUpdateDelete() }; db.setTransactionSuccessful() }
+            finally { db.endTransaction() }
+        }
+        up.close()
+        dataGen++
+        android.util.Log.i("Teluma", "Sport: ${marks.size} verdicts of the stored guide changed by new rules in ${(System.nanoTime() - t0) / 1_000_000} ms")
+    }
+
+    /**
+     * Programmes of playlist [pl] that start before [to] and end after [from] and may be sport (prog.sp above 0):
+     * read from the index of the sport programmes alone.
+     */
+    fun sportRows(pl: Long, from: Long, to: Long): List<SportRow> {
+        val out = ArrayList<SportRow>()
+        r.rawQuery("SELECT ch,start,stop,title,cat,sp FROM prog WHERE pl=$GUIDE_PL AND sp>0 AND stop>? AND start<?", arrayOf(pl.toString(), from.toString(), to.toString())).use { c ->
+            while (c.moveToNext()) out += SportRow(c.getString(0), c.getLong(1), c.getLong(2), c.getString(3), c.getString(4), c.getInt(5))
+        }
+        return out
+    }
+
+    /** Programmes of playlist [pl] starting in [startFrom, startTo], still on after [stopAfter], with a title LIKE one of [likes]. */
+    fun programsLike(pl: Long, startFrom: Long, startTo: Long, stopAfter: Long, likes: List<String>): List<SportRow> {
+        if (likes.isEmpty()) return emptyList()
+        val out = ArrayList<SportRow>()
+        for (chunk in likes.chunked(400)) {
+            val args = arrayOf(pl.toString(), startFrom.toString(), startTo.toString(), stopAfter.toString()) + chunk
+            r.rawQuery("SELECT ch,start,stop,title,cat FROM prog WHERE pl=$GUIDE_PL AND start>=? AND start<=? AND stop>? AND (" +
+                chunk.joinToString(" OR ") { "title LIKE ?" } + ")", args).use { c ->
+                while (c.moveToNext()) out += SportRow(c.getString(0), c.getLong(1), c.getLong(2), c.getString(3), c.getString(4))
+            }
+        }
+        return out.distinctBy { it.ch to it.start }
+    }
+
+    // ---- favorites / recents / resume points
+
+    private fun keys(table: String, pl: Long): HashSet<String> =
+        r.rawQuery("SELECT k FROM $table WHERE pl=?", arrayOf(pl.toString())).use { c -> HashSet<String>().apply { while (c.moveToNext()) add(c.getString(0)) } }
+
+    fun orderedKeys(table: String, pl: Long, limit: Int = 500): List<String> =
+        r.rawQuery("SELECT k FROM $table WHERE pl=? ORDER BY at ${if (table == "fav") "ASC" else "DESC"} LIMIT $limit", arrayOf(pl.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
+    fun setFav(pl: Long, key: String, on: Boolean) {
+        if (on) w.insertWithOnConflict("fav", null, ContentValues().apply { put("pl", pl); put("k", key); put("at", System.currentTimeMillis()) }, SQLiteDatabase.CONFLICT_REPLACE)
+        else w.delete("fav", "pl=? AND k=?", arrayOf(pl.toString(), key))
+    }
+
+    /** [setFav] for each (playlist id, channel key) of [items], in one transaction (the guide's manager modes flip many). */
+    fun setFavs(items: List<Pair<Long, String>>, on: Boolean) {
+        if (items.isEmpty()) return
+        val db = w
+        db.beginTransactionNonExclusive()
+        try { for ((pl, k) in items) setFav(pl, k, on); db.setTransactionSuccessful() } finally { db.endTransaction() }
+    }
+
+    fun touchRecent(pl: Long, key: String) {
+        w.insertWithOnConflict("recent", null, ContentValues().apply { put("pl", pl); put("k", key); put("at", System.currentTimeMillis()) }, SQLiteDatabase.CONFLICT_REPLACE)
+        w.execSQL("DELETE FROM recent WHERE pl=? AND k NOT IN (SELECT k FROM recent WHERE pl=? ORDER BY at DESC LIMIT 50)", arrayOf<Any>(pl, pl))
+    }
+
+    fun clearRecent(pl: Long) { w.delete("recent", "pl=?", arrayOf(pl.toString())) }
+
+    fun saveProgress(pl: Long, p: Progress) {
+        // kept whatever the position: the episode cards show it, Progress.resumable says when to offer "Resume"
+        if (p.pos <= 0) return
+        w.insertWithOnConflict("progress", null, ContentValues().apply {
+            put("k", p.key); put("pl", pl); put("pos", p.pos); put("dur", p.dur); put("at", System.currentTimeMillis())
+            put("title", p.title); put("img", p.img); put("url", p.url)
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun progress(key: String): Progress? = r.rawQuery("SELECT k,pos,dur,title,img,url FROM progress WHERE k=?", arrayOf(key)).use { c ->
+        if (c.moveToFirst()) Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5)) else null
+    }
+
+    fun continueWatching(pl: Long): List<Progress> = r.rawQuery("SELECT k,pos,dur,title,img,url FROM progress WHERE pl=? ORDER BY at DESC LIMIT 60", arrayOf(pl.toString())).use { c ->
+        buildList { while (c.moveToNext()) add(Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5))) }
+    }
+
+    fun progressMap(pl: Long): Map<String, Progress> = continueWatching(pl).associateBy { it.key }
+
+    /** A resume point and when it was saved (ms), for merging with the one a Jellyfin server keeps. */
+    fun progressAt(key: String): Pair<Progress, Long>? = r.rawQuery("SELECT k,pos,dur,title,img,url,at FROM progress WHERE k=?", arrayOf(key)).use { c ->
+        if (c.moveToFirst()) Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5)) to c.getLong(6) else null
+    }
+
+    /** A resume point taken from a Jellyfin server, dated as the server dates it. */
+    fun putProgress(pl: Long, p: Progress, at: Long) {
+        w.insertWithOnConflict("progress", null, ContentValues().apply {
+            put("k", p.key); put("pl", pl); put("pos", p.pos); put("dur", p.dur); put("at", at)
+            put("title", p.title); put("img", p.img); put("url", p.url)
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** Whether the resume point kept for [p] is exactly this one, of playlist [pl], saved at [at] (nothing to write). */
+    fun progressIs(pl: Long, p: Progress, at: Long): Boolean {
+        val args = arrayListOf(p.key, pl.toString(), p.pos.toString(), p.dur.toString(), at.toString(), p.title, p.url)
+        val im = p.img
+        val img = if (im == null) "img IS NULL" else { args += im; "img=?" }
+        return r.rawQuery("SELECT 1 FROM progress WHERE k=? AND pl=? AND pos=? AND dur=? AND at=? AND title=? AND url=? AND $img", args.toTypedArray()).use { it.moveToFirst() }
+    }
+
+    /** A resume point as stored (title, address as written, null included), with its playlist and date. */
+    class ProgressRow(val pl: Long, val pos: Long, val dur: Long, val at: Long, val title: String?, val img: String?, val url: String?)
+
+    /** Every resume point, by key: a Jellyfin library is merged against them without one query per item. */
+    fun progressRows(): HashMap<String, ProgressRow> = r.rawQuery("SELECT k,pl,pos,dur,at,title,img,url FROM progress", null).use { c ->
+        HashMap<String, ProgressRow>(c.count).apply {
+            while (c.moveToNext()) put(c.getString(0), ProgressRow(c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4), c.getString(5), c.getString(6), c.getString(7)))
+        }
+    }
+
+    /** A change worked out from [progressRows]: [p] written at [at] (null: the point deleted), if the row is still dated [was] (null: absent). */
+    class ProgressChange(val pl: Long, val key: String, val p: Progress?, val at: Long, val was: Long?)
+
+    /**
+     * [changes] in one transaction, in order. A row saved since it was read (a film played meanwhile) is newer than
+     * what was decided from it: that change is left out.
+     */
+    fun applyProgress(changes: List<ProgressChange>) {
+        if (changes.isEmpty()) return
+        val db = w
+        db.beginTransactionNonExclusive()
+        try {
+            for (ch in changes) {
+                val now = db.rawQuery("SELECT at FROM progress WHERE k=?", arrayOf(ch.key)).use { if (it.moveToFirst()) it.getLong(0) else null }
+                if (now != ch.was) continue
+                val p = ch.p
+                if (p == null) deleteProgress(ch.key) else putProgress(ch.pl, p, ch.at)
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    fun deleteProgress(key: String) { w.delete("progress", "k=?", arrayOf(key)) }
+
+    // ---- flags (hidden / locked)
+
+    fun flags(pl: Long, kind: String): HashSet<String> =
+        r.rawQuery("SELECT k FROM flag WHERE pl=? AND kind=?", arrayOf(pl.toString(), kind)).use { c -> HashSet<String>().apply { while (c.moveToNext()) add(c.getString(0)) } }
+
+    /** XMLTV channel ids that have programmes (for "Assign EPG"). */
+    class EpgChannel(val id: String, val name: String, val src: String)
+
+    /** Every channel of the playlist's EPG sources, by name (channels known only by their programmes come last, by id). */
+    fun epgChannelList(pl: Long): List<EpgChannel> {
+        val out = r.rawQuery("SELECT ch,name,src FROM epgch WHERE pl=$GUIDE_PL ORDER BY name COLLATE NOCASE, ch", arrayOf(pl.toString())).use { c ->
+            ArrayList<EpgChannel>().apply { while (c.moveToNext()) add(EpgChannel(c.getString(0), c.s(1), c.s(2))) }
+        }
+        val known = out.mapTo(HashSet()) { it.id }
+        for (id in epgChannels(pl)) if (id !in known) out += EpgChannel(id, id, "")
+        return out
+    }
+
+    fun epgChannels(pl: Long): List<String> =
+        r.rawQuery("SELECT DISTINCT ch FROM prog WHERE pl=$GUIDE_PL ORDER BY ch", arrayOf(pl.toString())).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+
+    fun setFlag(pl: Long, kind: String, k: String, on: Boolean) {
+        if (on) w.insertWithOnConflict("flag", null, ContentValues().apply { put("pl", pl); put("kind", kind); put("k", k) }, SQLiteDatabase.CONFLICT_IGNORE)
+        else w.delete("flag", "pl=? AND kind=? AND k=?", arrayOf(pl.toString(), kind, k))
+    }
+
+    /** [setFlag] for each (playlist id, flag key) of [items], in one transaction. */
+    fun setFlags(items: List<Pair<Long, String>>, kind: String, on: Boolean) {
+        if (items.isEmpty()) return
+        val db = w
+        db.beginTransactionNonExclusive()
+        try { for ((pl, k) in items) setFlag(pl, kind, k, on); db.setTransactionSuccessful() } finally { db.endTransaction() }
+    }
+
+    // ---- my list
+
+    class ListEntry(val k: String, val kind: Int, val title: String, val img: String?, val sub: String?, val data: String?)
+
+    fun myList(pl: Long): List<ListEntry> = r.rawQuery("SELECT k,kind,title,img,sub,data FROM mylist WHERE pl=? ORDER BY at DESC", arrayOf(pl.toString())).use { c ->
+        buildList { while (c.moveToNext()) add(ListEntry(c.getString(0), c.getInt(1), c.s(2), c.getString(3), c.getString(4), c.getString(5))) }
+    }
+
+    fun inMyList(pl: Long, k: String) = r.rawQuery("SELECT 1 FROM mylist WHERE pl=? AND k=?", arrayOf(pl.toString(), k)).use { it.moveToFirst() }
+
+    fun setMyList(pl: Long, e: ListEntry, on: Boolean) {
+        if (on) w.insertWithOnConflict("mylist", null, ContentValues().apply {
+            put("pl", pl); put("k", e.k); put("kind", e.kind); put("title", e.title); put("img", e.img); put("sub", e.sub); put("data", e.data); put("at", System.currentTimeMillis())
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+        else w.delete("mylist", "pl=? AND k=?", arrayOf(pl.toString(), e.k))
+    }
+
+    // ---- reminders
+
+    class Reminder(val id: Long, val pl: Long, val ch: String, val chName: String, val title: String, val start: Long, val stop: Long)
+
+    fun reminders(): List<Reminder> = r.rawQuery("SELECT id,pl,ch,chname,title,start,stop FROM reminder ORDER BY start", null).use { c ->
+        buildList { while (c.moveToNext()) add(Reminder(c.getLong(0), c.getLong(1), c.s(2), c.s(3), c.s(4), c.getLong(5), c.getLong(6))) }
+    }
+
+    fun addReminder(pl: Long, ch: String, chName: String, title: String, start: Long, stop: Long): Long =
+        w.insert("reminder", null, ContentValues().apply { put("pl", pl); put("ch", ch); put("chname", chName); put("title", title); put("start", start); put("stop", stop) })
+
+    fun deleteReminder(id: Long) { w.delete("reminder", "id=?", arrayOf(id.toString())) }
+
+    // ---- recordings
+
+    class Recording(val id: Long, val pl: Long, val ch: String, val chName: String, val title: String, val start: Long, val stop: Long,
+                    val url: String, val file: String?, val state: Int, val size: Long) {
+        companion object { const val SCHEDULED = 0; const val RUNNING = 1; const val DONE = 2; const val FAILED = 3 }
+    }
+
+    fun recordings(): List<Recording> = r.rawQuery("SELECT id,pl,ch,chname,title,start,stop,url,file,state,size FROM recording ORDER BY start DESC", null).use { c ->
+        buildList { while (c.moveToNext()) add(Recording(c.getLong(0), c.getLong(1), c.s(2), c.s(3), c.s(4), c.getLong(5), c.getLong(6), c.s(7), c.getString(8), c.getInt(9), c.getLong(10))) }
+    }
+
+    fun addRecording(pl: Long, ch: String, chName: String, title: String, start: Long, stop: Long, url: String): Long =
+        w.insert("recording", null, ContentValues().apply {
+            put("pl", pl); put("ch", ch); put("chname", chName); put("title", title); put("start", start); put("stop", stop); put("url", url); put("state", Recording.SCHEDULED)
+        })
+
+    fun updateRecording(id: Long, state: Int, file: String? = null, size: Long = -1, stop: Long = -1) {
+        w.update("recording", ContentValues().apply {
+            put("state", state); if (file != null) put("file", file); if (size >= 0) put("size", size); if (stop > 0) put("stop", stop)
+        }, "id=?", arrayOf(id.toString()))
+    }
+
+    // ---- backups (Settings > General)
+
+    /** Every row of [table] as column -> value (Long, Double, String, ByteArray or null). */
+    fun rows(table: String): List<Map<String, Any?>> = r.rawQuery("SELECT * FROM $table", null).use { c ->
+        val out = ArrayList<Map<String, Any?>>()
+        while (c.moveToNext()) out += (0 until c.columnCount).associate { i ->
+            c.getColumnName(i) to when (c.getType(i)) {
+                Cursor.FIELD_TYPE_INTEGER -> c.getLong(i); Cursor.FIELD_TYPE_FLOAT -> c.getDouble(i)
+                Cursor.FIELD_TYPE_STRING -> c.getString(i); Cursor.FIELD_TYPE_BLOB -> c.getBlob(i); else -> null
+            }
+        }
+        out
+    }
+
+    /**
+     * A restored backup: each table of [tables] emptied and filled with its rows, and what is downloaded again from the
+     * playlists and guides (channels, films and series, programmes, EPG channels and logos) dropped, in one transaction.
+     * Columns this version does not know are left out.
+     */
+    fun replaceAll(tables: Map<String, List<Map<String, Any?>>>) {
+        w.beginTransaction()
+        try {
+            for (t in listOf("channel", "vod", "prog", "epgch", "chlogo")) w.delete(t, null, null)
+            for ((t, list) in tables) {
+                val cols = w.rawQuery("SELECT * FROM $t LIMIT 0", null).use { it.columnNames.toSet() }
+                w.delete(t, null, null)
+                for (row in list) {
+                    val cv = ContentValues()
+                    for ((k, v) in row) if (k in cols) when (v) {
+                        null -> cv.putNull(k); is Long -> cv.put(k, v); is Int -> cv.put(k, v); is Double -> cv.put(k, v)
+                        is ByteArray -> cv.put(k, v); else -> cv.put(k, v.toString())
+                    }
+                    w.insert(t, null, cv)
+                }
+            }
+            // nothing is downloaded yet: every playlist and guide is due
+            w.execSQL("UPDATE playlist SET updated=0, epg_updated=0")
+            w.setTransactionSuccessful()
+        } finally { w.endTransaction() }
+        countsChanged()
+    }
+
+    fun deleteRecording(id: Long) { w.delete("recording", "id=?", arrayOf(id.toString())) }
+
+    private fun Cursor.s(i: Int): String = getString(i) ?: ""
+}
