@@ -1141,6 +1141,7 @@
     <string name="m_rewind">Назад %1$d с</string>
     <string name="m_forward">Напред %1$d с</string>
     <string name="m_schedule">Распоред</string>
+    <string name="m_now">Сада</string>
     <string name="m_next">Следи</string>
     <string name="m_episodes">Епизоде</string>
     <string name="m_categories">Категорије</string>

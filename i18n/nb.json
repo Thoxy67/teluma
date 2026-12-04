@@ -1166,6 +1166,7 @@
     "m_rewind": "%1$d sek. tilbake",
     "m_forward": "%1$d sek. fremover",
     "m_schedule": "Programoversikt",
+    "m_now": "Nå",
     "m_next": "Deretter",
     "m_episodes": "Episoder",
     "m_categories": "Kategorier",

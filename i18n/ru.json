@@ -1172,6 +1172,7 @@
     "m_rewind": "Назад на %1$d с",
     "m_forward": "Вперёд на %1$d с",
     "m_schedule": "Программа",
+    "m_now": "Сейчас",
     "m_next": "Далее",
     "m_episodes": "Серии",
     "m_categories": "Категории",

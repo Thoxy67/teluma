@@ -1166,6 +1166,7 @@
     "m_rewind": "%1$d s taaksepäin",
     "m_forward": "%1$d s eteenpäin",
     "m_schedule": "Ohjelmisto",
+    "m_now": "Nyt",
     "m_next": "Seuraavaksi",
     "m_episodes": "Jaksot",
     "m_categories": "Kategoriat",

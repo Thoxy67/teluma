@@ -1143,6 +1143,7 @@
     <string name="m_rewind">Back %1$d seconds</string>
     <string name="m_forward">Forward %1$d seconds</string>
     <string name="m_schedule">Schedule</string>
+    <string name="m_now">Now</string>
     <string name="m_next">Next</string>
     <string name="m_episodes">Episodes</string>
     <string name="m_categories">Categories</string>

@@ -1163,6 +1163,7 @@
     "m_rewind": "后退 %1$d 秒",
     "m_forward": "前进 %1$d 秒",
     "m_schedule": "节目表",
+    "m_now": "现在",
     "m_next": "接下来",
     "m_episodes": "剧集",
     "m_categories": "分类",

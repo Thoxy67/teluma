@@ -1135,6 +1135,7 @@
     <string name="m_rewind">后退 %1$d 秒</string>
     <string name="m_forward">前进 %1$d 秒</string>
     <string name="m_schedule">节目表</string>
+    <string name="m_now">现在</string>
     <string name="m_next">接下来</string>
     <string name="m_episodes">剧集</string>
     <string name="m_categories">分类</string>

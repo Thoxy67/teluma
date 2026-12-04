@@ -1144,6 +1144,7 @@
     <string name="m_rewind">Cofnij o %1$d s</string>
     <string name="m_forward">Przewiń o %1$d s</string>
     <string name="m_schedule">Program</string>
+    <string name="m_now">Teraz</string>
     <string name="m_next">Następnie</string>
     <string name="m_episodes">Odcinki</string>
     <string name="m_categories">Kategorie</string>

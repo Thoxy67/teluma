@@ -1138,6 +1138,7 @@
     <string name="m_rewind">Bakåt %1$d s</string>
     <string name="m_forward">Framåt %1$d s</string>
     <string name="m_schedule">Tablå</string>
+    <string name="m_now">Nu</string>
     <string name="m_next">Härnäst</string>
     <string name="m_episodes">Avsnitt</string>
     <string name="m_categories">Kategorier</string>

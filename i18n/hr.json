@@ -1169,6 +1169,7 @@
     "m_rewind": "Natrag %1$d s",
     "m_forward": "Naprijed %1$d s",
     "m_schedule": "Raspored",
+    "m_now": "Sada",
     "m_next": "Slijedi",
     "m_episodes": "Epizode",
     "m_categories": "Kategorije",

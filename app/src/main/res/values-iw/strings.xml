@@ -1144,6 +1144,7 @@
     <string name="m_rewind">אחורה %1$d שנ׳</string>
     <string name="m_forward">קדימה %1$d שנ׳</string>
     <string name="m_schedule">לוח שידורים</string>
+    <string name="m_now">עכשיו</string>
     <string name="m_next">הבא</string>
     <string name="m_episodes">פרקים</string>
     <string name="m_categories">קטגוריות</string>

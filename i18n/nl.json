@@ -1166,6 +1166,7 @@
     "m_rewind": "%1$d seconden terug",
     "m_forward": "%1$d seconden vooruit",
     "m_schedule": "Programma",
+    "m_now": "Nu",
     "m_next": "Hierna",
     "m_episodes": "Afleveringen",
     "m_categories": "Categorieën",

@@ -1135,6 +1135,7 @@
     <string name="m_rewind">Lùi %1$d giây</string>
     <string name="m_forward">Tiến %1$d giây</string>
     <string name="m_schedule">Lịch phát sóng</string>
+    <string name="m_now">Bây giờ</string>
     <string name="m_next">Tiếp theo</string>
     <string name="m_episodes">Các tập</string>
     <string name="m_categories">Danh mục</string>

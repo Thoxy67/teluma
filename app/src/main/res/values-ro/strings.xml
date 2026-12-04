@@ -1141,6 +1141,7 @@
     <string name="m_rewind">Înapoi %1$d s</string>
     <string name="m_forward">Înainte %1$d s</string>
     <string name="m_schedule">Program</string>
+    <string name="m_now">Acum</string>
     <string name="m_next">Urmează</string>
     <string name="m_episodes">Episoade</string>
     <string name="m_categories">Categorii</string>

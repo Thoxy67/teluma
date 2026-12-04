@@ -1138,6 +1138,7 @@
     <string name="m_rewind">Πίσω %1$d δευτ.</string>
     <string name="m_forward">Μπροστά %1$d δευτ.</string>
     <string name="m_schedule">Πρόγραμμα</string>
+    <string name="m_now">Τώρα</string>
     <string name="m_next">Ακολουθεί</string>
     <string name="m_episodes">Επεισόδια</string>
     <string name="m_categories">Κατηγορίες</string>

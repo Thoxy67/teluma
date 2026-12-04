@@ -1144,6 +1144,7 @@
     <string name="m_rewind">Atgal %1$d s</string>
     <string name="m_forward">Pirmyn %1$d s</string>
     <string name="m_schedule">Programa</string>
+    <string name="m_now">Dabar</string>
     <string name="m_next">Toliau</string>
     <string name="m_episodes">Serijos</string>
     <string name="m_categories">Kategorijos</string>

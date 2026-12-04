@@ -1169,6 +1169,7 @@
     "m_rewind": "Reculer de %1$d secondes",
     "m_forward": "Avancer de %1$d secondes",
     "m_schedule": "Programme",
+    "m_now": "Maintenant",
     "m_next": "À suivre",
     "m_episodes": "Épisodes",
     "m_categories": "Catégories",

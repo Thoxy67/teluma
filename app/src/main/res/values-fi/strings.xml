@@ -1138,6 +1138,7 @@
     <string name="m_rewind">%1$d s taaksepäin</string>
     <string name="m_forward">%1$d s eteenpäin</string>
     <string name="m_schedule">Ohjelmisto</string>
+    <string name="m_now">Nyt</string>
     <string name="m_next">Seuraavaksi</string>
     <string name="m_episodes">Jaksot</string>
     <string name="m_categories">Kategoriat</string>

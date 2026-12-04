@@ -1150,6 +1150,7 @@
     <string name="m_rewind">رجوع %1$d ث</string>
     <string name="m_forward">تقديم %1$d ث</string>
     <string name="m_schedule">الجدول</string>
+    <string name="m_now">الآن</string>
     <string name="m_next">التالي</string>
     <string name="m_episodes">الحلقات</string>
     <string name="m_categories">الفئات</string>

@@ -1166,6 +1166,7 @@
     "m_rewind": "Bakåt %1$d s",
     "m_forward": "Framåt %1$d s",
     "m_schedule": "Tablå",
+    "m_now": "Nu",
     "m_next": "Härnäst",
     "m_episodes": "Avsnitt",
     "m_categories": "Kategorier",

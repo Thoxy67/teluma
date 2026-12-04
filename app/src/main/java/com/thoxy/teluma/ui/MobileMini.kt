@@ -53,9 +53,9 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
         view.addView(close, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(4), dp(4), 0) })
     }
 
-    /** the screen on top is a section of the navigation other than TV, while a channel plays */
+    /** the screen on top is a section of the navigation other than TV (or a page of TV: a channel's schedule), while a channel plays */
     fun wanted(s: Screen?, playing: Playing?): Boolean =
-        !act.isTv && s != null && s.navSection != Section.NONE && (s.navSection != Section.TV || s is CategoryPicker) && !act.isInPictureInPictureMode &&
+        !act.isTv && s != null && s.navSection != Section.NONE && (s.navSection != Section.TV || s is ChannelSchedule) && !act.isInPictureInPictureMode &&
             (playing == null || playing.kind != Playing.VOD)
 
     /** shown when [wanted] and something plays; [out] gets its box in the root's coordinates (empty when hidden) */

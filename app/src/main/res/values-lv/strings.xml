@@ -1141,6 +1141,7 @@
     <string name="m_rewind">Atpakaļ %1$d s</string>
     <string name="m_forward">Uz priekšu %1$d s</string>
     <string name="m_schedule">Programma</string>
+    <string name="m_now">Tagad</string>
     <string name="m_next">Tālāk</string>
     <string name="m_episodes">Sērijas</string>
     <string name="m_categories">Kategorijas</string>

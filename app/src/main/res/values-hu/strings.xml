@@ -1138,6 +1138,7 @@
     <string name="m_rewind">Vissza %1$d mp</string>
     <string name="m_forward">Előre %1$d mp</string>
     <string name="m_schedule">Műsor</string>
+    <string name="m_now">Most</string>
     <string name="m_next">Következik</string>
     <string name="m_episodes">Epizódok</string>
     <string name="m_categories">Kategóriák</string>

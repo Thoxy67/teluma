@@ -60,6 +60,17 @@ object M {
     /** a touch ripple over [base] (null: borderless, for icon buttons) */
     fun ripple(base: Drawable?, radiusDp: Float = 8f): Drawable =
         RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), base, base ?: round(0xFFFFFFFF.toInt(), radiusDp))
+
+    /**
+     * a chip: [color] drawn 36 dp high in the middle of its 48 dp touch target ([inset] dp clear above and below), with
+     * the touch ripple on that pill
+     */
+    fun chip(color: Int, inset: Int = 6): Drawable = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), Pill(color, inset), Pill(0xFFFFFFFF.toInt(), inset))
+
+    /** as a background it leaves the view its own padding (an inset drawable would replace it with its insets) */
+    private class Pill(color: Int, inset: Int) : android.graphics.drawable.InsetDrawable(round(color, 24f - inset), 0, dp(inset), 0, dp(inset)) {
+        override fun getPadding(padding: Rect): Boolean { padding.set(0, 0, 0, 0); return false }
+    }
 }
 
 fun MainActivity.text(t: CharSequence? = null, size: Float = 14f, color: Int = M.TEXT, bold: Boolean = false, lines: Int = 1): TextView =
@@ -252,6 +263,145 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
         }
         post { row.getChildAt(i)?.let { c -> if (c.left < scroll.scrollX || c.right > scroll.scrollX + scroll.width) scroll.smoothScrollTo((c.left - dp(24)).coerceAtLeast(0), 0) } }
         if (user) onPick?.invoke(i)
+    }
+}
+
+/**
+ * A switch of two or three choices side by side ("Channels | Guide"), each an icon and a word: a raised track, the
+ * choice in use on the light pill, which slides from one to the other. Each choice is a 48 dp touch target.
+ */
+@SuppressLint("ViewConstructor")
+class Segmented(private val act: MainActivity, choices: List<Pair<String, Int>>, private val onPick: (Int) -> Unit) : LinearLayout(act) {
+    private val items = choices.mapIndexed { i, (label, icon) ->
+        TextView(act).apply {
+            text = label; style(14f, M.TEXT2); typeface = M.medium; maxLines = 1
+            gravity = Gravity.CENTER
+            act.getDrawable(icon)?.mutate()?.let { d -> d.setBounds(0, 0, dp(18), dp(18)); setCompoundDrawablesRelative(d, null, null, null) }
+            compoundDrawablePadding = dp(6)
+            setPadding(dp(12), 0, dp(14), 0)
+            background = M.chip(0, inset = 7)
+            isClickable = true; isFocusable = true
+            setOnClickListener { if (selected != i) { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); select(i, animate = true); onPick(i) } }
+        }
+    }
+    var selected = -1; private set
+    /** where the pill is: the index of the choice it covers, between two while it slides */
+    private var at = 0f
+    private var anim: android.animation.ValueAnimator? = null
+    private val track = fill(M.RAISED)
+    private val pill = fill(M.SEL)
+    private val r = RectF()
+
+    init {
+        orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        setWillNotDraw(false)
+        setPadding(dp(3), 0, dp(3), 0)
+        for (v in items) addView(v, LayoutParams(-2, dp(M.TOUCH)))
+    }
+
+    fun select(i: Int, animate: Boolean = false) {
+        if (i !in items.indices) return
+        selected = i
+        items.forEachIndexed { j, v ->
+            val c = if (j == i) M.ON_SEL else M.TEXT2
+            v.setTextColor(c); v.compoundDrawablesRelative[0]?.setTint(c)
+            v.isSelected = j == i
+        }
+        anim?.cancel()
+        if (!animate || !isLaidOut || !App.prefs.b("anim_scroll", true)) { at = i.toFloat(); invalidate(); return }
+        anim = android.animation.ValueAnimator.ofFloat(at, i.toFloat()).apply {
+            duration = 180; interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { at = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
+    override fun onDraw(c: Canvas) {
+        // the track 40 dp high in the middle, the pill 3 dp inside it, over the choice [at] (between two while it moves)
+        val h = dpf(40f)
+        val top = (height - h) / 2f
+        r.set(0f, top, width.toFloat(), top + h)
+        c.drawRoundRect(r, h / 2, h / 2, track)
+        if (items.isEmpty()) return
+        val a = items[at.toInt().coerceIn(0, items.size - 1)]
+        val b = items[kotlin.math.ceil(at).toInt().coerceIn(0, items.size - 1)]
+        val f = at - at.toInt()
+        val ph = h - dpf(6f)
+        r.set(a.left + (b.left - a.left) * f, top + dpf(3f), a.right + (b.right - a.right) * f, top + dpf(3f) + ph)
+        c.drawRoundRect(r, ph / 2, ph / 2, pill)
+    }
+}
+
+/**
+ * Holds a list or a poster wall that scrolls up and down: a clear sideways fling on it goes to the next or the previous
+ * group ([onSwipe] with 1 / -1, after [canSwipe] said there is one that way), the content sliding out and back in.
+ * The frame only watches the touches, the list keeps them, until the finger has gone clearly more sideways than up
+ * or down: then the list gets a cancel and the gesture is the frame's. A vertical scroll never turns into a swipe.
+ */
+class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
+    var canSwipe: ((Int) -> Boolean)? = null
+    var onSwipe: ((Int) -> Unit)? = null
+    private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+    private var x0 = 0f
+    private var y0 = 0f
+    private var watching = false
+    private var taken = false
+    private var vt: android.view.VelocityTracker? = null
+
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        val content = getChildAt(0)
+        if (canSwipe == null || content == null) return super.dispatchTouchEvent(e)
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                x0 = e.x; y0 = e.y; watching = true; taken = false
+                vt?.recycle(); vt = android.view.VelocityTracker.obtain()
+            }
+            // a second finger (a pinch...) is not a swipe
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> if (!taken) watching = false
+            android.view.MotionEvent.ACTION_MOVE -> if (watching && !taken) {
+                val dx = e.x - x0; val dy = e.y - y0
+                if (kotlin.math.abs(dx) > slop * 2 && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 2) {
+                    taken = true
+                    val c = android.view.MotionEvent.obtain(e).apply { action = android.view.MotionEvent.ACTION_CANCEL }
+                    super.dispatchTouchEvent(c); c.recycle()
+                } else if (kotlin.math.abs(dy) > slop * 2) watching = false
+            }
+        }
+        vt?.addMovement(e)
+        if (!taken) {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { vt?.recycle(); vt = null }
+            return super.dispatchTouchEvent(e)
+        }
+        val dx = e.x - x0
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_MOVE -> {
+                // the content follows the finger, held back: a hint of the slide to come
+                content.translationX = dx * 0.4f
+                content.alpha = 1f - (kotlin.math.abs(dx) / width.coerceAtLeast(1)).coerceAtMost(0.5f)
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                val v = vt?.let { it.computeCurrentVelocity(1000); it.xVelocity } ?: 0f
+                vt?.recycle(); vt = null
+                taken = false; watching = false
+                val far = kotlin.math.abs(dx) > width * 0.25f
+                val fast = kotlin.math.abs(v) > dp(600) && v * dx > 0
+                // a fling to the left brings the next group (the one at the right in the bar); mirrored right to left
+                val dir = (if (dx < 0) 1 else -1) * (if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1)
+                if (e.actionMasked == android.view.MotionEvent.ACTION_UP && (far || fast) && canSwipe?.invoke(dir) == true) slide(content, dir, if (dx < 0) -1f else 1f)
+                else content.animate().translationX(0f).alpha(1f).setDuration(150).start()
+            }
+        }
+        return true
+    }
+
+    /** out to the side of the fling, the new group in from the other side */
+    private fun slide(content: View, dir: Int, side: Float) {
+        val d = width * 0.3f
+        content.animate().translationX(side * d).alpha(0f).setDuration(110).withEndAction {
+            onSwipe?.invoke(dir)
+            content.translationX = -side * d
+            content.animate().translationX(0f).alpha(1f).setDuration(170).start()
+        }.start()
     }
 }
 

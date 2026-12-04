@@ -9,11 +9,15 @@ import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.view.HapticFeedbackConstants
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
+import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
@@ -22,10 +26,12 @@ import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
-// The categories of a section of the touch interface (docs/mobile.md): playlists can have hundreds of groups, so no row
-// of chips. Phones and tablets held upright show the current category as a button that opens the searchable list as a
-// page; tablets held sideways keep the list as a pane at the left. Playlist names are folding headings (the folded
-// playlists of the TV guide, App.prefs.foldedPlaylists); the rows are drawn, not views, so long lists stay light.
+// The categories of a section of the touch interface (docs/mobile.md). Playlists can have hundreds of groups, so never
+// one chip per group: TV, Movies and Series show a bar of a few chips (their own entries, then the groups used last)
+// and a button that opens the whole searchable list in a sheet; Sport shows the current category as a button that opens
+// the list as a page; tablets held sideways keep the list as a pane at the left. Playlist names are folding headings
+// (the folded playlists of the TV guide, App.prefs.foldedPlaylists); the rows are drawn, not views, so long lists stay
+// light.
 
 /** A row of the list: a category ([count] < 0: not shown) or the heading of a playlist ([pl]). */
 class Category(val label: String, val count: Int = -1, val header: Boolean = false, val pl: Long = 0, val tag: Any? = null)
@@ -38,6 +44,12 @@ interface CategorySource {
     fun pick(c: Category)
     /** long press on a category: its options (hide, lock, sort...) */
     fun options(c: Category) {}
+    /** the group bar: the section's own entries (Favourites, All...), always at its start */
+    fun pinned(c: Category): Boolean = false
+    /** the group bar: the category among the recent ones (null: never kept there) */
+    fun key(c: Category): String? = null
+    /** the group bar: a glyph shown instead of the words (Favourites: the star), 0 = the words */
+    fun icon(c: Category): Int = 0
 }
 
 /** The searchable list of the categories: a field on top, then the rows (headings fold their playlist). */
@@ -58,6 +70,10 @@ class CategoryList(private val act: MainActivity, private val src: CategorySourc
     private var query = ""
     /** after a pick: the keyboard goes away */
     var onPicked: (() -> Unit)? = null
+    /** the sheet it is shown in ([categorySheet]), null in a pane or a page */
+    var sheet: SidePanel? = null
+    /** shown in its sheet (still open) */
+    val open get() = sheet?.let { act.panelOpen(it) } == true
 
     init {
         orientation = VERTICAL
@@ -106,6 +122,9 @@ class CategoryList(private val act: MainActivity, private val src: CategorySourc
         mark()
     }
 
+    // the sheet gives its focus to the rows, not to the field: the keyboard waits for a tap on the field
+    override fun requestFocus(direction: Int, previouslyFocusedRect: android.graphics.Rect?): Boolean = list.requestFocus()
+
     fun hideKeyboard() {
         act.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.hideSoftInputFromWindow(field.windowToken, 0)
         field.clearFocus()
@@ -146,6 +165,175 @@ class CategoryList(private val act: MainActivity, private val src: CategorySourc
         list.relayoutRows()
         mark()
     }
+}
+
+/** The groups used last in a section, most recent first: [MAX] per section and per set of playlists on. */
+object RecentGroups {
+    const val MAX = 6
+    private fun pref(section: Int) = "m_rgroups${section}_" + Repo.active.keys.sorted().joinToString(".")
+    fun get(section: Int): List<String> = App.prefs.sv(pref(section))?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+    fun add(section: Int, key: String?) {
+        key ?: return
+        val l = get(section)
+        if (l.firstOrNull() == key) return
+        App.prefs.setSv(pref(section), (listOf(key) + l.filter { it != key }).take(MAX).joinToString("\n"))
+    }
+}
+
+/**
+ * The group bar of TV, Movies and Series on phones and tablets held upright: a button fixed at the left that opens every
+ * group in a sheet ([openAll]), then one row of chips that scrolls: the section's own entries, then the groups used last
+ * (most recent first), filled with the playlist's first groups while fewer were used, so that a new user sees real
+ * groups at once. The group in use is always there on the light pill; picked in the sheet, it comes first after the
+ * section's entries. A chip switches the group in place; a long press does what it does in the list.
+ */
+@SuppressLint("ViewConstructor")
+class GroupBar(private val act: MainActivity, private val src: CategorySource, private val section: Int, openAll: () -> Unit) : LinearLayout(act) {
+    private val all = TextView(act).apply {
+        style(14f, M.TEXT); typeface = M.medium
+        maxLines = 1; gravity = Gravity.CENTER
+        setCompoundDrawablesRelativeWithIntrinsicBounds(act.getDrawable(R.drawable.ic_list)?.mutate()?.apply { setTint(M.TEXT) }, null, null, null)
+        setPadding(dp(12), 0, dp(12), 0)
+        minWidth = dp(M.TOUCH)
+        background = M.chip(M.RAISED)
+        contentDescription = act.getString(R.string.m_categories)
+        tooltipText = contentDescription
+        isClickable = true; isFocusable = true
+        setOnClickListener { openAll() }
+    }
+    private val scroll = HorizontalScrollView(act).apply {
+        isHorizontalScrollBarEnabled = false
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(32))
+    }
+    private val row = LinearLayout(act).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(12), 0) }
+    /** the chips in their order (what a swipe walks through) */
+    var chips: List<Category> = emptyList(); private set
+    private var groups = 0
+
+    init {
+        orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        addView(all, LayoutParams(-2, dp(M.TOUCH)).apply { marginStart = dp(12); marginEnd = dp(4) })
+        scroll.addView(row, ViewGroup.LayoutParams(-2, dp(M.TOUCH + 4)))
+        addView(scroll, LayoutParams(0, -2, 1f))
+    }
+
+    override fun onMeasure(ws: Int, hs: Int) {
+        // the number of groups beside the icon while the bar has room for it
+        val roomy = MeasureSpec.getMode(ws) == MeasureSpec.UNSPECIFIED || MeasureSpec.getSize(ws) >= dp(320)
+        val t = if (roomy && groups > 0) groups.toString() else ""
+        if (all.text.toString() != t) { all.text = t; all.compoundDrawablePadding = if (t.isEmpty()) 0 else dp(6) }
+        super.onMeasure(ws, hs)
+    }
+
+    /** Builds the chips again from the categories of the section (they changed, or the group in use is not among them). */
+    fun refresh() {
+        val cats = src.categories()
+        val pinned = ArrayList<Category>()
+        val others = ArrayList<Category>()
+        // with several playlists a group says which one it is from: the name of its heading, in smaller words
+        val heading = HashMap<Category, String>()
+        val several = cats.count { it.header } > 1
+        var head: Category? = null
+        for (c in cats) {
+            if (c.header) { head = c; continue }
+            if (src.pinned(c)) pinned += c
+            else { others += c; if (several) head?.let { heading[c] = it.label } }
+        }
+        groups = others.size
+        val byKey = HashMap<String, Category>()
+        for (c in others) src.key(c)?.let { byKey.putIfAbsent(it, c) }
+        val used = ArrayList(RecentGroups.get(section).mapNotNull { byKey[it] })
+        val sel = cats.firstOrNull { !it.header && src.isSelected(it) }
+        if (sel != null && !src.pinned(sel) && sel !in used) used.add(0, sel)
+        // a new user (fewer groups used than places): the playlist's first groups, in its order
+        for (c in others) { if (used.size >= RecentGroups.MAX) break; if (c !in used && src.key(c) != null) used += c }
+        chips = pinned + used.take(RecentGroups.MAX)
+        row.removeAllViews()
+        for (c in chips) row.addView(chip(c, heading[c]), LinearLayout.LayoutParams(-2, dp(M.TOUCH)).apply { marginEnd = dp(8) })
+        requestLayout()
+        mark()
+    }
+
+    private fun chip(c: Category, from: String?) = TextView(act).apply {
+        maxLines = 1; gravity = Gravity.CENTER
+        style(14f, M.TEXT)
+        tag = from
+        val icon = src.icon(c)
+        if (icon != 0) {
+            // a glyph alone (the word stays for screen readers and the tooltip)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(act.getDrawable(icon)?.mutate(), null, null, null)
+            setPadding(dp(14), 0, dp(14), 0)
+            tooltipText = c.label
+        } else {
+            setPadding(dp(16), 0, dp(16), 0)
+            text = label(c.label, from, false)
+        }
+        contentDescription = if (from != null) "${c.label}, $from" else c.label
+        isClickable = true; isFocusable = true
+        setOnClickListener { if (!src.isSelected(c)) src.pick(c) }
+        setOnLongClickListener { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); src.options(c); true }
+    }
+
+    /** "News  Playlist" with the playlist's name smaller and dimmer, kept short */
+    private fun label(name: String, from: String?, on: Boolean): CharSequence {
+        if (from == null) return name
+        val pl = if (from.length > 14) from.take(13).trimEnd() + "…" else from
+        return android.text.SpannableString("$name  $pl").apply {
+            val at = name.length + 2
+            setSpan(android.text.style.RelativeSizeSpan(0.8f), at, length, 0)
+            setSpan(android.text.style.ForegroundColorSpan(if (on) M.ON_SEL2 else M.TEXT3), at, length, 0)
+        }
+    }
+
+    /** The group in use changed: its chip takes the pill (the chips are made again when it is not among them). */
+    fun select() {
+        if (chips.isNotEmpty() && chips.none { src.isSelected(it) }) { refresh(); return }
+        mark()
+    }
+
+    private fun mark() {
+        var at = -1
+        chips.forEachIndexed { i, c ->
+            val v = row.getChildAt(i) as? TextView ?: return@forEachIndexed
+            val on = src.isSelected(c)
+            if (on) at = i
+            v.setTextColor(if (on) M.ON_SEL else M.TEXT)
+            v.typeface = if (on) M.medium else android.graphics.Typeface.DEFAULT
+            v.background = M.chip(if (on) M.SEL else M.RAISED)
+            v.compoundDrawablesRelative[0]?.setTint(if (on) M.ON_SEL else M.TEXT)
+            (v.tag as? String)?.let { v.text = label(c.label, it, on) }
+        }
+        // the chip in use scrolled into view, clear of the faded ends
+        if (at >= 0) post {
+            val v = row.getChildAt(at) ?: return@post
+            val fade = dp(32)
+            if (v.left - fade < scroll.scrollX) scroll.smoothScrollTo((v.left - fade).coerceAtLeast(0), 0)
+            else if (v.right + fade > scroll.scrollX + scroll.width) scroll.smoothScrollTo(v.right + fade - scroll.width, 0)
+        }
+    }
+
+    /** The chip next to the one in use ([dir] 1: the next, -1: the previous), or null at the end of the bar. */
+    fun neighbour(dir: Int): Category? {
+        val i = chips.indexOfFirst { src.isSelected(it) }
+        return if (i < 0) null else chips.getOrNull(i + dir)
+    }
+}
+
+/**
+ * Every group of a section ([CategoryList]: search, pinned ones, folding playlist headings, long press) as a sheet over
+ * the screen: from the bottom on a phone held upright, from the left on a phone held sideways and a tablet held upright.
+ * A group picked closes it.
+ */
+fun MainActivity.categorySheet(src: CategorySource): CategoryList {
+    val list = CategoryList(this, src)
+    val panel = SidePanel(this, getString(R.string.m_categories), emptyList(), content = list)
+    list.onPicked = { panel.close() }
+    panel.onClose = { list.hideKeyboard() }
+    list.sheet = panel
+    panel.show()
+    list.refresh()
+    return list
 }
 
 /**

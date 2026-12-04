@@ -32,27 +32,56 @@ Settings): tap goes back to TV (to the player on a phone held sideways), the cro
 
 ## Categories
 
-Playlists can have hundreds of groups: no row of chips for them. TV, Movies, Series and Sport show the current category
-as a button ("All channels · 300 ▾") that opens the **category page** (`MobileCategories.kt`): a search field, the
-pinned categories, then each playlist's under its name as a folding heading (`App.prefs.foldedPlaylists`, as on TV),
-with counts; drawn rows (`ListPane`), filtered at each key. Long press on a TV group opens its options (Movies, Series:
-hide). Tablets held sideways keep that list as a **pane at the left**. The category is remembered per section. Small
-fixed filters (My list, the seasons, the days of the guide) stay chips; a row of chips that overflows fades at its ends
-and gets a button listing them all.
+Playlists can have hundreds of groups: never one chip per group. The **category list** (`MobileCategories.kt`,
+`CategoryList`) has a search field, the pinned categories, then each playlist's under its name as a folding heading
+(`App.prefs.foldedPlaylists`, as on TV), with counts; drawn rows (`ListPane`), filtered at each key. Long press on a TV
+group opens its options (Movies, Series: hide). Hidden and locked groups behave as on TV (the PIN is asked for a locked
+one). The category is remembered per section.
+
+TV, Movies and Series show the **group bar** (`GroupBar`) on phones (both ways) and tablets held upright, where the
+category button was (in the top bar in place of the title on a phone held sideways):
+
+- at the left, fixed, the **all groups** button (list icon, the number of groups when there is room): it opens the
+  category list as a **sheet** over the screen (`categorySheet`, a `SidePanel` holding the list): from the bottom on a
+  phone held upright (most of the height, rounded top, a handle; dragged down, a tap outside or Back closes it), from
+  the left on a phone held sideways and a tablet held upright. The keyboard waits for a tap on the field and the sheet
+  makes room for it; the list opens on the group in use. A group picked closes it.
+- then a row of chips that scrolls, fading at its ends: the section's own entries (TV: Favorites and All channels, as
+  their settings show them, those of all playlists when several are on; Movies, Series: Continue watching, My list,
+  History, All), then the **groups used last** (`RecentGroups`: the last 6 per section and per set of playlists on,
+  most recent first), filled with the playlist's first groups while fewer were used. A group picked in the sheet comes
+  first after the section's entries. With several playlists, a group's chip ends with its playlist's name, smaller.
+- a tap switches the group in place; a long press does what it does in the list. The group in use has the light pill.
+- a clear sideways fling on the channel list or the poster wall goes to the next / previous chip, the content sliding
+  (`SwipeFrame`: taken only when the finger goes clearly more sideways than up or down; never on the guide grid).
+
+Tablets held sideways keep the category list as a **pane at the left** (no bar). Sport keeps its category button and
+the list as a page. Small fixed filters (My list, the seasons, the days of the guide) stay chips; a row of chips that
+overflows fades at its ends and gets a button listing them all.
 
 ## Screen map
 
 ### TV (`MobileLiveScreen`)
 
-- phone portrait: the video on top when a channel plays (tap: player), the group button, `List | Guide` switch.
-  - List: channel rows with logo, number, now (title + progress), next; tap plays, long press opens the channel sheet.
-  - Guide (compact): the schedule of one channel (yesterday to the coming days, catch-up marked), the channel picked
-    in a strip of logos; tap opens the programme sheet.
-- phone landscape: rail | group button in the top bar, the list or the touch EPG grid (drag in time and channels).
+- a `Channels | Guide` switch at the right of the title (an icon and a word each, the light pill slides to the one in
+  use; remembered).
+- phone portrait: the video on top when a channel plays (tap: player), the group bar, then:
+  - Channels: channel rows with logo, number, now (title + progress), next; tap plays, long press opens the channel
+    sheet.
+  - Guide: the touch EPG grid (drag in time and channels) with a narrow channel column (the logo, the number or the
+    start of the name under it; the playing channel marked by a bar) and about 1 h 45 across the rest, rows 56 dp.
+- phone landscape: rail | group bar in the top bar, the list or the EPG grid (rows 48 dp: the row of the days takes room).
 - tablet portrait: video + now, next, description and buttons (full screen, favourite, record, channel) on top, then the
-  group button and the list with a "next" column, or the EPG grid.
+  group bar and the list with a "next" column, or the EPG grid.
 - tablet landscape: rail | groups pane | the video and the programme on top, the list or the EPG grid under them.
-- channel sheet: favourite, lock, hide, channel options, assign guide, this channel's schedule, My list.
+- the guide, everywhere: above the grid one row with **Now** (back to the present, lit while the grid shows it) and the
+  days (as far back as the catch-up of the channels, as far ahead as the guide is kept; a day picked shows the same
+  time of day). Tap on a programme opens its sheet; tap on the channel column plays the channel, long press opens the
+  channel sheet. The group bar above filters it.
+- channel sheet: favourite, lock, hide, channel options, assign guide, this channel's schedule, My list. The schedule is
+  the grid on that channel on tablets and sideways; on a phone held upright a page titled with the channel's name
+  (`ChannelSchedule`): its programmes day by day (yesterday to the coming days, catch-up marked), tap watches what is
+  on or opens the programme sheet.
 - programme sheet: watch / watch from start (catch-up), remind, record, custom recording, My list, description.
 
 ### Player (`MobilePlayerScreen`)
@@ -76,8 +105,8 @@ and gets a button listing them all.
 
 ### Movies / Series (`MobileVodScreen`, `MobileMovieScreen`, `MobileSeriesScreen`)
 
-- the category button / pane (Continue watching, My list, History, All, each category; one heading per playlist and
-  Jellyfin server when several have content), search button, sort.
+- the group bar and its sheet / the pane (Continue watching, My list, History, All, each category; one heading per
+  playlist and Jellyfin server when several have content), search button, sort.
 - poster grid whose columns follow the width (about 110 dp per poster on phones, 140 dp on tablets); progress bar,
   "New episodes" badge.
 - details: backdrop with the poster, title, year / length / genre / ratings, plot, cast; buttons Resume / Watch /
@@ -110,7 +139,9 @@ and gets a button listing them all.
 
 ## Code
 
-- `ui/MobileKit.kt`: sizes, colours, chips, buttons, top bars, the touch sheet style of `SidePanel`.
+- `ui/MobileKit.kt`: sizes, colours, chips, buttons, top bars, the `Channels | Guide` switch (`Segmented`), the swipe
+  between groups (`SwipeFrame`), the touch sheet style of `SidePanel`.
+- `ui/MobileCategories.kt`: the category list, the group bar, the recent groups, the sheet, Sport's button and page.
 - `ui/MobileForm.kt`: form pieces (centred column, fields, choice cards, check rows, wide and text buttons).
 - `ui/MobileNav.kt`: bottom bar / rail, sections.
 - `ui/MobileLiveScreen.kt`, `ui/MobilePlayerScreen.kt`, `ui/MobileVod.kt`, `ui/MobileSections.kt`,

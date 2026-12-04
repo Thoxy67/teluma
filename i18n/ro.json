@@ -1169,6 +1169,7 @@
     "m_rewind": "Înapoi %1$d s",
     "m_forward": "Înainte %1$d s",
     "m_schedule": "Program",
+    "m_now": "Acum",
     "m_next": "Urmează",
     "m_episodes": "Episoade",
     "m_categories": "Categorii",

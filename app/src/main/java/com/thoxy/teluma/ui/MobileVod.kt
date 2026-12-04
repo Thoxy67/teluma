@@ -80,21 +80,28 @@ class ArtView(act: MainActivity, private val fade: Boolean = false, private val 
 // ------------------------------------------------------------------ the poster wall
 
 /**
- * Movies or Series of the touch interface: the categories as a button and its page, a pane on tablets held sideways
- * (Continue watching, My list, History, then for
- * each playlist with this content its "All" and its categories), a poster wall whose columns follow the width.
+ * Movies or Series of the touch interface: the categories as the group bar and its sheet, a pane on tablets held
+ * sideways (Continue watching, My list, History, then for each playlist with this content its "All" and its
+ * categories), a poster wall whose columns follow the width.
  */
 class MobileVodScreen(act: MainActivity, private val kind: Int) :
     MobilePage(act, act.getString(if (kind == Vod.MOVIE) R.string.movies else R.string.series), if (kind == Vod.MOVIE) Section.MOVIES else Section.SERIES) {
     private val k = if (kind == Vod.MOVIE) 0 else 1
+    private val section = if (kind == Vod.MOVIE) Section.MOVIES else Section.SERIES
     private val catSource = object : CategorySource {
         override fun categories() = cats.map { Category(it.label, header = it.header, pl = it.pl, tag = it) }
         override fun isSelected(c: Category) = c.tag === current
-        override fun pick(c: Category) { (c.tag as? Cat)?.let { select(it) } }
+        override fun pick(c: Category) { (c.tag as? Cat)?.let { select(it, user = true) } }
         override fun options(c: Category) { (c.tag as? Cat)?.let { hideCategory(it) } }
+        override fun pinned(c: Category) = (c.tag as? Cat)?.let { isPinned(it) } == true
+        override fun key(c: Category) = (c.tag as? Cat)?.let { keyOf(it) }
     }
-    private val catButton = CategoryButton(act) { act.push(CategoryPicker(act, catSource, if (kind == Vod.MOVIE) Section.MOVIES else Section.SERIES)) }
+    private val groupBar = GroupBar(act, catSource, section) { sheet = act.categorySheet(catSource) }
+    /** the list of every category in its sheet, while it is open */
+    private var sheet: CategoryList? = null
     private val grid = PosterGrid(act)
+    /** the posters in it: a sideways fling goes to the next or previous category of the bar */
+    private val swipe = SwipeFrame(act)
     /** tablets held sideways: the categories as a list at the left of the posters */
     private val catList = CategoryList(act, catSource)
     private val split = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
@@ -109,9 +116,12 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
     init {
         action(R.drawable.ic_search, act.getString(R.string.search)) { act.push(SearchScreen(act, kind)) }
         action(R.drawable.ic_sort, act.getString(R.string.v_sort)) { sortSheet() }
-        addChips(catButton)
+        addChips(groupBar)
         val body = FrameLayout(act)
-        body.addView(grid, FrameLayout.LayoutParams(-1, -1))
+        swipe.addView(grid, FrameLayout.LayoutParams(-1, -1))
+        body.addView(swipe, FrameLayout.LayoutParams(-1, -1))
+        swipe.canSwipe = { d -> groupBar.isShown && groupBar.neighbour(d) != null }
+        swipe.onSwipe = { d -> groupBar.neighbour(d)?.let { catSource.pick(it) } }
         body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         split.addView(catList, LinearLayout.LayoutParams(dp(260), -1).apply { bottomMargin = dp(8) })
         split.addView(body, LinearLayout.LayoutParams(0, -1, 1f))
@@ -150,6 +160,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 val i = keep ?: last ?: l.indexOfFirst { it.id == null && !it.header }.takeIf { it >= 0 } ?: 0
                 current = l.getOrNull(i)
                 catList.refresh()
+                groupBar.refresh()
+                sheet?.takeIf { it.open }?.refresh(center = false)
                 l.getOrNull(i)?.let { select(it) }
                 if (withVod.isEmpty() && c.isEmpty()) { empty.text = act.getString(if (kind == Vod.MOVIE) R.string.v_no_movies else R.string.v_no_series); empty.visible(true) }
             }
@@ -160,10 +172,17 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         listOfNotNull(v.year, VodHeader.rating(v.rating)).joinToString("  "), prog[v.key]?.fraction?.takeIf { it > 0f } ?: 0f, v,
         badge = if (v.kind == Vod.SERIES && VodComfort.newEpisodes.hasNew(seriesIdOf(v))) act.getString(R.string.v_new_episodes) else null)
 
-    private fun select(cat: Cat) {
+    /** Continue watching, My list, History and the first "All" lead the bar, never among the recent ones */
+    private fun isPinned(c: Cat) = c.id == CW || c.id == TvVodScreen.ML || c.id == TvVodScreen.HIST || c.id == null && cats.firstOrNull { it.id == null && !it.header } === c
+    private fun keyOf(c: Cat) = if (c.header || isPinned(c)) null else (c.id ?: "") + "|" + c.pl
+
+    /** [user]: picked (bar, sheet, swipe, pane), the category joins the recent ones */
+    private fun select(cat: Cat, user: Boolean = false) {
         current = cat
         catList.mark()
-        catButton.set(cat.label)
+        if (user) RecentGroups.add(section, keyOf(cat))
+        groupBar.select()
+        sheet?.takeIf { it.open }?.mark()
         // the category is remembered for the next visit of the section
         App.prefs.setSv("m_vcat$k", (cat.id ?: "") + "|" + cat.pl)
         val g = ++gen
@@ -274,8 +293,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
 
     private fun layoutPanes() {
         catList.visible(twoPane)
-        catButton.visible(!twoPane)
-        if (twoPane) catList.refresh()
+        groupBar.visible(!twoPane)
+        if (twoPane) { catList.refresh(); sheet?.takeIf { it.open }?.sheet?.close() }
     }
 
     override fun onConfig() { super.onConfig(); layoutPanes() }

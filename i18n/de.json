@@ -1166,6 +1166,7 @@
     "m_rewind": "%1$d Sekunden zurück",
     "m_forward": "%1$d Sekunden vor",
     "m_schedule": "Programm",
+    "m_now": "Jetzt",
     "m_next": "Danach",
     "m_episodes": "Folgen",
     "m_categories": "Kategorien",

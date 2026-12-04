@@ -1138,6 +1138,7 @@
     <string name="m_rewind">%1$d წმ უკან</string>
     <string name="m_forward">%1$d წმ წინ</string>
     <string name="m_schedule">განრიგი</string>
+    <string name="m_now">ახლა</string>
     <string name="m_next">შემდეგ</string>
     <string name="m_episodes">ეპიზოდები</string>
     <string name="m_categories">კატეგორიები</string>

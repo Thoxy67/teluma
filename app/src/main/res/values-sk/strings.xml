@@ -1144,6 +1144,7 @@
     <string name="m_rewind">Späť o %1$d s</string>
     <string name="m_forward">Dopredu o %1$d s</string>
     <string name="m_schedule">Program</string>
+    <string name="m_now">Teraz</string>
     <string name="m_next">Nasleduje</string>
     <string name="m_episodes">Epizódy</string>
     <string name="m_categories">Kategórie</string>

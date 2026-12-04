@@ -80,8 +80,21 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private var rowScroll = 0f
 
     private val wide get() = width > dp(900)
+    /**
+     * Touch interface, a phone held upright: a narrow channel column (the logo, the number or a short name under it)
+     * so that the time line keeps most of the width
+     */
+    var narrow = false
+        set(v) { field = v; rescale(); invalidate() }
+    /** Touch interface: the minutes the grid shows across its width (0: the reference's 160 dp per half hour) */
+    var spanMinutes = 0
+        set(v) { field = v; rescale(); invalidate() }
+    /** touch interface: a tap on the channel column (null: as a tap on its programme on air) */
+    var onChannelClick: ((Channel) -> Unit)? = null
+    /** touch interface: the time the grid shows changed (dragged, flung, a day picked...); posted after the frame */
+    var onView: (() -> Unit)? = null
     /** channel column; narrower windows (tablet layout) scale its content */
-    private val chW get() = if (wide) dp(270) else if (width > dp(600)) dp(220) else dp(150)
+    private val chW get() = if (narrow) dp(NARROW_W) else if (wide) dp(270) else if (width > dp(600)) dp(220) else dp(150)
     private val k get() = chW / dpf(270f)
     /** the guide screen: 31 dp to the rows, rule 28 dp down; over the video: 30 dp, rule 27 dp (+ the 8 dp of [topPad]) */
     private val headerH get() = (if (overlay) dp(30) else dp(31)) + topPad
@@ -96,8 +109,12 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private val inset = dpf(1.5f)
     private val gridLeft get() = chW
     private val gridW get() = (width - gridLeft).coerceAtLeast(1)
-    /** 30 minutes = 160 dp */
-    private val msPerPx = 1_800_000f / dpf(160f)
+    /** 30 minutes = 160 dp, or [spanMinutes] across the width */
+    private var msPerPx = 1_800_000f / dpf(160f)
+    private fun rescale() {
+        val m = spanMinutes
+        msPerPx = if (m > 0 && width > 0) m * 60_000f / gridW else 1_800_000f / dpf(160f)
+    }
     private val span get() = (gridW * msPerPx).toLong()
     /** rows that fit entirely */
     private fun visibleRows() = ((height - headerH - extra) / step).coerceAtLeast(1)
@@ -143,6 +160,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
         private const val HOUR = 3_600_000L
         const val OUTLINE_MENU = 0xFFDDDFE1.toInt()
         const val OUTLINE_IDLE = 0xFF8D8F92.toInt()
+        /** width of the [narrow] channel column (dp) */
+        const val NARROW_W = 76
     }
 
     // hidden (under the player, behind another screen) the grid skips the stream of loaded batches; it catches up
@@ -236,7 +255,22 @@ class EpgGrid(ctx: Context) : View(ctx) {
         rowScroll = rowScroll.coerceIn(0f, max)
     }
 
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { scrollToFocus() }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { rescale(); scrollToFocus() }
+
+    /** touch interface: the grid shows now (the now line is on it) */
+    val showsNow get() = GuideTime.nowSide(viewStart, span, Time.now()) == 0
+    /** touch interface: the time in the middle of what the grid shows */
+    val viewMiddle get() = viewStart + span / 2
+
+    /** Touch interface: the grid moved to the same time of day on the day that starts at [day] (the focus with it). */
+    fun showDay(day: Long) {
+        val vs = day + (viewStart - Time.startOfDay(viewStart))
+        val d = vs - viewStart
+        viewStart = vs; clampTime()
+        focusTime += d
+        if (focusTime < viewStart || focusTime >= viewStart + span) focusTime = viewStart
+        invalidate(); notifyFocus()
+    }
 
     fun focusedProgram(): Program? {
         val c = channels.getOrNull(focusRow) ?: return null
@@ -589,13 +623,17 @@ class EpgGrid(ctx: Context) : View(ctx) {
         // date and time over the channel column, half-hour marks (centred on their tick) over the grid
         val hy = dpf(14.5f) + topPad
         val dp0 = if (overlay) tDateOverlay else tDate
-        c.text(cut(dateFormat.format(java.util.Date(now)) + ", " + Time.hm(now), dp0, chW - dpf(24f)), dpf(16f), if (overlay) hy else hy + dpf(0.5f), dp0)
+        // the narrow column of a phone: the time only (the day chips above the grid say the day)
+        if (narrow) { val t = cut(Time.hm(now), tSmallA, chW - dpf(8f)); tSmallA.color = ACCENT_LIGHT; c.text(t, (chW - tSmallA.measureText(t)) / 2, hy + dpf(0.5f), tSmallA) }
+        else c.text(cut(dateFormat.format(java.util.Date(now)) + ", " + Time.hm(now), dp0, chW - dpf(24f)), dpf(16f), if (overlay) hy else hy + dpf(0.5f), dp0)
         var t = floor30(viewStart)
         val viewEnd = viewStart + span + 1_800_000L
         c.save(); c.clipRect(gridLeft - dpf(40f), 0f, w, headerH.toFloat())
         while (t < viewEnd) {
             val label = Time.hm(t)
-            c.text(label, x(t) - tTick.measureText(label) / 2, hy, tTick)
+            val lx = x(t) - tTick.measureText(label) / 2
+            // the narrow column has no room for the mark of the grid's first half hour: it goes, the column keeps the time
+            if (!narrow || lx >= gridLeft) c.text(label, lx, hy, tTick)
             t += 1_800_000L
         }
         c.restore()
@@ -624,21 +662,23 @@ class EpgGrid(ctx: Context) : View(ctx) {
             val isPlaying = playingKey != null && ch.key == playingKey
             // on the guide screen the reference only marks the playing channel with its icon; the colour is for the guide over the video
             val hlPlaying = isPlaying && hlCurrent && overlay
-            if (showNumbers) {
+            if (narrow) narrowChannel(c, ch, rowTop, lit, isPlaying, showNumbers, showLogos, showNames)
+            else if (showNumbers) {
                 val n = (r + 1).toString()
                 val p = if (lit || hlPlaying) tNumA else tNum
                 c.text(n, dpf(30f) * kk - p.measureText(n) / 2, cy + dpf(0.75f), p)
             }
             var nameX = if (showNumbers) dpf(52f) * kk else dpf(16f)
-            if (showLogos) { if (!(overlay && isRow)) drawLogo(c, ch, nameX, cy - dpf(15f) * kk, dpf(45f) * kk, dpf(30f) * kk); nameX += dpf(55f) * kk }
+            if (showLogos && !narrow) { if (!(overlay && isRow)) drawLogo(c, ch, nameX, cy - dpf(15f) * kk, dpf(45f) * kk, dpf(30f) * kk); nameX += dpf(55f) * kk }
             if (overlay && isRow) details(c, ch, rowTop + step, now)
             var right = chW - dpf(8f)
-            val mark = marks?.invoke(ch)
+            // (the narrow column has no room for the marks: its playing channel has its bar)
+            val mark = if (narrow) null else marks?.invoke(ch)
             if (mark != null) { right -= dpf(18f); c.drawIcon(mark, right, cy - dpf(9f), dpf(18f), markTint?.invoke(ch) ?: 0xFFA1A2A3.toInt()); right -= dpf(2f) }
-            if (ch.hasCatchup && catchupIcon) { right -= dpf(16f); c.drawIcon(icCatchup, right, cy - dpf(8f), dpf(16f), 0xFFA1A2A3.toInt()); right -= dpf(4f) }
+            if (ch.hasCatchup && catchupIcon && !narrow) { right -= dpf(16f); c.drawIcon(icCatchup, right, cy - dpf(8f), dpf(16f), 0xFFA1A2A3.toInt()); right -= dpf(4f) }
             // the reference's mark is a little larger (19.5 dp box) and closer to the catch-up icon
-            if (isPlaying) { right -= dpf(15.5f); c.drawIcon(icPlay, right, cy - dpf(9.75f), dpf(19.5f), ACCENT); right -= dpf(4.5f) }
-            if (showNames) {
+            if (isPlaying && !narrow) { right -= dpf(15.5f); c.drawIcon(icPlay, right, cy - dpf(9.75f), dpf(19.5f), ACCENT); right -= dpf(4.5f) }
+            if (showNames && !narrow) {
                 val p = if (lit || hlPlaying) tNameA else tName
                 val nw = right - dpf(4f) - nameX
                 // the focused channel's name scrolls when it does not fit (a marquee, as on the reference)
@@ -682,7 +722,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
             c.drawCircle(nowX, ruleY + dpf(0.5f), dpf(3f), nowDot)
         }
         // away from now (the now line off the grid): a pill on the time line, on the side of now, says Back returns there
-        if (channels.isNotEmpty() && focusShown) {
+        // (the narrow grid of a phone has its "Now" chip above it, and no room for the pill)
+        if (channels.isNotEmpty() && focusShown && !narrow) {
             val side = GuideTime.nowSide(viewStart, span, now)
             if (side != 0) liveHint(c, side, hy, w)
         }
@@ -695,6 +736,39 @@ class EpgGrid(ctx: Context) : View(ctx) {
             outlineP.color = outline
             val o = dpf(0.5f)
             c.drawRoundRect(dpf(8f) + o, rowTop + o, w + dpf(8f), rowTop + step - o, dpf(4f), dpf(4f), outlineP)
+        }
+        if (onView != null && viewStart != toldStart) { toldStart = viewStart; post { onView?.invoke() } }
+    }
+
+    /** the time last told to [onView] */
+    private var toldStart = 0L
+    private val tSmall = tp(11.5f, 0xFFFFFFFF.toInt())
+    private val tSmallA = tp(11.5f, ACCENT, true)
+    private val playBar = fill(ACCENT)
+
+    /**
+     * A channel of the [narrow] column: its logo, and under it its number or, without numbers,
+     * the start of its name; without logos the number and the name on two lines. The playing channel has a bar of the
+     * theme colour at its left and its words in that colour, as the focused row.
+     */
+    private fun narrowChannel(c: Canvas, ch: Channel, rowTop: Float, lit: Boolean, playing: Boolean, numbers: Boolean, logos: Boolean, names: Boolean) {
+        val cw = chW.toFloat()
+        val tw = cw - dpf(10f)
+        tSmallA.color = ACCENT
+        val p = if (lit || playing) tSmallA else tSmall
+        if (playing) { playBar.color = ACCENT; c.round(dpf(2f), rowTop + dpf(10f), dpf(5f), rowTop + step - dpf(10f), dpf(1.5f), playBar) }
+        // the channel's own number, as the list of channels beside the guide shows it
+        val word = if (numbers) ch.num.toString() else if (names) ch.name else null
+        if (logos) {
+            val lh = minOf(dpf(30f), step - dpf(26f)); val lw = lh * 1.5f
+            val top = rowTop + (step - lh - (if (word != null) dpf(16f) else 0f)) / 2
+            drawLogo(c, ch, (cw - lw) / 2, top, lw, lh)
+            if (word != null) { val t = cut(word, p, tw); c.text(t, (cw - p.measureText(t)) / 2, top + lh + dpf(9f), p) }
+        } else {
+            val lines = listOfNotNull(if (numbers) ch.num.toString() else null, if (names) ch.name else null)
+            val lh = dpf(15f)
+            var y = rowTop + step / 2f - (lines.size - 1) * lh / 2
+            for (l in lines) { val t = cut(l, p, tw); c.text(t, (cw - p.measureText(t)) / 2, y, p); y += lh }
         }
     }
 
@@ -830,7 +904,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
         val ch = channels.getOrNull(r) ?: return
         if (e.x < chW) {
             focusRow = r; focusTime = Time.now(); invalidate(); notifyFocus()
-            if (long) onLongClick?.invoke(ch, focusedProgram()) else onClick?.invoke(ch, Epg.now(ch))
+            if (long) onLongClick?.invoke(ch, focusedProgram()) else onChannelClick?.invoke(ch) ?: onClick?.invoke(ch, Epg.now(ch))
             return
         }
         val t = viewStart + ((e.x - gridLeft) * msPerPx).toLong()

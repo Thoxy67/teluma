@@ -1138,6 +1138,7 @@
     <string name="m_rewind">%1$d sn geri</string>
     <string name="m_forward">%1$d sn ileri</string>
     <string name="m_schedule">Yayın akışı</string>
+    <string name="m_now">Şimdi</string>
     <string name="m_next">Sonraki</string>
     <string name="m_episodes">Bölümler</string>
     <string name="m_categories">Kategoriler</string>

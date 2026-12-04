@@ -1141,6 +1141,7 @@
     <string name="m_rewind">Recuar %1$d segundos</string>
     <string name="m_forward">Avançar %1$d segundos</string>
     <string name="m_schedule">Programação</string>
+    <string name="m_now">Agora</string>
     <string name="m_next">A seguir</string>
     <string name="m_episodes">Episódios</string>
     <string name="m_categories">Categorias</string>

@@ -1141,6 +1141,7 @@
     <string name="m_rewind">Natrag %1$d s</string>
     <string name="m_forward">Naprijed %1$d s</string>
     <string name="m_schedule">Raspored</string>
+    <string name="m_now">Sada</string>
     <string name="m_next">Slijedi</string>
     <string name="m_episodes">Epizode</string>
     <string name="m_categories">Kategorije</string>

@@ -1138,6 +1138,7 @@
     <string name="m_rewind">%1$d seconden terug</string>
     <string name="m_forward">%1$d seconden vooruit</string>
     <string name="m_schedule">Programma</string>
+    <string name="m_now">Nu</string>
     <string name="m_next">Hierna</string>
     <string name="m_episodes">Afleveringen</string>
     <string name="m_categories">Categorieën</string>

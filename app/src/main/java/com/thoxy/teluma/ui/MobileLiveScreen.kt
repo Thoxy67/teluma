@@ -1,6 +1,5 @@
 package com.thoxy.teluma.ui
 
-import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
@@ -29,9 +28,9 @@ import com.thoxy.teluma.util.visible
 
 /**
  * TV, the home section of the touch interface (docs/mobile.md): the video of the channel playing with what is on
- * (phones held upright once something plays, tablets always), the current group (a button that opens the list of
- * groups; a pane at the left on tablets held sideways), then the channels (now, progress,
- * next) or the guide: the EPG grid on tablets and sideways, one channel's schedule on phones held upright.
+ * (phones held upright once something plays, tablets always), the group bar (the groups used last as chips, a button
+ * that opens every group in a sheet; a pane at the left on tablets held sideways), then the channels (now, progress,
+ * next) or the guide: the EPG grid, under a row of "Now" and the days.
  */
 class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     override val navSection get() = Section.TV
@@ -41,8 +40,12 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private val root = FrameLayout(act)
     override val view: View get() = root
     private val content = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
-    private val modeBtn = act.iconButton(R.drawable.ic_calendar, act.getString(R.string.tv_guide)) { setMode(if (mode == LIST) GUIDE else LIST) }
-    private val bar = act.topBar(act.getString(R.string.tv), null, modeBtn)
+    /** Channels | Guide, at the right of the title */
+    private val modeSwitch = Segmented(act, listOf(act.getString(R.string.ctl_channels) to R.drawable.ic_view_list, act.getString(R.string.km_k_guide) to R.drawable.ic_calendar)) { i ->
+        setMode(if (i == 1) GUIDE else LIST)
+    }
+        .apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) } }
+    private val bar = act.topBar(act.getString(R.string.tv), null, modeSwitch)
     private val hole = VideoHole(act)
     private val holeHint = act.text(null, 14f, M.TEXT3).apply { gravity = Gravity.CENTER }
     private val videoRow = LinearLayout(act)
@@ -57,7 +60,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private val infoDesc = act.text(null, 13.5f, M.TEXT2, lines = 4).apply { setLineSpacing(0f, 1.1f) }
     private val infoActions = ActionRow(act)
     private var descFor: Program? = null
-    /** the groups: a button and its page (MobileCategories.kt), a pane on tablets held sideways */
+    /** the groups: the bar and its sheet (MobileCategories.kt), a pane on tablets held sideways */
     private val catSource = object : CategorySource {
         override fun categories() = groups.map { g ->
             if (g.isHeader) Category(Repo.active[g.pl]?.name ?: g.name, header = true, pl = g.pl, tag = g)
@@ -67,15 +70,32 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         override fun pick(c: Category) { (c.tag as? Group)?.let { pickGroup(it) } }
         // long press on a group: its options, as Yellow / the menu on the TV guide
         override fun options(c: Category) { (c.tag as? Group)?.let { g -> act.withPin(App.prefs.parental && App.prefs.pinGroupOpts) { GuideManage(act, null).groupOptions(g) } } }
+        // Favourites and All channels (of all the playlists when several are on) lead the bar
+        override fun pinned(c: Category) = (c.tag as? Group)?.let { it.special != 0 && (!Repo.multi || it.pl == Group.ALL_PLAYLISTS) } == true
+        override fun key(c: Category) = (c.tag as? Group)?.let { keyOf(it) }
+        override fun icon(c: Category) = if ((c.tag as? Group)?.special == Group.FAV) R.drawable.ic_star else 0
     }
-    private val catButton = CategoryButton(act) { act.push(CategoryPicker(act, catSource, Section.TV)) }
+    private val groupBar = GroupBar(act, catSource, Section.TV) { sheet = act.categorySheet(catSource) }
+    /** the list of every group in its sheet, while it is open */
+    private var sheet: CategoryList? = null
     private val catPane = CategoryList(act, catSource)
     private val split = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
     private val inner = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
     private val body = FrameLayout(act)
     private val list = ListPane(act)
+    /** the list in it: a sideways fling goes to the next or previous group of the bar */
+    private val swipe = SwipeFrame(act)
     private val grid = EpgGrid(act)
-    private val compact = CompactGuide()
+    /** above the grid: back to now, then the days */
+    private val timeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    private val nowChip = act.text(act.getString(R.string.m_now), 14f, M.TEXT).apply {
+        gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0)
+        isClickable = true; isFocusable = true
+        setOnClickListener { grid.resetTime() }
+    }
+    private val days = Chips(act)
+    /** the days of [days] (their start) */
+    private var dayList: List<Long> = emptyList()
 
     private var groups: List<Group> = emptyList()
     private var group: Group? = null
@@ -88,9 +108,9 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
     private val repoListener: () -> Unit = { bindGroups(keep = true) }
     // the guide fires for every batch it loads (a stream of them during a fling): the info is bound again only when
-    // what it shows changed (tablets recreate its buttons), the compact guide only when it is on screen
-    private val epgListener: () -> Unit = { list.invalidate(); if (infoStale()) bindInfo(); compact.onEpg() }
-    private val tick = object : Runnable { override fun run() { list.invalidate(); bindInfo(); root.postDelayed(this, 30_000) } }
+    // what it shows changed (tablets recreate its buttons)
+    private val epgListener: () -> Unit = { list.invalidate(); if (infoStale()) bindInfo() }
+    private val tick = object : Runnable { override fun run() { list.invalidate(); bindInfo(); if (mode == GUIDE) { bindDays(); syncTime() }; root.postDelayed(this, 30_000) } }
 
     init {
         // the video lies under the screen: the background leaves its box uncovered while a channel plays
@@ -101,12 +121,18 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         split.addView(catPane, LinearLayout.LayoutParams(dp(280), -1))
         split.addView(inner, LinearLayout.LayoutParams(0, -1, 1f))
         inner.addView(videoRow, LinearLayout.LayoutParams(-1, -2))
+        inner.addView(timeRow, LinearLayout.LayoutParams(-1, -2))
         inner.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
-        body.addView(list, FrameLayout.LayoutParams(-1, -1))
+        swipe.addView(list, FrameLayout.LayoutParams(-1, -1))
+        body.addView(swipe, FrameLayout.LayoutParams(-1, -1))
         body.addView(grid, FrameLayout.LayoutParams(-1, -1))
         // the focused channel's scrolling name, right over the grid (the grid moves it over the name)
         body.addView(grid.nameTicker, FrameLayout.LayoutParams(-1, -2))
-        body.addView(compact.view, FrameLayout.LayoutParams(-1, -1))
+        timeRow.addView(nowChip, LinearLayout.LayoutParams(-2, dp(M.TOUCH)).apply { marginStart = dp(12) })
+        timeRow.addView(days, LinearLayout.LayoutParams(0, -2, 1f))
+        days.onPick = { i -> dayList.getOrNull(i)?.let { grid.showDay(it) } }
+        swipe.canSwipe = { d -> groupBar.isShown && groupBar.neighbour(d) != null }
+        swipe.onSwipe = { d -> groupBar.neighbour(d)?.let { catSource.pick(it) } }
 
         hole.addView(holeHint, FrameLayout.LayoutParams(-1, -1))
         hole.isClickable = true
@@ -128,10 +154,11 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
 
         setupList()
-        grid.step = dp(56)
         grid.tapOpens = true
         grid.onClick = { c, p -> open(c, p) }
+        grid.onChannelClick = { c -> tapChannel(c) }
         grid.onLongClick = { c, _ -> act.channelSheet(c, group) { showSchedule(c) } }
+        grid.onView = { syncTime() }
 
         Repo.listeners += repoListener
         Epg.listeners += epgListener
@@ -142,16 +169,22 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     // ---- layout (both orientations, phones and tablets)
 
     private fun layout() {
-        // a phone held sideways is short: the group button takes the place of the title, in the top bar; a tablet held
-        // sideways keeps the list of groups at the left
-        (catButton.parent as? android.view.ViewGroup)?.removeView(catButton)
+        // a phone held sideways is short: the group bar takes the place of the title, in the top bar; a tablet held
+        // sideways keeps the list of groups at the left (its sheet is then of no use)
+        (groupBar.parent as? android.view.ViewGroup)?.removeView(groupBar)
         val short = act.isPhone && act.landscape
         val pane = act.isTablet && act.landscape
         bar.getChildAt(0).visible(!short)
-        if (short) bar.addView(catButton, 1, LinearLayout.LayoutParams(0, -2, 1f))
-        else if (!pane) inner.addView(catButton, 1, LinearLayout.LayoutParams(-1, -2))
+        if (short) bar.addView(groupBar, 1, LinearLayout.LayoutParams(0, -2, 1f))
+        else if (!pane) inner.addView(groupBar, 1, LinearLayout.LayoutParams(-1, -2))
         catPane.visible(pane)
-        if (pane) catPane.refresh()
+        if (pane) { catPane.refresh(); sheet?.sheet?.takeIf { sheet?.open == true }?.close() }
+        // a phone held upright: a narrow channel column and about an hour and three quarters across the rest
+        val narrow = act.isPhone && !act.landscape
+        grid.narrow = narrow
+        grid.spanMinutes = if (narrow) 105 else 0
+        // a phone held sideways is short (the row of the days above the grid): rows of the smallest touch size
+        grid.step = dp(if (act.isPhone && act.landscape) M.TOUCH else 56)
         videoRow.removeAllViews()
         val tablet = act.isTablet
         if (tablet) {
@@ -194,13 +227,39 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         mode = m
         App.prefs.setI("m_live_mode", m)
         val guide = m == GUIDE
-        val gridShown = guide && (act.isTablet || act.landscape)
-        list.visible(!guide)
-        grid.visible(gridShown)
-        compact.view.visible(guide && !gridShown)
-        modeBtn.setImageDrawable(act.getDrawable(if (guide) R.drawable.ic_view_list else R.drawable.ic_calendar)?.mutate()?.apply { setTint(M.TEXT) })
-        modeBtn.contentDescription = act.getString(if (guide) R.string.ctl_channels else R.string.tv_guide)
-        if (guide && !gridShown) compact.show(compact.channel ?: act.playing?.channel?.takeIf { c -> shown.any { it.key == c.key } } ?: shown.firstOrNull())
+        swipe.visible(!guide)
+        grid.visible(guide)
+        timeRow.visible(guide)
+        // (picked on the switch itself: its pill is already on its way)
+        if (modeSwitch.selected != (if (guide) 1 else 0)) modeSwitch.select(if (guide) 1 else 0)
+        if (guide) { bindDays(); syncTime() }
+    }
+
+    // ---- the row above the grid: Now and the days
+
+    /**
+     * The days of the guide: yesterday, today, then as far ahead as the guide is kept (earlier catch-up is a drag away).
+     * Made again only when they change (midnight).
+     */
+    private fun bindDays() {
+        val today = Time.startOfDay(Time.now())
+        val ahead = App.prefs.epgDays.coerceIn(1, 7) - 1
+        // day by day through the calendar (a day of 23 or 25 hours at a change of the clocks)
+        val l = (-1..ahead).map { Time.startOfDay(today + it * 86_400_000L + 43_200_000L) }.distinct()
+        if (l == dayList) return
+        dayList = l
+        days.set(l.map { Chips.Chip(Time.day(it)) }, l.indexOf(Time.startOfDay(grid.viewMiddle)))
+    }
+
+    /** "Now" lit while the grid shows the present, the day in the middle of the grid picked */
+    private fun syncTime() {
+        if (mode != GUIDE) return
+        val on = grid.showsNow
+        nowChip.setTextColor(if (on) M.ON_SEL else M.TEXT)
+        nowChip.typeface = if (on) M.medium else android.graphics.Typeface.DEFAULT
+        nowChip.background = M.chip(if (on) M.SEL else M.RAISED)
+        val i = dayList.indexOf(Time.startOfDay(grid.viewMiddle))
+        if (i >= 0 && i != days.selected) days.select(i, false)
     }
 
     // ---- groups
@@ -211,10 +270,15 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         val keyPl = if (keep) group?.pl else App.prefs.lastGroupPl.takeIf { it != 0L }
         group = groups.firstOrNull { !it.isHeader && it.key == key && (keyPl == null || !Repo.multi || it.pl == keyPl) && (keep || it.channels.isNotEmpty()) }
             ?: groups.firstOrNull { it.special == Group.ALL } ?: groups.firstOrNull { !it.isHeader }
-        catButton.visible(groups.count { !it.isHeader } > 1)
+        groupBar.visible(groups.count { !it.isHeader } > 1)
+        groupBar.refresh()
         showGroup(group)
         if (catPane.visibility == View.VISIBLE) catPane.refresh(center = !keep)
+        sheet?.takeIf { it.open }?.refresh(center = false)
     }
+
+    /** how a group is kept among the recent ones: Favourites and All channels never are (they lead the bar) */
+    private fun keyOf(g: Group) = if (g.special != 0) null else "${g.pl}|${g.key}"
 
     private fun pickGroup(g: Group) {
         if (Repo.isLocked(g)) { act.withPin(true) { setGroup(g) }; return }
@@ -223,20 +287,22 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
     private fun setGroup(g: Group) {
         App.prefs.lastGroup = g.key; App.prefs.lastGroupPl = g.pl
+        RecentGroups.add(Section.TV, keyOf(g))
         showGroup(g)
         list.setFocus(0)
     }
 
     private fun showGroup(g: Group?) {
         group = g
-        catButton.set(Repo.groupLabel(g), g?.channels?.size ?: -1)
+        groupBar.select()
         catPane.mark()
+        sheet?.takeIf { it.open }?.mark()
         shown = g?.channels ?: emptyList()
         list.count = shown.size
         markPlaying()
         grid.channels = shown
         act.playing?.channel?.let { c -> shown.firstOrNull { it.key == c.key }?.let { grid.focusChannel(it) } }
-        if (mode == GUIDE) compact.show(compact.channel?.takeIf { c -> shown.any { it.key == c.key } } ?: shown.firstOrNull())
+        if (mode == GUIDE) { bindDays(); syncTime() }
         list.invalidate()
     }
 
@@ -309,20 +375,15 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         }
     }
 
-    /** The guide: a programme that aired plays from the archive, one on now plays, one to come opens its sheet. */
+    /** The guide: a programme opens its sheet (watch, from the start, remind, record...); a cell without one plays. */
     private fun open(c: Channel, p: Program?) {
-        val now = Time.now()
-        when {
-            p == null || p.isNow(now) -> tapChannel(c)
-            else -> act.programSheet(c, p, group)
-        }
+        if (p == null) tapChannel(c) else act.programSheet(c, p, group)
     }
 
-    /** "Schedule" of a channel sheet: the guide of that channel. */
+    /** "Schedule" of a channel sheet: the grid on that channel, or its programmes day by day on a page (phone upright). */
     private fun showSchedule(c: Channel) {
         if (act.isTablet || act.landscape) { setMode(GUIDE); grid.focusChannel(c); return }
-        compact.channel = c
-        setMode(GUIDE)
+        act.push(ChannelSchedule(act, c, group))
     }
 
     // ---- what plays
@@ -421,129 +482,107 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         act.playing?.channel?.let { c -> shown.firstOrNull { it.key == c.key }?.let { grid.focusChannel(it) } }
     }
 
-    // ---- the compact guide of phones held upright: one channel's programmes, day by day
-
-    @SuppressLint("ViewConstructor")
-    private inner class CompactGuide {
-        // shown again (mode, screen back from the player): what the guide loaded meanwhile
-        val view = object : LinearLayout(act) {
-            override fun onVisibilityAggregated(isVisible: Boolean) { super.onVisibilityAggregated(isVisible); if (isVisible) catchUp() }
-        }.apply { orientation = LinearLayout.VERTICAL }
-        var channel: Channel? = null
-        private val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(4), 0) }
-        private val name = act.text(null, 16f, M.TEXT, bold = true).apply { gravity = Gravity.CENTER }
-        private val days = Chips(act)
-        private val progs = ListPane(act)
-        private var all: List<Program> = emptyList()
-        private var dayList: List<Long> = emptyList()
-        private var day = 0L
-        private var items: List<Program> = emptyList()
-        /** the channel and the list from the guide (instance) that [all] was made from */
-        private var listFor: Channel? = null
-        private var listShown: List<Program>? = null
-        /** the guide loaded something while this was hidden */
-        private var stale = false
-
-        init {
-            head.addView(act.iconButton(R.drawable.ic_chevron_left, act.getString(R.string.km_a_prev_ch)) { step(-1) })
-            head.addView(name, LinearLayout.LayoutParams(0, dp(M.TOUCH), 1f))
-            head.addView(act.iconButton(R.drawable.ic_chevron_right, act.getString(R.string.km_a_next_ch)) { step(1) })
-            name.isClickable = true
-            name.setOnClickListener { channel?.let { c -> act.channelSheet(c, group) } }
-            view.addView(head, LinearLayout.LayoutParams(-1, -2))
-            view.addView(days, LinearLayout.LayoutParams(-1, -2))
-            view.addView(progs, LinearLayout.LayoutParams(-1, 0, 1f))
-            days.onPick = { i -> dayList.getOrNull(i)?.let { day = it; fill(scrollNow = false) } }
-            val tTime = tp(14f, M.TEXT2).apply { typeface = M.medium }; val tTimeNow = tp(14f, T.ACCENT_LIGHT).apply { typeface = M.medium }
-            val tTitle = tp(15.5f, M.TEXT); val tPast = tp(15.5f, M.TEXT3); val tNow = tp(15.5f, M.TEXT, true)
-            val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
-            val icArchive = act.getDrawable(R.drawable.ic_history)?.mutate()
-            progs.rowH = dp(56)
-            progs.gap = dp(2)
-            progs.radius = dpf(10f)
-            progs.checkedPillColor = M.SURFACE
-            progs.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
-                val p = items[i]
-                val now = Time.now()
-                val on = p.isNow(now)
-                val past = p.stop <= now
-                val x = r.left + dpf(14f)
-                c.textAt(Time.hm(p.start), x, r.centerY(), if (on) tTimeNow else tTime, dpf(72f))
-                val tx = x + dpf(78f)
-                val ch = channel
-                val archive = past && ch != null && ch.hasCatchup && p.stop > now - ch.catchupDays * 86_400_000L
-                val tw = r.right - tx - dpf(if (archive) 44f else 14f)
-                c.textAt(p.title, tx, if (on) r.top + r.height() * 0.42f else r.centerY(), if (on) tNow else if (past) tPast else tTitle, tw)
-                if (archive) c.drawIcon(icArchive, r.right - dpf(36f), r.centerY() - dpf(11f), dpf(22f), T.ACCENT_LIGHT)
-                if (on) {
-                    val by = r.top + r.height() * 0.74f
-                    c.drawRoundRect(tx, by - dpf(1.5f), tx + tw, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                    c.drawRoundRect(tx, by - dpf(1.5f), tx + tw * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
-                }
-            }
-            progs.onClick = { i -> val c = channel; val p = items.getOrNull(i); if (c != null && p != null) {
-                if (p.isNow(Time.now())) tapChannel(c) else act.programSheet(c, p, group) } }
-            progs.onLongClick = { i -> val c = channel; val p = items.getOrNull(i); if (c != null && p != null) act.programSheet(c, p, group) }
-        }
-
-        private fun step(d: Int) {
-            if (shown.isEmpty()) return
-            val i = shown.indexOfFirst { it.key == channel?.key }
-            show(shown[Math.floorMod((if (i < 0) 0 else i) + d, shown.size)])
-        }
-
-        fun show(c: Channel?) {
-            val changed = c?.key != channel?.key
-            channel = c
-            name.text = c?.let { (if (App.prefs.showNumbers) "${it.num}  " else "") + it.name } ?: ""
-            if (changed) day = Time.startOfDay(Time.now())
-            refresh(scrollNow = changed)
-        }
-
-        private fun guideOf(c: Channel?) = if (c == null) null else Epg.full(c) ?: Epg.of(c)
-
-        /** the list the guide has for the channel is the one already shown: nothing to make again */
-        private fun same(): Boolean { val c = channel; return c === listFor && guideOf(c) === listShown }
-
-        /** The guide loaded a batch: hidden, it waits for the view to show again; the same list again changes nothing. */
-        fun onEpg() {
-            if (!view.isShown) { stale = true; return }
-            if (!same()) refresh()
-        }
-
-        private fun catchUp() {
-            if (!stale) return
-            stale = false
-            // as the refresh that ran while hidden used to: no jump to the programme on air
-            if (!same()) refresh(follow = false)
-        }
-
-        /** [follow]: the list goes to the programme on air when there is one (false = as it was while hidden) */
-        fun refresh(scrollNow: Boolean = false, follow: Boolean = true) {
-            val c = channel
-            val l = guideOf(c)
-            listFor = c; listShown = l; stale = false
-            all = l.orEmpty()
-            val today = Time.startOfDay(Time.now())
-            dayList = all.map { Time.startOfDay(it.start) }.distinct().sorted().ifEmpty { listOf(today) }
-            if (day !in dayList) day = if (today in dayList) today else dayList.first()
-            days.set(dayList.map { Chips.Chip(Time.day(it)) }, dayList.indexOf(day))
-            fill(scrollNow, follow)
-        }
-
-        fun fill(scrollNow: Boolean, follow: Boolean = true) {
-            items = all.filter { Time.startOfDay(it.start) == day }
-            progs.count = items.size
-            val now = Time.now()
-            val cur = items.indexOfFirst { it.isNow(now) }
-            progs.checked = cur
-            if (scrollNow || follow && cur >= 0 && view.isShown) progs.setFocus(if (cur >= 0) cur else 0, center = true)
-            progs.invalidate()
-        }
-    }
-
     companion object {
         const val LIST = 0
         const val GUIDE = 1
     }
+}
+
+/**
+ * One channel's programmes, day by day (yesterday to the coming days, catch-up marked): the "Schedule" of the channel
+ * sheet on a phone held upright, as a page titled with the channel's name. It keeps the navigation of TV, and a channel
+ * playing keeps playing in the mini player.
+ */
+class ChannelSchedule(act: MainActivity, private val channel: Channel, private val group: Group?) : Screen(act), MobileSection {
+    override val navSection get() = Section.TV
+    private val root = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(M.BG) }
+    override val view: View get() = root
+    private val days = Chips(act)
+    private val progs = ListPane(act)
+    private var all: List<Program> = emptyList()
+    private var dayList: List<Long> = emptyList()
+    private var day = Time.startOfDay(Time.now())
+    private var items: List<Program> = emptyList()
+    /** the list from the guide (instance) that [all] was made from */
+    private var listShown: List<Program>? = null
+    /** the guide loaded something while the page was hidden */
+    private var stale = false
+    // the guide fires for every batch it loads: the same list again changes nothing; hidden, the page waits
+    private val epgListener: () -> Unit = { if (guideOf() !== listShown) { if (root.isShown) refresh() else stale = true } }
+
+    init {
+        val title = (if (App.prefs.showNumbers) "${channel.num}  " else "") + channel.name
+        root.addView(act.topBar(title, { act.goBack() },
+            act.iconButton(R.drawable.ic_more, act.getString(R.string.g_ch_options)) { act.channelSheet(channel, group) }), LinearLayout.LayoutParams(-1, -2))
+        root.addView(days, LinearLayout.LayoutParams(-1, -2))
+        root.addView(progs, LinearLayout.LayoutParams(-1, 0, 1f))
+        days.onPick = { i -> dayList.getOrNull(i)?.let { day = it; fill(scrollNow = false) } }
+        val tTime = tp(14f, M.TEXT2).apply { typeface = M.medium }; val tTimeNow = tp(14f, T.ACCENT_LIGHT).apply { typeface = M.medium }
+        val tTitle = tp(15.5f, M.TEXT); val tPast = tp(15.5f, M.TEXT3); val tNow = tp(15.5f, M.TEXT, true)
+        val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
+        val icArchive = act.getDrawable(R.drawable.ic_history)?.mutate()
+        progs.rowH = dp(56)
+        progs.gap = dp(2)
+        progs.radius = dpf(10f)
+        progs.checkedPillColor = M.SURFACE
+        progs.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
+            val p = items[i]
+            val now = Time.now()
+            val on = p.isNow(now)
+            val past = p.stop <= now
+            val x = r.left + dpf(14f)
+            c.textAt(Time.hm(p.start), x, r.centerY(), if (on) tTimeNow else tTime, dpf(72f))
+            val tx = x + dpf(78f)
+            val archive = past && channel.hasCatchup && p.stop > now - channel.catchupDays * 86_400_000L
+            val tw = r.right - tx - dpf(if (archive) 44f else 14f)
+            c.textAt(p.title, tx, if (on) r.top + r.height() * 0.42f else r.centerY(), if (on) tNow else if (past) tPast else tTitle, tw)
+            if (archive) c.drawIcon(icArchive, r.right - dpf(36f), r.centerY() - dpf(11f), dpf(22f), T.ACCENT_LIGHT)
+            if (on) {
+                val by = r.top + r.height() * 0.74f
+                c.drawRoundRect(tx, by - dpf(1.5f), tx + tw, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
+                c.drawRoundRect(tx, by - dpf(1.5f), tx + tw * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+            }
+        }
+        progs.onClick = { i -> items.getOrNull(i)?.let { p -> if (p.isNow(Time.now())) act.watchChannel(channel, group) else act.programSheet(channel, p, group) } }
+        progs.onLongClick = { i -> items.getOrNull(i)?.let { act.programSheet(channel, it, group) } }
+        Epg.listeners += epgListener
+        refresh(scrollNow = true)
+    }
+
+    private fun guideOf() = Epg.full(channel) ?: Epg.of(channel)
+
+    /** [scrollNow]: the list goes to the programme on air (or the first one of the day) */
+    private fun refresh(scrollNow: Boolean = false) {
+        val l = guideOf()
+        listShown = l; stale = false
+        all = l.orEmpty()
+        val today = Time.startOfDay(Time.now())
+        dayList = all.map { Time.startOfDay(it.start) }.distinct().sorted().ifEmpty { listOf(today) }
+        if (day !in dayList) day = if (today in dayList) today else dayList.first()
+        days.set(dayList.map { Chips.Chip(Time.day(it)) }, dayList.indexOf(day))
+        fill(scrollNow)
+    }
+
+    private fun fill(scrollNow: Boolean) {
+        items = all.filter { Time.startOfDay(it.start) == day }
+        progs.count = items.size
+        val cur = items.indexOfFirst { it.isNow(Time.now()) }
+        progs.checked = cur
+        if (scrollNow) {
+            // the page just made has no height yet: centred once it is laid out
+            val go = { progs.setFocus(if (cur >= 0) cur else 0, center = true) }
+            if (progs.height > 0) go() else progs.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) { v.removeOnLayoutChangeListener(this); go() }
+            })
+        }
+        progs.invalidate()
+    }
+
+    // shown again (back from the player or a sheet): what the guide loaded meanwhile, without a jump
+    override fun onShow() { if (stale) refresh() }
+
+    // TV picked in the navigation (or the mini player tapped): back to the channels
+    override fun reselected() { act.goBack() }
+
+    override fun onDestroy() { Epg.listeners -= epgListener }
 }

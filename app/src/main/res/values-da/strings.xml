@@ -1138,6 +1138,7 @@
     <string name="m_rewind">%1$d sek. tilbage</string>
     <string name="m_forward">%1$d sek. frem</string>
     <string name="m_schedule">Program</string>
+    <string name="m_now">Nu</string>
     <string name="m_next">Derefter</string>
     <string name="m_episodes">Afsnit</string>
     <string name="m_categories">Kategorier</string>
