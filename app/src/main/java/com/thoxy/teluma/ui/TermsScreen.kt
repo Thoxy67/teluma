@@ -47,7 +47,9 @@ class TermsScreen(act: MainActivity, firstStart: Boolean = true, private val pri
         root.addView(act.topBar(title, if (firstStart) null else ({ act.pop() })).apply { setPadding(paddingLeft, dp(4), paddingRight, dp(4)) }, LinearLayout.LayoutParams(-1, -2))
         val col = FormColumn(act, maxDp = 640).apply { setPadding(0, dp(8), 0, dp(24)) }
         col.addView(TextView(act).apply {
-            text = Html.fromHtml(html(), Html.FROM_HTML_MODE_LEGACY); style(16f, M.TEXT2); setLineSpacing(0f, 1.3f)
+            text = linked(html()); style(16f, M.TEXT2); setLineSpacing(0f, 1.3f)
+            // a tap opens the address in the browser
+            setLinkTextColor(com.thoxy.teluma.util.T.ACCENT_LIGHT); movementMethod = android.text.method.LinkMovementMethod.getInstance()
         })
         root.addView(FormScroll(act).apply { addView(col, android.widget.FrameLayout.LayoutParams(-1, -2)) }, LinearLayout.LayoutParams(-1, 0, 1f))
         if (!firstStart) return
@@ -58,6 +60,11 @@ class TermsScreen(act: MainActivity, firstStart: Boolean = true, private val pri
     }
 
     private fun html() = act.getString(if (privacy) R.string.privacy_text else R.string.terms_text).trim() + if (firstStart) "<br/><br/>" + act.getString(R.string.terms_confirm) else ""
+
+    /** The text with its web addresses as links (the strings write them out in full, without a tag). */
+    private fun linked(html: String): CharSequence = android.text.SpannableString(Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY)).also {
+        android.text.util.Linkify.addLinks(it, android.text.util.Linkify.WEB_URLS)
+    }
 
     private fun tv() {
         root.orientation = LinearLayout.VERTICAL
@@ -71,7 +78,8 @@ class TermsScreen(act: MainActivity, firstStart: Boolean = true, private val pri
 
         val html = html()
         scroll.addView(TextView(act).apply {
-            text = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY); style(16f, 0xFFA7A8A9.toInt())
+            // the addresses stand out in blue; a remote has nothing to tap them with, and most TVs no browser
+            text = linked(html); style(16f, 0xFFA7A8A9.toInt()); setLinkTextColor(com.thoxy.teluma.util.T.ACCENT_LIGHT)
             setLineSpacing(dpf(4f), 1f)
         })
         scroll.isVerticalScrollBarEnabled = false
