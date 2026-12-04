@@ -7,6 +7,8 @@
 It reads your playlists and TV guides, plays them with the decoders of your device, and stays out of the
 way. No account, no ads, no paid tier.
 
+![The TV guide: a channel playing in the preview above the programme grid](docs/guide.png)
+
 ## What it does
 
 | | |
@@ -19,6 +21,8 @@ way. No account, no ads, no paid tier.
 | ⚽ **Sport** | Today's games found in the guide, by sport, with the channels that show them. |
 | 📱 **Phones and tablets** | A touch layout, picture-in-picture, sound in the background. |
 | 🌍 **33 languages** | And a parental lock, backups, and updates from this repository's releases. |
+
+![Films on a TV, live TV and films on a phone](docs/screens.png)
 
 ## Install
 
