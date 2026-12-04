@@ -237,7 +237,8 @@ class MainActivity : Activity(), Playback.Host {
         if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
         if (Repo.playlist == null) { push(WelcomeScreen(this)); return }
         push(home())
-        Repo.autoSync()
+        // playlists and guides kept on the local network: Android 17 asks once before they are updated (LocalNet)
+        com.thoxy.teluma.util.LocalNet.ensure(this, Repo.active.values.flatMap { listOf(it.url) + it.epgSources() }) { Repo.autoSync() }
         // the guide starts the last channel in its preview; open it full screen like a TV would
         if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
         openReminder(intent)

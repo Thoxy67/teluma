@@ -598,7 +598,13 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
      * Xtream Codes account ([XtreamDetect]) is tried as one first; when that account does not load, or loads no
      * channel, the address is added again as the plain M3U it was ([tryXtream] false), and only that failing shows an error.
      */
-    private fun load(tryXtream: Boolean = true) {
+    private fun load(tryXtream: Boolean = true, mayReach: Boolean = false) {
+        // a playlist, portal or server of the local network: Android 17 asks the user first (LocalNet)
+        if (!mayReach) {
+            val address = when (type) { Playlist.TYPE_M3U -> m3uUrl.value; Playlist.TYPE_JELLYFIN -> jfServer; else -> server.value }
+            com.thoxy.teluma.util.LocalNet.ensure(act, listOf(address)) { load(tryXtream, true) }
+            return
+        }
         step = LOADING
         name.value = ""
         setStep(R.drawable.ic_download, s(R.string.wz_loading), "", listOf(nameRow(false)), endActions(false))
@@ -830,7 +836,9 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     }
 
     /** Servers answering on the network, refreshed while the step shows, and "Type the address". */
-    private fun showJfServers() {
+    private fun showJfServers(mayReach: Boolean = false) {
+        // the servers are looked for on the local network itself
+        if (!mayReach) { com.thoxy.teluma.util.LocalNet.ensure(act, null) { showJfServers(true) }; return }
         step = JF_SERVERS
         val g = ++jfGen
         setStep(R.drawable.ic_search, s(R.string.jf_server), "", jfServerRows(), listOf(
@@ -887,7 +895,8 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     }
 
     /** Checks that a Jellyfin server answers at [address] (else at [fallback], the address its answer came from). */
-    private fun jfCheck(address: String, fallback: String?) {
+    private fun jfCheck(address: String, fallback: String?, mayReach: Boolean = false) {
+        if (!mayReach) { com.thoxy.teluma.util.LocalNet.ensure(act, listOfNotNull(address, fallback)) { jfCheck(address, fallback, true) }; return }
         val g = ++jfGen
         val back: () -> Unit = if (fallback == null) ({ showJfAddress() }) else ({ showJfServers() })
         jfBusy(s(R.string.jf_checking), address, back)
