@@ -282,7 +282,7 @@
     <string name="p_error">קרתה תקלה</string>
     <string name="p_code">קוד %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. מנסה שוב (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. מנסה שוב (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d דקות נותרו</string>
     <string name="p_sleep_on">שעון עצר לשינה מופעל</string>
     <string name="p_sleep_off">שעון עצר לשינה כבוי</string>
@@ -450,13 +450,13 @@
     <string name="fp_system">בוחר המערכת</string>
     <string name="fp_no_system">מנהל הקבצים של המערכת לא נמצא</string>
     <string name="fp_no_files">אין קבצים</string>
-    <string name="bk_creating">יוצר גיבוי...</string>
+    <string name="bk_creating">יוצר גיבוי…</string>
     <string name="bk_created">הגיבוי נוצר</string>
     <string name="bk_failed">יצירת קובץ הגיבוי נכשל</string>
     <string name="rs_question">לשחזר את הגיבוי?</string>
     <string name="rs_message">כל המדע וההגדרות הנוכחיות יוחלפו עם המידע וההגדרות מהגיבוי. האפליקציה תאתחל את עצמה בסיום תהליך השיחזור. אתה עלול להידרש להפעיל אותה ידנית.</string>
     <string name="rs_restore">שחזר</string>
-    <string name="rs_restoring">משחזר מגיבוי...</string>
+    <string name="rs_restoring">משחזר מגיבוי…</string>
     <string name="rs_done">הנתונים שוחזרו</string>
     <string name="rs_failed">שיחזור מגיבוי נכשל</string>
     <string name="rs_file">קובץ גיבוי</string>
@@ -864,7 +864,7 @@
     <string name="wz_include_live">כלול ערוצי טלוויזיה</string>
     <string name="wz_include_vod">כלול וידאו לפי דרישה</string>
     <string name="wz_m3u_address">כתובת רשימת ניגון (URL)</string>
-    <string name="wz_loading">מעבד...</string>
+    <string name="wz_loading">מעבד…</string>
     <string name="wz_failed">שגיאה</string>
     <string name="wz_loaded">רשימת הניגון עובדה</string>
     <string name="wz_channels">ערוצים: %1$d</string>
@@ -1058,7 +1058,7 @@
     <string name="upd_none">אין עדכון זמין</string>
     <string name="upd_update">עדכן את האפליקציה</string>
     <string name="upd_new_version">גרסה חדשה %s זמינה</string>
-    <string name="upd_downloading">מוריד את הגרסה החדשה...</string>
+    <string name="upd_downloading">מוריד את הגרסה החדשה…</string>
     <string name="upd_download_failed">נכשל בהורדת קובץ ההתקנה</string>
     <string name="upd_install_failed">נכשל בהתקנת האפליקציה מהקובץ. נסה לעדכן ידנית.</string>
     <string name="upd_allow_unknown">אנא אפשר התקנה של אפליקציות ממקורות לא ידועים</string>

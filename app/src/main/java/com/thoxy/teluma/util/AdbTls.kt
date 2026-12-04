@@ -1,7 +1,6 @@
 package com.thoxy.teluma.util
 
 import android.annotation.SuppressLint
-import android.annotation.TargetApi
 import java.io.ByteArrayOutputStream
 import java.math.BigInteger
 import java.net.Socket
@@ -103,7 +102,9 @@ object AdbTls {
     @Volatile private var cached: Pair<RSAPublicKey, X509Certificate>? = null
 
     /** TLS 1.3 client over [sock] (already connected), shaking hands at once; closing it closes [sock]. */
-    @TargetApi(29)
+    // the callers check the Android version themselves; @RequiresApi is androidx.annotation's, which this app does not carry
+    @android.annotation.SuppressLint("UseRequiresApi")
+    @android.annotation.TargetApi(29)
     fun wrap(sock: Socket, priv: PrivateKey, pub: RSAPublicKey): SSLSocket {
         val cert = cached?.takeIf { it.first == pub }?.second ?: certificate(priv, pub).also { cached = pub to it }
         val ctx = SSLContext.getInstance("TLSv1.3")

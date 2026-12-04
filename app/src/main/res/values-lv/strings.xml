@@ -282,7 +282,7 @@
     <string name="p_error">Radās kļūda</string>
     <string name="p_code">kods %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Mēģina vēlreiz (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Mēģina vēlreiz (%2$d/%3$d)…</string>
     <string name="p_sleep_left">Atlikušas %d min</string>
     <string name="p_sleep_on">Miega taimeris ir ieslēgts</string>
     <string name="p_sleep_off">Miega taimeris ir izslēgts</string>

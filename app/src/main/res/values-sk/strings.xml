@@ -282,7 +282,7 @@
     <string name="p_error">Nastala chyba</string>
     <string name="p_code">kód %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Nový pokus (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Nový pokus (%2$d/%3$d)…</string>
     <string name="p_sleep_left">Zostáva %d min</string>
     <string name="p_sleep_on">Časovač vypnutia je zapnutý</string>
     <string name="p_sleep_off">Časovač vypnutia je vypnutý</string>

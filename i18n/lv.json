@@ -287,7 +287,7 @@
     "p_error": "Radās kļūda",
     "p_code": "kods %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Mēģina vēlreiz (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Mēģina vēlreiz (%2$d/%3$d)…",
     "p_sleep_left": "Atlikušas %d min",
     "p_sleep_on": "Miega taimeris ir ieslēgts",
     "p_sleep_off": "Miega taimeris ir izslēgts",

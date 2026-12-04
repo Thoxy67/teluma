@@ -282,7 +282,7 @@
     <string name="p_error">Đã xảy ra lỗi</string>
     <string name="p_code">mã %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Đang thử lại (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Đang thử lại (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d phút nữa</string>
     <string name="p_sleep_on">Hẹn giờ tắt đã bật</string>
     <string name="p_sleep_off">Hẹn giờ tắt đã tắt</string>

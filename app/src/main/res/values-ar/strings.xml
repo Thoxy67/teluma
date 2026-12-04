@@ -282,7 +282,7 @@
     <string name="p_error">حدث خطأ</string>
     <string name="p_code">رمز %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. إعادة المحاولة (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. إعادة المحاولة (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d دقيقة متبقية</string>
     <string name="p_sleep_on">تشغيل مؤقت النوم</string>
     <string name="p_sleep_off">أيقاف مؤقت النوم</string>

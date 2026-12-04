@@ -282,7 +282,7 @@
     <string name="p_error">Возникла ошибка</string>
     <string name="p_code">код %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Повторная попытка (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Повторная попытка (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d мин осталось</string>
     <string name="p_sleep_on">Таймер сна включен</string>
     <string name="p_sleep_off">Таймер сна выключен</string>

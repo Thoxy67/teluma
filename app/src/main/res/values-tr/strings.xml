@@ -282,7 +282,7 @@
     <string name="p_error">Bir hata oluştu</string>
     <string name="p_code">kod %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Yeniden deneniyor (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Yeniden deneniyor (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d dk kaldı</string>
     <string name="p_sleep_on">Uyku zamanlayıcısı açık</string>
     <string name="p_sleep_off">Uyku zamanlayıcısı kapalı</string>

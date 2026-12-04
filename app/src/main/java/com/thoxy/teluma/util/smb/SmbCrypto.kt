@@ -77,6 +77,8 @@ object SmbCrypto {
     fun hmacMd5(key: ByteArray, vararg parts: ByteArray) = hmac("HmacMD5", key, *parts)
     fun hmacSha256(key: ByteArray, vararg parts: ByteArray) = hmac("HmacSHA256", key, *parts)
 
+    // one AES block at a time, as AES-CMAC and AES-CCM are built (RFC 4493, RFC 3610): ECB is the bare block cipher here
+    @android.annotation.SuppressLint("GetInstance")
     private fun aesBlock(key: ByteArray): Cipher = Cipher.getInstance("AES/ECB/NoPadding").apply { init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES")) }
 
     /** AES-CMAC (RFC 4493), the signature of SMB 3.x */

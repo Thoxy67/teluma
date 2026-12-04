@@ -282,7 +282,7 @@
     <string name="p_error">Došlo je do greške</string>
     <string name="p_code">kod %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Ponovni pokušaj (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Ponovni pokušaj (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min preostalo</string>
     <string name="p_sleep_on">Tajmer spavanja je uključen</string>
     <string name="p_sleep_off">Tajmer spavanja je isključen</string>

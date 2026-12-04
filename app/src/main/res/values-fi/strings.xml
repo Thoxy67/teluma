@@ -282,7 +282,7 @@
     <string name="p_error">Tapahtui virhe</string>
     <string name="p_code">virhekoodi %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Yritetään uudelleen (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Yritetään uudelleen (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d minuuttia jäljellä</string>
     <string name="p_sleep_on">Uniajastin on päällä</string>
     <string name="p_sleep_off">Uniajastin on poissa päältä</string>
@@ -448,13 +448,13 @@
     <string name="fp_system">System picker -sovellus</string>
     <string name="fp_no_system">Järjestelmänvalitsinta ei löydy</string>
     <string name="fp_no_files">Ei tiedostoja</string>
-    <string name="bk_creating">Luodaan varmuuskopiota...</string>
+    <string name="bk_creating">Luodaan varmuuskopiota…</string>
     <string name="bk_created">Varmuuskopio luotu</string>
     <string name="bk_failed">Varmuuskopion luonti epäonnistuo</string>
     <string name="rs_question">Palauta tiedot?</string>
     <string name="rs_message">Nykyiset tiedot ja asetukset korvataan varmuuskopion tiedoilla. Sovellus uudelleenkäynnistyy palautuksen jälkeen. Voit joutua käynnistämään sovelluksen uudestaan itse.</string>
     <string name="rs_restore">Palauta</string>
-    <string name="rs_restoring">Palautetaan tietoja...</string>
+    <string name="rs_restoring">Palautetaan tietoja…</string>
     <string name="rs_done">Tiedot palautettu</string>
     <string name="rs_failed">Tietojen palauttaminen epäonnistui</string>
     <string name="rs_file">Varmuuskopio tiedosto</string>
@@ -860,7 +860,7 @@
     <string name="wz_include_live">Sisällytä TV-kanavat</string>
     <string name="wz_include_vod">Sisällytä VOD-sisältö</string>
     <string name="wz_m3u_address">Kanavalistan URL-osoite</string>
-    <string name="wz_loading">Käsitellään...</string>
+    <string name="wz_loading">Käsitellään…</string>
     <string name="wz_failed">Virhe</string>
     <string name="wz_loaded">Kanavalista on käsitelty</string>
     <string name="wz_channels">Kanavat: %1$d</string>
@@ -1052,7 +1052,7 @@
     <string name="upd_none">Ei päivityksiä saatavilla</string>
     <string name="upd_update">Päivitä sovellus</string>
     <string name="upd_new_version">Uusi versio %s on saatavilla</string>
-    <string name="upd_downloading">Ladataan uutta versiota...</string>
+    <string name="upd_downloading">Ladataan uutta versiota…</string>
     <string name="upd_download_failed">APK-tiedoston lataus epäonnistui</string>
     <string name="upd_install_failed">APK-tiedoston asennus epäonnistui. Yritä päivittää sovellus manuaalisesti.</string>
     <string name="upd_allow_unknown">Salli sovellusten asennus tuntemattomista lähteistä</string>

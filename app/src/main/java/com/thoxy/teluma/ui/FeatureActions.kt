@@ -89,7 +89,7 @@ private fun MainActivity.askExactAlarms() {
     if (android.os.Build.VERSION.SDK_INT < 31 || App.prefs.b("exact_asked", false)) return
     if (getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() != false) return
     App.prefs.setB("exact_asked", true)
-    try { startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName"))) } catch (_: Throwable) {}
+    try { startActivity(android.content.Intent(EXACT_ALARM_SETTINGS, android.net.Uri.parse("package:$packageName"))) } catch (_: Throwable) {}
 }
 
 /** Sets the reminder of a coming programme, or removes it when it has one. */
@@ -118,10 +118,13 @@ private fun MainActivity.doToggleReminder(c: Channel, p: Program) =
 private fun MainActivity.exactAlarms() = android.os.Build.VERSION.SDK_INT < 31 ||
     getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() != false
 
+/** Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM (Android 12) by its value: the page is only opened from Android 12 on ([exactAlarms]). */
+private const val EXACT_ALARM_SETTINGS = "android.settings.REQUEST_SCHEDULE_EXACT_ALARM"
+
 /** The reference's dialog: Cancel, or Settings to the system page of the access. */
 private fun MainActivity.askExactAlarmsDialog() =
     confirm2("", getString(R.string.exact_alarms_q), getString(R.string.settings), getString(R.string.v_cancel)) {
-        try { startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName"))) } catch (_: Throwable) {}
+        try { startActivity(android.content.Intent(EXACT_ALARM_SETTINGS, android.net.Uri.parse("package:$packageName"))) } catch (_: Throwable) {}
     }
 
 /**

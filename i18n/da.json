@@ -287,7 +287,7 @@
     "p_error": "Der opstod en fejl",
     "p_code": "Kode %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Prøver igen (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Prøver igen (%2$d/%3$d)…",
     "p_sleep_left": "%d minutter tilbage",
     "p_sleep_on": "Sleep timer er til",
     "p_sleep_off": "Sleep timer er fra",

@@ -287,7 +287,7 @@
     "p_error": "Đã xảy ra lỗi",
     "p_code": "mã %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Đang thử lại (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Đang thử lại (%2$d/%3$d)…",
     "p_sleep_left": "%d phút nữa",
     "p_sleep_on": "Hẹn giờ tắt đã bật",
     "p_sleep_off": "Hẹn giờ tắt đã tắt",

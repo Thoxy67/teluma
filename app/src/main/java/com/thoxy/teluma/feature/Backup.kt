@@ -45,6 +45,8 @@ object Backup {
     }
 
     /** Replaces the data and settings with the backup's. Throws on a file that is not a backup of this app. */
+    // commit: the settings are on disk before the app restarts with them
+    @android.annotation.SuppressLint("ApplySharedPref")
     fun read(ctx: Context, json: String) {
         val o = JSONObject(json)
         require(o.optString("app") == ctx.packageName && o.has("tables"))

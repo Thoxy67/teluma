@@ -287,7 +287,7 @@
     "p_error": "Ocorreu um erro",
     "p_code": "código %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. A tentar novamente (%2$d/%3$d)...",
+    "p_retrying": "%1$s. A tentar novamente (%2$d/%3$d)…",
     "p_sleep_left": "faltam %d min",
     "p_sleep_on": "Temporizador ativado",
     "p_sleep_off": "Temporizador desativado",

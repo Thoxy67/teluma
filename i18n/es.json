@@ -287,7 +287,7 @@
     "p_error": "Ha ocurrido un error",
     "p_code": "código %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Reintentando (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Reintentando (%2$d/%3$d)…",
     "p_sleep_left": "%d min restantes",
     "p_sleep_on": "El temporizador para el sueño está activo",
     "p_sleep_off": "El temporizador para el sueño está inactivo",

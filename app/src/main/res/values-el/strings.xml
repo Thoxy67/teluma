@@ -282,7 +282,7 @@
     <string name="p_error">Συνέβη ένα σφάλμα</string>
     <string name="p_code">κωδικός %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Νέα προσπάθεια (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Νέα προσπάθεια (%2$d/%3$d)…</string>
     <string name="p_sleep_left">απομένουν %d λεπτά</string>
     <string name="p_sleep_on">Χρονόμετρο ύπνου ενεργό</string>
     <string name="p_sleep_off">Χρονόμετρο ύπνου ανενεργό</string>

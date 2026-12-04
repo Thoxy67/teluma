@@ -287,7 +287,7 @@
     "p_error": "Došlo je do greške",
     "p_code": "kod %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Ponovni pokušaj (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Ponovni pokušaj (%2$d/%3$d)…",
     "p_sleep_left": "preostalo je %d min",
     "p_sleep_on": "Tajmer za spavanje je uključen",
     "p_sleep_off": "Tajmer za spavanje je isključen",

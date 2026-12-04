@@ -282,7 +282,7 @@
     <string name="p_error">Ein Fehler ist aufgetreten</string>
     <string name="p_code">Code %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Neuer Versuch (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Neuer Versuch (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d Min übrig</string>
     <string name="p_sleep_on">Sleeptimer ist an</string>
     <string name="p_sleep_off">Sleeptimer ist aus</string>

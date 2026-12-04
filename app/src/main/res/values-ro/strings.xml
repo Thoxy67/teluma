@@ -282,7 +282,7 @@
     <string name="p_error">A apărut o eroare</string>
     <string name="p_code">cod %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Se reîncearcă (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Se reîncearcă (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min rămase</string>
     <string name="p_sleep_on">Temporizatorul de oprire este pornit</string>
     <string name="p_sleep_off">Temporizatorul de oprire este oprit</string>

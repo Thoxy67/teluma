@@ -287,7 +287,7 @@
     "p_error": "Une erreur est survenue",
     "p_code": "Code %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Connexion... (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Connexion… (%2$d/%3$d)…",
     "p_sleep_left": "%d min restante",
     "p_sleep_on": "La minuterie de mise en veille est activée",
     "p_sleep_off": "La minuterie de mise en veille est désactivée",

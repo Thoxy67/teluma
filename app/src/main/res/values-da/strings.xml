@@ -282,7 +282,7 @@
     <string name="p_error">Der opstod en fejl</string>
     <string name="p_code">Kode %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Prøver igen (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Prøver igen (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d minutter tilbage</string>
     <string name="p_sleep_on">Sleep timer er til</string>
     <string name="p_sleep_off">Sleep timer er fra</string>

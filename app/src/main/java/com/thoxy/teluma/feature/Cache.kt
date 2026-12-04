@@ -31,6 +31,8 @@ object Cache {
         set(v) { App.prefs.setI("img_cache_mb", v); App.images.diskLimit = imageLimit(); App.io.execute { App.images.trim() } }
 
     /** automatic: a twentieth of the free space, between 50 and 200 MB (a TV box has little storage) */
+    // free space as the file system gives it: what the cache may grow into without asking the system to clear anything
+    @android.annotation.SuppressLint("UsableSpace")
     fun autoImageLimit(free: Long = cacheDir.usableSpace): Long = (free / 20).coerceIn(50 * MB, 200 * MB)
 
     fun imageLimit(): Long = imageLimitMb.let { if (it > 0) it * MB else autoImageLimit() }
@@ -70,6 +72,7 @@ object Cache {
      * installed or old removed, temporary files left by a crash removed; once a day also the programmes older than any
      * replay or past day kept, and the database compacted when much of it is unused.
      */
+    @android.annotation.SuppressLint("UsableSpace")
     fun housekeeping(force: Boolean = false) {
         val now = System.currentTimeMillis()
         // every start: images under their limit, no half downloads, no leftovers, no installed updates

@@ -282,7 +282,7 @@
     <string name="p_error">Ha ocurrido un error</string>
     <string name="p_code">código %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Reintentando (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Reintentando (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min restantes</string>
     <string name="p_sleep_on">El temporizador para el sueño está activo</string>
     <string name="p_sleep_off">El temporizador para el sueño está inactivo</string>

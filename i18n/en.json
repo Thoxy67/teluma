@@ -287,7 +287,7 @@
     "p_error": "An error occurred",
     "p_code": "code %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Retrying (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Retrying (%2$d/%3$d)…",
     "p_sleep_left": "%d min left",
     "p_sleep_on": "Sleep timer is on",
     "p_sleep_off": "Sleep timer is off",

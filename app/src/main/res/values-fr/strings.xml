@@ -282,7 +282,7 @@
     <string name="p_error">Une erreur est survenue</string>
     <string name="p_code">Code %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Connexion... (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Connexion… (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min restante</string>
     <string name="p_sleep_on">La minuterie de mise en veille est activée</string>
     <string name="p_sleep_off">La minuterie de mise en veille est désactivée</string>

@@ -282,7 +282,7 @@
     <string name="p_error">Si è verificato un errore</string>
     <string name="p_code">codice %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Nuovo tentativo (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Nuovo tentativo (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min rimasto/i</string>
     <string name="p_sleep_on">Il timer di spegnimento è attivato</string>
     <string name="p_sleep_off">Il timer di spegnimento è disattivato</string>

@@ -287,7 +287,7 @@
     <string name="p_error">An error occurred</string>
     <string name="p_code">code %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Retrying (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Retrying (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min left</string>
     <string name="p_sleep_on">Sleep timer is on</string>
     <string name="p_sleep_off">Sleep timer is off</string>

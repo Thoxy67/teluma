@@ -287,7 +287,7 @@
     "p_error": "Si è verificato un errore",
     "p_code": "codice %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Nuovo tentativo (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Nuovo tentativo (%2$d/%3$d)…",
     "p_sleep_left": "%d min rimasto/i",
     "p_sleep_on": "Il timer di spegnimento è attivato",
     "p_sleep_off": "Il timer di spegnimento è disattivato",

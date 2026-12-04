@@ -86,6 +86,14 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     lint {
         disable += setOf("UnsafeOptInUsageError", "SetTextI18n", "ClickableViewAccessibility", "DrawAllocation")
+        // Decided on purpose, not oversights:
+        // Typos: "TF1" is a channel name. PluralsCandidate: "%d sec", "%d Mbit", counts shown as the reference shows them.
+        // UnusedQuantity: Hebrew "many" is still read by Android versions with CLDR before 42 (tools/i18n.py).
+        // ViewConstructor: every view is built in code, none inflated from XML.
+        // AppBundleLocaleChanges: released as APKs, never as a bundle. IconMissingDensityFolder: the TV banner is one size.
+        // AndroidGradlePluginVersion: Gradle is pinned with the CI cache (.forgejo/workflows/build.yml), raised by hand.
+        disable += setOf("Typos", "PluralsCandidate", "UnusedQuantity", "ViewConstructor", "AppBundleLocaleChanges",
+            "IconMissingDensityFolder", "AndroidGradlePluginVersion")
     }
 }
 

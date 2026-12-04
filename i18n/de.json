@@ -287,7 +287,7 @@
     "p_error": "Ein Fehler ist aufgetreten",
     "p_code": "Code %d",
     "p_error_code": "%1$s: %2$s",
-    "p_retrying": "%1$s. Neuer Versuch (%2$d/%3$d)...",
+    "p_retrying": "%1$s. Neuer Versuch (%2$d/%3$d)…",
     "p_sleep_left": "%d Min übrig",
     "p_sleep_on": "Sleeptimer ist an",
     "p_sleep_off": "Sleeptimer ist aus",

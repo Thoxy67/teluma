@@ -23,7 +23,7 @@
     <!-- start on boot / on wake-up: Android 10+ only lets an app come to the front by itself with this access -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- recordings in a folder chosen by the user (USB drive, shared storage) -->
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -42,7 +42,8 @@
         android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="false"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        tools:targetApi="tiramisu">
 
         <activity
             android:name=".ui.MainActivity"
@@ -51,6 +52,7 @@
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:screenOrientation="unspecified"
+            tools:ignore="DiscouragedApi"
             android:windowSoftInputMode="adjustNothing|stateHidden"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale">
             <intent-filter>

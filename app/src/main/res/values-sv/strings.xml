@@ -282,7 +282,7 @@
     <string name="p_error">Ett fel uppstod</string>
     <string name="p_code">kod %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Försöker igen (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Försöker igen (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d min kvar</string>
     <string name="p_sleep_on">Sov timer är på</string>
     <string name="p_sleep_off">Sov timer är av</string>

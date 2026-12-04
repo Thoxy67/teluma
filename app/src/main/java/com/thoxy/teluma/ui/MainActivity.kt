@@ -892,6 +892,8 @@ class MainActivity : Activity(), Playback.Host {
     }
 
     companion object {
+        // the one activity (singleTask) while it lives: set in onCreate, cleared in onDestroy
+        @android.annotation.SuppressLint("StaticFieldLeak")
         var current: MainActivity? = null
         const val REQ_CREATE = 8
         const val REQ_FILE = 7

@@ -282,7 +282,7 @@
     <string name="p_error">Hiba történt</string>
     <string name="p_code">kód %d</string>
     <string name="p_error_code">%1$s: %2$s</string>
-    <string name="p_retrying">%1$s. Újrapróbálkozás (%2$d/%3$d)...</string>
+    <string name="p_retrying">%1$s. Újrapróbálkozás (%2$d/%3$d)…</string>
     <string name="p_sleep_left">%d perc van hátra</string>
     <string name="p_sleep_on">Alvásidőzítő bekapcsolva</string>
     <string name="p_sleep_off">Alvásidőzítő kikapcsolva</string>
