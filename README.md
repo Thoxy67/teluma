@@ -22,7 +22,7 @@ way. No account, no ads, no paid tier.
 | 📱 **Phones and tablets** | A touch layout, picture-in-picture, sound in the background. |
 | 🌍 **33 languages** | And a parental lock, backups, and updates from this repository's releases. |
 
-![Films on a TV, live TV and films on a phone](docs/screens.png)
+![Films on a TV; live TV and the guide on a phone](docs/screens.png)
 
 ## Install
 
