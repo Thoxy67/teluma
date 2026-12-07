@@ -189,7 +189,9 @@ class VodWall(private val act: MainActivity, var kind: Int) {
         if (v == null) { header.show(null, null, null, null, null, null); backdrop.url = null; return }
         val known = if (kind == Vod.MOVIE) InfoCache.movies.containsKey(v.key) else InfoCache.series.containsKey(v.key)
         if (known) bindInfo(v) else {
-            header.show(nameOf(v), VodHeader.rating(v.rating), null, null, null, null)
+            // a film's year shows at once in the line under its name, which drops the year it ends with
+            if (kind == Vod.MOVIE) header.show(Vod.shortName(nameOf(v), v.year), VodHeader.rating(v.rating), VodHeader.meta(v.year), null, null, null)
+            else header.show(nameOf(v), VodHeader.rating(v.rating), null, null, null, null)
             App.main.postDelayed(infoLoad, 300)
         }
     }
@@ -214,7 +216,7 @@ class VodWall(private val act: MainActivity, var kind: Int) {
     private fun bindInfo(v: Vod) {
         if (kind == Vod.MOVIE) {
             val i = InfoCache.movies[v.key]
-            header.show(nameOf(v), VodHeader.rating(v.rating ?: i?.rating), VodHeader.meta(i?.year ?: v.year, VodHeader.duration(act, i?.durationSec ?: 0), i?.genre, i?.ratings),
+            header.show(Vod.shortName(nameOf(v), i?.year ?: v.year), VodHeader.rating(v.rating ?: i?.rating), VodHeader.meta(i?.year ?: v.year, VodHeader.duration(act, i?.durationSec ?: 0), i?.genre, i?.ratings),
                 i?.cast, i?.director, i?.plot, i?.audio, i?.subs)
             backdrop.url = i?.backdrop ?: v.img
         } else {
@@ -467,6 +469,7 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
     override val view: View get() = root
     protected val backdrop = Backdrop(act)
     protected val header = VodHeader(act, 756)
+    protected val poster = ArtView(act, radius = 12f)
     protected val bar = ButtonBar(act)
     protected var inList = false
     protected val name get() = if (vod.kind == Vod.EPISODE) vod.series ?: vod.name else vod.name
@@ -474,10 +477,16 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
     init {
         root.setBackgroundColor(Tm.BG)
         root.addView(backdrop, at(576, 0, -1, 756))
-        root.addView(header, at(56, 40, 1464, -2))
+        // the title's poster at the left of its details (this app's own: the page is recognised at a glance, and a
+        // title without much text no longer leaves the top of the screen empty)
+        root.addView(poster, at(56, 48, 448, 672))
+        root.addView(header, at(56 + 448 + 56, 40, 1920 - 56 - 448 - 56 - 56, -2))
         root.addView(bar, at(0, 804, -1, 96))
+        poster.url = vod.img
         backdrop.url = vod.img
-        header.show(name, VodHeader.rating(vod.rating), null, null, null, null)
+        // a film: its year at once in the line under its name, which drops the year it ends with (series: the seasons go there)
+        if (vod.kind == Vod.MOVIE) header.show(Vod.shortName(name, vod.year), VodHeader.rating(vod.rating), VodHeader.meta(vod.year), null, null, null)
+        else header.show(name, VodHeader.rating(vod.rating), null, null, null, null)
     }
 
     protected fun listButton() = ButtonBar.Btn(if (inList) R.drawable.ic_bookmark_remove else R.drawable.ic_bookmark_add,
@@ -524,7 +533,7 @@ class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
             val i = OnlineMeta.movie(vod, try { Repo.vodInfo(vod) } catch (_: Throwable) { null })
             App.main.post {
                 info = i
-                header.show(name, VodHeader.rating(vod.rating ?: i?.rating), VodHeader.meta(i?.year ?: vod.year, VodHeader.duration(act, i?.durationSec ?: 0), i?.genre, i?.ratings),
+                header.show(Vod.shortName(name, i?.year ?: vod.year), VodHeader.rating(vod.rating ?: i?.rating), VodHeader.meta(i?.year ?: vod.year, VodHeader.duration(act, i?.durationSec ?: 0), i?.genre, i?.ratings),
                     i?.cast, i?.director, i?.plot, i?.audio, i?.subs)
                 backdrop.url = i?.backdrop ?: vod.img
             }
@@ -623,6 +632,9 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         rows.requestLayout()
         bar.visible(!on)
         header.plotBottom = if (on) 516 else 756
+        // the rows of episodes come up to 658: the poster gets smaller above them
+        (poster.layoutParams as FrameLayout.LayoutParams).apply { height = rp(if (on) 576 else 672); width = rp(if (on) 384 else 448) }
+        poster.requestLayout()
         if (on) rows.requestFocus() else { rows.focusRow(0); bar.requestFocus() }
     }
 

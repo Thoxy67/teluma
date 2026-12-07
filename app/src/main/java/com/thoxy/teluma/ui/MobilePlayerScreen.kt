@@ -693,6 +693,10 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             com.thoxy.teluma.feature.BackgroundPlayback.set(act, on)
             act.toast(act.getString(R.string.p_bg_audio) + ": " + act.getString(if (on) R.string.on else R.string.off))
         }
+        items += MenuItem(act.getString(R.string.cast_title), icon = R.drawable.ic_cast) { act.castMenu() }
+        if (act.inRelay) items += MenuItem(act.getString(R.string.relay_choose), icon = R.drawable.ic_cast) { act.chooseRelay() }
+        if (com.thoxy.teluma.feature.link.Link.anyToWatch) items += MenuItem(act.getString(R.string.watch_device), icon = R.drawable.ic_live) { act.watchFromDevice() }
+        items += MenuItem(act.getString(R.string.party_title), com.thoxy.teluma.feature.link.Party.display(), icon = R.drawable.ic_party) { act.partyMenu() }
         items += MenuItem(act.getString(R.string.player), act.engineName, icon = R.drawable.ic_tv) { act.switchEngine() }
         items += MenuItem(act.getString(R.string.reload), icon = R.drawable.ic_reload) { reload() }
         if (p.channel != null) items += MenuItem(act.getString(R.string.g_ch_options), icon = R.drawable.ic_ch_options) { act.channelSheet(p.channel, p.group) }

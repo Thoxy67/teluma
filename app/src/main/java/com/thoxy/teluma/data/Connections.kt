@@ -5,45 +5,28 @@ import com.thoxy.teluma.R
 
 /**
  * The account's simultaneous connections (Teluma addition): an Xtream account says how many streams it allows at once
- * (user_info.max_connections). Multiview screens and recordings, which each open a stream of their own, stop at that
- * number with a message instead of making the provider cut another stream. M3U and Stalker playlists are not limited.
+ * (user_info.max_connections); any playlist can be given a limit by hand in its settings. Every stream that counts
+ * (the player's, a multiview screen's, a recording's) takes its place before it opens, among this device's streams
+ * and those of the linked devices: [com.thoxy.teluma.feature.link.Link.acquire]. This is what the limit is.
  */
 object Connections {
-    /** Who holds a stream of which playlist: pure bookkeeping, tested on its own. */
-    class Ledger {
-        private val holders = LinkedHashMap<String, Long>()
-        fun hold(id: String, pl: Long) { holders[id] = pl }
-        fun release(id: String) { holders.remove(id) }
-        /** streams of [pl] in use, [except] left out (the holder that changes its channel) */
-        fun count(pl: Long, except: String? = null) = holders.count { it.value == pl && it.key != except }
-        /** one more stream for [id] stays within [limit] (0 or less: no limit), counting [extra] streams held elsewhere */
-        fun allows(limit: Int, pl: Long, id: String, extra: Int = 0) = limit <= 0 || count(pl, id) + extra + 1 <= limit
-    }
-
-    private val ledger = Ledger()
     private val INFO = Regex("⇄\\s*(\\d+)")
 
     /** Connections the account allows; 0 = no limit known or none applies (M3U, Stalker, Jellyfin). */
     fun limit(pl: Playlist?): Int {
-        if (pl == null || pl.type != Playlist.TYPE_XTREAM) return 0
+        // Jellyfin: as many streams as wanted
+        if (pl == null || pl.type == Playlist.TYPE_JELLYFIN) return 0
+        // set by hand in the playlist's settings (any kind of playlist: an M3U account has a limit too, unsaid)
+        App.prefs.plInt(pl.id, "max_conn_user", 0).takeIf { it > 0 }?.let { return it }
+        if (pl.type != Playlist.TYPE_XTREAM) return 0
         val stored = App.prefs.plInt(pl.id, "max_conn", -1)
         if (stored >= 0) return stored
         // playlists updated before this was stored: the account line shown in Settings carries it ("⇄ 2")
         return INFO.find(pl.info)?.groupValues?.get(1)?.toIntOrNull() ?: 0
     }
 
-    fun limit(plId: Long): Int = limit(Repo.active[plId] ?: Repo.playlists().firstOrNull { it.id == plId })
-
-    /** Takes a stream for [id] if the account has room; false = refused (the caller says [refusal]). */
-    fun tryHold(id: String, pl: Long, limit: Int, extra: Int = 0): Boolean = synchronized(ledger) {
-        if (!ledger.allows(limit, pl, id, extra)) return false
-        ledger.hold(id, pl); true
-    }
-
-    fun release(id: String) = synchronized(ledger) { ledger.release(id) }
-
-    /** Streams of [pl] held by multiview screens and recordings. */
-    fun inUse(pl: Long, except: String? = null) = synchronized(ledger) { ledger.count(pl, except) }
+    /** the limit of [pl] was set by hand in its settings (it wins over what a provider says, for every linked device) */
+    fun byHand(pl: Playlist): Boolean = App.prefs.plInt(pl.id, "max_conn_user", 0) > 0
 
     /** "Connection limit reached (account maximum: N)" */
     fun refusal(limit: Int): String = App.app.getString(R.string.conn_limit, limit)

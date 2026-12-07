@@ -20,6 +20,7 @@ way. No account, no ads, no paid tier.
 | ▶️ **Player** | ExoPlayer by default, mpv when a stream needs it. HDR10, HLG, Dolby Vision, audio passthrough, frame-rate matching. |
 | ⚽ **Sport** | Today's games found in the guide, by sport, with the channels that show them. |
 | 📱 **Phones and tablets** | A touch layout, picture-in-picture, sound in the background. |
+| 🔗 **Linked devices** | Your TVs, phones and tablets share the account's connection limit (never one stream too many), watch a channel or a film through the device that plays it, cast to a TV, use a phone as its remote, share playlists, and hold watch parties with friends. |
 | 🌍 **33 languages** | And a parental lock, backups, and updates from this repository's releases. |
 
 ![Films on a TV; live TV and the guide on a phone](docs/screens.png)

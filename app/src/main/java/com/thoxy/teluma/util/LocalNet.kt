@@ -35,6 +35,13 @@ object LocalNet {
      * local, or when the access was given already; else after the system's question, whatever the answer (refused,
      * the request fails with its usual message). No [addresses]: the local network itself is searched.
      */
+    /**
+     * Whether the local network may be reached now, without asking (what runs outside a screen: the linked devices'
+     * discovery and server). Before Android 17 it always may.
+     */
+    fun granted(ctx: android.content.Context): Boolean =
+        Build.VERSION.SDK_INT < 37 || ctx.checkSelfPermission(PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
     fun ensure(act: MainActivity, addresses: Collection<String>?, then: () -> Unit) {
         if (Build.VERSION.SDK_INT < 37 || addresses != null && addresses.none(::isLocal)) { then(); return }
         act.withPermission(PERMISSION) { then() }

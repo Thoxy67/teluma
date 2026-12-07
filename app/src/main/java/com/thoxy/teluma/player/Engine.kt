@@ -86,6 +86,14 @@ interface Engine {
         get() = false
         set(@Suppress("UNUSED_PARAMETER") v) {}
     /**
+     * The account allows one or two streams at once: a load that times out or gets no answer is not tried again by
+     * the engine itself (a panel at its limit holds the request; each new try is one more connection for it). The
+     * player tries again at the pace of an account busy with its connections ([Retry]).
+     */
+    var scarce: Boolean
+        get() = false
+        set(@Suppress("UNUSED_PARAMETER") v) {}
+    /**
      * A new video surface for the next stream when the current one has shown a picture (another film, live TV left
      * for a film): no last picture of the previous stream goes back on screen, and its HDR mode with it. Returns true
      * when [view] changed (to be put on screen in place of the old one).

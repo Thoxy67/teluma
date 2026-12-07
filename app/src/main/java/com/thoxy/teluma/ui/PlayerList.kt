@@ -121,7 +121,10 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         groups.heightOf = { i -> shownGroups.getOrNull(i)?.let { rows.height(it, dpf(38.5f).toInt()) } ?: dpf(38.5f).toInt() }
         groups.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val g = shownGroups[i]
-            if (!rows.drawHeader(c, g, r, f)) { val x = r.left + dpf(12f) + rows.indent(g); c.textAt(g.name, x, r.centerY(), if (f) tGF else tG, r.right - x - dpf(12f)) }
+            if (!rows.drawHeader(c, g, r, f)) {
+                val count = if ("g:" + g.key in Repo.locked) 0f else rows.drawCount(c, g, r, f)
+                val x = r.left + dpf(12f) + rows.indent(g); c.textAt(g.name, x, r.centerY(), if (f) tGF else tG, r.right - x - dpf(12f) - count)
+            }
         }
         // the channels follow the group under the focus (a playlist heading changes nothing)
         groups.onFocusChange = { i -> shownGroups.getOrNull(i)?.takeIf { !it.isHeader }?.let { g -> if (state == GROUPS && !Repo.isLocked(g)) setGroup(g) } }

@@ -131,7 +131,8 @@ class MobileNav(private val act: MainActivity) {
         val l = if (act.railNav) moreRail else moreBar
         SidePanel(act, act.getString(R.string.m_more), l.map { s ->
             MenuItem(act.getString(Section.label(s)), icon = Section.icon(s), checked = null) { act.openSection(s) }
-        }).show()
+        } + MenuItem(act.getString(R.string.remote_title), icon = R.drawable.ic_remote, checked = null) { act.openRemote() } +
+            MenuItem(act.getString(R.string.watch_device), icon = R.drawable.ic_cast, checked = null) { act.watchFromDevice() }).show()
     }
 
     /** The section shown as current ([Section.NONE] for none). */

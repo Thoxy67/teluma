@@ -16,6 +16,7 @@ import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Connections
 import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.player.Engine
 import com.thoxy.teluma.player.ExoEngine
 import com.thoxy.teluma.util.dp
@@ -30,9 +31,9 @@ import com.thoxy.teluma.util.style
  * OK opens the menu at the right (the other screens dim); Back twice leaves for the full screen player on the focused channel.
  */
 class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
-    private class Tile(ctx: Context, val engine: Engine) {
-        /** its name in data/Connections */
-        val id = "mv:" + System.identityHashCode(this)
+    private class Tile(ctx: Context, val engine: Engine,
+        /** its name among this device's streams (feature/link/Link.acquire) */
+        val id: String) {
         var channel: Channel? = null
         var paused = false
         val box = FrameLayout(ctx)
@@ -145,41 +146,65 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     }
 
     /**
-     * Teluma addition: each screen is a stream of its own; an Xtream account that allows fewer streams at once refuses
-     * the screen with a message, instead of the provider cutting another one (data/Connections).
+     * Teluma addition: each screen is a stream of its own, which takes its place among its account's streams before it
+     * opens (this device's and the linked devices': feature/link/Link.acquire); an account that allows no more
+     * refuses the screen with a message, instead of the provider cutting another one. [then] runs once the place is given.
      */
-    private fun roomFor(c: Channel, t: Tile?): Boolean {
-        val limit = Connections.limit(c.pl)
-        if (Connections.tryHold(t?.id ?: "mv:next", c.pl, limit)) { if (t == null) Connections.release("mv:next"); return true }
-        act.toast(Connections.refusal(limit))
-        return false
+    private fun place(id: String, c: Channel, then: () -> Unit) {
+        val pl = Repo.playlistOf(c)
+        Link.acquire(id, pl, c.key, c.name, lost = { by -> lost(id, by) }) { g ->
+            if (dead) { Link.release(id); return@acquire }
+            when (g) {
+                Link.Grant.OK -> then()
+                Link.Grant.FULL -> act.toast(Connections.refusal(pl?.let { Link.limitOf(Link.acct(it), it) } ?: 0))
+                Link.Grant.UNREACHABLE -> act.toast(act.getString(R.string.link_unreachable))
+            }
+        }
     }
 
-    private fun play(t: Tile, c: Channel) {
-        if (!roomFor(c, t)) return
+    /** the screen [id] lost its place (another device took it over, or the group cannot be reached): it closes */
+    private fun lost(id: String, by: String?) {
+        val i = tiles.indexOfFirst { it.id == id }
+        if (i < 0) return
+        remove(i)
+        if (by != null) act.toast(act.getString(R.string.link_taken, by))
+    }
+
+    private var dead = false
+    private var nextTile = 0
+
+    private fun play(t: Tile, c: Channel) = place(t.id, c) {
+        if (t !in tiles) { Link.release(t.id); return@place }
+        start(t, c)
+    }
+
+    private fun start(t: Tile, c: Channel) {
         t.channel = c; t.paused = false
         Repo.resolve(Repo.liveUrl(c)) { url, _ -> if (url != null && t.channel === c && t in tiles) t.engine.play(url, c.opts) }
     }
 
     private fun add(c: Channel) {
         if (tiles.size >= MAX) return
-        if (!roomFor(c, null)) return
-        val e = ExoEngine(act)
-        val t = Tile(act, e)
-        t.box.addView(e.view, FrameLayout.LayoutParams(-1, -1))
-        (e.view as? android.view.SurfaceView)?.setZOrderMediaOverlay(false)
-        root.addView(t.box, 0, FrameLayout.LayoutParams(0, 0))
-        tiles += t
-        focus = tiles.size - 1
-        play(t, c)
-        refresh()
+        val id = "mv:" + nextTile++
+        place(id, c) {
+            if (tiles.size >= MAX) { Link.release(id); return@place }
+            val e = ExoEngine(act)
+            val t = Tile(act, e, id)
+            t.box.addView(e.view, FrameLayout.LayoutParams(-1, -1))
+            (e.view as? android.view.SurfaceView)?.setZOrderMediaOverlay(false)
+            root.addView(t.box, 0, FrameLayout.LayoutParams(0, 0))
+            tiles += t
+            focus = tiles.size - 1
+            start(t, c)
+            refresh()
+        }
     }
 
     private fun remove(i: Int) {
         val t = tiles.getOrNull(i) ?: return
         tiles.removeAt(i)
         if (big === t) big = null
-        root.removeView(t.box); t.engine.release(); Connections.release(t.id)
+        root.removeView(t.box); t.engine.release(); Link.release(t.id)
         focus = focus.coerceAtMost(tiles.size - 1).coerceAtLeast(0)
         refresh()
     }
@@ -276,7 +301,12 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     }
 
     override fun onShow() { if (menu.isOpen) menu.focus() else if (!list.isOpen) root.requestFocus() }
-    override fun onDestroy() { list.close(); tiles.forEach { it.engine.release(); Connections.release(it.id) }; tiles.clear() }
+    override fun onDestroy() {
+        dead = true
+        list.close(); tiles.forEach { it.engine.release(); Link.release(it.id) }; tiles.clear()
+        // a screen still waiting for its place
+        for (n in 0 until nextTile) Link.release("mv:$n")
+    }
 
     companion object { private const val MAX = 9 }
 }

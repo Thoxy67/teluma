@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.OverScroller
 import android.widget.TextView
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.Ambient
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.style
@@ -60,8 +61,39 @@ class CardPainter(private val host: View) {
     private val dst = RectF()
     private val clip = Path()
 
-    /** [left],[top] = corner of the picture; the card is [w] wide, its picture [imgH] high. */
-    fun draw(c: Canvas, card: Card, left: Float, top: Float, w: Float, imgH: Float, focused: Boolean) {
+    /** the focused card grows by [LIFT] over [LIFT_MS] once it takes the focus (eased), as the TV launchers do */
+    private var liftCard: Card? = null
+    private var liftAt = 0L
+    private var pending: Card? = null
+    private val pendingAt = FloatArray(4)
+
+    /**
+     * With [defer], a focused card is kept and drawn by [flush] once the others are: it grows over its neighbours,
+     * which would otherwise be drawn over its edge.
+     */
+    fun draw(c: Canvas, card: Card, left: Float, top: Float, w: Float, imgH: Float, focused: Boolean, defer: Boolean = false) {
+        if (focused && defer) { pending = card; pendingAt[0] = left; pendingAt[1] = top; pendingAt[2] = w; pendingAt[3] = imgH; return }
+        if (!focused) { paint(c, card, left, top, w, imgH, false); return }
+        if (liftCard !== card) { liftCard = card; liftAt = android.os.SystemClock.uptimeMillis() }
+        val t = ((android.os.SystemClock.uptimeMillis() - liftAt) / LIFT_MS.toFloat()).coerceIn(0f, 1f)
+        val k = 1f + LIFT * (1f - (1f - t) * (1f - t) * (1f - t))
+        if (t < 1f) host.postInvalidateOnAnimation()
+        c.save()
+        c.scale(k, k, left + w / 2, top + (imgH + rpf(52f)) / 2)
+        paint(c, card, left, top, w, imgH, true)
+        c.restore()
+    }
+
+    /** draws the focused card [draw] kept back */
+    fun flush(c: Canvas) {
+        val card = pending ?: return
+        pending = null
+        draw(c, card, pendingAt[0], pendingAt[1], pendingAt[2], pendingAt[3], true)
+    }
+
+    private companion object { const val LIFT = 0.06f; const val LIFT_MS = 160L }
+
+    private fun paint(c: Canvas, card: Card, left: Float, top: Float, w: Float, imgH: Float, focused: Boolean) {
         val bottom = top + imgH + rpf(52f)
         val rad = rpf(16f)
         if (focused) { dst.set(left - rpf(4f), top - rpf(4f), left + w + rpf(4f), bottom + rpf(4f)); c.drawRoundRect(dst, rpf(24f), rpf(24f), light) }
@@ -157,10 +189,11 @@ class CardGrid(ctx: Context) : View(ctx) {
             // the rows that wait are dimmed to a fifth
             val dim = i / cols != focus / cols
             if (dim && i % cols == 0) c.saveLayerAlpha(0f, top - rpf(4f), width.toFloat(), top + imgH + rpf(56f), 51)
-            painter.draw(c, items[i], x0 + (i % cols) * pitch, top, cardW, imgH, f && i == focus)
+            painter.draw(c, items[i], x0 + (i % cols) * pitch, top, cardW, imgH, f && i == focus, defer = true)
             if (dim && (i % cols == cols - 1 || i == items.size - 1)) c.restore()
             i++
         }
+        painter.flush(c)
     }
 
     override fun computeScroll() {
@@ -285,9 +318,10 @@ class CardRows(ctx: Context) : View(ctx) {
             val dimmed = if (centred) !f || !cur else !f && (dimWhenAway || !cur)
             if (dimmed) c.saveLayerAlpha(0f, top - rpf(4f), width.toFloat(), top + imgH(r) + rpf(56f), dimAlpha)
             while (j < r.cards.size && x < width) {
-                painter.draw(c, r.cards[j], x, top, cardW(r), imgH(r), f && cur && j == r.focus)
+                painter.draw(c, r.cards[j], x, top, cardW(r), imgH(r), f && cur && j == r.focus, defer = true)
                 x += pitch(r); j++
             }
+            painter.flush(c)
             if (dimmed) c.restore()
             y += rowH(r)
         }
@@ -385,7 +419,7 @@ class ButtonBar(ctx: Context) : View(ctx) {
             val w = widthOf(b)
             val f = isFocused && i == focus
             r.set(x, top, x + w, top + rpf(72f))
-            c.drawRoundRect(r, rpf(12f), rpf(12f), if (f) light else bg)
+            c.drawRoundRect(r, rpf(36f), rpf(36f), if (f) light else bg)
             c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon)?.mutate() }, x + rpf(24f), top + rpf(16f), rpf(40f), if (f) Tm.BLACK else Tm.WHITE)
             c.textAt(b.label, x + rpf(76f), r.centerY(), if (f) tF else t, w)
             x += w + rpf(24f)
@@ -443,7 +477,8 @@ class Backdrop(act: MainActivity) : View(act) {
     }
 
     override fun onDraw(c: Canvas) {
-        val b = App.images.get(url, width, height, this) ?: return
+        // a title without a backdrop: its poster as a blurred wash of its colours (Ambient)
+        val b = App.images.get(url, width, height, this)?.let { if (Ambient.isPoster(it)) Ambient.of(it) else it } ?: return
         val s = maxOf(width.toFloat() / b.width, height.toFloat() / b.height)
         val sw = (width / s).toInt(); val sh = (height / s).toInt()
         src.set((b.width - sw) / 2, (b.height - sh) / 2, (b.width + sw) / 2, (b.height + sh) / 2)

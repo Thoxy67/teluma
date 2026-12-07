@@ -813,6 +813,16 @@ object Repo {
 
     fun playlistOf(v: Vod): Playlist? = active[v.pl] ?: playlist
 
+    /**
+     * The playlist a film's, an episode's or a catch-up's stream address [url] belongs to: the one on the same server
+     * with the same login (its /user/pass/ path, or username=); null when none is clearly it (then no account is
+     * counted: another list is never held to the limit of the one in use). Jellyfin: null (no limit there).
+     */
+    fun playlistForStream(url: String): Playlist? {
+        if (Jellyfin.isUrl(url)) return null
+        return active.values.firstOrNull { pl -> pl.type != Playlist.TYPE_JELLYFIN && com.thoxy.teluma.feature.link.Slots.streamOf(pl.url, pl.user, url) }
+    }
+
     fun vodInfo(v: Vod): VodInfo? {
         if (Jellyfin.isUrl(v.url)) return JellyfinSync.vodInfo(v)
         val pl = playlistOf(v) ?: return null

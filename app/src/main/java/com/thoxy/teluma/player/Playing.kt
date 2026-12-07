@@ -33,7 +33,11 @@ class Playing(
     val episodes: (() -> List<Playing>)? = null,
     /** touch player: what is known of a movie (plot, cast) to show under the video held upright */
     val about: String? = null,
+    /** linked devices: the name of the device whose relay this channel is watched through (null: straight from the provider) */
+    val via: String? = null,
 ) {
+    /** played here as it is: not sent to a TV (remote mode) nor asked of the device whose relay plays (see Host.redirect) */
+    var direct = false
     /** A catch-up whose address failed: the same programme at its next plausible address, null when none is left. */
     fun nextArchive(): Playing? =
         if (kind != CATCHUP || alternates.isEmpty()) null

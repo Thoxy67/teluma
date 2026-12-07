@@ -57,7 +57,8 @@ fun MainActivity.ask(title: String, fields: List<Pair<String, String>>, password
  * message 16 dp grey (alone when there is no title), two plain text buttons 36 dp high in 14 dp at the bottom right
  * ("Cancel", then the action).
  */
-fun MainActivity.confirm(title: String, message: String?, positive: String? = null, onCancel: (() -> Unit)? = null, ok: () -> Unit): android.app.Dialog {
+fun MainActivity.confirm(title: String, message: String?, positive: String? = null, onCancel: (() -> Unit)? = null, negative: String? = null,
+                         /** a notice: OK alone */ noCancel: Boolean = false, ok: () -> Unit): android.app.Dialog {
     val d = android.app.Dialog(this)
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val scale = com.thoxy.teluma.util.textScale
@@ -74,7 +75,7 @@ fun MainActivity.confirm(title: String, message: String?, positive: String? = nu
         }
         setOnClickListener { d.dismiss(); run() }
     }
-    val cancel = button(getString(android.R.string.cancel)) { onCancel?.invoke() }
+    val cancel = button(negative ?: getString(android.R.string.cancel)) { onCancel?.invoke() }
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(8f) }
@@ -85,7 +86,7 @@ fun MainActivity.confirm(title: String, message: String?, positive: String? = nu
         if (!message.isNullOrEmpty()) addView(text(message, 16f, 0xFFA7A8A9.toInt()).apply { if (title.isNotEmpty()) minHeight = dp(48) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (title.isNotEmpty()) dp(8) else 0; rightMargin = dpf(8.5f).toInt() })
         addView(LinearLayout(this@confirm).apply {
             gravity = android.view.Gravity.END
-            addView(cancel, LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))))
+            if (!noCancel) addView(cancel, LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))))
             addView(button(positive ?: getString(android.R.string.ok), ok), LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))).apply { leftMargin = dp(8) })
         // under a message the buttons come 33 dp after the top of its last line (measured on the reference)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (message.isNullOrEmpty()) dp(30) else dpf(3.5f).toInt() })

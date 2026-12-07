@@ -20,6 +20,14 @@ class RetryTest {
         assertEquals(5, Retry.ATTEMPTS)
     }
 
+    @Test fun timeoutsAreTold() {
+        // a panel at its connection limit that holds the request: no answer in time
+        assertTrue(Retry.timeout(java.net.SocketTimeoutException("connect timed out")))
+        assertTrue(Retry.timeout(java.io.IOException("wrapped", java.net.SocketTimeoutException("read timed out"))))
+        assertFalse(Retry.timeout(java.io.IOException("connection reset")))
+        assertFalse(Retry.timeout(null))
+    }
+
     @Test fun certificateErrors() {
         assertTrue(Retry.isTls(IOException("open", SSLHandshakeException("expired"))))
         assertTrue(Retry.isTls(RuntimeException(IOException(CertPathValidatorException("self signed")))))

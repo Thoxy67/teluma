@@ -625,6 +625,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             }
         }
         // this app's own: the player engine and "reload the stream" (the two engines are not in the reference)
+        // this app's own: which device of the group serves this stream to the others
+        if (act.inRelay) b += MenuBar.Btn(R.drawable.ic_cast, s(R.string.relay_choose)) { hidePanel(); act.chooseRelay() }
+        // this app's own: what a device of this network plays, through its relay
+        if (com.thoxy.teluma.feature.link.Link.anyToWatch) b += MenuBar.Btn(R.drawable.ic_cast, s(R.string.watch_device)) { hidePanel(); act.watchFromDevice() }
+        // this app's own: the watch party (its code once in one)
+        b += MenuBar.Btn(R.drawable.ic_party, com.thoxy.teluma.feature.link.Party.display() ?: s(R.string.party_title)) { hidePanel(); act.partyMenu() }
         b += MenuBar.Btn(R.drawable.ic_tv, s(R.string.player) + " " + act.engineName) { act.switchEngine(); App.main.postDelayed({ if (mode == MENU) { val f = menu.focus; buildMenu(); menu.focus = f } }, 300) }
         // an episode: where its series' intro is (Teluma addition, for Skip intro)
         if (film && p.vod?.series != null) b += MenuBar.Btn(R.drawable.ic_next, s(R.string.p_intro)) { introMenu() }
@@ -1343,7 +1349,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         private val filmBg = fill(0x80FFFFFF.toInt())
         private val barFg = fill(0)
         private val knob = fill(0)
-        private val mini = fill(0xFFE0E2E4.toInt())
+        private val mini = fill(0)
+        /** the logo sits on a soft rounded plate, and "Next" in a pill: the same look as the guide's header */
+        private val plate = fill(0x1FFFFFFF)
+        private val nextBg = fill(0x1AFFFFFF)
+        private val tNextL = tp(15f, 0xFFFFFFFF.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         private val miniBg = fill(0x59FFFFFF)
         private val recDot = fill(REC_RED)
         private val badgeBg = fill(0xD9B8BBBE.toInt())
@@ -1456,7 +1466,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             var x = pad
             // a recording: the logo sits 13 dp higher than in the middle of the block (reference)
             val logoUp = if (own && isRecording) dpf(13f) else 0f
-            if (!act.isPhone) { logo(c, ch?.logo ?: p.img, x, top + (blockH - dpf(80f)) / 2 - logoUp, dpf(124f), dpf(80f)); x += dpf(140f) }
+            if (!act.isPhone) {
+                val lt = top + (blockH - dpf(80f)) / 2 - logoUp
+                c.round(x, lt, x + dpf(124f), lt + dpf(80f), dpf(14f), plate)
+                logo(c, ch?.logo ?: p.img, x + dpf(10f), lt + dpf(8f), dpf(104f), dpf(64f)); x += dpf(144f)
+            }
             val now = Time.now()
             // a seek of the bar on its way: the programme of that moment, as a replay unless it is the live edge
             val pend = own && ch != null && seekWall > 0
@@ -1484,9 +1498,10 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     val m = act.getString(R.string.minutes, Time.minutes(prog.stop - prog.start))
                     c.textAt(m, lx, ly, tLine, dpf(100f)); lx += tLine.measureText(m) + dpf(20f)
                 } else {
-                    c.round(lx, ly - dpf(1.5f), lx + dpf(40f), ly + dpf(1.5f), dpf(1.5f), miniBg)
-                    c.round(lx, ly - dpf(1.5f), lx + dpf(40f) * prog.progress(at), ly + dpf(1.5f), dpf(1.5f), mini)
-                    lx += dpf(52f)
+                    mini.color = EpgGrid.ACCENT
+                    c.round(lx, ly - dpf(2f), lx + dpf(64f), ly + dpf(2f), dpf(2f), miniBg)
+                    c.round(lx, ly - dpf(2f), lx + dpf(64f) * prog.progress(at), ly + dpf(2f), dpf(2f), mini)
+                    lx += dpf(76f)
                     val m = act.getString(R.string.minutes, Time.minutes(prog.stop - at))
                     c.textAt(m, lx, ly, tLine, dpf(100f)); lx += tLine.measureText(m)
                     if (own && recording) { c.drawCircle(lx + dpf(19.5f), ly, dpf(6.5f), recDot); lx += dpf(26f) }
@@ -1509,9 +1524,17 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 ny = top + dpf(111f)
             }
             if (next != null) {
+                // "Next", its times and its title in a soft pill, as the guide's header shows it
+                val lbl = act.getString(R.string.m_next)
                 val t = Time.hm(next.start) + " — " + Time.hm(next.stop)
-                c.textAt(t, x, ny + dpf(0.5f), tLine, dpf(200f))
-                c.textAt(next.title, x + tLine.measureText(t) + dpf(12f), ny, tNext, right - x - tLine.measureText(t) - dpf(12f))
+                val lw = tNextL.measureText(lbl); val tw = tLine.measureText(t)
+                val titleW = minOf(tNext.measureText(next.title), right - x - lw - tw - dpf(64f))
+                val nx0 = x - dpf(2f)
+                c.round(nx0, ny - dpf(12.5f), nx0 + dpf(14f) + lw + dpf(12f) + tw + dpf(12f) + titleW + dpf(14f), ny + dpf(12.5f), dpf(12.5f), nextBg)
+                var nx = x + dpf(12f)
+                c.textAt(lbl, nx, ny, tNextL, lw + 1f); nx += lw + dpf(12f)
+                c.textAt(t, nx, ny + dpf(0.5f), tLine, tw + 1f); nx += tw + dpf(12f)
+                c.textAt(next.title, nx, ny, tNext, titleW)
             }
         }
 

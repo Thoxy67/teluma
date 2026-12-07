@@ -109,7 +109,10 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     private val loadErrors = object : DefaultLoadErrorHandlingPolicy(6) {
         override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =
             // a one-use link is never opened twice: the player asks the provider for a new one instead
-            if (singleUse || info.exception is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) C.TIME_UNSET else super.getRetryDelayMsFor(info)
+            if (singleUse || info.exception is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) C.TIME_UNSET
+            // an account of one or two streams: a request with no answer is a panel at its limit, not tried again here
+            else if (scarce && Retry.timeout(info.exception)) C.TIME_UNSET
+            else super.getRetryDelayMsFor(info)
     }
     private val retry = Runnable { if (!released && lastUrl != null) { player.prepare(); player.playWhenReady = true } }
 
@@ -382,7 +385,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         player.playWhenReady = true
     }
 
-    override fun stop() { App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway); pendingPrepare = false; player.stop(); player.clearMediaItems(); lastUrl = null }
+    override fun stop() { App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway); pendingPrepare = false; player.stop(); player.clearMediaItems(); lastUrl = null; gate.retire() }
     override fun pause() { player.playWhenReady = false }
     override fun resume() { player.playWhenReady = true }
     override val isPlaying get() = player.playWhenReady
@@ -496,6 +499,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     @Volatile override var archive = false
     @Volatile override var singleUse = false
     override var overlapOk = false
+    @Volatile override var scarce = false
     private var httpCode = 0
     override val lastHttpCode get() = httpCode
 
@@ -509,6 +513,8 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         released = true; lastUrl = null
         App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway)
         player.removeListener(this); player.release()
+        // its connections close a moment later: what opens next to the same server, in another player, waits for them
+        gate.retire()
     }
 
     // ---- Player.Listener

@@ -45,7 +45,10 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         setMode(if (i == 1) GUIDE else LIST)
     }
         .apply { layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) } }
-    private val bar = act.topBar(act.getString(R.string.tv), null, modeSwitch)
+    /** what a device of this network plays, here through its relay: shown while there is one (beside Channels | Guide) */
+    private val relayBtn = act.iconButton(R.drawable.ic_cast, act.getString(R.string.watch_device)) { act.watchFromDevice() }
+    private val bar = act.topBar(act.getString(R.string.tv), null, relayBtn, modeSwitch)
+    private val linkListener: () -> Unit = { relayBtn.visibility = if (com.thoxy.teluma.feature.link.Link.anyToWatch) View.VISIBLE else View.GONE }
     private val hole = VideoHole(act)
     private val holeHint = act.text(null, 14f, M.TEXT3).apply { gravity = Gravity.CENTER }
     private val videoRow = LinearLayout(act)
@@ -54,6 +57,8 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private val infoTitle = act.text(null, 17f, M.TEXT, bold = true, lines = 2)
     private val infoTime = act.text(null, 12.5f, M.TEXT2)
     private val infoBar = ProgressLine(act)
+    /** the minutes left of what is on, at the end of its bar (as the channel rows and the TV guide's header) */
+    private val infoLeft = act.text(null, 12.5f, M.TEXT3)
     /** tablets: what comes next, under what is on */
     private val infoNext = act.text(null, 13.5f, M.TEXT3, lines = 2)
     /** tablets: the description of what is on and the buttons of the channel */
@@ -145,6 +150,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         val timeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         timeRow.addView(infoTime)
         timeRow.addView(infoBar, LinearLayout.LayoutParams(0, dp(4), 1f).apply { marginStart = dp(12) })
+        timeRow.addView(infoLeft, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
         info.addView(timeRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         info.addView(infoNext, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         info.addView(infoDesc, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -161,6 +167,8 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         grid.onView = { syncTime() }
 
         Repo.listeners += repoListener
+        com.thoxy.teluma.feature.link.Link.listeners += linkListener
+        linkListener()
         Epg.listeners += epgListener
         bindGroups(keep = false)
         layout()
@@ -201,7 +209,8 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             videoRow.addView(info, LinearLayout.LayoutParams(-1, -2))
         }
         root.invalidate()
-        list.rowH = dp(if (tablet) 76 else 72)
+        // phones: a third line for what comes next (tablets have their column for it)
+        list.rowH = dp(if (tablet) 76 else 88)
         syncPreview()
         setMode(mode)
     }
@@ -317,6 +326,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private fun setupList() {
         val tNum = tp(13f, M.TEXT3); val tName = tp(16f, M.TEXT, true); val tNameA = tp(16f, T.ACCENT_LIGHT, true)
         val tProg = tp(13.5f, M.TEXT2); val tNext = tp(12.5f, M.TEXT3); val tNextT = tp(12.5f, M.TEXT3).apply { typeface = M.medium }
+        val tLeft = tp(11.5f, M.TEXT3)
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val logoBg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
         val star = act.getDrawable(R.drawable.ic_star)?.mutate(); val lock = act.getDrawable(R.drawable.ic_lock)?.mutate()
@@ -330,7 +340,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             val playing = i == list.checked
             var x = r.left + dpf(8f)
             if (App.prefs.showNumbers) { c.textAt(ch.num.toString(), x, r.centerY(), tNum, dpf(34f)); x += dpf(36f) }
-            val lh = r.height() - dpf(18f); val lw = lh * 1.45f
+            val lh = minOf(r.height() - dpf(18f), dpf(54f)); val lw = lh * 1.45f
             c.channelLogo(ch.logo, x, r.centerY() - lh / 2, lw, lh, list, logoBg, bmp, dst, rr)
             x += lw + dpf(12f)
             val now = Time.now()
@@ -340,15 +350,31 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             val right = r.right - dpf(12f) - nextW
             var nx = x
             val nameW = right - x
-            c.textAt(ch.name, nx, r.top + r.height() * 0.27f, if (playing) tNameA else tName, nameW - dpf(40f))
+            // rows without the column of what comes next have it as a third line
+            val three = !wide
+            val yName = r.top + r.height() * (if (three) 0.21f else 0.27f)
+            val yProg = r.top + r.height() * (if (three) 0.45f else 0.55f)
+            val yBar = r.top + r.height() * (if (three) 0.64f else 0.8f)
+            c.textAt(ch.name, nx, yName, if (playing) tNameA else tName, nameW - dpf(40f))
             nx += minOf(tName.measureText(ch.name), nameW - dpf(40f)) + dpf(6f)
-            if (ch.fav) { c.drawIcon(star, nx, r.top + r.height() * 0.27f - dpf(8f), dpf(16f), T.ACCENT_LIGHT); nx += dpf(18f) }
-            if (Repo.lockedRaw(ch)) c.drawIcon(lock, nx, r.top + r.height() * 0.27f - dpf(8f), dpf(16f), M.TEXT3)
-            c.textAt(p?.title ?: "", x, r.top + r.height() * 0.55f, tProg, right - x)
+            if (ch.fav) { c.drawIcon(star, nx, yName - dpf(8f), dpf(16f), T.ACCENT_LIGHT); nx += dpf(18f) }
+            if (Repo.lockedRaw(ch)) c.drawIcon(lock, nx, yName - dpf(8f), dpf(16f), M.TEXT3)
+            c.textAt(p?.title ?: "", x, yProg, tProg, right - x)
+            if (three) Epg.next(ch, now)?.let { n ->
+                val lbl = nextLabel + "  " + Time.hm(n.start) + "  "
+                val lw = tNextT.measureText(lbl)
+                val yn = r.top + r.height() * 0.83f
+                c.textAt(lbl, x, yn, tNextT, right - x)
+                c.textAt(n.title, x + lw, yn, tNext, right - x - lw)
+            }
             if (p != null) {
-                val by = r.top + r.height() * 0.8f
-                c.drawRoundRect(x, by - dpf(1.5f), right, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                c.drawRoundRect(x, by - dpf(1.5f), x + (right - x) * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+                val by = yBar
+                // the minutes left at the end of the bar, as the TV guide's header says them: how long is left, read at once
+                val left = act.getString(R.string.minutes, Time.minutes(p.stop - now))
+                val br = right - tLeft.measureText(left) - dpf(10f)
+                c.textAt(left, br + dpf(10f), by, tLeft, right - br)
+                c.drawRoundRect(x, by - dpf(1.5f), br, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
+                c.drawRoundRect(x, by - dpf(1.5f), x + (br - x) * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
             }
             if (wide) {
                 val n = Epg.next(ch, now)
@@ -412,7 +438,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         infoDesc.visible(false)
         infoActions.visible(false)
         boundPlaying = p; boundProg = null; boundNext = null; boundFav = c?.fav ?: false
-        if (p == null) { infoCh.text = ""; infoTitle.text = ""; infoTime.text = ""; infoBar.visible(false); return }
+        if (p == null) { infoCh.text = ""; infoTitle.text = ""; infoTime.text = ""; infoBar.visible(false); infoLeft.visible(false); return }
         val prog = if (p.kind == Playing.CATCHUP) p.program else c?.let { Epg.now(it) }
         boundProg = prog
         infoCh.text = c?.name ?: p.subtitle ?: ""
@@ -421,6 +447,9 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         infoTime.text = prog?.let { Time.range(it.start, it.stop) } ?: ""
         infoBar.visible(prog != null && p.kind == Playing.LIVE)
         if (prog != null) infoBar.value = prog.progress(now)
+        // bound again every 30 s by [tick]: the minutes follow
+        infoLeft.visible(prog != null && p.kind == Playing.LIVE)
+        if (prog != null) infoLeft.text = act.getString(R.string.minutes, Time.minutes(prog.stop - now))
         val next = if (act.isTablet && p.kind == Playing.LIVE && c != null) Epg.next(c, now) else null
         boundNext = next
         infoNext.text = next?.let { act.getString(R.string.m_next) + "  " + Time.hm(it.start) + "  " + it.title } ?: ""
@@ -474,7 +503,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
     override fun onHide() { root.removeCallbacks(tick) }
 
-    override fun onDestroy() { Repo.listeners -= repoListener; Epg.listeners -= epgListener; root.removeCallbacks(tick) }
+    override fun onDestroy() { Repo.listeners -= repoListener; Epg.listeners -= epgListener; root.removeCallbacks(tick); com.thoxy.teluma.feature.link.Link.listeners -= linkListener }
 
     override fun reselected() {
         val i = list.checked.takeIf { it >= 0 } ?: 0

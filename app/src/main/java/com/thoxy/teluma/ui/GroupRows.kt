@@ -36,6 +36,24 @@ class GroupRowPainter(act: MainActivity, private val white: Int, private val bla
     /** Left of a group name while headings are shown (they are indented under their heading). */
     fun indent(g: Group) = if (Repo.multi && !g.isHeader) dpf(12f) else 0f
 
+    private val tCount = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = dpf(14f) * com.thoxy.teluma.util.textScale; color = grey }
+    private val tCountF = TextPaint(tCount)
+
+    /**
+     * The number of channels of group [g] at the right of its row (Settings: "group_counts", on by default; the touch
+     * interface's list of groups shows it the same way): how big a group is, and an empty one, seen before opening it.
+     * Returns the width it takes, to keep clear of the name (0 when nothing is drawn).
+     */
+    fun drawCount(c: Canvas, g: Group, r: RectF, f: Boolean): Float {
+        if (g.isHeader || !com.thoxy.teluma.App.prefs.groupCounts) return 0f
+        val t = g.channels.size.toString()
+        // the selection colour can change in the settings: the focused shade is read each time
+        val p = if (f) tCountF.apply { color = com.thoxy.teluma.util.T.onPill2(0xFF4A5260.toInt()) } else tCount
+        val w = p.measureText(t)
+        c.textAt(t, r.right - dpf(12f) - w, r.centerY(), p, w + 1f)
+        return w + dpf(12f)
+    }
+
     /** Draws a heading row; false for an ordinary group (the caller draws it, shifted by [indent]). */
     fun drawHeader(c: Canvas, g: Group, r: RectF, f: Boolean, folded: Boolean = Repo.isFolded(g)): Boolean {
         if (!g.isHeader) return false

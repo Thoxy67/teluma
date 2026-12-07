@@ -163,8 +163,13 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         starting = true; restarted = false
         mpv.setPropertyString("cache-pause-wait", startWait)
         listener?.onBuffering(true)
+        streamHost = if (url.startsWith("http", true)) try { java.net.URL(url).host } catch (_: Throwable) { null } else null
         if (hasSurface) load(url) else pendingUrl = url
     }
+
+    /** the server of the stream playing: mpv closes its connection by itself, a moment after a stop ([ConnGate.linger]) */
+    private var streamHost: String? = null
+    private fun leaving() { streamHost?.let { ConnGate.linger(it) }; streamHost = null }
 
     private var pendingUrl: String? = null
 
@@ -203,7 +208,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun addSubtitle(path: String, lang: String?, label: String?): Boolean =
         try { mpv.command(arrayOf("sub-add", path, "select", label.orEmpty(), lang.orEmpty())); true } catch (_: Throwable) { false }
 
-    override fun stop() { pendingUrl = null; mpv.command(arrayOf("stop")) }
+    override fun stop() { pendingUrl = null; mpv.command(arrayOf("stop")); leaving() }
     override fun pause() = mpv.setPropertyBoolean("pause", true)
     override fun resume() = mpv.setPropertyBoolean("pause", false)
     override val isPlaying get() = !paused
@@ -307,6 +312,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         surface.holder.removeCallback(this)
         mpv.removeObserver(this)
         try { mpv.command(arrayOf("stop")) } catch (_: Throwable) {}
+        leaving()
         if (hasSurface) { mpv.detachSurface(); hasSurface = false }
         mpv.destroy()
     }

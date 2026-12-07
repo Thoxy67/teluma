@@ -65,9 +65,11 @@ overflows fades at its ends and gets a button listing them all.
 
 - a `Channels | Guide` switch at the right of the title (an icon and a word each, the light pill slides to the one in
   use; remembered).
-- phone portrait: the video on top when a channel plays (tap: player), the group bar, then:
-  - Channels: channel rows with logo, number, now (title + progress), next; tap plays, long press opens the channel
-    sheet.
+- phone portrait: the video on top when a channel plays (tap: player) with what is on under it (times, progress, the
+  minutes left), the group bar, then:
+  - Channels: channel rows with logo, number, now (title + progress, the minutes left at the end of the bar), next (a
+    third line on phones, a column on tablets); tap
+    plays, long press opens the channel sheet.
   - Guide: the touch EPG grid (drag in time and channels) with a narrow channel column (the logo, the number or the
     start of the name under it; the playing channel marked by a bar) and about 1 h 45 across the rest, rows 56 dp.
 - phone landscape: rail | group bar in the top bar, the list or the EPG grid (rows 48 dp: the row of the days takes room).
@@ -109,9 +111,11 @@ overflows fades at its ends and gets a button listing them all.
   playlist and Jellyfin server when several have content), search button, sort.
 - poster grid whose columns follow the width (about 110 dp per poster on phones, 140 dp on tablets); progress bar,
   "New episodes" badge.
-- details: backdrop with the poster, title, year / length / genre / ratings, plot, cast; buttons Resume / Watch /
+- details: backdrop with the poster (a taller picture on a phone held upright; a title without a backdrop shows its
+  poster blurred into a wash of its colours), title, year / length / genre / ratings, plot, cast; buttons Resume / Watch /
   From the start, trailer, external player, My list; series: season chips and episode rows with progress, next
-  episode button; audio and subtitle languages (Jellyfin). Landscape and tablets put the poster and the text side by
+  episode button; audio and subtitle languages (Jellyfin). On a phone held upright the main button takes the width,
+  the others keep their icon. Landscape and tablets put the poster and the text side by
   side; a tablet held sideways puts the seasons and episodes in a second column.
 
 ### Other sections

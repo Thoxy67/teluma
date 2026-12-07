@@ -101,6 +101,9 @@ class Prefs(ctx: Context) {
     var recordBefore get() = int("record_before", 0); set(v) = put("record_before", v)
     private fun str(k: String, d: String = "") = p.getString(k, d) ?: d
     private fun put(k: String, v: String) = p.edit().putString(k, v).apply()
+    /** a stored text of a feature of its own (linked devices), by its full key */
+    fun text(k: String): String = str(k)
+    fun setText(k: String, v: String) = put(k, v)
 
     // ---- General
     var bootStart get() = bool("boot_start", false); set(v) = put("boot_start", v)

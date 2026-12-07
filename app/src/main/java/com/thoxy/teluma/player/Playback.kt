@@ -47,6 +47,106 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
          * false when the question cannot be asked (the episode then plays on).
          */
         fun askStillWatching(answer: (Boolean) -> Unit): Boolean = false
+        /**
+         * The account of [p] (the playlist [pl]) has no stream left: the other devices of the group, or this device's
+         * own recordings and multiview screens, hold them all. The interface says so, and offers to take a stream
+         * over from a device or to watch through it; [retry] asks for [p] again (after a take-over).
+         */
+        fun linkGate(p: Playing, pl: com.thoxy.teluma.data.Playlist, retry: () -> Unit) {}
+        /** Another device of the group took this device's stream (it stopped): [by], its name. */
+        fun streamTaken(by: String) {}
+        /**
+         * Remote mode (phones and tablets used as a TV's remote): [p] plays on that TV instead of here; true when it was
+         * sent there (nothing plays on this device).
+         */
+        fun redirect(p: Playing): Boolean = false
+        /**
+         * [p], watched through a device's relay, failed: that device stopped serving it (its app closed, it went
+         * away). True when the interface took it (it offers to play it here); no retry of the relay then.
+         */
+        fun relayLost(p: Playing): Boolean = false
+    }
+
+    /**
+     * What the linked devices' relays need of this player: when a device of the group asks for what plays, the
+     * player lets the provider's connection go ([halt]), the relay opens in its place, and the player opens the same
+     * item again through it ([reopen]): one connection, never two.
+     */
+    private val relayPlayer = object : com.thoxy.teluma.feature.link.RelayHub.Player {
+        override fun halt() {
+            val p = playing ?: return
+            // a film goes on where it is, read through the relay
+            if (p.kind == Playing.VOD) engine?.position?.takeIf { it > 0 }?.let { p.startMs = it }
+            App.main.removeCallbacks(liveRetry); App.main.removeCallbacks(vodRetry); App.main.removeCallbacks(watch)
+            engine?.stop()
+            buffering = true; error = null
+            host.playbackChanged(false)
+        }
+        override fun reopen() { playing?.let { p -> if (p.kind != Playing.CATCHUP) play(p, if (triedFallback) engineType.takeIf { it >= 0 } else null) } }
+        override val position get() = engine?.position ?: 0L
+    }
+
+    init { com.thoxy.teluma.feature.link.RelayHub.player = relayPlayer }
+
+    /** The activity is let go: the relays ask nothing more of this player. */
+    fun detach() {
+        com.thoxy.teluma.feature.link.RelayHub.let { if (it.player === relayPlayer) it.player = null }
+    }
+
+    /** The playlist a stream counts against. */
+    /** the playlist (account) a stream comes from: a channel's own, else the one its address names (null: none known) */
+    private fun playlistOf(p: Playing) = p.channel?.let { Repo.playlistOf(it) } ?: Repo.playlistForStream(p.url)
+
+    /**
+     * The playlist whose account [p] takes a stream of; null when it takes none: a file of this device, or the relay
+     * of a linked device (that device's stream, served again).
+     */
+    private fun slotOf(p: Playing): com.thoxy.teluma.data.Playlist? {
+        val u = p.url
+        if (p.via != null || com.thoxy.teluma.feature.link.Link.relayPeer(u) != null) return null
+        if (u.startsWith("/") || u.startsWith("file:") || u.startsWith("content:") || u.startsWith("android.resource:")) return null
+        // Jellyfin: as many streams as wanted, no place to take
+        if (com.thoxy.teluma.data.Jellyfin.isUrl(u)) return null
+        return playlistOf(p)?.takeIf { it.type != com.thoxy.teluma.data.Playlist.TYPE_JELLYFIN }
+    }
+
+    /** what the group knows a stream by: a channel's key, a film's or an episode's own (catch-ups are not shared) */
+    private fun shareKey(p: Playing) = when (p.kind) { Playing.LIVE -> p.channel?.key; Playing.VOD -> p.resumeKey ?: ("u:" + p.url.hashCode()); else -> null }
+
+    /** the item that waits for its place among its account's streams ([askSlot]) */
+    private var asking: Playing? = null
+    /** [playing] is only shown as loading: its place is being asked for, nothing was opened */
+    private var placeholder = false
+
+    /**
+     * [p] needs a stream of an account it has no place in yet: the place is asked for first (this device's other
+     * streams, then the linked devices: [com.thoxy.teluma.feature.link.Link.acquire]), and [p] only plays once it is
+     * given. What plays meanwhile goes on (another account's channel); with nothing playing, [p] shows as loading.
+     */
+    private fun askSlot(p: Playing, pl: com.thoxy.teluma.data.Playlist, engineOverride: Int?) {
+        val link = com.thoxy.teluma.feature.link.Link
+        asking = p
+        if (playing == null || placeholder) {
+            App.main.removeCallbacks(liveRetry); App.main.removeCallbacks(vodRetry)
+            host.playStarted()
+            errorAttempt = 0
+            playing = p; placeholder = true; error = null; buffering = true; cues = emptyList()
+            host.playbackChanged(true)
+        }
+        link.acquire(link.PLAYER, pl, shareKey(p), p.channel?.name ?: p.title, p.kind == Playing.VOD, lost = ::slotLost) { g ->
+            if (asking !== p) return@acquire
+            asking = null
+            if (g == com.thoxy.teluma.feature.link.Link.Grant.OK) { play(p, engineOverride); return@acquire }
+            if (placeholder && playing === p) stop()
+            if (g == com.thoxy.teluma.feature.link.Link.Grant.FULL) host.linkGate(p, pl) { play(p, engineOverride) }
+            else host.message(ctx.getString(R.string.link_unreachable))
+        }
+    }
+
+    /** The player's place among its account's streams is lost (see [com.thoxy.teluma.feature.link.Link.acquire]): it stops. */
+    private fun slotLost(by: String?) {
+        stop()
+        if (by != null) host.streamTaken(by)
     }
 
     var engine: Engine? = null; private set
@@ -118,6 +218,14 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     }
 
     fun play(p: Playing, engineOverride: Int? = null) {
+        if (playing !== p && host.redirect(p)) return
+        val link = com.thoxy.teluma.feature.link.Link
+        val pl = slotOf(p)
+        // a stream of a provider opens only in a place taken among its account's streams; a change of channel keeps its place
+        if (pl != null && !link.has(link.PLAYER, pl)) { askSlot(p, pl, engineOverride); return }
+        asking = null
+        if (placeholder) { placeholder = false; if (playing !== p) playing = null }
+        if (pl == null) link.release(link.PLAYER)
         ZapTrace.start(p.title)
         if (!Repo.isDeferred(p.url)) { start(p, p.url, engineOverride); return }
         // the provider gives the address when playback starts (Stalker portal): show the item as loading meanwhile
@@ -145,8 +253,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         // channel / group options of the guide come before the global setting
         val useExt = p.channel?.let { Repo.externalFor(it, p.group) } ?: (ext == 1 || ext == 2 && p.kind == Playing.VOD)
         if (useExt && engineOverride == null) {
-            // external player: hand the stream to another app (VLC, mpv...)
-            if (host.openExternal(url, p.title)) { if (playing === p) stop(); return }
+            // external player: hand the stream to another app (VLC, mpv...). Nothing goes on playing here beside it,
+            // and the place this player took is free: what the other app does with the stream is its own
+            // its place stays taken while that app plays (it holds the account's connection now): see Link.handOverExternal
+            if (host.openExternal(url, p.title)) { com.thoxy.teluma.feature.link.Link.handOverExternal(); stop(); return }
         }
         if (playing !== p) saveProgress()
         App.main.removeCallbacks(liveRetry)
@@ -183,10 +293,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         e.singleUse = com.thoxy.teluma.data.Stalker.isLink(p.url)
         // an Xtream account with a connection to spare (max_connections): the new channel does not wait for the old
         // one's connection to close; unknown limits (M3U...) keep waiting, for one-connection accounts
-        e.overlapOk = p.channel?.let { Repo.playlistOf(it) }?.let { pl ->
-            val limit = com.thoxy.teluma.data.Connections.limit(pl)
-            limit > 0 && com.thoxy.teluma.data.Connections.inUse(pl.id) + 2 <= limit
-        } == true
+        // (the streams of this device and of the linked devices all counted)
+        e.overlapOk = p.channel?.let { Repo.playlistOf(it) }?.let { com.thoxy.teluma.feature.link.Link.spare(it) } == true
+        // one or two streams for the account: a request left unanswered is not hammered (see Engine.scarce)
+        e.scarce = playlistOf(p)?.let { com.thoxy.teluma.data.Connections.limit(it) }?.let { it in 1..2 } == true
         // a portal stream: the box is kept marked as on while it plays
         Repo.playing(p.url)
         stall.reset()
@@ -194,8 +304,34 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         if (p.kind == Playing.LIVE) App.main.postDelayed(watch, 1000)
         // the whole guide of the channel playing: its programme list, descriptions and catch-up chaining read it
         p.channel?.let { Epg.full(it) }
-        ZapTrace.mark("engine.play ${e.name} $url")
-        e.play(url, opts, p.startMs)
+        // linked devices: what this device plays (the account it holds a stream of, or the device it watches through),
+        // and a live channel through this device's own relay once a device of the group watches it too
+        val link = com.thoxy.teluma.feature.link.Link
+        val hub = com.thoxy.teluma.feature.link.RelayHub
+        val relayedBy = link.relayPeer(url)
+        val vod = p.kind == Playing.VOD
+        val shareKey = shareKey(p)
+        // never a relay for Jellyfin: its server serves every device itself
+        val relayable = shareKey != null && relayedBy == null && p.via == null && url.startsWith("http") && opts?.drm == null && opts?.isDash(url) != true &&
+            !com.thoxy.teluma.data.Jellyfin.isUrl(p.url) && playlistOf(p)?.type != com.thoxy.teluma.data.Playlist.TYPE_JELLYFIN
+        // devices watch through this one, and what starts can be served too: it opens through its relay from the
+        // start (they follow), instead of straight and then again
+        val follow = relayable && hub.followed(shareKey!!)
+        // the relay reads with the stream's own headers, and the user agent of its playlist
+        val headers = (opts?.headers ?: emptyMap()).let { h -> if (h.keys.any { it.equals("User-Agent", true) }) h else h + ("User-Agent" to (opts?.userAgent?.ifBlank { null } ?: com.thoxy.teluma.util.Http.uaFor(playlistOf(p)))) }
+        hub.upstream(if (relayable) shareKey else null, url, headers, vod)
+        val playUrl = (if (relayable) hub.route(shareKey, url) else null) ?: url
+        link.playing(shareKey, p.channel?.name ?: p.title, relayedBy?.id, vod)
+        // a watch party: the host's new item goes to the guests; a guest takes the catch-up it was asked for as the party's
+        com.thoxy.teluma.feature.link.Party.let { party -> if (party.host) party.started(p) else party.startedAsGuest(p) }
+        if (follow) {
+            // the relay opens (the player's own connection let go first), then this item again, through it
+            hub.share(shareKey!!) {}
+            host.playbackChanged(true)
+            return
+        }
+        ZapTrace.mark("engine.play ${e.name} $playUrl")
+        e.play(playUrl, opts, p.startMs)
         // a Jellyfin item: the server follows the playback (resume point, watched)
         com.thoxy.teluma.data.JellyfinSync.onStart(p.url, p.startMs) { if (playing === p) engine?.let { it.position to !it.isPlaying } else null }
         // the same channel from another playlist stands in for the one chosen: that one stays the last / recent channel
@@ -258,6 +394,9 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         Repo.playing(null)
         engine?.stop()
         playing = null; buffering = false; error = null; cues = emptyList()
+        asking = null; placeholder = false
+        com.thoxy.teluma.feature.link.RelayHub.upstream(null, null, emptyMap())
+        com.thoxy.teluma.feature.link.Link.stopped()
         host.playbackChanged(true)
     }
 
@@ -413,6 +552,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
 
     override fun onError(msg: String, format: Boolean) {
         val p = playing
+        if (p?.via != null && host.relayLost(p)) return
+        ZapTrace.mark("error http=${engine?.lastHttpCode} $msg")
         if (format && fallBackToMpv()) return
         // an archive address that fails: the next plausible form of it
         p?.nextArchive()?.let { play(it); return }
@@ -428,7 +569,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             // no network on the device: the attempts are kept for when it is back (Teluma addition)
             if (offline()) { errorAttempt = errorAttempt.coerceAtLeast(1); retryLive(Retry.DEFAULT_MS); network.on(); host.playbackChanged(false); return }
             errorAttempt++
-            if (errorAttempt <= LIVE_ATTEMPTS) retryLive(Retry.delayMs(errorCode, errorAttempt))
+            // an account of one or two streams whose panel did not answer: it is likely at its limit, given time
+            // like one that says so (458...): 5, 10, 15, 20, 30 s
+            val busyLike = engine?.scarce == true && errorCode == 0 && msg.contains("timeout", true)
+            if (errorAttempt <= LIVE_ATTEMPTS) retryLive(Retry.delayMs(if (busyLike) 458 else errorCode, errorAttempt))
             // the attempts are used up: the same channel from another playlist (Teluma addition)
             else if (otherSource(p)) return
         }
@@ -514,6 +658,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     private fun swapAddress(p: Playing, url: String): String? {
         // waiting for the network keeps the attempt at 1: the channel's own format is asked meanwhile
         if (errorAttempt != 1 || Retry.busy(errorCode) || offline()) return null
+        // another device's relay serves what that device plays, in the format it plays it
+        if (slotOf(p) == null) return null
         val c = p.channel ?: return null
         if (Repo.playlistOf(c)?.type != com.thoxy.teluma.data.Playlist.TYPE_XTREAM) return null
         val other = LiveFallback.otherFormat(url, App.prefs.xtAllowed(c.pl)) ?: return null
@@ -568,7 +714,11 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
                 if (playing !== p || engine !== e) return@resolve
                 swapFmt = null
                 // the format remembered for the channel, and on the first retry the other one
-                val url = url0?.let { u -> p.channel?.let { c -> Repo.formatOf(c)?.let { LiveFallback.withFormat(u, it) } } ?: u }
+                val own = slotOf(p) != null
+                // this device's relay serves the channel to others: the player stays on it (the relay connects again by
+                // itself), never straight to the provider beside it
+                val relay = if (own) com.thoxy.teluma.feature.link.RelayHub.route(shareKey(p), url0.orEmpty()) else null
+                val url = relay ?: url0?.let { u -> p.channel?.takeIf { own }?.let { c -> Repo.formatOf(c)?.let { LiveFallback.withFormat(u, it) } } ?: u }
                     ?.let { u -> swapAddress(p, u) ?: u }
                 if (url != null) { preferTracks(e, p); e.play(url, curOpts, 0) } else retryLive()
             }

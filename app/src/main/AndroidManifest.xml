@@ -8,6 +8,10 @@
     <!-- Settings > About > Private DNS: granted over the device's own ADB (never asked from the user) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- linked devices: the announcements of the other Teluma devices of the local network arrive as UDP broadcasts -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- ...which does not make Wi-Fi a requirement: TV boxes on Ethernet find each other the same way -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <!-- Android 17+: finding Wireless debugging's ports over mDNS without the system's device picker (Private DNS) -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -59,6 +63,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- linked devices: the page of a TV's QR code opens teluma://link/<group code> here (ui/LinkUi.kt) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="teluma" android:host="link" />
             </intent-filter>
         </activity>
 

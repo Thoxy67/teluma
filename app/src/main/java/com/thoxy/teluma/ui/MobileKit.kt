@@ -145,8 +145,37 @@ class ActionRow(private val act: MainActivity) : LinearLayout(act) {
         }
     }
 
+    /**
+     * A phone held upright: the main button takes the width the others leave (one wide, obvious target for the
+     * thumb), the others keep their icon only.
+     */
+    var stretchPrimary = false
+        set(v) { if (field != v) { field = v; requestLayout() } }
+
     override fun onMeasure(ws: Int, hs: Int) {
         val avail = MeasureSpec.getSize(ws)
+        for (i in 0 until childCount) {
+            val c = getChildAt(i); val lp = c.layoutParams as LayoutParams
+            val wide = stretchPrimary && (c.tag as? PillInfo)?.primary == true
+            lp.width = if (wide) 0 else -2; lp.weight = if (wide) 1f else 0f
+        }
+        if (stretchPrimary) {
+            apply(1); super.onMeasure(ws, hs)
+            // the wide button: its icon and word together in its middle (a start drawable would stay at its edge)
+            for (i in 0 until childCount) {
+                val v = getChildAt(i) as? TextView ?: continue
+                if ((v.tag as? PillInfo)?.primary != true) continue
+                val icon = v.compoundDrawablesRelative[0]?.intrinsicWidth ?: 0
+                val content = icon + (if (icon > 0) v.compoundDrawablePadding else 0) + v.paint.measureText(v.text.toString()).toInt()
+                val side = ((v.measuredWidth - content) / 2).coerceAtLeast(dp(12))
+                if (v.paddingStart != side) {
+                    v.setPaddingRelative(side, 0, side, 0)
+                    v.measure(MeasureSpec.makeMeasureSpec(v.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(v.measuredHeight, MeasureSpec.EXACTLY))
+                }
+                v.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            }
+            return
+        }
         if (MeasureSpec.getMode(ws) != MeasureSpec.UNSPECIFIED) for (level in 0..2) {
             apply(level)
             var w = paddingLeft + paddingRight
@@ -164,7 +193,7 @@ class ActionRow(private val act: MainActivity) : LinearLayout(act) {
 }
 
 /** Top bar of a page: optional back arrow, title, then [actions] (icon buttons) on the right. */
-fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg actions: View): LinearLayout =
+fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg actions: View, remote: Boolean = true): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(56)
@@ -172,6 +201,8 @@ fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg action
         if (back != null) addView(iconButton(com.thoxy.teluma.R.drawable.ic_back, getString(com.thoxy.teluma.R.string.km_k_back)) { back() })
         addView(text(title, 22f, M.TEXT, bold = true).apply { setPadding(dp(if (back != null) 8 else 0), 0, dp(8), 0) },
             LinearLayout.LayoutParams(0, -2, 1f))
+        // remote mode (what is picked plays on a TV): said in every page's bar, a tap away from the remote
+        if (remote) addView(RemoteChip(this@topBar), LinearLayout.LayoutParams(-2, dp(32)).apply { marginEnd = dp(4) })
         for (a in actions) addView(a)
     }
 

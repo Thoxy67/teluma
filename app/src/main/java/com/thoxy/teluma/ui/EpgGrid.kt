@@ -106,7 +106,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
         set(v) { field = v; clampRows(); invalidate() }
     /** touch interface: a tap on a programme opens it at once (TV: the first tap only moves the focus there) */
     var tapOpens = false
-    private val inset = dpf(1.5f)
+    /** half the gap between cells: 2 dp, a clear gutter around the rounded cells */
+    private val inset = dpf(2f)
     private val gridLeft get() = chW
     private val gridW get() = (width - gridLeft).coerceAtLeast(1)
     /** 30 minutes = 160 dp, or [spanMinutes] across the width */
@@ -124,8 +125,11 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private val bg = fill(BG)
     private val cellP = fill(0)
     private val line = fill(0xFF313336.toInt())
-    private val nowP = fill(0x4D90CAF9)
-    private val nowDot = fill(0xD990CAF9.toInt())
+    /** the now line in the theme colour, strong enough to be found at a glance */
+    private val nowP = fill(0)
+    private val nowDot = fill(0)
+    /** the progress of what is on, as a thin bar of the theme colour along the bottom of its cell */
+    private val liveBar = fill(0)
     private val dim = fill(0x94000000.toInt())
     private val outlineP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(1f) }
     private val condensed = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
@@ -133,6 +137,9 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private val tCell = tp(15f, 0xFFAAABAC.toInt()).apply { typeface = condensed }
     private val tCellNone = tp(15f, 0xFF717375.toInt()).apply { typeface = condensed }
     private val tCellRow = tp(15f, 0xFFFFFFFF.toInt()).apply { typeface = condensed }
+    /** titles of programmes already over: dimmed, the guide reads from now on */
+    private val tCellPast = tp(15f, 0xFF76787B.toInt()).apply { typeface = condensed }
+    private val tCellRowPast = tp(15f, 0xFFB4B6B9.toInt()).apply { typeface = condensed }
     private val tCellF = tp(15f, T.onPill(0xFF000000.toInt())).apply { typeface = condensed }
     private val tNum = tp(15f, 0xFFFFFFFF.toInt())
     private val tNumA = tp(15f, ACCENT)
@@ -146,7 +153,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private val icCatchup = ctx.getDrawable(R.drawable.ic_history)
     private val icPlay = ctx.getDrawable(R.drawable.ic_play)
     private val dst = Rect()
-    private val radius = dpf(2f)
+    /** rounded cells (6 dp): the modern take on the reference's square blocks */
+    private val radius = dpf(6f)
     private val noInfo = ctx.getString(R.string.g_no_info)
     private val emptyText = ctx.getString(R.string.g_no_channels)
     private val dateFormat = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault())
@@ -568,7 +576,10 @@ class EpgGrid(ctx: Context) : View(ctx) {
     /** One programme cell: [state] 0 other rows, 1 focused row, 2 focused cell; the part already aired is drawn in its own shade. */
     private var twoLineTitles = false
 
-    private fun cell(c: Canvas, x1: Float, x2: Float, top: Float, bot: Float, state: Int, airing: Boolean, nowX: Float, hlNow: Boolean, hlProgress: Boolean, title: String, clipLeft: Float, none: Boolean = false, mark: Int = GuideMarks.NONE) {
+    private fun cell(c: Canvas, x1: Float, x2: Float, top0: Float, bot0: Float, state: Int, airing: Boolean, nowX: Float, hlNow: Boolean, hlProgress: Boolean, title: String, clipLeft: Float, none: Boolean = false, mark: Int = GuideMarks.NONE, past: Boolean = false) {
+        // the focused cell stands out a little from its row (it takes half of the gutter above and under it)
+        val lift = if (state == 2 && !overlay) inset * 0.75f else 0f
+        val top = top0 - lift; val bot = bot0 + lift
         val base = when (state) { 2 -> T.pill(0xFFDEE0E2.toInt()); 1 -> 0xFF424547.toInt(); else -> 0xFF1B1E21.toInt() }
         val aired = when (state) { 2 -> T.pill(0xFFD0D2D4.toInt()); 1 -> 0xFF494C4D.toInt(); else -> 0xFF232629.toInt() }
         val l = x1 + inset; val r = x2 - inset
@@ -593,8 +604,16 @@ class EpgGrid(ctx: Context) : View(ctx) {
         // the reference clips the title 13 dp before the end of the cell and fades its last 12 dp out (no dots)
         // a reminder or a recording puts its mark at the end of the cell (centred 13.5 dp from its right end), the title stops before it
         val tw = r - tx - dpf(13f) - (if (mark != GuideMarks.NONE) dpf(16f) else 0f)
-        val p = when (state) { 2 -> tCellF; 1 -> tCellRow; else -> if (none) tCellNone else tCell }
+        val p = when (state) { 2 -> tCellF; 1 -> if (past) tCellRowPast else tCellRow; else -> if (none) tCellNone else if (past) tCellPast else tCell }
         if (tw > dpf(4f)) fadeText(c, title, tx, (top + bot) / 2 + dpf(0.5f), p, tw)
+        // on air: how far it has gone, a 2.5 dp bar of the theme colour inside the bottom of the cell
+        if (airing && !none && nowX > l) {
+            liveBar.color = ACCENT
+            val bh = dpf(2.5f); val m = dpf(6f)
+            c.save(); c.clipRect(l, top, r, bot)
+            c.round(l + m, bot - bh - dpf(3f), minOf(nowX, r - m).coerceAtLeast(l + m + bh), bot - dpf(3f), bh / 2, liveBar)
+            c.restore()
+        }
         if (mark != GuideMarks.NONE && r - l > dpf(26f)) GuideMarks.draw(c, mark, r - dpf(13.5f), (top + bot) / 2 + dpf(0.5f), state == 2 && !T.SEL_ACCENT, false)
     }
 
@@ -709,7 +728,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
                     if (p.start >= viewEnd) break
                     if (p.stop <= viewStart) continue
                     val f = lit && focusTime >= p.start && focusTime < p.stop
-                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch.key, p.start, p.stop))
+                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch.key, p.start, p.stop), past = p.stop <= now)
                 }
             }
             c.restore()
@@ -718,8 +737,9 @@ class EpgGrid(ctx: Context) : View(ctx) {
         if (!ticked) nameTicker.hide()
         // now line, with its dot on the rule under the time marks
         if (nowX >= gridLeft && nowX <= w && prefs.b("now_line", true) && channels.isNotEmpty()) {
-            c.drawRect(nowX - dpf(0.5f), ruleY + dpf(0.5f), nowX + dpf(0.5f), height.toFloat(), nowP)
-            c.drawCircle(nowX, ruleY + dpf(0.5f), dpf(3f), nowDot)
+            nowP.color = (ACCENT_LIGHT and 0xFFFFFF) or 0x8C000000.toInt(); nowDot.color = ACCENT_LIGHT
+            c.drawRect(nowX - dpf(0.75f), ruleY + dpf(0.5f), nowX + dpf(0.75f), height.toFloat(), nowP)
+            c.drawCircle(nowX, ruleY + dpf(0.5f), dpf(4f), nowDot)
         }
         // away from now (the now line off the grid): a pill on the time line, on the side of now, says Back returns there
         // (the narrow grid of a phone has its "Now" chip above it, and no room for the pill)

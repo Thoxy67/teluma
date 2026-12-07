@@ -136,6 +136,19 @@ class Vod(
         const val MOVIE = 0
         const val SERIES = 1
         const val EPISODE = 2
+
+        private val trailingYear = Regex("""^(.*?\S)\s*(?:[(\[]\s*((?:19|20)\d{2})\s*[)\]]|[-\u2013|]\s*((?:19|20)\d{2}))\s*$""")
+
+        /**
+         * [name] without the year it ends with ("Dune (2021)", "Dune [2021]", "Dune - 2021") when that year is [year]:
+         * for the cards and pages that show the year beside the name, where it was written twice and cut the name short.
+         */
+        fun shortName(name: String, year: String?): String {
+            if (year.isNullOrBlank()) return name
+            val m = trailingYear.find(name) ?: return name
+            val y = m.groupValues[2].ifEmpty { m.groupValues[3] }
+            return if (y == year.trim().take(4)) m.groupValues[1].trimEnd('-', '\u2013', '|', ' ').ifBlank { name } else name
+        }
     }
 }
 

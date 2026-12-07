@@ -114,6 +114,8 @@ class MainActivity : Activity(), Playback.Host {
         Reminders.presenter = { r -> isResumedNow.also { if (it) showReminder(r) } }
         Reminders.scheduleAll(this)
         Recorder.scheduleAll(this)
+        // linked devices (feature/link): the group's ways, and what this screen does when it speaks
+        linkStart()
         Repo.load(App.prefs.playlistId) { start() }
         // the last channel will start on its own: the player is built while the playlist loads, not after it, and once the
         // first frame is drawn (posted from before that frame's draw, it runs after it), so the window does not wait for it
@@ -243,6 +245,7 @@ class MainActivity : Activity(), Playback.Host {
         if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
         openReminder(intent)
         openLink(intent)
+        openGroupLink(intent)
         com.thoxy.teluma.feature.HomeRows.start(this)
     }
 
@@ -257,6 +260,7 @@ class MainActivity : Activity(), Playback.Host {
         super.onNewIntent(intent)
         openReminder(intent)
         openLink(intent)
+        openGroupLink(intent)
     }
 
     /**
@@ -314,6 +318,8 @@ class MainActivity : Activity(), Playback.Host {
     // ---- screens
 
     fun push(s: Screen) {
+        // remote mode: what was picked plays on the TV, this device shows the TV's remote instead of its own player
+        val s = remoteInstead(s) ?: return
         val prev = top
         prev?.onHide()
         prev?.view?.visibility = View.GONE
@@ -622,6 +628,15 @@ class MainActivity : Activity(), Playback.Host {
     override fun playStarted() { suspendedLive = null }
     override fun message(text: String) = toast(text)
     override fun pinGate(locked: Boolean, action: () -> Unit) = withPin(locked, action)
+    override fun linkGate(p: Playing, pl: com.thoxy.teluma.data.Playlist, retry: () -> Unit) = linkChoice(p, pl, retry)
+    override fun redirect(p: Playing): Boolean = remoteRedirect(p)
+    override fun relayLost(p: Playing): Boolean = relayLostHere(p)
+    // said in a dialog, not a toast: on a TV the stream stopping must come with who took it
+    override fun streamTaken(by: String) { confirm(getString(R.string.link_taken, by), getString(R.string.link_taken_msg), noCancel = true) {} }
+    /** the settings panels follow the linked devices (who is there, what they play) */
+    internal val linkRefresher: () -> Unit = { refreshPanels() }
+    /** the choice at the connection limit on screen, if any (a second one replaces it) */
+    internal var linkGatePanel: SidePanel? = null
     override fun finished() { if (top?.isPlayer == true) pop() }
 
     /** "Still watching?" over the player (Teluma addition): Continue / Stop; no answer within a minute stops. */
@@ -747,6 +762,8 @@ class MainActivity : Activity(), Playback.Host {
     override fun onStart() {
         super.onStart()
         isStartedNow = true
+        // back from an external player: the stream it was handed is over, its place is free again
+        com.thoxy.teluma.feature.link.Link.backFromExternal()
         // back from the background with the sound still playing: the same stream gets its pictures again
         if (background.onStart()) { placeVideo(); return }
         val p = suspendedOnStop
@@ -779,6 +796,8 @@ class MainActivity : Activity(), Playback.Host {
 
     override fun onDestroy() {
         Repo.statusListeners -= statusListener
+        linkStop()
+        playback.detach()
         if (current === this) { current = null; Reminders.presenter = null }
         controls.release()
         if (MediaControls.current === controls) MediaControls.current = null

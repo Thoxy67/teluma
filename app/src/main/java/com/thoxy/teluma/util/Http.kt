@@ -63,11 +63,13 @@ object Http {
      * for a compressed response (lists, guides, JSON, images); media (video streams and segments) asks for none,
      * where compression is of no use and some servers get it wrong. Read the body with [body].
      */
-    fun open(url: String, readTimeout: Int = 60_000, headers: Map<String, String>? = null, connectTimeout: Int = 15_000, compressed: Boolean = true): HttpURLConnection {
+    fun open(url: String, readTimeout: Int = 60_000, headers: Map<String, String>? = null, connectTimeout: Int = 15_000, compressed: Boolean = true,
+             /** told the address the answer came from, after the redirects (what its relative addresses are read against) */
+             landed: ((String) -> Unit)? = null): HttpURLConnection {
         val tries = (ctx.get()?.retries ?: 0).coerceAtLeast(0)
         var attempt = 0
         while (true) {
-            try { return openOnce(url, readTimeout, headers, connectTimeout, compressed) } catch (e: IOException) {
+            try { return openOnce(url, readTimeout, headers, connectTimeout, compressed, landed) } catch (e: IOException) {
                 val again = when (e) {
                     is Status -> retryable(e.code)
                     is java.net.ConnectException, is java.net.SocketTimeoutException, is java.net.NoRouteToHostException,
@@ -81,7 +83,7 @@ object Http {
         }
     }
 
-    private fun openOnce(url: String, readTimeout: Int, headers: Map<String, String>?, connectTimeout: Int, compressed: Boolean): HttpURLConnection {
+    private fun openOnce(url: String, readTimeout: Int, headers: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
         var u = url
         repeat(6) {
             // IPv4 first on a name with both kinds of address (a broken IPv6 route would cost the whole timeout)
@@ -91,13 +93,14 @@ object Http {
             c.readTimeout = readTimeout
             c.instanceFollowRedirects = false
             t.host?.let { c.setRequestProperty("Host", it) }
-            c.setRequestProperty("User-Agent", ua())
+            // the request's own user agent (a stream's) set below; the playlist's otherwise
+            if (headers?.keys?.any { it.equals("User-Agent", true) } != true) c.setRequestProperty("User-Agent", ua())
             c.setRequestProperty("Accept", "*/*")
             c.setRequestProperty("Accept-Encoding", if (compressed) ACCEPT_ENCODING else "identity")
             headers?.forEach { (k, v) -> c.setRequestProperty(k, v) }
             val code = c.responseCode
             // not modified: the answer to a conditional request ([ifChanged]), no body
-            if (code == 304) return c
+            if (code == 304) { landed?.invoke(u); return c }
             if (code in 300..399) {
                 val loc = c.getHeaderField("Location") ?: throw IOException("HTTP $code")
                 c.disconnect()
@@ -105,6 +108,7 @@ object Http {
                 return@repeat
             }
             if (code >= 400) { c.disconnect(); throw Status(code, u) }
+            landed?.invoke(u)
             return c
         }
         throw IOException("Too many redirects")

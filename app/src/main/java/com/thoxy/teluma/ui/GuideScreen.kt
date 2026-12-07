@@ -82,6 +82,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     private val railSmall = dp(56)
     private val railBig = dp(220)
     private val groupsW = dp(252)
+    /** the bar that marks the section and the group on screen */
+    private val markP = fill(T.ACCENT)
     private val hint = TextView(act).apply {
         setTextColor(0xFF000000.toInt())
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(14f) * com.thoxy.teluma.util.textScale)
@@ -569,7 +571,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         rail.rowH = dp(40); rail.gap = dp(8)
         rail.padV = 0
         rail.padH = dp(16)
-        rail.radius = dpf(4f)
+        rail.radius = dpf(10f)
         rail.focusPillColor = T.pill(0xFFE0E2E4.toInt())
         rail.checkedPillColor = 0x16FFFFFF
         // the entries centred between the logo (bottom at 52 dp) and Settings: the same space above and below them
@@ -590,7 +592,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 val expanded = state == 2
                 // collapsed: the icons alone, the current section (TV) in white
                 val ix = if (expanded) dpf(28f) else dpf(18f)
-                c.drawIcon(icons[sec.label], ix, r.centerY() - dpf(10f), dpf(20f), if (f) T.onPill(0xFF000000.toInt()) else if (expanded || i == tvIndex) 0xFFFFFFFF.toInt() else 0xFF76787A.toInt())
+                // where we are: the section on screen (TV) has a bar of the theme colour at its left and its icon in that colour
+                val here = i == tvIndex && !f
+                if (here) { markP.color = T.ACCENT; c.round(dpf(4f), r.centerY() - dpf(9f), dpf(7f), r.centerY() + dpf(9f), dpf(1.5f), markP) }
+                c.drawIcon(icons[sec.label], ix, r.centerY() - dpf(10f), dpf(20f), if (f) T.onPill(0xFF000000.toInt()) else if (here) T.ACCENT_LIGHT else if (expanded) 0xFFFFFFFF.toInt() else 0xFF76787A.toInt())
                 if (expanded) c.textAt(act.getString(sec.label), dpf(60f), r.centerY() - dpf(0.5f), if (f) tSF else tS, r.right - dpf(68f))
             }
         }
@@ -634,7 +639,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         groups.setBackgroundColor(if (onVideo) T.ui(0xCC0E1012.toInt()) else EpgGrid.BG)
         groups.padV = 0
         groups.padH = dp(16)
-        groups.radius = dpf(4f)
+        groups.radius = dpf(10f)
         groups.focusPillColor = T.pill(0xFFDEE0E2.toInt())
         groups.checkedPillColor = 0xFF272A2D.toInt()
         groups.anchor = dp(251)
@@ -644,11 +649,15 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         groups.heightOf = { i -> shown.getOrNull(i)?.let { rows.height(it, dpf(38.5f).toInt()) } ?: dpf(38.5f).toInt() }
         groups.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val g = shown[i]
+            // the group shown in the guide: a bar of the theme colour inside the left of its row
+            if (i == groups.checked && !f && !g.isHeader) { markP.color = T.ACCENT; c.round(r.left + dpf(3f), r.centerY() - dpf(8f), r.left + dpf(5.5f), r.centerY() + dpf(8f), dpf(1.25f), markP) }
             if (!rows.drawHeader(c, g, r, f)) {
                 val locked = "g:" + g.key in Repo.locked
                 if (locked) c.drawIcon(icLock, r.right - dpf(28f), r.centerY() - dpf(8f), dpf(16f), if (f) T.onPill(0xFF000000.toInt()) else EpgGrid.GREY)
+                // a locked group keeps its size to itself: the lock takes the count's place
+                val count = if (locked) 0f else rows.drawCount(c, g, r, f)
                 val x = r.left + dpf(12f) + rows.indent(g)
-                c.textAt(g.name, x, r.centerY(), if (f) tGF else tG, r.right - x - dpf(if (locked) 32f else 12f))
+                c.textAt(g.name, x, r.centerY(), if (f) tGF else tG, r.right - x - dpf(if (locked) 32f else 12f) - count)
             }
         }
         // the grid previews the group under the focus (a playlist heading changes nothing)
@@ -691,11 +700,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         private val bg = fill(EpgGrid.BG)
         private val dim = fill(0x94000000.toInt())
         private val tGroup = tp(14f, 0xFFFFFFFF.toInt())
-        private val tTitle = tp(20f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+        private val tTitle = tp(22f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
         private val tTime = tp(14f, EpgGrid.GREY)
         private val tDesc = tp(14f, EpgGrid.GREY)
-        private val bar = fill(0xFFBABABC.toInt())
-        private val barBg = fill(0xFF45474A.toInt())
+        private val barBg = fill(0xFF3A3D41.toInt())
         private val ph = fill(0xFF000000.toInt())
         private val icStar = act.getDrawable(R.drawable.ic_star)
         private val icStarOff = act.getDrawable(R.drawable.ic_star_border)
@@ -706,6 +714,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         private var descLayout: StaticLayout? = null
         private var descText: String? = null
         private var descW = 0
+        private var descLines = 0
         var dimmed = false
             set(v) { if (field != v) { field = v; invalidate() } }
 
@@ -729,6 +738,17 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             if (dimmed) c.drawPath(hole, dim)
         }
 
+        private val tChan = tp(13f, T.ACCENT_LIGHT).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+        private val tNextL = tp(14f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+        private val nextBg = fill(0x14FFFFFF)
+        private val tGroupGrey = tp(13f, EpgGrid.GREY)
+        private val liveBar = fill(0)
+
+        /**
+         * The focused programme, from the top: its channel (number and name, in the theme colour), the title, the times
+         * with the progress of what is on and the minutes left, the description, and at the foot, level with the bottom
+         * of the preview, what comes after it on that channel.
+         */
         private fun details(c: Canvas) {
             val left = dpf(358f)
             val right = width - dpf(24f)
@@ -740,17 +760,24 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             val slot = grid.focusedHour()
             val start = p?.start ?: slot.first
             val stop = p?.stop ?: (slot.last + 1)
-            c.textAt(p?.title ?: act.getString(R.string.g_no_info), left, dpf(32.5f), tTitle, w - dpf(30f))
-            c.drawIcon(if (ch.fav) icStar else icStarOff, width - dpf(42f), dpf(23f), dpf(20f), 0xFFA1A2A3.toInt())
-            val y = dpf(61f)
+            tChan.color = T.ACCENT_LIGHT
+            val chLine = (if (App.prefs.showNumbers) ch.num.toString() + "  ·  " else "") + ch.name
+            c.textAt(chLine, left, dpf(22f), tChan, w / 2)
+            // then its group, in grey ("All channels" and "Favourites" name the channel's own group, as the reference does)
+            val gx = left + minOf(tChan.measureText(chLine), w / 2) + dpf(10f)
+            (if (Repo.multi || group?.special != 0) Repo.groupOf(ch) ?: group else group)?.let { g -> c.textAt("·  " + Repo.groupLabel(g), gx, dpf(22f), tGroupGrey, right - dpf(40f) - gx) }
+            c.textAt(p?.title ?: act.getString(R.string.g_no_info), left, dpf(48f), tTitle, w - dpf(30f))
+            c.drawIcon(if (ch.fav) icStar else icStarOff, width - dpf(42f), dpf(12f), dpf(20f), 0xFFA1A2A3.toInt())
+            val y = dpf(76f)
             val t = (if (Time.startOfDay(start) != Time.startOfDay(now)) Time.day(start) + "  " else "") + Time.hm(start) + " — " + Time.hm(stop)
             c.textAt(t, left, y, tTime, w / 2)
-            var x = left + tTime.measureText(t) + dpf(12f)
+            var x = left + tTime.measureText(t) + dpf(14f)
             val mark = if (p != null) GuideMarks.of(ch.key, p.start, p.stop) else GuideMarks.NONE
             if (start <= now && now < stop) {
-                c.round(x, dpf(60f), x + dpf(40f), dpf(63f), dpf(1.5f), barBg)
-                c.round(x, dpf(60f), x + dpf(40f) * ((now - start).toFloat() / (stop - start).coerceAtLeast(1)).coerceIn(0f, 1f), dpf(63f), dpf(1.5f), bar)
-                x += dpf(52f)
+                liveBar.color = T.ACCENT
+                c.round(x, y - dpf(2f), x + dpf(64f), y + dpf(2f), dpf(2f), barBg)
+                c.round(x, y - dpf(2f), x + dpf(64f) * ((now - start).toFloat() / (stop - start).coerceAtLeast(1)).coerceIn(0f, 1f), y + dpf(2f), dpf(2f), liveBar)
+                x += dpf(76f)
                 val m = act.getString(R.string.minutes, Time.minutes(stop - now))
                 c.textAt(m, x, y, tTime, dpf(100f))
                 x += tTime.measureText(m) + dpf(12f)
@@ -759,15 +786,31 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             if (mark != GuideMarks.NONE) GuideMarks.draw(c, mark, x + dpf(7.5f), y, false, true)
             // a programme that can be watched from the archive carries the catch-up mark
             else if (stop <= now && ch.hasCatchup && stop > now - ch.catchupDays * 86_400_000L) c.drawIcon(icCatchup, x, y - dpf(8f), dpf(16f), 0xFFA1A2A3.toInt())
-            // "All channels" and "Favourites" name the channel's own group, as the reference does
-            (if (Repo.multi || group?.special != 0) Repo.groupOf(ch) ?: group else group)?.let { g -> c.textRight(Repo.groupLabel(g).let { if (tGroup.measureText(it) > w / 2) it.take(48) + "…" else it }, right, y, tGroup) }
+            // what follows, in a soft pill at the foot (the preview's bottom line)
+            val next = if (p != null) Epg.next(ch, p.start) else null
+            val footY = dpf(178f)
+            val descBottom = if (next != null) footY - dpf(22f) else height - dpf(12f)
+            if (next != null) {
+                val lbl = act.getString(R.string.m_next)
+                val tm = Time.hm(next.start)
+                val lw = tNextL.measureText(lbl); val tw = tTime.measureText(tm)
+                val maxW = w - dpf(40f)
+                val titleW = minOf(tDesc.measureText(next.title), maxW - lw - tw - dpf(52f))
+                val pw = dpf(14f) + lw + dpf(12f) + tw + dpf(12f) + titleW + dpf(14f)
+                c.round(left - dpf(2f), footY - dpf(15f), left - dpf(2f) + pw, footY + dpf(15f), dpf(15f), nextBg)
+                var nx = left + dpf(12f)
+                c.textAt(lbl, nx, footY, tNextL, lw + 1f); nx += lw + dpf(12f)
+                c.textAt(tm, nx, footY, tTime, tw + 1f); nx += tw + dpf(12f)
+                c.textAt(next.title, nx, footY, tDesc, titleW)
+            }
             val d = desc
             if (p != null && !d.isNullOrBlank()) {
-                val top = dpf(76f)
-                if (d !== descText || w.toInt() != descW) {
-                    descText = d; descW = w.toInt()
+                val top = dpf(92f)
+                val lines = ((descBottom - top) / tDesc.fontSpacing).toInt().coerceAtLeast(1)
+                if (d !== descText || w.toInt() != descW || lines != descLines) {
+                    descText = d; descW = w.toInt(); descLines = lines
                     descLayout = StaticLayout.Builder.obtain(d, 0, d.length, tDesc, w.toInt().coerceAtLeast(1))
-                        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(((height - top - dpf(12f)) / tDesc.fontSpacing).toInt().coerceAtLeast(1))
+                        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(lines)
                         .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
                 }
                 c.save(); c.translate(left, top); descLayout?.draw(c); c.restore()

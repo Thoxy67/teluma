@@ -11,6 +11,19 @@ object Retry {
     /** account busy (its connection limit reached, often by the stream just left): the panel needs time to free it */
     private val BUSY_MS = longArrayOf(5_000, 10_000, 15_000, 20_000, 30_000)
 
+    /** no answer in time (connect or read timeout): what a panel at its connection limit often does instead of a 458 */
+    fun timeout(t: Throwable?): Boolean {
+        var c = t
+        var n = 0
+        while (c != null && n++ < 12) {
+            if (c is java.net.SocketTimeoutException) return true
+            if (c is androidx.media3.datasource.HttpDataSource.HttpDataSourceException &&
+                c.reason == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT) return true
+            c = c.cause
+        }
+        return false
+    }
+
     /** "max connections reached" / rate limit answers of IPTV panels and proxies */
     fun busy(httpCode: Int) = httpCode == 458 || httpCode == 509 || httpCode == 429 || httpCode == 407 || httpCode == 456
 

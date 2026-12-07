@@ -77,6 +77,8 @@ class SettingsMenu(private val act: MainActivity) {
     fun rootItems(): List<MenuItem> = listOf(
         page(R.string.st_general) { general() },
         page(R.string.playlists_menu) { guarded(p.pinPlaylists) { playlists() } },
+        // Teluma addition
+        page(R.string.link_title) { LinkSettings(act).open() },
         page(R.string.st_epg) { guarded(p.pinEpg) { epg() } },
         // Teluma addition
         page(R.string.sport) { SportSettings(act).open() },
@@ -141,6 +143,8 @@ class SettingsMenu(private val act: MainActivity) {
             // Teluma addition: the playlists from a phone, through a QR code (see PhoneSetup); a TV only, a phone or a
             // tablet is set up on its own screen
             if (act.isTv) MenuItem(s(R.string.ps_phone_setup), s(R.string.ps_phone_setup_sub), keepOpen = true) { act.push(PhoneSetupScreen(act)) } else null,
+            // Teluma addition: the playlists of a linked device, given once accepted there (end-to-end encrypted)
+            MenuItem(s(R.string.link_pl_import), icon = R.drawable.ic_playlist_add, keepOpen = true) { act.importFromLinked() },
             MenuItem(s(R.string.t_update_all), keepOpen = true) { updateAll(Repo.playlists()) },
         ) + (if (all.size < 2) emptyList() else listOf(
             // the reference shows the order rows once there are two playlists
@@ -240,10 +244,17 @@ class SettingsMenu(private val act: MainActivity) {
         val active = pl.id in Repo.activePlaylists().map { it.id }
         val logos = act.resources.getStringArray(R.array.logo_priority)
         val hours = listOf(0, 2, 4, 8, 16, 24, 48, 72, 96, 120, 144)
-        listOf(
+        listOfNotNull(
             MenuItem(s(R.string.t_enable_playlist), keepOpen = true, switch = active) { setEnabled(pl, !active) },
             MenuItem(s(R.string.wz_name), pl.name, keepOpen = true) {
                 act.editText(s(R.string.wz_name), pl.name) { v -> pl.name = v.ifBlank { pl.name }; App.db.updatePlaylist(pl); act.refreshPanels(); if (active) Repo.reload() }
+            },
+            // Teluma addition, linked devices: the account's limit when the provider does not say it (M3U, Stalker; never
+            // Jellyfin, which serves as many streams as wanted)
+            App.prefs.plInt(pl.id, "max_conn_user", 0).takeIf { pl.type != Playlist.TYPE_JELLYFIN }?.let { n ->
+                MenuItem(s(R.string.link_max_conn), (if (n > 0) n.toString() else com.thoxy.teluma.data.Connections.limit(pl).takeIf { it > 0 }?.let { "$it" } ?: "0") + "\n" + s(R.string.link_max_conn_sub), keepOpen = true) {
+                    act.editText(s(R.string.link_max_conn), if (n > 0) n.toString() else "") { v -> App.prefs.plPut(pl.id, "max_conn_user", (v.trim().toIntOrNull() ?: 0).coerceIn(0, 99)); com.thoxy.teluma.feature.link.Link.publish(); act.refreshPanels() }
+                }
             },
         ) + (if (pl.type != Playlist.TYPE_M3U) emptyList() else listOf(
             // an M3U list has its address right under the name; Xtream / Stalker keep theirs in their own page

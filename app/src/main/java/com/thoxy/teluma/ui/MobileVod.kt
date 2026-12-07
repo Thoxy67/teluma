@@ -28,6 +28,7 @@ import com.thoxy.teluma.feature.OnlineMeta
 import com.thoxy.teluma.feature.VodComfort
 import com.thoxy.teluma.player.Playing
 import com.thoxy.teluma.player.VodRef
+import com.thoxy.teluma.util.Ambient
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
@@ -58,7 +59,8 @@ class ArtView(act: MainActivity, private val fade: Boolean = false, private val 
     }
 
     override fun onDraw(c: Canvas) {
-        val b = App.images.get(url, width, height, this, opaque = true)
+        // the faded one is a backdrop: a poster standing in for it becomes a blurred wash of its colours (Ambient)
+        val b = App.images.get(url, width, height, this, opaque = true)?.let { if (fade && Ambient.isPoster(it)) Ambient.of(it) else it }
         if (!fade) { c.save(); c.clipPath(clip) }
         if (b == null) { if (!fade) c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), ph) }
         else {
@@ -168,7 +170,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         }
     }
 
-    private fun card(v: Vod, prog: Map<String, Progress>) = PosterGrid.Item(if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name, v.img,
+    // the year has its own line under the name: not written twice ("Dune (2021)" / "2021")
+    private fun card(v: Vod, prog: Map<String, Progress>) = PosterGrid.Item(if (v.kind == Vod.EPISODE) v.series ?: v.name else Vod.shortName(v.name, v.year), v.img,
         listOfNotNull(v.year, VodHeader.rating(v.rating)).joinToString("  "), prog[v.key]?.fraction?.takeIf { it > 0f } ?: 0f, v,
         badge = if (v.kind == Vod.SERIES && VodComfort.newEpisodes.hasNew(seriesIdOf(v))) act.getString(R.string.v_new_episodes) else null)
 
@@ -322,14 +325,16 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
     private val hero = object : FrameLayout(act) {
         override fun onMeasure(ws: Int, hs: Int) {
             val w = MeasureSpec.getSize(ws)
-            val h = minOf(w * 9 / 16, (act.resources.displayMetrics.heightPixels * (if (act.landscape) 0.42f else 0.36f)).toInt())
+            // a phone held upright gives the picture more of its height: the page opens on the title's artwork
+            val h = if (!act.landscape && !act.isTablet) (act.resources.displayMetrics.heightPixels * 0.44f).toInt().coerceAtMost(w * 5 / 4)
+                else minOf(w * 9 / 16, (act.resources.displayMetrics.heightPixels * (if (act.landscape) 0.42f else 0.36f)).toInt())
             super.onMeasure(ws, MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
         }
     }
     protected val backdrop = ArtView(act, fade = true)
     private val poster = ArtView(act)
     private val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-    protected val titleView = act.text(null, 24f, M.TEXT, bold = true, lines = 3)
+    protected val titleView = act.text(null, 26f, M.TEXT, bold = true, lines = 3)
     protected val meta = act.text(null, 13.5f, M.TEXT2, lines = 3)
     protected val buttons = ActionRow(act)
     protected val plot = act.text(null, 15f, M.TEXT, lines = 0).apply { setLineSpacing(0f, 1.2f) }
@@ -362,7 +367,9 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
         }, FrameLayout.LayoutParams(dp(M.TOUCH), dp(M.TOUCH)).apply { setMargins(dp(8), dp(8), 0, 0) })
         backdrop.url = vod.img
         poster.url = vod.img
-        titleView.text = name
+        // the year is in the line under the title
+        titleView.text = Vod.shortName(name, vod.year)
+        buttons.stretchPrimary = phoneUpright
         meta.text = listOfNotNull(vod.year, VodHeader.rating(vod.rating)).joinToString("  •  ")
         layoutHead()
     }
@@ -375,7 +382,9 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
         head.requestLayout()
     }
 
-    override fun onConfig() { layoutHead(); hero.requestLayout(); placeSide() }
+    override fun onConfig() { layoutHead(); hero.requestLayout(); placeSide(); buttons.stretchPrimary = phoneUpright }
+
+    private val phoneUpright get() = !act.isTablet && !act.landscape
 
     /** puts [views] in the right column on a tablet held sideways, else at the end of the page */
     protected fun placeSide(vararg views: View) {

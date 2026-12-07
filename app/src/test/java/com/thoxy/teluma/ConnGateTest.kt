@@ -16,47 +16,76 @@ class ConnGateTest {
     @Test fun newStreamWaitsForTheOldConnection() {
         val gate = ConnGate(waitMs = 3_000)
         val old = gate.next()
-        gate.opening("panel", old)
+        gate.opening("panel0", old)
         val zap = gate.next()
         val opened = CountDownLatch(1)
         var waited = -1L
-        val t = Thread { waited = gate.opening("panel", zap); opened.countDown() }
+        val t = Thread { waited = gate.opening("panel0", zap); opened.countDown() }
         t.start()
         // still open: the new request is held back
         assertEquals(false, opened.await(200, TimeUnit.MILLISECONDS))
-        gate.closed("panel", old)
+        gate.closed("panel0", old)
         assertTrue(opened.await(2, TimeUnit.SECONDS))
         assertTrue(waited in 150..2_500)
-        assertEquals(1, gate.openTo("panel"))
+        assertEquals(1, gate.openTo("panel0"))
     }
 
     @Test fun sameStreamAndOtherHostsDoNotWait() {
         val gate = ConnGate(waitMs = 5_000)
         val g = gate.next()
-        gate.opening("panel", g)
+        gate.opening("panel1", g)
         // an HLS playlist beside its segment, or another server: at once
-        assertTrue(gate.opening("panel", g) < 100)
+        assertTrue(gate.opening("panel1", g) < 100)
         val g2 = gate.next()
-        assertTrue(gate.opening("cdn", g2) < 100)
-        gate.closed("panel", g); gate.closed("panel", g); gate.closed("cdn", g2)
-        assertEquals(0, gate.openTo("panel"))
+        assertTrue(gate.opening("cdn1", g2) < 100)
+        gate.closed("panel1", g); gate.closed("panel1", g); gate.closed("cdn1", g2)
+        assertEquals(0, gate.openTo("panel1"))
     }
 
     @Test fun anAccountWithRoomDoesNotWait() {
         val gate = ConnGate(waitMs = 1_000)
         val old = gate.next()
-        gate.opening("panel", old)
+        gate.opening("panel2", old)
         // two connections allowed, one in use: the new stream opens beside the old one closing
-        assertTrue(gate.opening("panel", gate.next(wait = false)) < 100)
+        assertTrue(gate.opening("panel2", gate.next(wait = false)) < 100)
         // the next channel of an account with a single connection waits again, for both older ones
-        assertTrue(gate.opening("panel", gate.next()) >= 900)
+        assertTrue(gate.opening("panel2", gate.next()) >= 900)
     }
 
     @Test fun aConnectionThatNeverClosesOnlyDelays() {
         val gate = ConnGate(waitMs = 300)
-        gate.opening("panel", gate.next())
-        val waited = gate.opening("panel", gate.next())
+        gate.opening("panel3", gate.next())
+        val waited = gate.opening("panel3", gate.next())
         assertTrue(waited in 250..2_000)
+    }
+
+    @Test fun anotherPlayerOrARelayClosingIsWaitedFor() {
+        // a player let go (a change of engine): its connection closes a moment later, the new player's first one waits
+        val old = ConnGate(waitMs = 3_000)
+        old.opening("srv", old.next())
+        old.retire()
+        val fresh = ConnGate(waitMs = 3_000)
+        val g = fresh.next()
+        val opened = CountDownLatch(1)
+        Thread { fresh.opening("srv", g); opened.countDown() }.start()
+        assertEquals(false, opened.await(200, TimeUnit.MILLISECONDS))
+        old.closed("srv", 1)
+        assertTrue(opened.await(2, TimeUnit.SECONDS))
+        // the stream's next connections (segments) do not wait for anything of another player
+        old.opening("srv", old.next()); old.retire()
+        assertTrue(fresh.opening("srv", g) < 100)
+        old.closed("srv", 2)
+        // a relay's connection being closed, then closed
+        ConnGate.leaving("relayed")
+        val t0 = System.currentTimeMillis()
+        Thread { Thread.sleep(200); ConnGate.left("relayed") }.start()
+        assertTrue(ConnGate.settle("relayed", 3_000) in 150..2_500)
+        assertTrue(System.currentTimeMillis() - t0 < 2_500)
+        assertTrue(ConnGate.settle("relayed", 3_000) < 100)
+        // what cannot be watched closing (mpv) is given a moment
+        ConnGate.linger("mpv", 300)
+        assertTrue(ConnGate.settle("mpv", 3_000) in 250..1_500)
+        assertTrue(ConnGate.settle("mpv", 3_000) < 100)
     }
 
     @Test fun filmRetries() {

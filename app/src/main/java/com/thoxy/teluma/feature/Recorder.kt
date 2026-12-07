@@ -17,6 +17,7 @@ import com.thoxy.teluma.data.Connections
 import com.thoxy.teluma.data.Db
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.util.Http
 import java.io.File
 import java.io.FileOutputStream
@@ -68,9 +69,8 @@ object Recorder {
     /** Starts now and stops at the end of [p] (+ margin), or after one hour without EPG; [done] runs on the UI thread once started. */
     fun recordNow(ctx: Context, c: Channel, p: Program?, done: () -> Unit) {
         val pl = Repo.playlist ?: return
-        // the account's streams are all taken by other recordings / multiview screens (data/Connections)
-        val limit = Connections.limit(c.pl)
-        if (limit > 0 && Connections.inUse(c.pl) >= limit) { message(Connections.refusal(limit)); return }
+        // the account's streams are all taken by other recordings, multiview screens or the linked devices
+        Repo.playlistOf(c)?.let { cp -> if (!Link.room(cp)) { message(Connections.refusal(Link.limitOf(Link.acct(cp), cp))); return } }
         val app = ctx.applicationContext
         val now = System.currentTimeMillis()
         val stop = (p?.stop ?: (now + 3_600_000L)) + App.prefs.recordAfter * 60_000L
@@ -146,33 +146,25 @@ object Recorder {
     private fun run(ctx: Context, id: Long) {
         val r = App.db.recordings().firstOrNull { it.id == id }
         if (r == null) { synchronized(running) { running.remove(id) }; return }
-        // Teluma addition: an Xtream account allows max_connections streams at once; other recordings and multiview
-        // screens that already take them all leave this one undone, with a message (data/Connections)
+        // Teluma addition: the recording takes its place among its account's streams before it opens (this device's
+        // and the linked devices': feature/link/Link.acquire). Other recordings, multiview screens or devices that take
+        // them all leave this one undone, with a message; the channel playing in this app gives its own place
         val hold = "rec:$id"
-        val limit = Connections.limit(App.db.playlists().firstOrNull { it.id == r.pl })
-        if (!Connections.tryHold(hold, r.pl, limit)) {
+        val pl = App.db.playlists().firstOrNull { it.id == r.pl }
+        val g = Link.acquireBlocking(hold, pl, r.ch, r.title, lost = { stop(id) }, yielded = { message(ctx.getString(R.string.conn_rec_warn)) })
+        if (g != Link.Grant.OK) {
             App.db.updateRecording(id, Db.Recording.FAILED)
             synchronized(running) { running.remove(id) }
             notifyChanged()
-            message(Connections.refusal(limit))
+            message(if (g == Link.Grant.FULL) Connections.refusal(pl?.let { Link.limitOf(Link.acct(it), it) } ?: 0) else ctx.getString(R.string.link_unreachable))
             if (activeCount == 0) ctx.stopService(Intent(ctx, RecordService::class.java))
             return
         }
-        // the channel playing in the app takes one more of them
-        if (limit > 0 && Connections.inUse(r.pl) + 1 > limit && playingFrom(r.pl)) message(ctx.getString(R.string.conn_rec_warn))
-        try { record(ctx, id, r) } finally { Connections.release(hold) }
+        try { record(ctx, id, r) } finally { App.main.post { Link.release(hold) } }
     }
 
     /** Short notice on screen (from any thread; nothing when the app has no window) */
     private fun message(text: String) = App.main.post { android.widget.Toast.makeText(App.app, text, android.widget.Toast.LENGTH_LONG).show() }
-
-    /** Something of playlist [pl] plays in the app now (a channel, or one of its films / episodes). */
-    private fun playingFrom(pl: Long): Boolean {
-        val p = com.thoxy.teluma.ui.MainActivity.current?.playing ?: return false
-        p.channel?.let { return it.pl == pl }
-        val x = App.db.playlists().firstOrNull { it.id == pl }?.xtream ?: return false
-        return p.url.startsWith(x.base + "/")
-    }
 
     /** counts what is written, for the size shown while it records */
     private class Counting(out: OutputStream, var size: Long) : FilterOutputStream(out) {
