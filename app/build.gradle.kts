@@ -18,7 +18,7 @@ val releasePassword = signing("SIGNING_STORE_PASSWORD", "storePassword")
 // image cache, database, M3U/Xtream/XMLTV parsers, HTTP) uses what Android already ships.
 // The version, major.minor.fixes (semantic versioning): a release is the tag v<appVersion>. versionCode comes from it
 // (1.2.3 -> 10203), so it always grows with the version; minor and fixes stay under 100.
-val appVersion = "1.1.4"
+val appVersion = "1.2.0"
 val appVersionCode = appVersion.split('.').map { it.toInt() }.let { (major, minor, fixes) ->
     require(minor < 100 && fixes < 100) { "minor and fixes must stay under 100" }
     major * 10_000 + minor * 100 + fixes
