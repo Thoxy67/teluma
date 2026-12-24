@@ -33,17 +33,17 @@ jobs:
   apk:
     runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
     container:
-      image: node:22-bookworm
+      image: node:24-bookworm
     timeout-minutes: 45
     env:
       ANDROID_HOME: /root/android-sdk
       JAVA_HOME: /root/jdk
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             /root/android-sdk
@@ -51,8 +51,9 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           # fixed key (hashFiles crashes on this runner): bump it when the SDK, JDK or Gradle versions change
-          key: android-37-bt36-jdk21.0.13.1-gradle9.9.1-v1
-          restore-keys: android-
+          # a pull request has caches of its own: what it leaves there never runs in a build that signs
+          key: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}android-37-bt36-jdk21.0.13.1-gradle9.9.1-v1
+          restore-keys: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}android-
 
       - name: JDK 21 and Android SDK
         run: |
