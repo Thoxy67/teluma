@@ -603,7 +603,8 @@ object PhoneSetup {
     @android.annotation.SuppressLint("ApplySharedPref")
     private fun trial(id: Long): Long { trials.edit().putStringSet("trial", trialIds() + id.toString()).commit(); return id }
     private fun noTrial(id: Long) = trials.edit().putStringSet("trial", trialIds() - id.toString()).apply()
-    private fun dropTrial(id: Long) { App.db.deletePlaylist(id); noTrial(id) }
+    /** (0: a changed Jellyfin account, which has none) */
+    private fun dropTrial(id: Long) { if (id == 0L) return; App.db.deletePlaylist(id); noTrial(id) }
 
     /** Off the UI thread, once the app has started: the trial playlists of a check that never ended. */
     fun cleanTrials() {
@@ -616,14 +617,14 @@ object PhoneSetup {
         } finally { applying.unlock() }
     }
 
-    /** Repo.sync, waited for (off the UI thread). */
-    private fun syncNow(pl: Playlist, epg: Boolean = false): Throwable? {
+    /** Repo.sync, waited for (off the UI thread); [from]: the trial playlist whose lists [pl] takes. */
+    private fun syncNow(pl: Playlist, from: Long = 0): Throwable? {
         repeat(3) {
             var waited = 0
             while (Repo.busy && waited < 300) { Thread.sleep(500); waited++ }
             var err: Throwable? = null
             val done = CountDownLatch(1)
-            App.main.post { Repo.sync(pl, epg) { e -> err = e; done.countDown() } }
+            App.main.post { Repo.sync(pl, epg = false, from = from) { e -> err = e; done.countDown() } }
             if (!done.await(20, TimeUnit.MINUTES)) return IllegalStateException(t(R.string.wz_failed_sub))
             // another sync started in between: wait for it and try again
             if (err?.message != t(R.string.sync_running)) return err
@@ -671,7 +672,11 @@ object PhoneSetup {
             return null to t(R.string.jf_sign_in_failed, why)
         }
         val (server, a) = acc
-        val id = trial(App.db.addPlaylist("${a.serverName} · ${a.userName}", Playlist.TYPE_JELLYFIN, server, a.userName, a.pack(), "", Playlist.OPT_VOD))
+        val name = "${a.serverName} · ${a.userName}"
+        // the account of a playlist that is there: its rows hold the playlist's id and cannot be moved to it from a trial. The
+        // server accepted the sign-in, its library is read once, in place
+        if (s.id != null) return Checked(s, Playlist(0, name, Playlist.TYPE_JELLYFIN, server, a.userName, a.pack(), "", "", 0, 0, "", Playlist.OPT_VOD), null) to null
+        val id = trial(App.db.addPlaylist(name, Playlist.TYPE_JELLYFIN, server, a.userName, a.pack(), "", Playlist.OPT_VOD))
         val pl = App.db.playlists().first { it.id == id }
         val e = syncNow(pl)
         if (e != null) { dropTrial(id); return null to (e.message ?: t(R.string.wz_failed_sub)) }
@@ -696,7 +701,7 @@ object PhoneSetup {
             App.main.post { if (Repo.playlist?.id != loadedBefore) Repo.load(App.prefs.playlistId) }
             return 422 to fail(errors)
         }
-        // 2. applied: deletions, new playlists (their scratch copy is kept), changed ones (downloaded again in place)
+        // 2. applied: deletions, new playlists (their scratch copy is kept), changed ones (they take the lists of theirs)
         val kept = parsed.sources.mapNotNull { it.id }.toSet()
         for (p in all) if (p.id !in kept) App.db.deletePlaylist(p.id)
         val ids = HashMap<String, Long>()
@@ -715,7 +720,6 @@ object PhoneSetup {
             } else {
                 ids[s.ref] = old.id
                 if (c != null) {
-                    dropTrial(c.tmp.id)
                     val type = if (c.xtream != null) Playlist.TYPE_XTREAM else old.type
                     App.db.updatePlaylistType(old.id, type)
                     if (c.xtream != null) {
@@ -729,7 +733,10 @@ object PhoneSetup {
                 val fresh = App.db.playlists().first { it.id == old.id }
                 fresh.name = s.name.ifBlank { old.name }; fresh.epg = s.epg
                 App.db.setPlaylistUser(fresh)
-                if (c != null) syncNow(fresh)?.let { e -> errors += s.ref to (e.message ?: t(R.string.wz_failed_sub)) }
+                if (c != null) {
+                    syncNow(fresh, from = c.tmp.id)?.let { e -> errors += s.ref to (e.message ?: t(R.string.wz_failed_sub)) }
+                    dropTrial(c.tmp.id)
+                }
             }
         }
         // 3. order, playlists switched on (a new one becomes the one shown, as with the assistant)
@@ -764,7 +771,7 @@ object PhoneSetup {
                 epgOneByOne(added)
             }
         }, if (finish && h?.wizard == true) 1500L else 0L)
-        if (errors.isNotEmpty()) return 422 to fail(errors) // only a second download of a changed account failing
+        if (errors.isNotEmpty()) return 422 to fail(errors) // only a changed account whose lists could not be put in place
         return 200 to mapOf("ok" to true, "message" to t(if (finish) R.string.ps_done_wizard else R.string.ps_done), "finished" to finish, "results" to results)
     }
 

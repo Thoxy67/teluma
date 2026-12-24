@@ -198,7 +198,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         if (tablet) {
             videoRow.orientation = LinearLayout.HORIZONTAL
             videoRow.gravity = Gravity.CENTER_VERTICAL
-            videoRow.setPadding(dp(16), dp(4), dp(8), dp(8))
+            videoRow.setPaddingRelative(dp(16),dp(4), dp(8), dp(8))
             val share = if (act.landscape) 0.42f else 0.56f
             videoRow.addView(hole, LinearLayout.LayoutParams(0, -2, share))
             videoRow.addView(info, LinearLayout.LayoutParams(0, -2, 1f - share))
@@ -335,6 +335,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         list.padH = dp(8)
         list.radius = dpf(12f)
         list.checkedPillColor = M.SURFACE
+        list.stateOf = { i -> shown.getOrNull(i)?.let { channelState(act, it) } }
         list.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val ch = shown[i]
             val playing = i == list.checked
@@ -559,6 +560,7 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
         progs.gap = dp(2)
         progs.radius = dpf(10f)
         progs.checkedPillColor = M.SURFACE
+        progs.stateOf = { i -> items.getOrNull(i)?.let { programState(act, channel, it) } }
         progs.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val p = items[i]
             val now = Time.now()

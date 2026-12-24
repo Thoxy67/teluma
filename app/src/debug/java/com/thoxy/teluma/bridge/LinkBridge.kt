@@ -35,10 +35,6 @@ interface LinkProbe {
 
 object LinkBridge : LinkProbe {
     private fun f(o: Any?, name: String): Any? = o?.let { try { Inspect.fieldOf(it, name) } catch (_: Throwable) { null } }
-    /** a private property without a backing field (a computed one): its getter */
-    private fun g(o: Any, name: String): Any? = try {
-        o.javaClass.getDeclaredMethod("get" + name.replaceFirstChar { it.uppercase() }).apply { isAccessible = true }.invoke(o)
-    } catch (_: Throwable) { null }
 
     private fun holdJson(h: Any?): Map<String, Any?>? = h?.let {
         linkedMapOf("acct" to f(it, "acct"), "ch" to f(it, "ch"), "title" to f(it, "title"), "id" to (f(it, "id") as? String)?.ifEmpty { null },
@@ -47,15 +43,15 @@ object LinkBridge : LinkProbe {
 
     /** this device's places: the streams it holds (mine) and the ones it is asking for (claims) */
     fun own(): Map<String, Any?> {
-        val mine = (f(Link, "mine") as? Map<*, *>)?.mapKeys { it.key.toString() }?.mapValues { (_, o) -> holdJson(f(o, "hold")) }
-        val claims = (f(Link, "claims") as? Map<*, *>)?.mapKeys { it.key.toString() }?.mapValues { (_, c) -> holdJson(f(c, "hold")) ?: linkedMapOf("acct" to f(c, "acct"), "ch" to f(c, "ch")) }
+        val mine = Link.core.mine.mapValues { (_, o) -> holdJson(o.hold) }
+        val claims = Link.core.claims.entries.associate { (id, c) -> id.toString() to (holdJson(c.hold) ?: linkedMapOf("acct" to c.acct, "ch" to c.ch)) }
         return linkedMapOf("mine" to mine, "claims" to claims)
     }
 
     /** seconds since a monotonic stamp of the link ([LinkClock]), null when never */
     private fun ageS(t: Any?): Long? = (t as? Long)?.takeIf { it != 0L }?.let { LinkClock.since(it) / 1000 }
 
-    private fun ways(): List<LinkTransport> = (f(Link, "ways") as? List<*>)?.filterIsInstance<LinkTransport>().orEmpty()
+    private fun ways(): List<LinkTransport> = Link.core.ways
 
     /** an iroh address text ("<id> relay:<url> <ip:port>..."): the id shortened, the rest only when revealed */
     private fun irohAddr(a: String?, reveal: Boolean): String? = a?.let { if (reveal) it else it.substringBefore(' ').take(10) + "…" + (if (' ' in it) " (+${it.split(' ').size - 1} paths)" else "") }
@@ -69,19 +65,19 @@ object LinkBridge : LinkProbe {
     }
 
     override fun state(reveal: Boolean): Map<String, Any?> {
-        val inbox = f(Link, "inbox") as? LinkInbox
+        val inbox = Link.core.inbox
         return linkedMapOf(
             "enabled" to Link.enabled, "code" to if (reveal) Link.code else Mask.hide(Link.code), "id" to Link.deviceId, "name" to Link.deviceName, "tv" to Link.isTv,
             "nostrOn" to Link.nostrOn, "irohOn" to Link.irohOn, "relays" to "${Link.relays}/${Link.relaysTotal} (need ${Link.relaysNeeded})",
             "relayList" to com.thoxy.teluma.feature.link.Nostr.list(Link.relayList), "ways" to waysJson(reveal),
-            "reachable" to g(Link, "reachable"), "ready" to g(Link, "ready"), "allLinked" to g(Link, "allLinked"), "why" to Link.whyUnreachable()?.let { "${it.first}/${it.second} relays" },
-            "inbox" to inbox?.let { i -> LinkInbox.Verdict.entries.associate { it.name.lowercase() to i.tally[it.ordinal] } },
+            "reachable" to Link.core.reachable, "ready" to Link.core.ready, "allLinked" to Link.core.allLinked, "why" to Link.whyUnreachable()?.let { "${it.first}/${it.second} relays" },
+            "inbox" to LinkInbox.Verdict.entries.associate { it.name.lowercase() to inbox.tally[it.ordinal] },
             "lanPort" to com.thoxy.teluma.feature.link.LinkLan.port.takeIf { it > 0 }, "watched" to Link.watched.takeIf { it },
             "own" to own(),
             "peers" to Link.peers.values.map { p ->
                 linkedMapOf("id" to p.id, "name" to p.name, "online" to p.online, "holding" to p.holding, "onLan" to p.onLan.takeIf { it }, "tv" to p.tv.takeIf { it },
                     "seenS" to ageS(p.seen), "statusS" to ageS(p.statusAt), "ackedS" to ageS(p.ackedAt), "hearsUsS" to ageS(p.hearsUsAt), "lanSeenS" to ageS(p.lanSeen),
-                    "acks" to f(p, "acks"), "proven" to inbox?.proven(p.id, f(p, "stS") as? String),
+                    "acks" to f(p, "acks"), "proven" to inbox.proven(p.id, f(p, "stS") as? String),
                     "via" to p.via, "addrs" to p.addrs.mapValues { (k, v) -> if (k == "iroh") irohAddr(v, reveal) else v }.ifEmpty { null },
                     "holds" to p.holds.map { holdJson(it) }.ifEmpty { null },
                     "limits" to p.limits.mapValues { "${it.value.first}${if (it.value.second) " (by hand)" else ""}" }.ifEmpty { null },

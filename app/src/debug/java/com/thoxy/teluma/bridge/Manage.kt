@@ -76,7 +76,8 @@ object Manage {
             "l" -> e.putLong(k, num().toLong())
             "f" -> e.putFloat(k, num().toFloat())
             "set" -> e.putStringSet(k, (v as? List<*>)?.map { it.toString() }?.toSet() ?: v.toString().split(',').toSet())
-            else -> e.putString(k, v.toString())
+            "s" -> e.putString(k, v.toString())
+            else -> throw Bridge.Fail("bad_value", "type is one of b i l f s set, not '$t'")
         }
         e.commit()
     }
@@ -96,9 +97,29 @@ object Manage {
         }
     }
 
+    /** The device's secrets as they are now, whatever they are called where they show: what the network's answers never hold ([Mask.all]). */
+    private fun secrets(): List<String> {
+        val out = ArrayList<String>()
+        for (p in Repo.playlists()) {
+            out += p.pass
+            // a portal's options and a server's sign-in are several values packed in one
+            out += p.pass.split(Regex("[^A-Za-z0-9]+")).filter { it.length >= 8 }
+            if (p.type != Playlist.TYPE_JELLYFIN) out += p.user
+            com.thoxy.teluma.feature.link.Slots.credentials(p.url, p.user, p.pass)?.let { out += it.first; out += it.second }
+        }
+        for (s in com.thoxy.teluma.feature.NetStorage.all()) { out += s.password; out += s.user }
+        for (name in listOf("teluma", "teluma_custom")) for ((k, v) in store(name).all) if (v is String && Mask.isSecretKey(k)) out += v
+        out += com.thoxy.teluma.data.Secrets.text("link_code")
+        com.thoxy.teluma.feature.link.Link.code?.let { out += com.thoxy.teluma.feature.link.Link.display(it) }
+        return out
+    }
+
     fun register() {
+        Bridge.secrets = ::secrets
         Bridge.command("pref.get", "raw prefs: one key, or those starting with prefix (store 'teluma' by default; 'teluma_custom' holds channel/group options)",
             arg("key", "string", "a key"), arg("prefix", "string", "keys starting with it"), arg("store", "string", "teluma|teluma_custom"), arg("reveal", "bool", "secrets in clear (adb only)")) { r ->
+            // the other stores hold the network storage's passwords and this device's keys
+            if (!r.trusted && r.str("store") !in setOf(null, "teluma", "teluma_custom")) throw Bridge.Fail("adb_only", "that store is only read over adb")
             val all = store(r.str("store")).all
             val k = r.str("key")
             if (k != null) linkedMapOf("key" to k, "v" to Mask.pref(k, all[k].let { if (it is Set<*>) it.toList() else it }, r.reveal), "set" to all.containsKey(k))
@@ -321,6 +342,8 @@ object Manage {
             val keep = store("teluma").all.filterKeys { it == "terms_v" || it == "link_id" }
             store("teluma").edit().clear().commit(); store("teluma_custom").edit().clear().commit()
             for ((k, v) in keep) setPref(null, k, v, null)
+            // (kept in a file of their own, Secrets)
+            App.main.post { com.thoxy.teluma.feature.link.Link.leave() }
             out["reset"] = true
         }
         (cfg["prefs"] as? Map<String, Any?>)?.let { m -> for ((k, v) in m) setPref(null, k, v, null); out["prefs"] = m.size }

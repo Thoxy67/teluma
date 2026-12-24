@@ -186,14 +186,29 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
     }
 }
 
+/** Tells a file whose bytes stop before the length its server announced; twice at the same place, that is all there is. */
+class ShortEnd {
+    private var last = -1L
+    @Synchronized fun cut(at: Long, until: Long): Boolean {
+        if (until - at < SLACK || last >= 0 && kotlin.math.abs(at - last) < SLACK) return false
+        last = at
+        return true
+    }
+    private companion object { /** a few bytes missing at the end change nothing to the film */ const val SLACK = 65_536L }
+}
+
 /** [upstream] behind a [ConnGate]: the generation is the one of the stream the data source was made for. */
 @OptIn(UnstableApi::class)
 class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int,
-                      private val endless: (DataSpec) -> Boolean = { false }, private val answered: ((String, Map<String, List<String>>) -> Unit)? = null) : DataSource, ConnGate.Abortable {
-    /** [endless]: the length the server gives for that request means nothing (a live stream); [answered]: address and headers of each answer */
+                      private val endless: (DataSpec) -> Boolean = { false }, private val answered: ((String, Map<String, List<String>>) -> Unit)? = null,
+                      private val whole: ((DataSpec) -> ShortEnd?)? = null) : DataSource, ConnGate.Abortable {
+    /**
+     * [endless]: the length the server gives for that request means nothing (a live stream); [answered]: address and
+     * headers of each answer; [whole]: the request is for a file that must come to its last byte, and what watches it
+     */
     class Factory(private val upstream: DataSource.Factory, private val gate: ConnGate, private val endless: (DataSpec) -> Boolean = { false },
-                  private val answered: ((String, Map<String, List<String>>) -> Unit)? = null) : DataSource.Factory {
-        override fun createDataSource(): DataSource = GatedDataSource(upstream.createDataSource(), gate, gate.generation, endless, answered)
+                  private val answered: ((String, Map<String, List<String>>) -> Unit)? = null, private val whole: ((DataSpec) -> ShortEnd?)? = null) : DataSource.Factory {
+        override fun createDataSource(): DataSource = GatedDataSource(upstream.createDataSource(), gate, gate.generation, endless, answered, whole)
     }
 
     /** cut by the gate ([abort]): its stream was left, it opens nothing any more */
@@ -202,6 +217,10 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
     private var host: String? = null
     /** this connection in the debug build's request log ([netLog]) */
     private var logged: Any? = null
+    /** a film's file: where the next byte is, and where the server said the last one is (-1: it did not) */
+    private var at = 0L
+    private var until = -1L
+    private var short: ShortEnd? = null
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
@@ -219,6 +238,8 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
             ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}")
             netLog.answered(logged, 200, (upstream.uri ?: dataSpec.uri).toString(), -1)
             if (h != null) answered?.invoke((upstream.uri ?: dataSpec.uri).toString(), upstream.responseHeaders)
+            short = if (h != null && length > 0) whole?.invoke(dataSpec) else null
+            at = dataSpec.position; until = at + length
             if (h != null && endless(dataSpec)) androidx.media3.common.C.LENGTH_UNSET.toLong() else length
         } catch (e: Exception) {
             (e as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.let { netLog.answered(logged, it.responseCode, dataSpec.uri.toString(), -1) }
@@ -227,7 +248,13 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
         }
     }
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = upstream.read(buffer, offset, length).also { if (it > 0) netLog.read(logged, it) }
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val n = upstream.read(buffer, offset, length)
+        if (n > 0) { at += n; netLog.read(logged, n) }
+        // fewer bytes than the server announced: a connection cut, not the end of the film. The loader asks for the rest
+        else if (n < 0 && short?.cut(at, until) == true) throw java.io.IOException("the server closed at $at of $until")
+        return n
+    }
     override fun getUri() = upstream.uri
     override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 

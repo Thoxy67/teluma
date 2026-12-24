@@ -61,7 +61,20 @@ object Bridge {
         return Json.write(handleValue(parsed, trusted, t0))
     }
 
-    fun handleValue(v: Any?, trusted: Boolean, t0: Long = System.nanoTime()): Any? = when (v) {
+    /**
+     * The commands that read anything as it is stored (SQL can spell a password in hexadecimal, a file can be the
+     * preferences themselves): no masking of their answers would be sure, so they are left to the adb path.
+     */
+    val RAW = setOf("db.query", "files", "inspect", "invoke")
+
+    /** the device's secrets as they are now ([Manage] gives them) */
+    @Volatile var secrets: () -> Collection<String> = { emptyList() }
+
+    /** What the network mode answers holds no secret, whatever the command and the names it gives things. */
+    fun handleValue(v: Any?, trusted: Boolean, t0: Long = System.nanoTime()): Any? =
+        answer(v, trusted, t0).let { if (trusted) it else Mask.all(it, secrets()) }
+
+    private fun answer(v: Any?, trusted: Boolean, t0: Long): Any? = when (v) {
         is List<*> -> mapOf("ok" to true, "r" to batch(v, trusted, stop = false), "ms" to ms(t0))
         is Map<*, *> -> if (v["jsonrpc"] != null) rpc(v, trusted) else one(v, trusted, t0)
         else -> fail(Fail("bad_request", "expected an object or an array", "{\"cmd\":\"state\"}"), t0)
@@ -105,6 +118,7 @@ object Bridge {
 
     fun call(r: Req): Any? {
         val c = commands[r.cmd] ?: throw Fail("unknown_cmd", "no command '${r.cmd}'", nearest(r.cmd)?.let { "did you mean '$it'? (help lists all)" } ?: "help lists the commands")
+        if (!r.trusted && r.cmd in RAW) throw Fail("adb_only", "'${r.cmd}' reads what is stored as it is: only over adb", "adb forward, or state / pref.get")
         for (a in c.args) if (a.required && !r.has(a.name)) throw Fail("bad_args", "'${c.name}' needs '${a.name}' (${a.type}): ${a.help}", "help ${c.name}")
         return c.run(r)
     }

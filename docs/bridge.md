@@ -40,7 +40,7 @@ keeps it; `-p PACKAGE` (or `package` in MCP calls, `TELUMA_PKG`) targets another
 | `adb forward tcp:N localabstract:teluma_bridge_<pkg>` (default) | only uid shell (adb), root and the app: the peer uid of the Unix socket is checked; no token | `reveal: true` shows them |
 | `adb shell content call --uri content://<pkg>.bridge --method rpc --arg '<json>'` | adb / root / the app (calling uid checked) | `reveal` allowed |
 | `adb shell am broadcast -a com.thoxy.teluma.BRIDGE -p <pkg> --es cmd '<json>'` | senders holding DUMP (shell, system); answer in the result data and logcat `TelumaBridge` | `reveal` allowed |
-| network mode: TCP 8765 on every interface | opt-in over adb only (`bridge.network {on:true, minutes}`), a random 144-bit token per start (Bearer header or `?token=`), shown in a toast and in the answer; switches itself off after its minutes | always masked |
+| network mode: TCP 8765 on every interface | opt-in over adb only (`bridge.network {on:true, minutes}`), a random 144-bit token per start (Bearer header or `?token=`), shown in a toast and in the answer; switches itself off after its minutes | always masked, in whole answers; `db.query`, `files`, `inspect`, `invoke` and the other pref stores are refused (`adb_only`) |
 
 - **Release builds contain none of it**: the code is in `app/src/debug/`, its components in the debug manifest. After
   every `assembleRelease` (CI too) `checkReleaseHasNoBridge` scans the APKs' dex and manifest and fails on any trace.

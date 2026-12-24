@@ -9,23 +9,29 @@ import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Game
 import com.thoxy.teluma.data.GameMatch
+import com.thoxy.teluma.data.League
+import com.thoxy.teluma.data.Leagues
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.SportDetect
 import com.thoxy.teluma.feature.Board
 import com.thoxy.teluma.feature.BoardGame
+import com.thoxy.teluma.feature.EventChannels
+import com.thoxy.teluma.feature.SportAlerts
+import com.thoxy.teluma.feature.SportEvent
 import com.thoxy.teluma.feature.SportGuide
 import com.thoxy.teluma.feature.SportPrefs
 import com.thoxy.teluma.feature.SportProg
 import com.thoxy.teluma.feature.SportScores
+import com.thoxy.teluma.feature.Team
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.visible
 
 /**
  * Sport of the touch interface: the categories of the TV section as a button and its page, a pane on tablets held
- * sideways (All, My teams, the scores of yesterday,
- * today and tomorrow, each sport), its rows as lists under their headings. Tap watches a game on now or reminds of
- * one to come; long press opens its sheet (other channels, follow a team).
+ * sideways (All, My teams, the scores of yesterday, today and the coming week, the tables, each sport), its rows as
+ * lists under their headings. Tap watches a programme on now or reminds of one to come, and opens the page of a game
+ * ([openGame]) that no channel surely shows now; long press opens its sheet (that page, other channels, follow a team).
  */
 class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.string.sport), Section.SPORT) {
     private val catSource = object : CategorySource {
@@ -69,6 +75,7 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
     private fun reload() {
         val g = ++gen
         SportGuide.find { l -> if (g == gen || guide == null) { guide = l; buildCats(); show() } }
+        EventChannels.find { buildCats(); show() }
         if (!SportPrefs.scores) { boards.clear(); return }
         val c = current
         val days = listOfNotNull(0, c?.takeIf { it.kind == DAY }?.day, (-1).takeIf { c?.kind == MINE }, 1.takeIf { c?.kind == MINE }).distinct()
@@ -80,11 +87,10 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
         l += Cat(ALL, act.getString(R.string.sp_all))
         if (SportPrefs.teams.isNotEmpty()) l += Cat(MINE, act.getString(R.string.sp_my_teams))
         if (SportPrefs.scores) {
-            l += Cat(DAY, act.getString(R.string.sp_scores_yesterday), day = -1)
-            l += Cat(DAY, act.getString(R.string.sp_scores_today), day = 0)
-            l += Cat(DAY, act.getString(R.string.sp_scores_tomorrow), day = 1)
+            for (d in listOf(0) + SportScores.DAYS.filter { it != 0 }) l += Cat(DAY, dayName(act, d), day = d)
+            if (tableLeagues().isNotEmpty()) l += Cat(TABLES, act.getString(R.string.sp_tables))
         }
-        val present = guide.orEmpty().map { it.sport }.toSet()
+        val present = guide.orEmpty().map { it.sport }.toSet() + EventChannels.list.map { it.sport }
         for (s in SportDetect.SPORTS) if (s in present) l += Cat(SPORT, sportName(act, s), sport = s)
         val keep = current?.id
         cats = l
@@ -119,25 +125,31 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
                 section(R.string.sp_my_teams, progs.filter { it.mine })
                 section(R.string.sp_live, progs.filter { it.p.isNow(now) })
                 section(R.string.sp_later, progs.filter { it.p.start > now })
+                section(R.string.sp_events, EventChannels.list)
             }
             MINE -> {
                 emptyText = R.string.sp_empty_mine
                 section(R.string.sp_in_guide, progs.filter { it.mine })
+                section(R.string.sp_events, EventChannels.list.filter { it.mine })
                 (boards[0] ?: boards.values.firstNotNullOfOrNull { it })?.let { b -> section(R.string.sp_scores, b.mine.sortedWith(compareBy({ if (it.game.live) 0 else if (it.game.state == Game.PRE) 1 else 2 }, { it.game.start }))) }
+                if (SportPrefs.scores) section(R.string.sp_team_pages, SportPrefs.teams.filter { it.id.isNotEmpty() })
             }
             DAY -> {
                 emptyText = if (!boards.containsKey(c.day)) R.string.sp_loading else R.string.sp_empty_scores
                 boards[c.day]?.let { b ->
-                    section(R.string.sp_my_teams, b.mine.filter { it.day == c.day })
-                    for ((l, games) in b.leagues) section(leagueName(act, l), games)
+                    for ((label, games) in dayRows(act, b, c.day)) section(label, games)
                     if (b.failed && b.leagues.isEmpty()) emptyText = R.string.sp_scores_failed
                 }
             }
-            SPORT -> progs.filter { it.sport == c.sport }.groupBy { it.league }.entries.sortedBy { e -> e.value.minOf { it.p.start } }.forEach { (l, items) ->
-                section(l?.let { leagueName(act, it) } ?: sportName(act, c.sport!!), items.sortedWith(compareBy({ !it.mine }, { !it.p.isNow(now) }, { it.p.start })))
+            TABLES -> for ((sport, l) in tableLeagues()) section(sportName(act, sport), l)
+            SPORT -> {
+                progs.filter { it.sport == c.sport }.groupBy { it.league }.entries.sortedBy { e -> e.value.minOf { it.p.start } }.forEach { (l, items) ->
+                    section(l?.let { leagueName(act, it) } ?: sportName(act, c.sport!!), items.sortedWith(compareBy({ !it.mine }, { !it.p.isNow(now) }, { it.p.start })))
+                }
+                section(R.string.sp_events, EventChannels.list.filter { it.sport == c.sport })
             }
         }
-        if (g == null && c.kind != DAY) emptyText = R.string.sp_loading
+        if (g == null && c.kind != DAY && c.kind != TABLES) emptyText = R.string.sp_loading
         list.rows = rowsOf
         empty.text = act.getString(emptyText)
         empty.visible(list.rows.isEmpty())
@@ -156,11 +168,15 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
                 it.channel.logo, wideImg = true, progress = if (it.p.isNow(now)) it.p.progress(now) else -1f, mark = if (it.mine) R.drawable.ic_star else 0, tag = it)
             is BoardGame -> {
                 val g = it.game
-                val time = if (g.state == Game.PRE) (if (g.timeValid && !g.allDay) Time.day(g.start) + " " + Time.hm(g.start) else Time.day(g.start)) else g.status ?: ""
+                val time = gameStatus(act, it)
                 val sure = it.channels.filter { ch -> ch.seen == GameMatch.SURE }.map { ch -> ch.channel.name }
                 MobileRows.Row(gameTitle(it), listOfNotNull(time, leagueName(act, it.league), sure.take(2).joinToString(", ").ifEmpty { null }).joinToString("  ·  "),
-                    it.channels.firstOrNull()?.channel?.logo, icon = R.drawable.ic_sport_outline, wideImg = true, mark = if (g.live) R.drawable.ic_live else 0, dim = g.state == Game.POST, tag = it)
+                    com.thoxy.teluma.data.Espn.small(sides(it)?.first?.logo) ?: it.channels.firstOrNull()?.channel?.logo, icon = R.drawable.ic_sport_outline, wideImg = true, mark = if (g.live) R.drawable.ic_live else 0, dim = g.state == Game.POST, tag = it)
             }
+            is SportEvent -> MobileRows.Row(it.title, listOfNotNull(it.channels.take(2).joinToString(", ") { c -> c.name }, it.league?.let { l -> leagueName(act, l) }).joinToString("  ·  "),
+                it.channel.logo, icon = R.drawable.ic_sport_outline, wideImg = true, mark = if (it.mine) R.drawable.ic_star else 0, tag = it)
+            is Team -> MobileRows.Row(it.name, null, com.thoxy.teluma.data.Espn.small(SportScores.logoOf(it)), icon = R.drawable.ic_star, wideImg = true, tag = it)
+            is League -> MobileRows.Row(leagueName(act, it), icon = R.drawable.ic_view_list, tag = it)
             else -> continue
         }
     }
@@ -168,15 +184,11 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
     private fun open(item: Any) {
         val now = Time.now()
         when (item) {
+            is SportEvent -> watch(item.channel)
             is SportProg -> if (item.p.isNow(now)) watch(item.channel) else if (item.p.start > now) act.toggleReminder(item.channel, item.p) else act.programSheet(item.channel, item.p, Repo.groupOf(item.channel))
-            is BoardGame -> {
-                val best = item.channels.firstOrNull()
-                when {
-                    best == null -> act.toast(act.getString(R.string.sp_no_channel_long))
-                    best.prog != null && best.prog.start > now -> act.toggleReminder(best.channel, best.prog)
-                    else -> watch(best.channel)
-                }
-            }
+            is BoardGame -> if (surelyOn(item, now)) watch(item.channels.first().channel) else act.openGame(item)
+            is Team -> act.openTeam(item)
+            is League -> act.openTables(item)
         }
     }
 
@@ -189,10 +201,13 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
                 if (item.channels.size < 2 || !item.p.isNow(now)) { act.programSheet(item.channel, item.p, Repo.groupOf(item.channel)); return }
                 SidePanel(act, item.p.title, item.channels.map { o -> MenuItem(act.getString(R.string.sp_watch_on, o.name), icon = R.drawable.ic_play_arrow) { watch(o) } }).show()
             }
+            is SportEvent -> SidePanel(act, item.title, item.channels.map { o -> MenuItem(act.getString(R.string.sp_watch_on, o.name), icon = R.drawable.ic_play_arrow) { watch(o) } }).show()
             is BoardGame -> {
                 val l = ArrayList<MenuItem>()
+                l += MenuItem(act.getString(R.string.sp_game_page), icon = R.drawable.ic_info) { act.openGame(item) }
+                if (item.secret) l += MenuItem(act.getString(R.string.sp_show_score), icon = R.drawable.ic_visibility) { BoardGame.shown += item.game.id; show() }
                 item.channels.firstOrNull { it.prog != null && it.prog.start > now }?.let { c -> l += MenuItem(act.getString(R.string.g_remind), icon = R.drawable.ic_bell) { act.toggleReminder(c.channel, c.prog!!) } }
-                for (c in item.channels) l += MenuItem(act.getString(R.string.sp_watch_on, c.channel.name), icon = R.drawable.ic_play_arrow) { watch(c.channel) }
+                for (c in item.channels) l += MenuItem(act.getString(R.string.sp_watch_on, c.channel.name), icon = R.drawable.ic_play_arrow) { act.watchFor(item, c) }
                 val ss = sides(item)?.toList() ?: listOfNotNull(item.game.home, item.game.away)
                 if (ss.isNotEmpty()) l += MenuItem(act.getString(R.string.sp_my_teams), enabled = false, header = true)
                 for (s in ss) {
@@ -200,11 +215,14 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
                     l += MenuItem(act.getString(if (on) R.string.sp_unfollow else R.string.sp_follow, s.name), icon = if (on) R.drawable.ic_star else R.drawable.ic_star_border) {
                         val now2 = SportPrefs.toggleFollow(item.game.league, s)
                         act.toast(act.getString(if (now2) R.string.sp_followed else R.string.sp_unfollowed, s.name))
-                        SportGuide.clear(); buildCats(); reload()
+                        SportGuide.clear(); SportAlerts.changed(); buildCats(); reload()
                     }
+                    if (on && s.id != null) l += MenuItem(act.getString(R.string.sp_team_page, s.name), icon = R.drawable.ic_calendar) { act.openTeam(Team(Leagues.family(item.game.league), s.id, s.name, item.game.league), s.logo) }
                 }
                 SidePanel(act, gameTitle(item), l).show()
             }
+            is Team -> act.openTeam(item)
+            is League -> act.openTables(item)
         }
     }
 
@@ -213,5 +231,6 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
         const val MINE = 1
         const val DAY = 2
         const val SPORT = 3
+        const val TABLES = 4
     }
 }

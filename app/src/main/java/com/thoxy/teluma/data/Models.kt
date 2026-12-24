@@ -52,6 +52,14 @@ class Playlist(
     }
 }
 
+/** The categories a panel lists a channel or a title in beside the first one, as the "also" column keeps them. */
+internal object Also {
+    /** the ASCII unit separator: no category name holds one */
+    private const val SEP = '\u001F'
+    fun pack(groups: List<String>): String? = if (groups.isEmpty()) null else groups.joinToString(SEP.toString())
+    fun unpack(s: String?): List<String> = if (s.isNullOrEmpty()) emptyList() else s.split(SEP)
+}
+
 class Channel(
     val id: Long,
     val num: Int,
@@ -70,9 +78,11 @@ class Channel(
     stored: String?,
     /** tvg-name of an M3U channel: the guide matches it before [name] (often decorated: "FR | TF1 FHD") */
     val tvgName: String? = null,
+    /** the other categories the panel lists it in, after [group]; none once it was moved to a group by hand */
+    var also: List<String> = emptyList(),
 ) {
     /** headers, DRM, manifest type and tvg-shift the playlist gives the channel */
-    val opts: StreamOpts? = StreamOpts.decode(stored)
+    var opts: StreamOpts? = StreamOpts.decode(stored); private set
     val ua: String? get() = opts?.userAgent
     @JvmField var fav = false
     /** id of the playlist it comes from (several playlists can be on at once) */
@@ -84,6 +94,14 @@ class Channel(
     /** minutes added to the programme times (channel options, else group options) */
     @JvmField var epgOffset = 0
     val hasCatchup get() = catchupDays > 0 && catchup != null
+    /** every group it is in, the one it is filed under first */
+    val groups: List<String> get() = if (also.isEmpty()) listOf(group) else listOf(group) + also
+    /** one of its groups at least is [test] */
+    inline fun anyGroup(test: (String) -> Boolean): Boolean = test(group) || also.any(test)
+
+    /** The channel as the playlist gives it, once more: what the user's options change of one is not in the other. */
+    fun fresh() = Channel(id, num, origName, playlistLogo, group, url, epg, catchup, catchupDays, catchupSrc, sid, key, null, tvgName, also)
+        .also { it.opts = opts; it.pl = pl }
     /** the same channel of the same playlist, whichever read of the lists each comes from ([key] alone may be in two playlists) */
     fun same(o: Channel?) = o != null && (o === this || o.key == key && o.pl == pl)
 }
@@ -129,8 +147,12 @@ class Vod(
     val series: String?,
     val season: Int,
     val episode: Int,
+    /** the other categories the panel lists it in, after [group] */
+    val also: List<String> = emptyList(),
 ) {
     val key get() = "v:" + (sid ?: url ?: name)
+    /** every category it is in, the first one first */
+    val groups: List<String> get() = if (also.isEmpty()) listOf(group) else listOf(group) + also
     /** playlist it comes from */
     @JvmField var pl = 0L
 

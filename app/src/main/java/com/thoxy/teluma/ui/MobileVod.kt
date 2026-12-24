@@ -34,11 +34,12 @@ import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.visible
 
 /** An image drawn center-cropped (poster, backdrop, episode picture), optionally faded into the background. */
 @SuppressLint("ViewConstructor")
-class ArtView(act: MainActivity, private val fade: Boolean = false, private val radius: Float = 10f) : View(act) {
+class ArtView(act: MainActivity, private val fade: Boolean = false, private val radius: Float = 10f) : com.thoxy.teluma.util.DrawnView(act) {
     var url: String? = null
         set(v) { if (field != v) { field = v; invalidate() } }
     /** a progress line at the bottom (episodes, films being watched); < 0 = none */
@@ -68,7 +69,7 @@ class ArtView(act: MainActivity, private val fade: Boolean = false, private val 
             val sw = (width / s).toInt(); val sh = (height / s).toInt()
             src.set((b.width - sw) / 2, (b.height - sh) / 2, (b.width + sw) / 2, (b.height + sh) / 2)
             dst.set(0f, 0f, width.toFloat(), height.toFloat())
-            c.drawBitmap(b, src, dst, p)
+            c.picture(b, src, dst, p)
         }
         if (progress >= 0f) {
             c.drawRect(0f, height - dpf(4f), width.toFloat(), height.toFloat(), barBg)
@@ -211,7 +212,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 null -> {
                     val p = pls.firstOrNull { it.id == cat.pl } ?: pls.first()
                     val order = Repo.vodCategories(p, kind).withIndex().associate { it.value.first to it.index }
-                    App.db.vods(p.id, kind, null).filter { it.group in order }.sortedBy { order[it.group] }
+                    // a title of several categories is there once, in the first one shown
+                    App.db.vods(p.id, kind, null).mapNotNull { v -> v.groups.firstNotNullOfOrNull { order[it] }?.let { v to it } }.sortedBy { it.second }.map { it.first }
                 }
                 else -> App.db.vods(cat.pl.takeIf { it != 0L } ?: pls.first().id, kind, cat.id)
             }
@@ -363,7 +365,7 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
         // the back arrow over the backdrop
         root.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back)) { act.goBack() }.apply {
             background = M.ripple(M.round(0x66000000, 24f), 24f)
-        }, FrameLayout.LayoutParams(dp(M.TOUCH), dp(M.TOUCH)).apply { setMargins(dp(8), dp(8), 0, 0) })
+        }, FrameLayout.LayoutParams(dp(M.TOUCH), dp(M.TOUCH)).apply { marginStart = dp(8); topMargin = dp(8) })
         backdrop.url = vod.img
         poster.url = vod.img
         // the year is in the line under the title

@@ -126,3 +126,25 @@ class StallWatch(private val frozenMs: Long = 10_000, private val loadingMs: Lon
         return false
     }
 }
+
+/**
+ * Tells a picture that stands still while mpv goes on, from what mpv counts: over a stretch of the stream, as many
+ * pictures as its rate gives, less those said dropped, came on screen. Asked about once a second.
+ */
+class FrameWatch {
+    private var shownAt = 0L
+    private var askedAt = -1L
+    private var pos = 0L
+    private var dropped = 0L
+
+    /** how long no picture came (ms); [fps] 0 = not stated: nothing can be said */
+    fun look(now: Long, pos: Long, fps: Double, dropped: Long): Long {
+        val gone = pos - this.pos
+        val missed = dropped - this.dropped
+        // not asked for a while (paused, hidden, loading), a seek, another stream: the count starts again
+        val again = askedAt < 0 || now - askedAt > 3_000 || gone < 0 || missed < 0 || gone > 10_000
+        if (again || fps < 10 || gone * fps / 1000 - missed > 0.5) shownAt = now
+        askedAt = now; this.pos = pos; this.dropped = dropped
+        return now - shownAt
+    }
+}

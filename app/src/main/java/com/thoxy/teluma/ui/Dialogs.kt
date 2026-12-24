@@ -79,15 +79,15 @@ fun MainActivity.confirm(title: String, message: String?, positive: String? = nu
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(8f) }
-        setPadding(dp(24), dp(18), dpf(15.5f).toInt(), dp(12))
+        setPaddingRelative(dp(24), dp(18), dpf(15.5f).toInt(), dp(12))
         // a card without a title (the reference's "allow access to all files") shows the message alone
         if (title.isNotEmpty()) addView(text(title, 20f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) })
         // under a title the message takes at least 48 dp (a one-line message leaves room, as on the reference)
-        if (!message.isNullOrEmpty()) addView(text(message, 16f, 0xFFA7A8A9.toInt()).apply { if (title.isNotEmpty()) minHeight = dp(48) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (title.isNotEmpty()) dp(8) else 0; rightMargin = dpf(8.5f).toInt() })
+        if (!message.isNullOrEmpty()) addView(text(message, 16f, 0xFFA7A8A9.toInt()).apply { if (title.isNotEmpty()) minHeight = dp(48) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (title.isNotEmpty()) dp(8) else 0; marginEnd = dpf(8.5f).toInt() })
         addView(LinearLayout(this@confirm).apply {
             gravity = android.view.Gravity.END
             if (!noCancel) addView(cancel, LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))))
-            addView(button(positive ?: getString(android.R.string.ok), ok), LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))).apply { leftMargin = dp(8) })
+            addView(button(positive ?: getString(android.R.string.ok), ok), LinearLayout.LayoutParams(-2, dialogButtonH(dp(36))).apply { marginStart =dp(8) })
         // under a message the buttons come 33 dp after the top of its last line (measured on the reference)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (message.isNullOrEmpty()) dp(30) else dpf(3.5f).toInt() })
     }
@@ -124,10 +124,10 @@ fun MainActivity.progress(message: String): android.app.Dialog {
         orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(8f) }
         addView(android.widget.ProgressBar(this@progress).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFF2196F3.toInt()) },
-            LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(22) })
+            LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart =dp(22) })
         addView(android.widget.TextView(this@progress).apply {
             text = message; setTextColor(0xFFBDBEBF.toInt()); setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(16f) * com.thoxy.teluma.util.textScale)
-        }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(27) })
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart =dp(27) })
     }
     d.setContentView(box, android.view.ViewGroup.LayoutParams(dialogW(dp(528)), dp(84)))
     d.setCancelable(false)
@@ -187,9 +187,40 @@ private fun MainActivity.wheels(title: String, value: Int, mins: List<Int>, seco
     val cols = if (seconds) 3 else 2
     var col = 0
     lateinit var panel: SidePanel
+    /** one step of the wheel in focus: 1 as Down, -1 as Up; false at its end */
+    fun spin(d: Int): Boolean {
+        val was = listOf(neg, h, m, sec)
+        if (d < 0) when (col) {
+            0 -> if (neg) { if (h < 12) h++ } else if (h == 0) neg = true else h--
+            1 -> if (m > 0) m--
+            else -> if (sec > 0) sec -= secStep
+        } else when (col) {
+            0 -> if (!neg) { if (h < maxH) h++ } else if (h == 0) neg = false else h--
+            1 -> if (m < mins.size - 1) m++
+            else -> if (sec + secStep < 60) sec += secStep
+        }
+        return was != listOf(neg, h, m, sec)
+    }
+    fun save() { val total = h * 3600 + mins[m] * 60 + sec; done(if (neg) -total else total); panel.close() }
     val v = object : View(this) {
         val tSel = tp(15f, SidePanel.LABEL); val tDim = tp(13f, 0xFF77797C.toInt())
         init { isFocusable = true; minimumHeight = dp(420); defaultFocusHighlightEnabled = false }
+        val nodes = DrawnNodes(this, object : WheelItems(cols) {
+            override val current get() = col
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                val x = width * 0.50f + dpf(44f) * (id - (cols - 1) / 2f)
+                out.set(x - dpf(22f), dpf(176f), x + dpf(22f), dpf(240f))
+                return id in 0 until cols
+            }
+            override fun label(id: Int) = title
+            override fun state(id: Int) = when (id) {
+                0 -> (if (neg) "-" else "+") + spokenUnit(h, 'h')
+                1 -> spokenUnit(mins[m], 'm')
+                else -> spokenUnit(sec, 's')
+            }
+            override fun turn(id: Int, dir: Int): Boolean { col = id; return spin(dir).also { invalidate() } }
+            override fun click(id: Int, long: Boolean) = save()
+        })
         fun label(hh: Int, n: Boolean) = (if (n) "-" else "+") + hh
         override fun onDraw(c: Canvas) {
             val cx = width * 0.50f; val cy = dpf(208f); val step = dpf(64f)
@@ -217,25 +248,15 @@ private fun MainActivity.wheels(title: String, value: Int, mins: List<Int>, seco
                 }
                 center("%02d".format(sec), sx, cy, tSel)
             }
+            nodes.drawn()
         }
         override fun onKeyDown(k: Int, e: KeyEvent): Boolean {
             when (k) {
-                KeyEvent.KEYCODE_DPAD_UP -> when (col) {
-                    0 -> if (neg) { if (h < 12) h++ } else if (h == 0) neg = true else h--
-                    1 -> if (m > 0) m--
-                    else -> if (sec > 0) sec -= secStep
-                }
-                KeyEvent.KEYCODE_DPAD_DOWN -> when (col) {
-                    0 -> if (!neg) { if (h < maxH) h++ } else if (h == 0) neg = false else h--
-                    1 -> if (m < mins.size - 1) m++
-                    else -> if (sec + secStep < 60) sec += secStep
-                }
+                KeyEvent.KEYCODE_DPAD_UP -> if (spin(-1)) nodes.changed(col)
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (spin(1)) nodes.changed(col)
                 KeyEvent.KEYCODE_DPAD_LEFT -> if (col > 0) col--
                 KeyEvent.KEYCODE_DPAD_RIGHT -> if (col < cols - 1) col++
-                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                    val total = h * 3600 + mins[m] * 60 + sec
-                    done(if (neg) -total else total); panel.close(); return true
-                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { save(); return true }
                 else -> return super.onKeyDown(k, e)
             }
             invalidate(); return true
@@ -243,6 +264,15 @@ private fun MainActivity.wheels(title: String, value: Int, mins: List<Int>, seco
     }
     panel = SidePanel(this, title, emptyList(), topView = v)
     panel.show()
+}
+
+/** Wheels side by side for a screen reader ([DrawnNodes]): each is turned by its scroll actions and says where it is; OK is the picker's. */
+internal abstract class WheelItems(private val count: Int) : DrawnItems {
+    override fun ids() = (0 until count).toList()
+    override fun range(id: Int): Float? = Float.NaN
+    override fun adjust(id: Int, dir: Int) = turn(id, dir)
+    /** one value further (1) or back (-1), the focus on that wheel; false at its end */
+    abstract fun turn(id: Int, dir: Int): Boolean
 }
 
 /** One column of [wheelPicker]: its values and the one shown. */
@@ -256,9 +286,28 @@ class Wheel(val values: List<String>, var index: Int)
 fun MainActivity.wheelPicker(title: String, wheels: List<Wheel>, seps: List<String>, done: (IntArray) -> Unit) {
     var col = 0
     lateinit var panel: SidePanel
+    fun save() { done(IntArray(wheels.size) { wheels[it].index }); panel.close() }
     val v = object : View(this) {
         val tSel = tp(14f, SidePanel.LABEL); val tDim = tp(13f, 0xFF77797C.toInt())
+        /** the middle of each wheel, as last drawn */
+        val mids = FloatArray(wheels.size)
         init { isFocusable = true; minimumHeight = dp(420); defaultFocusHighlightEnabled = false }
+        val nodes = DrawnNodes(this, object : WheelItems(wheels.size) {
+            override val current get() = col
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                val x = mids.getOrNull(id) ?: return false
+                out.set(x - dpf(14f), dpf(177f), x + dpf(14f), dpf(241f))
+                return x > 0
+            }
+            override fun label(id: Int) = title
+            override fun state(id: Int) = wheels.getOrNull(id)?.let { it.values.getOrNull(it.index) }
+            override fun turn(id: Int, dir: Int): Boolean {
+                val w = wheels.getOrNull(id) ?: return false
+                if (w.index + dir !in w.values.indices) return false
+                col = id; w.index += dir; invalidate(); return true
+            }
+            override fun click(id: Int, long: Boolean) = save()
+        })
         override fun onDraw(c: Canvas) {
             val cy = dpf(209f); val step = dpf(64f); val gap = dpf(12.5f)
             val parts = ArrayList<Pair<String, Int>>()   // text, wheel index or -1 for a separator
@@ -269,21 +318,23 @@ fun MainActivity.wheelPicker(title: String, wheels: List<Wheel>, seps: List<Stri
             for ((t, i) in parts) {
                 val w = tSel.measureText(t); val cx = x + w / 2
                 at(t, cx, cy, tSel)
+                if (i >= 0) mids[i] = cx
                 if (i == col) wheels[i].let { wh ->
                     wh.values.getOrNull(wh.index - 1)?.let { at(it, cx, cy - step, tDim) }
                     wh.values.getOrNull(wh.index + 1)?.let { at(it, cx, cy + step, tDim) }
                 }
                 x += w + gap
             }
+            nodes.drawn()
         }
         override fun onKeyDown(k: Int, e: KeyEvent): Boolean {
             val w = wheels[col]
             when (k) {
-                KeyEvent.KEYCODE_DPAD_UP -> if (w.index > 0) w.index--
-                KeyEvent.KEYCODE_DPAD_DOWN -> if (w.index < w.values.size - 1) w.index++
+                KeyEvent.KEYCODE_DPAD_UP -> if (w.index > 0) { w.index--; nodes.changed(col) }
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (w.index < w.values.size - 1) { w.index++; nodes.changed(col) }
                 KeyEvent.KEYCODE_DPAD_LEFT -> if (col > 0) col--
                 KeyEvent.KEYCODE_DPAD_RIGHT -> if (col < wheels.size - 1) col++
-                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { done(IntArray(wheels.size) { wheels[it].index }); panel.close(); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { save(); return true }
                 else -> return super.onKeyDown(k, e)
             }
             invalidate(); return true

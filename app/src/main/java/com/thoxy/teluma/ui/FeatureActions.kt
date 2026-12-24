@@ -11,6 +11,7 @@ import com.thoxy.teluma.feature.Backup
 import com.thoxy.teluma.feature.MyList
 import com.thoxy.teluma.feature.Recorder
 import com.thoxy.teluma.feature.Reminders
+import com.thoxy.teluma.feature.SeriesRules
 import com.thoxy.teluma.util.Http
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
@@ -25,6 +26,16 @@ fun MainActivity.toggleMyList(e: Db.ListEntry, done: (() -> Unit)? = null) =
 fun MainActivity.recordNow(c: Channel, p: Program?, admitted: Boolean = false): Unit = if (!admitted) watchGate(c) { recordNow(c, p, true) } else recordWarning { Recorder.recordNow(this, c, p) { Haptics.done(window.decorView); toast(getString(if (p != null) R.string.rec_until_end else R.string.rec_one_hour)) } }
 
 fun MainActivity.scheduleRecording(c: Channel, p: Program) = watchGate(c) { recordWarning { Recorder.schedule(this, c, p) { Haptics.done(window.decorView); toast(getString(R.string.recording_scheduled)); askExactAlarms() } } }
+
+/** Records every coming airing of [p]'s title on [c], or forgets the series (asked first: its planned recordings go too). */
+fun MainActivity.toggleSeries(c: Channel, p: Program) {
+    val rule = SeriesRules.ruleFor(c, p.title)
+    if (rule != null) { removeSeries(rule); return }
+    watchGate(c) { recordWarning { SeriesRules.add(c, p.title) { n -> Haptics.done(window.decorView); toast(getString(R.string.rec_series_on, n)); askExactAlarms() } } }
+}
+
+fun MainActivity.removeSeries(rule: Db.RecRule) =
+    confirm2(getString(R.string.rec_series_off_q), rule.title, getString(R.string.rec_stop), getString(R.string.v_cancel)) { SeriesRules.remove(rule) { refreshPanels() } }
 
 /**
  * Before a recording, until "Don't show again" is ticked, the reference warns that recording may not work everywhere
@@ -61,15 +72,15 @@ fun MainActivity.recordWarning(go: () -> Unit) {
     val card = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.VERTICAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = com.thoxy.teluma.util.dpf(8f) }
-        setPadding(com.thoxy.teluma.util.dp(24), com.thoxy.teluma.util.dp(20), com.thoxy.teluma.util.dp(12), com.thoxy.teluma.util.dp(12))
-        addView(text(getString(R.string.rec_warning), 16f, 0xFFA7A8A9.toInt()), android.widget.LinearLayout.LayoutParams(-1, -2).apply { rightMargin = com.thoxy.teluma.util.dp(12) })
+        setPaddingRelative(com.thoxy.teluma.util.dp(24),com.thoxy.teluma.util.dp(20), com.thoxy.teluma.util.dp(12), com.thoxy.teluma.util.dp(12))
+        addView(text(getString(R.string.rec_warning), 16f, 0xFFA7A8A9.toInt()), android.widget.LinearLayout.LayoutParams(-1, -2).apply { marginEnd = com.thoxy.teluma.util.dp(12) })
         addView(box, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(32)).apply { topMargin = com.thoxy.teluma.util.dp(16) })
         addView(android.widget.LinearLayout(this@recordWarning).apply {
             addView(button(getString(R.string.settings)) { remember(); SettingsMenu(this@recordWarning).recordings() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
             addView(android.view.View(this@recordWarning), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
             addView(button(getString(android.R.string.cancel)) { remember() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
             addView(button(getString(R.string.rec_warning_ok)) { remember(); go() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
-        }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = com.thoxy.teluma.util.dp(4); leftMargin = -com.thoxy.teluma.util.dp(12) })
+        }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = com.thoxy.teluma.util.dp(4); marginStart = -com.thoxy.teluma.util.dp(12) })
     }
     d.setContentView(card)
     d.window?.apply {

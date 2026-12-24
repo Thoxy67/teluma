@@ -117,6 +117,8 @@ internal class RecordStream(
     private val now: () -> Long = System::currentTimeMillis,
     /** how the waits between two requests are made (tests shorten them) */
     private val waits: (Long) -> Long = { it },
+    /** what is written next does not follow what was (connected again, a segment missed): its times start anew */
+    private val broken: () -> Unit = {},
 ) {
     enum class End { /** its time was over */ TIME, /** [cut] */ CUT, /** the channel said it was over */ OVER,
         /** the provider refused it for good */ REFUSED, /** the file could not be written */ WRITE, /** a protection this app does not undo */ UNSUPPORTED }
@@ -236,7 +238,7 @@ internal class RecordStream(
                     var n = 0
                     while (n < 16) { val k = i.read(buf, n, buf.size - n); if (k < 0) break; n += k }
                     if (Hls.isPlaylist(String(buf, 0, minOf(n, 64), Charsets.ISO_8859_1))) return@fetch true
-                    if (n > 0) { val gap = now() - lastData; if (gap > GAP_MS) missed += gap }
+                    if (n > 0) { val gap = now() - lastData; if (gap > GAP_MS) missed += gap; if (bytes > 0) broken() }
                     while (n > 0) {
                         file.write(buf, 0, n)
                         got += n
@@ -284,7 +286,7 @@ internal class RecordStream(
 
         fun taken(s: Hls.Segment, m: Hls.Media, sound: Boolean) {
             // the playlist moved on without this recording (slow or cut off for a while)
-            if (m.numbered && next >= 0 && s.seq > next && !sound) missed += (s.seq - next) * m.targetMs
+            if (m.numbered && next >= 0 && s.seq > next && !sound) { missed += (s.seq - next) * m.targetMs; torn = true }
             next = s.seq + 1
             seen += s.part
             while (seen.size > 2_000) seen.remove(seen.first())
@@ -296,6 +298,10 @@ internal class RecordStream(
     private val keys = HashMap<String, ByteArray>()
     /** segments missed in a row: the account may be refused, it is asked less often */
     private var failedRow = 0
+    /** a segment is missing before the next one */
+    private var torn = false
+    /** the part of the timeline being written (EXT-X-DISCONTINUITY), -1: none yet */
+    private var part = -1L
 
     private fun playlist(url: String, first: Boolean): Pair<String, String> = fetch(url, headers, compressed = true, stream = first) { i, _, at ->
         val head = ByteArray(16)
@@ -364,6 +370,10 @@ internal class RecordStream(
     private fun segment(t: Track, s: Hls.Segment, m: Hls.Media, sound: Boolean) {
         for (k in listOfNotNull(s.key, s.mapKey)) if (k.method != "AES-128" || k.uri == null) throw Unsupported("encryption ${k.method}")
         t.taken(s, m, sound)
+        // (the MP4 has one timeline of its own; the sound may still be in the part before the picture's)
+        if (!mp4 && (torn || part >= 0 && (s.disc > part || s.disc < part && !sound))) broken()
+        torn = false
+        if (!sound || s.disc > part) part = s.disc
         val x = mux
         var done = 0L
         var whole = false
@@ -393,6 +403,7 @@ internal class RecordStream(
         if (whole) { failedRow = 0; return }
         if (!alive()) return
         missed += s.ms
+        torn = true
         if (++failedRow >= 3) pause(Recorder.nextDelay(null, failedRow - 2) ?: 60_000L)
     }
 

@@ -41,6 +41,8 @@ class Marquee(private val view: View) {
         if (c is SpokenCanvas) { c.say(text); return }
         val tw = p.measureText(text, 0, text.length)
         if (key == null || tw <= maxW) { c.textAt(text, x, cy, p, maxW); return }
+        // in a mirrored view (see Rtl) all of this runs to the right, as Arabic reads; a name in Latin letters still goes left
+        if (Rtl.flipped && !Rtl.reads(text)) { c.upright(x, x + maxW) { draw(c, text, x, cy, p, maxW, key) }; return }
         val now = SystemClock.uptimeMillis()
         if (key != this.key) { this.key = key; since = now }
         val t = now - since - DELAY_MS
@@ -59,8 +61,8 @@ class Marquee(private val view: View) {
         }
         val save = c.saveLayer(x, top, x + maxW, bottom, null)
         c.clipRect(x, top, x + maxW, bottom)
-        c.drawText(text, 0, text.length, x - s, baseline, p)
-        if (!done) c.drawText(text, 0, text.length, x - s + dist, baseline, p)
+        c.line(text, x - s, baseline, p, tw)
+        if (!done) c.line(text, x - s + dist, baseline, p, tw)
         // left edge: fades in as the text moves under it; right edge: wherever text goes on past the box
         val left = (s / fl).coerceIn(0f, 1f)
         if (left > 0f) {

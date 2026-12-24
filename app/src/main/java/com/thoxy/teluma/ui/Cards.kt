@@ -22,8 +22,11 @@ import android.widget.OverScroller
 import android.widget.TextView
 import com.thoxy.teluma.App
 import com.thoxy.teluma.util.Ambient
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.line
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.textRight
@@ -127,13 +130,13 @@ class CardPainter(private val host: View) {
             if (card.fit) {
                 val s = minOf((w - rpf(96f)) / b.width, (imgH - rpf(64f)) / b.height)
                 dst.set(left + (w - b.width * s) / 2, top + (imgH - b.height * s) / 2, left + (w + b.width * s) / 2, top + (imgH + b.height * s) / 2)
-                c.drawBitmap(b, null, dst, bmp)
+                c.picture(b, null, dst, bmp)
             } else {
                 val s = maxOf(w / b.width, imgH / b.height)
                 val sw = (w / s).toInt(); val sh = (imgH / s).toInt()
                 src.set((b.width - sw) / 2, (b.height - sh) / 2, (b.width + sw) / 2, (b.height + sh) / 2)
                 dst.set(left, top, left + w, top + imgH)
-                c.drawBitmap(b, src, dst, bmp)
+                c.picture(b, src, dst, bmp)
             }
         }
         c.drawRect(left, top + imgH, left + w, bottom, if (focused) light else strip)
@@ -164,7 +167,7 @@ class CardPainter(private val host: View) {
  * Poster wall: 7 columns of 123 x 184.5 dp posters, 131 dp apart, rows 218.5 dp apart.
  * The focused row is always the first one shown: the wall scrolls under it.
  */
-class CardGrid(ctx: Context) : View(ctx) {
+class CardGrid(ctx: Context) : DrawnView(ctx) {
     var items: List<Card> = emptyList()
         set(v) { field = v; focus = focus.coerceIn(0, (v.size - 1).coerceAtLeast(0)); scroller.forceFinished(true); scrollPos = target(); invalidate() }
     var focus = 0; private set
@@ -275,7 +278,7 @@ class CardGrid(ctx: Context) : View(ctx) {
  * first one shown and its focused card the first of the row; the heading of that row carries "3 / 12".
  * Thumbnails are 200 x 112.5 dp, 208 dp apart; posters as in [CardGrid].
  */
-class CardRows(ctx: Context) : View(ctx) {
+class CardRows(ctx: Context) : DrawnView(ctx) {
     class Row(val label: String, val cards: List<Card>, val poster: Boolean = false) { var focus = 0 }
 
     var rows: List<Row> = emptyList()
@@ -343,7 +346,8 @@ class CardRows(ctx: Context) : View(ctx) {
             val cur = i == row
             c.textAt(r.label, rpf(56f), y + rpf(22.5f), if (cur && (f || !dimWhenAway)) tH else tHD, width - rpf(300f))
             if (cur && counter && r.cards.isNotEmpty()) {
-                val of = " / " + r.cards.size
+                // a mirrored view reads "3 / 12" from the right: the slash stays between the two numbers
+                val of = (if (mirrored) "\u200F" else "") + " / " + r.cards.size
                 val right = width - rpf(56f)
                 c.textRight(of, right, y + rpf(22.5f), if (f) tOf else tOfD)
                 c.textRight((r.focus + 1).toString(), right - tOf.measureText(of), y + rpf(22.5f), if (f) tN else tND)
@@ -457,7 +461,7 @@ class CardRows(ctx: Context) : View(ctx) {
  * Row of buttons of a movie or series page: 36 dp high, 12 dp apart, icon then label; the focused one is light with
  * black text. Right on the last one goes back to the first.
  */
-class ButtonBar(ctx: Context) : View(ctx) {
+class ButtonBar(ctx: Context) : DrawnView(ctx) {
     /** [long]: what a long press does (the button then acts when it is let go) */
     class Btn(val icon: Int, val label: String, val long: (() -> Unit)? = null, val action: () -> Unit)
 
@@ -565,7 +569,7 @@ class ButtonBar(ctx: Context) : View(ctx) {
 
 /** Backdrop of the focused title: at the right, 672 x 378 dp from the top, very dim and faded into the background. */
 @SuppressLint("ViewConstructor")
-class Backdrop(act: MainActivity) : View(act) {
+class Backdrop(act: MainActivity) : DrawnView(act) {
     var url: String? = null
         set(v) { if (field != v) { field = v; invalidate() } }
     private val p = Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = 107 }
@@ -586,7 +590,7 @@ class Backdrop(act: MainActivity) : View(act) {
         val sw = (width / s).toInt(); val sh = (height / s).toInt()
         src.set((b.width - sw) / 2, (b.height - sh) / 2, (b.width + sw) / 2, (b.height + sh) / 2)
         dst.set(0f, 0f, width.toFloat(), height.toFloat())
-        c.drawBitmap(b, src, dst, p)
+        c.picture(b, src, dst, p)
         c.drawRect(dst, fadeH); c.drawRect(dst, fadeV)
     }
 }
@@ -625,7 +629,7 @@ class VodHeader(private val act: MainActivity, plotBottom: Int) : LinearLayout(a
     init {
         orientation = VERTICAL
         addView(title, LayoutParams(-1, rp(76)))
-        metaRow.addView(badge, LayoutParams(rp(48), rp(35)).apply { topMargin = rp(2); rightMargin = rp(32) })
+        metaRow.addView(badge, LayoutParams(rp(48), rp(35)).apply { topMargin = rp(2); marginEnd = rp(32) })
         metaRow.addView(meta, LayoutParams(-2, rp(38)))
         addView(metaRow, LayoutParams(rp(864), rp(38)).apply { topMargin = rp(16) })
         castL.text = act.getString(com.thoxy.teluma.R.string.v_actors); dirL.text = act.getString(com.thoxy.teluma.R.string.v_director)
@@ -712,7 +716,7 @@ object LogoPlaceholder {
         c.drawRoundRect(x, y, x + s, y + s, s * 0.12f, s * 0.12f, box)
         text.textSize = s * 0.5f
         val tw = text.measureText("TV")
-        c.drawText("TV", x + (s - tw) / 2, y + s / 2 - (text.descent() + text.ascent()) / 2, text)
+        c.line("TV", x + (s - tw) / 2, y + s / 2 - (text.descent() + text.ascent()) / 2, text, tw)
     }
 }
 
@@ -729,7 +733,7 @@ fun counterText(n: Int, of: Int): CharSequence {
  * 8 px inside, its 16 dp label 28 px in (it scrolls when too long). Left, Menu and Back close it; OK runs the entry.
  */
 @android.annotation.SuppressLint("ViewConstructor")
-class CardMenu(act: MainActivity, private val label: String) : View(act) {
+class CardMenu(act: MainActivity, private val label: String) : DrawnView(act) {
     var onClose: (() -> Unit)? = null
     var onPick: (() -> Unit)? = null
     private val card = com.thoxy.teluma.util.fill(Tm.CARD)
@@ -773,7 +777,7 @@ class CardMenu(act: MainActivity, private val label: String) : View(act) {
  * The reference's menu under a channel of the search results (long OK or Menu): a card 396 x 176 px with rows of 80 px,
  * the focused one a light pill inset 8 px, labels 14 dp 33 px from the left. Up / Down move, OK picks, Left, Menu or Back close.
  */
-class OptionsMenu(act: MainActivity) : View(act) {
+class OptionsMenu(act: MainActivity) : DrawnView(act) {
     var labels: List<String> = emptyList()
     var onClose: (() -> Unit)? = null
     var onPick: ((Int) -> Unit)? = null

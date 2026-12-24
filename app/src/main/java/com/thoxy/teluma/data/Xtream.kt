@@ -147,7 +147,12 @@ class Xtream(server: String, private val user: String, private val pass: String,
     }
 
     /** [groupsBefore]: the groups the list had (an answer that lost its categories is refused, see [groupsLost]) */
-    fun syncLive(w: Db.Writer, groupsBefore: Int = 0) {
+    fun syncLive(w: Db.Writer, groupsBefore: Int = 0) = live(groupsBefore) { r ->
+        w.channel(r.num, r.name, r.logo, r.group, liveUrl(r.sid), r.epg, r.catchup, r.catchupDays, null, r.sid, "x:${r.sid}", null, also = r.also)
+    }
+
+    /** The panel's channels, one after the other; throws when its answer cannot be the whole list. */
+    fun live(groupsBefore: Int, put: (LiveRow) -> Unit) {
         val cats = categories("get_live_categories")
         var n = 0
         var orphans = 0
@@ -156,13 +161,15 @@ class Xtream(server: String, private val user: String, private val pass: String,
             val r = liveRow(m, cats, n + 1, nums) ?: return@each
             n++
             if (!m["category_id"].isNullOrBlank() && categoryOf(m, cats) == null) orphans++
-            w.channel(r.num, r.name, r.logo, r.group, liveUrl(r.sid), r.epg, r.catchup, r.catchupDays, null, r.sid, "x:${r.sid}", null)
+            put(r)
         }
         if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
 
-    /** What [syncLive] writes of one stream. */
-    class LiveRow(val num: Int, val name: String, val logo: String?, val group: String, val sid: String, val epg: String?, val catchup: String?, val catchupDays: Int)
+    /** One stream of [live]. */
+    class LiveRow(val num: Int, val name: String, val logo: String?, val group: String, val sid: String, val epg: String?, val catchup: String?, val catchupDays: Int,
+                  /** its other categories ([categoriesOf]) */
+                  val also: List<String> = emptyList())
 
     /** Category names in the order of the server, filled by [syncVod]. */
     var movieCats: List<String> = emptyList(); private set
@@ -171,17 +178,18 @@ class Xtream(server: String, private val user: String, private val pass: String,
     /** Movies, then series (each part fails on its own, see Repo.syncPlaylist). */
     fun syncVod(w: Db.Writer) { syncMovies(w); syncSeries(w) }
 
-    fun syncMovies(w: Db.Writer, groupsBefore: Int = 0) {
+    /** [asM3u]: the addresses (of a number and a container) the films are known by in an M3U list, which gives them no number and one category ([PanelList]). */
+    fun syncMovies(w: Db.Writer, groupsBefore: Int = 0, asM3u: ((String, String?) -> String)? = null) {
         val cats = categories("get_vod_categories")
         movieCats = cats.values.distinct()
         var orphans = 0
         each(api("get_vod_streams")) { m ->
             val sid = m["stream_id"] ?: return@each
-            val cat = categoryOf(m, cats)
-            if (!m["category_id"].isNullOrBlank() && cat == null) orphans++
-            w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, cat ?: "—",
-                movieUrl(sid, m["container_extension"]), sid, m["container_extension"], m["rating"]?.takeIf { it != "0" && it.isNotBlank() },
-                m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4))
+            val at = categoriesOf(m, cats)
+            if (!m["category_id"].isNullOrBlank() && at.isEmpty()) orphans++
+            w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, at.firstOrNull() ?: "—",
+                asM3u?.invoke(sid, m["container_extension"]) ?: movieUrl(sid, m["container_extension"]), sid.takeIf { asM3u == null }, m["container_extension"], m["rating"]?.takeIf { it != "0" && it.isNotBlank() },
+                m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4), also = if (asM3u == null) at.drop(1) else emptyList())
         }
         if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
@@ -192,10 +200,11 @@ class Xtream(server: String, private val user: String, private val pass: String,
         var orphans = 0
         each(api("get_series")) { m ->
             val sid = m["series_id"] ?: return@each
-            val cat = categoryOf(m, scats)
-            if (!m["category_id"].isNullOrBlank() && cat == null) orphans++
-            w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, cat ?: "—",
-                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.ifBlank { null }?.take(4) ?: m["year"])
+            val at = categoriesOf(m, scats)
+            if (!m["category_id"].isNullOrBlank() && at.isEmpty()) orphans++
+            w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, at.firstOrNull() ?: "—",
+                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.ifBlank { null }?.take(4) ?: m["year"],
+                also = at.drop(1))
         }
         if (groupsLost(scats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
@@ -284,6 +293,14 @@ class Xtream(server: String, private val user: String, private val pass: String,
         fun categoryOf(m: Map<String, String?>, cats: Map<String, String>): String? =
             cats[m["category_id"]] ?: m["category_ids"]?.split(',')?.firstNotNullOfOrNull { cats[it] }
 
+        /** The names of every category of a stream that the panel lists, [categoryOf] first; empty when it lists none. */
+        fun categoriesOf(m: Map<String, String?>, cats: Map<String, String>): List<String> {
+            val first = categoryOf(m, cats) ?: return emptyList()
+            val ids = m["category_ids"]
+            if (ids.isNullOrEmpty()) return listOf(first)
+            return (listOf(first) + ids.split(',').mapNotNull { cats[it] }).distinct()
+        }
+
         /**
          * One stream of get_live_streams ([m] as [each] gives it, [cats] the category names by id) as the channel
          * [syncLive] writes; [n]: its place among the streams with an id, [nums] the numbers given so far. Null without an id.
@@ -293,9 +310,10 @@ class Xtream(server: String, private val user: String, private val pass: String,
             val archive = flag(m["tv_archive"])
             // provider num values often repeat or are 0: the place in the list then
             val num = m["num"]?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 && nums.add(it) } ?: n.also { nums.add(it) }
-            return LiveRow(num, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, categoryOf(m, cats) ?: "—", sid,
+            val at = categoriesOf(m, cats)
+            return LiveRow(num, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, at.firstOrNull() ?: "—", sid,
                 m["epg_channel_id"]?.ifBlank { null }, if (archive) "xc" else null,
-                if (archive) (m["tv_archive_duration"]?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0)
+                if (archive) (m["tv_archive_duration"]?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0, at.drop(1))
         }
 
         /**

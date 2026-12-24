@@ -22,6 +22,8 @@ class App : Application() {
         density = resources.displayMetrics.density
         @Suppress("DEPRECATION")
         scaledDensity = resources.displayMetrics.scaledDensity
+        // before anything that could fail: what ends the app is written down
+        runCatching { com.thoxy.teluma.feature.Journal.start(this) }
         prefs = Prefs(this)
         db = Db(this)
         images = Images(this)
@@ -30,11 +32,13 @@ class App : Application() {
         if (prefs.engine == com.thoxy.teluma.player.Engine.MPV) Thread { runCatching { Class.forName("dev.jdtech.mpv.MPVLib") } }.start()
         // Settings > About > Cache: the image limit, and once a day the cheap cleaning pass, once the start is done
         main.postDelayed({ io.execute { runCatching { com.thoxy.teluma.feature.Cache.housekeeping() } } }, 20_000)
+        io.execute { com.thoxy.teluma.feature.link.TimeShift.clean() }
+        io.execute { runCatching { com.thoxy.teluma.feature.SeriesRules.load() } }
         io.execute { images.diskLimit = com.thoxy.teluma.feature.Cache.imageLimit() }
         runCatching { com.thoxy.teluma.feature.SyncJob.schedule(this) }
         // the linked devices' ways come up with the process, not with a screen: iroh's endpoint dials the devices it
         // knows at once, so the first stream of a limited account does not wait for them
-        if (prefs.text("link_code").isNotBlank()) runCatching { com.thoxy.teluma.feature.link.Link.start() }
+        if (com.thoxy.teluma.data.Secrets.has("link_code")) runCatching { com.thoxy.teluma.feature.link.Link.start() }
         Time.h24 = android.text.format.DateFormat.is24HourFormat(this)
         // Settings > General > start when the device wakes up: only a running process hears the screen coming on
         registerReceiver(object : android.content.BroadcastReceiver() {

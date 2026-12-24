@@ -22,6 +22,8 @@ import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
+import com.thoxy.teluma.util.line
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.tp
 import java.io.File
@@ -110,7 +112,7 @@ class FilePickerScreen(
         root.addView(panel, FrameLayout.LayoutParams(dp(470), -1))
         icon.setImageResource(R.drawable.ic_folder)
         icon.imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt())
-        root.addView(icon, FrameLayout.LayoutParams(dp(128), dp(128)).apply { leftMargin = dp(56) })
+        root.addView(icon, FrameLayout.LayoutParams(dp(128), dp(128)).apply { marginStart = dp(56) })
         texts.orientation = LinearLayout.VERTICAL
         title.style(36f, 0xFFF1F1F1.toInt()).apply {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -120,11 +122,11 @@ class FilePickerScreen(
         subtitle.text = act.getString(when (mode) { RECORDINGS -> R.string.fp_rec_desc; BACKUP -> R.string.fp_backup_desc; else -> R.string.fp_restore_desc }) +
             "\n\n" + act.getString(if (mode == RESTORE) R.string.fp_restricted_backup else R.string.fp_restricted)
         texts.addView(title, LinearLayout.LayoutParams(-1, -2)); texts.addView(subtitle, LinearLayout.LayoutParams(-1, -2))
-        root.addView(texts, FrameLayout.LayoutParams(dp(198), -2).apply { leftMargin = dp(208) })
-        root.addView(list, FrameLayout.LayoutParams(dpf(297.5f).toInt(), -1).apply { leftMargin = dp(490) })
+        root.addView(texts, FrameLayout.LayoutParams(dp(198), -2).apply { marginStart = dp(208) })
+        root.addView(list, FrameLayout.LayoutParams(dpf(297.5f).toInt(), -1).apply { marginStart = dp(490) })
         divider.setBackgroundColor(0xFF222527.toInt())
-        root.addView(divider, FrameLayout.LayoutParams(dp(1), -1).apply { leftMargin = dpf(807.5f).toInt() })
-        root.addView(actions, FrameLayout.LayoutParams(dp(112), -1).apply { leftMargin = dpf(827.5f).toInt() })
+        root.addView(divider, FrameLayout.LayoutParams(dp(1), -1).apply { marginStart = dpf(807.5f).toInt() })
+        root.addView(actions, FrameLayout.LayoutParams(dp(112), -1).apply { marginStart = dpf(827.5f).toInt() })
 
         for (l in listOf(list, actions)) {
             l.rowH = dp(44); l.gap = dp(8); l.padH = 0; l.padV = 0; l.radius = dpf(6f)
@@ -149,9 +151,9 @@ class FilePickerScreen(
             if (twoLines(t)) {
                 var n = tA.breakText(t, true, w, null)
                 t.lastIndexOf(' ', n).takeIf { it > 0 }?.let { n = it }
-                c.drawText(t.substring(0, n).trimEnd(), r.left + dpf(14f), r.top + dpf(27f), tA)
-                c.drawText(t.substring(n).trimStart(), r.left + dpf(14f), r.top + dpf(43.5f), tA)
-            } else c.drawText(t, r.left + dpf(14f), r.top + dpf(27f), tA)
+                c.line(t.substring(0, n).trimEnd(), r.left + dpf(14f), r.top + dpf(27f), tA)
+                c.line(t.substring(n).trimStart(), r.left + dpf(14f), r.top + dpf(43.5f), tA)
+            } else c.line(t, r.left + dpf(14f), r.top + dpf(27f), tA)
         }
         actions.onClick = { i -> acts.getOrNull(i)?.second?.invoke() }
         actions.onLeft = { list.requestFocus(); true }
@@ -182,7 +184,7 @@ class FilePickerScreen(
     private fun drawEntry(c: Canvas, e: Entry, r: RectF, f: Boolean) {
         if (e.kind == EMPTY) {
             tL.color = DIM
-            c.drawText(e.label, r.left + dpf(14f), r.top + dpf(27f), tL)
+            c.line(e.label, r.left + dpf(14f), r.top + dpf(27f), tL)
             return
         }
         val iconTint = if (e.kind == FILE) (if (f) 0xFF5E5F60.toInt() else 0xFFA1A2A3.toInt()) else if (f) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
@@ -192,7 +194,7 @@ class FilePickerScreen(
         c.save()
         // the text block is centred in the row, its first baseline 14.5 dp under its top (as in a 44 dp row: 27 dp)
         c.translate(r.left + dpf(50f), r.centerY() - textH(e) / 2f + dpf(14.5f) - l.getLineBaseline(0))
-        l.draw(c)
+        l.drawUpright(c)
         c.restore()
     }
 

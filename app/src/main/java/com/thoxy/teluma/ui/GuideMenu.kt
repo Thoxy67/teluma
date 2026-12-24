@@ -12,10 +12,13 @@ import android.text.StaticLayout
 import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
+import com.thoxy.teluma.R
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
@@ -67,6 +70,7 @@ class GuidePopup(private val act: MainActivity, private val compact: Boolean = f
         list.centerFocus = true
         list.heightOf = { i -> if (entries.getOrNull(i)?.header == true) dp(49) else dp(40) }
         list.focusable = { i -> entries.getOrNull(i)?.header != true }
+        list.headingOf = { i -> entries.getOrNull(i)?.header == true }
         list.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val e = entries[i]
             val x = r.left + dpf(12f)
@@ -110,7 +114,7 @@ class GuidePopup(private val act: MainActivity, private val compact: Boolean = f
  * [rows]: the card of My list, Reminders and Recordings (measured there: title 2 dp, time 6 dp, description 12 dp
  * higher, the card 16 dp shorter)
  */
-class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight: Boolean = false, private val rows: Boolean = false) : View(act) {
+class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight: Boolean = false, private val rows: Boolean = false) : DrawnView(act) {
     private val card = fill(GuidePopup.CARD)
     /** laid over the video (player): the reference lets the picture show through the card (80 % opaque) */
     var overVideo = false
@@ -150,6 +154,7 @@ class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight
             StaticLayout.Builder.obtain(it, 0, it.length, tDesc, w).setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(14)
                 .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
         }
+        contentDescription = spoken(title, time, left, if (archive) context.getString(R.string.catchup) else null, description)
         visibility = VISIBLE
         requestLayout(); invalidate()
         if (focus) requestFocus()
@@ -168,7 +173,7 @@ class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight
         c.round(0f, 0f, width.toFloat(), height.toFloat(), dpf(8f), card)
         val x = pad.toFloat()
         var y = pad.toFloat() - dpf(if (tight || rows) 4f else 2f)
-        titleLayout?.let { c.save(); c.translate(x, y); it.draw(c); c.restore(); y += it.height }
+        titleLayout?.let { c.save(); c.translate(x, y); it.drawUpright(c); c.restore(); y += it.height }
         y += dpf(if (tight) 6.5f else if (rows) 6f else 10f) + dpf(9.5f)
         c.textAt(time, x, y, tTime, width - x * 2)
         var tx = x + tTime.measureText(time) + dpf(12f)
@@ -180,7 +185,7 @@ class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight
         c.textAt(left, tx, y, tTime, width - tx - x)
         // reference: a 16 dp mark 11 dp after the times, in their grey
         if (archive && progress < 0f) c.drawIcon(icArchive, tx - dpf(1f), y - dpf(8f), dpf(16f), EpgGrid.GREY)
-        desc?.let { c.save(); c.translate(x, y + dpf(9.5f) + dpf(if (tight) 5.5f else if (rows) 6f else 12f)); it.draw(c); c.restore() }
+        desc?.let { c.save(); c.translate(x, y + dpf(9.5f) + dpf(if (tight) 5.5f else if (rows) 6f else 12f)); it.drawUpright(c); c.restore() }
         if (outline && isFocused) c.drawRoundRect(dpf(0.5f), dpf(0.5f), width - dpf(0.5f), height - dpf(0.5f), dpf(8f), dpf(8f), ring)
     }
 

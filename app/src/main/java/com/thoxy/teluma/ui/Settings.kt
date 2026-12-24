@@ -14,6 +14,7 @@ import com.thoxy.teluma.feature.PrivateDns
 import com.thoxy.teluma.feature.Recorder
 import com.thoxy.teluma.feature.Reminders
 import com.thoxy.teluma.player.Engine
+import com.thoxy.teluma.player.SoundFx
 import com.thoxy.teluma.util.Time
 
 /** An address as a settings row shows it: without the password it may carry (user:password@…, …&password=…, …&token=…). */
@@ -514,7 +515,7 @@ class SettingsMenu(private val act: MainActivity) {
         val shown = kind == 0 && id in Repo.active
         val channels = if (shown) Repo.allChannels else null
         val names = later("groups/$id/$kind") {
-            if (kind == 0) ((channels?.filter { it.pl == id } ?: App.db.channels(id)).map { it.group } + com.thoxy.teluma.data.Custom.createdGroups(id)).distinct()
+            if (kind == 0) Repo.groupNames(channels?.filter { it.pl == id } ?: App.db.channels(id), com.thoxy.teluma.data.Custom.createdGroups(id))
             else App.db.vodGroups(id, if (kind == 1) com.thoxy.teluma.data.Vod.MOVIE else com.thoxy.teluma.data.Vod.SERIES).map { it.first }
         } ?: emptyList()
         val hidden = App.db.flags(id, "hide")
@@ -953,6 +954,11 @@ class SettingsMenu(private val act: MainActivity) {
             choice(R.string.player_engine, listOf(Engine.EXO, Engine.MPV), p.engine, { engines[it] }) { p.engine = it },
             sw(R.string.exo_fallback, { p.exoFallback }, { p.exoFallback = it }),
             sw(R.string.t_live_failover, { p.b("live_failover", true) }, { p.setB("live_failover", it) }, sub = s(R.string.t_live_failover_sub)),
+            // Teluma additions: live TV kept on disk to go back in it, and what is done to the sound
+            choice(R.string.t_tshift, com.thoxy.teluma.feature.link.TimeShift.SIZES, com.thoxy.teluma.feature.link.TimeShift.sizeGb,
+                { if (it == 0) s(R.string.off) else size(it * 1_000_000_000L) }, note = R.string.t_tshift_sub) { com.thoxy.teluma.feature.link.TimeShift.sizeGb = it },
+            choice(R.string.p_snd_louder, SoundFx.BOOSTS, SoundFx.boost, { act.boostLabel(it) }) { SoundFx.boost = it; act.refreshRates() },
+        ) + (if (SoundFx.canNight) listOf(sw(R.string.p_snd_night, { SoundFx.nightMode }, { SoundFx.nightMode = it }, sub = s(R.string.p_snd_night_sub) + "  ·  ExoPlayer", after = { act.refreshRates() })) else emptyList()) + listOf(
             page(R.string.st_buffer, "%.1f s · %.1f s · %d s".format(p.prebufferMs / 1000f, p.rebufferMs / 1000f, p.buffer)) { bufferDetails() },
             choice(R.string.aspect, aspects.indices.toList(), p.aspect, { aspects[it] }) { p.aspect = it },
         )
@@ -1034,8 +1040,8 @@ class SettingsMenu(private val act: MainActivity) {
     private fun keymapPage(title: Int, scope: Keymap.Scope) = panel(s(title)) {
         scope.keys.map { (k, _) ->
             val cur = scope[k]
-            MenuItem(s(k.label), s(cur.label), keepOpen = true) {
-                SidePanel(act, s(k.label), scope.choices(k).map { a ->
+            MenuItem(s(k.shown), s(cur.label), keepOpen = true) {
+                SidePanel(act, s(k.shown),scope.choices(k).map { a ->
                     MenuItem(s(a.label), if (a.sub != 0) s(a.sub) else null, checked = a == cur) { scope.set(k, a) }
                 }, initial = scope.choices(k).indexOf(cur)).show()
             }
@@ -1124,7 +1130,14 @@ class SettingsMenu(private val act: MainActivity) {
             MenuItem(s(R.string.v_rec_folder), Recorder.label(act), keepOpen = true) { act.push(FolderScreen(act)) },
             choice(R.string.v_rec_before, minutes, p.recordBefore, { "$it" }) { p.recordBefore = it },
             choice(R.string.v_rec_after, minutes, p.recordAfter, { "$it" }) { p.recordAfter = it },
+            page(R.string.rec_series_list, "${com.thoxy.teluma.feature.SeriesRules.all.size}") { recordedSeries() },
         )
+    }
+
+    /** Teluma addition: the series whose coming airings are recorded; OK on one forgets it. */
+    private fun recordedSeries() = panel(s(R.string.rec_series_list)) {
+        com.thoxy.teluma.feature.SeriesRules.all.map { r -> MenuItem(r.title, r.chName, icon = R.drawable.ic_cancel, keepOpen = true) { act.removeSeries(r) } }
+            .ifEmpty { listOf(MenuItem(s(R.string.nothing_here), enabled = false)) }
     }
 
     private fun advVod() = panel(s(R.string.t_vod)) {
@@ -1179,8 +1192,16 @@ class SettingsMenu(private val act: MainActivity) {
             ) +
             // additions of this app, after the reference's rows: the device's Private DNS (Android 9+)
             listOf(needs(28, MenuItem(s(R.string.private_dns), if (Build.VERSION.SDK_INT >= 28) PrivateDns.label() else null, keepOpen = true) { privateDns() }),
-                MenuItem(s(R.string.c_cache), cacheSizes?.let { size(it.sum()) } ?: "—", keepOpen = true) { cache() })
+                MenuItem(s(R.string.c_cache), cacheSizes?.let { size(it.sum()) } ?: "—", keepOpen = true) { cache() },
+                MenuItem(s(R.string.a_report), keepOpen = true) { report() })
             .also { if (cacheSizes == null) measureCache() }
+    }
+
+    /** Settings > About > Report a problem (feature/Journal.kt): nothing is sent, the user says where the file goes. */
+    private fun report() = panel(s(R.string.a_report)) {
+        listOf(MenuItem(s(R.string.a_report_note), enabled = false),
+            MenuItem(s(R.string.net_share), keepOpen = true) { com.thoxy.teluma.feature.Journal.share(act) },
+            MenuItem(s(R.string.r_save_dl), keepOpen = true) { com.thoxy.teluma.feature.Journal.save(act) })
     }
 
     /** sizes of the cache categories (Cache.IMAGES..TEMP), measured off the UI thread; null until then */

@@ -84,6 +84,49 @@ class RecordStreamTest {
         assertEquals(1, asked.size)
     }
 
+    private fun took(what: () -> Unit): Long = System.nanoTime().let { t -> what(); (System.nanoTime() - t) / 1_000_000 }
+
+    /** a provider that says nothing any more: stopping does not wait for the read to time out (IMP-7) */
+    @Test fun aReadThatWaitsIsCut() {
+        java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1")).use { s ->
+            val closed = java.util.concurrent.CountDownLatch(1)
+            pool.execute {
+                try {
+                    s.accept().use { c ->
+                        val i = c.getInputStream().bufferedReader()
+                        while (!i.readLine().isNullOrEmpty()) {}
+                        c.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n".toByteArray()); write(ByteArray(188) { 0x47 }); flush() }
+                        // nothing more: the end of the connection is what comes next
+                        try { while (i.read() >= 0) {} } catch (_: IOException) {}
+                        closed.countDown()
+                    }
+                } catch (_: IOException) {}
+            }
+            val r = RecordStream({ "http://127.0.0.1:${s.localPort}/live.ts" }, mapOf("User-Agent" to "test"), out, System.currentTimeMillis() + 60_000)
+            val f = pool.submit(java.util.concurrent.Callable { r.run() })
+            Thread.sleep(500)
+            assertFalse(f.isDone)
+            assertTrue(took {
+                r.cut()
+                assertEquals(RecordStream.End.CUT, f.get(10, java.util.concurrent.TimeUnit.SECONDS).end)
+            } < 5_000)
+            // and the provider's connection is closed, not left to end by itself
+            assertTrue(closed.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        }
+    }
+
+    /** the wait before another try is ended too */
+    @Test fun aWaitIsCut() {
+        answer = { 503 }
+        val r = RecordStream({ "$base/live.ts" }, mapOf("User-Agent" to "test"), out, System.currentTimeMillis() + 60_000, waits = { 30_000 })
+        val f = pool.submit(java.util.concurrent.Callable { r.run() })
+        while (asked.isEmpty() && !f.isDone) Thread.sleep(10)
+        if (f.isDone) f.get().let { throw AssertionError("over at once: ${it.end}", it.error) }
+        Thread.sleep(200)
+        assertTrue(took { r.cut(); assertEquals(RecordStream.End.CUT, f.get(10, java.util.concurrent.TimeUnit.SECONDS).end) } < 5_000)
+        assertEquals(1, asked.size)
+    }
+
     /** a playlist behind a plain address, a redirect, relative names, AES-128 with and without a vector of its own */
     @Test fun anEncryptedPlaylistBehindAPlainAddress() {
         val key = ByteArray(16) { it.toByte() }

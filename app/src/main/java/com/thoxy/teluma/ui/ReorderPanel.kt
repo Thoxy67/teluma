@@ -1,6 +1,7 @@
 package com.thoxy.teluma.ui
 
 import android.view.KeyEvent
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.dp
 
 /** One row of a reorder list: [key] is what the order is saved as. */
@@ -57,7 +58,7 @@ fun MainActivity.reorderPanel(title: String, rows: List<ReorderRow>, pickFirst: 
                 if (sel.isEmpty()) return@filter false
                 if (e.repeatCount == 0) {
                     val picked = work.filter { it.key in sel }; val rest = work.filter { it.key !in sel }
-                    work = ArrayList(if (e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) picked + rest else rest + picked)
+                    work = ArrayList(if (Rtl.key(e.keyCode) == KeyEvent.KEYCODE_DPAD_LEFT) picked + rest else rest + picked)
                     apply(focused.key)
                 }
                 true

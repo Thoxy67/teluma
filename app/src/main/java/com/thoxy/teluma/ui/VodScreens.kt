@@ -405,7 +405,8 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
                     // "All": the categories one after the other, each in the order of the playlist
                     val p = pls.firstOrNull { it.id == cat.pl } ?: pls.first()
                     val order = Repo.vodCategories(p, kind).withIndex().associate { it.value.first to it.index }
-                    App.db.vods(p.id, kind, null).filter { it.group in order }.sortedBy { order[it.group] }
+                    // a title of several categories is there once, in the first one shown
+                    App.db.vods(p.id, kind, null).mapNotNull { v -> v.groups.firstNotNullOfOrNull { order[it] }?.let { v to it } }.sortedBy { it.second }.map { it.first }
                 }
                 else -> App.db.vods(cat.pl.takeIf { it != 0L } ?: pls.first().id, kind, id)
             }
@@ -595,8 +596,7 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         menuFor = e
         menu.onPick = { closeMenu(); e.url.let { u -> act.openExternalGated(u, name, Repo.playlistOf(vod), vod = true) } }
         // just above the focused card (its frame starts 4 px over the picture), 4 px in from its left
-        (menu.layoutParams as FrameLayout.LayoutParams).apply { leftMargin = rp(56); topMargin = rp(658 + 1 + 55 - 99) }
-        menu.requestLayout()
+        (menu.layoutParams as FrameLayout.LayoutParams).apply { marginStart = rp(56); topMargin = rp(658 + 1 + 55 - 99); menu.layoutParams = this }
         rows.looksFocused = true
         menu.open()
     }

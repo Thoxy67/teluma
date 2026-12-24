@@ -37,8 +37,11 @@ import com.thoxy.teluma.player.Engine
 import com.thoxy.teluma.player.Playback
 import com.thoxy.teluma.player.Playing
 import com.thoxy.teluma.player.VideoFrame
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
+import com.thoxy.teluma.util.margins
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.visible
 
@@ -73,6 +76,7 @@ class MainActivity : Activity(), Playback.Host {
         super.onResume(); isResumedNow = true; current = this
         // what the other linked devices asked while this was not on screen (new devices, rights)
         linkShowPending()
+        askPending()
         com.thoxy.teluma.feature.Updater.onResume(this) // self-update check (Teluma only), see feature/Updater.kt
         showWoken()
     }
@@ -87,6 +91,10 @@ class MainActivity : Activity(), Playback.Host {
         // opened again by the system, or from the recent apps: the link or the reminder it once started with was followed then
         if (savedInstanceState != null || (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) intent = Intent()
         pickFor = savedInstanceState?.getString("pick_for")
+        // before the first view is made: each looks at it once
+        Rtl.init(this)
+        window.decorView.layoutDirection = if (Rtl.on) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        Rtl.follow(window.decorView)
         detectMode()
         keepAwake()
         root = FrameLayout(this).apply { setBackgroundColor(T.BG) }
@@ -103,7 +111,7 @@ class MainActivity : Activity(), Playback.Host {
         root.addView(screens, FrameLayout.LayoutParams(-1, -1))
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         if (!isTv) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
-        root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(24), dp(20)) })
+        root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { margins(0, 0, dp(24), dp(20)) })
         setContentView(root)
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { placeVideo() } }
         if (Build.VERSION.SDK_INT >= 30) {
@@ -267,13 +275,15 @@ class MainActivity : Activity(), Playback.Host {
         if (isDestroyed || isFinishing) return
         if (!isStartedNow) { startWaits = true; return }
         if (stack.isNotEmpty()) return
+        val before = carried; carried = null
         if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
         if (Repo.playlist == null) { push(WelcomeScreen(this)); followPick(); return }
         push(home())
         // playlists and guides kept on the local network: Android 17 asks once before they are updated (LocalNet)
         if (updateOnStart) com.thoxy.teluma.util.LocalNet.ensure(this, Repo.active.values.flatMap { listOf(it.url) + it.epgSources() }) { Repo.autoSync() }
         // the guide starts the last channel in its preview; open it full screen like a TV would
-        if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
+        if (before != null) { play(before.p); if (before.full && top?.isPlayer != true) push(player()) }
+        else if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
         openReminder(intent)
         openLink(intent)
         openGroupLink(intent)
@@ -377,6 +387,7 @@ class MainActivity : Activity(), Playback.Host {
         // remote mode: what was picked plays on the TV, this device shows the TV's remote instead of its own player
         val s = remoteInstead(s) ?: return
         val prev = top
+        s.reading = prev?.let { DrawnNodes.place(it.view) }
         prev?.onHide()
         prev?.view?.visibility = View.GONE
         stack += s
@@ -395,6 +406,7 @@ class MainActivity : Activity(), Playback.Host {
         top?.view?.visibility = View.VISIBLE
         top?.onShow()
         syncPanels()
+        s.reading?.invoke()
         videoForScreen()
     }
 
@@ -464,7 +476,7 @@ class MainActivity : Activity(), Playback.Host {
             if (!miniRect.isEmpty) {
                 if (lp.width != miniRect.width() || lp.height != miniRect.height() || lp.leftMargin != miniRect.left || lp.topMargin != miniRect.top) {
                     lp.width = miniRect.width(); lp.height = miniRect.height(); lp.leftMargin = miniRect.left; lp.topMargin = miniRect.top
-                    lp.gravity = Gravity.TOP or Gravity.START
+                    lp.gravity = TOP_LEFT
                     video.layoutParams = lp
                 }
                 video.mode = 0
@@ -486,7 +498,7 @@ class MainActivity : Activity(), Playback.Host {
             if (!isTv && s.view.parent != null) root.offsetDescendantRectToMyCoords(s.view, tmp)
             if (lp.width != tmp.width() || lp.height != tmp.height() || lp.leftMargin != tmp.left || lp.topMargin != tmp.top) {
                 lp.width = tmp.width(); lp.height = tmp.height(); lp.leftMargin = tmp.left; lp.topMargin = tmp.top
-                lp.gravity = Gravity.TOP or Gravity.START
+                lp.gravity = TOP_LEFT
                 video.layoutParams = lp
             }
             video.mode = 0
@@ -509,8 +521,18 @@ class MainActivity : Activity(), Playback.Host {
     private fun syncPanels() {
         for (p in panels) p.root.visible(p.owner === top)
         activePanel()?.focus()
+        syncReading()
         // a page docked in its screen (tablet Settings) finds its pane again once that screen is back on top
         if (!isTv && panels.isNotEmpty()) root.post { relayoutPanels() }
+    }
+
+    /** What a panel covers is out of the way of a screen reader, which would go on into it after the last row. */
+    private fun syncReading() {
+        val on = activePanel()
+        val covered = on != null && !on.docked
+        fun hide(v: View?, yes: Boolean) { v?.importantForAccessibility = if (yes) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO }
+        hide(screens, covered); hide(body, covered); hide(mini?.view, covered)
+        for (p in panels) p.shutOut(p !== on && (covered || !p.docked))
     }
 
     fun refreshPanels() { for (p in panels.toList()) p.rebuild() }
@@ -524,12 +546,14 @@ class MainActivity : Activity(), Playback.Host {
     /** the panels over the screen on top other than [except] are pages docked in it (or there are none) */
     fun panelsDockedOnly(except: SidePanel) = panels.none { it !== except && it.owner === top && !it.docked }
     /** lays the panels out again (the pane a page docks in moved) */
-    fun relayoutPanels() { for (p in panels) p.relayout() }
+    fun relayoutPanels() { for (p in panels) p.relayout(); syncReading() }
 
     fun showPanel(p: SidePanel) {
         p.owner = top
+        p.reading = (activePanel()?.root ?: top?.view)?.let { DrawnNodes.place(it) }
         panels += p
         overlay.addView(p.root, FrameLayout.LayoutParams(-1, -1))
+        syncReading()
     }
 
     fun closePanel(p: SidePanel) {
@@ -538,6 +562,8 @@ class MainActivity : Activity(), Playback.Host {
         p.onClose?.invoke()
         val last = activePanel()
         if (last != null) last.focus() else top?.onShow()
+        syncReading()
+        p.reading?.invoke()
     }
 
     private fun showStatus() {
@@ -563,7 +589,10 @@ class MainActivity : Activity(), Playback.Host {
     fun closeAllPanels() = closePanels()
     private val downScreens = HashMap<Int, Screen?>()
 
-    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(pressed: KeyEvent): Boolean {
+        // right-to-left interface: Left and Right change places here, for all the code after this (util/Rtl.kt)
+        val e = Rtl.event(pressed)
+        if (dark.key(e)) return true
         // someone is there: the count of "Still watching?" starts again (Teluma addition)
         if (e.action == KeyEvent.ACTION_DOWN) com.thoxy.teluma.feature.VodComfort.stillWatching.userActivity()
         // the keys belong to the panel on top: a screen that took the focus back meanwhile (playback restarting after a
@@ -599,17 +628,19 @@ class MainActivity : Activity(), Playback.Host {
             }
             return true
         }
+        if (!panelsActive && SportBanner.onKey(this, e)) return true
         if (!panelsActive && e.action == KeyEvent.ACTION_DOWN && top?.onKey(e) == true) return true
         if (!panelsActive && e.action == KeyEvent.ACTION_UP && top?.onKeyUp(e) == true) return true
         if (!panelsActive && e.action == KeyEvent.ACTION_DOWN) {
             when (code) {
-                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { engine?.let { if (it.isPlaying) it.pause() else it.resume() }; return true }
-                KeyEvent.KEYCODE_MEDIA_PAUSE -> { engine?.pause(); return true }
-                KeyEvent.KEYCODE_MEDIA_PLAY -> { engine?.resume(); return true }
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { if (engine?.isPlaying == true) pausePlayback() else resumePlayback(); return true }
+                KeyEvent.KEYCODE_MEDIA_PAUSE -> { pausePlayback(); return true }
+                KeyEvent.KEYCODE_MEDIA_PLAY -> { resumePlayback(); return true }
                 KeyEvent.KEYCODE_MEDIA_STOP -> { if (top?.isPlayer == true) pop(); stopPlayback(); return true }
             }
         }
-        return super.dispatchKeyEvent(e)
+        // Android's own views (a text field, a button) know the layout direction: they take the key as it was pressed
+        return super.dispatchKeyEvent(if (currentFocus is DrawnView) e else pressed)
     }
 
     /** What Back does by default ("Go back"): the screen first, then the previous screen, then exit. */
@@ -633,6 +664,8 @@ class MainActivity : Activity(), Playback.Host {
     val playing: Playing? get() = playback.playing
     val buffering get() = playback.buffering
     val error: String? get() = playback.error
+    /** [error] in the user's language */
+    val errorWords: String? get() = error?.let { com.thoxy.teluma.player.Fault.text(this, it) }
     val errorAttempt get() = playback.errorAttempt
     val errorFinal get() = playback.errorFinal
     val errorCode get() = playback.errorCode
@@ -658,6 +691,18 @@ class MainActivity : Activity(), Playback.Host {
     fun resetEngine() = playback.resetEngine()
     fun switchEngine() = playback.switchEngine()
     fun stopPlayback() = playback.stop()
+    /** paused and resumed by hand: a live channel kept on disk goes on from where it was paused */
+    fun pausePlayback() = playback.pause()
+    fun resumePlayback() = playback.resume()
+    /** rewinding live TV (Playback.shiftTo): how far back it goes and the moment on screen (wall clock, 0: none, live) */
+    val shiftOldest get() = playback.shiftOldest
+    val shiftWall get() = playback.shiftWall
+    val shifted get() = playback.shifted
+    fun shiftTo(wall: Long) = playback.shiftTo(wall)
+    fun toLive() = playback.toLive()
+
+    /** "Screen off, sound on" */
+    val dark by lazy { DarkScreen(this, root) }
     fun saveProgress() = playback.saveProgress()
     /** frees the decoder (playback stopped from the notification with the app in the background) */
     fun freeEngine() = playback.releaseEngine()
@@ -695,7 +740,7 @@ class MainActivity : Activity(), Playback.Host {
         true
     } catch (_: Throwable) { false }
 
-    override fun attachVideo(view: View) = video.attach(view)
+    override fun attachVideo(view: View) { video.attach(view); if (dark.on) root.post { dark.hold() } }
     override fun blankVideo(on: Boolean) = video.blank(on)
     override fun videoSize(w: Int, h: Int) { video.setVideoSize(w, h); root.post { updatePip() } }
     override fun playStarted() { suspendedLive = null }
@@ -728,7 +773,14 @@ class MainActivity : Activity(), Playback.Host {
 
     /** "Still watching?" over the player (Teluma addition): Continue / Stop; no answer within a minute stops. */
     override fun askStillWatching(answer: (Boolean) -> Unit): Boolean {
-        if (top?.isPlayer != true || !isResumedNow) return false
+        if (top?.isPlayer != true) return false
+        dark.off()
+        // not in front: asked by the notification of the sound in the background, or by the buttons of the small window
+        if (!isResumedNow || isInPictureInPictureMode) {
+            if (!background.active && !isInPictureInPictureMode) return false
+            controls.ask(if (background.active) 300_000 else 60_000, answer)
+            return true
+        }
         var done = false
         fun reply(go: Boolean) { if (!done) { done = true; answer(go) } }
         val d = confirm2(getString(R.string.p_still_q), getString(R.string.p_still_sub), getString(R.string.p_still_continue), getString(R.string.p_still_stop),
@@ -737,7 +789,15 @@ class MainActivity : Activity(), Playback.Host {
         return true
     }
 
+    /** The app is in front again with "Still watching?" still open: asked on its screen. */
+    private fun askPending() {
+        if (isInPictureInPictureMode) return
+        val q = controls.takeQuestion() ?: return
+        if (!askStillWatching(q)) q(true)
+    }
+
     override fun playbackChanged(item: Boolean) {
+        if (playing == null) dark.off() else if (item && dark.on) root.post { dark.hold() }
         if (item || mini != null) placeVideo()
         for (s in stack.toList()) s.onPlayback()
         controls.sync(item)
@@ -820,6 +880,8 @@ class MainActivity : Activity(), Playback.Host {
 
     override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(inPip, newConfig)
+        if (!inPip && isResumedNow) askPending()
+        if (inPip) dark.off()
         (body ?: screens).visible(!inPip)
         overlay.visible(!inPip)
         showStatus()
@@ -839,12 +901,16 @@ class MainActivity : Activity(), Playback.Host {
     override fun onStop() {
         super.onStop()
         isStartedNow = false
+        com.thoxy.teluma.feature.SportAlerts.stop(this)
         leftApp = !ownActivity && !isChangingConfigurations
         ownActivity = false
         App.main.removeCallbacks(afrRun)
+        dark.off()
         for (s in stack) s.onStop()
         // phones and tablets, "Keep playing the sound in the background": only the pictures stop
         if (background.onStop()) { com.thoxy.teluma.feature.HomeRows.progressChanged(); return }
+        // the small window was closed on the question: that is a no
+        controls.answer(false)
         if (playing != null) {
             suspendedOnStop = playing?.also { if (it.kind != Playing.LIVE) it.startMs = engine?.position ?: 0 }
             stopPlayback()
@@ -858,6 +924,7 @@ class MainActivity : Activity(), Playback.Host {
     override fun onStart() {
         super.onStart()
         isStartedNow = true
+        com.thoxy.teluma.feature.SportAlerts.start(this)
         outside = false
         // back from an external player: the stream it was handed is over, its place is free again
         com.thoxy.teluma.feature.link.Link.backFromExternal()
@@ -898,6 +965,8 @@ class MainActivity : Activity(), Playback.Host {
     override fun onDestroy() {
         Repo.statusListeners -= statusListener
         linkStop()
+        // made again at once by the system (the language, the size of the text...): what plays goes on in the next one
+        if (isChangingConfigurations) carried = (suspendedOnStop ?: suspendedLive ?: playing)?.let { Carried(it, top?.isPlayer == true) }
         playback.detach()
         if (current === this) { current = null; Reminders.presenter = null }
         controls.release()
@@ -1046,6 +1115,12 @@ class MainActivity : Activity(), Playback.Host {
         // the one activity (singleTask) while it lives: set in onCreate, cleared in onDestroy
         @android.annotation.SuppressLint("StaticFieldLeak")
         var current: MainActivity? = null
+        /** what played in the activity being replaced ([onDestroy]), and whether full screen: taken by [start] */
+        private class Carried(val p: Playing, val full: Boolean)
+        private var carried: Carried? = null
+        /** the video is placed in real pixels, whatever the direction of the interface */
+        @android.annotation.SuppressLint("RtlHardcoded")
+        private const val TOP_LEFT = Gravity.TOP or Gravity.LEFT
         const val REQ_CREATE = 8
         const val REQ_FILE = 7
         const val REQ_VOICE = 9

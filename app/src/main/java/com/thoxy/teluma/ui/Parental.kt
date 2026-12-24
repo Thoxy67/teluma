@@ -112,6 +112,23 @@ fun MainActivity.askPinWheel(title: String, cancelled: () -> Unit = {}, done: (S
         val card = com.thoxy.teluma.util.fill(SidePanel.BODY)
         val text = android.text.StaticLayout.Builder.obtain(title, 0, title.length, tTitle, dp(292)).setMaxLines(3).build()
         init { isFocusable = true; isFocusableInTouchMode = true; defaultFocusHighlightEnabled = false }
+        /** OK: the next wheel, the PIN on the last one */
+        fun next() { if (col < 3) { col++; invalidate() } else { d.dismiss(); done(digits.joinToString("")) } }
+        val nodes = DrawnNodes(this, object : WheelItems(4) {
+            override val current get() = col
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                val x = com.thoxy.teluma.util.dpf(108f) + id * com.thoxy.teluma.util.dpf(41f)
+                out.set(x - com.thoxy.teluma.util.dpf(20f), com.thoxy.teluma.util.dpf(125f), x + com.thoxy.teluma.util.dpf(20f), com.thoxy.teluma.util.dpf(187.5f))
+                return id in 0..3
+            }
+            override fun label(id: Int) = getString(R.string.sr_digit, id + 1, 4)
+            override fun state(id: Int) = digits.getOrNull(id)?.toString()
+            override fun turn(id: Int, dir: Int): Boolean {
+                if (digits[id] + dir !in 0..9) return false
+                col = id; digits[id] += dir; invalidate(); return true
+            }
+            override fun click(id: Int, long: Boolean) { col = id; next() }
+        })
         override fun onMeasure(ws: Int, hs: Int) = setMeasuredDimension(dp(340), dp(256))
         override fun onDraw(c: android.graphics.Canvas) {
             c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), com.thoxy.teluma.util.dpf(8f), com.thoxy.teluma.util.dpf(8f), card)
@@ -124,15 +141,16 @@ fun MainActivity.askPinWheel(title: String, cancelled: () -> Unit = {}, done: (S
                 // the wheels stop at 0 and 9 (no neighbour past them), as on the reference
                 if (i == col) { if (digits[i] < 9) put(digits[i] + 1, cy + step, tDim); if (digits[i] > 0) put(digits[i] - 1, cy - step, tDim) }
             }
+            nodes.drawn()
         }
         override fun onKeyDown(k: Int, e: android.view.KeyEvent): Boolean {
             when (k) {
-                android.view.KeyEvent.KEYCODE_DPAD_DOWN -> if (digits[col] < 9) digits[col]++
-                android.view.KeyEvent.KEYCODE_DPAD_UP -> if (digits[col] > 0) digits[col]--
+                android.view.KeyEvent.KEYCODE_DPAD_DOWN -> if (digits[col] < 9) { digits[col]++; nodes.changed(col) }
+                android.view.KeyEvent.KEYCODE_DPAD_UP -> if (digits[col] > 0) { digits[col]--; nodes.changed(col) }
                 android.view.KeyEvent.KEYCODE_DPAD_LEFT -> if (col > 0) col--
                 android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> if (col < 3) col++
                 android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER ->
-                    if (e.repeatCount == 0) { if (col < 3) col++ else { d.dismiss(); done(digits.joinToString("")) } }
+                    if (e.repeatCount == 0) next()
                 in android.view.KeyEvent.KEYCODE_0..android.view.KeyEvent.KEYCODE_9 -> {
                     digits[col] = k - android.view.KeyEvent.KEYCODE_0
                     if (col < 3) col++
@@ -142,10 +160,12 @@ fun MainActivity.askPinWheel(title: String, cancelled: () -> Unit = {}, done: (S
             invalidate(); return true
         }
     }
+    // said by a screen reader when the card opens
+    d.setTitle(title)
     d.setContentView(v)
     d.window?.apply {
         setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
-        setLayout(dp(340), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+        setLayout(dp(340),android.view.WindowManager.LayoutParams.WRAP_CONTENT)
         setDimAmount(0.6f)
     }
     d.setOnCancelListener { cancelled() }

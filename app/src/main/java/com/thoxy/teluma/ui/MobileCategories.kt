@@ -205,7 +205,7 @@ class GroupBar(private val act: MainActivity, private val src: CategorySource, p
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength(dp(32))
     }
-    private val row = LinearLayout(act).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(12), 0) }
+    private val row = LinearLayout(act).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPaddingRelative(dp(4), 0, dp(12), 0) }
     /** the chips in their order (what a swipe walks through) */
     var chips: List<Category> = emptyList(); private set
     private var groups = 0
@@ -345,7 +345,7 @@ class CategoryButton(private val act: MainActivity, open: () -> Unit) : FrameLay
         style(15f, M.TEXT); typeface = M.medium
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), 0, dp(10), 0)
+        setPaddingRelative(dp(16), 0, dp(10), 0)
         setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, act.getDrawable(R.drawable.ic_expand_more)?.mutate()?.apply { setTint(M.TEXT) }, null)
         compoundDrawablePadding = dp(6)
         background = M.ripple(M.round(M.RAISED, 20f), 20f)

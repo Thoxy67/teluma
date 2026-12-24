@@ -59,7 +59,7 @@ object Gestures {
             val a = Ui.act
             val w = if (a != null && root === a.window.decorView) a.window else Ui.fieldOf(root, "mWindow") as? android.view.Window
             if (w != null) w.injectInputEvent(ev) else root.dispatchTouchEvent(ev)
-            ev.recycle()
+            // not recycled: the system of some devices (Xiaomi) keeps the last event of a window and recycles it itself
         }
     }
 

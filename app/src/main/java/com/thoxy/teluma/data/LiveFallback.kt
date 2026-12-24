@@ -42,4 +42,17 @@ object LiveFallback {
         if (key.length < 2) return null
         return cand.firstOrNull { NameClean.matchKey(it.origName) == key }
     }
+
+    /**
+     * Every other source of [c] among [all], for the viewer to pick by hand: the same guide id or the same cleaned name,
+     * in the other playlists and in its own (another quality); one per address, [limit] at most.
+     */
+    fun sources(c: Channel, all: List<Channel>, limit: Int = 40): List<Channel> {
+        val id = c.epg.trim().lowercase()
+        val key = NameClean.matchKey(c.origName)
+        val seen = hashSetOf(c.url)
+        return all.asSequence().filter { !(it.pl == c.pl && it.key == c.key) && it.url !in seen }
+            .filter { id.isNotEmpty() && it.epg.trim().lowercase() == id || key.length >= 2 && NameClean.matchKey(it.origName) == key }
+            .filter { seen.add(it.url) }.take(limit).toList()
+    }
 }

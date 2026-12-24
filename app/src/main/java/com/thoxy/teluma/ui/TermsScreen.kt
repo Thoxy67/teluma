@@ -99,7 +99,7 @@ class TermsScreen(act: MainActivity, firstStart: Boolean = true, private val pri
         decline.nextFocusUpId = scroll.id; accept.nextFocusUpId = scroll.id
         val row = centredRow(act)
         row.addView(decline, LinearLayout.LayoutParams(-2, dp(btnH)))
-        row.addView(accept, LinearLayout.LayoutParams(-2, dp(btnH)).apply { leftMargin = dp(16) })
+        row.addView(accept, LinearLayout.LayoutParams(-2, dp(btnH)).apply { marginStart = dp(16) })
         root.addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(24); bottomMargin = dp(32) })
     }
 

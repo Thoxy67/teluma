@@ -3,7 +3,12 @@ package com.thoxy.teluma.data
 import android.content.Context
 
 class Prefs(ctx: Context) {
-    private val p = ctx.getSharedPreferences("teluma", Context.MODE_PRIVATE)
+    private val p = ctx.settings("teluma")
+    /**
+     * What changes at every zap (the last channel and group, the programmes watched), in a file of its own: Android writes
+     * a whole file again for each change of it, and the settings of many playlists are a big one.
+     */
+    private val zap = ctx.settings(ZAP)
     private fun int(k: String, d: Int) = p.getInt(k, d)
     private fun put(k: String, v: Int) = p.edit().putInt(k, v).apply()
     private fun bool(k: String, d: Boolean) = p.getBoolean(k, d)
@@ -11,11 +16,33 @@ class Prefs(ctx: Context) {
 
     init {
         migrateLimits(p)
+        takeZap()
         // the PIN was kept in clear before: hashed once
         p.getString("pin", null)?.let { old -> val v = Pin.stored(old); if (v != old) p.edit().putString("pin", v).apply() }
     }
 
+    /** What [zap] holds, out of the settings where it was before (an update of the app, or an older backup restored). */
+    fun takeZap() = moveZap(p, zap)
+
     companion object {
+        const val ZAP = "teluma_zap"
+        private val ZAP_KEYS = setOf("last_channel", "last_channel_pl", "last_group", "last_group_pl")
+        private const val OLD_HISTORY = "ap_history_"
+
+        /** The keys of [ZAP] still in [from] go to [to]: written there before they are removed here; what [to] has stays. */
+        @android.annotation.SuppressLint("ApplySharedPref")
+        internal fun moveZap(from: android.content.SharedPreferences, to: android.content.SharedPreferences) {
+            val old = from.all.filterKeys { it in ZAP_KEYS || it.startsWith(OLD_HISTORY) }
+            if (old.isEmpty()) return
+            val e = to.edit()
+            for ((k, v) in old) {
+                val n = k.removePrefix("ap_")
+                if (!to.contains(n)) when (v) { is Long -> e.putLong(n, v); is String -> e.putString(n, v) }
+            }
+            if (!e.commit()) return
+            from.edit().apply { for (k in old.keys) remove(k) }.apply()
+        }
+
         /**
          * 1.3: a connection limit set by hand was `max_conn_user` with 0 for "none set"; it is `conn_user` now, where 0
          * is "no limit" (chosen by the user) and none set is -1 / absent. What a provider said (`max_conn`) was 0 when it
@@ -66,19 +93,22 @@ class Prefs(ctx: Context) {
         get() = (p.getString("pl_folded", "") ?: "").split(',').mapNotNull { it.toLongOrNull() }.toSet()
         set(v) = p.edit().putString("pl_folded", v.joinToString(",")).apply()
     var lastChannel: String
-        get() = p.getString("last_channel", "") ?: ""
-        set(v) = p.edit().putString("last_channel", v).apply()
+        get() = zap.getString("last_channel", "") ?: ""
+        set(v) = zap.edit().putString("last_channel", v).apply()
     /** playlist of [lastChannel] (two playlists can have a channel of that key); 0 = not known */
     var lastChannelPl: Long
-        get() = p.getLong("last_channel_pl", 0L)
-        set(v) = p.edit().putLong("last_channel_pl", v).apply()
+        get() = zap.getLong("last_channel_pl", 0L)
+        set(v) = zap.edit().putLong("last_channel_pl", v).apply()
     var lastGroup: String
-        get() = p.getString("last_group", "") ?: ""
-        set(v) = p.edit().putString("last_group", v).apply()
+        get() = zap.getString("last_group", "") ?: ""
+        set(v) = zap.edit().putString("last_group", v).apply()
     /** playlist of [lastGroup] (several playlists can have a group of that name); 0 = not known */
     var lastGroupPl: Long
-        get() = p.getLong("last_group_pl", 0L)
-        set(v) = p.edit().putLong("last_group_pl", v).apply()
+        get() = zap.getLong("last_group_pl", 0L)
+        set(v) = zap.edit().putLong("last_group_pl", v).apply()
+    /** the programmes watched of playlist [id], as feature/History writes them (null: none) */
+    fun history(id: Long): String? = zap.getString("history_$id", null)
+    fun setHistory(id: Long, v: String?) = zap.edit().apply { if (v == null) remove("history_$id") else putString("history_$id", v) }.apply()
     var userAgent: String
         get() = p.getString("ua", "") ?: ""
         set(v) = p.edit().putString("ua", v).apply()
@@ -273,6 +303,7 @@ class Prefs(ctx: Context) {
     fun forgetPlaylist(id: Long) {
         val e = p.edit()
         for (k in p.all.keys) if (belongsTo(k, id)) e.remove(k)
+        setHistory(id, null)
         e.putString("pl_order", playlistOrder.filter { it != id }.joinToString(","))
         e.putString("pl_folded", foldedPlaylists.filter { it != id }.joinToString(","))
         e.putString("pl_enabled", enabledPlaylists.filter { it != id }.joinToString(","))
@@ -292,11 +323,22 @@ class Prefs(ctx: Context) {
         e.apply()
     }
 
+    /** What the download of playlist [from] learnt of its account, for playlist [to] that takes its lists ([Repo.sync]). */
+    fun takeLearnt(from: Long, to: Long) {
+        val all = p.all
+        val e = p.edit()
+        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed", "vcats0", "vcats1", "url_tvg", "st_vod_at")) when (val v = all["${k}_$from"]) {
+            is Int -> e.putInt("${k}_$to", v)
+            is String -> e.putString("${k}_$to", v)
+        }
+        e.apply()
+    }
+
     /** The channels and groups of playlist [id] that an update renamed: the last ones watched, the locks taken from the list, the formats. */
     internal fun rekey(id: Long, n: Refile.Renames) {
         val e = p.edit()
-        if (lastChannelPl == id || lastChannelPl == 0L && playlistId == id) n.channels[lastChannel]?.let { e.putString("last_channel", it) }
-        if (lastGroupPl == id || lastGroupPl == 0L && playlistId == id) n.groups[lastGroup]?.let { e.putString("last_group", it) }
+        if (lastChannelPl == id || lastChannelPl == 0L && playlistId == id) n.channels[lastChannel]?.let { lastChannel = it }
+        if (lastGroupPl == id || lastGroupPl == 0L && playlistId == id) n.groups[lastGroup]?.let { lastGroup = it }
         plStr(id, "pl_locked").takeIf { it.isNotEmpty() }?.let { s -> e.putString("pl_locked_$id", s.split('\n').joinToString("\n") { n.channels[it] ?: it }) }
         // a group under a new name is no new group (they may start hidden)
         plStr(id, "known_groups0").takeIf { it.isNotEmpty() && n.groups.isNotEmpty() }?.let { s -> e.putString("known_groups0_$id", (s.split('\n') + n.groups.values).distinct().joinToString("\n")) }
@@ -306,8 +348,8 @@ class Prefs(ctx: Context) {
     }
 
     /** The films and series watched ("vhist0" / "vhist1", keys of Vod.key) whose key changed: [key] gives the new one, null for the same. */
-    fun rekeyVodHistory(id: Long, key: (String) -> String?) {
-        for (k in listOf("vhist0", "vhist1")) {
+    fun rekeyVodHistory(id: Long, lists: List<String> = listOf("vhist0", "vhist1"), key: (String) -> String?) {
+        for (k in lists) {
             val old = plStr(id, k)
             if (old.isEmpty()) continue
             val new = old.split('\n').map { key(it) ?: it }.distinct().joinToString("\n")

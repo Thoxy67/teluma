@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -15,11 +16,17 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.FrameLayout
 import com.thoxy.teluma.App
+import com.thoxy.teluma.R
+import com.thoxy.teluma.data.Channel
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
@@ -40,7 +47,7 @@ private fun isOk(k: Int) = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KE
  * The menu of the player (Menu key, or Down from the cards): round icons 106 dp apart with their label or current value
  * underneath. The focused button sits in the middle once the row scrolls; the row wraps.
  */
-class MenuBar(ctx: Context) : View(ctx) {
+class MenuBar(ctx: Context) : DrawnView(ctx) {
     /** [enabled] false: greyed and inert (Picture-in-picture on a device without it) */
     class Btn(val icon: Int, val label: String, val action: () -> Unit) { var enabled = true }
 
@@ -81,9 +88,25 @@ class MenuBar(ctx: Context) : View(ctx) {
             if (f) c.drawCircle(cx, cy, dpf(20f), white)
             c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon) }, cx - dpf(12f), cy - dpf(12f), dpf(24f),
                 if (!b.enabled) DIM_OFF else if (f) T.onPill(0xFF000000.toInt()) else GREY)
-            c.save(); c.translate(cx - dpf(48f), height - dpf(44f)); label(b.label, f, b.enabled).draw(c); c.restore()
+            c.save(); c.translate(cx - dpf(48f), height - dpf(44f)); label(b.label, f, b.enabled).drawUpright(c); c.restore()
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = buttons.indices.filter { box(it, spokenBox) }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in buttons.indices) return false
+            val cx = dpf(69f) + id * pitch - this@MenuBar.scroll()
+            out.set(cx - dpf(48f), height - dpf(92f), cx + dpf(48f), height.toFloat())
+            return out.right > 0 && out.left < width
+        }
+        override fun label(id: Int) = buttons.getOrNull(id)?.label ?: ""
+        override val current get() = focus
+        override fun enabled(id: Int) = buttons.getOrNull(id)?.enabled == true
+        override fun click(id: Int, long: Boolean) { buttons.getOrNull(id)?.let { focus = id; if (it.enabled) it.action() } }
+    })
+    private val spokenBox = RectF()
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         onActivity?.invoke()
@@ -118,7 +141,7 @@ class MenuBar(ctx: Context) : View(ctx) {
  * A row of cards 118x90 dp, 126 dp apart: the first row of the player panel (TV guide, History, the recent channels, Clear)
  * and the channels offered while a number is typed. The focused card is drawn larger (133x102) and stays at the left.
  */
-class CardStrip(ctx: Context) : View(ctx) {
+class CardStrip(ctx: Context) : DrawnView(ctx) {
     /** [icon] + [label]: a button; [name] set: a channel with its programme [sub]; else a recent channel ([logo], [sub]). */
     class Item(val icon: Int = 0, val label: String = "", val logo: String? = null, val name: String? = null, val sub: String? = null,
                val progress: Float = -1f, val tag: Any? = null,
@@ -161,7 +184,7 @@ class CardStrip(ctx: Context) : View(ctx) {
         val s = minOf(w / b.width, h / b.height)
         val bw = b.width * s; val bh = b.height * s
         dst.set((l + (w - bw) / 2).toInt(), (t + (h - bh) / 2).toInt(), (l + (w + bw) / 2).toInt(), (t + (h + bh) / 2).toInt())
-        c.drawBitmap(b, null, dst, bmp)
+        c.picture(b, null, dst, bmp)
     }
 
     override fun onDraw(c: Canvas) {
@@ -171,12 +194,7 @@ class CardStrip(ctx: Context) : View(ctx) {
         // the focused card grows by 7.5 dp on each side: its neighbours move aside so the 8 dp gap stays
         // (the reference leaves them in place, almost touching it: a deviation asked for)
         val grow = if (active) w * 0.127f / 2 else 0f
-        val scroll = if (!centred) focus * pitch else {
-            getLocationOnScreen(loc)
-            // at the end of the row the last card stops at the right edge (36 px from it, reference) instead of the middle
-            val end = (loc[0] + dpf(40f) + (items.size - 1) * pitch + w * 1.0635f - (rootView.width - rpf(36f))).coerceAtLeast(0f)
-            (dpf(40f) + focus * pitch + w / 2 - (rootView.width / 2f - loc[0])).coerceIn(0f, end)
-        }
+        val scroll = scrolled()
         for ((i, it) in items.withIndex()) {
             val x = dpf(40f) + i * pitch - scroll + (if (i > focus) grow else if (i < focus) -grow else 0f)
             if (x + w < -dpf(20f) || x > width) continue
@@ -203,6 +221,34 @@ class CardStrip(ctx: Context) : View(ctx) {
             }
             c.restore()
         }
+        nodes.drawn()
+    }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = items.indices.filter { box(it, spokenBox) }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in items.indices) return false
+            val x = if (id == focus) focusedLeft() else dpf(40f) + id * pitch - scrolled()
+            out.set(x, dpf(8f), x + dpf(118f), dpf(98f))
+            return out.right > 0 && out.left < width
+        }
+        // a recent channel shows its logo only
+        override fun label(id: Int) = items.getOrNull(id)?.let { if (it.icon != 0) it.label else spoken(it.name ?: (it.tag as? Channel)?.name, it.sub) } ?: ""
+        override val current get() = focus
+        override fun canLongClick(id: Int) = onMenu != null
+        override fun click(id: Int, long: Boolean) { items.getOrNull(id)?.let { focus = id; if (long) onMenu?.invoke() else it.action() } }
+    })
+    private val spokenBox = RectF()
+
+    /** how far the row is scrolled for the focused card */
+    private fun scrolled(): Float {
+        if (!centred) return focus * pitch
+        getLocationOnScreen(loc)
+        // how far the row starts from the start of the screen (Android gives the right corner of a mirrored view)
+        val from = Rtl.mirror(loc[0], rootView.width, mirrored)
+        // at the end of the row the last card stops at the right edge (36 px from it, reference) instead of the middle
+        val end = (from + dpf(40f) + (items.size - 1) * pitch + dpf(118f) * 1.0635f - (rootView.width - rpf(36f))).coerceAtLeast(0f)
+        return (dpf(40f) + focus * pitch + dpf(118f) / 2 - (rootView.width / 2f - from)).coerceIn(0f, end)
     }
 
     /** drawn as focused while a menu of the focused card has the keys */
@@ -216,13 +262,7 @@ class CardStrip(ctx: Context) : View(ctx) {
     fun focusedLeft(): Float {
         val w = dpf(118f)
         if (!hasFocus() && !looksFocused) return dpf(40f) + focus * pitch
-        val scroll = if (!centred) focus * pitch else {
-            getLocationOnScreen(loc)
-            // at the end of the row the last card stops at the right edge (36 px from it, reference) instead of the middle
-            val end = (loc[0] + dpf(40f) + (items.size - 1) * pitch + w * 1.0635f - (rootView.width - rpf(36f))).coerceAtLeast(0f)
-            (dpf(40f) + focus * pitch + w / 2 - (rootView.width / 2f - loc[0])).coerceIn(0f, end)
-        }
-        return dpf(40f) + focus * pitch - scroll - w * 0.127f / 2
+        return dpf(40f) + focus * pitch - scrolled() - w * 0.127f / 2
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -261,6 +301,7 @@ class CardStrip(ctx: Context) : View(ctx) {
  * Playback controls under the seek bar (catch-up, time-shift, pause, movies): position / duration on the left,
  * previous · rewind · play/pause · forward · next in the middle, watch from start · live · record on the right.
  * The buttons on the right say what they do when they have the focus.
+ * Not a DrawnView: transport buttons and the times beside the seek bar are the same way round in every language (util/Rtl.kt).
  */
 class PlayControls(ctx: Context) : View(ctx) {
     companion object { const val PREV = 0; const val RW = 1; const val PLAY = 2; const val FF = 3; const val NEXT = 4; const val RESTART = 5; const val LIVE = 6; const val REC = 7 }
@@ -329,7 +370,30 @@ class PlayControls(ctx: Context) : View(ctx) {
                 c.textAt(l, (x - tw / 2).coerceIn(dpf(16f), width - dpf(16f) - tw), dpf(53f), tLabel, tw + 2)
             }
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = (PREV..REC).filter { shown(it) }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in PREV..REC || !shown(id)) return false
+            out.set(cx(id) - dpf(24f), 0f, cx(id) + dpf(24f), dpf(40f))
+            return true
+        }
+        // the buttons of the middle show no label
+        override fun label(id: Int): String = labels(id) ?: when (id) {
+            PREV -> context.getString(R.string.wz_back)
+            RW -> context.getString(R.string.m_rewind, App.prefs.seekBackSec)
+            FF -> context.getString(R.string.m_forward, App.prefs.seekFwdSec)
+            NEXT -> context.getString(R.string.m_next)
+            PLAY -> context.getString(if (paused) R.string.ctl_play else R.string.ctl_pause)
+            else -> ""
+        }
+        override val current get() = focus
+        override fun enabled(id: Int) = this@PlayControls.enabled(id)
+        override fun state(id: Int) = if (id == REC && recording) context.getString(R.string.recording_running) else null
+        override fun click(id: Int, long: Boolean) { focus = id; onAction?.invoke(id) }
+    })
 
     private fun move(d: Int): Boolean {
         var i = focus + d
@@ -386,7 +450,7 @@ class PlayerPopup(private val act: MainActivity) {
     /** rebuilt after a choice, so the radio buttons follow */
     private var builder: (() -> List<Row>)? = null
 
-    private val list = object : View(act) {
+    private val list = object : DrawnView(act) {
         var focus = 0
         /** 0: the "less" button of a stepper, 1: "more" */
         var side = 0
@@ -447,16 +511,16 @@ class PlayerPopup(private val act: MainActivity) {
                         ring.color = if (f) T.onPill(0xFF000000.toInt()) else 0xFFCFD0D1.toInt(); dot.color = ring.color
                         c.drawCircle(dpf(36f), cy, dpf(9f), ring)
                         if (r.checked) c.drawCircle(dpf(36f), cy, dpf(5f), dot)
-                        radioText(r, if (f) tF else t).let { sl -> c.save(); c.translate(dpf(64f), cy - dpf(0.5f) - sl.height / 2f); sl.draw(c); c.restore() }
+                        radioText(r, if (f) tF else t).let { sl -> c.save(); c.translate(dpf(64f), cy - dpf(0.5f) - sl.height / 2f); sl.drawUpright(c); c.restore() }
                     }
                     TEXT -> {
                         if (f) c.round(l, y, right, y + h, dpf(4f), pill)
                         c.textAt(r.label, dpf(24f), cy - dpf(0.5f), if (f) tF else t, right - dpf(32f))
                     }
-                    NOTE -> wrapped(r.label, tNote, width - dp(48)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.draw(c); c.restore() }
+                    NOTE -> wrapped(r.label, tNote, width - dp(48)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
                     SWITCH -> {
                         if (f) c.round(l, y, right, y + h, dpf(4f), pill)
-                        wrapped(r.label, if (f) tF else t, width - dp(120)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.draw(c); c.restore() }
+                        wrapped(r.label, if (f) tF else t, width - dp(120)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
                         val on = r.on?.invoke() == true
                         val sx = width - dpf(67.5f)
                         // the reference's switch, measured: on the focus pill a faint dark track and a black thumb when on,
@@ -479,6 +543,36 @@ class PlayerPopup(private val act: MainActivity) {
                 y += h
             }
             c.restore()
+            nodes.drawn()
+        }
+
+        private val nodes: DrawnNodes = DrawnNodes(this, object : DrawnItems {
+            override fun ids() = rows.indices.filter { rows[it].kind != SPACE && box(it, spokenBox) }
+            override fun box(id: Int, out: RectF): Boolean {
+                val r = rows.getOrNull(id) ?: return false
+                val y = dpf(64f) - scroll + topOf(id)
+                out.set(dpf(8f), y.coerceAtLeast(dpf(64f)), width - dpf(8f), y + heightOf(r))
+                return out.bottom > dpf(64f) && out.top < height
+            }
+            // the steps have no words of their own: what they change is the title of the card
+            override fun label(id: Int) = rows.getOrNull(id)?.let { if (it.kind == STEPPER) title else it.label } ?: ""
+            override val current get() = focus
+            override fun canClick(id: Int) = rows.getOrNull(id)?.let { focusable(it) } == true
+            override fun checked(id: Int) = rows.getOrNull(id)?.let { when (it.kind) { RADIO -> it.checked; SWITCH -> it.on?.invoke() == true; else -> null } }
+            override fun state(id: Int) = rows.getOrNull(id)?.value?.invoke()
+            override fun range(id: Int) = if (rows.getOrNull(id)?.kind == STEPPER) Float.NaN else null
+            override fun adjust(id: Int, dir: Int): Boolean { rows.getOrNull(id)?.step?.invoke(dir); invalidate(); return true }
+            override fun click(id: Int, long: Boolean) {
+                val r = rows.getOrNull(id) ?: return
+                focus = id
+                if (r.kind != STEPPER) pick(r) else { adjust(id, if (side == 0) -1 else 1); nodes.changed(id) }
+            }
+        })
+        private val spokenBox = RectF()
+
+        private fun pick(r: Row) {
+            r.action?.invoke()
+            builder?.let { b -> rows = b(); keepFocus() }
         }
 
         private fun move(d: Int): Boolean {
@@ -499,7 +593,7 @@ class PlayerPopup(private val act: MainActivity) {
             if (isOk(keyCode)) {
                 if (event.repeatCount == 0) pressed = true
                 // the steps of the offset repeat while OK is held
-                rows.getOrNull(focus)?.takeIf { pressed && it.kind == STEPPER }?.let { it.step?.invoke(if (side == 0) -1 else 1); invalidate() }
+                rows.getOrNull(focus)?.takeIf { pressed && it.kind == STEPPER }?.let { it.step?.invoke(if (side == 0) -1 else 1); invalidate(); nodes.changed(focus) }
                 return true
             }
             return super.onKeyDown(keyCode, event)
@@ -508,10 +602,7 @@ class PlayerPopup(private val act: MainActivity) {
         override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
             if (isOk(keyCode)) {
                 val r = rows.getOrNull(focus)
-                if (pressed && r != null && r.kind != STEPPER) {
-                    r.action?.invoke()
-                    builder?.let { b -> rows = b(); keepFocus() }
-                }
+                if (pressed && r != null && r.kind != STEPPER) pick(r)
                 pressed = false; return true
             }
             return super.onKeyUp(keyCode, event)
@@ -530,6 +621,8 @@ class PlayerPopup(private val act: MainActivity) {
     /** [build] gives the rows; it runs again after each choice. */
     fun open(title: String, build: () -> List<Row>) {
         this.title = title; builder = build; rows = build()
+        // a screen reader says the title as the card opens
+        if (android.os.Build.VERSION.SDK_INT >= 28) view.accessibilityPaneTitle = title
         list.reset()
         view.visibility = View.VISIBLE
         list.requestFocus()

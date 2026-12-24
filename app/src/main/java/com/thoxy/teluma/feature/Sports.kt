@@ -59,6 +59,32 @@ object SportPrefs {
     var teams: List<Team>
         get() = (p.sv("sport_teams") ?: "").split('\n').mapNotNull { Team.of(it) }.sortedBy { it.name.lowercase() }
         set(v) = p.setSv("sport_teams", v.joinToString("\n") { it.stored }.ifEmpty { null })
+    /** scores and results stay hidden until asked for, game by game */
+    var spoilerFree: Boolean
+        get() = p.b("sport_spoiler_free", false)
+        set(v) = p.setB("sport_spoiler_free", v)
+    /** a word before the games of the followed teams, and when one of them scores ([SportAlerts]) */
+    var remind: Boolean
+        get() = p.b("sport_remind", false)
+        set(v) = p.setB("sport_remind", v)
+    var goals: Boolean
+        get() = p.b("sport_goals", false)
+        set(v) = p.setB("sport_goals", v)
+
+    /** The channel the viewer picked for each competition: id of [Leagues] to (playlist id, channel key). */
+    val usual: Map<String, Pair<Long, String>>
+        get() = (p.sv("sport_channels") ?: "").split('\n').mapNotNull { l ->
+            val f = l.split(Team.SEP)
+            if (f.size == 3) f[0] to ((f[1].toLongOrNull() ?: 0L) to f[2]) else null
+        }.toMap()
+
+    /** [c] is where the viewer watches [league]; null forgets the one picked. */
+    fun setUsual(league: String, c: Channel?) {
+        val now = if (c == null) usual - league else usual + (league to (c.pl to c.key))
+        p.setSv("sport_channels", now.entries.joinToString("\n") { (l, ch) -> listOf(l, ch.first.toString(), ch.second).joinToString(Team.SEP) }.ifEmpty { null })
+    }
+
+    fun isUsual(league: String, c: Channel): Boolean = usual[league].let { it != null && it.second == c.key && it.first == c.pl }
 
     fun follows(league: String, side: Side): Boolean {
         val f = Leagues.family(league)
@@ -254,11 +280,39 @@ object SportGuide {
     fun clear() { cache = null }
 }
 
-/** A channel that shows a game: [seen] [GameMatch.SURE] ("showing it") or [GameMatch.MAYBE], and the guide's programme that says so. */
-class GameChannel(val channel: Channel, val seen: Int, val prog: Program?)
+/** A channel that shows a game: [seen] [GameMatch.SURE] ("showing it") or [GameMatch.MAYBE], the guide's programme that says so, and [why]. */
+class GameChannel(val channel: Channel, val seen: Int, val prog: Program?, val why: GameMatch.Why)
 
-/** A card of the scores: [channels] best first (at most 12), [followed] its sides the viewer follows, [day] -1, 0 or 1 (today when live). */
-class BoardGame(val game: Game, val league: League, val channels: List<GameChannel>, val followed: List<Side>, val day: Int)
+/** A card of the scores: [channels] best first (at most 12), [followed] its sides the viewer follows, [day] -1 to 7 (today when live). */
+class BoardGame(val game: Game, val league: League, val channels: List<GameChannel>, val followed: List<Side>, val day: Int) {
+    /** Football and rugby list the home side first ("Chelsea - Crystal Palace"); US sports the visitors ("Celtics @ Lakers"). */
+    val homeFirst get() = league.sport == SportDetect.FOOTBALL || league.sport == SportDetect.RUGBY || league.sport == SportDetect.HANDBALL
+    /** its score is not to be shown (Settings > Sport > spoiler-free), until the viewer asks for it */
+    val secret get() = game.state != Game.PRE && SportPrefs.spoilerFree && game.id !in shown
+
+    /** "2 - 1 · 67'" of a game that started, null before that and while it is [secret] */
+    fun scoreLine(): String? {
+        if (game.state == Game.PRE || secret) return null
+        val h = game.home; val a = game.away
+        if (h == null || a == null) return game.status
+        val (x, y) = if (homeFirst) h to a else a to h
+        return listOfNotNull("${x.score ?: "0"} - ${y.score ?: "0"}", game.status).joinToString(" · ")
+    }
+
+    /** The same card with what its page ([p]), read since, says of the score; an older page changes nothing. */
+    fun with(p: com.thoxy.teluma.data.GamePage): BoardGame {
+        val g = game
+        if (p.state < g.state || p.state == Game.PRE) return this
+        fun side(s: Side?, score: String?) = s?.let { Side(it.id, it.name, it.short, it.names, score ?: it.score, it.winner, it.logo) }
+        return BoardGame(Game(g.id, g.league, g.start, g.end, p.state, p.status ?: g.status, g.title, side(g.home, p.homeScore), side(g.away, p.awayScore), g.networks,
+            g.timeValid, g.allDay, g.venue ?: p.venue, g.order, g.leagueName), league, channels, followed, day)
+    }
+
+    companion object {
+        /** the games whose score was asked for (main thread), while the app runs */
+        val shown = HashSet<String>()
+    }
+}
 
 /** One day of scores: My teams (their games from yesterday to tomorrow), then a row per picked league that has games, live ones first. */
 class Board(val mine: List<BoardGame>, val leagues: List<Pair<League, List<BoardGame>>>, val failed: Boolean) {
@@ -272,7 +326,7 @@ class Board(val mine: List<BoardGame>, val leagues: List<Pair<League, List<Board
 
 /**
  * Scores and fixtures of the viewer's leagues from ESPN's public scoreboards, matched to the channels of the lists.
- * Only while Settings > Sport > scores is on, and only when the Sport screen asks ([board]); the answers stay in
+ * Only while Settings > Sport > scores is on, and only when a screen asks ([board]); the answers stay in
  * memory per league and US-Eastern day until stale ([ttl]).
  */
 object SportScores {
@@ -293,7 +347,10 @@ object SportScores {
         timeInMillis
     }
 
-    /** The scores of [day] (-1 yesterday, 0 today, 1 tomorrow) on the main thread; nothing is asked while scores are off. */
+    /** The days of the scores: yesterday, today and the coming week. */
+    val DAYS = -1..7
+
+    /** The scores of [day] (0 today, see [DAYS]) on the main thread; nothing is asked while scores are off. */
     fun board(day: Int, done: (Board?) -> Unit) {
         if (!SportPrefs.scores) { done(null); return }
         val picked = SportPrefs.leagues.let { ids -> Leagues.withScores.filter { it.id in ids } }
@@ -302,24 +359,46 @@ object SportScores {
         val main = Repo.playlist?.id ?: 0L
         net.execute {
             val b = try { build(day, picked, teams, chans, main) } catch (_: Throwable) { Board(emptyList(), emptyList(), true) }
+            if (day == 0) byProgramme = b.byProgramme
             App.main.post { done(b) }
         }
     }
 
-    @Synchronized
-    private fun build(day: Int, picked: List<League>, teams: List<Team>, chans: List<Channel>, main: Long): Board {
+    // ---- the TV guide: the score of the game a programme shows
+
+    @Volatile private var byProgramme: Map<String, BoardGame> = emptyMap()
+    private var guideAsked = 0L
+
+    /** "2 - 1 · 67'" when [p] on [c] surely shows a game that started; from memory only, for a view that draws it. */
+    fun guideScore(c: Channel, p: Program): String? = if (!SportPrefs.scores) null else byProgramme["${c.key}|${p.start}"]?.scoreLine()
+
+    /**
+     * Has today's scores asked again behind the guide, at most once a minute and only when they may be shown; [done] on
+     * the main thread when there is something to draw again. Nothing waits for it. Main thread.
+     */
+    fun refreshGuide(done: () -> Unit) {
         val now = System.currentTimeMillis()
+        if (!SportPrefs.scores || SportPrefs.spoilerFree || now - guideAsked in 0 until MIN) return
+        guideAsked = now
+        board(0) { if (it != null && it.byProgramme.isNotEmpty()) done() }
+    }
+
+    @Synchronized
+    internal fun build(day: Int, picked: List<League>, teams: List<Team>, chans: List<Channel>, main: Long, now: Long = System.currentTimeMillis()): Board {
         val dayDates = Espn.days(midnight(now, day), midnight(now, day + 1))
-        val allDates = Espn.days(midnight(now, -1), midnight(now, 2))
+        // My teams: yesterday to tomorrow, or the day looked at further on
+        val around = if (day in -1..1) -1..1 else day..day
+        val allDates = Espn.days(midnight(now, around.first), midnight(now, around.last + 1))
+        val nights = DAYS.associateWith { midnight(now, it) to midnight(now, it + 1) }
         // followed teams: their games are looked for in their own competitions too ([Leagues.family])
         val followLeagues = teams.filter { it.id.isNotEmpty() }.flatMap { t -> Leagues.of(t.family, t.league) }.map { it.id }.distinct()
         val keys = (picked.flatMap { l -> dayDates.map { "${l.id}|$it" } } + followLeagues.flatMap { l -> allDates.map { "$l|$it" } }).distinct()
         val failed = refresh(keys, now)
 
         fun dayOf(g: Game): Int {
-            val t = if (g.timeValid && !g.allDay) g.start else return when (Espn.dayOf(g.start)) {
-                Espn.dayOf(midnight(now, -1) + 12 * HOUR) -> -1; Espn.dayOf(midnight(now, 0) + 12 * HOUR) -> 0; Espn.dayOf(midnight(now, 1) + 12 * HOUR) -> 1; else -> 9 }
-            return when { t < midnight(now, -1) -> -9; t < midnight(now, 0) -> -1; t < midnight(now, 1) -> 0; t < midnight(now, 2) -> 1; else -> 9 }
+            val timed = g.timeValid && !g.allDay
+            val date = if (timed) null else Espn.dayOf(g.start)
+            return nights.entries.firstOrNull { (_, n) -> if (timed) g.start >= n.first && g.start < n.second else date == Espn.dayOf(n.first + 12 * HOUR) }?.key ?: 99
         }
         fun on(g: Game, d: Int) = dayOf(g) == d || (d == 0 && g.live)
         fun games(league: String, dates: List<String>) = dates.mapNotNull { fetched["$league|$it"] }.sortedByDescending { it.at }.flatMap { it.games }.distinctBy { it.id }
@@ -330,12 +409,13 @@ object SportScores {
 
         val mine = if (teams.isEmpty()) emptyList() else (picked.map { it.id } + followLeagues).distinct()
             .flatMap { games(it, allDates) }.distinctBy { it.id }
-            .filter { g -> followedIn(g).isNotEmpty() && (-1..1).any { on(g, it) } }.sortedWith(ORDER)
+            .filter { g -> followedIn(g).isNotEmpty() && around.any { on(g, it) } }.sortedWith(ORDER)
         val rows = picked.mapNotNull { l -> games(l.id, dayDates).filter { on(it, day) }.sortedWith(ORDER).takeIf { it.isNotEmpty() }?.let { l to it } }
             .sortedBy { (_, g) -> g.none { it.live } }
         val toMatch = (mine + rows.flatMap { it.second }).distinctBy { it.id }
-            .filter { it.timeValid && (it.live || (it.state == Game.PRE && it.start - now <= 36 * HOUR)) }
-        val channels = match(toMatch, chans, main, now)
+            .filter { it.timeValid && (it.live || (it.state == Game.PRE && it.start - now <= maxOf(36, (day + 1) * 24) * HOUR)) }
+        for (g in toMatch) for (s in listOfNotNull(g.home, g.away)) if (s.id != null && s.logo != null) logos[Leagues.family(g.league) + "|" + s.id] = s.logo
+        val channels = match(toMatch, chans, main, now, if (day in -1..1) 0 else day)
         fun card(g: Game) = BoardGame(g, Leagues.byId(g.league)!!, channels[g.id].orEmpty(), followedIn(g), if (g.live) 0 else dayOf(g))
         return Board(mine.map(::card), rows.map { (l, g) -> l to g.map(::card) }, failed)
     }
@@ -369,8 +449,10 @@ object SportScores {
     /** Asked again after a minute when it failed or a game is on (or about to be), after 6 hours once past, else after 15 minutes. */
     private fun ttl(f: Fetched, date: String, today: String, now: Long): Long = when {
         !f.ok -> MIN
+        f.games.isEmpty() -> HOUR
         f.games.any { (it.live && !it.allDay) || (it.state == Game.PRE && it.timeValid && it.start - now <= 15 * MIN) } -> MIN
         date < today -> 6 * HOUR
+        date > Espn.dayOf(now + 30 * HOUR) -> 2 * HOUR
         else -> 15 * MIN
     }
 
@@ -381,17 +463,24 @@ object SportScores {
 
     private fun fetch(key: String, now: Long): List<Game> {
         val league = key.substringBefore('|')
-        val c = Http.open(Espn.url(league, key.substringAfter('|'), base), readTimeout = 10_000, connectTimeout = 8_000,
-            headers = mapOf("User-Agent" to userAgent, "Accept" to "application/json"))
-        try {
-            return InputStreamReader(Http.body(c), Charsets.UTF_8).use { Espn.parse(it.buffered(), league, now) }
-        } catch (e: IOException) { throw e } finally { c.disconnect() }
+        return get(Espn.url(league, key.substringAfter('|'), base)) { Espn.read(it, league, now) }
     }
 
-    /**
-     * The channels of each game: the guide (what is on now for live games; what starts around the kick-off for later
-     * ones), then the providers' event channels named after the game. One entry per channel, SHOWING IT first, at most 12.
-     */
+    /** An answer of ESPN, read as it comes. */
+    internal fun <T> get(url: String, read: (java.io.Reader) -> T): T {
+        val c = Http.open(url, readTimeout = 10_000, connectTimeout = 8_000, headers = mapOf("User-Agent" to userAgent, "Accept" to "application/json"))
+        try { return InputStreamReader(Http.body(c), Charsets.UTF_8).use { read(it) } } finally { c.disconnect() }
+    }
+
+    private val logos = ConcurrentHashMap<String, String>()
+
+    /** The badge of a followed team, as its last games gave it. */
+    fun logoOf(t: Team): String? = if (t.id.isEmpty()) null else logos[t.family + "|" + t.id] ?: when (t.family) {
+        "soccer" -> "https://a.espncdn.com/i/teamlogos/soccer/500/${t.id}.png"
+        "rugby" -> "https://a.espncdn.com/i/teamlogos/rugby/teams/500/${t.id}.png"
+        else -> null
+    }
+
     /**
      * The guide's programmes named like the games, per playlist: one read of the guide for every game at once (the
      * LIKE terms scan the table, so one scan instead of one per half hour of kick-offs), kept while the guide is the
@@ -399,19 +488,28 @@ object SportScores {
      * cost no read at all.
      */
     private class Rows(val gen: Int, val pl: Long, val from: Long, val to: Long, val until: Long, val terms: Set<String>, val rows: List<Db.SportRow>)
-    private val rowsCache = ConcurrentHashMap<Long, Rows>()
+    private val rowsCache = ConcurrentHashMap<String, Rows>()
 
-    private fun rowsFor(pl: Long, from: Long, to: Long, until: Long, terms: Set<String>): List<Db.SportRow> {
+    /** [slot]: 0 for today and around, else the day looked at: both are asked by turns, each keeps its own reading */
+    private fun rowsFor(slot: Int, pl: Long, from: Long, to: Long, until: Long, terms: Set<String>): List<Db.SportRow> {
         val gen = App.db.dataGen
-        rowsCache[pl]?.let { c -> if (c.gen == gen && c.from <= from && c.to >= to && c.until <= until && c.terms.containsAll(terms)) return c.rows }
+        val key = "$pl|$slot"
+        rowsCache[key]?.let { c -> if (c.gen == gen && c.from <= from && c.to >= to && c.until <= until && c.terms.containsAll(terms)) return c.rows }
         // a wider window than asked: the next minutes' asks still fall inside it
         val f = from - HOUR; val t = to + 3 * HOUR; val u = until - HOUR
         val rows = App.db.programsLike(pl, f, t, u, terms.toList())
-        rowsCache[pl] = Rows(gen, pl, f, t, u, terms, rows)
+        // one other day at a time: a week of them is a lot of titles for a small box
+        if (slot != 0) rowsCache.keys.removeAll { !it.endsWith("|0") && !it.endsWith("|$slot") }
+        rowsCache[key] = Rows(gen, pl, f, t, u, terms, rows)
         return rows
     }
 
-    private fun match(games: List<Game>, chans: List<Channel>, main: Long, now: Long): Map<String, List<GameChannel>> {
+    /**
+     * The channels of each game: the guide (what is on now for live games; what starts around the kick-off for later
+     * ones), then the providers' event channels named after the game, then the usual channel of
+     * the competition and the broadcasters the feed names, as guesses. One entry per channel, SHOWING IT first, at most 12.
+     */
+    private fun match(games: List<Game>, chans: List<Channel>, main: Long, now: Long, slot: Int = 0): Map<String, List<GameChannel>> {
         val found = HashMap<String, MutableList<GameChannel>>()
         val byPl = chans.filter { it.epg.isNotEmpty() }.groupBy { if (it.pl != 0L) it.pl else main }
         val (live, later) = games.partition { it.live }
@@ -425,7 +523,7 @@ object SportScores {
         val allTo = groups.maxOf { toOf(it) } + 6 * HOUR
         val allUntil = groups.minOf { untilOf(it) } - 6 * HOUR
         val allTerms = games.flatMap { GameMatch.terms(it, Leagues.byId(it.league)!!) }.toSet()
-        val rowsByPl = byPl.keys.associateWith { pl -> rowsFor(pl, allFrom, allTo, allUntil, allTerms) }
+        val rowsByPl = byPl.keys.associateWith { pl -> rowsFor(slot, pl, allFrom, allTo, allUntil, allTerms) }
         for (group in groups) {
             val onNow = group.first().live
             val from = fromOf(group) - 6 * HOUR; val to = toOf(group) + 6 * HOUR; val until = untilOf(group) - 6 * HOUR
@@ -445,8 +543,8 @@ object SportScores {
                             val g = pg.game; val l = pg.league
                             val fits = if (onNow) p.isNow(now) else p.start in g.start - 120 * MIN..g.start + l.lateMin * MIN && p.stop > g.start + 20 * MIN
                             if (!fits) continue
-                            val seen = GameMatch.programme(pg, folded ?: SportDetect.fold(r.title).also { folded = it })
-                            if (seen > 0) found.getOrPut(g.id) { ArrayList() } += GameChannel(c, seen, p)
+                            val seen = GameMatch.programme(pg, folded ?: SportDetect.fold(r.title).also { folded = it }, r.title)
+                            if (seen > 0) found.getOrPut(g.id) { ArrayList() } += GameChannel(c, seen, p, GameMatch.why(g, seen))
                         }
                     }
                 }
@@ -454,15 +552,57 @@ object SportScores {
         }
         // providers' event channels named after the game ("Ligue 1 05: PSG vs OM"): live, or starting within 6 hours
         // (each game's names worked out once, each channel name folded once: every channel meets every game, every minute)
-        val soon = games.filter { it.home != null && it.away != null && (it.live || it.start - now <= 6 * HOUR) }.map { GameMatch.Prepared(it, Leagues.byId(it.league)!!) }
+        val near = games.filter { it.live || it.start - now <= 6 * HOUR }
+        val soon = near.filter { it.home != null && it.away != null }.map { GameMatch.Prepared(it, Leagues.byId(it.league)!!) }
         if (soon.isNotEmpty()) for (c in chans) {
             val name = SportDetect.fold(c.name)
-            for (g in soon) if (GameMatch.channelNamesGame(g, name)) found.getOrPut(g.game.id) { ArrayList() } += GameChannel(c, GameMatch.SURE, null)
+            for (g in soon) if (GameMatch.channelNamesGame(g, name)) found.getOrPut(g.game.id) { ArrayList() } += GameChannel(c, GameMatch.SURE, null, GameMatch.Why.CHANNEL_NAME)
         }
-        return found.mapValues { (_, l) ->
-            l.sortedWith(compareBy({ -it.seen }, { !it.channel.fav }, { it.channel.num })).distinctBy { it.channel.key }.take(12)
+        // nothing sure for a game: the channel the viewer picked for its competition, then the broadcasters the feed names
+        val usual = usualChannels(chans, main)
+        val open = near.filter { g -> found[g.id].orEmpty().none { it.seen == GameMatch.SURE } }
+        for (g in open) usual[g.league]?.let { c ->
+            if (found[g.id].orEmpty().none { it.channel === c }) found.getOrPut(g.id) { ArrayList() } += GameChannel(c, GameMatch.MAYBE, null, GameMatch.Why.USUAL)
+        }
+        val networks = open.flatMap { it.networks }.distinct().associateWith { GameMatch.networkWords(it) }.filterValues { it.isNotEmpty() }
+        if (networks.isNotEmpty()) {
+            val by = HashMap<String, MutableList<Channel>>()
+            for (c in chans) { val name = SportDetect.fold(c.name); for ((n, w) in networks) if (GameMatch.isBroadcaster(w, name)) by.getOrPut(n) { ArrayList() } += c }
+            for (g in open) for (n in g.networks) for (c in by[n].orEmpty().take(3)) found.getOrPut(g.id) { ArrayList() } += GameChannel(c, GameMatch.MAYBE, null, GameMatch.Why.BROADCASTER)
+        }
+        val leagueOf = games.associate { it.id to it.league }
+        return found.mapValues { (id, l) ->
+            val mine = usual[leagueOf[id]]
+            l.sortedWith(compareBy({ -it.seen }, { it.channel !== mine }, { it.why == GameMatch.Why.BROADCASTER }, { !it.channel.fav }, { it.channel.num }))
+                .distinctBy { it.channel.key }.take(12)
         }
     }
 
-    fun clear() { fetched.clear(); rowsCache.clear() }
+    /** The channels picked for competitions that are in the lists (a hidden one is not). */
+    private fun usualChannels(chans: List<Channel>, main: Long): Map<String, Channel> {
+        val u = try { SportPrefs.usual } catch (_: Throwable) { emptyMap() }
+        if (u.isEmpty()) return emptyMap()
+        fun pl(id: Long) = if (id != 0L) id else main
+        return u.mapNotNull { (l, w) -> chans.firstOrNull { it.key == w.second && pl(it.pl) == pl(w.first) }?.let { l to it } }.toMap()
+    }
+
+    /** Where [g] can be watched, for a game that came from elsewhere than a [board] (a team's calendar). Worker thread. */
+    internal fun channelsOf(g: Game, chans: List<Channel>, main: Long): List<GameChannel> {
+        val now = System.currentTimeMillis()
+        if (Leagues.byId(g.league) == null || !g.timeValid || g.state == Game.POST || g.start - now > 8 * 24 * HOUR) return emptyList()
+        return synchronized(this) { match(listOf(g), chans, main, now, 99) }[g.id].orEmpty()
+    }
+
+    /** What is known of a game from the last answers: the freshest score of a page that shows it. */
+    fun latest(id: String, league: String): Game? = fetched.entries.filter { it.key.startsWith("$league|") }.sortedByDescending { it.value.at }.firstNotNullOfOrNull { e -> e.value.games.firstOrNull { it.id == id } }
+
+    /** The games of [league] on the US-Eastern [dates], asked again when stale; null when ESPN did not answer. Worker thread. */
+    @Synchronized
+    internal fun games(league: String, dates: List<String>, now: Long): List<Game>? {
+        refresh(dates.map { "$league|$it" }, now)
+        val got = dates.mapNotNull { fetched["$league|$it"] }
+        return if (got.any { !it.ok }) null else got.flatMap { it.games }.distinctBy { it.id }
+    }
+
+    fun clear() { fetched.clear(); rowsCache.clear(); byProgramme = emptyMap(); SportPages.clear() }
 }

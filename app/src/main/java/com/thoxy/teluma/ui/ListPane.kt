@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.View
 import android.widget.OverScroller
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
@@ -20,7 +19,7 @@ import com.thoxy.teluma.util.round
  * D-pad moves the focus pill (the list scrolls to keep it inside), touch scrolls and flings.
  * With [anchor] set the pill stays where it is and the rows scroll under it (guided-step lists).
  */
-open class ListPane(ctx: Context) : View(ctx) {
+open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
     companion object {
         /** A key held for the system long-press time (the event says so, or its duration does). */
         fun heldLong(e: KeyEvent) = e.isLongPress || e.eventTime - e.downTime >= android.view.ViewConfiguration.getLongPressTimeout()
@@ -197,6 +196,14 @@ open class ListPane(ctx: Context) : View(ctx) {
     var labelOf: ((Int) -> String?)? = null
     /** Rows with a switch or a choice: whether it is on, null for the others. */
     var checkedOf: ((Int) -> Boolean?)? = null
+    /** The row in use, where it is not the [checked] one (the play mark of the channel lists). */
+    var selectedOf: ((Int) -> Boolean)? = null
+    /** Titles of the rows under them. */
+    var headingOf: ((Int) -> Boolean)? = null
+    /** Greyed rows: false. */
+    var enabledOf: ((Int) -> Boolean)? = null
+    /** What the icons of a row say (favourite, locked, recorded). */
+    var stateOf: ((Int) -> String?)? = null
     private val spoken by lazy { com.thoxy.teluma.util.SpokenCanvas() }
     private val spokenRect = RectF()
 
@@ -222,6 +229,10 @@ open class ListPane(ctx: Context) : View(ctx) {
         override fun canClick(id: Int) = onClick != null && canFocus(id)
         override fun canLongClick(id: Int) = onLongClick != null
         override fun checked(id: Int) = checkedOf?.invoke(id)
+        override fun selected(id: Int) = selectedOf?.invoke(id) ?: (id == checked)
+        override fun heading(id: Int) = headingOf?.invoke(id) == true
+        override fun enabled(id: Int) = enabledOf?.invoke(id) != false
+        override fun state(id: Int) = stateOf?.invoke(id)
         override fun click(id: Int, long: Boolean) = pick(id, long)
         override fun scroll(dir: Int): Boolean {
             val before = scrollPos

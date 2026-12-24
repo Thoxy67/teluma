@@ -50,7 +50,7 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
     private val rect = Rect()
 
     init {
-        view.addView(close, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(4), dp(4), 0) })
+        view.addView(close, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.TOP or Gravity.END).apply { topMargin = dp(4); marginEnd = dp(4) })
     }
 
     /** the screen on top is a section of the navigation other than TV (or a page of TV: a channel's schedule), while a channel plays */
@@ -65,16 +65,19 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
         val w = minOf(dp(if (act.isTablet) 320 else 208), (screens.width * 0.55f).toInt())
         val h = w * 9 / 16
         val m = dp(12)
-        // tablet Settings show their pages on the right: the box goes to the left, over the list
+        // tablet Settings show their pages on the right: the box goes to the left, over the list (mirrored right to left)
         val left = (act.top as? DockHost)?.dock?.isShown == true
-        val x = if (left) m else screens.width - w - m
+        val x = if (left != com.thoxy.teluma.util.Rtl.on) m else screens.width - w - m
         rect.set(x, screens.height - h - m, x + w, screens.height - m)
         if (screens.hole != rect) { screens.hole.set(rect); screens.invalidate() }
         out.set(rect)
         act.root.offsetDescendantRectToMyCoords(screens, out)
         val lp = view.layoutParams as FrameLayout.LayoutParams
         if (lp.width != out.width() || lp.height != out.height() || lp.leftMargin != out.left || lp.topMargin != out.top) {
-            lp.width = out.width(); lp.height = out.height(); lp.leftMargin = out.left; lp.topMargin = out.top; lp.gravity = Gravity.TOP or Gravity.START
+            lp.width = out.width(); lp.height = out.height(); lp.leftMargin = out.left; lp.topMargin = out.top
+            // a place on the screen, already on its side
+            //noinspection RtlHardcoded
+            lp.gravity = Gravity.TOP or Gravity.LEFT
             view.layoutParams = lp
         }
         view.visible(true)

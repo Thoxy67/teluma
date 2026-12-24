@@ -10,6 +10,7 @@ import com.thoxy.teluma.data.Group
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.feature.Recorder
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.Time
 import kotlin.math.abs
 
@@ -121,7 +122,8 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
     /** Key down while a mode is on. Up / Down / CH+- stay with the grid, everything else is the mode's. */
     fun key(e: KeyEvent): Boolean {
         val first = e.repeatCount == 0
-        when (e.keyCode) {
+        // the hint names the keys of the remote, Left and Right, in every language
+        when (Rtl.key(e.keyCode)) {
             KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
             KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_CHANNEL_DOWN -> return false
             KeyEvent.KEYCODE_DPAD_UP -> { if (mode == REORDER && sel.isNotEmpty()) { step(-1); return true }; return false }

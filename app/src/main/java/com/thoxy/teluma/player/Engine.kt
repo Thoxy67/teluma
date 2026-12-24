@@ -117,6 +117,8 @@ interface Engine {
         set(@Suppress("UNUSED_PARAMETER") v) {}
     /** how long no picture has come while the stream plays and its pictures are on screen (ms); 0: all is well, or not known */
     val frozenMs: Long get() = 0
+    /** where the last picture shown is in the stream (ms), -1 when not known: [position] can run on after the pictures ended */
+    val pictureMs: Long get() = -1
     /** stream read ahead of what plays (ms), 0 when not known */
     val aheadMs: Long get() = 0
     /**
@@ -136,6 +138,11 @@ interface Engine {
     fun setAudioDelay(ms: Int): Boolean
     /** playback speed (1 = normal); returns false when the engine cannot change it */
     fun setSpeed(speed: Float): Boolean = false
+    /**
+     * The sound [boostDb] louder than the stream's, and its loud and quiet passages brought closer ([night]); returns
+     * false when this engine cannot do the second.
+     */
+    fun setSound(boostDb: Int, night: Boolean): Boolean = false
     /**
      * Pictures off (false) while only the sound is wanted (app in the background), back on (true): the stream goes on
      * without being opened again. Does nothing for an engine that cannot.

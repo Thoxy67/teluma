@@ -291,7 +291,7 @@ object SportDetect {
 
     private const val LED = 1
     private const val LIVE = 2
-    private val PARTS = Regex("\\s*[:|.,;!()]+\\s*|\\s+[-–—]+\\s+")
+    private val PARTS = Regex("\\s*[|:.,;!()]+\\s*|\\s+[-–—]+\\s+")
     /** Words of a sporting event: with the name of a sport, a title is one ("Biatlon Dünya Kupası", "Natation : Championnats du monde") */
     private val EVENTS = Phrases(listOf("world cup", "coupe du monde", "weltcup", "copa del mundo", "copa do mundo", "coppa del mondo",
         "dunya kupasi", "puchar swiata", "svetovy pohar", "championnat", "championnats", "championship", "championships", "campeonato",
@@ -525,7 +525,7 @@ object SportDetect {
     }
 
     /** The version of the rules behind the stored verdicts: a new one judges the stored guide again (Db.prepareSport). */
-    const val RULES = 3
+    const val RULES = 4
 
     const val SP_NO = 0
     const val SP_YES = 1

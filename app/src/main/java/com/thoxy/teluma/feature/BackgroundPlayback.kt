@@ -16,7 +16,7 @@ class BackgroundPlayback(private val act: MainActivity, private val controls: Me
 
     /** The activity stops: true when playback goes on in the background (the caller then leaves it alone). */
     fun onStop(): Boolean {
-        if (act.isTv || !enabled || act.isFinishing || act.playing == null) return false
+        if (act.isTv || !enabled || act.isFinishing || act.isChangingConfigurations || act.playing == null) return false
         val e = act.engine ?: return false
         active = true
         act.saveProgress()

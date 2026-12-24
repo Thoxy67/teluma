@@ -41,6 +41,7 @@ class RecordingProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw SecurityException("read only")
+        if (isReport(uri)) return ParcelFileDescriptor.open(Journal.report(context!!), ParcelFileDescriptor.MODE_READ_ONLY)
         val r = recordingOf(uri)
         if (r.files.size > 1 || NetStorage.isNet(r.files.first())) return openParts(r.files)
         return ParcelFileDescriptor.open(fileOf(uri), ParcelFileDescriptor.MODE_READ_ONLY)
@@ -98,9 +99,12 @@ class RecordingProvider : ContentProvider() {
         }, handler)
     }
 
-    override fun getType(uri: Uri) = if (recordingOf(uri).files.first().endsWith(".mp4", true)) "video/mp4" else "video/mp2t"
+    override fun getType(uri: Uri) = if (isReport(uri)) "text/plain" else if (recordingOf(uri).files.first().endsWith(".mp4", true)) "video/mp4" else "video/mp2t"
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor {
+        if (isReport(uri)) return Journal.report(context!!).let { f ->
+            MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)).apply { addRow(arrayOf<Any>(f.name, f.length())) }
+        }
         val r = recordingOf(uri)
         val first = r.files.first()
         val (name, size) = if (r.files.size > 1 || NetStorage.isNet(first)) NetStorage.nameOf(first) to r.size else fileOf(uri).let { it.name to it.length() }
@@ -116,5 +120,9 @@ class RecordingProvider : ContentProvider() {
         private val handler by lazy { android.os.Handler(android.os.HandlerThread("rec-net").apply { start() }.looper) }
 
         fun uri(ctx: Context, id: Long): Uri = Uri.parse("content://${ctx.packageName}.recordings/$id")
+
+        /** the report the user shares ([Journal]), lent the same way */
+        fun report(ctx: Context): Uri = Uri.parse("content://${ctx.packageName}.recordings/report")
+        private fun isReport(uri: Uri) = uri.lastPathSegment == "report"
     }
 }

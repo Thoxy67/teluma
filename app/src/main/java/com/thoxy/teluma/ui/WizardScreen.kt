@@ -31,13 +31,16 @@ import com.thoxy.teluma.data.JellyfinSync
 import com.thoxy.teluma.data.Playlist
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.Stalker
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.tp
+import com.thoxy.teluma.util.upright
 import com.thoxy.teluma.util.visible
 
 /**
@@ -186,7 +189,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         panel.setBackgroundColor(PANEL)
         root.addView(panel, FrameLayout.LayoutParams(0, -1))
         icon.imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt())
-        root.addView(icon, FrameLayout.LayoutParams(dp(128), dp(128)).apply { leftMargin = dp(56) })
+        root.addView(icon, FrameLayout.LayoutParams(dp(128), dp(128)).apply { marginStart = dp(56) })
         texts.orientation = LinearLayout.VERTICAL
         title.style(36f, 0xFFF1F1F1.toInt()).apply {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -194,7 +197,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         }
         subtitle.style(14f, 0xFF919394.toInt()); subtitle.setLineSpacing(dpf(3f), 1f)
         texts.addView(title, LinearLayout.LayoutParams(-1, -2)); texts.addView(subtitle, LinearLayout.LayoutParams(-1, -2))
-        root.addView(texts, FrameLayout.LayoutParams(dp(198), -2).apply { leftMargin = dp(208) })
+        root.addView(texts, FrameLayout.LayoutParams(dp(198), -2).apply { marginStart = dp(208) })
         if (act.isTv && onGroup == null && copyTargets == null && onRestore == null) texts.addView(phoneQr, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(28) })
         phoneQr.onPhoneBusy = { busy, applied -> phoneBusy(busy, applied) }
         phoneQr.onPhoneChecked = { phoneChecked(it) }
@@ -208,7 +211,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         // its grid on the icons' left edge, 40 dp over the bottom; it lights up as everywhere each time it shows
         // while a playlist loads it loops (LogoMark)
         if (onGroup == null && copyTargets == null && onRestore == null && act.isTv) root.addView(LogoMark(act).also { tvLogo = it },
-            FrameLayout.LayoutParams(dp(72), dp(72), android.view.Gravity.BOTTOM or android.view.Gravity.START).apply { leftMargin = dp(34); bottomMargin = dp(18) })
+            FrameLayout.LayoutParams(dp(72), dp(72), android.view.Gravity.BOTTOM or android.view.Gravity.START).apply { marginStart = dp(34); bottomMargin = dp(18) })
 
         val condensed = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
         editor.apply {
@@ -222,7 +225,13 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             // once Back has put the keyboard away the field keeps the focus (its cursor shows it) and the arrows act as on
             // the reference: Up / Down close it on the row above / below (Up on the first row stays in it), Right at the
             // end of the text closes it on the buttons, Left and Right otherwise move the cursor
-            setOnKeyListener { _, k, e ->
+            setOnKeyListener { _, pressed, e ->
+                // the field has the key really pressed; the buttons are on the left in a right-to-left interface, where an
+                // address in Latin letters starts
+                val k = Rtl.key(pressed)
+                val against = Rtl.on && !Rtl.reads(text)
+                val atStart = selectionStart == 0 && selectionEnd == 0
+                val atEnd = selectionStart == text.length && selectionEnd == text.length
                 when {
                     k == KeyEvent.KEYCODE_BACK -> { if (e.action == KeyEvent.ACTION_UP) commitEdit(next = false); e.action == KeyEvent.ACTION_UP }
                     e.action != KeyEvent.ACTION_DOWN -> false
@@ -233,11 +242,11 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
                         if (editing != null && n in rows.indices) { commitEdit(next = false); fields.setFocus(n); fields.requestFocus() }
                         true
                     }
-                    k == KeyEvent.KEYCODE_DPAD_RIGHT && selectionStart == text.length && selectionEnd == text.length -> {
+                    k == KeyEvent.KEYCODE_DPAD_RIGHT && (if (against) atStart else atEnd) -> {
                         if (acts.isNotEmpty()) { commitEdit(next = false); actions.requestFocus() }
                         true
                     }
-                    k == KeyEvent.KEYCODE_DPAD_LEFT && selectionStart == 0 && selectionEnd == 0 -> true
+                    k == KeyEvent.KEYCODE_DPAD_LEFT && (if (against) atEnd else atStart) -> true
                     else -> false
                 }
             }
@@ -297,7 +306,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
                 // description of an action, on as many lines as it needs
                 val l = descLayout(row.value)
                 tDesc.color = if (!row.enabled) DIM else if (f) VALUE_FOCUS else VALUE
-                c.save(); c.translate(x, rt + dpf(46f) - l.getLineBaseline(0)); l.draw(c); c.restore()
+                c.save(); c.translate(x, rt + dpf(46f) - l.getLineBaseline(0)); l.drawUpright(c); c.restore()
             } else if (row.kind != Row.CHECK && row.kind != Row.RADIO && row.value.isNotEmpty() && row !== editing && row.label.isNotEmpty()) {
                 tV.color = if (f) VALUE_FOCUS else VALUE
                 c.line(row.value, x, rt + dpf(46f), tV, r.right - x - dpf(14f))
@@ -344,8 +353,9 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     /** One line of text on its baseline, cut with an ellipsis. */
     private fun Canvas.line(text: String, x: Float, baseline: Float, p: TextPaint, maxW: Float) {
         if (text.isEmpty() || maxW <= 0) return
-        val t = if (p.measureText(text) > maxW) TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END) else text
-        drawText(t, 0, t.length, x, baseline, p)
+        val w = p.measureText(text)
+        val t = if (w > maxW) TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END) else text
+        upright(x, x + if (w > maxW) p.measureText(t, 0, t.length) else w) { drawText(t, 0, t.length, x, baseline, p) }
     }
 
     /** Thin line under the field being edited. */
@@ -360,7 +370,10 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     private fun place(w: Int, h: Int) {
         if (!act.isTv) return
         val key = (h * 0.4f).toInt()
-        fun View.at(x: Int, width: Int) { (layoutParams as FrameLayout.LayoutParams).let { it.leftMargin = x; it.width = width } }
+        // while the screen is measured: the margins are read at once, on the side of the layout direction
+        fun View.at(x: Int, width: Int) {
+            (layoutParams as FrameLayout.LayoutParams).let { it.marginStart = x; it.width = width; it.resolveLayoutDirection(root.layoutDirection) }
+        }
         val phone = act.isPhone
         if (confirm != null && !phone) {
             // no rows: a 592 dp guidance panel (320 dp text column), the buttons 328 dp wide from 612 dp

@@ -467,7 +467,7 @@ object Xmltv {
 
     private val qualityRe = Regex("\\b(full\\s?hd|ultra\\s?hd|fhd|uhd|qhd|hd|sd|4k|8k|hevc|avc|[hx][ .]?26[45]|hdr(?:10)?|hlg|1080[pi]?|720p?|(?:480|540|576|1440|2160|4320)[pi]|(?:24|25|30|50|60)\\s?fps|backup)\\b")
     /** "UK: ", "FR| ", "|UK| ", "[UK] ", "(FR) " */
-    private val prefixRe = Regex("^\\s*(?:[|\\[(]\\s*([a-z]{2,4})\\s*[|\\])]+|([a-z]{2,3})\\s*[:|│┃▎]+)\\s*")
+    private val prefixRe = Regex("^\\s*(?:[|\\[(]\\s*([a-z]{2,4})\\s*[|\\])]+|([a-z]{2,3})\\s*[|:│┃▎]+)\\s*")
     /** "UK - ": known country codes only, a hyphen is too common in names */
     private val prefixDashRe = Regex("^\\s*([a-z]{2,4})\\s+[-–—]\\s+")
     /** what iptv-org writes after a name */

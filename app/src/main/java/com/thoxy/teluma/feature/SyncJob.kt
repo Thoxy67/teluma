@@ -17,27 +17,51 @@ import com.thoxy.teluma.data.Repo
  */
 class SyncJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
+        // started again while the updates of the run before go on in this process: it waits for those
+        if (left > 0) { waiting = this to params; return true }
         val shown = com.thoxy.teluma.ui.MainActivity.current?.isResumedNow == true
         // the update of the start is running; a clock not set yet says everything is due
         if (shown && Repo.busy || !com.thoxy.teluma.data.SyncGuard.clockPlausible(System.currentTimeMillis())) return false
+        waiting = this to params
+        left = 1
         App.io.execute {
             // every playlist that is on (not only the one on screen), each as it is due
             val todo = Repo.activePlaylists().filter { !it.isJellyfin }.mapNotNull { pl -> due(pl, System.currentTimeMillis()).takeIf { it != NONE }?.let { pl to it } }
-            if (todo.isEmpty()) { jobFinished(params, false); return@execute }
-            val left = java.util.concurrent.atomic.AtomicInteger(todo.size)
-            // a failure of one does not stop the others; the job ends after the last
-            val done: (Throwable?) -> Unit = { if (left.decrementAndGet() == 0) jobFinished(params, false) }
             App.main.post {
-                for ((pl, what) in todo) if (what == PLAYLIST) Repo.sync(pl, epg = guideToo(pl), reload = shown, onDone = done) else Repo.syncEpgOnly(pl, onDone = done)
+                // stopped already: the next run does it
+                if (waiting != null) {
+                    left += todo.size
+                    // a failure of one does not stop the others; the job ends after the last
+                    for ((pl, what) in todo) if (what == PLAYLIST) Repo.sync(pl, epg = guideToo(pl), reload = shown, onDone = { ended() }) else Repo.syncEpgOnly(pl, onDone = { ended() })
+                }
+                ended()
             }
         }
         return true
     }
 
-    // an update that was cut off is complete or not at all (written aside): the next run does it again
-    override fun onStopJob(params: JobParameters) = false
+    /**
+     * The system takes the job back (the network went, its time is over): it is to run again, soon, not at the next period.
+     * What was done is dated, so that run takes up at the first playlist, or guide, that is still due; an update cut off
+     * is complete or not at all (written aside).
+     */
+    override fun onStopJob(params: JobParameters): Boolean {
+        if (waiting?.first !== this) return false
+        waiting = null
+        return true
+    }
 
     companion object {
+        // of the run going on, on the main thread alone: its updates not ended yet, and the job to tell (null: the system stopped it)
+        private var left = 0
+        private var waiting: Pair<SyncJob, JobParameters>? = null
+
+        private fun ended() {
+            if (--left > 0) return
+            waiting?.let { (job, params) -> job.jobFinished(params, false) }
+            waiting = null
+        }
+
         private const val ID = 7001
         const val NONE = 0; const val PLAYLIST = 1; const val GUIDE = 2
 

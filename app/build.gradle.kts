@@ -114,7 +114,11 @@ android {
         includeInApk = false
         includeInBundle = false
     }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        // the classes share nothing: several JVMs at once
+        unitTests.all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 6) }
+    }
     lint {
         disable += setOf("UnsafeOptInUsageError", "SetTextI18n", "ClickableViewAccessibility", "DrawAllocation")
         // Decided on purpose, not oversights:
@@ -148,7 +152,7 @@ kotlin {
 // every assembleRelease (so in CI too): no bridge class or string in the dex files, no bridge asset, no bridge component.
 val releaseApks = layout.buildDirectory.dir("outputs/apk/release")
 val releaseManifests = layout.buildDirectory.dir("intermediates/merged_manifests/release")
-val checkReleaseHasNoBridge by tasks.registering {
+val checkReleaseHasNoBridge = tasks.register("checkReleaseHasNoBridge") {
     description = "Fails when a release APK contains anything of the debug-only bridge"
     val apkDir = releaseApks.map { it.asFile }
     val manifestDir = releaseManifests.map { it.asFile }

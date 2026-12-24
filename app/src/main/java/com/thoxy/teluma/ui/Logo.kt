@@ -9,6 +9,7 @@ import android.text.TextPaint
 import com.thoxy.teluma.R
 import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.round
+import com.thoxy.teluma.util.upright
 
 /**
  * The app icon as a launcher shows it (the Pixel T on its dark rounded tile), at the head of the main menu,
@@ -33,12 +34,17 @@ class LogoTile(private val ctx: Context) {
         val h = size / 2
         c.round(cx - h, cy - h, cx + h, cy + h, size * 0.22f, bg)
         val f = h * 108f / 72f
-        LogoAnim.draw(c, motion, fg, (cx - f).toInt().toFloat(), (cy - f).toInt().toFloat(), ((cx + f).toInt() - (cx - f).toInt()).toFloat())
+        c.upright(cx - f, cx + f) { LogoAnim.draw(c, motion, fg, (cx - f).toInt().toFloat(), (cy - f).toInt().toFloat(), ((cx + f).toInt() - (cx - f).toInt()).toFloat()) }
         if (nameX == null) return
         // the capitals as high as the icon's grid of squares (37 of the tile's 64)
         namePaint.textSize = size * (37f / 64f) / CAP
         val name = ctx.getString(R.string.app_name)
-        if (namePaint.measureText(name) > maxW) return
+        val w = namePaint.measureText(name)
+        if (w <= maxW) c.upright(nameX, nameX + w) { word(c, name, nameX, cy, motion) }
+    }
+
+    /** The wordmark, its bar as the icon's. */
+    private fun word(c: Canvas, name: String, nameX: Float, cy: Float, motion: LogoAnim?) {
         namePaint.getTextBounds("T", 0, 1, cap)
         val base = cy + cap.height() / 2f
         // the bar of the T in the icon's three colours over its white stem, as the icon's T

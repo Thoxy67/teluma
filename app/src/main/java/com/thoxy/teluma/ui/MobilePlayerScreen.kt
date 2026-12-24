@@ -113,6 +113,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         max = 1000; minimumHeight = dp(M.TOUCH)
         // no gap in the track where the (hidden on live) thumb is
         splitTrack = false
+        contentDescription = act.getString(R.string.sr_position)
+        setAccessibilityDelegate(SeekWords { sayable() })
     }
     private val posText = act.text(null, 12f, M.TEXT)
     private val durText = act.text(null, 12f, M.TEXT)
@@ -152,7 +154,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private val hideRun = Runnable { showControls(false) }
     private val seekApply = Runnable {
         val t = seekTarget
-        if (t >= 0) { val p = playing; val prog = p?.program; if (p?.kind == Playing.CATCHUP && prog != null && p.channel != null) act.playCatchup(p.channel, prog, p.group, t) else act.engine?.seekTo(t) }
+        if (t >= 0 && isLive) liveProg()?.let { act.shiftTo(maxOf(it.start + t, act.shiftOldest)) }
+        else if (t >= 0) { val p = playing; val prog = p?.program; if (p?.kind == Playing.CATCHUP && prog != null && p.channel != null) act.playCatchup(p.channel, prog, p.group, t) else act.engine?.seekTo(t) }
         seekTarget = -1
     }
     private val ticker = object : Runnable {
@@ -176,14 +179,17 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         hole.setBackgroundColor(0)
         hole.addView(subs, FrameLayout.LayoutParams(-1, -1))
         hole.addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
-        hole.addView(errorText, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(24), 0, dp(24), 0) })
+        // under the play button, which shows with it
+        hole.addView(errorText, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(24), dp(116), dp(24), 0) })
         hole.addView(ctrl, FrameLayout.LayoutParams(-1, -1))
         hole.addView(bubble, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        hole.addView(skip, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(16), dp(16)) })
+        hole.addView(skip, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { marginEnd = dp(16); bottomMargin = dp(16) })
         spinner.visibility = View.GONE
         errorText.visibility = View.GONE
         hole.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { if (act.top === this) act.placeVideo() } }
 
+        // a tap reaches the video through its gestures; this is the one of a screen reader
+        hole.setOnClickListener { showControls(!ctrl.isShown) }
         buildControls()
         buildBelow()
         setupList()
@@ -230,7 +236,9 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         top.addView(pipBtn)
         top.addView(act.iconButton(R.drawable.ic_more, act.getString(R.string.ctl_more)) { options() })
         ctrl.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-        val center = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        // the transport buttons and the time of a video go from left to right in every language (util/Rtl.kt)
+        val center = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_LTR }
+        seekRow.layoutDirection = View.LAYOUT_DIRECTION_LTR
         center.addView(prevBtn); center.addView(playBtn); center.addView(nextBtn)
         ctrl.addView(center, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         val bottom = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, dp(4), dp(2)) }
@@ -251,6 +259,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                 if (!fromUser) return
                 val (_, dur) = timeline()
                 if (dur > 0) { seekTarget = dur * v / 1000; posText.text = Time.clock(seekTarget); seekSteps.move(s, v / 1000f) }
+                // moved by a screen reader or a keyboard: no finger to wait for
+                if (dur > 0 && !dragging) { root.removeCallbacks(seekApply); root.postDelayed(seekApply, 400); restartHide() }
             }
             override fun onStartTrackingTouch(s: SeekBar) { dragging = true; seekSteps.start(s.progress / 1000f); root.removeCallbacks(hideRun) }
             override fun onStopTrackingTouch(s: SeekBar) { dragging = false; Haptics.tap(s); seekApply.run(); restartHide() }
@@ -281,6 +291,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         if (ch != null) {
             add(if (ch.fav) R.string.g_fav_remove else R.string.g_fav_add, if (ch.fav) R.drawable.ic_star else R.drawable.ic_star_border) { Repo.toggleFav(ch); bindActions(); chList.invalidate() }
             if (isCatchup) add(R.string.ctl_live, R.drawable.ic_live) { act.playChannel(ch, p.group) }
+            if (isLive && act.shifted) add(R.string.ctl_live, R.drawable.ic_live, primary = true) { act.toLive() }
             add(R.string.m_schedule, R.drawable.ic_calendar) { schedule(ch) }
             add(R.string.g_record, R.drawable.ic_record) { act.recordNow(ch, Epg.now(ch)) }
             add(R.string.g_ch_options, R.drawable.ic_ch_options) { act.channelSheet(ch, p.group) }
@@ -383,6 +394,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         chList.rowH = dp(64)
         chList.radius = dpf(12f)
         chList.checkedPillColor = M.RAISED
+        chList.stateOf = { i -> channels.getOrNull(i)?.let { channelState(act, it) } }
         chList.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val ch = channels[i]
             var x = r.left + dpf(8f)
@@ -437,14 +449,31 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val e = act.engine
         val ch = p.channel
         if (p.kind == Playing.LIVE && ch != null) {
-            val prog = Epg.now(ch) ?: return 0L to 0L
-            return (Time.now() - prog.start) to (prog.stop - prog.start)
+            val prog = liveProg() ?: return 0L to 0L
+            return (if (seekTarget >= 0) seekTarget else liveAt() - prog.start) to (prog.stop - prog.start)
         }
         val dur = if (p.kind == Playing.CATCHUP) p.program?.let { it.stop - it.start } ?: 0 else e?.duration ?: 0
         return (if (seekTarget >= 0) seekTarget else p.base + (e?.position ?: 0)) to dur
     }
 
-    private val seekable get() = !isLive && (timeline().second > 0)
+    /** the moment on screen of a live channel: now, or the one it was rewound to or paused at */
+    private fun liveAt() = act.shiftWall.takeIf { it > 0 } ?: Time.now()
+    /** its programme; without a guide, the hour around it when it can be rewound (the seek bar has to be of something) */
+    private fun liveProg(): Program? {
+        val at = liveAt()
+        return playing?.channel?.let { Epg.now(it, at) } ?: if (act.shiftOldest > 0) (at - Math.floorMod(at, 3_600_000L)).let { Program(it, it + 3_600_000L, "") } else null
+    }
+
+    private val seekable get() = (!isLive || act.shiftOldest > 0) && (timeline().second > 0)
+    /** the seek bar in words */
+    private fun sayable() = timeline().let { (pos, dur) -> spoken(if (isLive && act.shiftWall == 0L) act.getString(R.string.ctl_live) else null, spokenPosition(act, pos, dur)) }
+
+    // ---- what a screen reader is told without asking
+
+    private val news = PlayerNews()
+    private val itemRun = Runnable { DrawnNodes.announce(root, spoken(title.text.toString(), subtitle.text.toString())) }
+    private val positionRun = Runnable { DrawnNodes.announce(root, sayable()) }
+    private fun later(r: Runnable) { root.removeCallbacks(r); root.postDelayed(r, 700) }
 
     private fun bindEpisodes() {
         val p = playing
@@ -481,8 +510,12 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         timeRow.visible(infoTime.text.isNotEmpty() || infoBar.visibility == View.VISIBLE)
     }
 
+    /** live, rewound: "Live" is among the buttons */
+    private var late = false
+
     private fun update() {
         val e = act.engine
+        if (late != act.shifted) { late = act.shifted; bindActions() }
         val paused = e?.isPlaying == false
         playBtn.setImageDrawable(act.getDrawable(if (paused) R.drawable.ic_play else R.drawable.ic_pause)?.mutate()?.apply { setTint(M.TEXT) })
         playBtn.contentDescription = act.getString(if (paused) R.string.ctl_play else R.string.ctl_pause)
@@ -513,9 +546,12 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val p = playing
         if (p !== lastItem) { lastItem = p; onItem() }
         spinner.visible(act.buffering && act.error == null && p != null)
-        val err = act.error?.let { e -> if (act.errorCode > 0) act.getString(R.string.p_code, act.errorCode) else e }
+        val err = act.errorWords?.let { e -> if (act.errorCode > 0) act.getString(R.string.p_code, act.errorCode) else e }
         errorText.visible(err != null)
         if (err != null) errorText.text = if (isLive && !act.errorFinal) act.getString(R.string.p_retrying, err, act.errorAttempt, 5) else act.getString(R.string.p_error_code, act.getString(R.string.p_error), err)
+        if (news.item(p?.let { it.channel?.key ?: it.resumeKey ?: it.title })) later(itemRun)
+        if (err != null) { if (news.error(!isLive || act.errorFinal)) DrawnNodes.announce(root, errorText.text.toString()) }
+        else if (!act.buffering && act.engine?.isPlaying == true) news.plays()
         subs.cues = if (act.engine?.drawsSubtitles == true) emptyList() else act.cues
         update()
         chList.invalidate()
@@ -530,7 +566,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         root.removeCallbacks(ticker); root.post(ticker)
     }
 
-    override fun onHide() { Epg.listeners -= epgListener; root.removeCallbacks(ticker); root.removeCallbacks(hideRun); sensor.disable() }
+    override fun onHide() { Epg.listeners -= epgListener; for (r in arrayOf(ticker, hideRun, itemRun, positionRun)) root.removeCallbacks(r); sensor.disable() }
 
     override fun onDestroy() {
         Epg.listeners -= epgListener
@@ -559,12 +595,13 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private fun restartHide() {
         root.removeCallbacks(hideRun)
         val ms = App.prefs.infoBarSec.let { if (it <= 0) 5000L else it * 1000L }.coerceAtLeast(3000L)
-        if (act.engine?.isPlaying != false && !dragging) root.postDelayed(hideRun, ms)
+        // read with the finger they stay: nobody would find what went away under it
+        if (act.engine?.isPlaying != false && !dragging && !touchReader(act)) root.postDelayed(hideRun, ms)
     }
 
     private fun togglePause() {
         val e = act.engine ?: return
-        if (e.isPlaying) e.pause() else e.resume()
+        if (e.isPlaying) act.pausePlayback() else act.resumePlayback()
         update(); restartHide()
     }
 
@@ -590,6 +627,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         root.removeCallbacks(seekApply); root.postDelayed(seekApply, 400)
         flash(if (delta < 0) R.drawable.ic_replay10 else R.drawable.ic_forward10, Time.clock(seekTarget))
         update()
+        later(positionRun)
     }
 
     private val hideBubble = Runnable { bubble.visible(false) }
@@ -692,8 +730,17 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         items += MenuItem(act.getString(R.string.km_a_display), act.resources.getStringArray(R.array.display_modes)[PlayerScreen.DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], icon = R.drawable.ic_aspect) { displaySheet() }
         items += MenuItem(act.getString(R.string.km_a_audio_offset), act.getString(R.string.ms, audioDelay), icon = R.drawable.ic_offset) { delaySheet() }
         // (in a watch party everyone plays at the normal speed)
-        if (p.kind != Playing.LIVE && !com.thoxy.teluma.feature.link.Party.active) items += MenuItem(act.getString(R.string.m_speed), speedLabel(speed), icon = R.drawable.ic_speed) { speedSheet() }
+        if (speedable(p)) items += MenuItem(act.getString(R.string.m_speed), act.speedLabel(com.thoxy.teluma.player.Playback.speed), icon = R.drawable.ic_speed) { speedSheet() }
         items += MenuItem(act.getString(R.string.km_a_sleep), sleepLabel(), icon = if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer) { sleepSheet() }
+        val c = p.channel
+        if (isLive && act.shifted) items += MenuItem(act.getString(R.string.ctl_live), icon = R.drawable.ic_live) { act.toLive() }
+        if (isLive && c != null) {
+            items += MenuItem(act.getString(R.string.p_sources), icon = R.drawable.ic_live) { act.sourcesPanel() }
+            // the multi-view takes the place of the player, its stream moves into the first screen
+            items += MenuItem(act.getString(R.string.km_a_multiview), icon = R.drawable.ic_grid) { act.pop(); act.push(MultiviewScreen(act, c)) }
+        }
+        if (isFilm && p.vod?.series != null) items += MenuItem(act.getString(R.string.p_intro), icon = R.drawable.ic_next) { introSheet(p.vod.series) }
+        items += MenuItem(act.getString(R.string.p_screen_off), icon = R.drawable.ic_hide) { act.dark.start() }
         if (act.canPip) items += MenuItem(act.getString(R.string.km_a_pip), icon = R.drawable.ic_pip) { act.enterPip() }
         // Teluma addition: the sound goes on when the app leaves the screen (Settings > General)
         items += MenuItem(act.getString(R.string.p_bg_audio), icon = R.drawable.ic_volume, switch = com.thoxy.teluma.feature.BackgroundPlayback.enabled) {
@@ -727,6 +774,16 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             val rows = ArrayList<MenuItem>()
             if (type != Engine.TRACK_VIDEO) rows += MenuItem(act.getString(R.string.off), checked = tracks.none { it.selected }) { act.chooseTrack(type, null) }
             tracks.forEachIndexed { i, t -> rows += MenuItem(labels.label(t, i), checked = t.selected) { act.chooseTrack(type, t) } }
+            if (type == Engine.TRACK_AUDIO) {
+                val fx = com.thoxy.teluma.player.SoundFx
+                rows += MenuItem(act.getString(R.string.p_snd_louder), act.boostLabel(fx.boost), icon = R.drawable.ic_volume) { louderSheet() }
+                if (act.nightModeHere) rows += MenuItem(act.getString(R.string.p_snd_night), act.getString(R.string.p_snd_night_sub), keepOpen = true, switch = fx.nightMode) { fx.nightMode = !fx.nightMode; act.refreshRates() }
+            }
+            val ref = playing?.vod
+            if (type == Engine.TRACK_TEXT && ref != null && com.thoxy.teluma.feature.ApiKeys.openSubtitles.isNotEmpty())
+                rows += MenuItem(act.getString(R.string.p_subs_online)) {
+                    act.searchSubtitles(ref) { hits -> SidePanel(act, act.getString(R.string.p_subs_online), hits.map { h -> MenuItem(subtitleLabel(h)) { act.loadSubtitle(h) } }).show() }
+                }
             if (type == Engine.TRACK_TEXT) {
                 rows += MenuItem(act.getString(R.string.p_cc_all), keepOpen = true, switch = App.prefs.b("cc_all", false)) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
                 rows += MenuItem(act.getString(R.string.p_cc_system)) {
@@ -736,6 +793,30 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             rows
         }
         SidePanel(act, title, build(), builder = build).show()
+        showControls(false)
+    }
+
+    private fun louderSheet() {
+        val fx = com.thoxy.teluma.player.SoundFx
+        SidePanel(act, act.getString(R.string.p_snd_louder), fx.BOOSTS.map { db -> MenuItem(act.boostLabel(db), checked = db == fx.boost) { fx.boost = db; act.refreshRates() } }).show()
+    }
+
+    /** Marks the intro of the series where the picture is, or forgets it (as the TV player's menu does). */
+    private fun introSheet(series: String) {
+        val marks = com.thoxy.teluma.feature.VodComfort.intros
+        fun at() = act.engine?.position ?: 0L
+        fun saved(m: com.thoxy.teluma.feature.IntroMark) { userIntro = m; if (m.complete) act.toast(act.getString(R.string.p_intro_saved)); act.refreshPanels() }
+        val build = {
+            val m = marks.of(series)
+            listOfNotNull(
+                MenuItem(act.getString(R.string.p_intro_start), m?.let { Time.clock(it.startMs) }, keepOpen = true) { saved(marks.markStart(series, at())) },
+                MenuItem(act.getString(R.string.p_intro_end), m?.endMs?.takeIf { it > 0 }?.let { Time.clock(it) }, keepOpen = true) { saved(marks.markEnd(series, at())) },
+                MenuItem(act.getString(R.string.p_intro_clear), keepOpen = true) { marks.clear(series); userIntro = null; act.refreshPanels() },
+                if (m?.complete == true && com.thoxy.teluma.feature.ApiKeys.introDb.isNotEmpty()) MenuItem(act.getString(R.string.p_intro_share)) { act.shareIntroMark(m) } else null,
+                MenuItem(act.getString(R.string.p_intro_note), enabled = false),
+            )
+        }
+        SidePanel(act, act.getString(R.string.p_intro), build(), builder = build).show()
         showControls(false)
     }
 
@@ -784,11 +865,9 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         showControls(false)
     }
 
-    private fun speedLabel(v: Float) = if (v == 1f) act.getString(R.string.m_speed_normal) else "×" + (if (v == v.toInt().toFloat()) v.toInt().toString() else v.toString())
-
     private fun speedSheet() {
         SidePanel(act, act.getString(R.string.m_speed), SPEEDS.map { v ->
-            MenuItem(speedLabel(v), checked = v == speed) { speed = v; act.refreshRates() }
+            MenuItem(act.speedLabel(v), checked = v == com.thoxy.teluma.player.Playback.speed) { act.setSpeed(v) }
         }).show()
         showControls(false)
     }
@@ -855,9 +934,6 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     }
 
     companion object {
-        private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
-        /** playback speed of films and replays, kept from one to the next while the app runs */
-        private var speed by com.thoxy.teluma.player.Playback.Companion::speed
         private var sleepAt = 0L
         private var sleepMin = 0
         private val sleepRun = Runnable { sleepAt = 0; MainActivity.current?.let { it.stopPlayback(); it.finish() } }

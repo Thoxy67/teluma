@@ -11,13 +11,13 @@ internal object Schema {
     const val LOCKS_IN_ALL = "INSERT OR IGNORE INTO flag(pl,kind,k) SELECT p.id,f.kind,f.k FROM flag f, playlist p WHERE f.kind='lock' AND (f.k LIKE 'g:%' OR f.k LIKE 'c:m:%')"
 
     /** what the user made: kept whatever happens. The other tables are downloaded again. */
-    val USER_TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recording", "flag")
+    val USER_TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recording", "recrule", "flag")
 
     fun create(exec: (String) -> Unit) {
         v1(exec)
         exec("ALTER TABLE playlist ADD COLUMN opts INTEGER DEFAULT 3")
         for (v in 3..VERSION) step(v, exec)
-        sportIndexes(exec)
+        guideIndexes(exec)
     }
 
     fun upgrade(old: Int, exec: (String) -> Unit) { for (v in old + 1..VERSION) step(v, exec) }
@@ -88,6 +88,8 @@ internal object Schema {
      * A lock belongs to its playlist too: until now a group (or a named channel) locked in one was locked in all, so
      * what was locked is locked in each of them, and nothing opens by itself with the update.
      * And every guide is due: names are matched by better rules, the matches kept are those of the old ones.
+     * A title or a channel can be in several categories (the lists stored before have only the first of each: they are
+     * complete at their next update).
      */
     private fun v12(exec: (String) -> Unit) {
         exec("CREATE TABLE progress_new(pl INTEGER, k TEXT, pos INTEGER, dur INTEGER, at INTEGER, title TEXT, img TEXT, url TEXT, PRIMARY KEY(pl, k)) WITHOUT ROWID")
@@ -96,16 +98,38 @@ internal object Schema {
         exec("ALTER TABLE progress_new RENAME TO progress")
         exec(LOCKS_IN_ALL)
         exec("UPDATE playlist SET epg_updated=0")
+        // The other categories a panel lists a channel or a title in, after grp, the first one ([Also.pack]; NULL: none).
+        exec("ALTER TABLE channel ADD COLUMN also TEXT")
+        exec("ALTER TABLE vod ADD COLUMN also TEXT")
+        // The same for the titles, by category: the films of a category are read without a pass over all of them.
+        // kind: 0 films, 1 series; sid: the title's number.
+        exec("CREATE TABLE vodalso(pl INTEGER, kind INTEGER, grp TEXT, sid TEXT, PRIMARY KEY(pl, kind, grp, sid)) WITHOUT ROWID")
+        // titles by their number (History, My list, and the table above)
+        exec("CREATE INDEX vod_sid ON vod(pl, sid)")
+        // Series to record (feature/SeriesRules): a title on a channel; skip: moments of the airings the user cancelled.
+        exec("CREATE TABLE recrule(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, skip TEXT DEFAULT '')")
+        // the rule that planned a recording (0: the user did), and its episode (as prog.ep)
+        exec("ALTER TABLE recording ADD COLUMN rule INTEGER DEFAULT 0")
+        exec("ALTER TABLE recording ADD COLUMN ep INTEGER DEFAULT 0")
     }
 
     /**
      * Sport reads its programmes by a small covering index of the sport ones only (a few percent of the guide), not
      * by a scan of every programme and its description. Made with the tables on a new install, and by [Db.prepareSport]
-     * on a worker after an upgrade (building it over a big guide takes seconds). A plain index on (pl, start) was
+     * on a worker after an upgrade (building them over a big guide takes seconds). A plain index on (pl, start) was
      * tried for the other window reads: slower, its order jumps all over a table stored channel after channel.
+     *
+     * The search reads titles from prog_guide, the index by channel with the end and the title added: a quarter of the
+     * pages of the table and its descriptions. It takes the place of prog_ch, whose order it has. Measured on a million
+     * programmes: +12 % on the file and +10 % on writing them, where an index by title, or a table of the distinct
+     * titles and an index to it, made the writing three times longer (a guide comes channel after channel, not in the
+     * order of its titles).
      */
-    fun sportIndexes(exec: (String) -> Unit) =
+    fun guideIndexes(exec: (String) -> Unit) {
         exec("CREATE INDEX IF NOT EXISTS prog_sport ON prog(pl, stop, start, ch, title, cat, sp) WHERE sp>0")
+        exec("CREATE INDEX IF NOT EXISTS prog_guide ON prog(pl, ch, start, stop, title)")
+        exec("DROP INDEX IF EXISTS prog_ch")
+    }
 
     /**
      * The database of a later version, opened by this one (an older APK installed over it): Android would refuse to open

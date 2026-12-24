@@ -122,7 +122,9 @@ class SportScoresTest {
             side("160", "Paris Saint-Germain", "PSG"), side("176", "Marseille", "Marseille"), emptyList())
         assertEquals(GameMatch.SURE, GameMatch.programme(classico, ligue1, "Ligue 1 : PSG - OM"))
         assertEquals(GameMatch.SURE, GameMatch.programme(classico, ligue1, "Paris SG / Olympique de Marseille"))
-        assertEquals(GameMatch.MAYBE, GameMatch.programme(classico, ligue1, "Ligue 1 : PSG - Lens"))
+        // one side with the competition: a guess, but not when the programme opposes it to another team
+        assertEquals(GameMatch.MAYBE, GameMatch.programme(classico, ligue1, "Ligue 1 : le PSG en direct"))
+        assertEquals(0, GameMatch.programme(classico, ligue1, "Ligue 1 : PSG - Lens"))
     }
 
     @Test fun racesAndTournaments() {

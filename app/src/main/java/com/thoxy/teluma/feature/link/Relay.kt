@@ -91,6 +91,7 @@ internal class RelaySession(override val token: String, val channelKey: String, 
     override fun serve(rest: String, out: OutputStream, head: Boolean, range: String?) {
         lastUse = System.currentTimeMillis()
         if (!hls && rest == "live.ts") return serveTs(out, head)
+        if (rest.startsWith("shift/")) return serveShift(rest.removePrefix("shift/").removeSuffix(".ts"), out, head)
         if (hls && rest == "index.m3u8") return servePlaylist(rootUrl, out, head)
         if (hls && rest.startsWith("u/")) {
             val id = rest.substring(2).substringBefore('.').toIntOrNull() ?: return notFound(out)
@@ -246,10 +247,7 @@ internal class RelaySession(override val token: String, val channelKey: String, 
                     if (pos >= stop) return
                     n = minOf(chunk.size.toLong(), written - pos, stop - pos).toInt()
                     if (n <= 0) { LinkLog.i { "relay ts viewer ends at a new epoch" }; return }
-                    val at = (pos % RING).toInt()
-                    val first = minOf(n, RING - at)
-                    System.arraycopy(ring, at, chunk, 0, first)
-                    if (first < n) System.arraycopy(ring, 0, chunk, first, n - first)
+                    copy(pos, chunk, n)
                 }
                 out.write(chunk, 0, n)
                 pos += n
@@ -261,6 +259,49 @@ internal class RelaySession(override val token: String, val channelKey: String, 
             LinkLog.i { "relay ts viewer -1 = $viewers" }
             lastUse = System.currentTimeMillis()
         }
+    }
+
+    /** [n] bytes of the ring from [pos] (under [lock]) */
+    private fun copy(pos: Long, to: ByteArray, n: Int) {
+        val at = (pos % RING).toInt()
+        val first = minOf(n, RING - at)
+        System.arraycopy(ring, at, to, 0, first)
+        if (first < n) System.arraycopy(ring, 0, to, first, n - first)
+    }
+
+    /** the last minutes or hours of the channel on disk ([TimeShift]), when the user wants them */
+    @Volatile internal var shift: ShiftWindow? = null
+
+    /**
+     * Gives the stream from [from] to [to] as it comes (no viewer: it keeps no relay open). Returns where to go on after
+     * a break (the provider's stream started again, or [to] was so slow that the ring went round); null: over, or [to] wants no more.
+     */
+    internal fun follow(from: Long, to: (ByteArray, Int) -> Boolean): Long? {
+        var pos = from
+        val chunk = ByteArray(64 * 1024)
+        while (true) {
+            val n = synchronized(lock) {
+                while (written <= pos && !closed && !ended) lock.wait(1000)
+                if (closed || written <= pos) return null
+                if (written - pos > RING - chunk.size) return startPos()
+                val stop = epochs.firstOrNull { it > from } ?: Long.MAX_VALUE
+                if (pos >= stop) return pos
+                minOf(chunk.size.toLong(), written - pos, stop - pos).toInt().also { copy(pos, chunk, it) }
+            }
+            if (!to(chunk, n)) return null
+            pos += n
+        }
+    }
+
+    /** The channel from an earlier moment, read from the disk: a viewer like another, that costs the provider nothing. */
+    private fun serveShift(wall: String, out: OutputStream, head: Boolean) {
+        val w = shift ?: return notFound(out)
+        val at = wall.toLongOrNull()?.takeIf { w.mark(it) == it } ?: return notFound(out)
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+        out.flush()
+        if (head) return
+        synchronized(this) { viewers++ }
+        try { w.read(at, out) } catch (_: Throwable) {} finally { synchronized(this) { viewers-- }; lastUse = System.currentTimeMillis() }
     }
 
     // ---- HLS
@@ -466,9 +507,13 @@ object RelayHub {
     fun route(ch: String?, url: String): String? {
         ch ?: return null
         val s = sessions[ch]?.takeIf { !it.closed } ?: return null
-        val port = LinkLan.port.takeIf { it > 0 } ?: return null
+        // (rewinding live TV has a server of its own, which runs without a group and lets the player pause)
+        val port = TimeShift.port.takeIf { it > 0 } ?: LinkLan.port.takeIf { it > 0 } ?: return null
         return "http://127.0.0.1:$port${s.path}"
     }
+
+    /** the relay of the live channel [ch], while it runs */
+    internal fun session(ch: String): RelaySession? = (sessions[ch] as? RelaySession)?.takeIf { !it.closed }
 
     /**
      * Devices watch through a relay of this device and the player moves on to [ch], which can be served too: they are
@@ -504,7 +549,7 @@ object RelayHub {
         LinkLog.i { "share $ch" }
         sessions[ch]?.takeIf { !it.closed }?.let { then(it.path); return }
         val u = up?.takeIf { it.ch == ch } ?: return then(null)
-        if (LinkLan.port <= 0) return then(null)
+        if (LinkLan.port <= 0 && TimeShift.port <= 0) return then(null)
         // one opening for all who ask meanwhile: never two connections for the same channel
         opening[ch]?.let { it += then; return }
         val waiters = arrayListOf(then)
@@ -522,6 +567,7 @@ object RelayHub {
                 opening.remove(ch)
                 val good = ok && up === u
                 if (good) sessions[ch] = s else s.close()
+                if (good && !u.vod && s is RelaySession) TimeShift.keep(s)
                 wifi()
                 waiters.forEach { it(if (good) s.path else null) }
                 // this device's player: through the relay now, one connection for all (or straight again, the relay failed)

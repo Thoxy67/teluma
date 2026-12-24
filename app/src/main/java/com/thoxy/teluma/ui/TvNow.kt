@@ -37,9 +37,9 @@ class TvNowBar(private val act: MainActivity) : LinearLayout(act) {
         orientation = HORIZONTAL
         gravity = android.view.Gravity.CENTER_VERTICAL
         background = M.round(M.RAISED, 16f)
-        setPadding(dp(14), dp(6), dp(6), dp(6))
+        setPaddingRelative(dp(14),dp(6), dp(6), dp(6))
         addView(ImageView(act).apply { setImageResource(R.drawable.ic_tv); setColorFilter(M.TEXT) }, LayoutParams(dp(22), dp(22)))
-        val texts = LinearLayout(act).apply { orientation = VERTICAL; setPadding(dp(12), 0, dp(8), 0); addView(title); addView(sub) }
+        val texts = LinearLayout(act).apply { orientation = VERTICAL; setPaddingRelative(dp(12),0, dp(8), 0); addView(title); addView(sub) }
         addView(texts, LayoutParams(0, -2, 1f))
         watch.apply {
             setImageResource(R.drawable.ic_live); setColorFilter(M.TEXT); setPadding(dp(10), dp(10), dp(10), dp(10))

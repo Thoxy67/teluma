@@ -65,7 +65,7 @@ class WelcomeScreen(act: MainActivity) : Screen(act) {
             LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
         val row = centredRow(act)
         row.addView(add, LinearLayout.LayoutParams(-2, dp(if (act.isTv) 36 else 48)))
-        row.addView(settings, LinearLayout.LayoutParams(-2, dp(if (act.isTv) 36 else 48)).apply { leftMargin = dp(16) })
+        row.addView(settings, LinearLayout.LayoutParams(-2, dp(if (act.isTv) 36 else 48)).apply { marginStart = dp(16) })
         col.addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(40) })
         root.addView(col, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { leftMargin = dp(40); rightMargin = dp(40) })
     }

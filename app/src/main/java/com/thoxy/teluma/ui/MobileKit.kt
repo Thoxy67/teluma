@@ -21,10 +21,13 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.style
 
 // The building blocks of the phone and tablet interface (see docs/mobile.md): the TV look (dark surfaces of the
@@ -103,7 +106,7 @@ fun MainActivity.pillButton(label: String, icon: Int = 0, primary: Boolean = fal
         maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
         minHeight = dp(M.TOUCH)
-        setPadding(dp(if (icon != 0) 14 else 20), 0, dp(20), 0)
+        setPaddingRelative(dp(if (icon != 0) 14 else 20), 0, dp(20), 0)
         if (icon != 0) {
             setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(icon)?.mutate()?.apply { setTint(if (primary) M.ON_SEL else M.TEXT) }, null, null, null)
             compoundDrawablePadding = dp(8)
@@ -140,7 +143,7 @@ class ActionRow(private val act: MainActivity) : LinearLayout(act) {
             val t = if (words) info.label else ""
             if (v.text.toString() != t) v.text = t
             v.compoundDrawablePadding = if (words) dp(8) else 0
-            v.setPadding(dp(if (info.icon != 0) (if (words) 14 else 12) else 20), 0, dp(if (words) 20 else 12), 0)
+            v.setPaddingRelative(dp(if (info.icon != 0) (if (words) 14 else 12) else 20), 0, dp(if (words) 20 else 12), 0)
         }
     }
 
@@ -196,9 +199,9 @@ fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg action
     LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(56)
-        setPadding(dp(if (back != null) 4 else 16), 0, dp(4), 0)
+        setPaddingRelative(dp(if (back != null) 4 else 16), 0, dp(4), 0)
         if (back != null) addView(iconButton(com.thoxy.teluma.R.drawable.ic_back, getString(com.thoxy.teluma.R.string.km_k_back)) { back() })
-        addView(text(title, 22f, M.TEXT, bold = true).apply { setPadding(dp(if (back != null) 8 else 0), 0, dp(8), 0) },
+        addView(text(title, 22f, M.TEXT, bold = true).apply { setPaddingRelative(dp(if (back != null) 8 else 0), 0, dp(8), 0) },
             LinearLayout.LayoutParams(0, -2, 1f))
         // remote mode (what is picked plays on a TV): said in every page's bar, a tap away from the remote
         if (remote) addView(RemoteChip(this@topBar), LinearLayout.LayoutParams(-2, dp(32)).apply { marginEnd = dp(4) })
@@ -221,7 +224,7 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength(dp(32))
     }
-    private val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), 0, dp(4), 0) }
+    private val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPaddingRelative(dp(12), 0, dp(4), 0) }
     private val more = act.iconButton(com.thoxy.teluma.R.drawable.ic_expand_more, act.getString(com.thoxy.teluma.R.string.m_more)) { sheet() }.apply { visibility = GONE }
     var chips: List<Chip> = emptyList(); private set
     var selected = -1; private set
@@ -264,7 +267,7 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
                 gravity = Gravity.CENTER
                 if (c.header) {
                     style(13f, T.ACCENT_LIGHT); typeface = M.medium
-                    setPadding(dp(10), 0, dp(6), 0)
+                    setPaddingRelative(dp(10), 0, dp(6), 0)
                 } else {
                     style(14f, M.TEXT)
                     setPadding(dp(16), 0, dp(16), 0)
@@ -292,7 +295,9 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
             v.background = M.chip(if (on) M.SEL else M.RAISED)
             v.isSelected = on
         }
-        post { row.getChildAt(i)?.let { c -> if (c.left < scroll.scrollX || c.right > scroll.scrollX + scroll.width) scroll.smoothScrollTo((c.left - dp(24)).coerceAtLeast(0), 0) } }
+        post { row.getChildAt(i)?.let { c -> if (c.left < scroll.scrollX || c.right > scroll.scrollX + scroll.width) 
+            // the chip comes to the start of the row, 24 dp in
+            scroll.smoothScrollTo((if (Rtl.on) c.right + dp(24) - scroll.width else c.left - dp(24)).coerceAtLeast(0), 0) } }
         if (user) onPick?.invoke(i)
     }
 }
@@ -309,7 +314,7 @@ class Segmented(private val act: MainActivity, choices: List<Pair<String, Int>>,
             gravity = Gravity.CENTER
             act.getDrawable(icon)?.mutate()?.let { d -> d.setBounds(0, 0, dp(18), dp(18)); setCompoundDrawablesRelative(d, null, null, null) }
             compoundDrawablePadding = dp(6)
-            setPadding(dp(12), 0, dp(14), 0)
+            setPaddingRelative(dp(12), 0, dp(14), 0)
             background = M.chip(0, inset = 7)
             isClickable = true; isFocusable = true
             setOnClickListener { if (selected != i) { Haptics.pick(this); select(i, animate = true); onPick(i) } }
@@ -447,7 +452,7 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
 }
 
 /** A thin progress line (programme on now, resume point). */
-class ProgressLine(ctx: android.content.Context) : View(ctx) {
+class ProgressLine(ctx: android.content.Context) : DrawnView(ctx) {
     var value = 0f
         set(v) { field = v; invalidate() }
     private val bg = fill(0x33FFFFFF)
@@ -487,7 +492,7 @@ fun Canvas.channelLogo(url: String?, l: Float, t: Float, w: Float, h: Float, hos
     App.images.get(url, w.toInt(), h.toInt(), host)?.let { b ->
         val s = minOf((w - dpf(10f)) / b.width, (h - dpf(10f)) / b.height)
         dst.set((l + (w - b.width * s) / 2).toInt(), (t + (h - b.height * s) / 2).toInt(), (l + (w + b.width * s) / 2).toInt(), (t + (h + b.height * s) / 2).toInt())
-        drawBitmap(b, null, dst, bmp)
+        picture(b, null, dst, bmp)
     }
 }
 

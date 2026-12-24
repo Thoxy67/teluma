@@ -38,7 +38,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
     private val rows = ProgramRows(act)
     private val listener: () -> Unit = { load() }
     private var last: View = rows
-    private val menu = CardMenu(act, act.getString(R.string.v_external))
+    private val menu = OptionsMenu(act).apply { labels = listOf(act.getString(R.string.v_external), act.getString(R.string.r_save_dl)) }
     private var menuKey = false
 
     init {
@@ -47,7 +47,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
         pane.addView(title, at(176, 40, -2, 76, Gravity.TOP or Gravity.END))
         pane.addView(gear, at(48, 40, 80, 80, Gravity.TOP or Gravity.END))
         pane.addView(empty, at(0, 519, -1, 43))
-        pane.addView(menu, FrameLayout.LayoutParams(rp(396), rp(96)))
+        pane.addView(menu, FrameLayout.LayoutParams(rp(396), rp(176)))
         menu.onClose = { closeMenu() }
         // long OK (or Menu) on a done recording: its small menu under the row (reference)
         rows.onLongClick = { e -> (e.tag as? Db.Recording)?.let { rowMenu(it) } }
@@ -123,10 +123,9 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
 
     private fun rowMenu(r: Db.Recording) {
         if (!r.playable) return
-        menu.onPick = { closeMenu(); act.openExternalRecording(r.id, r.title) }
+        menu.onPick = { i -> closeMenu(); if (i == 0) act.openExternalRecording(r.id, r.title) else com.thoxy.teluma.feature.RecordingExport.save(act, r) }
         // 8 px in from the row, 1 px under it
-        (menu.layoutParams as FrameLayout.LayoutParams).apply { leftMargin = dp(28); topMargin = (rows.focusedBottom + 1f).toInt() }
-        menu.requestLayout()
+        (menu.layoutParams as FrameLayout.LayoutParams).apply { marginStart = dp(28); topMargin = (rows.focusedBottom + 1f).toInt(); menu.layoutParams = this }
         rows.looksFocused = true
         menu.open()
     }

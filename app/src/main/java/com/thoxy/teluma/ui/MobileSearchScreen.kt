@@ -31,6 +31,8 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
     private val input = EditText(act)
     private val chips = Chips(act)
     private val results = MobileRows(act)
+    /** a channel is looked for on behalf of another screen (multiview): only channels are found, the one picked is given to it */
+    var pickChannel: ((Channel) -> Unit)? = null
     private class Hit(val kind: Int, val row: MobileRows.Row, val go: () -> Unit)
     private var hits: List<Hit> = emptyList()
     private var kind = when (scope) { Vod.MOVIE -> MOVIES; Vod.SERIES -> SERIES; else -> ALL }
@@ -43,7 +45,7 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
         val field = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply { setColor(M.RAISED); cornerRadius = dpf(24f) }
-            setPadding(dp(16), 0, dp(4), 0)
+            setPaddingRelative(dp(16), 0, dp(4), 0)
         }
         input.apply {
             hint = act.getString(R.string.search_hint); setSingleLine(); style(16f, M.TEXT); setHintTextColor(M.TEXT3)
@@ -89,7 +91,7 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
             val chans = s.channels()
             val onAir = s.onAir(chans)
             chans.forEach { c ->
-                out += Hit(CHANNELS, MobileRows.Row(c.name, onAir[c]?.title ?: c.group, c.logo, icon = R.drawable.ic_tv, wideImg = true), { act.watchChannel(c, all) })
+                out += Hit(CHANNELS, MobileRows.Row(c.name, onAir[c]?.title ?: c.group, c.logo, icon = R.drawable.ic_tv, wideImg = true), { pickChannel.let { pick -> if (pick != null) { act.pop(); pick(c) } else act.watchChannel(c, all) } })
             }
             val now = Time.now()
             // a single list here, not one per channel: on air and to come first, then the latest past ones
@@ -115,7 +117,7 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
         val rows = ArrayList<MobileRows.Row>()
         val names = listOf(0, R.string.v_channels, R.string.v_programs, R.string.v_movies, R.string.v_series)
         for (k in CHANNELS..SERIES) {
-            if (kind != ALL && kind != k) continue
+            if (kind != ALL && kind != k || pickChannel != null && k != CHANNELS) continue
             val l = hits.filter { it.kind == k }
             if (l.isEmpty()) continue
             if (kind == ALL) rows += MobileRows.Row(act.getString(names[k]) + "  " + l.size, header = true)

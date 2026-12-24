@@ -12,7 +12,12 @@ internal object LinkLog {
         try { com.thoxy.teluma.App.app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 } catch (_: Throwable) { false }
     }
     val on get() = try { debuggable || Log.isLoggable(TAG, Log.DEBUG) } catch (_: Throwable) { false }
-    fun i(msg: () -> String) { if (on) Log.i(TAG, msg()) }
+    fun i(msg: () -> String) {
+        val m = msg()
+        if (on) Log.i(TAG, m)
+        // (the journal keeps it whatever the build: what the user's report is read for)
+        com.thoxy.teluma.feature.Journal.add("link", m)
+    }
 }
 
 /**

@@ -13,12 +13,15 @@ import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.feature.History
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.textRight
@@ -151,7 +154,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
     }
 
     @SuppressLint("ViewConstructor")
-    private inner class Rows : View(act) {
+    private inner class Rows : DrawnView(act) {
         private val pill = fill(0xE6E0E2E4.toInt())
         private val tTitle = tp(16f, 0xFFFFFFFF.toInt()); private val tTitleNow = tp(16f, 0xFF90CAF9.toInt()); private val tTitleF = tp(16f, 0xFF000000.toInt())
         private val tTime = tp(13f, EpgGrid.GREY); private val tTimeF = tp(13f, 0xFF3A3D40.toInt())
@@ -180,7 +183,9 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
         private fun hOf(l: Line) = if (l.day != null) dpf(64f) else dpf(59.5f)
         private fun topOf(i: Int): Float { var y = 0f; for (j in 0 until i) y += hOf(lines[j]); return y }
 
-        override fun onDraw(c: Canvas) {
+        override fun onDraw(c: Canvas) { paint(c); nodes.drawn() }
+
+        private fun paint(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
             val title = act.getString(if (recordings) R.string.v_recordings else R.string.history)
             c.textRight(title, dpf(872f), dpf(39f), tHead)
@@ -227,7 +232,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                             val bw = b.width * s; val bh = b.height * s
                             val lx = dpf(364f); val ly = t + dpf(11.5f)
                             dst.set((lx + (lw - bw) / 2).toInt(), (ly + (lh - bh) / 2).toInt(), (lx + (lw + bw) / 2).toInt(), (ly + (lh + bh) / 2).toInt())
-                            c.drawBitmap(b, null, dst, bmp)
+                            c.picture(b, null, dst, bmp)
                         }
                         // the channel name goes on a second line when it is long ("National / Geographic"), as on the reference
                         val name = ch?.name ?: e.chName
@@ -235,7 +240,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                         val nl = names.getOrPut((if (f) "1" else "0") + name) {
                             android.text.StaticLayout.Builder.obtain(name, 0, name.length, np, dp(96)).setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
                         }
-                        c.save(); c.translate(dpf(425.5f), t + dpf(28f) - nl.height / 2f); nl.draw(c); c.restore()
+                        c.save(); c.translate(dpf(425.5f), t + dpf(28f) - nl.height / 2f); nl.drawUpright(c); c.restore()
                         if (f) {
                             if (part == 1) c.drawCircle(dpf(546f), t + dpf(28f), dpf(18f), dark)
                             val on = part == 1
@@ -275,24 +280,89 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
             if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                 if (!pressed) return true
                 pressed = false
-                val en = lines.getOrNull(focus)?.e
-                val rec = lines.getOrNull(focus)?.r
-                if (recordings) {
-                    when (part) {
-                        0 -> rec?.let { openRecording(it) }
-                        1 -> rec?.let { recAction(it) }
-                        else -> SettingsMenu(act).recordings()
-                    }
-                    return true
-                }
-                when (part) {
-                    0 -> en?.let { play(it) }
-                    1 -> en?.let { History.remove(it); val next = lines.getOrNull(focus + 1)?.e ?: lines.getOrNull(focus - 1)?.e; load(next) }
-                    else -> if (History.all().isNotEmpty()) act.confirm2(act.getString(R.string.p_clear_history_q), null, act.getString(R.string.v_yes), act.getString(R.string.v_no)) { History.clear(); load() }
-                }
+                press()
                 return true
             }
             return super.onKeyUp(k, e)
         }
+
+        /** OK on [part] of the focused row. */
+        private fun press() {
+            val en = lines.getOrNull(focus)?.e
+            val rec = lines.getOrNull(focus)?.r
+            if (recordings) when (part) {
+                0 -> rec?.let { openRecording(it) }
+                1 -> rec?.let { recAction(it) }
+                else -> SettingsMenu(act).recordings()
+            } else when (part) {
+                0 -> en?.let { play(it) }
+                1 -> en?.let { History.remove(it); val next = lines.getOrNull(focus + 1)?.e ?: lines.getOrNull(focus - 1)?.e; load(next) }
+                else -> if (History.all().isNotEmpty()) act.confirm2(act.getString(R.string.p_clear_history_q), null, act.getString(R.string.v_yes), act.getString(R.string.v_no)) { History.clear(); load() }
+            }
+        }
+
+        /** what the button of a row does, a string */
+        private fun binWord(l: Line) = when (l.r?.state) {
+            com.thoxy.teluma.data.Db.Recording.RUNNING -> R.string.v_stop_recording
+            com.thoxy.teluma.data.Db.Recording.SCHEDULED -> R.string.v_cancel_recording
+            else -> R.string.delete
+        }
+
+        /**
+         * The rows for a screen reader, then the button at the top right. The button of a row shows on the focused one
+         * only: it is an item for the D-pad, and an action of each row for the others.
+         */
+        private val nodes = DrawnNodes(this, object : DrawnItems {
+            private val top = 1_000_000
+            private val bin = top + 1
+            private val tmp = android.graphics.RectF()
+            override fun ids() = lines.indices.filter { box(it, tmp) }.flatMap { if (it == focus && lines[it].e != null) listOf(it, bin) else listOf(it) } + top
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                if (id == top) { out.set(dpf(892f), dpf(16f), dpf(940f), dpf(64f)); return true }
+                if (id == bin) { out.set(dpf(522f), dpf(246.5f), dpf(570f), dpf(294.5f)); return lines.getOrNull(focus)?.e != null }
+                val l = lines.getOrNull(id) ?: return false
+                val y = topOf(id) - (if (focus >= 0) topOf(focus) - dpf(242.5f) else scroll)
+                out.set(dpf(24f), y, dpf(572f), y + (if (l.day != null) dpf(64f) else dpf(55.5f)))
+                return out.bottom > 0 && out.top < height
+            }
+            override fun label(id: Int): String {
+                // nothing in the list: said with the only button there is
+                if (id == top) return spoken(if (lines.isEmpty()) act.getString(if (recordings) R.string.v_no_recordings else R.string.v_no_history) else null,
+                    act.getString(if (recordings) R.string.settings else R.string.p_clear))
+                if (id == bin) return lines.getOrNull(focus)?.let { act.getString(binWord(it)) } ?: ""
+                val l = lines.getOrNull(id) ?: return ""
+                val e = l.e ?: return l.day ?: ""
+                return spoken(e.title, Time.range(e.start, e.stop), e.channel?.name ?: e.chName)
+            }
+            override fun state(id: Int): String? {
+                val l = lines.getOrNull(id) ?: return null
+                val e = l.e ?: return null
+                val now = Time.now()
+                val ch = e.channel
+                return when {
+                    l.r != null -> when (l.r.state) {
+                        com.thoxy.teluma.data.Db.Recording.RUNNING -> act.getString(R.string.recording_running)
+                        com.thoxy.teluma.data.Db.Recording.SCHEDULED -> act.getString(R.string.recording_scheduled)
+                        else -> null
+                    }
+                    e.start <= now && now < e.stop -> act.getString(R.string.ctl_live)
+                    ch?.hasCatchup == true && e.stop > now - ch.catchupDays * 86_400_000L -> act.getString(R.string.catchup)
+                    else -> null
+                }
+            }
+            override val current get() = when (part) { 2 -> top; 1 -> bin; else -> focus }
+            override fun heading(id: Int) = lines.getOrNull(id)?.day != null
+            override fun canClick(id: Int) = id >= top || lines.getOrNull(id)?.e != null
+            override fun click(id: Int, long: Boolean) = when (id) { top -> go(focus, 2); bin -> go(focus, 1); else -> go(id, 0) }
+            override fun actions(id: Int): List<Pair<String, () -> Unit>> =
+                lines.getOrNull(id)?.takeIf { it.e != null }?.let { listOf(act.getString(binWord(it)) to { go(id, 1) }) } ?: emptyList()
+            override fun scroll(dir: Int): Boolean { val was = focus; move(dir); return focus != was }
+
+            private fun go(id: Int, on: Int) {
+                if (id != focus) { focus = id; showDesc() }
+                part = on; invalidate()
+                press()
+            }
+        })
     }
 }

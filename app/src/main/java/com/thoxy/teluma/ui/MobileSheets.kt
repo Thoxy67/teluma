@@ -49,6 +49,8 @@ private fun MainActivity.entryIcon(label: String): Int = when (label) {
     getString(R.string.g_external) -> R.drawable.ic_external
     getString(R.string.g_record) -> R.drawable.ic_record
     getString(R.string.g_custom_rec) -> R.drawable.ic_dvr
+    getString(R.string.rec_series) -> R.drawable.ic_playlist_add
+    getString(R.string.rec_series_stop) -> R.drawable.ic_cancel
     getString(R.string.v_add_mylist) -> R.drawable.ic_bookmark_add
     else -> 0
 }

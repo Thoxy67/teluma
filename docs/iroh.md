@@ -106,14 +106,14 @@ to remove later by writing the room records with one of them.
   and the NDK, caches them with the crates and `target/`, runs `cargo test`, and builds the release with
   `-Pteluma.iroh=$TELUMA_IROH` (repository variable, default `debug`: release APKs without iroh).
 
-Sizes (stripped .so; APK stores native libraries compressed, so the APK grows by about the compressed size):
+Sizes on 2026-12-24 (stripped .so; APK stores native libraries compressed, so the APK grows by about the compressed size):
 
 | ABI | .so | compressed (gzip -9) |
 |---|---|---|
-| arm64-v8a | 10.5 MB | 4.6 MB |
-| armeabi-v7a | 6.4 MB | 3.5 MB |
-| x86_64 | 12.7 MB | 4.8 MB |
-| x86 | 12.9 MB | 5.0 MB |
+| arm64-v8a | 12.68 MB | 5.6 MB |
+| armeabi-v7a | 7.87 MB | 4.2 MB |
+| x86_64 | 14.80 MB | 5.6 MB |
+| x86 | 15.30 MB | 6.0 MB |
 
 Release APKs (R8, signed), without → with iroh (`-Pteluma.iroh=true`), 2026-12-08:
 

@@ -98,7 +98,7 @@ def scan():
                         if pm:
                             prop = pm.group(1)
                             break
-                    add(key, "teluma", T[fn], lit(d), "global", where, prop)
+                    add(key, "teluma_zap" if "zap." in line else "teluma", T[fn], lit(d), "global", where, prop)
             # generic appearance flags: prefs.b("x", d) -> ap_x
             for m in re.finditer(r'(?:\bp|prefs|App\.prefs)\.(b|i|sv|setB|setI|setSv)\("([\w]+)"(?:, ([^,)]+))?', line):
                 fn, key, d = m.groups()

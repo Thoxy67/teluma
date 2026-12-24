@@ -11,7 +11,7 @@ import com.thoxy.teluma.App
  * Kept apart from the playlist rows, which are replaced at every refresh. Keys are "<playlist id>|<what>:<item>".
  */
 object Custom {
-    private val p: SharedPreferences by lazy { App.app.getSharedPreferences("teluma_custom", Context.MODE_PRIVATE) }
+    private val p: SharedPreferences by lazy { App.app.settings("teluma_custom") }
 
     /** decoders of the channel being played (null = the global setting), set when playback starts */
     @Volatile var nowSwAudio: Boolean? = null

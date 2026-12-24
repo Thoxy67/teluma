@@ -20,21 +20,28 @@ import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Epg
 import com.thoxy.teluma.data.Program
+import com.thoxy.teluma.feature.SportScores
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.line
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.tp
+import com.thoxy.teluma.util.upright
 
 /**
  * The TV guide: channel column on the left, programmes on a time line, all drawn in one view.
  * Positions, sizes and colours are those measured on the reference guide at 1920x1080 (1 dp = 2 px):
  * rows 39 dp, channel column 270 dp, half an hour = 160 dp, the focused row is the fourth one once the list scrolls.
  */
-class EpgGrid(ctx: Context) : View(ctx) {
+class EpgGrid(ctx: Context) : DrawnView(ctx) {
     var channels: List<Channel> = emptyList()
         set(v) { field = v; focusRow = focusRow.coerceIn(0, (v.size - 1).coerceAtLeast(0)); scrollToFocus(); invalidate(); notifyFocus() }
 
@@ -137,6 +144,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
     private val tCell = tp(15f, 0xFFAAABAC.toInt()).apply { typeface = condensed }
     private val tCellNone = tp(15f, 0xFF717375.toInt()).apply { typeface = condensed }
     private val tCellRow = tp(15f, 0xFFFFFFFF.toInt()).apply { typeface = condensed }
+    /** the score of a game on now, at the end of its cell */
+    private val tScore = tp(13f, 0xFFFFFFFF.toInt()).apply { typeface = condensed }
     /** titles of programmes already over: dimmed, the guide reads from now on */
     private val tCellPast = tp(15f, 0xFF76787B.toInt()).apply { typeface = condensed }
     private val tCellRowPast = tp(15f, 0xFFB4B6B9.toInt()).apply { typeface = condensed }
@@ -435,7 +444,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
         return text.substring(0, n).trimEnd() + ".."
     }
 
-    private fun Canvas.text(t: String, x: Float, cy: Float, p: TextPaint) = drawText(t, x, cy - (p.descent() + p.ascent()) / 2, p)
+    private fun Canvas.text(t: String, x: Float, cy: Float, p: TextPaint) = this.line(if (Rtl.flipped) Rtl.words(t) else t, x, cy - (p.descent() + p.ascent()) / 2, p)
 
     private val fadeP = TextPaint(Paint.ANTI_ALIAS_FLAG)
     /**
@@ -443,13 +452,18 @@ class EpgGrid(ctx: Context) : View(ctx) {
      * starts instead of making a new gradient for every cut title of every frame.
      */
     private val fades = android.util.SparseArray<android.graphics.LinearGradient>()
+    /** the same towards the left, for a title that reads from right to left */
+    private val fadesRtl by lazy { android.util.SparseArray<android.graphics.LinearGradient>() }
 
     /**
      * A programme title in [maxW]: drawn whole when it fits; otherwise clipped there with its last 12 dp fading out,
      * as the reference draws it. "On two lines" (Appearance > TV guide) wraps first and fades the second line.
+     * [rtl]: it ends on the left of its place.
      */
-    private fun fadeText(c: Canvas, t: String, x: Float, cy: Float, p: TextPaint, maxW: Float) {
+    private fun fadeText(c: Canvas, t: String, x: Float, cy: Float, p: TextPaint, maxW: Float, rtl: Boolean = false) {
         if (p.measureText(t) <= maxW) { c.text(t, x, cy, p); return }
+        // a right-to-left interface (util/Rtl.kt): the place turned back as a whole, the title fades on the side where it ends
+        if (Rtl.flipped) { c.upright(x, x + maxW) { fadeText(c, t, x, cy, p, maxW, Rtl.reads(t)) }; return }
         var first: String? = null
         var rest = t
         if (twoLineTitles) {
@@ -459,9 +473,21 @@ class EpgGrid(ctx: Context) : View(ctx) {
             first = t.substring(0, n).trimEnd(); rest = t.substring(n).trimStart()
         }
         val lh = (p.descent() - p.ascent()) / 2
-        if (first != null) c.text(first, x, cy - lh, p)
+        if (first != null) c.text(first, if (rtl) x + maxW - p.measureText(first) else x, cy - lh, p)
         val y = if (first != null) cy + lh else cy
         fadeP.set(p)
+        if (rtl) {
+            val w = p.measureText(rest); val fw = dpf(12f)
+            val from = x - dpf(2.25f)
+            val col = p.color
+            if (w > maxW) fadeP.shader = fadesRtl.get(col) ?: android.graphics.LinearGradient(0f, 0f, fw, 0f, col and 0x00FFFFFF, col, android.graphics.Shader.TileMode.CLAMP).also { fadesRtl.put(col, it) }
+            c.save(); c.clipRect(x, y - lh * 2, x + maxW + dpf(4f), y + lh * 2)
+            c.translate(from, 0f)
+            c.text(rest, x + maxW - w - from, y, fadeP)
+            c.restore()
+            fadeP.shader = null
+            return
+        }
         // where the fade starts: the canvas is moved there and the text drawn back by as much, so the cached
         // gradient (0..fw) falls where a new one from start to start + fw would have
         var sx = 0f
@@ -497,6 +523,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
 
     /** Android's marquee: still for 1.2 s, then 30 dp/s to the left, the text repeated a third of its width later. */
     private fun marquee(c: Canvas, ch: Channel, x: Float, cy: Float, p: TextPaint, maxW: Float) {
+        // in a mirrored grid it goes to the right, but for a name in Latin letters
+        if (Rtl.flipped && !Rtl.reads(ch.name)) { c.upright(x, x + maxW) { marquee(c, ch, x, cy, p, maxW) }; return }
         val now = android.os.SystemClock.uptimeMillis()
         if (marqueeKey != ch.key) { marqueeKey = ch.key; marqueeStart = now }
         val tw = p.measureText(ch.name)
@@ -518,7 +546,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
      * or when the screen did not lay it.
      */
     @android.annotation.SuppressLint("ViewConstructor")
-    inner class NameTicker : View(this@EpgGrid.context) {
+    inner class NameTicker : DrawnView(this@EpgGrid.context) {
         private var on = false
         private var name = ""
         private var paint: TextPaint? = null
@@ -552,6 +580,10 @@ class EpgGrid(ctx: Context) : View(ctx) {
             if (!on) return
             val p = paint ?: return
             if (namePrefs() != prefsKey) this@EpgGrid.invalidate()
+            if (Rtl.flipped && !Rtl.reads(name)) c.upright(nx, nx + maxW) { scroll(c, p) } else scroll(c, p)
+        }
+
+        private fun scroll(c: Canvas, p: TextPaint) {
             // the same as marquee(): still 1.2 s, then 30 dp/s, the copy a third of the width later
             val now = android.os.SystemClock.uptimeMillis()
             val tw = p.measureText(name)
@@ -584,7 +616,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
     /** One programme cell: [state] 0 other rows, 1 focused row, 2 focused cell; the part already aired is drawn in its own shade. */
     private var twoLineTitles = false
 
-    private fun cell(c: Canvas, x1: Float, x2: Float, top0: Float, bot0: Float, state: Int, airing: Boolean, nowX: Float, hlNow: Boolean, hlProgress: Boolean, title: String, clipLeft: Float, none: Boolean = false, mark: Int = GuideMarks.NONE, past: Boolean = false) {
+    private fun cell(c: Canvas, x1: Float, x2: Float, top0: Float, bot0: Float, state: Int, airing: Boolean, nowX: Float, hlNow: Boolean, hlProgress: Boolean, title: String, clipLeft: Float, none: Boolean = false, mark: Int = GuideMarks.NONE, past: Boolean = false, score: String? = null) {
         // the focused cell stands out a little from its row (it takes half of the gutter above and under it)
         val lift = if (state == 2 && !overlay) inset * 0.75f else 0f
         val top = top0 - lift; val bot = bot0 + lift
@@ -611,7 +643,13 @@ class EpgGrid(ctx: Context) : View(ctx) {
         val tx = maxOf(x1, clipLeft) + dpf(11.5f)
         // the reference clips the title 13 dp before the end of the cell and fades its last 12 dp out (no dots)
         // a reminder or a recording puts its mark at the end of the cell (centred 13.5 dp from its right end), the title stops before it
-        val tw = r - tx - dpf(13f) - (if (mark != GuideMarks.NONE) dpf(16f) else 0f)
+        var tw = r - tx - dpf(13f) - (if (mark != GuideMarks.NONE) dpf(16f) else 0f)
+        // the score of the game it shows, at its end, when that leaves the title enough room
+        if (score != null) {
+            val sp = if (state == 2) tCellF else tScore
+            val sw = sp.measureText(score)
+            if (tw - sw > dpf(90f)) { c.text(score, tx + tw - sw, (top + bot) / 2 + dpf(0.5f), sp); tw -= sw + dpf(12f) }
+        }
         val p = when (state) { 2 -> tCellF; 1 -> if (past) tCellRowPast else tCellRow; else -> if (none) tCellNone else if (past) tCellPast else tCell }
         if (tw > dpf(4f)) fadeText(c, title, tx, (top + bot) / 2 + dpf(0.5f), p, tw)
         // on air: how far it has gone, a 2.5 dp bar of the theme colour inside the bottom of the cell
@@ -645,7 +683,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
         val namesKey = (if (showNumbers) 1 else 0) or (if (showLogos) 2 else 0) or (if (showNames) 4 else 0) or (if (twoLineNames) 8 else 0) or (if (catchupIcon) 16 else 0)
         var ticked = false
         twoLineTitles = prefs.b("two_line_titles", false)
-        tNumA.color = ACCENT; tNameA.color = ACCENT; tDate.color = ACCENT_LIGHT; tDateOverlay.color = ACCENT_LIGHT
+        tNumA.color = ACCENT; tNameA.color = ACCENT; tScore.color = ACCENT_LIGHT; tDate.color = ACCENT_LIGHT; tDateOverlay.color = ACCENT_LIGHT
 
         // date and time over the channel column, half-hour marks (centred on their tick) over the grid
         val hy = dpf(14.5f) + topPad
@@ -736,7 +774,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
                     if (p.start >= viewEnd) break
                     if (p.stop <= viewStart) continue
                     val f = lit && focusTime >= p.start && focusTime < p.stop
-                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch,p.start, p.stop), past = p.stop <= now)
+                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch,p.start, p.stop), past = p.stop <= now,
+                        score = if (p.start <= now && now < p.stop) SportScores.guideScore(ch, p) else null)
                 }
             }
             c.restore()
@@ -809,6 +848,10 @@ class EpgGrid(ctx: Context) : View(ctx) {
             if (id % slots == 0) return ch.name
             val (a, b, p) = cell(id) ?: return ""
             return ch.name + ", " + (p?.title ?: noInfo) + ", " + Time.range(a, b)
+        }
+        override fun state(id: Int): String? {
+            val ch = channels.getOrNull(rowOf(id)) ?: return null
+            return if (id % slots == 0) channelState(context, ch) else cell(id)?.third?.let { programState(context, ch, it) }
         }
         override val current: Int get() =
             if (channels.isEmpty() || !focusShown) -1 else idOf(focusRow, focusedProgram()?.start ?: floorHour(focusTime))
@@ -901,7 +944,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
             val bw = b.width * s; val bh = b.height * s
             val lx = dpf(20.5f); val ly = top + dpf(14.5f)
             dst.set((lx + (lw - bw) / 2).toInt(), (ly + (lh - bh) / 2).toInt(), (lx + (lw + bw) / 2).toInt(), (ly + (lh + bh) / 2).toInt())
-            c.drawBitmap(b, null, dst, bmpPaint)
+            c.picture(b, null, dst, bmpPaint)
         }
         val x = gridLeft + dpf(12f)
         val right = width - dpf(12f)
@@ -926,7 +969,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
         if (p != null && !d.isNullOrBlank()) {
             val tw = (right - x).toInt().coerceAtLeast(1)
             val l = descLayout?.takeIf { it.width == tw } ?: StaticLayout.Builder.obtain(d, 0, d.length, tDTime, tw).setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build().also { descLayout = it }
-            c.save(); c.translate(x, top + dpf(54f)); l.draw(c); c.restore()
+            c.save(); c.translate(x, top + dpf(54f)); l.drawUpright(c); c.restore()
         }
     }
 
@@ -949,14 +992,14 @@ class EpgGrid(ctx: Context) : View(ctx) {
                 val x = l + (w - s) / 2
                 c.round(x, t, x + s, t + s, dpf(2f), phBox)
                 val tw = phText.measureText("TV")
-                c.drawText("TV", x + (s - tw) / 2, t + s / 2 - (phText.descent() + phText.ascent()) / 2, phText)
+                c.line("TV", x + (s - tw) / 2, t + s / 2 - (phText.descent() + phText.ascent()) / 2, phText, tw)
             }
             return
         }
         val s = minOf(w / b.width, h / b.height)
         val bw = b.width * s; val bh = b.height * s
         dst.set((l + (w - bw) / 2).toInt(), (t + (h - bh) / 2).toInt(), (l + (w + bw) / 2).toInt(), (t + (h + bh) / 2).toInt())
-        c.drawBitmap(b, null, dst, bmpPaint)
+        c.picture(b, null, dst, bmpPaint)
     }
 
     // ---- touch

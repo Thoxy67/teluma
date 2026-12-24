@@ -129,13 +129,19 @@ fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
 fun Canvas.textAt(text: CharSequence?, x: Float, cy: Float, p: TextPaint, maxW: Float) {
     if (text.isNullOrEmpty() || maxW <= 0) return
     if (this is SpokenCanvas) { say(text); return }
-    val t = if (p.measureText(text, 0, text.length) > maxW) TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END) else text
-    drawText(t, 0, t.length, x, cy - (p.descent() + p.ascent()) / 2, p)
+    val w = p.measureText(text, 0, text.length)
+    val t = if (w > maxW) TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END) else text
+    val y = cy - (p.descent() + p.ascent()) / 2
+    // a mirrored view (see Rtl): the same place, the words the right way round
+    if (Rtl.flipped) line(Rtl.words(t), x, y, p, if (t === text) w else p.measureText(t, 0, t.length))
+    else drawText(t, 0, t.length, x, y, p)
 }
 
+/** Draws [text] ending at [right] (the start of a mirrored view being on the right, its end is on the left). */
 fun Canvas.textRight(text: String?, right: Float, cy: Float, p: TextPaint) {
     if (text.isNullOrEmpty()) return
-    drawText(text, right - p.measureText(text), cy - (p.descent() + p.ascent()) / 2, p)
+    val w = p.measureText(text)
+    line(if (Rtl.flipped) Rtl.words(text) else text, right - w, cy - (p.descent() + p.ascent()) / 2, p, w)
 }
 
 fun Canvas.drawIcon(d: Drawable?, l: Float, t: Float, size: Float, tint: Int) {
@@ -144,7 +150,9 @@ fun Canvas.drawIcon(d: Drawable?, l: Float, t: Float, size: Float, tint: Int) {
     d.mutate()
     d.setBounds(l.toInt(), t.toInt(), (l + size).toInt(), (t + size).toInt())
     d.setTint(tint)
-    d.draw(this)
+    // the arrows (autoMirrored) turn with the interface, the other icons never do
+    if (Rtl.on && d.isAutoMirrored) d.layoutDirection = View.LAYOUT_DIRECTION_RTL
+    upright(l, l + size) { d.draw(this) }
 }
 
 private val tmpRect = RectF()

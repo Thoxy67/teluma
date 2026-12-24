@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the interface runs from right to left (util/Rtl.kt): the languages the app is translated to only -->
+    <bool name="rtl">false</bool>
+</resources>

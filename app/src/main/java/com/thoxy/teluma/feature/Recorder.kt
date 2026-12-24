@@ -187,6 +187,7 @@ object Recorder {
             try {
                 job?.thread?.join(60_000)
                 (App.db.recordings().firstOrNull { it.id == r.id } ?: r).files.forEach { if (NetStorage.isNet(it)) NetStorage.delete(it) else File(it).delete() }
+                SeriesRules.skipped(r)
                 App.db.deleteRecording(r.id)
             } catch (e: Exception) { android.util.Log.w("Teluma", "recording ${r.id} not deleted: $e") }
             App.main.post(done); notifyChanged()
@@ -271,7 +272,7 @@ object Recorder {
 
     fun stop(id: Long) { synchronized(running) { running[id] }?.stop(); notifyChanged() }
 
-    private fun notifyChanged() = App.main.post { listeners.toList().forEach { it() } }
+    internal fun notifyChanged() = App.main.post { listeners.toList().forEach { it() } }
 
     /** Everything a recording does, on its thread. */
     private fun work(ctx: Context, job: Job) {
@@ -308,6 +309,8 @@ object Recorder {
                     job.pause(PLACE_RETRY_MS)
                     continue
                 }
+                // it can be watched from here, from what it writes
+                val watch = RecordWatch.begin(r.pl, r.ch, file)
                 val res = try {
                     (System.currentTimeMillis() - from).let { if (it > LATE_MS) missed += it }
                     App.db.updateRecording(id, Db.Recording.RUNNING)
@@ -315,7 +318,8 @@ object Recorder {
                     job.run(stream(r, pl, file))
                 } finally {
                     Repo.playing(hold, null, null)
-                    App.main.post { Link.release(hold) }
+                    // (its place first: the player that watched it asks for one as soon as it is over)
+                    App.main.post { Link.release(hold); RecordWatch.end(watch) }
                 }
                 from = System.currentTimeMillis()
                 missed += res.missedMs; mute = mute || res.mute; end = res.end; error = res.error
@@ -329,6 +333,7 @@ object Recorder {
         if (!job.stopped && end != RecordStream.End.OVER) (minOf(now, r.stop) - from).let { if (it > LATE_MS) missed += it }
         if (!job.stopped && end != RecordStream.End.OVER && now < r.stop) missed += r.stop - now
         val state = outcome(file.size, missed, mute, end)
+        Journal.add("recording", "$id ended: $end, state $state, ${file.size shr 20} MB in ${file.places.size} files, missed ${missed / 1000} s, ${error ?: "no error"}")
         // stopped before its end: the recording ends when it was stopped (reference: "01:49 — 01:54, 6 min")
         App.db.updateRecording(id, state, size = file.size, stop = now.takeIf { it < r.stop } ?: -1L)
         if (state != Db.Recording.DONE && !job.stopped) {
@@ -366,7 +371,7 @@ object Recorder {
         // a Stalker channel gets its address at each connection, not when the recording was planned
         return RecordStream({ Repo.resolveNow(live, pl) }, h, file, r.stop, startMs = if (file.size > 0) System.currentTimeMillis() - r.start else 0,
             kind = { file.ext = it },
-            progress = { App.db.updateRecording(r.id, Db.Recording.RUNNING, size = file.size) })
+            progress = { App.db.updateRecording(r.id, Db.Recording.RUNNING, size = file.size) }, broken = { file.tail.broken() })
     }
 
     /** Where the files of [r] go: the folder chosen (a network storage too), the device's when that one cannot be reached. */

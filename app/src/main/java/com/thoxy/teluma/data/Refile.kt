@@ -75,11 +75,29 @@ internal object Refile {
     /** The key a film ("v:<stream id>") or an episode ("e:<address>") of an Xtream account has, from its address; null for another address. */
     fun xtreamKey(url: String): String? = VOD_PATH.find(url)?.let { if (it.groupValues[1].equals("movie", true)) "v:" + it.groupValues[2] else "e:$url" }
 
+    /** The stream number of a film from its address; null for anything else. */
+    fun filmNumber(url: String): String? = xtreamKey(url)?.takeIf { it.startsWith("v:") }?.substring(2)
+
+    /** The stream number in the key of an Xtream film ("v:42"); null for another key (an M3U film's holds its address). */
+    fun keyNumber(k: String): String? = k.removePrefix("v:").takeIf { k.startsWith("v:") && it.isNotEmpty() && it.all { c -> c in '0'..'9' } }
+
+    /**
+     * The address that is the key ("v:<address>") of film [k] of an Xtream account once its list is read as M3U: the
+     * new list's own for that number ([films]), else the one stored with it. Null: [k] stays.
+     */
+    fun m3uAddress(k: String, stored: String?, films: Map<String, String>): String? {
+        val n = keyNumber(k) ?: return null
+        return films[n] ?: stored?.takeIf { filmNumber(it) == n }
+    }
+
     // ---- another list
 
     class Chan(val key: String, val name: String, val url: String, val sid: String?)
 
     private val LIVE_PATH = Regex("^https?://[^/]+/(?:live/)?[^/]+/[^/]+/(\\d+)(?:\\.\\w+)?(?:\\?.*)?$", RegexOption.IGNORE_CASE)
+
+    /** The stream number of a live channel from its address (/live/user/pass/7.ts, or without "live" and ".ts"); null for another. */
+    fun liveNumber(url: String): String? = LIVE_PATH.find(url)?.groupValues?.get(1)
 
     /**
      * The keys of the channels [gone] from a list -> those of the channels [fresh] in it that are the same ones: the
@@ -97,10 +115,17 @@ internal object Refile {
             }
         }
         pass({ it.url.ifEmpty { null } })
-        pass({ LIVE_PATH.find(it.url)?.groupValues?.get(1) ?: it.sid }, { a, b -> Slots.normHost(a.url) == Slots.normHost(b.url) || a.name.equals(b.name, true) })
+        pass({ liveNumber(it.url) ?: it.sid }, { a, b -> Slots.normHost(a.url) == Slots.normHost(b.url) || a.name.equals(b.name, true) })
         pass({ it.name.trim().lowercase().ifEmpty { null } })
         return out
     }
+
+    /**
+     * What a channel says of its groups that are [gone], in their order, given those of its groups that are [fresh]: one
+     * for one, the last new one for those left over (null: it has no new group).
+     */
+    fun movedGroups(gone: List<String>, fresh: List<String>): List<Pair<String, String?>> =
+        gone.mapIndexed { i, g -> g to (fresh.getOrNull(i) ?: fresh.lastOrNull()) }
 
     /**
      * Groups gone from a list -> the new group that took their channels. [moved]: for each channel that was in a gone

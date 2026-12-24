@@ -61,7 +61,7 @@ class FolderScreen(act: MainActivity, private val logos: Boolean = false) : Scre
     init {
         root.setBackgroundColor(T.SURFACE_DARK)
         root.addView(View(act).apply { setBackgroundColor(T.SURFACE) }, FrameLayout.LayoutParams(dp(470), -1))
-        root.addView(ImageView(act).apply { setImageResource(R.drawable.ic_folder) }, FrameLayout.LayoutParams(dp(128), dp(128)).apply { leftMargin = dp(56); topMargin = dp(152) })
+        root.addView(ImageView(act).apply { setImageResource(R.drawable.ic_folder) }, FrameLayout.LayoutParams(dp(128), dp(128)).apply { marginStart =dp(56); topMargin = dp(152) })
         root.addView(LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(act).apply {
@@ -69,7 +69,7 @@ class FolderScreen(act: MainActivity, private val logos: Boolean = false) : Scre
                 maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, dp(4))
             }, LinearLayout.LayoutParams(-1, -2))
             addView(TextView(act).apply { text = act.getString(if (logos) R.string.t_logos_folder_desc else R.string.f_rec_desc); style(14f, 0xFF919394.toInt()); setLineSpacing(dpf(3f), 1f) }, LinearLayout.LayoutParams(-1, -2))
-        }, FrameLayout.LayoutParams(dp(198), -2).apply { leftMargin = dp(208); topMargin = dpf(173.5f).toInt() })
+        }, FrameLayout.LayoutParams(dp(198), -2).apply { marginStart =dp(208); topMargin = dpf(173.5f).toInt() })
 
         // "Folder path": label and value, edited with OK
         pathRow = LinearLayout(act).apply {
@@ -81,12 +81,12 @@ class FolderScreen(act: MainActivity, private val logos: Boolean = false) : Scre
             setOnFocusChangeListener { _, f -> label.setTextColor(if (f) T.onPill(0xFF000000.toInt()) else 0xFFFFFFFF.toInt()); pathValue.setTextColor(if (f) T.onPill2(0xFF6F7071.toInt()) else 0xFF5D5F61.toInt()) }
             setOnClickListener { act.editText(act.getString(R.string.f_folder_path), if (path.startsWith("content://") || NetStorage.isNet(path)) "" else path) { v -> if (v.isNotBlank() || logos) setPath(v) } }
         }
-        root.addView(pathRow, FrameLayout.LayoutParams(dpf(297.5f).toInt(), dpf(62.5f).toInt()).apply { leftMargin = dp(490); topMargin = dp(118) })
+        root.addView(pathRow, FrameLayout.LayoutParams(dpf(297.5f).toInt(), dpf(62.5f).toInt()).apply { marginStart =dp(490); topMargin = dp(118) })
         select = row(act.getString(R.string.f_select_folder)) { browse() }
-        root.addView(select, FrameLayout.LayoutParams(dpf(297.5f).toInt(), dp(44)).apply { leftMargin = dp(490); topMargin = dp(189) })
-        root.addView(View(act).apply { setBackgroundColor(0xFF222527.toInt()) }, FrameLayout.LayoutParams(dp(1), -1).apply { leftMargin = dpf(807.5f).toInt() })
-        root.addView(row(act.getString(android.R.string.ok)) { apply() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { leftMargin = dpf(827.5f).toInt(); topMargin = dp(189) })
-        root.addView(row(act.getString(R.string.g_cancel)) { act.pop() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { leftMargin = dpf(827.5f).toInt(); topMargin = dp(241) })
+        root.addView(select, FrameLayout.LayoutParams(dpf(297.5f).toInt(), dp(44)).apply { marginStart =dp(490); topMargin = dp(189) })
+        root.addView(View(act).apply { setBackgroundColor(0xFF222527.toInt()) }, FrameLayout.LayoutParams(dp(1), -1).apply { marginStart =dpf(807.5f).toInt() })
+        root.addView(row(act.getString(android.R.string.ok)) { apply() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { marginStart =dpf(827.5f).toInt(); topMargin = dp(189) })
+        root.addView(row(act.getString(R.string.g_cancel)) { act.pop() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { marginStart =dpf(827.5f).toInt(); topMargin = dp(241) })
     }
 
     private var shown = false

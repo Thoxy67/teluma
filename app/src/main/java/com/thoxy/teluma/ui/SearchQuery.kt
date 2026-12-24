@@ -81,7 +81,7 @@ class SearchQuery(text: String, private val signal: CancellationSignal) {
         internal fun shown(p: Program, c: Channel, now: Long, pastToo: Boolean) =
             p.stop > now || archived(p, c, now) || (pastToo && !c.hasCatchup)
 
-        /** [hidden]: the "hide" flags of the film's playlist (see Repo.vodCategories) */
-        internal fun hiddenVod(v: Vod, hidden: Set<String>) = "vg${if (v.kind == Vod.MOVIE) 0 else 1}:${v.group}" in hidden
+        /** Every category of the film is hidden; [hidden]: the "hide" flags of its playlist (see Repo.vodCategories) */
+        internal fun hiddenVod(v: Vod, hidden: Set<String>) = hidden.isNotEmpty() && v.groups.all { "vg${if (v.kind == Vod.MOVIE) 0 else 1}:$it" in hidden }
     }
 }

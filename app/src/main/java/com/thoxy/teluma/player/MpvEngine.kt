@@ -111,6 +111,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "pause" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "paused-for-cache" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
             "video-out-params/dw" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "video-out-params/dh" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
             "idle-active" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
+            "frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "decoder-frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
+            "container-fps" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "aid" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "sid" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
         )) mpv.observeProperty(p, f)
         surface.holder.addCallback(this)
@@ -162,6 +164,16 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
 
     private var dw = 0L
     private var dh = 0L
+
+    /** mpv's counters of the pictures it did not show, and the rate of the stream (0: not stated) */
+    @Volatile private var dropped = 0L
+    @Volatile private var decoderDropped = 0L
+    @Volatile private var fps = 0.0
+    private val frames = FrameWatch()
+    /** asked once a second by [Recovery.tick]; the values come with mpv's events: asking mpv could hold the main thread */
+    override val frozenMs: Long get() =
+        if (released || !hasSurface || !surface.isShown || vidBefore != null || paused || cachePaused || starting || dw <= 0) 0
+        else frames.look(android.os.SystemClock.elapsedRealtime(), (pos * 1000).toLong(), fps, dropped + decoderDropped)
 
     override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
         httpCode = 0; timedOut = false
@@ -340,6 +352,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
 
     override fun setAudioDelay(ms: Int): Boolean { mpv.setPropertyDouble("audio-delay", ms / 1000.0); return true }
     override fun setSpeed(speed: Float): Boolean { mpv.setPropertyDouble("speed", speed.toDouble()); return true }
+    // mpv does not tell its audio session: its own gain (12 dB at most). This build has no compressor: no night mode
+    override fun setSound(boostDb: Int, night: Boolean): Boolean { try { mpv.setPropertyDouble("volume-gain", boostDb.toDouble()) } catch (_: Throwable) {}; return false }
 
     /** the video track chosen before the pictures went off ("vid=no"), given back after */
     private var vidBefore: String? = null
@@ -402,6 +416,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         when (property) {
             "video-out-params/dw" -> { dw = value; size(); ZapTrace.mark("mpv.videoOut $value", first = true) }
             "video-out-params/dh" -> { dh = value; size() }
+            "frame-drop-count" -> dropped = value
+            "decoder-frame-drop-count" -> decoderDropped = value
         }
     }
 
@@ -414,6 +430,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         when (property) {
             "time-pos" -> { pos = value; if (starting && restarted && !cachePaused && value > restartPos + 0.2) started() }
             "duration" -> dur = value
+            "container-fps" -> fps = value
         }
     }
 

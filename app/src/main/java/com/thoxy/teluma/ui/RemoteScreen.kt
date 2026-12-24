@@ -132,7 +132,9 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         for (x in v) addView(x, LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(10), dp(6), dp(10), dp(6)) })
     }
 
+    // the keys keep the places they have on a remote, in every language
     private fun keys(): View = LinearLayout(act).apply {
+        layoutDirection = View.LAYOUT_DIRECTION_LTR
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         addView(row(round(R.drawable.ic_back, R.string.km_k_back, "back"), round(R.drawable.ic_calendar, R.string.km_k_guide, "guide"),
             round(R.drawable.ic_more, R.string.km_k_menu, "menu")))
@@ -156,6 +158,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     }
 
     private fun digitPad(): View = LinearLayout(act).apply {
+        layoutDirection = View.LAYOUT_DIRECTION_LTR
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         fun d(c: String) = act.text(c, 22f, M.TEXT, bold = true).apply {
             gravity = Gravity.CENTER; background = M.ripple(M.round(M.RAISED, 28f), 28f); isClickable = true
@@ -231,6 +234,28 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         }
 
         override fun performClick(): Boolean { super.performClick(); return true }
+
+        /** The five keys for a screen reader, each a button. */
+        private val nodes = DrawnNodes(this, object : DrawnItems {
+            private val keys = listOf("up" to R.string.km_k_up, "left" to R.string.km_k_left, "ok" to R.string.km_k_ok, "right" to R.string.km_k_right, "down" to R.string.km_k_down)
+            override fun ids() = keys.indices.toList()
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                val cx = width / 2f; val cy = height / 2f; val r = minOf(width, height) / 2f; val s = r * 0.38f
+                when (keys.getOrNull(id)?.first ?: return false) {
+                    "up" -> out.set(cx - s, cy - r, cx + s, cy - s)
+                    "down" -> out.set(cx - s, cy + s, cx + s, cy + r)
+                    "left" -> out.set(cx - r, cy - s, cx - s, cy + s)
+                    "right" -> out.set(cx + s, cy - s, cx + r, cy + s)
+                    else -> out.set(cx - s, cy - s, cx + s, cy + s)
+                }
+                return r > 0
+            }
+            override fun label(id: Int) = keys.getOrNull(id)?.let { act.getString(it.second) } ?: ""
+            override val current get() = -1
+            override fun canLongClick(id: Int) = keys.getOrNull(id)?.first == "ok"
+            override val longLabel get() = R.string.km_k_long_ok
+            override fun click(id: Int, long: Boolean) { keys.getOrNull(id)?.let { press(it.first, long) } }
+        })
 
         override fun onDraw(c: Canvas) {
             val cx = width / 2f; val cy = height / 2f; val r = minOf(width, height) / 2f

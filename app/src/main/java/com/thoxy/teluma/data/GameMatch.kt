@@ -12,6 +12,23 @@ object GameMatch {
     const val SURE = 2
     const val MAYBE = 1
 
+    /** Why a channel is given for a game, the surest first. */
+    enum class Why {
+        /** the guide names both sides */ BOTH_SIDES,
+        /** the guide names the race or the tournament */ EVENT,
+        /** the channel is named after the game */ CHANNEL_NAME,
+        /** the viewer watches this competition there */ USUAL,
+        /** the guide names one side and the competition */ ONE_SIDE,
+        /** the guide names the competition alone */ COMPETITION,
+        /** the feed says this broadcaster has it; no guide confirms it */ BROADCASTER,
+    }
+
+    /** The reason of what [programme] found ([seen]) for a game with or without sides. */
+    fun why(game: Game, seen: Int): Why = when {
+        game.home != null && game.away != null -> if (seen == SURE) Why.BOTH_SIDES else Why.ONE_SIDE
+        else -> if (seen == SURE) Why.EVENT else Why.COMPETITION
+    }
+
     /**
      * What depends on [game] alone, worked out once (and only when asked) for the many texts it is compared with: the
      * scores ask every minute for every channel and programme, which would otherwise fold the same names each time.
@@ -23,13 +40,18 @@ object GameMatch {
         }
         /** the game's own text ([elsewhere]) */
         internal val ownText: String by lazy(LazyThreadSafetyMode.NONE) { own(game, league) }
+        /** the words of each side's names, home first ([another]) */
+        internal val sideWords: Pair<List<String>, List<String>> by lazy(LazyThreadSafetyMode.NONE) {
+            fun of(home: Boolean) = sides.filter { it.second == home }.flatMap { it.first.trim().split(' ') }.distinct()
+            of(true) to of(false)
+        }
     }
 
     /** How sure a programme called [title] is to show [game] of [league]: [SURE], [MAYBE], or 0 when it does not. */
-    fun programme(game: Game, league: League, title: String): Int = programme(Prepared(game, league), fold(title))
+    fun programme(game: Game, league: League, title: String): Int = programme(Prepared(game, league), fold(title), title)
 
-    /** [programme] for a prepared game and a title already [fold]ed */
-    fun programme(p: Prepared, text: String): Int {
+    /** [programme] for a prepared game and a [title] already [fold]ed in [text] */
+    fun programme(p: Prepared, text: String, title: String): Int {
         val game = p.game; val league = p.league
         if (elsewhere(text, p)) return 0
         val leagueWord = league.matchWords.foundIn(text)
@@ -39,13 +61,27 @@ object GameMatch {
         if (home != null && away != null) {
             val (h, a) = named(text, p.sides)
             sure = h && a
-            oneSide = h || a
+            // "Ligue 1 : PSG - Nantes" is not PSG - OM: the other side it names is another team
+            oneSide = (h || a) && !(leagueWord && !sure && another(title, if (h) p.sideWords.second else p.sideWords.first, if (h) p.sideWords.first else p.sideWords.second))
         } else sure = leagueWord && eventWords(game, league).foundIn(text)
         return when {
-            sure -> SURE
+            // the same two teams, but another of their competitions is named: that one's game, or a mistake of the guide
+            sure -> if (!leagueWord && home != null && Leagues.find(text)?.let { it !== league && it.sport == league.sport } == true) MAYBE else SURE
             league.guesses && leagueWord && (oneSide || league.event) -> MAYBE
             else -> 0
         }
+    }
+
+    /**
+     * [title] opposes a team known to be in the game (its words: [known]) to one that is not the [missing] side: none of
+     * its words even begins like one of the missing side's ("Bayern München" for "Munich" does). Only between Latin
+     * letters: a name in another alphabet tells nothing.
+     */
+    private fun another(title: String, missing: List<String>, known: List<String>): Boolean {
+        val (a, b) = SportDetect.sides(title) ?: return false
+        fun like(x: Set<String>, words: List<String>) = x.any { w -> words.any { it.length >= 3 && it.regionMatches(0, w, 0, 3) } }
+        val other = when { like(a, known) && !like(b, known) -> b; like(b, known) && !like(a, known) -> a; else -> return false }
+        return other.all { w -> w.all { it in 'a'..'z' || it.isDigit() } } && !like(other, missing)
     }
 
     /** True when a channel's own name names both sides, as providers' event channels do ("Ligue 1 05: PSG vs OM"). */
@@ -67,7 +103,7 @@ object GameMatch {
      */
     fun terms(game: Game, league: League): List<String> {
         val sides = listOfNotNull(game.home, game.away)
-        val texts = sides.flatMap { names(it, league) } + if (league.event || sides.size < 2) league.words + league.matchOnly else emptyList()
+        val texts = sides.flatMap { names(it, league, search = true) } + if (league.event || sides.size < 2) league.words + league.matchOnly else emptyList()
         return texts.mapNotNull { t -> fold(t).trim().split(' ').filter { it.length >= 3 }.maxByOrNull { it.length } }
             .map { w -> "%" + w.map { if (it in ACCENTED) '_' else it }.joinToString("") + "%" }.distinct()
     }
@@ -161,7 +197,10 @@ object GameMatch {
         val game = p.game; val league = p.league
         if (REPLAY.foundIn(text) && !LIVE.foundIn(text)) return true
         if (league.foldedNot.foundIn(text)) return true
-        if (!league.event && ((SportDetect.WOMEN.foundIn(text) && !SportDetect.WOMEN.foundIn(p.ownText)) ||
+        // a women's league: the men of the same clubs play too, so the programme must say which
+        val women = SportDetect.WOMEN.foundIn(text)
+        if (league.women && league.sport == SportDetect.FOOTBALL && !women && !league.matchWords.foundIn(text)) return true
+        if (!league.event && ((women && !league.women && !SportDetect.WOMEN.foundIn(p.ownText)) ||
                 (SportDetect.YOUTH.foundIn(text) && !SportDetect.YOUTH.foundIn(p.ownText)))) return true
         val sport = SPORT_NAMES[game.league.substringBefore('/')] ?: return false
         return !sport.foundIn(text) && SPORT_NAMES.values.any { it.foundIn(text) }
@@ -187,14 +226,26 @@ object GameMatch {
 
     /**
      * A side's names: the feed's, the same without club letters ("AFC Bournemouth" -> "Bournemouth"), and the
-     * guides' own names ([ALIASES]); 3 letters at least, but for an alias ("OM", "OL", "PSG").
+     * guides' own names ([ALIASES]); 3 letters at least, but for an alias ("OM", "OL", "PSG"). [search]: a country's in
+     * fewer languages, each being one more pattern the whole guide is compared with.
      */
-    fun names(side: Side, league: League?): List<String> {
+    fun names(side: Side, league: League?, search: Boolean = false): List<String> {
         val feed = (listOf(side.name, side.short) + if (league?.guesses == false) emptyList() else side.names).distinct()
         val bare = feed.map { n -> n.split(' ').dropWhile { fold(it).trim() in CLUB }.dropLastWhile { fold(it).trim() in CLUB }.joinToString(" ") }
-        val all = (feed + bare).distinct().filter { fold(it).count(Char::isLetter) >= 3 }
+        val all = (feed + bare + if (league?.nations == true) Nations.names(side.name, search) else emptyList()).distinct().filter { fold(it).count(Char::isLetter) >= 3 }
         return (all + all.flatMap { ALIASES[fold(it).trim()].orEmpty() }).distinct()
     }
+
+    private val QUALITY = setOf("hd", "fhd", "uhd", "sd", "4", "k", "8", "hevc", "h", "265", "raw", "us", "usa", "uk", "ca", "fr", "tv", "channel", "network", "ott", "vip", "backup", "east", "west")
+
+    /** A channel is the broadcaster [network] the feed names: the same words but for the country and the quality ("US| ESPN 2 FHD"). */
+    fun isBroadcaster(network: Set<String>, foldedChannel: String): Boolean {
+        if (network.isEmpty() || network.none { w -> foldedChannel.contains(" $w ") }) return false
+        return foldedChannel.trim().split(' ').filterTo(HashSet()) { it !in QUALITY } == network
+    }
+
+    /** [isBroadcaster]'s words of a network; empty for one that would be found everywhere */
+    fun networkWords(network: String): Set<String> = fold(network).trim().split(' ').filterTo(HashSet()) { it !in QUALITY }.takeIf { s -> s.any { it.length >= 3 } }.orEmpty()
 
     /** The 4+ letter words of a race's or a tournament's own name, without the session (" · Race"), generic words and the league's. */
     private fun eventWords(game: Game, league: League): List<String> {

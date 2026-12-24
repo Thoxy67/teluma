@@ -6,6 +6,8 @@ import android.view.View
 
 abstract class Screen(val act: MainActivity) {
     abstract val view: View
+    /** back to where a screen reader was in the screen underneath, once this one closes (set by the activity) */
+    internal var reading: (() -> Unit)? = null
     open val video: Int = VIDEO_NONE
     /** Where the preview goes when [video] is VIDEO_PREVIEW (coordinates in the screen view). */
     open fun previewRect(out: Rect) {}

@@ -15,6 +15,32 @@ object Mask {
     /** a pref's value as it may be shown */
     fun pref(k: String, v: Any?, reveal: Boolean): Any? = if (!reveal && v is String && isSecretKey(k)) hide(v) else v
 
+    private val address = Regex("[a-zA-Z][\\w+.-]*://[^\\s\"'<>]+")
+
+    /** [secrets] worth looking for in a text, longest first (one may be part of another), as an address spells them too */
+    private fun literals(secrets: Collection<String>): List<String> = secrets.filter { it.length >= 4 }
+        .flatMap { listOf(it, java.net.URLEncoder.encode(it, "UTF-8")) }.distinct().sortedByDescending { it.length }
+
+    /** A whole answer without its secrets: the values of secret names, the addresses in any text, and each of [secrets] wherever it is. */
+    fun all(v: Any?, secrets: Collection<String>): Any? = clean(v, literals(secrets))
+
+    private fun clean(v: Any?, secrets: List<String>): Any? = when (v) {
+        is Map<*, *> -> v.entries.associateTo(LinkedHashMap<Any?, Any?>()) { (k, x) ->
+            val name = k.toString()
+            text(name, secrets) to (if (x is String && isSecretKey(name) && !x.startsWith("***")) hide(x) else clean(x, secrets))
+        }
+        is Iterable<*> -> v.map { clean(it, secrets) }
+        is Array<*> -> v.map { clean(it, secrets) }
+        is String -> text(v, secrets)
+        else -> v
+    }
+
+    private fun text(s: String, secrets: List<String>): String {
+        var t = if ("://" in s) address.replace(s) { m -> url(m.value).orEmpty() } else s
+        for (x in secrets) if (x in t) t = t.replace(x, "***")
+        return t
+    }
+
     /**
      * An address without its secrets: user:pass@ and credential query parameters hidden, and the
      * /live|movie|series/<user>/<pass>/ path of Xtream streams.

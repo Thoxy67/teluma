@@ -23,12 +23,16 @@ import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.Vod
 import com.thoxy.teluma.player.Playing
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.place
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.textRight
@@ -63,6 +67,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     internal var shown: List<Group> = emptyList(); private set
     private var focusCh: Channel? = null
     private var focusProg: Program? = null
+    /** the sport it surely shows (SportDetect), null for the others */
+    private var focusSport: String? = null
     private var desc: String? = null
 
     private class Section(val label: Int, val icon: Int)
@@ -97,26 +103,28 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val w = r - l; val h = b - t
             val hh = headerHeight(h)
-            header.layout(0, 0, w, hh)
+            // everything placed from the start of the screen: its left, or its right (Arabic, Hebrew: util/Rtl.kt)
+            header.place(w, 0, 0, w, hh)
             val rw = if (onVideo) 0 else if (state == 2) railBig else railSmall
             // over the video the groups column pushes the grid; on the guide screen it is laid over it
-            grid.layout(if (onVideo && state != 0) groupsW else 0, hh, w, h)
+            val gl = if (onVideo && state != 0) groupsW else 0
+            grid.place(w, gl, hh, w, h)
             // where the grid is: it moves it over the focused name itself
-            grid.nameTicker.layout(grid.left, grid.top, grid.left + grid.nameTicker.measuredWidth, grid.top + grid.nameTicker.measuredHeight)
-            rail.layout(0, 0, if (state == 0) 0 else rw, h)
-            if (state == 0) groups.layout(-groupsW, 0, 0, h) else groups.layout(rw, 0, rw + groupsW, h)
-            popup.view.layout(w - dp(16) - dp(GuidePopup.W), dp(16), w - dp(16), h - dp(16))
+            grid.nameTicker.place(w, gl, grid.top, gl + grid.nameTicker.measuredWidth, grid.top + grid.nameTicker.measuredHeight)
+            rail.place(w, 0, 0, if (state == 0) 0 else rw, h)
+            if (state == 0) groups.place(w, -groupsW, 0, 0, h) else groups.place(w, rw, 0, rw + groupsW, h)
+            popup.view.place(w, w - dp(16) - dp(GuidePopup.W), dp(16), w - dp(16), h - dp(16))
             val cm = cellMenu.view
             if (cellMenu.isOpen) {
                 val (cx, cy) = grid.focusedCell()
-                val x = (grid.left + cx + dp(4)).toInt().coerceAtMost(w - cm.measuredWidth - dp(8))
+                val x = (gl + cx + dp(4)).toInt().coerceAtMost(w - cm.measuredWidth - dp(8))
                 val y = (grid.top + cy + dpf(4.5f)).toInt().let { if (it + cm.measuredHeight > h - dp(8)) (grid.top + cy - dp(39) - dpf(4.5f)).toInt() - cm.measuredHeight else it }
-                cm.layout(x, y, x + cm.measuredWidth, y + cm.measuredHeight)
+                cm.place(w, x, y, x + cm.measuredWidth, y + cm.measuredHeight)
             }
-            selMenu.view.layout(dp(440), dpf(352.5f).toInt(), dp(440) + dp(GuidePopup.W_SELECTION), dpf(352.5f).toInt() + selMenu.contentHeight)
-            epgPanel.layout(w - dp(360), 0, w, h)
-            descCard.layout(w - dp(24) - descCard.measuredWidth, dp(24), w - dp(24), dp(24) + descCard.measuredHeight)
-            hint.layout(w - dp(16) - hint.measuredWidth, h - dp(16) - hint.measuredHeight, w - dp(16), h - dp(16))
+            selMenu.view.place(w, dp(440), dpf(352.5f).toInt(), dp(440) + dp(GuidePopup.W_SELECTION), dpf(352.5f).toInt() + selMenu.contentHeight)
+            epgPanel.place(w, w - dp(360), 0, w, h)
+            descCard.place(w, w - dp(24) - descCard.measuredWidth, dp(24), w - dp(24), dp(24) + descCard.measuredHeight)
+            hint.place(w, w - dp(16) - hint.measuredWidth, h - dp(16) - hint.measuredHeight, w - dp(16), h - dp(16))
             if (changed) rail.relayoutRows()
             act.placeVideo()
         }
@@ -145,7 +153,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
 
     private fun headerHeight(h: Int) = if (onVideo) 0 else dp(204).coerceAtMost(h / 2)
 
-    override fun previewRect(out: Rect) {
+    override fun previewRect(out: Rect) { hole(out); Rtl.rect(out, layout.width) }
+
+    /** the preview, from the start of the screen (where [header] draws it) */
+    private fun hole(out: Rect) {
         if (layout.width == 0) return
         out.set(dp(16), dp(12), dp(16) + dp(320), dp(12) + dp(180))
     }
@@ -173,7 +184,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         selMenu.onClose = { if (selMenu.isOpen) { selMenu.close(); grid.requestFocus() } }
         if (onVideo) { header.visibility = View.GONE; grid.overlay = true }
         grid.onFocus = { c, p ->
-            focusCh = c; focusProg = p; desc = null
+            focusCh = c; focusProg = p; desc = null; focusSport = null
+            if (c != null && p != null) Epg.sport(c, p) { s -> if (focusProg === p && s != null) { focusSport = s; header.invalidate() } }
             header.invalidate()
             grid.detailDesc = null
             if (c != null && p != null) Epg.description(c, p) { d -> if (focusProg === p) { desc = d; grid.detailDesc = d; header.invalidate() } }
@@ -701,7 +713,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     // ---- header: preview hole on the left, programme details on the right
 
     @SuppressLint("ViewConstructor")
-    private inner class Header : View(act) {
+    private inner class Header : DrawnView(act) {
         private val bg = fill(EpgGrid.BG)
         private val dim = fill(0x94000000.toInt())
         private val tGroup = tp(14f, 0xFFFFFFFF.toInt())
@@ -723,12 +735,15 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         var dimmed = false
             set(v) { if (field != v) { field = v; invalidate() } }
 
-        private val clock = object : Runnable { override fun run() { invalidate(); grid.invalidate(); postDelayed(this, 20_000) } }
+        private val clock = object : Runnable { override fun run() {
+            invalidate(); grid.invalidate(); postDelayed(this, 20_000)
+            if (act.isTv) com.thoxy.teluma.feature.SportScores.refreshGuide { invalidate(); grid.invalidate() }
+        } }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); post(clock) }
         override fun onDetachedFromWindow() { super.onDetachedFromWindow(); removeCallbacks(clock) }
 
         override fun onDraw(c: Canvas) {
-            previewRect(prev)
+            this@GuideScreen.hole(prev)
             // everything but the preview, whose corners are rounded (8 dp)
             hole.rewind()
             hole.fillType = Path.FillType.EVEN_ODD
@@ -736,12 +751,45 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             hole.addRoundRect(prev.left.toFloat(), prev.top.toFloat(), prev.right.toFloat(), prev.bottom.toFloat(), dpf(8f), dpf(8f), Path.Direction.CW)
             c.drawPath(hole, bg)
             if (act.playing == null) c.round(prev.left.toFloat(), prev.top.toFloat(), prev.right.toFloat(), prev.bottom.toFloat(), dpf(8f), ph)
-            else if (act.error != null) c.textAt(act.error, prev.left + dpf(12f), prev.bottom - dpf(16f), tGroup, prev.width() - dpf(24f))
+            else if (act.error != null) c.textAt(act.errorWords, prev.left + dpf(12f), prev.bottom - dpf(16f), tGroup, prev.width() - dpf(24f))
             if (!act.isTv) c.drawIcon(icMenu, dpf(4f), dpf(4f), dpf(28f), EpgGrid.GREY)
             details(c)
             // the reference leaves the preview picture undimmed under its cards
             if (dimmed) c.drawPath(hole, dim)
+            nodes.drawn()
         }
+
+        private val words by lazy { com.thoxy.teluma.util.SpokenCanvas() }
+
+        /** For a screen reader: the button of the groups (touch), the preview (OK opens the player), then the programme's details as one text. */
+        private val nodes = DrawnNodes(this, object : DrawnItems {
+            private val GROUPS = 0; private val PREVIEW = 1; private val DETAILS = 2
+            private val tmp = android.graphics.RectF()
+            override fun ids() = (if (act.isTv) listOf(PREVIEW, DETAILS) else listOf(GROUPS, PREVIEW, DETAILS)).filter { box(it, tmp) }
+            override fun box(id: Int, out: android.graphics.RectF): Boolean {
+                when (id) {
+                    GROUPS -> out.set(0f, 0f, dpf(48f), dpf(48f))
+                    PREVIEW -> { this@GuideScreen.hole(prev); out.set(prev); if (act.playing == null) return false }
+                    else -> out.set(dpf(350f), 0f, width.toFloat(), height.toFloat())
+                }
+                return height > 0
+            }
+            override fun label(id: Int) = when (id) {
+                GROUPS -> act.getString(R.string.groups)
+                PREVIEW -> spoken(act.getString(R.string.player), act.playing?.let { it.channel?.name ?: it.title })
+                else -> { details(words); words.take() }
+            }
+            override fun state(id: Int) = when (id) {
+                PREVIEW -> act.errorWords
+                DETAILS -> focusCh?.let { ch -> spoken(channelState(act, ch), focusProg?.let { programState(act, ch, it) }).ifEmpty { null } }
+                else -> null
+            }
+            override fun canClick(id: Int) = id != DETAILS
+            override val current get() = -1
+            override fun click(id: Int, long: Boolean) {
+                if (id == PREVIEW) act.push(PlayerScreen(act)) else setState(if (state == 0) 1 else 0)
+            }
+        })
 
         private val tChan = tp(13f, T.ACCENT_LIGHT).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
         private val tNextL = tp(14f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
@@ -788,9 +836,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 x += tTime.measureText(m) + dpf(12f)
             }
             // the reminder / recording mark after the times (and the minutes left), in a 16 dp box on the line's axis
-            if (mark != GuideMarks.NONE) GuideMarks.draw(c, mark, x + dpf(7.5f), y, false, true)
+            if (mark != GuideMarks.NONE) { GuideMarks.draw(c, mark, x + dpf(7.5f), y, false, true); x += dpf(28f) }
             // a programme that can be watched from the archive carries the catch-up mark
-            else if (stop <= now && ch.hasCatchup && stop > now - ch.catchupDays * 86_400_000L) c.drawIcon(icCatchup, x, y - dpf(8f), dpf(16f), 0xFFA1A2A3.toInt())
+            else if (stop <= now && ch.hasCatchup && stop > now - ch.catchupDays * 86_400_000L) { c.drawIcon(icCatchup, x, y - dpf(8f), dpf(16f), 0xFFA1A2A3.toInt()); x += dpf(28f) }
+            chips(c, ch, p, start, stop, now, x, y, right)
             // what follows, in a soft pill at the foot (the preview's bottom line)
             val next = if (p != null) Epg.next(ch, p.start) else null
             val footY = dpf(178f)
@@ -807,6 +856,14 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 c.textAt(lbl, nx, footY, tNextL, lw + 1f); nx += lw + dpf(12f)
                 c.textAt(tm, nx, footY, tTime, tw + 1f); nx += tw + dpf(12f)
                 c.textAt(next.title, nx, footY, tDesc, titleW)
+                // and the one after, when there is room for a fair part of its title
+                val after = Epg.next(ch, next.start)
+                if (after != null) {
+                    val ax = left - dpf(2f) + pw + dpf(14f)
+                    val at = Time.hm(after.start); val aw = tTime.measureText(at)
+                    val room = right - ax - aw - dpf(10f)
+                    if (room > dpf(80f)) { c.textAt(at, ax, footY, tTime, aw + 1f); c.textAt(after.title, ax + aw + dpf(10f), footY, tGroupGrey, room) }
+                }
             }
             val d = desc
             if (p != null && !d.isNullOrBlank()) {
@@ -818,14 +875,38 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL).setMaxLines(lines)
                         .setEllipsize(android.text.TextUtils.TruncateAt.END).build()
                 }
-                c.save(); c.translate(left, top); descLayout?.draw(c); c.restore()
+                c.save(); c.translate(left, top); descLayout?.drawUpright(c); c.restore()
+            }
+        }
+
+        private val chipBg = fill(0x1FFFFFFF)
+        private val tChip = tp(12f, 0xFFD6D8DA.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+        private val tScore = tp(12f, T.ACCENT_LIGHT).apply { typeface = tChip.typeface }
+
+        /** After the times: the score of the game on, how long a programme not on now lasts, its sport, the channel's quality. */
+        private fun chips(c: Canvas, ch: Channel, p: Program?, start: Long, stop: Long, now: Long, x0: Float, y: Float, right: Float) {
+            val on = start <= now && now < stop
+            val score = if (p != null && on) com.thoxy.teluma.feature.SportScores.guideScore(ch, p) else null
+            val l = listOfNotNull(score,
+                if (p != null && !on) act.getString(R.string.minutes, Time.minutes(stop - start)) else null,
+                focusSport?.let { sportName(act, it) },
+                GuideFacts.quality(ch.name))
+            if (l.isEmpty()) return
+            tScore.color = T.ACCENT_LIGHT
+            val pad = dpf(7f); val gap = dpf(8f)
+            val widths = l.map { tChip.measureText(it) + pad * 2 }
+            var x = x0
+            for (i in 0 until GuideFacts.fit(widths, gap, right - x0)) {
+                c.round(x, y - dpf(9f), x + widths[i], y + dpf(9f), dpf(5f), chipBg)
+                c.textAt(l[i], x + pad, y, if (score != null && i == 0) tScore else tChip, widths[i])
+                x += widths[i] + gap
             }
         }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (e.action != MotionEvent.ACTION_UP) return true
-            previewRect(prev)
+            this@GuideScreen.hole(prev)
             if (prev.contains(e.x.toInt(), e.y.toInt()) && act.playing != null) act.push(PlayerScreen(act))
             else if (e.x < dp(48) && e.y < dp(48)) setState(if (state == 0) 1 else 0)
             return true

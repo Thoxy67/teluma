@@ -3,6 +3,7 @@ package com.thoxy.teluma.ui
 import android.view.KeyEvent
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
+import com.thoxy.teluma.util.Rtl
 
 /**
  * Settings > Remote control > TV guide / Player: which action each remote key does.
@@ -43,6 +44,9 @@ object Keymap {
         GREEN(R.string.km_k_green, false, KeyEvent.KEYCODE_PROG_GREEN),
         YELLOW(R.string.km_k_yellow, false, KeyEvent.KEYCODE_PROG_YELLOW),
         BLUE(R.string.km_k_blue, false, KeyEvent.KEYCODE_PROG_BLUE);
+
+        /** the name of the key to press: in a right-to-left interface [LEFT] is the way to the start, the remote's Right (util/Rtl.kt) */
+        val shown: Int get() = if (!Rtl.on) label else when (this) { LEFT -> RIGHT.label; LONG_LEFT -> LONG_RIGHT.label; RIGHT -> LEFT.label; LONG_RIGHT -> LONG_LEFT.label; else -> label }
 
         /** the long-press variant of this key, if the screen maps one */
         val longKey: Key? get() = when (this) { OK -> LONG_OK; BACK -> LONG_BACK; LEFT -> LONG_LEFT; RIGHT -> LONG_RIGHT; UP -> LONG_UP; DOWN -> LONG_DOWN; MENU -> LONG_MENU; PLAY -> LONG_PLAY; else -> null }

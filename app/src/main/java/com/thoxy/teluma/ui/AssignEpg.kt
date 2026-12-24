@@ -8,17 +8,19 @@ import android.graphics.drawable.GradientDrawable
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Db
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.fromStart
+import com.thoxy.teluma.util.place
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
@@ -134,9 +136,9 @@ class AssignEpgPanel(private val act: MainActivity) : FrameLayout(act) {
         val w = r - l; val h = b - t
         val lw = dp(288)
         val top = if (searching) dpf(47.5f).toInt() else 0
-        search.layout(dp(16), dp(8), lw - dp(17), dpf(45.5f).toInt())
-        list.layout(0, top, lw, h)
-        buttons.layout(lw, 0, w, h)
+        search.place(w, dp(16), dp(8), lw - dp(17), dpf(45.5f).toInt())
+        list.place(w, 0, top, lw, h)
+        buttons.place(w, lw, 0, w, h)
     }
 
     override fun onMeasure(ws: Int, hs: Int) {
@@ -150,13 +152,15 @@ class AssignEpgPanel(private val act: MainActivity) : FrameLayout(act) {
 
     override fun dispatchDraw(c: Canvas) {
         super.dispatchDraw(c)
-        c.drawRect(0f, 0f, dpf(0.5f), height.toFloat(), edge)
-        c.drawRect(dp(288) - dpf(0.5f), 0f, dp(288).toFloat(), height.toFloat(), divider)
-        if (empty) c.textAt(emptyText, dp(144) - tEmpty.measureText(emptyText) / 2, height / 2f, tEmpty, dp(280).toFloat())
+        c.fromStart(width.toFloat()) {
+            c.drawRect(0f, 0f, dpf(0.5f), height.toFloat(), edge)
+            c.drawRect(dp(288) - dpf(0.5f), 0f, dp(288).toFloat(), height.toFloat(), divider)
+            if (empty) c.textAt(emptyText, dp(144) - tEmpty.measureText(emptyText) / 2, height / 2f, tEmpty, dp(280).toFloat())
+        }
     }
 
     /** The column of buttons: icon (focused: in a light 40 dp circle, its label under it). */
-    private inner class Buttons : View(act) {
+    private inner class Buttons : DrawnView(act) {
         private val icons = intArrayOf(R.drawable.ic_search, R.drawable.ic_filter_alt, R.drawable.ic_binoculars, R.drawable.ic_link_off).map { act.getDrawable(it) }
         /** icon centres, from the top (px measured on the reference: 104, 285, 494, 675) */
         private val cy = floatArrayOf(52f, 142.5f, 247f, 337.5f)

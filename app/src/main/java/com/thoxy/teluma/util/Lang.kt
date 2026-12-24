@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import android.view.View
+import com.thoxy.teluma.R
 import java.util.Locale
 
 /**
@@ -67,7 +69,7 @@ object Lang {
         return stored(ctx)
     }
 
-    private fun stored(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "") ?: ""
+    private fun stored(ctx: Context) = com.thoxy.teluma.data.SafePrefs(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)).getString(KEY, "") ?: ""
 
     /**
      * Applies a choice. Returns true when the caller must recreate its activity itself (Android < 13; on 13+ the
@@ -91,13 +93,23 @@ object Lang {
 
     /** attachBaseContext of the Application, the activity and the services (Android < 13) */
     fun wrap(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= 33) return base
+        if (Build.VERSION.SDK_INT >= 33) return directed(base)
         val tag = stored(base)
-        if (tag.isEmpty()) return base
+        if (tag.isEmpty()) return directed(base)
         // the language alone: whatever else the override says (orientation, size) would stay as it is now for good
         val conf = Configuration().apply { fontScale = 0f }
         apply(conf, LocaleList.forLanguageTags(tag))
         return base.createConfigurationContext(conf)
+    }
+
+    /**
+     * The direction of the texts the app has: a device in Persian or Urdu, which it is not translated to, shows it in
+     * English, from left to right (the system would lay it out from right to left).
+     */
+    private fun directed(base: Context): Context {
+        val rtl = base.resources.getBoolean(R.bool.rtl)
+        if (rtl == (base.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)) return base
+        return base.createConfigurationContext(Configuration().apply { fontScale = 0f; setLayoutDirection(Locale.forLanguageTag(if (rtl) "ar" else "en")) })
     }
 
     private fun apply(conf: Configuration, l: LocaleList) {

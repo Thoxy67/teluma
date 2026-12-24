@@ -5,16 +5,17 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.KeyEvent
-import android.view.View
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.textRight
@@ -28,7 +29,7 @@ import com.thoxy.teluma.util.tp
  * of its channel sits at the bottom right. Right walks row -> its button -> [onRight]; Left gives [onLeft].
  */
 @SuppressLint("ViewConstructor")
-class ProgramRows(private val act: MainActivity) : View(act) {
+class ProgramRows(private val act: MainActivity) : DrawnView(act) {
     class Item(
         val title: String, val start: Long, val stop: Long, val ch: String, val chName: String,
         /** day the row is filed under */
@@ -172,7 +173,7 @@ class ProgramRows(private val act: MainActivity) : View(act) {
                         val bw = b.width * s; val bh = b.height * s
                         val lx = dpf(364f); val ly = y + dpf(11.5f)
                         dst.set((lx + (lw - bw) / 2).toInt(), (ly + (lh - bh) / 2).toInt(), (lx + (lw + bw) / 2).toInt(), (ly + (lh + bh) / 2).toInt())
-                        c.drawBitmap(b, null, dst, bmp)
+                        c.picture(b, null, dst, bmp)
                     }
                     nameMq.draw(c, ch?.name ?: e.chName, dpf(425.5f), y + dpf(28f), if (f) tNameF else tName, dpf(96f), if (f) e.key else null)
                     if (sel && e.action != 0) {
@@ -191,8 +192,15 @@ class ProgramRows(private val act: MainActivity) : View(act) {
 
     /** the rows for a screen reader: an id is the place in [lines] (the days are read, not pressed) */
     private val nodes = DrawnNodes(this, object : DrawnItems {
-        override fun ids(): List<Int> { val b = android.graphics.RectF(); return lines.indices.filter { box(it, b) } }
+        /** the button of the focused row, an item of its own for the D-pad */
+        private val bin = 1_000_000
+        private fun binWord(e: Item) = act.getString(when (e.action) { DOT -> R.string.v_stop_recording; R.drawable.ic_cancel -> R.string.v_cancel_recording; else -> R.string.delete })
+        override fun ids(): List<Int> {
+            val b = android.graphics.RectF()
+            return lines.indices.filter { box(it, b) }.flatMap { if (it == focus && box(bin, b)) listOf(it, bin) else listOf(it) }
+        }
         override fun box(id: Int, out: android.graphics.RectF): Boolean {
+            if (id == bin) { out.set(dpf(522f), pin + dpf(4f), dpf(570f), pin + dpf(52f)); return (focused()?.action ?: 0) != 0 }
             val l = lines.getOrNull(id) ?: return false
             if (focus < 0) return false
             val y = pin - topOf(focus) + topOf(id)
@@ -200,14 +208,31 @@ class ProgramRows(private val act: MainActivity) : View(act) {
             return out.bottom > 0 && out.top < height
         }
         override fun label(id: Int): String {
+            if (id == bin) return focused()?.let { binWord(it) } ?: ""
             val l = lines.getOrNull(id) ?: return ""
             val e = l.item ?: return l.day ?: ""
             return listOf(e.title, e.line, e.left, e.channel?.name ?: e.chName).filter { it.isNotBlank() }.joinToString(", ")
         }
-        override val current get() = focus
-        override fun canClick(id: Int) = lines.getOrNull(id)?.item != null
-        override fun canLongClick(id: Int) = onLongClick != null
+        override val current get() = if (part == 1) bin else focus
+        override fun canClick(id: Int) = id == bin || lines.getOrNull(id)?.item != null
+        override fun canLongClick(id: Int) = onLongClick != null && id != bin
+        override fun state(id: Int) = lines.getOrNull(id)?.item?.let { e -> when {
+            e.mark == REC_RUNNING -> act.getString(R.string.recording_running)
+            e.mark == REC_SCHEDULED -> act.getString(R.string.recording_scheduled)
+            e.airing -> act.getString(R.string.ctl_live)
+            e.mark == CATCHUP -> act.getString(R.string.catchup)
+            else -> null
+        } }
+        override fun heading(id: Int) = lines.getOrNull(id)?.day != null
+        // the button of the row, which the D-pad reaches with Right
+        override fun actions(id: Int): List<Pair<String, () -> Unit>> {
+            val e = lines.getOrNull(id)?.item ?: return emptyList()
+            val go = onAction ?: return emptyList()
+            if (e.action == 0) return emptyList()
+            return listOf(binWord(e) to { go(e) })
+        }
         override fun click(id: Int, long: Boolean) {
+            if (id == bin) { focused()?.let { onAction?.invoke(it) }; return }
             val e = lines.getOrNull(id)?.item ?: return
             if (id != focus) { focus = id; part = 0; showDesc(); invalidate() }
             if (long) onLongClick?.invoke(e) else onClick?.invoke(e)

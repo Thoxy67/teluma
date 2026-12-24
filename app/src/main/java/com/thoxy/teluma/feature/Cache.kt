@@ -39,9 +39,9 @@ object Cache {
 
     private fun dirSize(d: File): Long = d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
-    /** temporary files: what the cache folder holds besides the images and updates, and downloads left half done */
+    /** temporary files: what the cache folder holds besides the images, the updates and the live TV kept for rewinding (it goes with its channel), and downloads left half done */
     private fun tempFiles(): List<File> =
-        (cacheDir.listFiles()?.filter { it.name != App.images.dir.name && it.name != updateDir.name }.orEmpty()
+        (cacheDir.listFiles()?.filter { it.name != App.images.dir.name && it.name != updateDir.name && it.name != "timeshift" }.orEmpty()
             .flatMap { f -> if (f.isDirectory) f.walkTopDown().filter { it.isFile }.toList() else listOf(f) }) +
             (App.images.dir.listFiles()?.filter { it.name.endsWith(DiskLru.TMP) }.orEmpty())
 

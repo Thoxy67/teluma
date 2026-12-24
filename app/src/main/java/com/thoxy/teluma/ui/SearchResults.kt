@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.KeyEvent
 import android.view.View
@@ -12,9 +13,13 @@ import com.thoxy.teluma.App
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Program
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.fromStart
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
@@ -27,7 +32,7 @@ private fun ok(k: Int) = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYC
  * text. Left / Right / Up / Down move in the grid; Up from the first line reaches the bin.
  */
 @SuppressLint("ViewConstructor")
-class SearchChips(act: MainActivity) : View(act) {
+class SearchChips(act: MainActivity) : DrawnView(act) {
     var items: List<String> = emptyList()
         set(v) { field = v; focus = focus.coerceIn(0, (v.size - 1).coerceAtLeast(0)); invalidate() }
     var focus = 0; private set
@@ -61,7 +66,23 @@ class SearchChips(act: MainActivity) : View(act) {
             c.round(x, top, x + cw, top + h, h / 2, if (f) chipF else if (active || isFocused) chip else chipDim)
             c.textAt(items[i], x + rpf(24f), top + h / 2, if (f) tF else if (active || isFocused) t else tDim, cw - rpf(48f))
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        private val tmp = RectF()
+        override fun ids() = items.indices.filter { box(it, tmp) }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in items.indices) return false
+            val x = rpf(360f) + (id % cols) * pitchX
+            val top = rpf(32f) + (id / cols) * pitchY - scroll
+            out.set(x, top, x + (t.measureText(items[id]) + rpf(48f)).coerceAtMost(pitchX - rpf(16f)), top + rpf(64f))
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int) = items.getOrNull(id) ?: ""
+        override val current get() = focus
+        override fun click(id: Int, long: Boolean) { go(id); onClick?.invoke(id) }
+    })
 
     override fun onFocusChanged(gain: Boolean, direction: Int, r: Rect?) { super.onFocusChanged(gain, direction, r); invalidate() }
 
@@ -91,7 +112,7 @@ class SearchChips(act: MainActivity) : View(act) {
  * description of the focused programme at the right. Left reaches the column, Right the description.
  */
 @SuppressLint("ViewConstructor")
-class ProgramsBlock(private val act: MainActivity) : View(act) {
+class ProgramsBlock(private val act: MainActivity) : DrawnView(act) {
     class Entry(val channel: Channel, val programs: List<Program>)
 
     var entries: List<Entry> = emptyList()
@@ -153,7 +174,46 @@ class ProgramsBlock(private val act: MainActivity) : View(act) {
 
     private fun catchup(c: Channel, p: Program, now: Long) = c.hasCatchup && p.start < now && p.stop > now - c.catchupDays * 86_400_000L
 
-    override fun onDraw(c: Canvas) {
+    override fun onDraw(c: Canvas) { paint(c); nodes.drawn() }
+
+    /** For a screen reader: the channels, then the programmes of the chosen one. */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        /** the first programme: the ids before it are the channels */
+        private val first = 100_000
+        private val tmp = RectF()
+        private fun program(id: Int) = entries.getOrNull(ch)?.programs?.getOrNull(id - first)
+        override fun ids() = entries.indices.filter { box(it, tmp) } +
+            (entries.getOrNull(ch)?.programs?.indices?.map { first + it }?.filter { box(it, tmp) } ?: emptyList())
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id < first) {
+                if (id !in entries.indices) return false
+                val y = id * rpf(206f) - chScroll
+                out.set(rpf(48f), y, rpf(288f), y + rpf(206f))
+            } else {
+                if (program(id) == null) return false
+                val y = (id - first) * rpf(119f) - pScroll
+                out.set(rpf(336f), y, rpf(1160f), y + rpf(111f))
+            }
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int) = if (id < first) entries.getOrNull(id)?.channel?.name ?: "" else program(id)?.let { spoken(it.title, when_(it)) } ?: ""
+        override fun state(id: Int) = if (id < first) entries.getOrNull(id)?.channel?.let { channelState(act, it) }
+            else program(id)?.let { p -> focusedChannel?.let { programState(act, it, p) } }
+        override fun selected(id: Int) = id == ch
+        override val current get() = if (part == CHANNELS) ch else first + pi
+        override fun canLongClick(id: Int) = id >= first && onMenu != null
+        override fun actions(id: Int): List<Pair<String, () -> Unit>> =
+            if (id < first && id != ch) listOf(act.getString(R.string.v_programs) to { choose(id) }) else emptyList()
+        private fun choose(i: Int) { ch = i; pi = 0; pScroll = 0f; invalidate(); onFocusChange?.invoke() }
+        override fun click(id: Int, long: Boolean) {
+            if (id < first) { if (id != ch) choose(id); focusedChannel?.let { onPlay?.invoke(it, null) }; return }
+            val p = program(id) ?: return
+            part = LIST; pi = id - first; invalidate(); onFocusChange?.invoke()
+            if (long) onMenu?.invoke() else focusedChannel?.let { onPlay?.invoke(it, p) }
+        }
+    })
+
+    private fun paint(c: Canvas) {
         val f = isFocused || looksFocused
         val h = height.toFloat()
         val cellH = rpf(206f)
@@ -177,7 +237,7 @@ class ProgramsBlock(private val act: MainActivity) : View(act) {
                 val bw = b.width * s; val bh = b.height * s
                 val lx = rpf(96f); val ly = y + rpf(32f)
                 dst.set((lx + (lw - bw) / 2).toInt(), (ly + (lh - bh) / 2).toInt(), (lx + (lw + bw) / 2).toInt(), (ly + (lh + bh) / 2).toInt())
-                c.drawBitmap(b, null, dst, bmp)
+                c.picture(b, null, dst, bmp)
             }
             val tn = if (lit) tNameF else tName
             val nw = tn.measureText(e.channel.name).coerceAtMost(rpf(220f))
@@ -338,10 +398,10 @@ class SearchResults(act: MainActivity) : FrameLayout(act) {
             val s = present[k]
             val top = y + rpf(gapOf[s]!!)
             when (s) {
-                CH -> { channels.translationX = -rpf(32f); channels.translationY = top; y = top + rpf(heights[CH]!!) + rpf(32f) }
+                CH -> { channels.translationX = -rpf(32f) * Rtl.sign; channels.translationY = top; y = top + rpf(heights[CH]!!) + rpf(32f) }
                 PR -> {
                     programs.translationY = top
-                    desc.translationX = rpf(1208f); desc.translationY = top
+                    desc.translationX = rpf(1208f) * Rtl.sign; desc.translationY = top
                     // the programmes fill what is left of the screen; the movies follow far below
                     y = top + rpf(760f)
                 }
@@ -351,16 +411,20 @@ class SearchResults(act: MainActivity) : FrameLayout(act) {
         invalidate()
     }
 
+    /** a heading, 24 dp from the start of the screen */
+    private fun head(c: Canvas, text: String, cy: Float, p: android.text.TextPaint) =
+        c.fromStart(width.toFloat()) { c.textAt(text, rpf(48f), cy, p, rpf(600f)) }
+
     override fun onDraw(c: Canvas) {
         // headings of the channels and the programmes (the movies and series have theirs in CardRows)
-        if (vodBelow()) vod.rows.getOrNull(vod.row - 1)?.let { c.textAt(it.label, rpf(48f), headY() - rpf(51f), tOff, rpf(600f)) }
-        else if (current > 0) present.getOrNull(current - 1)?.let { s -> if (s != VOD) c.textAt(labels[s], rpf(48f), headY() - rpf(51f), tOff, rpf(600f)) }
+        if (vodBelow()) vod.rows.getOrNull(vod.row - 1)?.let { head(c, it.label, headY() - rpf(51f), tOff) }
+        else if (current > 0) present.getOrNull(current - 1)?.let { s -> if (s != VOD) head(c, labels[s], headY() - rpf(51f), tOff) }
         var y = headY()
         for (k in current until present.size) {
             val s = present[k]
             if (s == VOD) break
             val on = k == current && (hasFocus() || programs.looksFocused || channels.looksFocused)
-            c.textAt(labels[s], rpf(48f), y + rpf(19f), if (on) tOn else tOff, rpf(600f))
+            head(c, labels[s], y + rpf(19f), if (on) tOn else tOff)
             y += if (s == CH) rpf(62f + 248f + 32f) else rpf(78f + 760f)
         }
     }

@@ -32,6 +32,9 @@ import com.thoxy.teluma.util.style
  * (an incomplete last row centred); "enlarged": the chosen screen 1431x810 at the top, the others in a row under it.
  * Every picture is fitted 16:9 in its cell less 2 px; the focused one has a white frame (60 %) and the sound.
  * OK opens the menu at the right (the other screens dim); Back twice leaves for the full screen player on the focused channel.
+ *
+ * On phones and tablets (Teluma addition) the same picture is held sideways, fitted in whatever shape the screen has: a
+ * tap gives a screen the sound, a tap on that one opens its menu.
  */
 class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     private class Tile(ctx: Context, val engine: Engine,
@@ -65,6 +68,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     private val menu = GuidePopup(act, compact = true)
     private val list = PlayerList(act, onPlay = { closePicker() }, onClose = { closePicker() })
     private var lastBack = 0L
+    override val orientation get() = if (act.isTv) super.orientation else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
 
     @SuppressLint("ViewConstructor")
     private val marks = object : View(act) {
@@ -88,19 +92,40 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
                 if (menu.isOpen && i != focus) c.drawRoundRect(r, rad, rad, dim)
                 if (i == focus) { r.inset(dpf(1f), dpf(1f)); c.drawRoundRect(r, rad, rad, frame) }
             }
+            nodes.drawn()
         }
+
+        /** The screens for a screen reader: the one that has the sound is the selected one, OK opens its menu. */
+        private val nodes = DrawnNodes(this, object : DrawnItems {
+            override fun ids() = tiles.indices.filter { tiles[it].box.width > 0 }
+            override fun box(id: Int, out: RectF): Boolean {
+                val b = tiles.getOrNull(id)?.box ?: return false
+                out.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
+                return b.width > 0
+            }
+            override fun label(id: Int) = tiles.getOrNull(id)?.channel?.name ?: ""
+            // what is written over it: an error, a new attempt
+            override fun state(id: Int) = tiles.getOrNull(id)?.note?.takeIf { it.visibility == View.VISIBLE }?.text?.toString()
+            override fun selected(id: Int) = id == focus
+            override val current get() = focus
+            // the screen under this view has the focus, not the view
+            override val hasKeys: Boolean get() = this@MultiviewScreen.view.isFocused && !menu.isOpen && !list.isOpen
+            override fun click(id: Int, long: Boolean) { focus = id; refresh(); openMenu() }
+        })
     }
 
     private val hints = LinearLayout(act).apply {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-        addView(TextView(act).apply { style(16f, 0xFFA0A0A0.toInt()); text = act.getString(R.string.mv_hint); gravity = Gravity.CENTER })
+        addView(TextView(act).apply { style(16f, 0xFFA0A0A0.toInt()); text = act.getString(if (act.isTv) R.string.mv_hint else R.string.mv_touch_hint); gravity = Gravity.CENTER })
         addView(TextView(act).apply { style(14f, 0xFFA0A0A0.toInt()); text = act.getString(R.string.mv_limit); gravity = Gravity.CENTER })
     }
 
     private val root = object : FrameLayout(act) {
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(changed, l, t, r, b)
-            val k = (r - l) / 1920f
+            // the 16:9 page of the reference, whole and in the middle of a screen of another shape
+            val k = minOf((r - l) / 1920f, (b - t) / 1080f)
+            val left = ((r - l) - 1920f * k) / 2; val top = ((b - t) - 1080f * k) / 2
             val cells = cells()
             for ((i, tile) in tiles.withIndex()) {
                 val c = cells.getOrNull(i) ?: continue
@@ -109,7 +134,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
                 val m = if (tiles.size == 1) 0f else 2f
                 val cw = (c.width() - 2 * m) * k; val ch = (c.height() - 2 * m) * k
                 val w = minOf(cw, ch * 16f / 9f); val h = w * 9f / 16f
-                val x = c.left * k + m * k + (cw - w) / 2; val y = c.top * k + m * k + (ch - h) / 2
+                val x = left + c.left * k + m * k + (cw - w) / 2; val y = top + c.top * k + m * k + (ch - h) / 2
                 val wi = w.toInt(); val hi = h.toInt()
                 tile.box.measure(MeasureSpec.makeMeasureSpec(wi, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hi, MeasureSpec.EXACTLY))
                 tile.box.layout(x.toInt(), y.toInt(), x.toInt() + wi, y.toInt() + hi)
@@ -117,6 +142,8 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
             marks.invalidate()
         }
         override fun focusSearch(focused: View?, direction: Int): View? = focused
+        @SuppressLint("ClickableViewAccessibility") // a screen reader has the screens themselves (marks)
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean { if (e.action == android.view.MotionEvent.ACTION_UP) tapped(e.x, e.y); return true }
     }
     override val view: View get() = root
 
@@ -124,8 +151,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         root.setBackgroundColor(0xFF000000.toInt())
         root.isFocusable = true; root.defaultFocusHighlightEnabled = false
         root.addView(marks, FrameLayout.LayoutParams(-1, -1))
-        root.addView(hints, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = dpf(448.5f).toInt() })
-        root.addView(menu.view, FrameLayout.LayoutParams(dp(208), dp(128), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = dp(736) })
+        root.addView(hints, FrameLayout.LayoutParams(-1, -2, if (act.isTv) Gravity.TOP else Gravity.BOTTOM).apply { if (act.isTv) topMargin = dpf(448.5f).toInt() else bottomMargin = dp(8) })
+        root.addView(menu.view, if (act.isTv) FrameLayout.LayoutParams(dp(208), dp(128), Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(736) }
+            else FrameLayout.LayoutParams(dp(248), dp(128), Gravity.CENTER))
         menu.view.setPadding(0, dp(4), 0, dp(4))
         menu.onClose = { menu.close(); hints.alpha = 1f; marks.invalidate(); root.requestFocus() }
         root.addView(list, FrameLayout.LayoutParams(-1, -1))
@@ -196,7 +224,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         start(t, c)
     }
 
-    private fun note(t: Tile, text: String?) { t.note.text = text; t.note.visibility = if (text == null) View.GONE else View.VISIBLE }
+    private fun note(t: Tile, text: String?) { t.note.text = text; t.note.visibility = if (text == null) View.GONE else View.VISIBLE; marks.invalidate() }
 
     private fun calm(t: Tile) {
         t.retry?.let { App.main.removeCallbacks(it) }; t.retry = null
@@ -336,6 +364,17 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         marks.invalidate()
     }
 
+    private fun tapped(x: Float, y: Float) {
+        if (list.isOpen) { closePicker(); return }
+        if (menu.isOpen) { menu.onClose?.invoke(); return }
+        val i = tiles.indexOfFirst { val b = it.box; x >= b.left && x < b.right && y >= b.top && y < b.bottom }
+        // beside the screens: the menu too, the only way to add one when there is none
+        if (i < 0 || i == focus) { Haptics.tap(root); openMenu(); return }
+        focus = i
+        Haptics.tap(root)
+        refresh()
+    }
+
     private fun openMenu() {
         val t = tiles.getOrNull(focus)
         val n = tiles.size
@@ -377,7 +416,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
 
     private fun searchAndAdd() {
         val s = SearchScreen(act)
-        (s as? TvSearchScreen)?.pickChannel = { c -> gate(c) { add(c) } }
+        val pick = { c: Channel -> gate(c) { add(c) } }
+        (s as? TvSearchScreen)?.pickChannel = pick
+        (s as? MobileSearchScreen)?.pickChannel = pick
         act.push(s)
     }
 
@@ -409,7 +450,8 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     override fun onKey(e: KeyEvent): Boolean {
         if (list.isOpen) return list.key(e)
         if (menu.isOpen) return false
-        when (e.keyCode) {
+        // the pictures lie the same way round in every language: the arrow really pressed
+        when (com.thoxy.teluma.util.Rtl.key(e.keyCode)) {
             KeyEvent.KEYCODE_DPAD_LEFT -> move(-1, 0)
             KeyEvent.KEYCODE_DPAD_RIGHT -> move(1, 0)
             KeyEvent.KEYCODE_DPAD_UP -> move(0, -1)

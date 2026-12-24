@@ -68,7 +68,7 @@ object Ui {
     class TextGrab : Canvas() {
         class Piece(val x: Float, val y: Float, val s: String)
         val pieces = ArrayList<Piece>()
-        private fun add(s: CharSequence, x: Float, y: Float) { val t = s.toString().trim(); if (t.isNotEmpty()) pieces += Piece(x, y, t) }
+        private fun add(s: CharSequence, x: Float, y: Float) { val t = s.toString().replace("\u200F", "").trim(); if (t.isNotEmpty()) pieces += Piece(x, y, t) }
         override fun drawText(text: String, x: Float, y: Float, paint: Paint) = add(text, x, y)
         override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) = add(text.substring(start, end), x, y)
         override fun drawText(text: CharArray, index: Int, count: Int, x: Float, y: Float, paint: Paint) = add(String(text, index, count), x, y)
@@ -141,7 +141,7 @@ object Ui {
     }
 
     private val loc = IntArray(2)
-    fun bounds(v: View): List<Int> { v.getLocationOnScreen(loc); return listOf(loc[0], loc[1], v.width, v.height) }
+    fun bounds(v: View): List<Int> { com.thoxy.teluma.util.Rtl.onScreen(v, loc); return listOf(loc[0], loc[1], v.width, v.height) }
 
     fun actionable(v: View) = v.isClickable || v.isFocusable || v.isLongClickable || v is ListPane
 

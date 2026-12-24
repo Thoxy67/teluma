@@ -12,9 +12,11 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Vod
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.density
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.place
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.textAt
@@ -48,7 +50,7 @@ fun rpf(v: Float): Float = v * density / 2f
 /** Where a child sits in a FrameLayout, in reference pixels (-1 / -2 as usual for the sizes). */
 fun at(x: Int, y: Int, w: Int = -2, h: Int = -2, gravity: Int = Gravity.TOP or Gravity.START) =
     FrameLayout.LayoutParams(if (w < 0) w else rp(w), if (h < 0) h else rp(h), gravity).apply {
-        if (gravity and Gravity.END == Gravity.END) rightMargin = rp(x) else leftMargin = rp(x)
+        if (gravity and Gravity.END == Gravity.END) marginEnd = rp(x) else marginStart = rp(x)
         topMargin = rp(y)
     }
 
@@ -62,14 +64,14 @@ fun MainActivity.confirm2(title: String, message: String?, yes: String, no: Stri
     val card = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.VERTICAL
         background = android.graphics.drawable.GradientDrawable().apply { setColor(Tm.CARD); cornerRadius = rpf(24f) }
-        setPadding(rp(48), rp(36), rp(24), rp(25))
+        setPaddingRelative(rp(48), rp(36), rp(24), rp(25))
     }
     // an empty title: the reference's message-only dialog (grey text at the top, no title line)
     if (title.isNotEmpty()) card.addView(TextView(this).apply { text = title; style(20f, Tm.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
     if (!message.isNullOrBlank()) card.addView(TextView(this).apply {
         text = message; style(16f, if (title.isEmpty()) 0xFFADAEAF.toInt() else 0xFFC8C9CA.toInt()); includeFontPadding = false
         if (android.os.Build.VERSION.SDK_INT >= 28) lineHeight = rp(38)
-    }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = rp(if (title.isEmpty()) 10 else 44); rightMargin = rp(24) })
+    }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = rp(if (title.isEmpty()) 10 else 44); marginEnd = rp(24) })
     val row = android.widget.LinearLayout(this).apply { gravity = Gravity.END }
     fun button(label: String, click: () -> Unit) = TextView(this).apply {
         text = label; style(14f, Tm.WHITE); gravity = Gravity.CENTER; maxLines = 1
@@ -119,7 +121,7 @@ fun <V> choiceItem(act: MainActivity, label: String, values: List<V>, current: V
 
 /** Round 40 dp button with an icon (settings wheel, search, sorting, bin): light disc with a black icon when focused. */
 @SuppressLint("ViewConstructor")
-class IconButton(private val act: MainActivity, icon: Int, private val click: () -> Unit) : View(act) {
+class IconButton(private val act: MainActivity, icon: Int, private val click: () -> Unit) : DrawnView(act) {
     private var d = act.getDrawable(icon)!!.mutate()
     fun setIcon(icon: Int) { d = act.getDrawable(icon)!!.mutate(); describe(icon); invalidate() }
     /** the words of the icon, for a screen reader */
@@ -171,7 +173,7 @@ fun emptyText(act: MainActivity) = TextView(act).apply { style(16f, Tm.GREY); ma
  * Up / Down move without wrapping, OK opens, Right goes back to the section, Back leaves the app.
  */
 @SuppressLint("ViewConstructor")
-class MenuRail(private val act: MainActivity, private val current: Int) : View(act) {
+class MenuRail(private val act: MainActivity, private val current: Int) : DrawnView(act) {
     /** the sections shown, in order (Sport may be left out, see SportPrefs.hidden) */
     private val order = ORDER.filter { it != SPORT || !com.thoxy.teluma.feature.SportPrefs.hidden }
     private val currentIdx = order.indexOf(current)
@@ -317,9 +319,9 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
             // the main menu, once open, pushes the categories and the content to the right, as on the TV guide
             val rw = rail.measuredWidth
             val shift = if (state == CONTENT) 0 else rw + rp(504)
-            pane.layout(shift, 0, shift + w, h)
-            cats.layout(rw, 0, rw + rp(504), h)
-            rail.layout(0, 0, rw, h)
+            pane.place(w, shift, 0, shift + w, h)
+            cats.place(w, rw, 0, rw + rp(504), h)
+            rail.place(w, 0, 0, rw, h)
         }
     }
     override val view: View get() = layout

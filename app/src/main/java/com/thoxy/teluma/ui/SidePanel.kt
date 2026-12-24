@@ -13,6 +13,7 @@ import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
@@ -56,6 +57,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
 
     /** screen this panel was opened over (set by the activity) */
     var owner: Screen? = null
+    /** back to where a screen reader was before the panel came over it (set by the activity) */
+    internal var reading: (() -> Unit)? = null
 
     companion object {
         val BODY get() = T.SURFACE
@@ -75,6 +78,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         val panelW = if (act.isPhone) ViewGroup.LayoutParams.MATCH_PARENT else dp(if (wide) 440 else 360)
         root.isClickable = true
         root.setOnClickListener { close() }
+        // the shade around the panel is no button to a screen reader: Back and the arrow close it
+        root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         val panel = this.panel
         panel.orientation = LinearLayout.VERTICAL; panel.setBackgroundColor(BODY); panel.isClickable = true
         val head = TextView(act).apply {
@@ -85,7 +90,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         }
         if (mobile) {
             // touch: a back arrow before the title (the whole header is the size of a touch target)
-            head.setPadding(dp(4), 0, dp(16), 0)
+            head.setPaddingRelative(dp(4), 0, dp(16), 0)
             head.background = null
             val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(HEAD) }
             bar.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back), LABEL) { close() }.apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(4) })
@@ -138,11 +143,11 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         fun valueWraps(it: MenuItem) = it.value != null && !it.oneLine && tvv.measureText(it.value) > textW(it)
         val tNote = tp(11f, 0xFFB4B6B9.toInt())
         fun isNote(it: MenuItem) = !it.enabled && !it.header && it.value == null && it.switch == null && !it.row && !it.info
-        // notes wrap on as many lines as needed (up to 6), like the reference
+        // notes wrap on as many lines as needed (up to 12)
         val notes = HashMap<String, android.text.StaticLayout>()
         fun noteLayout(it: MenuItem) = notes.getOrPut(it.label) {
             android.text.StaticLayout.Builder.obtain(it.label, 0, it.label.length, tNote, textW(it).toInt().coerceAtLeast(1))
-                .setMaxLines(6).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+                .setMaxLines(12).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
         }
         fun noteHeight(it: MenuItem) = ((noteLayout(it).height + dpf(24f)) / com.thoxy.teluma.util.density).toInt()
         list.rowH = dp(ROW_H)
@@ -164,6 +169,10 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         list.count = items.size
         list.labelOf = { i -> items.getOrNull(i)?.let { listOfNotNull(it.label, it.value).joinToString(", ") } }
         list.checkedOf = { i -> items.getOrNull(i)?.let { it.switch ?: it.checked } }
+        list.headingOf = { i -> items.getOrNull(i)?.header == true }
+        list.enabledOf = { i -> items.getOrNull(i)?.let { it.enabled || it.header || it.info || isNote(it) } != false }
+        // a screen reader says the title as the panel opens
+        if (android.os.Build.VERSION.SDK_INT >= 28) { panel.accessibilityPaneTitle = title; head.isAccessibilityHeading = true }
         list.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val it = items[i]
             var x = r.left + dpf(16f)
@@ -173,7 +182,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             } else if (isNote(it)) {
                 // small grey note (e.g. under the EPG sources)
                 val l = noteLayout(it)
-                c.save(); c.translate(x, r.centerY() - l.height / 2f); l.draw(c); c.restore()
+                c.save(); c.translate(x, r.centerY() - l.height / 2f); l.drawUpright(c); c.restore()
             } else {
                 // the tick of a playlist or source in use is blue off the focus, like the reference
                 if (it.icon != 0) {
@@ -224,7 +233,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                     val l = wrapped(it.label, p, w.toInt())
                     val vh = dpf(18f)
                     val top = r.centerY() - (l.height + vh) / 2f
-                    c.save(); c.translate(x, top); l.draw(c); c.restore()
+                    c.save(); c.translate(x, top); l.drawUpright(c); c.restore()
                     c.textAt(it.value, x, top + l.height + vh / 2f + dpf(2f), pv, w)
                 } else if (it.value != null && !it.oneLine && tvv.measureText(it.value) > w) {
                     // value on two lines (long URLs)
@@ -232,14 +241,14 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                     val lh = dpf(22f)
                     val top = r.centerY() - (lh + vl.height) / 2f
                     c.textAt(it.label, x, top + lh / 2f, p, w)
-                    c.save(); c.translate(x, top + lh - dpf(0.5f)); vl.draw(c); c.restore()
+                    c.save(); c.translate(x, top + lh - dpf(0.5f)); vl.drawUpright(c); c.restore()
                 } else if (it.value != null) {
                     c.textAt(it.label, x, r.top + r.height() * 0.361f, p, w)
                     c.textAt(it.value, x, r.top + r.height() * 0.681f, pv, w)
                 } else if (p.measureText(it.label) <= w) c.textAt(it.label, x, r.centerY(), p, w)
                 else {
                     val l = wrapped(it.label, p, w.toInt())
-                    c.save(); c.translate(x, r.centerY() - l.height / 2f); l.draw(c); c.restore()
+                    c.save(); c.translate(x, r.centerY() - l.height / 2f); l.drawUpright(c); c.restore()
                 }
             }
         }
@@ -313,7 +322,10 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         val host = root.parent as? View
         if (dv != null && host != null && rlp != null) {
             dv.getLocationInWindow(loc); host.getLocationInWindow(loc2)
-            rlp.width = dv.width; rlp.height = dv.height; rlp.gravity = Gravity.TOP or Gravity.START
+            // measured on the screen, where the pane already is on its side
+            //noinspection RtlHardcoded
+            rlp.gravity = Gravity.TOP or Gravity.LEFT
+            rlp.width = dv.width; rlp.height = dv.height
             rlp.leftMargin = loc[0] - loc2[0] - host.paddingLeft; rlp.topMargin = loc[1] - loc2[1] - host.paddingTop
             root.layoutParams = rlp
             lp.width = -1; lp.height = -1; lp.gravity = Gravity.TOP
@@ -377,6 +389,10 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             // the keyboard is for text fields only: over the wheel picker it would swallow the D-pad and Back
             if (topView.onCheckIsTextEditor()) act.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(topView, 0)
         } else (content ?: list).requestFocus()
+    }
+    /** another panel covers this one: a screen reader leaves it alone */
+    internal fun shutOut(yes: Boolean) {
+        root.importantForAccessibility = if (yes) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     fun focusList() { list.requestFocus() }
     fun focusRow(i: Int) { if (i in items.indices) { list.setFocus(i); list.requestFocus() } }

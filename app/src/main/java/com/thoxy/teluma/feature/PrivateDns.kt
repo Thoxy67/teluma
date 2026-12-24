@@ -69,7 +69,7 @@ object PrivateDns {
     fun wakeDebugging(): Boolean = direct { Settings.Global.putInt(App.app.contentResolver, Settings.Global.ADB_ENABLED, 1) }
 
     private val keys = object : Adb.Keys {
-        override var adbKey: String get() = App.prefs.sv("adb_key").orEmpty(); set(v) = App.prefs.setSv("adb_key", v)
+        override var adbKey: String get() = com.thoxy.teluma.data.Secrets.text("ap_adb_key"); set(v) = com.thoxy.teluma.data.Secrets.setText("ap_adb_key", v)
         override var adbPort: Int get() = App.prefs.i("adb_port", 5555); set(v) = App.prefs.setI("adb_port", v)
         override var adbTrusted: Boolean get() = App.prefs.b("adb_trusted", false); set(v) = App.prefs.setB("adb_trusted", v)
     }

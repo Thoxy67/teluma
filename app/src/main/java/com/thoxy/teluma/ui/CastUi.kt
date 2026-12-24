@@ -178,13 +178,13 @@ internal fun MainActivity.remoteInstead(s: Screen): Screen? {
  */
 @android.annotation.SuppressLint("ViewConstructor")
 class RemoteChip(private val act: MainActivity) : android.widget.LinearLayout(act) {
-    private val name = act.text(null, 12.5f, 0xFFFFFFFF.toInt(), bold = true).apply { setPadding(com.thoxy.teluma.util.dp(6), 0, 0, 0); maxWidth = com.thoxy.teluma.util.dp(120) }
+    private val name = act.text(null, 12.5f, 0xFFFFFFFF.toInt(), bold = true).apply { setPaddingRelative(com.thoxy.teluma.util.dp(6), 0, 0, 0); maxWidth = com.thoxy.teluma.util.dp(120) }
     private val update: () -> Unit = { com.thoxy.teluma.App.main.post { bind() } }
 
     init {
         gravity = android.view.Gravity.CENTER_VERTICAL
         background = M.ripple(M.round(T.ACCENT, 16f), 16f)
-        setPadding(com.thoxy.teluma.util.dp(10), 0, com.thoxy.teluma.util.dp(12), 0)
+        setPaddingRelative(com.thoxy.teluma.util.dp(10), 0, com.thoxy.teluma.util.dp(12), 0)
         addView(android.widget.ImageView(act).apply { setImageResource(R.drawable.ic_remote); setColorFilter(0xFFFFFFFF.toInt()) },
             LayoutParams(com.thoxy.teluma.util.dp(16), com.thoxy.teluma.util.dp(16)))
         addView(name)

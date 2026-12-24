@@ -23,8 +23,8 @@ object Backup {
     /** extension of the backup files: the restore picker lists only these */
     const val EXT = ".json"
     private const val FORMAT = 1
-    private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "flag")
-    private val PREFS = listOf("teluma", "teluma_custom")
+    private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recrule", "flag")
+    private val PREFS = listOf("teluma", "teluma_custom", com.thoxy.teluma.data.Prefs.ZAP)
 
     /** settings of the link that are the user's, not the device's */
     private val LINK_SETTINGS = setOf("link_nostr", "link_iroh_way", "link_relays", "link_allow_zap")
@@ -86,10 +86,14 @@ object Backup {
         val after = App.db.playlists().associateBy { it.id }
         for (r in App.db.recordings()) if (r.state == Db.Recording.SCHEDULED) {
             val a = before[r.pl]; val b = after[r.pl]
-            if (a != null && b != null && a.type == b.type && a.url == b.url && a.user == b.user) continue
+            // (what a series rule had planned is planned again by the restored rules, with the new guide)
+            if (r.rule == 0L && a != null && b != null && a.type == b.type && a.url == b.url && a.user == b.user) continue
             AlarmReceiver.cancel(ctx, AlarmReceiver.ACTION_RECORD, r.id)
             App.db.deleteRecording(r.id)
         }
+        // a backup from before the rules leaves those there were: only for the playlists that are still there
+        for (rule in App.db.recRules()) if (rule.pl !in after) App.db.deleteRecRule(rule.id)
+        SeriesRules.load()
         val prefs = o.optJSONObject("prefs") ?: JSONObject()
         for (name in PREFS) {
             val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -99,6 +103,8 @@ object Backup {
             prefs.optJSONArray(name)?.let { a -> for (i in 0 until a.length()) a.getJSONArray(i).let { e -> if (!deviceBound(e.getString(0))) put(ed, e) } }
             ed.commit()
         }
+        // an older backup has the last channel and the history among the settings
+        App.prefs.takeZap()
         // the terms were accepted on this device
         App.prefs.termsAccepted = true
         // the app goes on without starting again: what it holds in memory follows the restored settings

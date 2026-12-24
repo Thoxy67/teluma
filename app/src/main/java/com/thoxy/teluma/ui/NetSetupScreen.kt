@@ -93,11 +93,11 @@ class NetSetupScreen(act: MainActivity, private val kind: Int, private val onSav
     init {
         root.setBackgroundColor(T.SURFACE_DARK)
         root.addView(View(act).apply { setBackgroundColor(T.SURFACE) }, FrameLayout.LayoutParams(dp(470), -1))
-        root.addView(ImageView(act).apply { setImageResource(R.drawable.ic_folder) }, FrameLayout.LayoutParams(dp(128), dp(128)).apply { leftMargin = dp(56); topMargin = dp(152) })
+        root.addView(ImageView(act).apply { setImageResource(R.drawable.ic_folder) }, FrameLayout.LayoutParams(dp(128), dp(128)).apply { marginStart =dp(56); topMargin = dp(152) })
         root.addView(TextView(act).apply {
             text = s(if (sftp) R.string.sftp else R.string.smb); style(36f, 0xFFF1F1F1.toInt()); typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, dp(4))
-        }, FrameLayout.LayoutParams(dp(198), -2).apply { leftMargin = dp(208); topMargin = dpf(173.5f).toInt() })
+        }, FrameLayout.LayoutParams(dp(198), -2).apply { marginStart =dp(208); topMargin = dpf(173.5f).toInt() })
 
         val rows = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(40), 0, dp(40)) }
         val fields = if (sftp) listOf(name, host, port, user, pass, share) else listOf(name, host, share, user, pass, domain)
@@ -120,11 +120,11 @@ class NetSetupScreen(act: MainActivity, private val kind: Int, private val onSav
         }
         first = rows.getChildAt(1)
         val scroll = ScrollView(act).apply { isVerticalScrollBarEnabled = false; isFocusable = false; addView(rows) }
-        root.addView(scroll, FrameLayout.LayoutParams(dpf(297.5f).toInt(), -1).apply { leftMargin = dp(490) })
-        root.addView(View(act).apply { setBackgroundColor(0xFF222527.toInt()) }, FrameLayout.LayoutParams(dp(1), -1).apply { leftMargin = dpf(807.5f).toInt() })
-        root.addView(button(s(android.R.string.ok)) { test(save = true) }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { leftMargin = dpf(827.5f).toInt(); topMargin = dp(189) })
-        root.addView(button(s(R.string.net_test)) { test(save = false) }, FrameLayout.LayoutParams(dp(112), -2).apply { leftMargin = dpf(827.5f).toInt(); topMargin = dp(241) })
-        root.addView(button(s(R.string.g_cancel)) { act.pop() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { leftMargin = dpf(827.5f).toInt(); topMargin = dp(301) })
+        root.addView(scroll, FrameLayout.LayoutParams(dpf(297.5f).toInt(), -1).apply { marginStart =dp(490) })
+        root.addView(View(act).apply { setBackgroundColor(0xFF222527.toInt()) }, FrameLayout.LayoutParams(dp(1), -1).apply { marginStart =dpf(807.5f).toInt() })
+        root.addView(button(s(android.R.string.ok)) { test(save = true) }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { marginStart =dpf(827.5f).toInt(); topMargin = dp(189) })
+        root.addView(button(s(R.string.net_test)) { test(save = false) }, FrameLayout.LayoutParams(dp(112), -2).apply { marginStart =dpf(827.5f).toInt(); topMargin = dp(241) })
+        root.addView(button(s(R.string.g_cancel)) { act.pop() }, FrameLayout.LayoutParams(dp(112), dp(44)).apply { marginStart =dpf(827.5f).toInt(); topMargin = dp(301) })
     }
 
     private var shown = false

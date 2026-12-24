@@ -178,6 +178,15 @@ object Epg {
         }
     }
 
+    /** The sport [p] shows on [c], null when it is not one ([Db.sportShown]). */
+    fun sport(c: Channel, p: Program, cb: (String?) -> Unit) {
+        val pl = if (c.pl != 0L) c.pl else Repo.playlist?.id ?: return cb(null)
+        App.dbx.execute {
+            val s = App.db.sportShown(pl, c.epg, p.start - c.epgOffset * 60_000L, p.title, c.name)
+            App.main.post { cb(s) }
+        }
+    }
+
     /** "S1 E5" ([both] formats it the reference's way), "S1" or "E5" of a packed [ep]; null when there is none. */
     fun episodeLabel(ep: Int, both: (Int, Int) -> String): String? {
         val se = Xmltv.season(ep); val e = Xmltv.episode(ep)

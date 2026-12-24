@@ -106,6 +106,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     private val tsFlags = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or
         DefaultTsPayloadReaderFactory.FLAG_ENABLE_HDMV_DTS_AUDIO_STREAMS
     private val dataSources: DefaultDataSource.Factory
+    /** where the file playing was cut the last time ([GatedDataSource]) */
+    @Volatile private var shortEnd = ShortEnd()
     private val gate = ConnGate()
     private var userAgent = Http.ua()
     // a refusal of the server (404, 403...) fails at once: the player tries the stream again itself, 5 times 3 s apart
@@ -164,7 +166,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         // the playlist's headers of the stream (Referer, Cookie...) go on every request, through both paths
         // on a channel change, the new stream's connections wait for the old one's to close (one-connection accounts)
         dataSources = DefaultDataSource.Factory(ctx, androidx.media3.datasource.ResolvingDataSource.Factory(GatedDataSource.Factory(CompressedDataSource.Factory(http, { userAgent }, { archive }), gate,
-            endless = { spec -> live && spec.uri.toString() == lastUrl && endlessAddress(spec.uri.path.orEmpty()) }, answered = { url, answer -> session.answered(url, answer) })) { spec ->
+            endless = { spec -> live && spec.uri.toString() == lastUrl && endlessAddress(spec.uri.path.orEmpty()) }, answered = { url, answer -> session.answered(url, answer) },
+            whole = { spec -> if (live || spec.uri.toString() != lastUrl) null else shortEnd })) { spec ->
             val h = session.headers(spec.uri.toString(), extraHeaders)
             if (h.isEmpty()) spec else spec.withAdditionalHeaders(h)
         })
@@ -173,6 +176,9 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         // fills a small box's in seconds), and for the nine screens of multiview together no more than that
         val heap = Runtime.getRuntime().maxMemory()
         val maxBytes = (if (tile) (heap / 27).coerceIn(8L shl 20, 32L shl 20) else (heap / 3).coerceIn(24L shl 20, 144L shl 20)).toInt()
+        // that amount gives way to the few seconds always loaded ahead (setPrioritizeTimeOverSizeThresholds), which at a
+        // very high bitrate do not fit the memory: past half of the heap nothing more is loaded, as long as something plays
+        val cap = if (tile) Long.MAX_VALUE else heap / 2
         // software decoders on request (Settings > Playback > decoders); fall back to anything if none exists
         val codecSelector = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
             val all = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(mime, secure, tunneling)
@@ -225,7 +231,14 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             .setMediaSourceFactory(sources)
             .setTrackSelector(selector)
             .setLoadControl(RelayLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf)
-                .setTargetBufferBytes(maxBytes).setPrioritizeTimeOverSizeThresholds(!tile).build(), start.toLong(), rebuf.toLong(), min.toLong()).also { loads = it })
+                .setTargetBufferBytes(maxBytes).setPrioritizeTimeOverSizeThresholds(!tile).build(), start.toLong(), rebuf.toLong(), min.toLong(), cap).also { loads = it })
+            // a decoder of a slow box can take over 2 s to let its surface go (the default wait): the player would report an
+            // error for a picture that was only late. The main thread waits meanwhile: well below the 5 s of an ANR
+            .setDetachSurfaceTimeoutMs(3_000)
+            // live streams play at the speed they are sent. ExoPlayer would go 3 % faster or slower to keep the distance
+            // to live its playlist asks for: a sound passed through to an amplifier cannot change speed, and the
+            // margin the user's buffer settings built would be played away
+            .setLivePlaybackSpeedControl(androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder().setFallbackMinPlaybackSpeed(1f).setFallbackMaxPlaybackSpeed(1f).build())
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.setVideoSurfaceView(surface)
@@ -288,9 +301,12 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         return android.os.SystemClock.elapsedRealtime() - at
     }
     override val aheadMs get() = player.totalBufferedDuration
+    @Volatile private var lastPictureUs = -1L
+    override val pictureMs get() = if (videoOn && lastPictureUs >= 0) lastPictureUs / 1000 else -1L
 
     private val frameMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
         lastFrameAt = android.os.SystemClock.elapsedRealtime()
+        lastPictureUs = pts
         if (measuredFps > 0f) return@VideoFrameMetadataListener
         val gap = pts - fpsLastUs
         fpsLastUs = pts
@@ -316,6 +332,7 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         App.main.removeCallbacks(retry)
         retries = 0
         lastUrl = url
+        shortEnd = ShortEnd()
         // an account of one or two connections: a stalled one is cut ([ConnGate.abortLater]), and the new stream waits
         // longer for it rather than open beside it
         gate.waitMs = if (scarce) ConnGate.SCARCE_WAIT_MS else 1_500
@@ -341,7 +358,7 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         videoDecoder = null
         reportedTracks = false
         measuredFps = 0f; fpsLastUs = -1L; fpsMinGapUs = Long.MAX_VALUE; fpsFrames = 0
-        lastFrameAt = 0L
+        lastFrameAt = 0L; lastPictureUs = -1L
         hiddenAudio = false
         // the second reading of this very address never came to play: it is not tried again
         val key = silentKey(url)
@@ -524,6 +541,10 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     override fun setAudioDelay(ms: Int): Boolean { audioOffsetUs = ms * 1000L; return true }
     override fun setSpeed(speed: Float): Boolean { player.setPlaybackSpeed(speed); return true }
 
+    private val fx = SoundFx()
+    override fun setSound(boostDb: Int, night: Boolean): Boolean { fx.set(boostDb, night); fx.session(player.audioSessionId); return SoundFx.canNight }
+    override fun onAudioSessionIdChanged(audioSessionId: Int) { fx.session(audioSessionId) }
+
     @Volatile private var audioOffsetUs = 0L
     /** restarts after a failure of the audio output, since the last time pictures came */
     private var audioRetries = 0
@@ -566,6 +587,7 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     override fun release() {
         released = true; lastUrl = null
         App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway)
+        fx.release()
         player.removeListener(this); player.release()
         // its connections close a moment later: what opens next to the same server, in another player, waits for them
         gate.retire()
@@ -764,7 +786,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         }
         // the audio output failed (track could not start or a write failed, e.g. after an HDMI / audio route change):
         // the stream itself is fine, so the player starts again where it was instead of freezing until a zap
-        if (code in 5000..5999 && audioRetries < 3 && url != null) {
+        // (or a surface was not let go in time: the player starts again on the new one)
+        if ((code in 5000..5999 || code == PlaybackException.ERROR_CODE_TIMEOUT) && audioRetries < 3 && url != null) {
             audioRetries++
             listener?.onBuffering(true)
             App.main.removeCallbacks(retry)
@@ -844,13 +867,24 @@ internal fun relayWantUs(baseMs: Long, extraUs: Long, loadsMs: Long): Long = min
 internal fun relayRaise(extraMs: Long, rebufferMs: Long): Long = minOf(extraMs + RELAY_START_EXTRA_MS, (RELAY_MAX_WAIT_MS - rebufferMs).coerceAtLeast(extraMs))
 
 /**
+ * [allocated] bytes of stream are held and that is all there is room for ([cap]). Never below [CAP_FLOOR_US] of stream
+ * ahead: that much is loaded whatever it weighs, so that the cap never stops playback.
+ */
+internal fun loadCapped(allocated: Long, cap: Long, aheadUs: Long): Boolean = allocated >= cap && aheadUs >= CAP_FLOOR_US
+internal const val CAP_FLOOR_US = 1_000_000L
+
+/**
  * ExoPlayer's load control, with [extraUs] more stream wanted before playback starts or starts again ([Engine.relayed]).
  * Every call goes to [d], the stock one; only when to start is decided here.
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class RelayLoadControl(private val d: androidx.media3.exoplayer.LoadControl, private val startMs: Long, private val rebufMs: Long,
                                 /** what the player always loads ahead (min buffer): never wait for more than that, it would never come */
-                                private val loadsMs: Long) : androidx.media3.exoplayer.LoadControl {
+                                private val loadsMs: Long,
+                                /** the most the stream may take in memory ([loadCapped]) */
+                                private val capBytes: Long = Long.MAX_VALUE) : androidx.media3.exoplayer.LoadControl {
+    private fun capped(p: androidx.media3.exoplayer.LoadControl.Parameters) = capBytes != Long.MAX_VALUE &&
+        loadCapped(d.getAllocator(p.playerId).totalBytesAllocated.toLong(), capBytes, p.bufferedDurationUs)
     @Volatile var extraUs = 0L
     override fun onPrepared(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.onPrepared(playerId)
     override fun onTracksSelected(parameters: androidx.media3.exoplayer.LoadControl.Parameters, trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
@@ -860,11 +894,13 @@ internal class RelayLoadControl(private val d: androidx.media3.exoplayer.LoadCon
     override fun getAllocator(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.getAllocator(playerId)
     override fun getBackBufferDurationUs(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.getBackBufferDurationUs(playerId)
     override fun retainBackBufferFromKeyframe(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.retainBackBufferFromKeyframe(playerId)
-    override fun shouldContinueLoading(parameters: androidx.media3.exoplayer.LoadControl.Parameters) = d.shouldContinueLoading(parameters)
+    override fun shouldContinueLoading(parameters: androidx.media3.exoplayer.LoadControl.Parameters): Boolean { val more = d.shouldContinueLoading(parameters); return more && !capped(parameters) }
     override fun shouldContinuePreloading(playerId: androidx.media3.exoplayer.analytics.PlayerId, timeline: androidx.media3.common.Timeline,
                                           mediaPeriodId: androidx.media3.exoplayer.source.MediaSource.MediaPeriodId, bufferedDurationUs: Long) =
         d.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
     override fun shouldStartPlayback(parameters: androidx.media3.exoplayer.LoadControl.Parameters): Boolean {
+        // nothing more is loaded: what is there plays, or it would wait for ever
+        if (capped(parameters)) return true
         val extra = extraUs
         if (extra > 0 && parameters.bufferedDurationUs < relayWantUs(if (parameters.rebuffering) rebufMs else startMs, extra, loadsMs)) return false
         return d.shouldStartPlayback(parameters)

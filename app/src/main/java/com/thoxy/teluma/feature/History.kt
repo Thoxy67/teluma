@@ -22,7 +22,6 @@ object History {
 
     /** the playlist on screen (an update may run before the lists are read) */
     private fun id() = Repo.playlist?.id ?: App.prefs.playlistId
-    private fun key() = "history_" + id()
 
     /** The channels of playlist [pl] an update renamed. */
     internal fun rekey(pl: Long, n: com.thoxy.teluma.data.Refile.Renames) {
@@ -43,13 +42,13 @@ object History {
         loadedFor = id
         list = ArrayList()
         val keep = System.currentTimeMillis() - App.prefs.i("hist_days", 7) * 86_400_000L
-        App.prefs.sv(key())?.split('\n')?.forEach { line ->
+        App.prefs.history(id)?.split('\n')?.forEach { line ->
             val f = line.split(SEP)
             if (f.size >= 7) (f[6].toLongOrNull() ?: 0).let { at -> if (at >= keep) list += Entry(f[0], f[1], f[2].ifEmpty { null }, f[3], f[4].toLongOrNull() ?: 0, f[5].toLongOrNull() ?: 0, at, f.getOrNull(7)?.toLongOrNull() ?: 0) }
         }
     }
 
-    private fun save() = App.prefs.setSv(key(), list.takeLast(300).joinToString("\n") { e ->
+    private fun save() = App.prefs.setHistory(id(), list.takeLast(300).joinToString("\n") { e ->
         listOf(e.ch, e.chName, e.logo ?: "", e.title.replace('\n', ' '), e.start, e.stop, e.at, e.pl).joinToString(SEP.toString())
     }.ifEmpty { null })
 

@@ -51,11 +51,7 @@ internal object LinkLab {
             "linked=${i?.reaches(p)} direct=${i?.direct(p)} proven=${proven(p)} hearsUs=${p.hearsUsAt != 0L} holds=${p.holds.map { "${it.id}:${it.pending}" }}")
     }
 
-    private fun proven(p: Link.Peer): Boolean? = runCatching {
-        val f = Link::class.java.getDeclaredField("inbox").apply { isAccessible = true }
-        val s = Link.Peer::class.java.getDeclaredField("stS").apply { isAccessible = true }
-        (f.get(Link) as LinkInbox).proven(p.id, s.get(p) as String?)
-    }.getOrNull()
+    private fun proven(p: Link.Peer): Boolean = Link.core.inbox.proven(p.id, p.stS)
 
     /** logs the iroh links and the paths as they change, against the launch */
     private fun watch() {

@@ -40,6 +40,8 @@ reachable by id through `ui_tree`; side panels (settings, options, menus) are `L
 | RemoteScreen | ui/RemoteScreen.kt | route `remote` | act key/click, ui_tree |
 | SearchScreen | ui/SearchScreen.kt | route `search` | act key/click, ui_tree |
 | TvSearchScreen | ui/SearchScreen.kt | route `search` | act key/click, ui_tree |
+| MobileSportPage | ui/SportPage.kt | ui | act key/click, ui_tree |
+| TvSportPage | ui/SportPage.kt | ui | act key/click, ui_tree |
 | SportScreen | ui/SportScreen.kt | route `sport` | act key/click, ui_tree |
 | TvSportScreen | ui/SportScreen.kt | route `sport` | act key/click, ui_tree |
 | TermsScreen | ui/TermsScreen.kt | route `terms` | act key/click, ui_tree |
@@ -79,12 +81,14 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | exportBackup | ui/FeatureActions.kt |
 | recordNow | ui/FeatureActions.kt |
 | recordWarning | ui/FeatureActions.kt |
+| removeSeries | ui/FeatureActions.kt |
 | restoreBackup | ui/FeatureActions.kt |
 | scheduleRecording | ui/FeatureActions.kt |
 | showReminder | ui/FeatureActions.kt |
 | takePicked | ui/FeatureActions.kt |
 | toggleMyList | ui/FeatureActions.kt |
 | toggleReminder | ui/FeatureActions.kt |
+| toggleSeries | ui/FeatureActions.kt |
 | withAllFiles | ui/FeatureActions.kt |
 | approvalPrompt | ui/LinkRightsUi.kt |
 | linkRightsStart | ui/LinkRightsUi.kt |
@@ -133,7 +137,19 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | partyMenu | ui/PartyUi.kt |
 | partyStart | ui/PartyUi.kt |
 | partyStop | ui/PartyUi.kt |
+| findHere | ui/PlayHere.kt |
+| boostLabel | ui/PlayerExtras.kt |
+| loadSubtitle | ui/PlayerExtras.kt |
+| searchSubtitles | ui/PlayerExtras.kt |
+| setSpeed | ui/PlayerExtras.kt |
+| shareIntroMark | ui/PlayerExtras.kt |
+| sourcesPanel | ui/PlayerExtras.kt |
+| speedLabel | ui/PlayerExtras.kt |
 | reorderPanel | ui/ReorderPanel.kt |
+| openGame | ui/SportModel.kt |
+| openTables | ui/SportModel.kt |
+| openTeam | ui/SportModel.kt |
+| watchFor | ui/SportModel.kt |
 | launchWithTv | ui/TvNow.kt |
 
 ## Side panels
@@ -153,13 +169,15 @@ Settings pages and option menus are `SidePanel`s: `act {go:'settings', params:{p
 | ui/MobileCategories.kt | 1 |
 | ui/MobileKit.kt | 1 |
 | ui/MobileNav.kt | 1 |
-| ui/MobilePlayerScreen.kt | 7 |
+| ui/MobilePlayerScreen.kt | 10 |
 | ui/MobileSections.kt | 1 |
 | ui/MobileSheets.kt | 2 |
-| ui/MobileSportScreen.kt | 2 |
+| ui/MobileSportScreen.kt | 3 |
 | ui/MobileVod.kt | 3 |
 | ui/NetSetupScreen.kt | 1 |
 | ui/PartyUi.kt | 1 |
+| ui/PlayHere.kt | 1 |
+| ui/PlayerExtras.kt | 1 |
 | ui/ReorderPanel.kt | 1 |
 | ui/SearchScreen.kt | 1 |
 | ui/Settings.kt | 7 |

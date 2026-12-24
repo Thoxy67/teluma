@@ -104,6 +104,7 @@ class LinkSettings(private val act: MainActivity) {
                 val size = com.thoxy.teluma.util.dp(if (act.isTv) 240 else 260)
                 addView(android.widget.ImageView(act).apply {
                     setImageBitmap(com.thoxy.teluma.util.Qr.bitmap(url, 8))
+                    contentDescription = s(R.string.link_qr)
                     background = M.round(0xFFFFFFFF.toInt(), 16f)
                     val pad = com.thoxy.teluma.util.dp(14); setPadding(pad, pad, pad, pad)
                 }, android.widget.LinearLayout.LayoutParams(size, size))
@@ -459,9 +460,10 @@ private const val TAKEOVER_SETTLE_MS = 2_500L
 fun MainActivity.relayGone(name: String) {
     val was = playing?.takeIf { it.via != null } ?: return
     val pos = if (was.kind == Playing.VOD) engine?.position ?: 0L else 0L
+    val length = if (was.kind == Playing.VOD) engine?.duration ?: 0L else 0L
     stopPlayback()
     confirm(getString(R.string.link_relay_ended, name), getString(R.string.relay_resume_q, was.channel?.name ?: was.title),
-        getString(R.string.relay_resume_here)) { playHere(was, pos) }
+        getString(R.string.relay_resume_here)) { playHere(was, pos, length) }
 }
 
 /** the relayed stream failed (Playback.Host.relayLost): the relay is gone, or moving (then quietly) */
@@ -474,21 +476,14 @@ internal fun MainActivity.relayLostHere(p: Playing): Boolean {
 /** this device's playlist of the account [acct] (feature/link/Link.acct), null when it has none */
 internal fun playlistOfAccount(acct: String): Long? = com.thoxy.teluma.data.Repo.active.values.firstOrNull { Link.acct(it) == acct }?.id
 
-/** [was], a stream watched through a relay, played here from this device's own playlists (at [pos] for a film) */
-private fun MainActivity.playHere(was: Playing, pos: Long) {
+/** [was], a stream watched through a relay, played here from this device's own playlists (at [pos] for a film, [length] long) */
+private fun MainActivity.playHere(was: Playing, pos: Long, length: Long) {
     val c = was.channel
     if (was.kind == Playing.LIVE && c != null) {
         play(Playing(Playing.LIVE, c.name, com.thoxy.teluma.data.Repo.liveUrl(c), channel = c, group = was.group).also { it.direct = true })
         return
     }
-    com.thoxy.teluma.App.io.execute {
-        // the very film or episode when this device has the same account, else one of the same title
-        val found = runCatching { com.thoxy.teluma.player.Playback.ownCopy(was.relayKey, was.pl, was.title) ?: Party.find(mapOf("k" to "mv", "nm" to was.title)) }.getOrNull()
-        com.thoxy.teluma.App.main.post {
-            if (found == null) { toast(getString(R.string.party_not_found, was.title)); return@post }
-            found.startMs = pos; found.direct = true; play(found)
-        }
-    }
+    findHere(was.relayKey, was.pl, was.title, was.vod, length) { found -> found.startMs = pos; found.direct = true; play(found) }
 }
 
 /**
@@ -496,6 +491,9 @@ private fun MainActivity.playHere(was: Playing, pos: Long) {
  * provider to close it), it opens it here, from its own playlists; the others follow when its status says it serves it.
  */
 private fun MainActivity.becomeRelayHere(acct: String, key: String, title: String, vod: Boolean, at: Long) {
+    // (watched through the former relay until now: its length tells the film among its namesakes)
+    val was = playing?.takeIf { vod && it.via != null }
+    val length = if (was != null) engine?.duration ?: 0L else 0L
     com.thoxy.teluma.App.main.postDelayed({
         val c = if (vod) null else com.thoxy.teluma.data.Repo.channel(key)
         if (c != null) {
@@ -503,13 +501,9 @@ private fun MainActivity.becomeRelayHere(acct: String, key: String, title: Strin
             if (top !is PlayerScreen && top !is MobilePlayerScreen) push(player())
             return@postDelayed
         }
-        com.thoxy.teluma.App.io.execute {
-            val found = runCatching { com.thoxy.teluma.player.Playback.ownCopy(key, playlistOfAccount(acct), title) ?: Party.find(mapOf("k" to "mv", "nm" to title)) }.getOrNull()
-            com.thoxy.teluma.App.main.post {
-                if (found == null) { toast(getString(R.string.party_not_found, title)); return@post }
-                found.startMs = at; found.direct = true; play(found)
-                if (top !is PlayerScreen && top !is MobilePlayerScreen) push(player())
-            }
+        findHere(key, playlistOfAccount(acct), title, was?.vod, length) { found ->
+            found.startMs = at; found.direct = true; play(found)
+            if (top !is PlayerScreen && top !is MobilePlayerScreen) push(player())
         }
     }, TAKEOVER_SETTLE_MS)
 }

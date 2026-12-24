@@ -33,8 +33,8 @@ object Repo {
     /** PIN given while "until switching to not blocked channel" is chosen: cleared when a channel that is not locked plays */
     var unlockedSwitch = false
     private val pinOn get() = App.prefs.parental && App.prefs.pin.isNotEmpty()
-    /** locked in the playlist, whatever was unlocked in this session */
-    fun lockedRaw(c: Channel) = pinOn && locked.isNotEmpty() && (hasLock(c) || flag(plOf(c), "g:" + c.group) in locked)
+    /** locked in the playlist, whatever was unlocked in this session: by itself, or by any of the groups it is in */
+    fun lockedRaw(c: Channel) = pinOn && locked.isNotEmpty() && (hasLock(c) || c.anyGroup { flag(plOf(c), "g:$it") in locked })
     fun isLocked(c: Channel) = !unlocked && !unlockedSwitch && lockedRaw(c)
     fun isLocked(g: Group) = !unlocked && !unlockedSwitch && pinOn && hasLock(g)
 
@@ -99,15 +99,15 @@ object Repo {
     /** External player for this channel: its own option, else the option of the group it is played from, else of its group; null = the global setting. */
     fun externalFor(c: Channel, from: Group?): Boolean? {
         val pl = plOf(c)
-        return Custom.external(pl, "c:" + c.key) ?: from?.let { Custom.external(pl, "g:" + it.key) } ?: Custom.external(pl, "g:" + c.group)
+        return Custom.external(pl, "c:" + c.key) ?: from?.let { Custom.external(pl, "g:" + it.key) } ?: c.groups.firstNotNullOfOrNull { Custom.external(pl, "g:$it") }
     }
 
     /** The channels of a group with the hidden ones (for "Manage visibility"). */
     fun withHidden(g: Group): List<Channel> {
         val shown = g.channels
         val extra = when (g.special) {
-            Group.ALL -> allChannels.filter { (g.pl <= 0 || it.pl == g.pl) && isHidden(it) && flag(plOf(it), "g:" + it.group) !in hidden }
-            0 -> allChannels.filter { (g.pl <= 0 || it.pl == g.pl) && it.group == g.key && isHidden(it) }
+            Group.ALL -> allChannels.filter { (g.pl <= 0 || it.pl == g.pl) && isHidden(it) && it.anyGroup { n -> flag(plOf(it), "g:$n") !in hidden } }
+            0 -> allChannels.filter { (g.pl <= 0 || it.pl == g.pl) && it.anyGroup { n -> n == g.key } && isHidden(it) }
             else -> emptyList()
         }
         if (extra.isEmpty()) return shown
@@ -181,14 +181,14 @@ object Repo {
 
     fun isFolded(header: Group) = header.pl in App.prefs.foldedPlaylists
 
-    /** The group a channel is filed under in its own playlist. */
+    /** The group a channel is filed under in its own playlist, or the first of its other ones when that one is hidden. */
     fun groupOf(c: Channel): Group? {
         val g = groups; val m = multi
         // a walk of every group per channel cost seconds where thousands of channels are looked up at once (Sport)
         val idx = groupIndex?.takeIf { it.first === g && it.second == m }?.third
             ?: HashMap<String, Group>().also { map -> for (x in g) if (x.special == 0) map.putIfAbsent(if (m) "${x.pl}|${x.key}" else x.key, x) }
                 .also { groupIndex = Triple(g, m, it) }
-        return idx[if (m) "${c.pl}|${c.group}" else c.group]
+        return c.groups.firstNotNullOfOrNull { idx[if (m) "${c.pl}|$it" else it] }
     }
     @Volatile private var groupIndex: Triple<List<Group>, Boolean, Map<String, Group>>? = null
 
@@ -216,6 +216,7 @@ object Repo {
             val pl = if (pl0 != null && pl0.isJellyfin && tv.firstOrNull()?.isJellyfin == false) tv.first() else pl0
             if (pl0 != null && pl !== pl0) App.prefs.enabledPlaylists = App.prefs.enabledPlaylists + pl0.id
             val p = App.prefs
+            kept.keys.retainAll(tv.mapTo(HashSet()) { it.id })
             val parts = tv.map { one(it) }
             val multiOn = tv.size > 1
             val g = ArrayList<Group>()
@@ -290,16 +291,34 @@ object Repo {
 
     private class Part(val list: List<Channel>, val all: List<Channel>, val hid: Set<String>, val lck: Set<String>, val names: List<String>, val groups: List<Group>)
 
+    /** The channels and guide logos of a playlist as the database holds them ([Db.dataGen] when they were read). */
+    private class Rows(val gen: Int, val channels: List<Channel>, val logos: Map<String, String>)
+    /**
+     * Kept from one load to the next: a group hidden, a sort or a name changed read every channel of every playlist
+     * again. The channels shown are copies ([Channel.fresh]) that share their texts. Given up when memory runs short.
+     */
+    private val kept = java.util.concurrent.ConcurrentHashMap<Long, java.lang.ref.SoftReference<Rows>>()
+
+    private fun rowsOf(pl: Long): Rows {
+        // taken before the rows: an update that ends meanwhile makes them old at once
+        val gen = App.db.dataGen
+        kept[pl]?.get()?.let { if (it.gen == gen) return it }
+        return Rows(gen, App.db.channels(pl), App.db.epgLogos(pl)).also { kept[pl] = java.lang.ref.SoftReference(it) }
+    }
+
     /** Channels and groups of one playlist, with what the user customised. */
     private fun one(pl: Playlist): Part {
-        val all = App.db.channels(pl.id)
+        val rows = rowsOf(pl.id)
+        val favs = App.db.favKeys(pl.id)
+        val all = rows.channels.map { r -> r.fresh().also { it.fav = it.key in favs } }
         val hid = App.db.flags(pl.id, "hide")
         val lck = App.db.flags(pl.id, "lock")
         val created = Custom.createdGroups(pl.id)
         applyCustom(pl.id, all)
-        Logos.resolve(pl.id, all)
-        val names = (all.map { it.group } + created).distinct()
-        val list = if (hid.isEmpty()) all else all.filter { "g:" + it.group !in hid && "c:" + it.key !in hid }
+        Logos.resolve(pl.id, all, rows.logos)
+        val names = groupNames(all, created)
+        // in several groups, it goes with the last of them that is hidden
+        val list = if (hid.isEmpty()) all else all.filter { c -> "c:" + c.key !in hid && c.anyGroup { "g:$it" !in hid } }
         applyCatchupSettings(pl, list)
         val recent = App.db.orderedKeys("recent", pl.id)
         val favOrder = App.db.orderedKeys("fav", pl.id)
@@ -308,6 +327,10 @@ object Repo {
         }
         return Part(list, all, hid, lck, names, g)
     }
+
+    /** The groups of [all] and those the user made, hidden ones included: those the channels are filed under first, in the playlist's order. */
+    fun groupNames(all: List<Channel>, created: List<String>): List<String> =
+        LinkedHashSet<String>().apply { for (c in all) add(c.group); for (c in all) addAll(c.also); addAll(created) }.toList()
 
     /** Playlist > Replay: type (none / auto / Xtream / Flussonic) and duration override. */
     private fun applyCatchupSettings(pl: Playlist, list: List<Channel>) {
@@ -338,10 +361,10 @@ object Repo {
             val own = names?.get(c.key)
             val base = if (clean) NameClean.clean(c.origName) else c.origName
             c.name = own ?: if (pre.isEmpty() && suf.isEmpty()) base else trimName(base, pre, suf)
-            groups?.get(c.key)?.let { c.group = it }
+            groups?.get(c.key)?.let { c.group = it; c.also = emptyList() }
             epgs?.get(c.key)?.let { c.epg = if (it == NO_GUIDE) "" else it }
             // channel options, else group options, else the playlist's tvg-shift
-            c.epgOffset = (offs?.get(c.key) ?: 0).let { if (it != 0) it else groupOffs?.get(c.group) ?: 0 }
+            c.epgOffset = (offs?.get(c.key) ?: 0).let { if (it != 0) it else groupOffs?.let { o -> c.groups.firstNotNullOfOrNull { g -> o[g] } } ?: 0 }
                 .let { if (it != 0) it else c.opts?.shiftMin ?: 0 }
         }
     }
@@ -388,7 +411,15 @@ object Repo {
         }
         out += Group(s.getString(R.string.recent), recent.mapNotNull { keyed[it] }.take(p.i("recent_count", 10)), Group.RECENT, Group.KEY_RECENT)
         val map = LinkedHashMap<String, MutableList<Channel>>()
-        for (c in list) map.getOrPut(c.group) { ArrayList() }.add(c)
+        // the groups in the order of the channels filed under them, then those that only have channels of others
+        for (c in list) if (c.also.isEmpty() || "g:${c.group}" !in hid) map.getOrPut(c.group) { ArrayList() }
+        // a channel is in each of its groups, once (some panels send it several times, one for each)
+        val there = HashSet<String>()
+        for (c in list) if (c.also.isNotEmpty()) there += c.group + "\n" + c.key
+        for (c in list) {
+            map[c.group]?.add(c)
+            for (g in c.also) if ("g:$g" !in hid && there.add(g + "\n" + c.key)) map.getOrPut(g) { ArrayList() }.add(c)
+        }
         for (g in created) if ("g:$g" !in hid) map.getOrPut(g) { ArrayList() }
         val entries = when (sort) {
             2 -> map.entries.sortedBy { (Custom.groupName(pl, it.key) ?: it.key).lowercase() }
@@ -450,10 +481,12 @@ object Repo {
     }
 
     /** An update asked for: its playlist, what it does, who is told at its end. */
-    private class Req(val pl: Playlist, val guideOnly: Boolean, val epg: Boolean, val reload: Boolean, val done: List<(Throwable?) -> Unit>, val force: Boolean = false)
+    private class Req(val pl: Playlist, val guideOnly: Boolean, val epg: Boolean, val reload: Boolean, val done: List<(Throwable?) -> Unit>, val force: Boolean = false,
+                      /** a trial playlist of the same account, whose lists are taken instead of downloaded (0: none) */
+                      val from: Long = 0)
 
     /** the updates, one at a time; asked while one runs, they wait their turn ([SyncQueue]) */
-    private val queue = SyncQueue<Req> { a, b -> Req(b.pl, a.guideOnly && b.guideOnly, a.epg || b.epg, a.reload || b.reload, a.done + b.done, a.force || b.force) }
+    private val queue = SyncQueue<Req> { a, b -> Req(b.pl, a.guideOnly && b.guideOnly, a.epg || b.epg, a.reload || b.reload, a.done + b.done, a.force || b.force, if (b.from != 0L) b.from else a.from) }
 
     private fun enqueue(r: Req) {
         if (queue.offer("${r.pl.id}/${if (r.guideOnly) "g" else "p"}", r)) start(r)
@@ -463,19 +496,25 @@ object Repo {
         busy = true
         val end = { e: Throwable? ->
             r.done.forEach { it(e) }
+            com.thoxy.teluma.feature.Journal.add("update", (if (r.guideOnly) "guide" else "playlist") + " of playlist ${r.pl.id} (type ${r.pl.type}): " + (e?.let { "${it.cause ?: it}" } ?: "done"))
+            // the series to record: their airings as the guide has them now
+            if (e == null) com.thoxy.teluma.feature.SeriesRules.plan()
             // the next one waiting, if any
             val next = queue.done()
             if (next == null) busy = false else start(next.second)
         }
         // what is asked for a playlist deleted meanwhile is answered at once
-        if (r.guideOnly) runEpgOnly(r.pl, r.force, end) else runSync(r.pl, r.epg, r.reload, end)
+        if (r.guideOnly) runEpgOnly(r.pl, r.force, end) else runSync(r.pl, r.epg, r.reload, r.from, end)
     }
 
-    /** Downloads the playlist (channels + VOD) then its EPG. Runs in the background, after the update running if one is. */
-    /** [reload]: the lists in memory are read again afterwards (false for a refresh in the background, nothing shown). */
-    fun sync(pl: Playlist, epg: Boolean = true, reload: Boolean = true, onDone: ((Throwable?) -> Unit)? = null) {
+    /**
+     * Downloads the playlist (channels + VOD) then its EPG. Runs in the background, after the update running if one is.
+     * [reload]: the lists in memory are read again afterwards (false for a refresh in the background, nothing shown).
+     * [from]: a playlist just downloaded to try the same account: its lists are moved here, nothing is downloaded twice.
+     */
+    fun sync(pl: Playlist, epg: Boolean = true, reload: Boolean = true, from: Long = 0, onDone: ((Throwable?) -> Unit)? = null) {
         if (pl.isJellyfin) { syncJellyfin(pl, onDone); return }
-        enqueue(Req(pl, false, epg, reload, listOfNotNull(onDone)))
+        enqueue(Req(pl, false, epg, reload, listOfNotNull(onDone), from = from))
     }
 
     /**
@@ -490,7 +529,7 @@ object Repo {
         try { return com.thoxy.teluma.util.Http.syncing(com.thoxy.teluma.util.Http.uaFor(pl)) { f() } } finally { android.os.Process.setThreadPriority(before) }
     }
 
-    private fun runSync(pl: Playlist, epg: Boolean, reload: Boolean, onDone: (Throwable?) -> Unit) {
+    private fun runSync(pl: Playlist, epg: Boolean, reload: Boolean, from: Long, onDone: (Throwable?) -> Unit) {
         App.sync.execute {
             var err: Throwable? = null
             // the lists were read again after the playlist step, and the guide step changed nothing they show
@@ -499,7 +538,7 @@ object Repo {
             try {
                 // every request of this update goes with this playlist's user agent, whatever playlist is on screen
                 quietly(pl) {
-                    syncPlaylist(pl)
+                    if (from == 0L || !takeFrom(pl, from)) syncPlaylist(pl)
                     if (reload) { App.main.post { if (shown(pl.id)) load(playlist?.id ?: pl.id) }; reloaded = true }
                     if (epg) guideChanged = syncEpg(pl)
                     Unit
@@ -594,6 +633,39 @@ object Repo {
     /** The download brought no channel while the playlist had some: nothing was replaced. */
     private class EmptyList : java.io.IOException("the update brought no channel: the last list is kept")
 
+    /**
+     * The lists of playlist [from] become those of [pl], the same account ([sync]); false when they cannot (not the same
+     * account, a section missing that [pl] has): [pl] is then downloaded.
+     */
+    private fun takeFrom(pl: Playlist, from: Long): Boolean {
+        val t = App.db.playlists().firstOrNull { it.id == from } ?: return false
+        if (pl.isJellyfin || t.type != pl.type || t.url != pl.url || t.user != pl.user || t.pass != pl.pass || t.opts != pl.opts) return false
+        val new = App.db.counts(from); val old = App.db.counts(pl.id)
+        if (pl.withLive && !SyncGuard.mayReplace(new.first, old.first)) return false
+        if (pl.withVod && !(SyncGuard.mayReplace(new.second, old.second) && SyncGuard.mayReplace(new.third, old.third))) return false
+        // a portal's club too big for one download: the categories that came, the others at the next updates
+        val next = App.prefs.plStr(from, "st_vod_at")
+        val part = if (next.isEmpty()) null else PartialVod(next, emptyMap(), listOf(Vod.MOVIE, Vod.SERIES).associateWith { k -> App.db.vodGroups(from, k).mapTo(HashSet()) { it.first } })
+        val w = App.db.Writer(pl.id, Triple(pl.type, pl.url, pl.user))
+        try {
+            w.begin()
+            w.take(from)
+            w.commit(live = pl.withLive, movies = pl.withVod, series = pl.withVod, dropLive = !pl.withLive, dropVod = !pl.withVod, part = part)
+        } catch (e: Throwable) { w.abort(); throw e }
+        App.prefs.takeLearnt(from, pl.id)
+        if (pl.type == Playlist.TYPE_M3U) App.prefs.validators(m3uKey(t)).let { (etag, lastMod) -> App.prefs.setValidators(m3uKey(pl), etag, lastMod) }
+        lockFromPlaylist(pl, App.prefs.plStr(from, "pl_locked").split('\n').filter { it.isNotEmpty() })
+        pl.info = t.info
+        pl.epgAuto = if (App.prefs.plBool(pl.id, "no_auto_epg", false)) "" else t.epgAuto
+        pl.updated = t.updated
+        if (!App.db.playlistSynced(pl)) throw SyncGuard.Gone()
+        hideNewGroups(pl)
+        return true
+    }
+
+    /** the name the validators of an M3U download are kept under */
+    private fun m3uKey(pl: Playlist) = "m3u|${pl.id}|${pl.url}|${pl.opts}"
+
     private fun syncPlaylist(pl: Playlist) {
         val s = App.app
         if (!pl.isJellyfin) setStatus(s.getString(R.string.updating_playlist, pl.name))
@@ -666,44 +738,65 @@ object Repo {
                 pl.epgAuto = x.epgUrl
             } else {
                 // asked conditionally: a list the server says has not changed is neither downloaded nor written again
-                val vkey = "m3u|${pl.id}|${pl.url}|${pl.opts}"
+                val vkey = m3uKey(pl)
                 val had = oldLive + oldMovies + oldSeries > 0
                 val (etag, lastMod) = if (had) App.prefs.validators(vkey) else null to null
-                val f = com.thoxy.teluma.util.Http.ifChanged(pl.url, etag, lastMod)
-                val body = f.body
-                if (body == null) {
-                    android.util.Log.i("Teluma", "playlist ${pl.id}: not modified")
-                    m3uLimit(pl)
-                    pl.updated = System.currentTimeMillis()
-                    App.db.playlistSynced(pl)
-                    return
+                var got: Pair<com.thoxy.teluma.util.Http.Fetched, M3u.Result>? = null
+                // the films came whole (only the panel's answer may bring the channels without them)
+                var films = true
+                try {
+                    val f = com.thoxy.teluma.util.Http.ifChanged(pl.url, etag, lastMod)
+                    val body = f.body
+                    if (body == null) {
+                        android.util.Log.i("Teluma", "playlist ${pl.id}: not modified")
+                        App.prefs.plPut(pl.id, "get_fail", 0)
+                        m3uLimit(pl)
+                        pl.updated = System.currentTimeMillis()
+                        App.db.playlistSynced(pl)
+                        return
+                    }
+                    w.begin()
+                    // a VOD playlist (no TV channels) keeps every entry as a movie
+                    w.vodOnly = !pl.withLive && pl.withVod
+                    w.skipVod = !pl.withVod
+                    w.skipLive = !pl.withLive && !w.vodOnly
+                    w.episodesAsMovies = !M3U_SERIES
+                    // relative addresses are read against where the list was served from (after its redirects: LIST-11)
+                    val r = body.use { M3u.parse(it, w, pl.url, pl.name, landed = f.url) }
+                    if (!w.skipLive) liveOk()
+                    // nothing at all in a list that had something: an empty or foreign answer; or a list that ends on an
+                    // entry without its address (cut short by the server)
+                    if (w.channels + w.vods == 0 && had) throw EmptyList()
+                    if (r.cut && had) throw EmptyList()
+                    // numbers on some channels only: the playlist order stays the file's
+                    if (r.chnoPartial && !w.skipLive) w.fileOrder()
+                    got = f to r
+                    App.prefs.plPut(pl.id, "get_fail", 0)
+                } catch (t: Exception) {
+                    films = fromPanel(pl, w, had) ?: throw t
+                    android.util.Log.w("Teluma", "playlist ${pl.id}: its address fails ($t), read from the panel")
+                    liveOk()
                 }
-                w.begin()
-                // a VOD playlist (no TV channels) keeps every entry as a movie
-                w.vodOnly = !pl.withLive && pl.withVod
-                w.skipVod = !pl.withVod
-                w.skipLive = !pl.withLive && !w.vodOnly
-                w.episodesAsMovies = !M3U_SERIES
-                // relative addresses are read against where the list was served from (after its redirects: LIST-11)
-                val r = body.use { M3u.parse(it, w, pl.url, pl.name, landed = f.url) }
-                if (!w.skipLive) liveOk()
-                // nothing at all in a list that had something: an empty or foreign answer; or a list that ends on an
-                // entry without its address (cut short by the server)
-                if (w.channels + w.vods == 0 && had) throw EmptyList()
-                if (r.cut && had) throw EmptyList()
-                // numbers on some channels only: the playlist order stays the file's
-                if (r.chnoPartial && !w.skipLive) w.fileOrder()
-                val moviesOk = pl.withVod && may("movies", w.movies, oldMovies)
+                val moviesOk = pl.withVod && films && may("movies", w.movies, oldMovies)
                 val seriesOk = pl.withVod && may("series", w.series, oldSeries)
                 w.commit(live = pl.withLive, movies = moviesOk, series = seriesOk, dropLive = !pl.withLive, dropVod = !pl.withVod)
-                // a part refused: the same file must be read again next time (no "not modified")
-                if (moviesOk == pl.withVod && seriesOk == pl.withVod) App.prefs.setValidators(vkey, f.etag, f.lastModified)
-                // the assistant's guide step decides the guide of the playlists it adds (the address offered there is url-tvg)
-                pl.epgAuto = if (App.prefs.plBool(pl.id, "no_auto_epg", false)) "" else r.epgUrl
-                App.prefs.plPut(pl.id, "url_tvg", r.epgUrl)
-                lockFromPlaylist(pl, r.locked)
-                pl.info = s.getString(R.string.count_info, r.channels, r.vods)
-                m3uLimit(pl)
+                val ownGuide = App.prefs.plBool(pl.id, "no_auto_epg", false)
+                if (got != null) {
+                    val (f, r) = got
+                    // a part refused: the same file must be read again next time (no "not modified")
+                    if (moviesOk == pl.withVod && seriesOk == pl.withVod) App.prefs.setValidators(vkey, f.etag, f.lastModified)
+                    // the assistant's guide step decides the guide of the playlists it adds (the address offered there is url-tvg)
+                    pl.epgAuto = if (ownGuide) "" else r.epgUrl
+                    App.prefs.plPut(pl.id, "url_tvg", r.epgUrl)
+                    lockFromPlaylist(pl, r.locked)
+                    pl.info = s.getString(R.string.count_info, r.channels, r.vods)
+                    m3uLimit(pl)
+                } else {
+                    // the list is read whole once it answers again; its guide address stays (a new playlist takes the panel's)
+                    App.prefs.setValidators(vkey, null, null)
+                    if (pl.epgAuto.isEmpty() && !ownGuide) pl.epgAuto = XtreamDetect.parse(pl.url)?.let { Xtream(it.server, it.user, it.pass).epgUrl }.orEmpty()
+                    pl.info = s.getString(R.string.count_info, w.channels, w.vods)
+                }
             }
         } catch (t: Throwable) {
             w.abort()
@@ -717,6 +810,46 @@ object Repo {
     }
 
     /**
+     * The address of an M3U list fails: when it names an Xtream account that its panel still accepts, the panel's own
+     * lists are written instead for this update, as the M3U list would give them ([PanelList]). Only the second time in a
+     * row for a list there is already (a provider restarting is not worth it). Null: not done; else whether the films came too.
+     */
+    private fun fromPanel(pl: Playlist, w: Db.Writer, had: Boolean): Boolean? {
+        if (!pl.withLive) return null
+        val fails = App.prefs.plInt(pl.id, "get_fail", 0) + 1
+        App.prefs.plPut(pl.id, "get_fail", fails)
+        if (had && fails < 2) return null
+        val a = XtreamDetect.parse(pl.url) ?: return null
+        val login = XtreamDetect.login(pl.url) ?: return null
+        val x = Xtream(a.server, a.user, a.pass, format = a.output ?: "ts")
+        try {
+            w.begin()
+            w.skipLive = false; w.skipVod = !pl.withVod
+            val rows = ArrayList<Xtream.LiveRow>()
+            x.live(App.db.channelGroups(pl.id).size) { rows += it }
+            for ((i, r) in PanelList.channels(rows, App.db.channels(pl.id), x::liveUrl).withIndex()) {
+                val l = r.live; val k = r.known
+                w.channel(i + 1, l.name, l.logo, l.group, r.url, l.epg, k?.catchup ?: l.catchup, k?.catchupDays?.takeIf { it > 0 } ?: l.catchupDays, k?.catchupSrc,
+                    null, r.key, k?.opts?.encode(), k?.tvgName ?: l.name)
+            }
+        } catch (e: Exception) { android.util.Log.w("Teluma", "playlist ${pl.id}: the panel fails too: $e"); return null }
+        learnt(pl, login)
+        if (!pl.withVod) return true
+        return try {
+            val sample = App.db.filmSample(pl.id)
+            x.syncMovies(w, App.db.vodGroups(pl.id, Vod.MOVIE).size) { sid, ext -> PanelList.film(sample, sid, ext) ?: x.movieUrl(sid, ext) }
+            w.keepEpisodes()
+            true
+        } catch (e: Exception) { android.util.Log.w("Teluma", "playlist ${pl.id}: the panel's films: $e"); false }
+    }
+
+    /** What the login answer of an account says of it: how many streams it may play at once, the time zone of its archive. */
+    private fun learnt(pl: Playlist, login: String?) {
+        Connections.store(pl.id, login?.let { XtreamDetect.limitOf(it) })
+        login?.let { XtreamDetect.zoneOf(it) }?.let { App.prefs.plPut(pl.id, "xt_tz", it) }
+    }
+
+    /**
      * An M3U address of an Xtream account (get.php?username=…, /playlist/U/P): the account's connection limit, and the
      * time zone its archive addresses are written in, are asked of its panel (at most once a day; silent when it fails:
      * what was known stays).
@@ -726,9 +859,7 @@ object Repo {
         val at = App.prefs.plStr(pl.id, "mc_at").toLongOrNull() ?: 0L
         if (now - at in 0 until 86_400_000L) return
         App.prefs.plPut(pl.id, "mc_at", now.toString())
-        val login = XtreamDetect.login(pl.url)
-        Connections.store(pl.id, login?.let { XtreamDetect.limitOf(it) })
-        login?.let { XtreamDetect.zoneOf(it) }?.let { App.prefs.plPut(pl.id, "xt_tz", it) }
+        learnt(pl, XtreamDetect.login(pl.url))
     }
 
     /**

@@ -8,19 +8,20 @@ import android.graphics.RectF
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.View
 import android.widget.OverScroller
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
 /** Poster wall for movies and series, drawn in one view (thousands of items scroll smoothly). */
-class PosterGrid(ctx: Context) : View(ctx) {
+class PosterGrid(ctx: Context) : DrawnView(ctx) {
     class Item(val title: String, val img: String?, val sub: String? = null, val progress: Float = 0f, val tag: Any? = null,
                /** a word on the poster ("New episodes") */
                val badge: String? = null)
@@ -109,7 +110,7 @@ class PosterGrid(ctx: Context) : View(ctx) {
                 dst.set(sx, sy0, sx + sw, sy0 + sh)
                 r.set(left, top, left + iw, top + pH)
                 c.save(); c.clipRect(r)
-                c.drawBitmap(b, dst, r, bmp)
+                c.picture(b, dst, r, bmp)
                 c.restore()
             } else {
                 c.textAt(it.title, left + dpf(8f), top + pH / 2f, tPh, iw - dpf(16f))

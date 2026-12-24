@@ -47,6 +47,31 @@ class GuardTest {
         assertTrue(Mask.isSecretKey("stalker_pass"))
     }
 
+    /** The network mode (SEC-12): whatever a command answers, and whatever it calls it. */
+    @Test fun nothingSecretGoesOverTheNetwork() {
+        val had = Bridge.secrets
+        try {
+            Bridge.secrets = { listOf("s3cr3tpw", "bob77", "p&w=d1", "abc", "") }
+            Bridge.command("test.leak", "") { _ -> linkedMapOf("x" to "login bob77 / s3cr3tpw", "url" to "see http://h/live/u1/p1/3.ts now", "rows" to listOf(listOf("p%26w%3Dd1", 3)),
+                "password" to "other", "n" to 5, "ok" to "abcdef") }
+            Bridge.command("files", "") { _ -> "everything" }
+            val req = """{"cmd":"test.leak","args":{"reveal":true}}"""
+            val net = Bridge.handle(req, trusted = false)
+            for (s in listOf("bob77", "s3cr3tpw", "/u1/", "p1", "p%26w%3Dd1", "other")) assertFalse("$s in $net", s in net)
+            // (a secret of three letters would hide half the words)
+            assertTrue(net, "\"abcdef\"" in net && "\"n\":5" in net)
+            assertTrue("bob77" in Bridge.handle(req, trusted = true))
+            // the same in a batch and in JSON-RPC, and in what an error says
+            assertFalse("bob77" in Bridge.handle("[$req]", trusted = false))
+            assertFalse("bob77" in Bridge.handle("""{"jsonrpc":"2.0","id":1,"method":"test.leak","params":{}}""", trusted = false))
+            Bridge.command("test.fail", "") { _ -> throw Bridge.Fail("x", "no answer for bob77") }
+            assertFalse("bob77" in Bridge.handle("""{"cmd":"test.fail"}""", trusted = false))
+            // what reads the storage as it is stays with adb
+            assertTrue("adb_only" in Bridge.handle("""{"cmd":"files"}""", trusted = false))
+            assertTrue("everything" in Bridge.handle("""{"cmd":"files"}""", trusted = true))
+        } finally { Bridge.secrets = had; Bridge.commands.remove("test.leak"); Bridge.commands.remove("test.fail"); Bridge.commands.remove("files") }
+    }
+
     @Test fun token() {
         val t = Auth.newToken()
         assertEquals(36, t.length); assertNotEquals(t, Auth.newToken())

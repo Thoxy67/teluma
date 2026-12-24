@@ -23,6 +23,9 @@ import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.fromStart
+import com.thoxy.teluma.util.picture
+import com.thoxy.teluma.util.place
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
@@ -104,7 +107,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         val s = minOf(w / b.width, h / b.height)
         val bw = b.width * s; val bh = b.height * s
         dst.set((l + (w - bw) / 2).toInt(), (t + (h - bh) / 2).toInt(), (l + (w + bw) / 2).toInt(), (t + (h + bh) / 2).toInt())
-        c.drawBitmap(b, null, dst, bmp)
+        c.picture(b, null, dst, bmp)
     }
 
     init {
@@ -266,6 +269,14 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
             }
         }
 
+        // for a screen reader: what the icons and the colours of the rows say
+        groups.headingOf = { i -> shownGroups.getOrNull(i)?.isHeader == true }
+        groups.selectedOf = { i -> shownGroups.getOrNull(i).let { it != null && it.key == group?.key } }
+        chans.stateOf = { i -> shown.getOrNull(i)?.let { channelState(act, it) } }
+        chans.selectedOf = { i -> shown.getOrNull(i).let { it != null && it.key == playKey } }
+        progs.labelOf = { i -> progList.getOrNull(i)?.let { spoken(Time.hm(it.start), it.title) } }
+        progs.stateOf = { i -> progList.getOrNull(i)?.let { p -> progChannel?.let { programState(act, it, p) } } }
+
         popup.onClose = { popup.close(); progs.requestFocus() }
         addView(groups); addView(chans); addView(progs); addView(days); addView(desc); addView(popup.view)
     }
@@ -286,24 +297,27 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         val w = r - l; val h = b - t
         fun off(v: View) = v.layout(-v.measuredWidth - 10, 0, -10, v.measuredHeight)
         when (state) {
-            GROUPS -> { groups.layout(0, 0, groupsW, h); chans.layout(groupsW, headH, groupsW + colW, h); off(progs); off(days) }
-            CH -> { off(groups); chans.layout(0, headH, colW, h); progs.layout(colW - dp(4), progTop, colW - dp(4) + dp(264), h); off(days) }
-            PR, DAYS -> { off(groups); off(chans); progs.layout(0, progTop, progW, h); days.layout(progW - dp(1), 0, progW - dp(1) + daysW, h) }
+            GROUPS -> { groups.place(w, 0, 0, groupsW, h); chans.place(w, groupsW, headH, groupsW + colW, h); off(progs); off(days) }
+            CH -> { off(groups); chans.place(w, 0, headH, colW, h); progs.place(w, colW - dp(4), progTop, colW - dp(4) + dp(264), h); off(days) }
+            PR, DAYS -> { off(groups); off(chans); progs.place(w, 0, progTop, progW, h); days.place(w, progW - dp(1), 0, progW - dp(1) + daysW, h) }
             else -> { off(groups); off(chans); off(progs); off(days) }
         }
         if (desc.isOpen) {
             // preview mode: under the picture box (368 x 207 dp, 20 dp from the right, 36 dp from the top)
             val right = w - dp(if (preview) 20 else 24); val top = dp(if (preview) 263 else 24)
-            desc.layout(right - desc.measuredWidth, top, right, top + desc.measuredHeight)
+            desc.place(w, right - desc.measuredWidth, top, right, top + desc.measuredHeight)
         }
         val pv = popup.view
-        if (popup.isOpen) pv.layout(dp(64), dp(60), dp(64) + pv.measuredWidth, dp(60) + pv.measuredHeight)
+        if (popup.isOpen) pv.place(w, dp(64), dp(60), dp(64) + pv.measuredWidth, dp(60) + pv.measuredHeight)
     }
 
     /** No focus search between the columns: every move is decided here. */
     override fun focusSearch(focused: View?, direction: Int): View? = focused
 
-    override fun onDraw(c: Canvas) {
+    override fun onDraw(c: Canvas) = c.fromStart(width.toFloat()) { columns(c) }
+
+    /** what lies under the lists: the backgrounds and the headings of the columns */
+    private fun columns(c: Canvas) {
         val h = height.toFloat()
         if (preview) {
             // the picture plays under this view: the box at the top right stays clear (rounded corners)
@@ -517,6 +531,8 @@ fun programEntries(act: MainActivity, c: Channel, p: Program, g: Group?, short: 
     } else if (!past && !short) items += e(R.string.g_external) { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c), channel = c) }
     if (future) items += e(R.string.g_record) { act.scheduleRecording(c, p) }
     else if (!past) items += e(R.string.g_record) { act.recordNow(c, p) }
+    // Teluma addition: its coming airings too, whenever this one airs or aired
+    items += e(if (com.thoxy.teluma.feature.SeriesRules.ruleFor(c, p.title) == null) R.string.rec_series else R.string.rec_series_stop) { act.toggleSeries(c, p) }
     if (customRec != null) items += e(R.string.g_custom_rec, customRec)
     val entry = com.thoxy.teluma.feature.MyList.entryOf(c, p)
     items += e(R.string.v_add_mylist) { act.toggleMyList(entry) }

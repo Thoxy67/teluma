@@ -27,9 +27,10 @@ import com.thoxy.teluma.player.Playing
 import com.thoxy.teluma.ui.MainActivity
 
 /**
- * What plays, seen from outside the app on phones and tablets (Teluma addition): a framework [MediaSession] (lock
- * screen, headset and Bluetooth buttons, the system's media controls), the media notification of [PlaybackService],
- * the buttons of the picture-in-picture window, audio focus and "headphones unplugged". Nothing of this runs on TV.
+ * What plays, seen from outside the app (Teluma addition): a framework [MediaSession] (lock screen, headset and
+ * Bluetooth buttons, a TV's voice assistant and "now playing" card, the system's media controls) and audio focus; on
+ * phones and tablets also the media notification of [PlaybackService], the buttons of the picture-in-picture window
+ * and "headphones unplugged".
  *
  * The engines say nothing when they pause or resume (the screens call them directly): a one-second look while
  * something plays keeps all of it in step, and only a change is sent to the system.
@@ -68,6 +69,8 @@ class MediaControls(private val act: MainActivity) {
     // ---- commands (session, notification, picture-in-picture buttons)
 
     fun command(a: String) {
+        // "Still watching?" waits for an answer: play goes on with the next episode, pause and stop do not
+        if (question != null) { answer(a != STOP && a != PAUSE); return }
         val e = act.engine
         when (a) {
             PLAY_PAUSE -> if (e?.isPlaying == true) pause() else play()
@@ -83,12 +86,34 @@ class MediaControls(private val act: MainActivity) {
     }
 
     private fun play() {
-        val e = act.engine ?: return
+        if (act.engine == null) return
         resumeOnGain = false
-        if (requestFocus()) e.resume()
+        if (requestFocus() || act.isTv) act.resumePlayback()
     }
 
-    private fun pause() { resumeOnGain = false; act.engine?.pause() }
+    // ---- "Still watching?" while the app is not in front (sound in the background, picture-in-picture)
+
+    /** the question waiting in the notification and the session; the app shows its dialog when it comes back in front */
+    private var question: ((Boolean) -> Unit)? = null
+    private val unanswered = Runnable { answer(false) }
+
+    fun ask(waitMs: Long, answer: (Boolean) -> Unit) {
+        question = answer
+        App.main.removeCallbacks(unanswered); App.main.postDelayed(unanswered, waitMs)
+        sync(true)
+    }
+
+    fun answer(go: Boolean) {
+        val q = takeQuestion() ?: return
+        q(go)
+        if (!go && !act.isStartedNow) act.freeEngine()
+        sync(true)
+    }
+
+    /** The question, to be asked otherwise from here on. */
+    fun takeQuestion(): ((Boolean) -> Unit)? { App.main.removeCallbacks(unanswered); return question.also { question = null } }
+
+    private fun pause() { resumeOnGain = false; act.pausePlayback() }
 
     /** Stop of the notification: nothing plays any more, the player closes, the service and the notification go. */
     fun stopAll() {
@@ -142,14 +167,16 @@ class MediaControls(private val act: MainActivity) {
     /** paused by a short loss of focus (a call, a voice assistant): plays on when the focus comes back */
     private var resumeOnGain = false
     private var duckedFrom = -1f
+    /** when the system last said no; asked again a while later only */
+    private var refusedAt = -FOCUS_AGAIN_MS
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { f ->
         val e = act.engine
         when (f) {
-            AudioManager.AUDIOFOCUS_LOSS -> { hasFocus = false; resumeOnGain = false; unduck(); e?.pause() }
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (e?.isPlaying == true) { resumeOnGain = true; e.pause() }
+            AudioManager.AUDIOFOCUS_LOSS -> { hasFocus = false; resumeOnGain = false; unduck(); act.pausePlayback() }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (e?.isPlaying == true) { resumeOnGain = true; act.pausePlayback() }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> if (e != null && duckedFrom < 0) { duckedFrom = e.volume; e.volume = duckedFrom * 0.25f }
-            AudioManager.AUDIOFOCUS_GAIN -> { hasFocus = true; unduck(); if (resumeOnGain) { resumeOnGain = false; e?.resume() } }
+            AudioManager.AUDIOFOCUS_GAIN -> { hasFocus = true; unduck(); if (resumeOnGain) { resumeOnGain = false; act.resumePlayback() } }
         }
         sync(true)
     }
@@ -164,6 +191,7 @@ class MediaControls(private val act: MainActivity) {
             .setOnAudioFocusChangeListener(focusListener, App.main)
             .build().also { focusReq = it }
         hasFocus = am.requestAudioFocus(r) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!hasFocus) refusedAt = SystemClock.elapsedRealtime()
         return hasFocus
     }
 
@@ -191,14 +219,15 @@ class MediaControls(private val act: MainActivity) {
     /** Something changed (or may have): the session, the notification and the picture-in-picture buttons follow. */
     fun sync(force: Boolean = false) {
         act.keepAwake()
-        if (act.isTv) { if (active) deactivate(); return }
         val p = act.playing
-        if (p == null) { if (active) deactivate(); return }
+        if (p == null) { if (question != null && active) publishQuestion() else if (active) deactivate(); return }
         if (!active) activate()
         val e = act.engine
         val wants = e?.isPlaying == true
         if (foreground) PlaybackService.hold(wants)
-        if (wants && !hasFocus && !requestFocus()) e?.pause()
+        // a phone in a call stays silent; a TV plays on: what is on its screen is what is being watched, and some boxes
+        // have a system app that never gives the focus back
+        if (wants && !hasFocus) { if (!act.isTv) { if (!requestFocus()) e?.pause() } else if (SystemClock.elapsedRealtime() - refusedAt > FOCUS_AGAIN_MS) requestFocus() }
         val st = when {
             e?.isPlaying != true -> PlaybackState.STATE_PAUSED
             act.buffering || act.error != null && !act.errorFinal -> PlaybackState.STATE_BUFFERING
@@ -223,11 +252,24 @@ class MediaControls(private val act: MainActivity) {
     private fun activate() {
         active = true
         session.isActive = true
-        try {
+        if (!act.isTv) try {
             if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), Context.RECEIVER_NOT_EXPORTED)
             else act.registerReceiver(noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
         } catch (_: Throwable) {}
         App.main.removeCallbacks(ticker); App.main.postDelayed(ticker, 1000)
+    }
+
+    private fun publishQuestion() {
+        if (lastKey == ASKING) return
+        lastKey = ASKING
+        if (foreground) PlaybackService.hold(false)
+        session.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP)
+            .setState(PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
+            .addCustomAction(PlaybackState.CustomAction.Builder(STOP, act.getString(R.string.p_still_stop), R.drawable.ic_stop).build()).build())
+        session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, act.getString(R.string.p_still_q))
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, act.getString(R.string.p_still_sub)).build())
+        if (foreground) try { nm?.notify(NOTIFICATION_ID, notification()) } catch (_: Throwable) {}
+        act.updatePip()
     }
 
     private fun deactivate() {
@@ -243,6 +285,7 @@ class MediaControls(private val act: MainActivity) {
 
     /** The activity is gone: everything is let go. */
     fun release() {
+        takeQuestion()
         if (active) deactivate()
         stopService()
         if (sessionMade) session.release()
@@ -296,6 +339,7 @@ class MediaControls(private val act: MainActivity) {
 
     /** Play / pause between previous / next channel (live), or between 10 s back / forward (film, catch-up). */
     fun pipActions(): List<RemoteAction> {
+        if (question != null) return listOf(remote(R.drawable.ic_play, act.getString(R.string.p_still_continue), PLAY), remote(R.drawable.ic_stop, act.getString(R.string.p_still_stop), STOP))
         val p = act.playing ?: return emptyList()
         val on = act.engine?.isPlaying == true
         val pp = remote(if (on) R.drawable.ic_pause else R.drawable.ic_play, act.getString(if (on) R.string.ctl_pause else R.string.ctl_play), PLAY_PAUSE)
@@ -307,7 +351,7 @@ class MediaControls(private val act: MainActivity) {
     }
 
     /** a short key of [pipActions]: the window's buttons are only sent again when it changes */
-    fun pipKey(): String = act.playing?.let { "${it.kind == Playing.LIVE}|${act.engine?.isPlaying == true}" } ?: ""
+    fun pipKey(): String = if (question != null) ASKING else act.playing?.let { "${it.kind == Playing.LIVE}|${act.engine?.isPlaying == true}" } ?: ""
 
     private fun remote(icon: Int, title: String, a: String) =
         RemoteAction(Icon.createWithResource(act, icon), title, title, actionIntent(act, a))
@@ -331,11 +375,13 @@ class MediaControls(private val act: MainActivity) {
     fun notification(): Notification {
         channel(act)
         val p = act.playing
-        val (title, sub) = p?.let { texts(it) } ?: (act.getString(R.string.app_name) to null)
+        val asking = question != null
+        val (title, sub) = if (asking) act.getString(R.string.p_still_q) to act.getString(R.string.p_still_sub) else p?.let { texts(it) } ?: (act.getString(R.string.app_name) to null)
         val on = act.engine?.isPlaying == true
         fun action(icon: Int, label: String, a: String) = Notification.Action.Builder(Icon.createWithResource(act, icon), label, actionIntent(act, a)).build()
         val pp = action(if (on) R.drawable.ic_pause else R.drawable.ic_play, act.getString(if (on) R.string.ctl_pause else R.string.ctl_play), PLAY_PAUSE)
-        val actions = if (p?.kind == Playing.LIVE) listOf(
+        val actions = if (asking) listOf(action(R.drawable.ic_play, act.getString(R.string.p_still_continue), PLAY))
+        else if (p?.kind == Playing.LIVE) listOf(
             action(R.drawable.ic_prev, act.getString(R.string.km_a_prev_ch), PREV), pp, action(R.drawable.ic_next, act.getString(R.string.km_a_next_ch), NEXT))
         else listOf(
             action(R.drawable.ic_replay10, act.getString(R.string.m_rewind, SEEK_MS / 1000), REW), pp,
@@ -348,9 +394,9 @@ class MediaControls(private val act: MainActivity) {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setShowWhen(false).setOngoing(true)
-            .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0, 1, 2))
+            .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).apply { if (asking) setShowActionsInCompactView(0, 1) else setShowActionsInCompactView(0, 1, 2) })
         for (a in actions) b.addAction(a)
-        b.addAction(action(R.drawable.ic_stop, act.getString(R.string.v_stop), STOP))
+        b.addAction(action(R.drawable.ic_stop, act.getString(if (asking) R.string.p_still_stop else R.string.v_stop), STOP))
         return b.build()
     }
 
@@ -359,6 +405,9 @@ class MediaControls(private val act: MainActivity) {
         const val CHANNEL = "playback"
         const val SEEK_MS = 10_000L
         private const val ART_PX = 320
+        /** a refused focus is asked for again after this long (TV) */
+        private const val FOCUS_AGAIN_MS = 60_000L
+        private const val ASKING = "asking"
         const val PLAY_PAUSE = "com.thoxy.teluma.media.PLAY_PAUSE"
         const val PLAY = "com.thoxy.teluma.media.PLAY"
         const val PAUSE = "com.thoxy.teluma.media.PAUSE"

@@ -1,5 +1,6 @@
 package com.thoxy.teluma
 
+import com.thoxy.teluma.data.Also
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Vod
@@ -72,6 +73,23 @@ class UiLogicTest {
         assertTrue(SearchQuery.hiddenVod(vod(Vod.MOVIE), setOf("vg0:Adults")))
         assertFalse(SearchQuery.hiddenVod(vod(Vod.SERIES), setOf("vg0:Adults")))
         assertTrue(SearchQuery.hiddenVod(vod(Vod.SERIES), setOf("vg1:Adults")))
+        // in another category too, which is shown
+        val both = Vod(1, Vod.MOVIE, "Dune", null, "Adults", null, "1", null, null, null, null, 0, 0, listOf("SF"))
+        assertFalse(SearchQuery.hiddenVod(both, setOf("vg0:Adults")))
+        assertTrue(SearchQuery.hiddenVod(both, setOf("vg0:Adults", "vg0:SF")))
+    }
+
+    @Test fun aChannelInSeveralGroups() {
+        val c = channel("k", 1).also { it.also = listOf("Sport", "HD") }
+        assertEquals(listOf("News", "Sport", "HD"), c.groups)
+        assertTrue(c.anyGroup { it == "HD" }); assertTrue(c.anyGroup { it == "News" }); assertFalse(c.anyGroup { it == "UK" })
+        // moved by hand: the channel read again is where the playlist has it
+        val again = c.fresh()
+        c.group = "Mine"; c.also = emptyList(); c.name = "1"
+        assertEquals(listOf("News", "Sport", "HD"), again.groups); assertEquals("One", again.name); assertTrue(again.same(c))
+        assertEquals(listOf("Mine"), c.groups)
+        assertNull(Also.pack(emptyList())); assertEquals(emptyList<String>(), Also.unpack(null))
+        assertEquals(listOf("A, B", "C|D"), Also.unpack(Also.pack(listOf("A, B", "C|D"))))
     }
 
     @Test fun sameChannelOfTheSamePlaylist() {

@@ -9,7 +9,8 @@ import org.junit.Test
 
 /** 1.3's limits: a hand-set limit kept, "0 = not set" and a provider's "0" dropped, done once. */
 class LimitMigrationTest {
-    private class Mem(val m: HashMap<String, Any?> = HashMap()) : SharedPreferences {
+    /** a preference file in memory */
+    internal class Mem(val m: HashMap<String, Any?> = HashMap()) : SharedPreferences {
         override fun getAll(): MutableMap<String, *> = HashMap(m)
         override fun getString(k: String?, d: String?) = m[k] as? String ?: d
         override fun getStringSet(k: String?, d: MutableSet<String>?) = d
@@ -49,5 +50,16 @@ class LimitMigrationTest {
         p.edit().putInt("conn_user_7", 0).apply()
         Prefs.migrateLimits(p)
         assertEquals(0, p.getInt("conn_user_7", -1))
+    }
+
+    /** what changes at each zap goes to a file of its own: nothing lost, what is there already stays */
+    @Test fun whatAZapWritesHasItsOwnFile() {
+        val p = Mem(hashMapOf("last_channel" to "x:1", "last_channel_pl" to 3L, "last_group" to "News", "ap_history_3" to "a|b", "ap_history_4" to "c", "ua_3" to "x"))
+        val zap = Mem(hashMapOf("last_group" to "Sport"))
+        Prefs.moveZap(p, zap)
+        assertEquals(mapOf<String, Any?>("last_channel" to "x:1", "last_channel_pl" to 3L, "last_group" to "Sport", "history_3" to "a|b", "history_4" to "c"), zap.m)
+        assertEquals(mapOf<String, Any?>("ua_3" to "x"), p.m)
+        Prefs.moveZap(p, zap)
+        assertEquals("x:1", zap.getString("last_channel", null))
     }
 }

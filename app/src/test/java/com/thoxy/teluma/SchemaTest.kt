@@ -2,6 +2,7 @@ package com.thoxy.teluma
 
 import com.thoxy.teluma.data.Schema
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -58,6 +59,17 @@ class SchemaTest {
         assertEquals(listOf("1"), sql(db, "SELECT pl FROM flag WHERE kind='hide';"))
     }
 
+    /** version 12: the recordings there were are the user's own, and a series to record is kept like them */
+    @Test fun recordingsGetTheirRule() {
+        val db = tmp.newFile("rules.db")
+        sql(db, script { e -> Schema.v1(e); for (v in 2..11) Schema.step(v, e) } + rows + "INSERT INTO recording(pl,ch,title,start,stop,state) VALUES(1,'x:1','News',5,9,2);")
+        sql(db, script { Schema.upgrade(11, it) })
+        assertEquals(listOf("News|0|0"), sql(db, "SELECT title,rule,ep FROM recording;"))
+        sql(db, "INSERT INTO recrule(pl,ch,chname,title) VALUES(1,'x:1','One','The Show');")
+        Schema.rebuild({ sql(db, "$it;") }, { sql(db, "$it;") })
+        assertEquals(listOf("1|x:1|One|The Show|"), sql(db, "SELECT pl,ch,chname,title,skip FROM recrule;"))
+    }
+
     @Test fun twoAccountsKeepTheirOwnResumePoint() {
         val db = tmp.newFile("two.db")
         sql(db, script { Schema.create(it) } + "INSERT INTO progress(pl,k,pos) VALUES(1,'v:7',5),(2,'v:7',9);")
@@ -75,5 +87,38 @@ class SchemaTest {
         assertEquals(listOf("1|A|0|0", "2|B|0|0"), sql(db, "SELECT id,name,epg_slot,updated FROM playlist ORDER BY id;"))
         assertEquals(listOf("1|x:1", "2|x:1"), sql(db, "SELECT pl,k FROM fav ORDER BY pl;"))
         assertEquals(listOf("0"), sql(db, "SELECT COUNT(*) FROM channel;"))
+    }
+
+    /** version 12: titles by their number, and the other categories of a channel or a title */
+    @Test fun theOtherCategoriesHaveTheirPlace() {
+        val db = tmp.newFile("also.db")
+        sql(db, script { e -> Schema.v1(e); for (v in 2..11) Schema.step(v, e) } + rows +
+            "INSERT INTO channel(pl,num,name,grp,k) VALUES(1,1,'One','News','x:1');\nINSERT INTO vod(pl,kind,name,grp,sid) VALUES(1,0,'Film','Drama','7');")
+        sql(db, script { Schema.upgrade(11, it) })
+        assertEquals(listOf("News|1|Drama|1"), sql(db, "SELECT c.grp, c.also IS NULL, v.grp, v.also IS NULL FROM channel c, vod v;"))
+        sql(db, "INSERT INTO vodalso(pl,kind,grp,sid) VALUES(1,0,'Classics','7');")
+        // as Db reads a category's other titles, and drops at the end of an update those filed under it already
+        val films = "SELECT name FROM vod WHERE pl=1 AND +kind=0 AND sid IN (SELECT sid FROM vodalso WHERE pl=1 AND kind=0 AND grp='Classics')"
+        assertEquals(listOf("Film"), sql(db, "$films;"))
+        val twice = "DELETE FROM vodalso WHERE pl=1 AND kind=0 AND EXISTS(SELECT 1 FROM vod v WHERE v.pl=vodalso.pl AND v.sid=vodalso.sid AND +v.kind=vodalso.kind AND +v.grp=vodalso.grp)"
+        for (q in listOf(films, twice)) assertTrue(q, sql(db, "EXPLAIN QUERY PLAN $q;").any { "vod_sid" in it })
+        sql(db, "INSERT INTO vodalso(pl,kind,grp,sid) VALUES(1,0,'Drama','7');\n$twice;")
+        assertEquals(listOf("Classics"), sql(db, "SELECT grp FROM vodalso;"))
+    }
+
+    /** the search reads the titles of the guide from an index, on a new database and on one of before */
+    @Test fun theGuideIsSearchedInItsIndex() {
+        val fresh = tmp.newFile("guide.db"); val old = tmp.newFile("oldguide.db")
+        sql(fresh, script { Schema.create(it) })
+        sql(old, script { e -> Schema.v1(e); for (v in 2..11) Schema.step(v, e) })
+        sql(old, script { e -> Schema.upgrade(11, e); Schema.guideIndexes(e) })
+        for (db in listOf(fresh, old)) {
+            assertEquals(listOf("prog_guide", "prog_sport"), sql(db, "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='prog' ORDER BY 1;"))
+            val search = sql(db, "EXPLAIN QUERY PLAN SELECT ch,start,stop,title FROM prog WHERE pl=1 AND stop>5 AND title LIKE '%news%' ORDER BY start LIMIT 60;")
+            assertTrue(search.joinToString(), search.any { "COVERING INDEX prog_guide" in it })
+            // and a channel's programmes by their start, as before
+            val channel = sql(db, "EXPLAIN QUERY PLAN SELECT start,stop,title FROM prog WHERE pl=1 AND ch='a' AND start<9 ORDER BY start;")
+            assertTrue(channel.joinToString(), channel.any { "prog_guide" in it } && channel.none { "TEMP B-TREE" in it })
+        }
     }
 }

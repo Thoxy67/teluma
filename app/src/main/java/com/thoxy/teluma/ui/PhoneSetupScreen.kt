@@ -117,9 +117,9 @@ class PhoneSetupScreen(act: MainActivity) : Screen(act) {
         texts.addView(TextView(act).apply {
             text = act.getString(R.string.ps_phone_setup_sub); style(14f, 0xFF919394.toInt()); setLineSpacing(dpf(3f), 1f)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        root.addView(texts, FrameLayout.LayoutParams(dp(if (phone) 300 else 340), -2, Gravity.CENTER_VERTICAL).apply { leftMargin = dp(if (phone) 24 else 64) })
+        root.addView(texts, FrameLayout.LayoutParams(dp(if (phone) 300 else 340), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(if (phone) 24 else 64) })
         qr.hint = act.getString(R.string.ps_scan_note)
-        root.addView(qr, FrameLayout.LayoutParams(dp(300), -2, Gravity.CENTER_VERTICAL).apply { leftMargin = dp(if (phone) 340 else 560) })
+        root.addView(qr, FrameLayout.LayoutParams(dp(300), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(if (phone) 340 else 560) })
         root.isFocusable = true
     }
 

@@ -85,10 +85,9 @@ object Logos {
 
     private fun base(file: String) = file.substringBeforeLast('.').trim().lowercase()
 
-    /** Sets [Channel.logo] of every channel of playlist [pl]. */
-    fun resolve(pl: Long, channels: List<Channel>) {
+    /** Sets [Channel.logo] of every channel of playlist [pl]; [epg]: the logos of its guide ([Db.epgLogos]). */
+    fun resolve(pl: Long, channels: List<Channel>, epg: Map<String, String>) {
         val prio = effectivePriority(pl)
-        val epg = App.db.epgLogos(pl)
         val files = folderIndex()
         val fuzzy = fuzzy
         // inexact matching: names compared without case, punctuation, country prefixes and quality tags ("FR: TF1 HD" = "tf1")

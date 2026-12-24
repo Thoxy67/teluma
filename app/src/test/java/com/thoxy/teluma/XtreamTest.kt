@@ -130,6 +130,18 @@ class XtreamTest {
         assertNull(of("category_id" to "3"))
     }
 
+    @Test fun aStreamIsInEveryCategoryThePanelLists() {
+        val cats = mapOf("7" to "Films", "9" to "Sport", "10" to "Sport")
+        fun m(vararg f: Pair<String, String?>) = HashMap<String, String?>().also { m -> for ((k, v) in f) Xtream.putField(m, k, v) }
+        assertEquals(listOf("Films", "Sport"), Xtream.categoriesOf(m("category_id" to "7", "category_ids" to "[9,7]"), cats))
+        // two categories of one name are one, an unknown one is none
+        assertEquals(listOf("Sport"), Xtream.categoriesOf(m("category_id" to "9", "category_ids" to "[9,10,55]"), cats))
+        assertEquals(listOf("Films"), Xtream.categoriesOf(m("category_id" to "7"), cats))
+        assertEquals(emptyList<String>(), Xtream.categoriesOf(m("category_id" to "55"), cats))
+        val c = Xtream.liveRow(m("stream_id" to "1", "name" to "One", "category_id" to "9", "category_ids" to "[9,7]"), cats, 1, HashSet())!!
+        assertEquals("Sport", c.group); assertEquals(listOf("Films"), c.also)
+    }
+
     @Test fun theOlderArchiveAddressComesSecond() {
         val c = Channel(1, 1, "TF1", null, "G", "http://h/live/u/p/7.ts", "", "xc", 3, null, "7", "k", null)
         val l = Catchup.urls(c, Program(start, start + 3_600_000L, "News"), start + 7_200_000L, 0, Xtream("http://h", "u", "p", ams))

@@ -33,10 +33,14 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
     private val list = ArrayList(parts)
     /** the parts, in the order they play */
     val places: List<String> get() = synchronized(list) { list.toList() }
+    private val before = parts.map { store.size(it).coerceAtLeast(0) }
     /** bytes of the whole recording */
-    @Volatile var size = parts.sumOf { store.size(it).coerceAtLeast(0) }; private set
+    @Volatile var size = before.sum(); private set
     /** the kind of file, known before the first byte ("ts", "mp4") */
-    var ext = "ts"
+    @Volatile var ext = "ts"
+    /** what the player follows to show the channel while it is recorded ([RecordWatch]) */
+    internal val tail = RecordTail(size).also { t -> var at = 0L; parts.forEachIndexed { i, p -> t.part(p, at); at += before[i] } }
+    private var flushed = 0L
 
     private var out: OutputStream? = null
     /** bytes of the part being written */
@@ -57,7 +61,10 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
             val at = part
             try {
                 s.write(b, o, left)
+                // watched while it is recorded: what a network storage's writer keeps for its next block goes out now
+                if (tail.watched) System.nanoTime().let { if (it - flushed > FLUSH_NS) { flushed = it; s.flush() } }
                 part += left; size += left; sinceCheck += left
+                tail.wrote(b, o, left, ext == "mp4")
                 return
             } catch (e: IOException) {
                 if (e is InterruptedIOException && Thread.currentThread().isInterrupted) throw WriteFailed("stopped", cause = e)
@@ -66,6 +73,7 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
                 if (!store.isNet(p)) {
                     // the system may have taken the first bytes of the block
                     val kept = (store.size(p) - at).coerceIn(0L, left.toLong()).toInt()
+                    if (kept > 0) tail.wrote(b, o, kept, ext == "mp4")
                     o += kept; left -= kept; part += kept; size += kept
                     if (part < FILE_LIMIT) throw WriteFailed(e.message ?: "write failed", full = store.free(p) in 1 until MIN_FREE, cause = e)
                 } else if (at < FILE_LIMIT) { device = true; store.lost(p) }
@@ -92,6 +100,7 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
                 val s = store.open(p, append = false)
                 out = s; part = 0
                 synchronized(list) { list += p }
+                tail.part(p, size)
                 store.changed(places)
                 return s
             } catch (e: IOException) {
@@ -116,5 +125,6 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
         /** the device keeps this much free: its database and the other apps need room to go on */
         const val MIN_FREE = 100L shl 20
         private const val CHECK_EVERY = 8L shl 20
+        private const val FLUSH_NS = 1_000_000_000L
     }
 }

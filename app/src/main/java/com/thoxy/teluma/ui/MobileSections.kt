@@ -25,6 +25,7 @@ import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.margins
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 import com.thoxy.teluma.util.visible
@@ -87,6 +88,7 @@ class MobileRows(private val act: MainActivity) : ListPane(act) {
         rowH = dp(68); gap = dp(2); radius = dpf(12f)
         heightOf = { i -> if (rows.getOrNull(i)?.header == true) dp(40) else rowH }
         focusable = { i -> rows.getOrNull(i)?.header != true }
+        headingOf = { i -> rows.getOrNull(i)?.header == true }
         binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val row = rows[i]
             if (row.header) c.textAt(row.title, r.left + dpf(12f), r.bottom - dpf(14f), tH, r.width() - dpf(24f))
@@ -154,7 +156,7 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
     private fun layoutSplit() {
         split.removeAllViews()
         split.addView(list, LinearLayout.LayoutParams(if (act.isTablet) dp(if (act.landscape) 360 else 300) else 0, -1, if (act.isTablet) 0f else 1f))
-        if (act.isTablet) split.addView(dock, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(dp(8), 0, dp(12), dp(12)) })
+        if (act.isTablet) split.addView(dock, LinearLayout.LayoutParams(0, -1, 1f).apply { margins(dp(8), 0, dp(12), dp(12)) })
         dock.background = M.round(SidePanel.BODY, 16f)
         dock.clipToOutline = true
     }
@@ -351,7 +353,7 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
         Recorder.all { l ->
             list.rows = l.map { rec ->
                 val state = act.getString(when (rec.state) { Db.Recording.SCHEDULED -> R.string.rec_scheduled; Db.Recording.RUNNING -> R.string.rec_running; Db.Recording.DONE -> R.string.rec_done; Db.Recording.PARTIAL -> R.string.rec_partial; else -> R.string.rec_failed })
-                val size = if (rec.size > 0) "  ·  %.0f MB".format(rec.size / 1048576.0) else ""
+                val size = if (rec.size > 0) "  ·  \u2068%.0f MB\u2069".format(rec.size / 1048576.0) else ""
                 MobileRows.Row(rec.title, rec.chName + "  ·  " + Time.day(rec.start) + " " + Time.range(rec.start, rec.stop) + "  ·  " + state + size,
                     Repo.channel(rec.pl, rec.ch)?.logo, icon = R.drawable.ic_dvr, wideImg = true,
                     mark = if (rec.state == Db.Recording.RUNNING) R.drawable.ic_record else 0, dim = rec.state == Db.Recording.FAILED, tag = rec)
@@ -374,6 +376,7 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
         SidePanel(act, r.title, listOfNotNull(
             if (r.playable) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(r) } else null,
             if (r.playable) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external) { act.openExternalRecording(r.id, r.title) } else null,
+            if (r.playable) MenuItem(act.getString(R.string.r_save_dl), icon = R.drawable.ic_download) { com.thoxy.teluma.feature.RecordingExport.save(act, r) } else null,
             if (r.state == Db.Recording.RUNNING) MenuItem(act.getString(R.string.rec_stop), icon = R.drawable.ic_cancel) { Recorder.stop(r.id) } else null,
             MenuItem(act.getString(R.string.delete), icon = R.drawable.ic_delete) { Recorder.delete(act, r) { load() } },
         )).show()

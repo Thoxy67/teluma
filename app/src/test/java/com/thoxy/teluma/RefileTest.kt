@@ -79,4 +79,31 @@ class RefileTest {
         assertEquals("p:x:1|1000" to "x:1", n.programme("p:m:A|1000"))
         assertNull(n.programme("v:m:A"))
     }
+
+    /** an Xtream account read as M3U again: a film's key is its address */
+    @Test fun filmsGoBackToTheirAddress() {
+        val films = mapOf("42" to "http://h/movie/u/p/42.mkv")
+        assertEquals("http://h/movie/u/p/42.mkv", Refile.m3uAddress("v:42", "http://h/movie/u/p/42.mp4", films))
+        // not in the new list: the address stored with it, if it is that film's
+        assertEquals("http://h/movie/u/p/9.mp4", Refile.m3uAddress("v:9", "http://h/movie/u/p/9.mp4", films))
+        assertNull(Refile.m3uAddress("v:9", "http://h/movie/u/p/8.mp4", films))
+        assertNull(Refile.m3uAddress("v:9", null, films))
+        // already an address, or no film
+        assertNull(Refile.m3uAddress("v:http://h/movie/u/p/42.mkv", null, films))
+        assertNull(Refile.m3uAddress("e:42", null, films))
+        // there and back
+        assertEquals("v:42", Refile.xtreamKey(Refile.m3uAddress("v:42", null, films)!!))
+    }
+
+    @Test fun numbersOfAddresses() {
+        assertEquals("42", Refile.filmNumber("http://h/movie/u/p/42.mkv")); assertNull(Refile.filmNumber("http://h/series/u/p/42.mkv"))
+        assertEquals("42", Refile.keyNumber("v:42")); assertNull(Refile.keyNumber("v:")); assertNull(Refile.keyNumber("v:Dune")); assertNull(Refile.keyNumber("x:42"))
+        assertEquals("7", Refile.liveNumber("http://h/live/u/p/7.ts")); assertEquals("7", Refile.liveNumber("http://h:80/u/p/7")); assertNull(Refile.liveNumber("http://h/a/b/c.ts"))
+    }
+
+    @Test fun aChannelOfSeveralGroupsTellsOfEach() {
+        assertEquals(listOf("FR" to "France", "Sport" to "Sports"), Refile.movedGroups(listOf("FR", "Sport"), listOf("France", "Sports")))
+        assertEquals(listOf("FR" to "France", "Sport" to "France"), Refile.movedGroups(listOf("FR", "Sport"), listOf("France")))
+        assertEquals(listOf<Pair<String, String?>>("FR" to null), Refile.movedGroups(listOf("FR"), emptyList()))
+    }
 }

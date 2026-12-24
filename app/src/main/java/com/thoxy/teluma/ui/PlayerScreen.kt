@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.StaticLayout
@@ -29,17 +30,23 @@ import com.thoxy.teluma.feature.History
 import com.thoxy.teluma.feature.Recorder
 import com.thoxy.teluma.player.Engine
 import com.thoxy.teluma.player.Playing
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.drawIcon
+import com.thoxy.teluma.util.drawUpright
 import com.thoxy.teluma.util.fill
+import com.thoxy.teluma.util.margins
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.round
 import com.thoxy.teluma.util.style
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.textRight
 import com.thoxy.teluma.util.tp
+import com.thoxy.teluma.util.upright
 import com.thoxy.teluma.util.visible
 
 /**
@@ -61,6 +68,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val w = root.width
         // the box of the reference: 368 x 207 dp at the top right, the description card under it
         out.set(w - dp(20) - dp(368), dp(36), w - dp(20), dp(36) + dp(207))
+        Rtl.rect(out, w)
     }
 
     private val root = object : FrameLayout(act) {
@@ -168,8 +176,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         root.addView(subs, FrameLayout.LayoutParams(-1, -1))
         root.addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         root.addView(errorFinal, FrameLayout.LayoutParams(-1, -1))
-        root.addView(errorText, FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM or Gravity.END).apply { setMargins(dp(40), 0, dp(24), dp(24)) })
-        root.addView(skipIntro, FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(40), dp(48)) })
+        root.addView(errorText, FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM or Gravity.END).apply { margins(dp(40), 0, dp(24), dp(24)) })
+        root.addView(skipIntro, FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM or Gravity.END).apply { margins(0, 0, dp(40), dp(48)) })
         skipIntro.visible(false)
         root.addView(bar, FrameLayout.LayoutParams(-1, -1))
         root.addView(controls, FrameLayout.LayoutParams(-1, dp(78), Gravity.TOP))
@@ -181,11 +189,13 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         cards.onFocusChange = { if (mode == DIGITS) { restartDigits(); bar.invalidate() } }
         root.addView(touch.root, FrameLayout.LayoutParams(-1, -1))
         root.addView(list, FrameLayout.LayoutParams(-1, -1))
-        root.addView(popup.view, FrameLayout.LayoutParams(dp(320), -1, Gravity.END).apply { setMargins(0, dp(24), dp(24), dp(24)) })
-        root.addView(desc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, dp(24), dp(24), 0) })
+        root.addView(popup.view, FrameLayout.LayoutParams(dp(320), -1, Gravity.END).apply { margins(0, dp(24), dp(24), dp(24)) })
+        root.addView(desc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { margins(0, dp(24), dp(24), 0) })
         popup.onClose = { root.requestFocus() }
+        // the corner chosen by its name, left or right, in every language
         val pos = App.prefs.i("clock_pos", 0)
-        root.addView(clock, FrameLayout.LayoutParams(-2, -2, (if (pos >= 2) Gravity.BOTTOM else Gravity.TOP) or (if (pos % 2 == 0) Gravity.END else Gravity.START)).apply { setMargins(dp(40), dp(28), dp(40), dp(28)) })
+        //noinspection RtlHardcoded
+        root.addView(clock, FrameLayout.LayoutParams(-2, -2, (if (pos >= 2) Gravity.BOTTOM else Gravity.TOP) or (if (pos % 2 == 0) Gravity.RIGHT else Gravity.LEFT)).apply { setMargins(dp(40), dp(28), dp(40), dp(28)) })
         clock.style(floatArrayOf(16f, 20f, 26f)[App.prefs.i("clock_size", 1).coerceIn(0, 2)], T.TEXT)
         clock.alpha = floatArrayOf(0.5f, 0.75f, 1f)[App.prefs.i("clock_alpha", 1).coerceIn(0, 2)]
         touch.root.visible(false)
@@ -197,7 +207,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             PlayControls.NEXT -> !isRecording && (playing?.channel != null || playing?.next != null)
             PlayControls.LIVE, PlayControls.REC -> !isRecording && playing?.channel != null
             // the reference has no "watch from the start" on a live channel without catch-up
-            PlayControls.RESTART -> !isLive || playing?.channel?.hasCatchup == true
+            PlayControls.RESTART -> !isLive || rewindable
             else -> true
         } }
         controls.enabled = { i ->
@@ -206,10 +216,10 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val live = if (seekWall > 0) seekWall == SEEK_LIVE else isLive
             val replay = if (seekWall > 0) seekWall != SEEK_LIVE else isCatchup
             when (i) {
-                PlayControls.FF -> !live
+                PlayControls.FF -> !live || seekWall == 0L && act.shifted
                 // catch-up of the programme on air: there is no next one yet
                 PlayControls.NEXT -> !live && !(replay && playing?.let { barProgram(it) }?.isNow(Time.now()) == true)
-                PlayControls.PREV, PlayControls.RW, PlayControls.RESTART -> !live || ch?.hasCatchup == true
+                PlayControls.PREV, PlayControls.RW, PlayControls.RESTART -> !live || rewindable
                 // the reference keeps it usable on the live picture too (it shows the info panel then)
                 PlayControls.LIVE -> ch != null
                 // a catch-up programme is not recorded from the player
@@ -235,7 +245,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     /** playback controls under the seek bar: on every item; the live picture opens the panel on the cards, Up brings them */
     private val playRow get() = playing != null
     /** the panel opens on the playback controls whenever the picture is not the live edge */
-    private val ctrlFirst get() = !isLive || act.engine?.isPlaying == false
+    private val ctrlFirst get() = !isLive || act.engine?.isPlaying == false || act.shifted || seekWall > 0
 
     private var lastItem: Playing? = if (fromPreview) act.playing else null
 
@@ -263,7 +273,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         root.removeCallbacks(ticker); root.post(ticker)
     }
 
-    override fun onHide() { root.removeCallbacks(ticker); root.removeCallbacks(hideRun); Epg.listeners -= epgListener }
+    override fun onHide() { for (r in arrayOf(ticker, hideRun, itemRun, positionRun)) root.removeCallbacks(r); Epg.listeners -= epgListener }
 
     /** the item that showed pictures already, and since when it has been loading again (0 = it is not) */
     private var readyItem: Playing? = null
@@ -294,7 +304,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         if (livePausedAt > 0 && p?.kind == Playing.LIVE && act.engine?.isPlaying == true) livePausedAt = 0
         if (seekLoading && seekWall == 0L && !act.buffering && act.engine?.isPlaying == true) { seekLoading = false; seekShift = 0; controls.shift = "" }
         spinner.visible(ringShown(p))
-        val err = act.error?.let { e ->
+        val err = act.errorWords?.let { e ->
             val code = act.errorCode
             if (code > 0) act.getString(R.string.p_error_code, act.getString(R.string.p_error), act.getString(R.string.p_code, code))
             else act.getString(R.string.p_error_code, act.getString(R.string.p_error), e)
@@ -303,7 +313,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         errorText.visible(retrying)
         if (retrying) errorText.text = act.getString(R.string.p_retrying, err, act.errorAttempt, 5)
         errorFinal.visible(err != null && !retrying)
-        if (err != null && !retrying) { errorFinal.text = err; errorFinal.invalidate() }
+        if (err != null && !retrying) { errorFinal.text = err; errorFinal.contentDescription = err; errorFinal.invalidate() }
+        // a screen reader is told of what comes on once the zapping stops there, and of an error once, not at each try
+        if (news.item(p?.let { it.channel?.key ?: it.resumeKey ?: it.title })) sayItem()
+        if (err != null) { if (news.error(!retrying)) DrawnNodes.announce(root, if (retrying) errorText.text.toString() else err) }
+        else if (!act.buffering && act.engine?.isPlaying == true) news.plays()
         subs.cues = if (act.engine?.drawsSubtitles == true) emptyList() else act.cues
         if (popup.isOpen) popup.refresh()
         bar.invalidate()
@@ -311,6 +325,25 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         touch.update()
         if (mode == PANEL) syncControls()
         updateSkip()
+    }
+
+    // ---- what a screen reader is told without asking
+
+    private val news = PlayerNews()
+    private val itemRun = Runnable {
+        val p = playing ?: return@Runnable
+        val ch = bannerCh ?: p.channel
+        DrawnNodes.announce(root, if (ch == null) spoken(p.title, p.subtitle)
+            else spoken(if (App.prefs.showNumbers) Repo.number(ch, p.group).toString() else null, ch.name, (if (bannerCh == null && isCatchup) p.program else Epg.now(ch))?.title))
+    }
+    /** the channel or the title on screen, or the one CH+ / CH- stopped at */
+    private fun sayItem() { root.removeCallbacks(itemRun); root.postDelayed(itemRun, 700) }
+
+    private val positionRun = Runnable { bar.position()?.let { DrawnNodes.announce(root, it) } }
+    /** where a seek has got to; the focused seek bar says it itself */
+    private fun sayPosition() {
+        if (seekFocus) { bar.seeked(); return }
+        root.removeCallbacks(positionRun); root.postDelayed(positionRun, 700)
     }
 
     // ---- skip intro, credits, recap... (Teluma addition): the Jellyfin server's segments, else the series' intro mark
@@ -350,7 +383,10 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val on = seg != null && mode == NONE && !list.isOpen && !popup.isOpen && !desc.isOpen && !touch.root.isShown
         skipSeg = seg
         if (on && seg != labelFor) { labelFor = seg; skipIntro.text = act.getString(skipLabel(seg!!)) }
-        if (skipIntro.isShown != on) skipIntro.visible(on)
+        if (skipIntro.isShown != on) {
+            skipIntro.visible(on)
+            if (on) DrawnNodes.announce(root, skipIntro.text.toString())
+        }
     }
 
     /** the credits with autoplay of the next episode on: the button goes to it */
@@ -371,19 +407,6 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         act.engine?.seekTo(seg.endMs)
     }
 
-    /** The viewer asked to share their intro mark of this series with IntroDB, for this episode (never done on its own). */
-    private fun shareIntro(m: com.thoxy.teluma.feature.IntroMark) {
-        val ref = playing?.vod ?: return
-        popup.close()
-        App.net.execute {
-            val r = runCatching {
-                val imdb = com.thoxy.teluma.feature.SkipSources.imdbOf(ref) ?: throw java.io.IOException("IMDb ?")
-                com.thoxy.teluma.feature.IntroDb.submit(ref, imdb, m.startMs, m.endMs)
-            }
-            App.main.post { act.toast(if (r.isSuccess) s(R.string.p_intro_shared) else act.getString(R.string.p_intro_share_failed, r.exceptionOrNull()?.message ?: "")) }
-        }
-    }
-
     /** Menu bar > Intro: marks the intro of the series where the picture is, or forgets it. */
     private fun introMenu() {
         val series = playing?.vod?.series ?: return
@@ -397,7 +420,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_end) + (m?.endMs?.takeIf { it > 0 }?.let { "  (" + Time.clock(it) + ")" } ?: "")) { saved(marks.markEnd(series, at())) },
                 PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_clear)) { marks.clear(series); userIntro = null; popup.refresh() },
             ) + (if (m?.complete == true && com.thoxy.teluma.feature.ApiKeys.introDb.isNotEmpty())
-                listOf(PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_share)) { shareIntro(m) }) else emptyList()) + listOf(
+                listOf(PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_share)) { popup.close(); act.shareIntroMark(m) }) else emptyList()) + listOf(
                 PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_intro_note), h = 57),
             )
         }
@@ -535,7 +558,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             return (at - prog.start) to (prog.stop - prog.start)
         }
         if (p.kind == Playing.LIVE && ch != null) {
-            val at = if (livePausedAt > 0) livePausedAt else Time.now()
+            val at = if (lateAt > 0) lateAt else Time.now()
             val prog = nowOrHour(ch, at) ?: return 0L to 0L
             return (at - prog.start) to (prog.stop - prog.start)
         }
@@ -550,7 +573,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             seekWall == SEEK_LIVE -> nowOrHour(ch, Time.now())
             seekWall > 0 -> nowOrHour(ch, seekWall)
             p.kind == Playing.CATCHUP -> p.program
-            p.kind == Playing.LIVE -> nowOrHour(ch, if (livePausedAt > 0) livePausedAt else Time.now())
+            p.kind == Playing.LIVE -> nowOrHour(ch, if (lateAt > 0) lateAt else Time.now())
             else -> null
         }
     }
@@ -568,7 +591,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 val prog = nowOrHour(c, now)
                 val names = App.prefs.b("recent_names", false)
                 l += CardStrip.Item(logo = c.logo, sub = (if (names) c.name else prog?.title) ?: s(R.string.g_no_info), progress = prog?.progress(now) ?: -1f,
-                    noInfo = !names && (prog == null || Epg.now(c, now) == null)) {
+                    tag = c, noInfo = !names && (prog == null || Epg.now(c, now) == null)) {
                     act.playChannel(c, p.group?.takeIf { g -> g.channels.any { it.key == c.key } } ?: Repo.allGroup); showBar()
                 }
             }
@@ -632,6 +655,10 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         // this app's own: the watch party (its code once in one)
         b += MenuBar.Btn(R.drawable.ic_party, com.thoxy.teluma.feature.link.Party.display() ?: s(R.string.party_title)) { hidePanel(); act.partyMenu() }
         b += MenuBar.Btn(R.drawable.ic_tv, s(R.string.player) + " " + act.engineName) { act.switchEngine(); App.main.postDelayed({ if (mode == MENU) { val f = menu.focus; buildMenu(); menu.focus = f } }, 300) }
+        // this app's own: a film or a replay faster or slower, the channel's other sources, the sound alone
+        if (speedable(p)) b += MenuBar.Btn(R.drawable.ic_speed, act.speedLabel(com.thoxy.teluma.player.Playback.speed)) { speedMenu() }
+        if (p.kind == Playing.LIVE && ch != null) b += MenuBar.Btn(R.drawable.ic_live, s(R.string.p_sources)) { hidePanel(); act.sourcesPanel() }
+        b += MenuBar.Btn(R.drawable.ic_hide, s(R.string.p_screen_off)) { hidePanel(); act.dark.start() }
         // an episode: where its series' intro is (Teluma addition, for Skip intro)
         if (film && p.vod?.series != null) b += MenuBar.Btn(R.drawable.ic_next, s(R.string.p_intro)) { introMenu() }
         b += MenuBar.Btn(R.drawable.ic_reload, s(R.string.reload)) { act.playing?.let { pl ->
@@ -659,6 +686,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             fun pick(t: com.thoxy.teluma.player.Track?) { act.chooseTrack(type, t); if (type == Engine.TRACK_AUDIO) popup.close() }
             if (type != Engine.TRACK_VIDEO) rows += PlayerPopup.Row(PlayerPopup.RADIO, s(R.string.off), checked = tracks.none { it.selected }) { pick(null) }
             tracks.forEachIndexed { i, t -> rows += PlayerPopup.Row(PlayerPopup.RADIO, trackLabel(type, t, i), checked = t.selected) { pick(t) } }
+            // Teluma additions: more volume than the stream's own, and loud and quiet passages brought closer
+            if (type == Engine.TRACK_AUDIO) {
+                val fx = com.thoxy.teluma.player.SoundFx
+                val steps = fx.BOOSTS
+                rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_snd_louder), h = 32)
+                rows += PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.boostLabel(fx.boost) },
+                    step = { d -> fx.boost = steps[(steps.indexOf(fx.boost).coerceAtLeast(0) + d).coerceIn(0, steps.size - 1)]; act.refreshRates() })
+                if (act.nightModeHere) rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_snd_night), h = 56, on = { fx.nightMode }) { fx.nightMode = !fx.nightMode; act.refreshRates() }
+            }
             if (type == Engine.TRACK_TEXT) {
                 rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_cc_note), h = 57)
                 rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_cc_all), h = 56, on = { App.prefs.b("cc_all", false) }) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
@@ -674,38 +710,17 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         }
     }
 
-    /** Online subtitles: OpenSubtitles is searched, the list opens in the card, the one picked is loaded and shown. */
+    /** Online subtitles: the list opens in the card, the one picked is loaded and shown. */
     private fun onlineSubs(ref: com.thoxy.teluma.player.VodRef) {
-        val p = playing
         popup.close()
-        act.toast(s(R.string.p_subs_searching))
-        App.net.execute {
-            val r = runCatching { com.thoxy.teluma.feature.OpenSubtitles.search(ref) }
-            App.main.post {
-                if (playing !== p) return@post
-                val hits = r.getOrNull().orEmpty().take(30)
-                if (r.isFailure) { act.toast(act.getString(R.string.p_subs_failed, r.exceptionOrNull()?.message ?: "")); return@post }
-                if (hits.isEmpty()) { act.toast(s(R.string.p_subs_none)); return@post }
-                openPopup(s(R.string.p_subs_online)) {
-                    hits.map { h ->
-                        val label = listOfNotNull(com.thoxy.teluma.player.Languages.displayName(h.lang) ?: h.lang.ifBlank { null }, h.release.ifBlank { null }, if (h.hearingImpaired) "SDH" else null).joinToString("  ·  ")
-                        PlayerPopup.Row(PlayerPopup.TEXT, label, h = 50) { popup.close(); loadSub(h, p) }
-                    }
-                }
-            }
+        act.searchSubtitles(ref) { hits ->
+            openPopup(s(R.string.p_subs_online)) { hits.map { h -> PlayerPopup.Row(PlayerPopup.TEXT, subtitleLabel(h), h = 50) { popup.close(); act.loadSubtitle(h) } } }
         }
     }
 
-    private fun loadSub(h: com.thoxy.teluma.feature.SubHit, p: com.thoxy.teluma.player.Playing?) {
-        App.net.execute {
-            val r = runCatching { com.thoxy.teluma.feature.OpenSubtitles.download(h) }
-            App.main.post {
-                if (playing !== p) return@post
-                val f = r.getOrNull()
-                if (f == null) { act.toast(act.getString(R.string.p_subs_failed, r.exceptionOrNull()?.message ?: "")); return@post }
-                val ok = act.engine?.addSubtitle(f.path, h.lang.ifBlank { null }, h.release.ifBlank { null } ?: "OpenSubtitles") == true
-                act.toast(s(if (ok) R.string.p_subs_loaded else R.string.p_subs_failed_engine))
-            }
+    private fun speedMenu() {
+        openPopup(s(R.string.m_speed)) {
+            SPEEDS.map { v -> PlayerPopup.Row(PlayerPopup.RADIO, act.speedLabel(v), checked = v == com.thoxy.teluma.player.Playback.speed) { act.setSpeed(v); popup.close() } }
         }
     }
 
@@ -862,6 +877,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         loadBannerDesc()
         bar.invalidate()
         restartHide()
+        sayItem()
     }
 
     private var digits = ""
@@ -870,7 +886,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
 
     /** A digit: the channels whose number starts with what was typed; the first one is taken after a moment, or OK. */
     private fun digit(d: Int) {
-        if (mode != DIGITS) { if (popup.isOpen) popup.close(); digits = "" }
+        val more = mode == DIGITS
+        if (!more) { if (popup.isOpen) popup.close(); digits = "" }
         digits = (digits + d).takeLast(5).trimStart('0').ifEmpty { if (d == 0) "0" else "" }
         root.removeCallbacks(hideRun)
         cards.items = digitCards()
@@ -878,6 +895,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         setMode(DIGITS)
         cards.requestFocus()
         restartDigits()
+        // the first digit moves the focus to the cards, which says the first one; the next ones only change it
+        if (more) DrawnNodes.announce(root, cards.items.firstOrNull()?.name ?: digits)
     }
 
     /** The cards of the channels whose number starts with what was typed. */
@@ -921,6 +940,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun jumpTo(wall: Long): Boolean {
         val p = playing ?: return false
         val ch = p.channel ?: return false
+        // what is kept on disk first (no connection of the account), the provider's archive beyond it
+        if (p.kind == Playing.LIVE && kept(ch, wall)) { livePausedAt = 0; return act.shiftTo(maxOf(wall, act.shiftOldest)) }
         if (!ch.hasCatchup) return false
         val now = Time.now()
         livePausedAt = 0
@@ -941,9 +962,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     private var livePausedAt = 0L
+    /** live, but late: the moment on screen, paused or rewound out of what is kept on disk (Playback.shiftTo); 0 at the live edge */
+    private val lateAt get() = if (isLive) act.shiftWall.takeIf { it > 0 } ?: livePausedAt else livePausedAt
+    /** the channel can go back: an archive of the provider, or live TV kept on disk */
+    private val rewindable get() = playing?.channel?.hasCatchup == true || act.shiftOldest > 0
+    /** [wall] is played from the disk; without an archive the first moment kept stands for the earlier ones */
+    private fun kept(ch: Channel, wall: Long) = act.shiftOldest.let { it > 0 && (wall >= it || !ch.hasCatchup) }
 
     /** The seek bar of the panel can take the focus: a movie, a replay, a recording, a live channel with catch-up. */
-    private val barSeekable get() = playing?.let { it.channel == null || it.kind != Playing.LIVE || it.channel.hasCatchup } == true
+    private val barSeekable get() = playing?.let { it.channel == null || it.kind != Playing.LIVE || rewindable } == true
 
     private val wallApply = Runnable {
         val t = seekWall
@@ -951,7 +978,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         if (t == 0L) return@Runnable
         seekLoading = true
         val p = playing
-        if (t == SEEK_LIVE) { livePausedAt = 0; if (p != null && p.channel != null && p.kind != Playing.LIVE) act.playChannel(p.channel, p.group) }
+        if (t == SEEK_LIVE) { val late = lateAt > 0; livePausedAt = 0; if (p?.channel != null && p.kind != Playing.LIVE) act.playChannel(p.channel, p.group) else if (late) act.toLive() }
         else jumpTo(t)
         showSeek()
     }
@@ -965,21 +992,23 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val p = playing ?: return
         val ch = p.channel
         if (ch == null || p.kind == Playing.VOD) { seek(delta); return }
-        if (!ch.hasCatchup) return
+        if (!rewindable) return
         val now = Time.now()
         val from = when {
             seekWall == SEEK_LIVE -> now
             seekWall > 0 -> seekWall
             p.kind == Playing.CATCHUP -> catchupWall() ?: return
-            livePausedAt > 0 -> livePausedAt
+            lateAt > 0 -> lateAt
             else -> now
         }
-        val atLive = seekWall == SEEK_LIVE || seekWall == 0L && isLive && livePausedAt == 0L
+        val atLive = seekWall == SEEK_LIVE || seekWall == 0L && isLive && lateAt == 0L
         if (delta > 0 && atLive) return
         val first = now - ch.catchupDays * 86_400_000L + 60_000
         var t = from + delta
-        t -= Math.floorMod(t, 60_000L)
-        val target = if (t >= now - 5_000) SEEK_LIVE else t.coerceAtLeast(first - Math.floorMod(first, 60_000L) + 60_000)
+        // the disk plays any moment, the archive works by the minute
+        val disk = p.kind == Playing.LIVE && kept(ch, t)
+        if (!disk) t -= Math.floorMod(t, 60_000L)
+        val target = if (t >= now - 5_000) SEEK_LIVE else if (disk) t.coerceAtLeast(act.shiftOldest) else t.coerceAtLeast(first - Math.floorMod(first, 60_000L) + 60_000)
         if (target == seekWall) return
         seekWall = target; seekDim = true
         root.removeCallbacks(seekApply); seekTarget = -1
@@ -997,7 +1026,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     /** The panel that shows a seek: the controls when they are open, else the info panel. */
-    private fun showSeek() { if (mode == PANEL) { restartHide(); syncControls(); bar.invalidate() } else showInfo() }
+    private fun showSeek() { if (mode == PANEL) { restartHide(); syncControls(); bar.invalidate() } else showInfo(); sayPosition() }
 
     private fun seek(deltaMs: Long) {
         val p = playing
@@ -1023,7 +1052,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     /** Rewinds a live channel into its archive (the "live" variants of the seek keys, and the controls). */
-    private fun rewindLive(ms: Long) { val at = (if (livePausedAt > 0) livePausedAt else Time.now()) - ms; if (jumpTo(at)) showSeek() else showBar() }
+    private fun rewindLive(ms: Long) {
+        // kept on disk: the presses add up, as on the seek bar
+        if (act.shiftOldest > 0) { barSeek(-ms); return }
+        val at = (if (livePausedAt > 0) livePausedAt else Time.now()) - ms
+        if (jumpTo(at)) showSeek() else showBar()
+    }
 
     /** Buttons of the playback controls. */
     private fun control(i: Int) {
@@ -1032,19 +1066,24 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         when (i) {
             PlayControls.PLAY -> togglePause()
             PlayControls.RW -> if (isLive) rewindLive(back) else seek(-back)
-            PlayControls.FF -> seek(fwd)
+            PlayControls.FF -> if (isLive) rewindLive(-fwd) else seek(fwd)
             // an episode: the one before it, or this one from the start for the first
             PlayControls.PREV -> if (ch == null) { p.prev?.let { pv -> pv()?.let { act.play(it) } ?: act.engine?.seekTo(0) } } else {
                 // the start of this programme first, the one before when already there
-                val prog = if (isCatchup) p.program else Epg.now(ch)
-                val pos = if (isCatchup) p.base + (act.engine?.position ?: 0) else 60_000L
-                if (prog != null) { if (pos > 10_000) { act.playCatchup(ch, prog, p.group) } else jumpTo(((Epg.full(ch) ?: Epg.of(ch, prog.start))?.let { Epg.find(it, prog.start - 1) } ?: prog).let { if (it === prog) prog.start - 60_000 else it.start }); showSeek() }
+                val prog = if (isCatchup) p.program else nowOrHour(ch, if (lateAt > 0) lateAt else Time.now())
+                val pos = if (isCatchup) p.base + (act.engine?.position ?: 0) else if (lateAt > 0 && prog != null) lateAt - prog.start else 60_000L
+                if (prog != null) { if (pos > 10_000) toStart(ch, prog, p.group) else jumpTo(((Epg.full(ch) ?: Epg.of(ch, prog.start))?.let { Epg.find(it, prog.start - 1) } ?: prog).let { if (it === prog) prog.start - 60_000 else it.start }); showSeek() }
             }
             PlayControls.NEXT -> if (ch != null && isCatchup) { p.program?.let { jumpTo(it.stop + 1000) }; showSeek() } else p.next?.invoke()?.let { act.play(it) }
             PlayControls.RESTART -> perform(Keymap.Act.RESTART)
-            PlayControls.LIVE -> if (ch != null) { livePausedAt = 0; if (isLive) act.engine?.resume() else act.playChannel(ch, p.group); showBar() }
+            PlayControls.LIVE -> if (ch != null) { livePausedAt = 0; if (!isLive) act.playChannel(ch, p.group) else if (act.shiftWall > 0) act.toLive() else act.engine?.resume(); showBar() }
             PlayControls.REC -> perform(Keymap.Act.REC)
         }
+    }
+
+    /** [prog] from its start: from the disk when it is there whole (or there is nothing else), else from the archive. */
+    private fun toStart(ch: Channel, prog: Program, g: Group?) {
+        if (isLive && kept(ch, prog.start)) jumpTo(prog.start) else { livePausedAt = 0; act.playCatchup(ch, prog, g) }
     }
 
     private fun okKey(k: Int) = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER
@@ -1077,7 +1116,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     KeyEvent.KEYCODE_DPAD_UP -> { if (!seekFocus) focusSeek(true); return true }
                     KeyEvent.KEYCODE_DPAD_DOWN -> { if (seekFocus) focusSeek(false) else showControls(); return true }
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (seekFocus) {
-                        seek(if (k == KeyEvent.KEYCODE_DPAD_LEFT) -back * accel(e) else fwd * accel(e)); return true
+                        seek(if (Rtl.key(k) == KeyEvent.KEYCODE_DPAD_LEFT) -back * accel(e) else fwd * accel(e)); return true
                     }
                     KeyEvent.KEYCODE_MENU -> { showControls(); return true }
                 }
@@ -1100,7 +1139,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                         return true
                     }
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (seekFocus) {
-                        barSeek(if (k == KeyEvent.KEYCODE_DPAD_LEFT) -back * accel(e) else fwd * accel(e)); return true
+                        barSeek(if (Rtl.key(k) == KeyEvent.KEYCODE_DPAD_LEFT) -back * accel(e) else fwd * accel(e)); return true
                     }
                     KeyEvent.KEYCODE_MENU -> { showControls(); return true }
                 }
@@ -1135,26 +1174,28 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
      * rewind into the archive.
      */
     private fun seekKey(e: KeyEvent): Boolean {
-        val k = e.keyCode
+        // the seek bar is never mirrored: the Left and Right of the remote, not those of a right-to-left interface
+        val k = Rtl.key(e.keyCode)
         val vod = playing?.kind == Playing.VOD
-        val ch = playing?.channel
         when (k) {
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> if (vod || isCatchup && pr.rwFfCatchup) { filmSeekPanel(); seek(pr.i("jump_ff", 10) * 1000L * accel(e)); return true }
+                else if (isLive && pr.rwLive && lateAt > 0 && act.shiftOldest > 0) { rewindLive(-pr.i("jump_ff", 10) * 1000L * accel(e)); return true }
             KeyEvent.KEYCODE_MEDIA_REWIND -> {
                 val rw = pr.i("jump_rw", 10) * 1000L
                 if (vod || isCatchup && pr.rwFfCatchup) { filmSeekPanel(); seek(-rw * accel(e)); return true }
-                if (isLive && pr.rwLive && ch?.hasCatchup == true) { rewindLive(rw * accel(e)); return true }
+                if (isLive && pr.rwLive && rewindable) { rewindLive(rw * accel(e)); return true }
             }
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (vod || isCatchup && pr.rwFfCatchup) { togglePause(); return true }
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 // a movie: the first Left / Right opens the panel on its seek bar, without seeking
                 if (isFilm) { filmSeekPanel(); return true }
                 if (vod || isCatchup && pr.leftRightCatchup) { seek(-back * accel(e)); return true }
-                if (isLive && pr.leftRightCatchup && pr.leftLive && ch?.hasCatchup == true) { rewindLive(back * accel(e)); return true }
+                if (isLive && pr.leftRightCatchup && pr.leftLive && rewindable) { rewindLive(back * accel(e)); return true }
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (isFilm) { filmSeekPanel(); return true }
                 if (vod || isCatchup && pr.leftRightCatchup) { seek(fwd * accel(e)); return true }
+                if (isLive && pr.leftRightCatchup && pr.leftLive && lateAt > 0 && act.shiftOldest > 0) { rewindLive(-fwd * accel(e)); return true }
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (isCatchup && pr.upDownCatchup) { seek(fwd * accel(e)); return true }
@@ -1162,7 +1203,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (isCatchup && pr.upDownCatchup) { seek(-back * accel(e)); return true }
-                if (isLive && pr.upDownCatchup && pr.downLive && ch?.hasCatchup == true) { rewindLive(back * accel(e)); return true }
+                if (isLive && pr.upDownCatchup && pr.downLive && rewindable) { rewindLive(back * accel(e)); return true }
                 if (vod) { showInfo(); return true }
             }
         }
@@ -1204,12 +1245,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             Keymap.Act.MUTE -> volume(android.media.AudioManager.ADJUST_TOGGLE_MUTE)
             Keymap.Act.PLAY_PAUSE -> togglePause()
             Keymap.Act.STOP -> { act.pop(); act.stopPlayback() }
-            Keymap.Act.RESTART -> if (ch != null && ch.hasCatchup) {
-                val prog = if (isCatchup) p.program else Epg.now(ch, if (livePausedAt > 0) livePausedAt else Time.now())
-                if (prog != null) { livePausedAt = 0; act.playCatchup(ch, prog, p.group); showSeek() }
+            Keymap.Act.RESTART -> if (ch != null && (ch.hasCatchup || rewindable)) {
+                val prog = if (isCatchup) p.program else nowOrHour(ch, if (lateAt > 0) lateAt else Time.now())
+                if (prog != null) { toStart(ch, prog, p.group); showSeek() }
             } else if (p?.kind == Playing.VOD) act.engine?.seekTo(0)
             // already live: the reference shows the info panel
-            Keymap.Act.LIVE -> if (ch != null && (!isLive || act.engine?.isPlaying == false)) control(PlayControls.LIVE) else showBar()
+            Keymap.Act.LIVE -> if (ch != null && (!isLive || act.engine?.isPlaying == false || lateAt > 0)) control(PlayControls.LIVE) else showBar()
             Keymap.Act.SEARCH -> act.push(SearchScreen(act))
             Keymap.Act.HISTORY -> act.push(HistoryScreen(act))
             Keymap.Act.MOVIES -> act.push(VodScreen(act, com.thoxy.teluma.data.Vod.MOVIE))
@@ -1251,7 +1292,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     // the info panel alone counts too: Back closes it first, as on the reference
-    private val overlayOpen get() = list.isOpen || popup.isOpen || desc.isOpen || mode != NONE || touch.root.isShown
+    internal val overlayOpen get() = list.isOpen || popup.isOpen || desc.isOpen || mode != NONE || touch.root.isShown
 
     override fun onBackKey(e: KeyEvent): Boolean {
         if (overlayOpen) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) keys.cancel(); return false }
@@ -1270,6 +1311,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun togglePause() {
         val en = act.engine ?: return
         val ch = playing?.channel
+        // kept on disk: it goes on from there, however long the pause
+        if (isLive && act.shiftOldest > 0) {
+            livePausedAt = 0
+            if (en.isPlaying) act.pausePlayback() else act.resumePlayback()
+            showInfo(); touch.update(); return
+        }
         if (isLive && ch != null && ch.hasCatchup) {
             // pause live: on resume, continue from the archive where we stopped
             if (en.isPlaying) { en.pause(); livePausedAt = Time.now(); showInfo() }
@@ -1314,7 +1361,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     // ---- info panel: top line, the block of the programme, the seek bar, the typed number
 
     @SuppressLint("ViewConstructor")
-    private inner class InfoPanel : View(act) {
+    private inner class InfoPanel : DrawnView(act) {
         private val shadeTop = Paint()
         private val shadeBottom = Paint()
         private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -1373,7 +1420,53 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             descLayout = null; descText = null
         }
 
-        override fun onDraw(c: Canvas) {
+        override fun onDraw(c: Canvas) { paint(c); nodes.drawn() }
+
+        /** the seek bar's middle as last drawn */
+        private var seekY = 0f
+        private val words by lazy { com.thoxy.teluma.util.SpokenCanvas() }
+
+        /** For a screen reader: what the panel says, as one text, then the seek bar. */
+        private val nodes = DrawnNodes(this, object : DrawnItems {
+            override fun ids() = when { mode == NONE || playing == null -> emptyList(); hasBar -> listOf(TEXT, SEEK); else -> listOf(TEXT) }
+            override fun box(id: Int, out: RectF): Boolean {
+                if (id !in ids()) return false
+                if (id == TEXT) out.set(0f, 0f, width.toFloat(), if (hasBar) seekY - dpf(16f) else height.toFloat())
+                else out.set(dpf(16f), seekY - dpf(16f), width - dpf(16f), seekY + dpf(16f))
+                return true
+            }
+            override fun label(id: Int): String {
+                if (id == SEEK) return act.getString(R.string.sr_position)
+                paint(words)
+                return words.take()
+            }
+            // the keys of the seek bar go through the screen
+            override val hasKeys get() = seekFocus && hasBar
+            override val current get() = if (seekFocus) SEEK else -1
+            override fun canClick(id: Int) = id == SEEK
+            override fun enabled(id: Int) = id == TEXT || barSeekable
+            override fun click(id: Int, long: Boolean) { if (!seekFocus) focusSeek(true) }
+            override fun state(id: Int) = if (id == SEEK) position() else null
+            override fun range(id: Int) = if (id == SEEK) playing?.let { p -> timeline(p).let { (pos, dur) -> barShare(pos, dur) } } ?: 0f else null
+            override fun adjust(id: Int, dir: Int): Boolean {
+                barSeek(if (dir < 0) -back else fwd)
+                root.removeCallbacks(positionRun) // the bar being read says it itself
+                return true
+            }
+        })
+        private val hasBar get() = mode == PANEL
+
+        /** the seek bar in words: at live, or how far in the programme or the film */
+        fun position(): String? {
+            val p = playing ?: return null
+            val atLive = seekWall == SEEK_LIVE || seekWall == 0L && isLive && lateAt == 0L
+            val (pos, dur) = timeline(p)
+            return spoken(if (atLive) act.getString(R.string.ctl_live) else null, spokenPosition(act, pos, dur))
+        }
+
+        fun seeked() = nodes.changed(SEEK)
+
+        private fun paint(c: Canvas) {
             val p = playing ?: return
             if (mode == NONE) return
             val w = width.toFloat(); val h = height.toFloat()
@@ -1400,7 +1493,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     val d = if (panelDesc) bannerDesc else null
                     val top = base + dpf(if (row) 332f else 296f) - (if (d != null) dpf(43f) else 0f) + (if (isRecording) dpf(13f) else 0f)
                     // the reference dims the info while a seek of the bar is on its way
-                    val dim = seekWall > 0 || seekFocus && seekDim && !(isLive && livePausedAt == 0L)
+                    val dim = seekWall > 0 || seekFocus && seekDim && !(isLive && lateAt == 0L)
                     if (dim) c.saveLayerAlpha(0f, top - dpf(40f), w, top + dpf(140f), 128)
                     info(c, top, pad, p.channel, true, d)
                     if (dim) c.restore()
@@ -1408,6 +1501,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     // to the minute while the seek is on its way, as the archive plays it
                     val pos = if (seekWall > 0 && seekWall != SEEK_LIVE) pos0 - Math.floorMod(pos0, 60_000L) else pos0
                     val y = base + dpf(if (row) 430f else 388f)
+                    seekY = y
                     val x1 = w - pad
                     val fx = { v: Long -> pad + (x1 - pad) * (if (dur > 0) (v.toFloat() / dur).coerceIn(0f, 1f) else 0f) }
                     // reference: 3 dp, 6 dp with the focus; grey #666, the archive up to now #AAA, the part watched blue;
@@ -1415,12 +1509,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     val th = dpf(if (seekFocus) 3f else 1.5f)
                     c.round(pad, y - th, x1, y + th, th, barBg)
                     val pg = barProgram(p)
-                    val liveEdge = seekWall == SEEK_LIVE || seekWall == 0L && isLive && livePausedAt == 0L
-                    if (pg != null && p.channel?.hasCatchup == true && !liveEdge) c.round(pad, y - th, fx(minOf(now, pg.stop) - pg.start), y + th, th, barAvail)
-                    barFg.color = EpgGrid.ACCENT
-                    c.round(pad, y - th, fx(pos), y + th, th, barFg)
-                    knob.color = if (liveEdge) EpgGrid.ACCENT_LIGHT else 0xFFFFFFFF.toInt()
-                    c.drawCircle(fx(pos), y, dpf(if (seekFocus) 8f else 4.5f), knob)
+                    val liveEdge = seekWall == SEEK_LIVE || seekWall == 0L && isLive && lateAt == 0L
+                    // the time of a video goes from left to right in every language
+                    c.upright(0f, w) {
+                        if (pg != null && p.channel != null && rewindable && !liveEdge) c.round(pad, y - th, fx(minOf(now, pg.stop) - pg.start), y + th, th, barAvail)
+                        barFg.color = EpgGrid.ACCENT
+                        c.round(pad, y - th, fx(pos), y + th, th, barFg)
+                        knob.color = if (liveEdge) EpgGrid.ACCENT_LIGHT else 0xFFFFFFFF.toInt()
+                        c.drawCircle(fx(pos), y, dpf(if (seekFocus) 8f else 4.5f), knob)
+                    }
                     if (cards.isShown && !row) c.drawIcon(icMore, w / 2 - dpf(14f), base + dpf(504f), dpf(28f), 0xFF9E9FA0.toInt())
                 }
                 DIGITS -> {
@@ -1448,12 +1545,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             if (!panel) return
             val (pos, dur) = timeline(p)
             val y = base + dpf(437.75f)
+            seekY = y
             val f = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
             val th = dpf(if (seekFocus) 2.5f else 1f)
             barFg.color = EpgGrid.ACCENT; knob.color = EpgGrid.ACCENT_LIGHT
             c.round(pad, y - th, w - pad, y + th, th, filmBg)
-            c.round(pad, y - th, pad + (w - pad * 2) * f, y + th, th, barFg)
-            c.drawCircle(pad + (w - pad * 2) * f, y, dpf(if (seekFocus) 8f else 4.5f), knob)
+            c.upright(0f, w) {
+                c.round(pad, y - th, pad + (w - pad * 2) * f, y + th, th, barFg)
+                c.drawCircle(pad + (w - pad * 2) * f, y, dpf(if (seekFocus) 8f else 4.5f), knob)
+            }
             c.drawIcon(icMore, w / 2 - dpf(14f), base + dpf(504f), dpf(28f), 0xFF9E9FA0.toInt())
         }
 
@@ -1478,7 +1578,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val live = ch != null && !catchup && (!own || p.kind == Playing.LIVE || pend)
             // a recording: its programme, times, the record mark and the length of the file, no programme after it
             val rec = own && !pend && isRecording && p.program != null
-            val at = if (own && livePausedAt > 0 && !pend) livePausedAt else now
+            val at = if (own && lateAt > 0 && !pend) lateAt else now
             val prog = if (catchup) (if (pend) nowOrHour(ch!!, seekWall) else p.program) else if (live) nowOrHour(ch!!, at) else if (rec) p.program else null
             val next = if (rec) null else if (ch != null && prog != null) (Epg.full(ch) ?: Epg.of(ch, prog.stop))?.let { l -> if (l.isEmpty() && live) hourOf(prog.stop) else l.firstOrNull { it.start >= prog.stop } }
                 else if (live) Epg.next(ch!!, now) else null
@@ -1520,7 +1620,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                     descText = d
                     descLayout = StaticLayout.Builder.obtain(d, 0, d.length, tDesc, tw).setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
                 }
-                c.save(); c.translate(x, top + dpf(60f)); descLayout?.draw(c); c.restore()
+                c.save(); c.translate(x, top + dpf(60f)); descLayout?.drawUpright(c); c.restore()
                 ny = top + dpf(111f)
             }
             if (next != null) {
@@ -1571,7 +1671,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val sc = minOf(w / b.width, h / b.height)
             val bw = b.width * sc; val bh = b.height * sc
             dst.set((l + (w - bw) / 2).toInt(), (t + (h - bh) / 2).toInt(), (l + (w + bw) / 2).toInt(), (t + (h + bh) / 2).toInt())
-            c.drawBitmap(b, null, dst, bmpP)
+            c.picture(b, null, dst, bmpP)
         }
     }
 
@@ -1584,6 +1684,9 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         private val seekBar = SeekBar(act).apply {
             progressTintList = ColorStateList.valueOf(T.ACCENT); thumbTintList = ColorStateList.valueOf(T.TEXT)
             max = 1000
+            contentDescription = act.getString(R.string.sr_position)
+            setAccessibilityDelegate(SeekWords { bar.position() ?: "" })
+            layoutDirection = View.LAYOUT_DIRECTION_LTR // the time of a video, and the buttons around it, in every language
         }
         private val prevBtn = icon(R.drawable.ic_prev, 52)
         private val nextBtn = icon(R.drawable.ic_next, 52)
@@ -1603,14 +1706,14 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(8), dp(8), dp(8), dp(8))
             }
-            val back = icon(R.drawable.ic_back, 48).apply { background = null; setOnClickListener { if (playing?.kind == Playing.VOD) act.stopPlayback(); act.pop() } }
-            val list = icon(R.drawable.ic_list, 48).apply { background = null; setOnClickListener { openList(false) } }
-            val more = icon(R.drawable.ic_more, 48).apply { background = null; setOnClickListener { options() } }
+            val back = icon(R.drawable.ic_back, 48).apply { background = null; contentDescription = act.getString(R.string.km_k_back);setOnClickListener { if (playing?.kind == Playing.VOD) act.stopPlayback(); act.pop() } }
+            val list = icon(R.drawable.ic_list, 48).apply { background = null; contentDescription = act.getString(R.string.ctl_channels);setOnClickListener { openList(false) } }
+            val more = icon(R.drawable.ic_more, 48).apply { background = null; contentDescription = act.getString(R.string.ctl_more);setOnClickListener { options() } }
             topBar.addView(back)
             topBar.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
             topBar.addView(list); topBar.addView(more)
             root.addView(topBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-            val center = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+            val center = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_LTR }
             center.addView(prevBtn); center.addView(playBtn); center.addView(nextBtn)
             root.addView(center, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             root.addView(seekBar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dp(8), 0, dp(8), dp(if (act.isPhone) 110 else 130)) })
@@ -1619,7 +1722,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             nextBtn.setOnClickListener { if (isLive) zap(1) else seek(30_000) }
             seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
-                    if (fromUser) { val d = act.engine?.duration ?: 0; if (d > 0) { seekTarget = d * v / 1000; bar.invalidate() } }
+                    if (fromUser) { val d = act.engine?.duration ?: 0; if (d > 0) {
+                        seekTarget = d * v / 1000; bar.invalidate()
+                        // moved by a screen reader or a keyboard: no finger to wait for
+                        if (!dragging) { root.removeCallbacks(seekApply); root.postDelayed(seekApply, 450) }
+                    } }
                 }
                 override fun onStartTrackingTouch(s: SeekBar) { dragging = true }
                 override fun onStopTrackingTouch(s: SeekBar) { dragging = false; root.removeCallbacks(seekApply); seekApply.run() }
@@ -1634,6 +1741,9 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             playBtn.setImageResource(if (e?.isPlaying == false) R.drawable.ic_play else R.drawable.ic_pause)
             prevBtn.setImageResource(if (isLive) R.drawable.ic_prev else R.drawable.ic_rewind)
             nextBtn.setImageResource(if (isLive) R.drawable.ic_next else R.drawable.ic_forward)
+            playBtn.contentDescription = s(if (e?.isPlaying == false) R.string.ctl_play else R.string.ctl_pause)
+            prevBtn.contentDescription = if (isLive) s(R.string.wz_back) else act.getString(R.string.m_rewind, 10)
+            nextBtn.contentDescription = if (isLive) s(R.string.m_next) else act.getString(R.string.m_forward, 30)
             val d = e?.duration ?: 0
             seekBar.visible(!isLive && d > 0)
             if (!dragging && d > 0) seekBar.progress = ((e?.position ?: 0) * 1000 / d).toInt()
@@ -1652,6 +1762,9 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         private const val PANEL = 2
         private const val MENU = 3
         private const val DIGITS = 4
+        /** the two parts of the info panel for a screen reader */
+        private const val TEXT = 0
+        private const val SEEK = 1
         /** display modes in the order of the reference list (Normal, Full, Zoom, Zoom - 2.35:1, Reduced, 4:3, 16:9, 2.35:1) as VideoFrame modes */
         val DISPLAY_CODES = intArrayOf(0, 2, 1, 5, 6, 4, 3, 7)
         private var sleepAt = 0L

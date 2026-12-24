@@ -21,6 +21,8 @@ import com.thoxy.teluma.data.Group
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.Vod
+import com.thoxy.teluma.util.DrawnView
+import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.dpf
@@ -33,7 +35,7 @@ fun SearchScreen(act: MainActivity, scope: Int? = null): Screen = if (!act.isTv)
 
 /** The round microphone of the search bar: light, 62 dp while focused, 52 dp otherwise. */
 @SuppressLint("ViewConstructor")
-private class Orb(act: MainActivity, private val click: () -> Unit) : View(act) {
+private class Orb(act: MainActivity, private val click: () -> Unit) : DrawnView(act) {
     private val mic = act.getDrawable(R.drawable.ic_mic)!!.mutate()
     private val on = fill(0xFFDADADA.toInt())
     private val off = fill(0xFFCCCCCC.toInt())
@@ -41,9 +43,13 @@ private class Orb(act: MainActivity, private val click: () -> Unit) : View(act) 
     var onDir: ((Int) -> Unit)? = null
     /** listening: blue disc, white microphone, full size */
     var listening = false
-        set(v) { field = v; invalidate() }
+        set(v) { field = v; isSelected = v; invalidate() }
 
-    init { isFocusable = true; defaultFocusHighlightEnabled = false }
+    init {
+        isFocusable = true; defaultFocusHighlightEnabled = false
+        contentDescription = act.getString(R.string.v_search_speak)
+        setOnClickListener { click() }
+    }
 
     override fun onDraw(c: Canvas) {
         val f = isFocused
@@ -115,9 +121,13 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
             })
             setOnEditorActionListener { _, _, _ -> remember(text.toString().trim()); below(); true }
             setOnKeyListener { _, k, e ->
-                if (e.action != KeyEvent.ACTION_DOWN) false else when (k) {
-                    KeyEvent.KEYCODE_DPAD_LEFT -> if (selectionStart <= 0) { orb.requestFocus(); true } else false
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> if (selectionEnd >= length()) { gear.requestFocus(); true } else false
+                // the field has the key really pressed: the microphone is on its right in a right-to-left interface, where
+                // a query in Latin letters ends
+                val against = Rtl.on && !Rtl.reads(text)
+                val atStart = selectionStart <= 0; val atEnd = selectionEnd >= length()
+                if (e.action != KeyEvent.ACTION_DOWN) false else when (Rtl.key(k)) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> if (if (against) atEnd else atStart) { orb.requestFocus(); true } else false
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> if (if (against) atStart else atEnd) { gear.requestFocus(); true } else false
                     KeyEvent.KEYCODE_DPAD_DOWN -> { below(); true }
                     // reference: Up from the field goes to the microphone, and does nothing while the keyboard shows
                     KeyEvent.KEYCODE_DPAD_UP -> { if (!keyboardShown()) orb.requestFocus(); true }
@@ -377,7 +387,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
         // measured on the reference: 7 px right of the focused card, its top 22 px over the card's bottom
         val lp = chMenu.layoutParams as FrameLayout.LayoutParams
         lp.width = rp(396); lp.height = rp(176)
-        lp.leftMargin = (loc[0] - base[0] + results.channels.focusedLeft() + rpf(7f)).toInt()
+        lp.marginStart = (Rtl.start(results.channels, root) + results.channels.focusedLeft() + rpf(7f)).toInt()
         lp.topMargin = (loc[1] - base[1] + dpf(8f) + dpf(45f) * (1f + 1.127f) - rpf(22f)).toInt()
         chMenu.layoutParams = lp
         results.channels.looksFocused = true
@@ -403,7 +413,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
         pr.getLocationOnScreen(loc); root.getLocationOnScreen(base)
         val lp = chMenu.layoutParams as FrameLayout.LayoutParams
         lp.width = rp(382); lp.height = rp(16) + rp(80) * entries.size
-        lp.leftMargin = loc[0] - base[0] + rp(344)
+        lp.marginStart = Rtl.start(pr, root) + rp(344)
         lp.topMargin = (loc[1] - base[1] + pr.focusedBottom() + rpf(2f)).toInt()
         chMenu.layoutParams = lp
         pr.looksFocused = true
@@ -426,7 +436,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
         vr.getLocationOnScreen(loc); root.getLocationOnScreen(base)
         val lp = chMenu.layoutParams as FrameLayout.LayoutParams
         lp.width = rp(376); lp.height = rp(96)
-        lp.leftMargin = (loc[0] - base[0] + vr.focusedLeft() + rpf(4f)).toInt()
+        lp.marginStart = (Rtl.start(vr, root) + vr.focusedLeft() + rpf(4f)).toInt()
         lp.topMargin = (loc[1] - base[1] + vr.focusedBottom() + rpf(2f)).toInt()
         chMenu.layoutParams = lp
         vr.looksFocused = true

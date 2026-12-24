@@ -65,7 +65,7 @@ fun MainActivity.flatButton(label: String, click: () -> Unit): TextView = TextVi
 fun MainActivity.choiceCard(icon: Int, title: String, desc: String, click: () -> Unit): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
     minimumHeight = dp(64)
-    setPadding(dp(14), dp(10), dp(8), dp(10))
+    setPaddingRelative(dp(14),dp(10), dp(8), dp(10))
     background = M.ripple(M.round(M.SURFACE, 14f), 14f)
     isClickable = true; isFocusable = true
     if (icon != 0) addView(ImageView(this@choiceCard).apply {
@@ -100,7 +100,7 @@ fun MainActivity.checkRow(label: String, radio: Boolean, checked: Boolean, click
         isChecked = checked
         buttonTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(T.ACCENT_LIGHT, M.TEXT2))
         minHeight = dp(56)
-        setPadding(dp(12), 0, dp(8), 0)
+        setPaddingRelative(dp(12), 0, dp(8), 0)
         background = M.ripple(null, 12f)
         setOnClickListener { Haptics.toggle(this, isChecked); click() }
     }
@@ -137,7 +137,7 @@ class FormField(private val act: MainActivity, label: String, hint: String, kind
             setSingleLine()
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
             minHeight = dp(56)
-            setPadding(dp(16), dp(8), dp(52), dp(8))
+            setPaddingRelative(dp(16), dp(8), dp(52), dp(8))
             background = normal
             defaultFocusHighlightEnabled = false
             if (Build.VERSION.SDK_INT >= 29) {

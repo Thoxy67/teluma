@@ -69,7 +69,7 @@ internal class WizardTouch(
     init {
         val bar = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(56); setPadding(dp(4), dp(4), dp(16), dp(4))
+            minimumHeight = dp(56); setPaddingRelative(dp(4), dp(4), dp(16), dp(4))
         }
         bar.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back)) { back() })
         bar.addView(title, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8); marginEnd = dp(8) })
@@ -161,7 +161,7 @@ internal class WizardTouch(
                 else -> 12
             }
             val v: View = when (r.kind) {
-                WizardScreen.Row.HEADER -> act.text(r.label, 14f, T.ACCENT_LIGHT, lines = 2).apply { typeface = M.medium; setPadding(dp(4), 0, 0, dp(4)) }
+                WizardScreen.Row.HEADER -> act.text(r.label, 14f, T.ACCENT_LIGHT, lines = 2).apply { typeface = M.medium; setPaddingRelative(dp(4), 0, 0, dp(4)) }
                 WizardScreen.Row.TEXT -> field(r, fields)
                 WizardScreen.Row.CHECK, WizardScreen.Row.RADIO -> act.checkRow(r.label, r.kind == WizardScreen.Row.RADIO, r.checked) { tapRow(r) }
                 else -> act.choiceCard(r.icon, r.label, r.desc.ifEmpty { r.value }) { if (r.enabled) tapRow(r) }
@@ -169,7 +169,7 @@ internal class WizardTouch(
             views[r] = v
             content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(gap) })
             if (r.kind == WizardScreen.Row.CHECK) {
-                val e = act.text("", 13f, T.RED, lines = 2).apply { setPadding(dp(12), 0, 0, 0); visibility = View.GONE }
+                val e = act.text("", 13f, T.RED, lines = 2).apply { setPaddingRelative(dp(12), 0, 0, 0); visibility = View.GONE }
                 checkErrors[r] = e
                 content.addView(e, LinearLayout.LayoutParams(-1, -2))
             }
