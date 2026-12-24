@@ -42,7 +42,7 @@ jobs:
   apk:
     runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
     container:
-      image: node:22-bookworm
+      image: node:24-bookworm
     timeout-minutes: 45
     env:
       ANDROID_HOME: /root/android-sdk
@@ -50,11 +50,11 @@ jobs:
       RUSTUP_HOME: /root/rustup
       CARGO_HOME: /root/cargo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             /root/android-sdk
@@ -68,7 +68,7 @@ jobs:
 
       # Rust: toolchain + Android targets, cargo-ndk, crates and the build directory (a cold build of native/iroh for
       # four ABIs is ~4 min on 32 cores, much longer on a small runner; warm, seconds)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             /root/rustup

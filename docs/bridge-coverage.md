@@ -67,6 +67,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | castReceive | ui/CastUi.kt |
 | remoteInstead | ui/CastUi.kt |
 | remoteRedirect | ui/CastUi.kt |
+| sendToTv | ui/CastUi.kt |
 | watchFromDevice | ui/CastUi.kt |
 | watchThrough | ui/CastUi.kt |
 | ask | ui/Dialogs.kt |

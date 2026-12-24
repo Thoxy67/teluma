@@ -24,8 +24,8 @@ logs and traces, audits, internals. Use it through the **`teluma` MCP tools** (`
 
 ```sh
 ./gradlew :app:assembleDebug -Pteluma.debugIdSuffix=.bridge          # package com.thoxy.teluma.bridge
-adb -s 842b1dfe install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
-adb -s 192.168.1.43:5555 install -r app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk
+adb -s <tablet serial> install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+adb -s <tv address>:5555 install -r app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk
 cp tools/teluma-mcp/devices.example.json tools/teluma-mcp/devices.json   # aliases tv / tablet (gitignored)
 scripts/teluma -d tv,tablet launch
 ```
@@ -94,7 +94,7 @@ Add a test playlist, sync, play channel 3, assert READY within 5 s, dump the zap
 
 ```sh
 python3 -I tools/teluma-mcp/mock_provider.py &            # :8099, 12 channels + guide, max 1 connection
-adb -s 842b1dfe reverse tcp:8099 tcp:8099                  # the tablet reaches it over USB (no mobile data)
+adb -s <tablet serial> reverse tcp:8099 tcp:8099                  # the tablet reaches it over USB (no mobile data)
 T="scripts/teluma -d tablet"
 $T call pl.add type=m3u url=http://127.0.0.1:8099/playlist.m3u name=Mock   # waits for the sync: {"sync":{"ok":true,"ch":12,...}}
 $T trace start

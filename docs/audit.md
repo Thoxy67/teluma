@@ -537,7 +537,7 @@ From the comparison with Tiviate (Teluma reads an M3U list twice as fast and wit
   jni 0.22.5, tokio 1.55.0, tracing 0.1.45, tracing-subscriber 0.3.24, the rest of Cargo.lock, and in CI rustup 1.29.4 and
   the SDK command-line tools. Checked: 545 unit tests (19 skipped, as before), 6 Rust tests, lint with no issue, release
   APKs built and free of the bridge. libmpv 1.1.0 and JUnit 4.13.2 are the latest. Not run on a device yet.
-- [ ] **DEP-2** S. CI actions `checkout` v4 (latest v7) and `cache` v4 (latest v6): try them on the Forgejo runner.
+- [x] **DEP-2** S. CI actions `checkout` v4 and `cache` v4. Now v7 and v6, on Node 24: a whole run passed on the Forgejo runner (run 78).
 
 ## Asked by the owner, 2026-12-24: sport and the TV guide
 
@@ -587,7 +587,20 @@ alerts, event channels, series rules, films and series (the mock has none), SMB 
 - [x] **SPORT-18** P2. A game's page on TV: score cut ("102 – 1…"), and the two sides in the other order below for American sports. Fixed.
 - [x] **UI-23** P3. Touch player: the error was drawn under the play button; the notes of a menu were cut after 6 lines (what
   is sent to ESPN could not be read whole); a recording's size was split in two in Arabic. Fixed.
-- [ ] **PLAY-35** P2, seen once. Fast zapping on the TV: three requests refused by the provider in one run (never two streams at
-  once); not seen again in two runs.
+- [x] **PLAY-35** P2, not a defect of the app. Three requests refused by the mock provider while zapping: the tablet still held a
+  stream of the same mock account. Zapping with the TV alone: none refused in five runs; with the tablet's connection
+  open: seven, all beside that connection.
 - [ ] **LINK-14** P3. A playlist given as a plain M3U file, without the login in its address, is not known as the same account as
   the Xtream one of another device: the provider's refusal is then the only limit.
+
+## Asked by the owner, 2026-12-24: zapping and the phone's remote
+
+- [x] **ZAP-1** The next channel waited 180 to 250 ms for the old connection, blocked in a read until the 300 ms grace ended. A
+  live connection is now cut after 20 ms, and a reader with bytes stops by itself; still closed before the next one opens.
+  First picture on the TV (ExoPlayer, mock provider): 170 to 225 ms, 186 to 448 before.
+- [x] **ZAP-2** A channel starts with 0.5 s loaded instead of the preload of the settings (`QuickStart`, on by default); a provider that
+  stalls within 20 s gets the whole preload back.
+- [x] **ZAP-3** Presses in a row opened every channel passed: the panel follows them, only the one where they stop is opened.
+- [x] **ZAP-4** Digits: the channel opens at once when no other number starts like that, after 1.8 s otherwise (2.5 before).
+- [x] **REM-1** Remote: what the TV plays (logo, programme, progress, next), favourite and last channels, a surface to slide on, keys
+  sent as the finger lands and repeated while held, the phone's volume keys. CH+ / CH- change the channel without OK.

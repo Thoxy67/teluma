@@ -13,15 +13,16 @@ way. No account, no ads, no paid tier.
 
 | | |
 |---|---|
-| 📺 **Live TV** | A TV-guide grid with preview, groups, favourites, recents, search, reminders and several channels on one screen. |
-| ⏪ **Replay** | Catch-up and time-shift on the channels that have an archive, recordings to a folder or a network share. |
+| 📺 **Live TV** | A TV-guide grid with preview, groups, favourites, recents, search, reminders and several channels on one screen. Fast channel change: the old stream is cut at once, the next one starts with half a second loaded. |
+| ⏪ **Replay** | Catch-up on the channels that have an archive, live TV rewound from the disk on the others, recordings to a folder or a network share (a channel being recorded can be watched from what is recorded). |
 | 🎬 **Films and series** | Posters, details, resume where you stopped, next episode, subtitles. |
 | 🔌 **Sources** | M3U / M3U8, Xtream Codes, Stalker portals, Jellyfin servers, and XMLTV guides (plain, gzip, xz, zstd, zip). |
 | ▶️ **Player** | ExoPlayer by default, mpv when a stream needs it. HDR10, HLG, Dolby Vision, audio passthrough, frame-rate matching. |
-| ⚽ **Sport** | Today's games found in the guide, by sport, with the channels that show them. |
-| 📱 **Phones and tablets** | A touch layout, picture-in-picture, sound in the background. |
-| 🔗 **Linked devices** | Your TVs, phones and tablets share the account's connection limit (never one stream too many), watch a channel or a film through the device that plays it, cast to a TV, use a phone as its remote, share playlists, and hold watch parties with friends. |
-| 🌍 **33 languages** | And a parental lock, backups, and updates from this repository's releases. |
+| ⚽ **Sport** | The games found in the guide, by sport and by day, with the channels that show them; scores, a page per game, tables and goal alerts if you turn the online scores on. |
+| 📱 **Phones and tablets** | A touch layout with haptic feedback, picture-in-picture, sound in the background. |
+| 🔗 **Linked devices** | Your TVs, phones and tablets share the account's connection limit (never one stream too many), watch a channel or a film through the device that plays it, cast to a TV, share playlists, and hold watch parties with friends. |
+| 🎮 **Phone as a remote** | What the TV plays with its programme, your favourite channels one tap away, arrows or a surface to slide on, keys that repeat while held, the phone's volume keys, a keyboard for the TV's search. |
+| 🌍 **33 languages** | Right-to-left ones included. And a parental lock, backups, and updates from this repository's releases. |
 
 ![Films on a TV; live TV and the guide on a phone](docs/screens.png)
 
@@ -53,7 +54,7 @@ Android Studio: open this folder and press Run. Or, with JDK 17 or newer and SDK
 To release, raise `appVersion` in `app/build.gradle.kts`, commit, then push a tag:
 
 ```bash
-git tag v1.2.0 && git push origin main v1.2.0
+git tag v2.3.0 && git push origin main v2.3.0
 ```
 
 The Forgejo workflow (`.forgejo/workflows/build.yml`) builds and tests every push, and publishes a release
@@ -70,12 +71,15 @@ app/src/main/java/com/thoxy/teluma/
   feature/  recordings, reminders, backups, updates, sport, background playback
   ui/       the screens, for a TV remote and for touch (plain Android views)
   util/     HTTP, image cache, SMB and SFTP clients, decompression
+app/src/debug/  the debug bridge: drives and inspects a test build (docs/bridge.md), in no release
+native/iroh/    linked devices over the Internet (Rust, docs/iroh.md)
 i18n/       one JSON file per language
 tools/      test servers (fake IPTV provider, Stalker, SMB, Jellyfin) and the translation tool
-docs/       reference.md (the settings tree), mobile.md (the touch layout)
+docs/       reference.md (the settings tree), mobile.md (the touch layout), link.md (linked devices), audit.md (what was
+            found and fixed, what is left)
 ```
 
-Only two libraries: Media3 ExoPlayer and libmpv. Everything else uses what Android ships.
+Only two libraries: Media3 ExoPlayer and libmpv, and iroh for linked devices. Everything else uses what Android ships.
 </details>
 
 <details>
