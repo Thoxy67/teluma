@@ -58,7 +58,7 @@ class MainActivity : Activity(), Playback.Host {
     private val panels = ArrayList<SidePanel>()
     /** The panel that has the keys: the last one opened over the screen on top (panels of screens below are hidden). */
     private fun activePanel(): SidePanel? = panels.lastOrNull()?.takeIf { it.owner === top }
-    private val panelsActive get() = activePanel() != null
+    internal val panelsActive get() = activePanel() != null
 
     var isTv = false; private set
     var isPhone = false; private set

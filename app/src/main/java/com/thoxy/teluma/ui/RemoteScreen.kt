@@ -20,8 +20,10 @@ import com.thoxy.teluma.util.fill
 
 /**
  * A phone or tablet as the remote of a TV of the group (feature/link: its presses travel as `key` messages, straight over
- * the local network when the TV is on it): the D-pad and OK (held: long OK; a held arrow repeats), Back, Guide, Menu,
- * playback, channels, the TV's volume, digits, and text typed on the phone for the field the TV has focused.
+ * the local network when the TV is on it): what the TV plays, the favourite and last channels (a tap plays one there),
+ * the D-pad and OK (held: long OK) or a surface to slide on, Back, Guide, Menu, playback, channels, the TV's volume (the
+ * phone's volume keys too), digits, and text typed on the phone for the field the TV has focused. What can be held
+ * (arrows, channels, volume) is sent as the finger lands and repeats.
  */
 class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     private val root = FrameLayout(act).apply { setBackgroundColor(M.BG) }
@@ -30,19 +32,40 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     private val status = act.text(null, 13.5f, M.TEXT2, lines = 2).apply { gravity = Gravity.CENTER }
     private var digits = false
     private val listener: () -> Unit = { bindStatus() }
+    /** the programme's progress moves on */
+    private val tick = object : Runnable { override fun run() { now.bind(); App.main.postDelayed(this, 20_000) } }
+    /** a surface to slide on instead of the arrows */
+    private var touch: Boolean
+        get() = App.prefs.b("remote_touch", false)
+        set(v) = App.prefs.setB("remote_touch", v)
 
-    /** "Watch here": shown while the TV plays something it can serve, on this network */
-    private val watchHere = act.pillButton(act.getString(R.string.remote_watch_here), R.drawable.ic_cast, primary = true) {
-        val p = tv ?: return@pillButton
+    /** "Watch here", in the card of what the TV plays (through its relay, no stream of its own): while the TV can serve it, on this network */
+    private val watchHere = act.iconButton(R.drawable.ic_cast, act.getString(R.string.remote_watch_here), tint = M.ON_SEL) {
+        val p = tv ?: return@iconButton
         p.holds.firstOrNull { Link.relayable(it) }?.let { act.watchThrough(p, it) }
-    }
+    }.apply { background = M.ripple(M.round(M.SEL, 24f), 24f) }
+
+    private val now = NowCard()
 
     init {
         Link.listeners += listener
         build()
+        App.main.postDelayed(tick, 20_000)
     }
 
-    override fun onDestroy() { Link.listeners -= listener }
+    override fun onDestroy() { Link.listeners -= listener; App.main.removeCallbacks(tick) }
+
+    /** the phone's volume keys are the TV's while its remote shows and nothing plays here */
+    override fun onKey(e: android.view.KeyEvent): Boolean {
+        val k = when (e.keyCode) { android.view.KeyEvent.KEYCODE_VOLUME_UP -> "volup"; android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> "voldown"; else -> return false }
+        if (act.playing != null || tv?.online != true) return false
+        val t = android.os.SystemClock.uptimeMillis()
+        if (e.repeatCount == 0 || t - volumeAt >= REPEAT_MS) { volumeAt = t; Haptics.step(root); press(k) }
+        return true
+    }
+    override fun onKeyUp(e: android.view.KeyEvent): Boolean =
+        (e.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || e.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) && act.playing == null && tv?.online == true
+    private var volumeAt = 0L
     override fun onConfig() = build()
 
     /** a request for the remote right is out (one at a time) */
@@ -62,20 +85,130 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         watchHere.visibility = if (p != null && p.online && p.onLan && p.holds.any { Link.relayable(it) }) View.VISIBLE else View.GONE
         status.text = when {
             p == null || !p.online -> act.getString(R.string.link_offline)
-            else -> listOfNotNull(act.getString(if (p.onLan) R.string.link_home else R.string.link_away),
-                p.holds.firstOrNull()?.title?.ifBlank { null }?.let { act.getString(R.string.link_watching, it) }).joinToString(" · ")
+            else -> act.getString(if (p.onLan) R.string.link_home else R.string.link_away)
+        }
+        now.bind()
+    }
+
+    // ---- what the TV plays
+
+    /** The TV's channel or film: logo, programme, how far it is, what comes next (from this device's own guide). */
+    @SuppressLint("ViewConstructor")
+    private inner class NowCard : LinearLayout(act) {
+        private var channel: com.thoxy.teluma.data.Channel? = null
+        private var of: String? = null
+        private var part = -1f
+        private val logo = LogoTile { channel }
+        private val title = act.text(null, 16f, M.TEXT, bold = true)
+        private val prog = act.text(null, 13.5f, M.TEXT2)
+        private val next = act.text(null, 12.5f, M.TEXT3)
+        private val bar = object : View(act) {
+            private val back = fill(M.RAISED); private val done = fill(T.ACCENT)
+            override fun onDraw(c: Canvas) {
+                val r = height / 2f; val w = width * part.coerceIn(0f, 1f)
+                c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, back)
+                if (layoutDirection == LAYOUT_DIRECTION_RTL) c.drawRoundRect(width - w, 0f, width.toFloat(), height.toFloat(), r, r, done)
+                else c.drawRoundRect(0f, 0f, w, height.toFloat(), r, r, done)
+            }
+        }
+
+        init {
+            gravity = Gravity.CENTER_VERTICAL
+            background = M.round(M.SURFACE, 16f)
+            setPaddingRelative(dp(12), dp(10), dp(16), dp(10))
+            addView(logo, LayoutParams(dp(76), dp(52)))
+            addView(LinearLayout(act).apply {
+                orientation = VERTICAL
+                addView(title); addView(prog)
+                addView(bar, LayoutParams(-1, dp(4)).apply { setMargins(0, dp(6), 0, dp(4)) })
+                addView(next)
+            }, LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+            addView(watchHere, LayoutParams(dp(48), dp(48)).apply { marginStart = dp(12) })
+        }
+
+        fun bind() {
+            val h = tv?.takeIf { it.online }?.holds?.firstOrNull { it.id == Link.PLAYER || it.id.isEmpty() }
+            visibility = if (h == null || h.title.isBlank()) View.GONE else View.VISIBLE
+            if (h == null) { of = null; channel = null; return }
+            val key = "${h.acct}/${h.ch}/${h.title}"
+            if (key != of || channel == null) { of = key; channel = if (h.vod) null else channelOf(h) }
+            val c = channel
+            title.text = c?.name ?: h.title
+            logo.visibility = if (c == null) View.GONE else View.VISIBLE
+            logo.invalidate()
+            val t = System.currentTimeMillis()
+            val p = c?.let { com.thoxy.teluma.data.Epg.now(it, t) }
+            val n = c?.let { com.thoxy.teluma.data.Epg.next(it, t) }
+            fun set(v: TextView, s: String?) { v.text = s; v.visibility = if (s.isNullOrBlank()) View.GONE else View.VISIBLE }
+            set(prog, p?.title)
+            set(next, n?.let { com.thoxy.teluma.util.Time.hm(it.start) + "  " + it.title })
+            part = p?.progress(t) ?: -1f
+            bar.visibility = if (p == null) View.GONE else View.VISIBLE
+            bar.invalidate()
+        }
+
+        /** the TV's channel among this device's: the same account and key, else the same name */
+        private fun channelOf(h: com.thoxy.teluma.feature.link.Slots.Hold): com.thoxy.teluma.data.Channel? {
+            val R = com.thoxy.teluma.data.Repo
+            h.ch?.let { k -> R.active.values.firstOrNull { Link.acct(it) == h.acct }?.let { pl -> R.channel(pl.id, k)?.let { return it } } }
+            return R.channels.firstOrNull { it.name.equals(h.title, ignoreCase = true) }
+        }
+    }
+
+    private inner class LogoTile(private val channel: () -> com.thoxy.teluma.data.Channel?) : View(act) {
+        private val bg = fill(M.RAISED); private val bmp = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val dst = android.graphics.Rect(); private val rect = android.graphics.RectF()
+        private val letter = com.thoxy.teluma.util.tp(20f, M.TEXT2, true)
+        override fun onDraw(c: Canvas) {
+            val ch = channel() ?: return
+            c.channelLogo(ch.logo, 0f, 0f, width.toFloat(), height.toFloat(), this, bg, bmp, dst, rect)
+            // no logo (or not here yet): how the name starts
+            if (App.images.get(ch.logo, width, height, this) != null) return
+            val t = ch.name.trim().take(2).uppercase()
+            c.drawText(t, (width - letter.measureText(t)) / 2, height / 2f - (letter.descent() + letter.ascent()) / 2, letter)
+        }
+    }
+
+    /** The favourite channels, then the last ones watched here: a tap plays one on the TV. Null: none of either. */
+    private fun shortcuts(): View? {
+        val groups = com.thoxy.teluma.data.Repo.groups
+        fun of(s: Int) = groups.filter { it.special == s }.flatMap { it.channels }
+        val l = (of(com.thoxy.teluma.data.Group.FAV) + of(com.thoxy.teluma.data.Group.RECENT)).distinctBy { "${it.pl}/${it.key}" }.take(24)
+        if (l.isEmpty()) return null
+        return android.widget.HorizontalScrollView(act).apply {
+            isHorizontalScrollBarEnabled = false; clipToPadding = false
+            setPadding(dp(12), 0, dp(12), 0)
+            addView(LinearLayout(act).apply {
+                for (ch in l) addView(LinearLayout(act).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    background = M.ripple(null, 10f); isClickable = true; isFocusable = true
+                    contentDescription = ch.name
+                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                    addView(LogoTile { ch }, LinearLayout.LayoutParams(dp(72), dp(48)))
+                    addView(act.text(ch.name, 11.5f, M.TEXT2).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(72), -2).apply { topMargin = dp(4) })
+                    setOnClickListener {
+                        Haptics.tap(this)
+                        tv?.let { p -> act.sendToTv(p, com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.LIVE, ch.name, com.thoxy.teluma.data.Repo.liveUrl(ch), channel = ch)) }
+                    }
+                })
+            })
         }
     }
 
     private fun build() {
         root.removeAllViews()
         // the views kept across builds leave the layout they were in (the screen turned): one parent at a time
-        for (v in listOf(status, watchHere)) (v.parent as? android.view.ViewGroup)?.removeView(v)
+        for (v in listOf(status, now)) (v.parent as? android.view.ViewGroup)?.removeView(v)
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         val kb = act.iconButton(R.drawable.ic_keyboard, act.getString(R.string.remote_type)) { typeText() }
-        col.addView(act.topBar(tv?.name?.ifBlank { null } ?: act.getString(R.string.remote_title), { act.goBack() }, kb, remote = false))
+        val slide = act.iconButton(R.drawable.ic_touch, act.getString(R.string.remote_touch), tint = if (touch) T.ACCENT else M.TEXT) { touch = !touch; build() }
+            .apply { isSelected = touch }
+        col.addView(act.topBar(tv?.name?.ifBlank { null } ?: act.getString(R.string.remote_title), { act.goBack() }, slide, kb, remote = false))
         col.addView(status, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16), 0, dp(16), dp(8)) })
+        val wide = minOf(act.resources.displayMetrics.widthPixels - dp(24), dp(560))
+        col.addView(now, LinearLayout.LayoutParams(wide, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(8) })
         bindStatus()
+        shortcuts()?.let { col.addView(it, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(8) }) }
         // pick here, play there: the channels, films and series of this device, each choice sent to the TV (remote mode)
         col.addView(LinearLayout(act).apply {
             gravity = Gravity.CENTER
@@ -86,19 +219,18 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
             addView(pick(R.string.movies, R.drawable.ic_movie, Section.MOVIES), LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(4), 0, dp(4), 0) })
             addView(pick(R.string.series, R.drawable.ic_series, Section.SERIES), LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(4), 0, dp(4), 0) })
         }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(8), 0, dp(8), dp(8)) })
-        col.addView(act.text(act.getString(R.string.remote_browse_sub, tv?.name ?: ""), 12.5f, M.TEXT3, lines = 2).apply { gravity = Gravity.CENTER },
+        // (a phone held upright keeps that room for the keys)
+        if (act.landscape || act.resources.configuration.smallestScreenWidthDp >= 600) col.addView(act.text(act.getString(R.string.remote_browse_sub, tv?.name ?: ""), 12.5f, M.TEXT3, lines = 2).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16), 0, dp(16), dp(4)) })
         // remote mode ends here (the pill over the screens has no cross: it only leads back to this remote)
         if (RemoteMode.target == tvId) col.addView(act.pillButton(act.getString(R.string.remote_mode_off), R.drawable.ic_cancel) { RemoteMode.set(null); build() },
             LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; setMargins(dp(8), 0, dp(8), dp(4)) })
-        // what the TV plays, watched here too through its relay (no stream of its own: the TV's is shared)
-        col.addView(watchHere, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; setMargins(dp(8), dp(4), dp(8), dp(8)) })
         val body = LinearLayout(act).apply {
             orientation = if (act.landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        val padSize = minOf(dp(300), (minOf(act.resources.displayMetrics.widthPixels, act.resources.displayMetrics.heightPixels) * 0.7f).toInt())
-        body.addView(Pad(), LinearLayout.LayoutParams(padSize, padSize).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
+        val padSize = minOf(dp(300), (minOf(act.resources.displayMetrics.widthPixels, act.resources.displayMetrics.heightPixels) * 0.62f).toInt())
+        body.addView(Pad(touch), LinearLayout.LayoutParams(if (touch) minOf(wide, dp(420)) else padSize, padSize).apply { setMargins(dp(16), dp(8), dp(16), dp(8)) })
         body.addView(if (digits) digitPad() else keys(), LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER })
         col.addView(android.widget.ScrollView(act).apply { isFillViewport = true; addView(body, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER)) },
             LinearLayout.LayoutParams(-1, 0, 1f))
@@ -120,11 +252,33 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         fun half(t: String, k: String, d: Int) = act.text(t, 22f, M.TEXT, bold = true).apply {
             gravity = Gravity.CENTER; contentDescription = act.getString(d)
             background = M.ripple(null, 28f); isClickable = true
-            setOnClickListener { Haptics.key(this); press(k) }
+            holds(this, k)
         }
         addView(half("+", up, upDesc), LinearLayout.LayoutParams(dp(56), dp(52)))
         addView(act.text(label, 11.5f, M.TEXT3).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(56), -2))
         addView(half("−", down, downDesc), LinearLayout.LayoutParams(dp(56), dp(52)))
+    }
+
+    /** [v] sends [k] as the finger lands, and again while it stays */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun holds(v: View, k: String) {
+        var down = false
+        val again = object : Runnable { override fun run() { if (!down || !v.isAttachedToWindow) return; Haptics.step(v); press(k); App.main.postDelayed(this, REPEAT_MS) } }
+        // a screen reader's or a keyboard's click: no finger lands
+        v.setOnClickListener { Haptics.key(v); press(k) }
+        v.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    down = true; v.isPressed = true
+                    // the page does not scroll from a key that was sent already
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    Haptics.key(v); press(k)
+                    App.main.removeCallbacks(again); App.main.postDelayed(again, HOLD_MS)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { down = false; v.isPressed = false; App.main.removeCallbacks(again) }
+            }
+            true
+        }
     }
 
     private fun row(vararg v: View) = LinearLayout(act).apply {
@@ -178,9 +332,34 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
 
     // ---- the D-pad
 
-    /** A ring with four arrows around OK: a tap presses, a held arrow repeats, a held OK is a long OK. */
+    /**
+     * A ring with four arrows around OK: an arrow is sent as the finger lands and repeats while held, OK as it leaves (held:
+     * a long OK). [slide]: a surface instead, an arrow per [STEP_DP] the finger goes, a tap for OK.
+     */
     @SuppressLint("ViewConstructor")
-    private inner class Pad : View(act) {
+    private inner class Pad(private val slide: Boolean) : View(act) {
+        /** where the last arrow of a slide was sent, and the finger */
+        private var fromX = 0f; private var fromY = 0f; private var atX = 0f; private var atY = 0f
+        private var slid = false
+        private val hint = com.thoxy.teluma.util.tp(13f, M.TEXT3)
+        private val glow = fill(0x33FFFFFF)
+
+        private fun slideTo(x: Float, y: Float) {
+            atX = x; atY = y
+            val step = dpf(STEP_DP)
+            // several steps in one event of a quick finger, along the way it goes most
+            while (true) {
+                val dx = x - fromX; val dy = y - fromY
+                val across = kotlin.math.abs(dx) > kotlin.math.abs(dy)
+                if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dy)) < step) break
+                val k = if (across) (if (dx > 0) "right" else "left") else if (dy > 0) "down" else "up"
+                if (across) { fromX += if (dx > 0) step else -step; fromY = y } else { fromY += if (dy > 0) step else -step; fromX = x }
+                if (!slid) { slid = true; App.main.removeCallbacks(repeat) }
+                zone = k
+                Haptics.step(this); press(k)
+            }
+            invalidate()
+        }
         private val ring = fill(M.SURFACE)
         private val center = fill(M.RAISED)
         private val lit = fill(0x26FFFFFF)
@@ -193,6 +372,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         init { contentDescription = act.getString(R.string.remote_title); isClickable = true }
 
         private fun zoneAt(x: Float, y: Float): String? {
+            if (slide) return "ok"
             val cx = width / 2f; val cy = height / 2f; val r = minOf(width, height) / 2f
             val dx = x - cx; val dy = y - cy
             val d = kotlin.math.hypot(dx, dy)
@@ -205,9 +385,8 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
             override fun run() {
                 val z = zone ?: return
                 if (z == "ok") { longDone = true; Haptics.long(this@Pad); press("ok", long = true); return }
-                longDone = true
-                Haptics.key(this@Pad); press(z)
-                App.main.postDelayed(this, 160)
+                Haptics.step(this@Pad); press(z)
+                App.main.postDelayed(this, REPEAT_MS)
             }
         }
 
@@ -216,15 +395,19 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     zone = zoneAt(e.x, e.y) ?: return false
-                    longDone = false
+                    longDone = false; slid = false
+                    fromX = e.x; fromY = e.y; atX = e.x; atY = e.y
+                    parent?.requestDisallowInterceptTouchEvent(true)
                     Haptics.key(this)
-                    App.main.postDelayed(repeat, 450)
+                    if (zone != "ok") press(zone!!)
+                    App.main.removeCallbacks(repeat); App.main.postDelayed(repeat, HOLD_MS)
                     invalidate()
                 }
+                MotionEvent.ACTION_MOVE -> if (slide && zone != null && !longDone) slideTo(e.x, e.y)
                 MotionEvent.ACTION_UP -> {
                     App.main.removeCallbacks(repeat)
                     val z = zone
-                    if (z != null && !longDone) press(z)
+                    if (z == "ok" && !longDone && !slid) press(z)
                     zone = null; invalidate()
                     performClick()
                 }
@@ -257,7 +440,16 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
             override fun click(id: Int, long: Boolean) { keys.getOrNull(id)?.let { press(it.first, long) } }
         })
 
+        private fun drawSurface(c: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            c.drawRoundRect(0f, 0f, w, h, dpf(28f), dpf(28f), ring)
+            val t = android.text.TextUtils.ellipsize(act.getString(R.string.remote_touch_hint), hint, w - dpf(32f), android.text.TextUtils.TruncateAt.END).toString()
+            c.drawText(t, (w - hint.measureText(t)) / 2, h - dpf(20f), hint)
+            if (zone != null) c.drawCircle(atX.coerceIn(0f, w), atY.coerceIn(0f, h), dpf(34f), glow)
+        }
+
         override fun onDraw(c: Canvas) {
+            if (slide) { drawSurface(c); return }
             val cx = width / 2f; val cy = height / 2f; val r = minOf(width, height) / 2f
             c.drawCircle(cx, cy, r, ring)
             when (val z = zone) {
@@ -281,5 +473,13 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
             }
             chevron(cx, cy - a, 0f, -1f); chevron(cx, cy + a, 0f, 1f); chevron(cx - a, cy, -1f, 0f); chevron(cx + a, cy, 1f, 0f)
         }
+    }
+
+    private companion object {
+        /** a key held this long repeats (OK: becomes a long OK), then every [REPEAT_MS] */
+        const val HOLD_MS = 420L
+        const val REPEAT_MS = 130L
+        /** the way of a finger that makes one arrow */
+        const val STEP_DP = 40f
     }
 }

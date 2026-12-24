@@ -137,6 +137,13 @@ object RemoteMode {
 /** where [p] starts: a film's resume point, a catch-up's moment in its programme, 0 for a channel */
 private fun startOf(p: Playing): Long = when (p.kind) { Playing.VOD -> p.startMs; Playing.CATCHUP -> p.base; else -> 0 }
 
+/** Plays [p] on [tv], as picked on its remote. False: something a TV cannot be told to play. */
+internal fun MainActivity.sendToTv(tv: Link.Peer, p: Playing): Boolean {
+    val item = Party.itemOf(p)?.plus("remote" to true) ?: return false
+    Link.cast(tv, item, startOf(p)) { how -> if (how == null) toast(getString(R.string.cast_failed, tv.name)) else toast(getString(R.string.remote_sent, tv.name)) }
+    return true
+}
+
 /**
  * Asked by the player before anything plays (Playback.Host.redirect): in remote mode, [p] goes to the TV; watching
  * through a device's relay, a change of channel is asked of that device (it changes, its viewers follow: one stream
@@ -147,9 +154,7 @@ internal fun MainActivity.remoteRedirect(p: Playing): Boolean {
     if (p.direct || p.via != null) return false
     val tv = RemoteMode.target?.let { Link.peers[it] }
     if (tv != null && !isTv) {
-        val item = Party.itemOf(p)?.plus("remote" to true) ?: return false
-        Link.cast(tv, item, startOf(p)) { how -> if (how == null) toast(getString(R.string.cast_failed, tv.name)) else toast(getString(R.string.remote_sent, tv.name)) }
-        return true
+        return sendToTv(tv, p)
     }
     // a channel or a film picked while this device watches through another's relay
     val cur = playing ?: return false

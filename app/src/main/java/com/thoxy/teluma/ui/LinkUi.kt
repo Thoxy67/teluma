@@ -307,6 +307,8 @@ fun MainActivity.remotePress(k: String, long: Boolean) {
     }
     val code = RemoteKeys.code(k) ?: return
     if (k != "back" && decidingHere()) return
+    // nothing to confirm on a phone: its channel keys change the channel at once
+    if ((k == "chup" || k == "chdown") && !panelsActive && (top as? PlayerScreen)?.remoteZap(if (k == "chup") 1 else -1) == true) return
     val t0 = android.os.SystemClock.uptimeMillis()
     dispatchKeyEvent(android.view.KeyEvent(t0, t0, android.view.KeyEvent.ACTION_DOWN, code, 0))
     if (!long) { dispatchKeyEvent(android.view.KeyEvent(t0, t0 + 50, android.view.KeyEvent.ACTION_UP, code, 0)); return }
