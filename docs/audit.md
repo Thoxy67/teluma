@@ -14,10 +14,9 @@ status here in the same change as the code**, and add what is found on the way.
 
 | Area | State |
 |---|---|
-| Data; features (recorder, backup, updater, phone setup); TV UI; player; utilities, tests and tooling | reported |
-| Device link, mobile UI + translations | in progress |
-| Interactions: connections, data identity, feature and settings parity | reported |
-| Interactions: lifecycle and threads | in progress |
+| Data; features (recorder, backup, updater, phone setup); TV UI; mobile UI + translations; player; utilities, tests and tooling | reported |
+| Device link | in progress |
+| Interactions: connections, data identity, feature and settings parity, lifecycle and threads | reported |
 | Comparison with Tiviate (GPL-3.0): parsing, sport, playback | in progress |
 
 ## Bugs
@@ -37,7 +36,13 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **REC-6** P2 M, checked. HLS recording ignores `EXT-X-KEY` (AES-128) and `EXT-X-MAP` (fMP4): unplayable file.
 - [ ] **REC-7** P2 S/M, reported. Exact alarms are asked for once; refused, recordings start late or not at all, silently.
 - [ ] **REC-8** P3 S, reported. A recording whose time passed while the device was off stays "scheduled" for ever.
-- [ ] **REC-9** P3 S, checked. Per-channel headers are lost when a recording fires in a cold process.
+- [ ] **REC-9** P1 M, checked. A recording started by its alarm (app closed), or of a secondary playlist, goes without the
+  channel's headers nor its playlist's user agent, to the address stored when it was planned: providers that check them
+  refuse it. Fix: read the channel again from the database (with REC-12).
+- [ ] **REC-17** P2 S, checked. Stopping a recording while it waits for its place crashes the app (`InterruptedException` out of
+  `Link.acquireBlocking`, no catch in `Recorder.run`).
+- [ ] **REC-18** P2 M, to test. A write error (NAS gone) is taken for a network one: it goes on asking the provider, keeps the
+  place and writes nothing; a full disk can crash the recording's thread.
 - [ ] **REC-10** P3 M, reported. No warning when two scheduled recordings overlap on a one-connection account.
 
 - [ ] **REC-11** P2 S, checked. `ui/GuideManage.kt:376`: a repeated recording adds 24 h a day: one hour off after a clock change.
@@ -52,7 +57,7 @@ status here in the same change as the code**, and add what is found on the way.
 
 ### Playlists, guide, database
 
-- [ ] **DATA-1** P1 S, checked. `data/Repo.kt:468`: a background update in a cold process calls `load(pl.id)`, which writes
+- [ ] **DATA-1** P0 with two playlists on, S, checked by three readers. `data/Repo.kt:468`: a background update in a cold process calls `load(pl.id)`, which writes
   that playlist as the primary one; the former primary is no longer on. Also loads every channel with no UI.
 - [ ] **DATA-2** P1 M, checked. `data/StalkerSync.kt:29`: past the request budget the partial catalogue replaces the whole
   one, series are starved, and every update restarts at the first category. Fix: a cursor, keep the rows not reached.
@@ -105,6 +110,8 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **SEC-7** P1 M, checked. Parental lock: only `Playback.playChannel` asks the PIN. Catch-up, multiview, the external
   player key, recordings, and channels sent by a linked device or a party play locked channels without it; their titles
   show in search, history and sport. Fix: one gate in `Playback.play`, plus multiview and the recorder.
+- [ ] **SEC-15** P1 S, checked. Phones and tablets: "PIN required for: Settings" does nothing, `ui/MobileSections.kt:178` shows
+  the settings without asking.
 - [ ] **SEC-8** P2 S, checked. `util/smb/SmbClient.kt:127`: an SMB answer without its signature (or in clear on an encrypted
   session) is accepted, so signing protects nothing on a hostile network; a guest session is accepted silently.
 - [ ] **SEC-9** P2 S, checked. `player/MpvEngine.kt:72`: mpv accepts any TLS certificate (`tls-verify=no`), ExoPlayer checks
@@ -145,6 +152,12 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **PLAY-8** P3 S, reported. The audio offset is not applied to the guide preview and the mini player.
 - [ ] **PLAY-9** P1 S, checked. The resume point is saved only on stop, change or leaving: a power cut or a crash loses it.
   Fix: every 30-60 s, and on pause.
+- [ ] **PLAY-23** P1 S, checked. `ui/MainActivity.kt:121`: Home or Back while the playlists load: the start goes on behind the
+  launcher, the last channel plays with nothing on screen, and nothing stops it once the activity is closed (stream limit).
+- [ ] **PLAY-24** P2 S, checked. Film details, one network request per poster, share the 3-thread `App.io` pool with the relay's opening,
+  the answer to a take over (5 s of wait, for 6 s allowed), database reads and Record now.
+- [ ] **PLAY-25** P2 S, to test. A home-screen link or reminder already used can play again when the app is reopened after its
+  process was killed; one received during the first load is lost.
 - [ ] **PLAY-10** P1 M, checked. A multiview tile whose stream fails stays black for good, its place still held (no listener).
 - [ ] **PLAY-11** P2 S, checked. On an account with few connections, ExoPlayer's own retries ignore `scarce` after a timeout
   (about 30 connections instead of 5), and mpv never knows it. Multiview neither.
@@ -167,6 +180,7 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **LINK-1** P3 S, reported. A lost place is said free before its connection is closed; take over is offered on a device that only
   records; an overlap place is taken for streams that open no provider connection; long waits run on the UI's 3-thread
   pool; a limit changed by an update is not announced at once.
+- [ ] **LINK-2** P3 S, to test. The local network listener is not restarted when it stops on an error.
 - [ ] **UI-1** P2 M, reported. Search: programmes and films of the primary playlist only, films of hidden categories shown,
   TV and touch match differently.
 - [ ] **UI-2** P2 S, checked. `ui/SearchScreen.kt:165`: a listener never removed keeps every search screen in memory.
@@ -180,6 +194,22 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **UI-10** P3 M, checked. Arabic and Hebrew ship, but `supportsRtl` is false: left-to-right layout.
 - [ ] **UI-11** P3 S, reported. Smaller ones: storage permission on Android 8-10 needs a second press; shared icon tint;
   fast-forward past the end of the guide; file picker reads folders on the UI thread; an update stops a recording unasked.
+
+- [ ] **UI-12** P1 S/M, checked. Wizard: going back during a slow load and trying again shows "Error" for a correct playlist:
+  the answer of the abandoned update is taken for the new one's (`ui/WizardScreen.kt:641`).
+- [ ] **UI-13** P2 M, checked. Wizard: the playlist is stored before it is accepted: an app killed meanwhile leaves a ghost playlist.
+- [ ] **UI-14** P2 S, checked. Wizard: the real cause of a failure (wrong password, expired account) is hidden behind a general message.
+- [ ] **UI-15** P2 S, checked. `ui/MobileSearchScreen.kt:92`: the guide cache, made for the UI thread, is used from another one:
+  can corrupt it or crash.
+- [ ] **UI-16** P2 S/M, checked. Phone or tablet layout is chosen at start only: folding, split screen or a resized window keep the
+  wrong one.
+- [ ] **UI-17** P2 S, to test on Android 8-10. The keyboard covers the lower fields and the button of forms.
+- [ ] **UI-18** P2 M, reported. Two playlists with a channel of the same name: tapping one can open, lock or favourite the other.
+- [ ] **UI-19** P2 S, checked. Hiding or sorting the groups of a secondary playlist is not applied until the app restarts.
+- [ ] **UI-20** P3 S, reported. Each colour or text size change runs the start-up update again; "Update all" says done even when it failed.
+- [ ] **UI-21** P3 M, reported. The system's font size is ignored on phones; some touch targets are under 48 dp.
+- [ ] **UI-22** P3 S, reported. Smaller ones: a few texts not translated, passwords shown in settings rows, Back during the wizard's last step,
+  a card shown on a closed activity (`feature/PrivateDns.kt`), history deleted with no confirmation on touch.
 
 ### Tests and docs
 
@@ -207,6 +237,10 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **IMP-14** M. Watch the channel being recorded from its file, instead of "limit reached" on a one-connection account.
 - [ ] **IMP-15** M. The player's error and retry logic apart from the engines, tested with a fake engine and clock.
 - [ ] **IMP-16** M. `Screen.onStop` / `onStart`, so every screen with engines follows the activity: PLAY-2.
+
+- [ ] **IMP-17** M. Playback owned by the process, with an activity attached or not: PLAY-18, PLAY-23.
+- [ ] **IMP-18** S. Long-lived threads (recording, relay, link) catch and log what escapes, instead of closing the app.
+- [ ] **IMP-19** S/M. Stop the link's sockets and multicast locks when nothing needs them (battery of phones).
 
 ## Dependencies
 
