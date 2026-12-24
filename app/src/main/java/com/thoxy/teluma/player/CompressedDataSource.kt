@@ -46,38 +46,25 @@ class CompressedDataSource(private val upstream: HttpDataSource, private val ua:
         if (!own) return upstream.open(dataSpec)
         spec = dataSpec
         for (l in listeners) l.onTransferInitializing(this, dataSpec, true)
+        // the address after redirects, by its name: relative segment addresses are resolved against it (the connection's
+        // own address may be the IPv4 one it was sent to, Ipv4First: segments would then go out with the wrong Host)
+        var landed: String? = null
         val c = try {
-            Http.open(dataSpec.uri.toString(), 20_000, mapOf("User-Agent" to ua()) + dataSpec.httpRequestHeaders)
+            Http.open(dataSpec.uri.toString(), 20_000, mapOf("User-Agent" to ua()) + dataSpec.httpRequestHeaders, landed = { landed = it })
         } catch (e: Http.Status) {
             throw HttpDataSource.InvalidResponseCodeException(e.code, null, e, emptyMap(), dataSpec, ByteArray(0))
         } catch (e: IOException) {
             throw HttpDataSource.HttpDataSourceException.createForIOException(e, dataSpec, HttpDataSource.HttpDataSourceException.TYPE_OPEN)
         }
         conn = c
-        // the address after redirects: relative segment addresses are resolved against it
-        url = Uri.parse(c.url.toString())
-        body = try { Http.body(c).let { if (seal()) sealed(it) else it } } catch (e: IOException) {
-            c.disconnect(); conn = null
+        url = Uri.parse(addressAfter(landed, dataSpec.uri.toString()))
+        body = try { Http.body(c).let { if (seal()) HlsSeal.wrap(it) else it } } catch (e: IOException) {
+            Http.close(c); conn = null
             throw HttpDataSource.HttpDataSourceException(e, dataSpec, PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED, HttpDataSource.HttpDataSourceException.TYPE_OPEN)
         }
         for (l in listeners) l.onTransferStart(this, dataSpec, true)
         // decoded, the length is not known in advance
         return C.LENGTH_UNSET.toLong()
-    }
-
-    /** the whole playlist, end mark added when the archive lacks it (a playlist that is too big is left as it is) */
-    private fun sealed(input: InputStream): InputStream {
-        val b = java.io.BufferedInputStream(input, 64 * 1024)
-        b.mark(HlsSeal.MAX_BYTES + 1)
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(64 * 1024)
-        while (true) {
-            val n = b.read(buf); if (n < 0) break
-            out.write(buf, 0, n)
-            if (out.size() > HlsSeal.MAX_BYTES) { b.reset(); return b }
-        }
-        b.close()
-        return java.io.ByteArrayInputStream(HlsSeal.seal(out.toByteArray()))
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
@@ -100,9 +87,12 @@ class CompressedDataSource(private val upstream: HttpDataSource, private val ua:
         if (!own) { upstream.close(); return }
         val s = spec
         try { body?.close() } catch (_: IOException) {} finally {
-            conn?.disconnect()
+            Http.close(conn)
             body = null; conn = null; spec = null; own = false
             if (s != null) for (l in listeners) l.onTransferEnd(this, s, true)
         }
     }
 }
+
+/** The address a playlist's relative entries are read against: where the request landed (by name), else the one asked. */
+internal fun addressAfter(landed: String?, asked: String): String = landed ?: asked

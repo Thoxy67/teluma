@@ -34,11 +34,16 @@ class Json private constructor(private val r: Reader, private val stream: ((path
     private fun ws() { while (c == ' '.code || c == '\n'.code || c == '\r'.code || c == '\t'.code || c == 0xFEFF) next() }
     private fun fail(what: String): Nothing = throw IllegalArgumentException("JSON: $what")
 
+    /** how deep the arrays and objects go so far: past [MAX_DEPTH] the text is refused (no stack overflow on "[[[[...") */
+    private var depth = 0
+
     private fun value(): Any? {
         ws()
         return when (c) {
-            '{'.code -> obj()
-            '['.code -> arr()
+            '{'.code, '['.code -> {
+                if (++depth > MAX_DEPTH) fail("too deep")
+                try { if (c == '{'.code) obj() else arr() } finally { depth-- }
+            }
             '"'.code -> str()
             -1 -> fail("unexpected end")
             else -> literal()
@@ -115,11 +120,14 @@ class Json private constructor(private val r: Reader, private val stream: ((path
             "true" -> true
             "false" -> false
             "" -> fail("value expected")
-            else -> t.toLongOrNull() ?: t.toDoubleOrNull() ?: fail("bad value '$t'")
+            // an integer too big for a Long stays its digits (as a Double, two ids would print the same)
+            else -> t.toLongOrNull() ?: (if (t.all { it.isDigit() || it == '-' }) t.takeIf { it.trimStart('-').isNotEmpty() } else null) ?: t.toDoubleOrNull() ?: fail("bad value '$t'")
         }
     }
 
     companion object {
+        const val MAX_DEPTH = 64
+
         fun parse(r: Reader, stream: ((path: List<String>, item: Any?) -> Boolean)? = null): Any? = Json(r, stream).value()
         fun parse(s: String): Any? = parse(StringReader(s))
 
@@ -158,7 +166,7 @@ class Json private constructor(private val r: Reader, private val stream: ((path
         fun text(v: Any?): String? = when (v) {
             is String -> v
             is Long, is Boolean -> v.toString()
-            is Double -> if (v == Math.floor(v) && !v.isInfinite()) v.toLong().toString() else v.toString()
+            is Double -> if (v == Math.floor(v) && !v.isInfinite() && kotlin.math.abs(v) < 9.0e15) v.toLong().toString() else v.toString()
             else -> null
         }
     }

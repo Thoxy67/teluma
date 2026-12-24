@@ -11,6 +11,23 @@ import java.security.cert.CertPathValidatorException
 import javax.net.ssl.SSLHandshakeException
 
 class RetryTest {
+    /**
+     * A one-connection panel answers 403 to the stream asked right after a zap while it still counts the one just left
+     * (seen with mock_provider.py --lazy-close: the old code took it for a format the channel lacks and played the
+     * channel as .m3u8 from then on). Only fresh streams of a scarce account, the first two attempts, before a picture.
+     */
+    @Test fun aRefusalRightAfterAZapIsAskedAgainInTheSameFormat() {
+        assertTrue(Retry.zapRefusal(true, 403, 1, false, 800))
+        assertTrue(Retry.zapRefusal(true, 458, 2, false, 4_000))
+        assertFalse(Retry.zapRefusal(false, 403, 1, false, 800))   // an account with room: a real refusal
+        assertFalse(Retry.zapRefusal(true, 404, 1, false, 800))    // gone: not about connections
+        assertFalse(Retry.zapRefusal(true, 403, 3, false, 6_000))  // the quick attempts are used up
+        assertFalse(Retry.zapRefusal(true, 403, 1, true, 800))     // it played already: refused later for another reason
+        assertFalse(Retry.zapRefusal(true, 403, 1, false, 20_000)) // not right after it opened
+        assertEquals(2, Retry.ZAP_MS.size)
+        assertTrue(Retry.ZAP_MS.all { it < Retry.DEFAULT_MS + 1 })
+    }
+
     @Test fun busyAccountsWaitLonger() {
         for (c in listOf(458, 509, 429)) {
             assertEquals(5_000L, Retry.delayMs(c, 1)); assertEquals(30_000L, Retry.delayMs(c, 5))

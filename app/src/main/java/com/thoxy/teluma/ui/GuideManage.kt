@@ -289,14 +289,15 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
             screen.closeEpgPanel()
             Repo.reload()
             // a guide channel not fetched so far: its programmes come with an EPG update
-            if (epg != null) App.io.execute {
+            if (epg != null && epg != Repo.NO_GUIDE) App.io.execute {
                 if (epg !in App.db.epgChannels(id)) Repo.playlists().firstOrNull { it.id == id }?.let { p -> App.main.post { Repo.syncEpgOnly(p) } }
             }
         }
         panel.onPick = { set(it) }
-        panel.onUnassign = { set(null) }
+        // no guide at all: an automatic match would otherwise come back at the next update
+        panel.onUnassign = { set(Repo.NO_GUIDE) }
         panel.onClose = { screen.closeEpgPanel() }
-        panel.onFullScan = { Repo.playlists().firstOrNull { it.id == id }?.let { p -> Repo.syncEpgOnly(p) { load() } } }
+        panel.onFullScan = { Repo.playlists().firstOrNull { it.id == id }?.let { p -> Repo.syncEpgOnly(p, force = true) { load() } } }
         load()
     }
 

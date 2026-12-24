@@ -52,4 +52,19 @@ class Ipv4FirstTest {
             assertEquals("ok", text)
         } finally { server.stop(0) }
     }
+
+    @Test fun deadIpv4FallsBackToTheName() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/ok") { ex -> val b = "ok".toByteArray(); ex.sendResponseHeaders(200, b.size.toLong()); ex.responseBody.use { it.write(b) } }
+        server.start()
+        try {
+            // the IPv4 address picked (127.0.0.2) has nothing listening; the name itself reaches the server
+            val dead = InetAddress.getByAddress("localhost", byteArrayOf(127, 0, 0, 2))
+            val six = InetAddress.getByAddress("localhost", ByteArray(16).also { it[15] = 1 })
+            Ipv4First.resolver = { if (it == "localhost") arrayOf(dead, six) else throw UnknownHostException(it) }
+            assertEquals("http://127.0.0.2:${server.address.port}/ok", Ipv4First.target("http://localhost:${server.address.port}/ok", 15_000).url)
+            val text = Http.syncing("ua", retries = 0) { Http.text("http://localhost:${server.address.port}/ok") }
+            assertEquals("ok", text)
+        } finally { server.stop(0) }
+    }
 }

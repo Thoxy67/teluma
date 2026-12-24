@@ -36,10 +36,14 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
     fun interface Transport {
         /** GET; an HTTP error is an IOException whose message is "HTTP <code>". */
         fun get(url: String, headers: Map<String, String>): Reader
+
+        /** Whether the transport already tries a request again after a timeout (an update's requests): no second retry on top. */
+        fun retries(): Boolean = false
     }
 
     private object Net : Transport {
         override fun get(url: String, headers: Map<String, String>): Reader = InputStreamReader(Http.stream(url, headers), Charsets.UTF_8)
+        override fun retries() = Http.retrying()
     }
 
     class Failure(val code: Int, val detail: String? = null) : IOException(detail ?: "Stalker portal error $code") {
@@ -88,9 +92,15 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
         var attempt = 0
         while (true) {
             requests++
-            val root = try { http.get(url, headers(auth)).use { Json.parse(it, stream) } }
-            catch (_: IllegalArgumentException) { throw Expired() }
-            catch (e: java.net.SocketTimeoutException) { if (attempt++ == 0) continue else throw e } // slow portal: once more
+            // items already handed to [stream]: an answer cut after them is a broken transfer, not a refused token
+            // (sent again, it would hand the same items a second time)
+            var given = false
+            val each = stream?.let { f -> { p: List<String>, v: Any? -> f(p, v).also { if (it) given = true } } }
+            val root = try { http.get(url, headers(auth)).use { Json.parse(it, each) } }
+            catch (e: IllegalArgumentException) { if (given) throw IOException("answer cut short", e) else throw Expired() }
+            // slow portal: once more, unless the transport already did (retries at two layers multiply the wait) or the
+            // server could not even be reached
+            catch (e: java.net.SocketTimeoutException) { if (attempt++ == 0 && !given && !http.retries() && !unreachable(e)) continue else throw e }
             catch (e: IOException) { if (e.message == "HTTP 401" || e.message == "HTTP 403") throw Expired() else throw e }
             val o = root.obj()
             if (o == null || !o.containsKey("js")) throw Expired()
@@ -102,8 +112,8 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
     @Synchronized private fun session(stale: String? = null) {
         if (token != null && token != stale) return
         token = null
-        handshake()
-        profile()
+        // a profile refused (blocked box, sign-in needed, timeout): the half-open session is not kept for the next call
+        try { handshake(); profile() } catch (e: Throwable) { token = null; profile = emptyMap(); throw e }
     }
 
     private fun handshake() {
@@ -114,7 +124,11 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
                 if (t == null) { last = Failure(Failure.RESPONSE); continue }
                 endpoint = ep; token = t
                 return
-            } catch (_: Expired) { last = Failure(Failure.RESPONSE) } catch (e: IOException) { last = e }
+            } catch (_: Expired) { last = Failure(Failure.RESPONSE) } catch (e: IOException) {
+                // the other paths are on the same server: one that cannot be reached is not tried three more times
+                if (unreachable(e)) throw e
+                last = e
+            }
         }
         throw last ?: Failure(Failure.RESPONSE)
     }
@@ -131,7 +145,7 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
         return p
     }
 
-    private var profile: Map<String, Any?> = emptyMap()
+    @Volatile private var profile: Map<String, Any?> = emptyMap()
 
     private fun profile() {
         var p = getProfile()
@@ -298,8 +312,8 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
             info, m["series"].list()?.mapNotNull { Json.text(it)?.toIntOrNull() } ?: emptyList())
     }
 
-    fun items(type: String, category: String, maxPages: Int = MAX_PAGES, each: (Item) -> Unit): Int =
-        paged(type, "get_ordered_list", "&category=${enc(category)}&genre=*&sortby=added", maxPages) { m -> itemOf(m)?.let(each) }
+    fun items(type: String, category: String, maxPages: Int = MAX_PAGES, more: () -> Boolean = { true }, each: (Item) -> Unit): Int =
+        paged(type, "get_ordered_list", "&category=${enc(category)}&genre=*&sortby=added", maxPages, more) { m -> itemOf(m)?.let(each) }
 
     /** Details of a film: they came with the list and were kept with the row. */
     fun vodInfo(v: Vod): VodInfo? {
@@ -423,25 +437,39 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
 
         fun isLink(url: String) = url.startsWith(SCHEME)
 
-        private var watched: Stalker? = null
-        private var watchTask: java.util.concurrent.ScheduledFuture<*>? = null
+        /** A failure to reach the server at all (no route, refused, no name, connect timeout), not an answer of a wrong path. */
+        internal fun unreachable(e: IOException): Boolean = e is java.net.ConnectException || e is java.net.UnknownHostException ||
+            e is java.net.NoRouteToHostException || e is java.net.SocketTimeoutException && e.message?.contains("connect", true) == true
+
+        /** The main player, as an owner of a keep-alive ([watch]). */
+        const val PLAYER = "player"
+
+        /** what each owner (the player, a multiview tile, a recording) plays a portal stream of */
+        private val watchers = HashMap<Any, Stalker>()
+        private val watchTasks = HashMap<Stalker, java.util.concurrent.ScheduledFuture<*>>()
         private val watchTimer by lazy {
             java.util.concurrent.ScheduledThreadPoolExecutor(1) { r -> Thread(r, "stalker-watchdog").apply { isDaemon = true } }
                 .apply { removeOnCancelPolicy = true }
         }
 
         /**
-         * The portal stream that plays now is [session]'s (null: none): its keep-alive goes out at the interval the
-         * portal asked ([watchdogMs]) until something else plays.
+         * [owner] (the player, a multiview tile, a recording) now plays a portal stream of [session] (null: nothing of a
+         * portal). A session's keep-alive goes out at the interval its portal asked ([watchdogMs]) for as long as one
+         * owner at least plays from it: a recording with the player stopped still keeps its box marked as on.
          */
-        @Synchronized fun watch(session: Stalker?) {
-            if (session === watched && (session == null || watchTask != null)) return
-            watchTask?.cancel(false); watchTask = null
-            watched = session
-            if (session == null) return
-            val every = session.watchdogMs
-            watchTask = watchTimer.scheduleWithFixedDelay({ session.watchdog() }, every, every, java.util.concurrent.TimeUnit.MILLISECONDS)
+        @Synchronized fun watch(session: Stalker?, owner: Any = PLAYER) {
+            if (session == null) watchers.remove(owner) else watchers[owner] = session
+            val live = watchers.values.toSet()
+            val gone = watchTasks.keys.filter { it !in live }
+            for (s in gone) watchTasks.remove(s)?.cancel(false)
+            for (s in live) if (s !in watchTasks) {
+                val every = s.watchdogMs
+                watchTasks[s] = watchTimer.scheduleWithFixedDelay({ s.watchdog() }, every, every, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
         }
+
+        /** Whether [session]'s keep-alive is scheduled (for the tests). */
+        @Synchronized internal fun watched(session: Stalker): Boolean = watchTasks[session]?.isCancelled == false
 
         /** stalker://itv?cmd=… — what to ask the portal for when this is played. */
         fun link(kind: String, vararg q: Pair<String, String>) = SCHEME + kind + "?" + q.joinToString("&") { "${it.first}=${enc(it.second)}" }

@@ -93,8 +93,29 @@ object LinkLan {
     }
 
     private val announcer = object : Runnable {
-        override fun run() { announce(); RelayHub.sweep(); App.main.postDelayed(this, ANNOUNCE_MS) }
+        override fun run() { announce(); RelayHub.sweep(); dropStalledViewers(); App.main.postDelayed(this, ANNOUNCE_MS) }
     }
+
+    /**
+     * A relay viewer's connection, its writes timed: a device that walked out of the Wi-Fi leaves a write blocked until
+     * TCP gives up (a quarter of an hour), keeping its thread, one of [MAX_CONNS], and the relay busy for nobody.
+     */
+    private class Viewer(val so: Socket, private val o: java.io.OutputStream) : java.io.OutputStream() {
+        /** when the write under way started (0: none) */
+        @Volatile var since = 0L
+        override fun write(b: Int) { since = System.currentTimeMillis(); try { o.write(b) } finally { since = 0 } }
+        override fun write(b: ByteArray, off: Int, len: Int) { since = System.currentTimeMillis(); try { o.write(b, off, len) } finally { since = 0 } }
+        override fun flush() { since = System.currentTimeMillis(); try { o.flush() } finally { since = 0 } }
+    }
+    private val viewers = ConcurrentHashMap.newKeySet<Viewer>()
+
+    /** viewers whose write has not moved for [STALLED_MS] are cut (their relay may then go idle) */
+    private fun dropStalledViewers() {
+        val now = System.currentTimeMillis()
+        val gone = viewers.filter { it.since != 0L && now - it.since > STALLED_MS }
+        if (gone.isNotEmpty()) Thread({ for (v in gone) { LinkLog.i { "relay viewer stalled: cut" }; try { v.so.close() } catch (_: Throwable) {} } }, "link-cut").apply { isDaemon = true }.start()
+    }
+    private const val STALLED_MS = 20_000L
 
     /** Says who we are to the network (and the hint of our group, which only its members recognise). */
     fun announce() {
@@ -149,33 +170,44 @@ object LinkLan {
         } finally { mine?.close(); if (udp === mine) udp = null }
     }
 
-    /** A device of our group on this network: its address, and our status for it if it is new to us. */
-    private fun onAnnounce(id: String, addr: String, g: String?, name: String, at: Long) {
+    /**
+     * A device that says it is of our group on this network. A broadcast proves nothing (anyone may repeat the group's
+     * hint and the ids it heard): the device only counts as on this network once a sealed message of its own came
+     * from that address ([Link.receive]). Here our status (asking for its own) goes straight to the address it gave.
+     */
+    private fun onAnnounce(id: String, addr: String, g: String?, name: String, @Suppress("UNUSED_PARAMETER") at: Long) {
         val k = Link.keys
-        if (k != null && g == k.lanHint) {
-            val fresh = !Link.peers.containsKey(id) || Link.peers[id]?.onLan != true
-            val peer = Link.peers.getOrPut(id) { Link.Peer(id).also { it.name = name } }
-            peer.lan = addr; peer.lanSeen = at
-            // a way to it that needs no relay: our status goes to it, and its own is asked for
-            if (fresh) { announce(); Link.wayUp() }
-        }
+        if (k != null && g == k.lanHint && Link.peers[id]?.onLan != true) Link.greet(addr)
         Link.changed()
     }
 
-    /** Sends a sealed message to a device's server; lost if it cannot be reached (Nostr carries it too). */
-    /** one thread for the messages sent: they leave in order (a remote's presses) */
-    private val poster = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "link-post").apply { isDaemon = true } }
+    /**
+     * One thread per device's address for the messages sent to it: they leave in order (a remote's presses), and a
+     * device that went to sleep (2 s of connect timeout per message) delays nobody else's.
+     */
+    private val posters = ConcurrentHashMap<String, java.util.concurrent.ExecutorService>()
 
-    fun post(addr: String, sealed: ByteArray) = poster.execute {
+    /**
+     * Sends a sealed message to a device's server; [done] (on that thread) true once it answered that it took it (204),
+     * false when it could not be reached or refused it: the caller then sends it another way ([Link.sendTo]).
+     */
+    fun post(addr: String, sealed: ByteArray, done: (Boolean) -> Unit = {}) {
+        if (posters.size > 32) posters.entries.removeIf { (k, e) -> if (k != addr) { e.shutdown(); true } else false }
+        val ex = posters.getOrPut(addr) { java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "link-post").apply { isDaemon = true } } }
         try {
-            val c = URL("http://$addr/m").openConnection() as HttpURLConnection
-            c.connectTimeout = 2_000; c.readTimeout = 3_000
-            c.requestMethod = "POST"; c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/octet-stream")
-            c.setFixedLengthStreamingMode(sealed.size)
-            c.outputStream.use { it.write(sealed) }
-            c.responseCode; c.disconnect()
-        } catch (_: Throwable) {}
+            ex.execute {
+                val ok = try {
+                    val c = URL("http://$addr/m").openConnection() as HttpURLConnection
+                    c.connectTimeout = 2_000; c.readTimeout = 3_000
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "application/octet-stream")
+                    c.setFixedLengthStreamingMode(sealed.size)
+                    c.outputStream.use { it.write(sealed) }
+                    (c.responseCode == 204).also { c.disconnect() }
+                } catch (_: Throwable) { false }
+                try { done(ok) } catch (_: Throwable) {}
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) { done(false) }
     }
 
     // ---- the server
@@ -188,15 +220,23 @@ object LinkLan {
         App.main.post { announce(); Link.publish() }
         while (running && server === s) {
             val sock = try { s.accept() } catch (_: Throwable) { break }
-            // a thread each (a relay's viewer stays for hours); past what a household's devices can open, refused
-            if (conns.incrementAndGet() > MAX_CONNS) { conns.decrementAndGet(); try { sock.close() } catch (_: Throwable) {}; continue }
-            Thread({ try { handle(sock) } finally { conns.decrementAndGet() } }, "link-conn").apply { isDaemon = true }.start()
+            // a thread each (a relay's viewer stays for hours); past what a household's devices can open, refused; and
+            // a few at a time from one address (one device cannot take every thread)
+            val from = sock.inetAddress?.hostAddress ?: ""
+            if (conns.incrementAndGet() > MAX_CONNS || (perAddr.merge(from, 1, Int::plus) ?: 0) > PER_ADDR) {
+                conns.decrementAndGet(); perAddr.computeIfPresent(from) { _, n -> (n - 1).takeIf { it > 0 } }
+                try { sock.close() } catch (_: Throwable) {}; continue
+            }
+            Thread({ try { handle(sock) } finally { conns.decrementAndGet(); perAddr.computeIfPresent(from) { _, n -> (n - 1).takeIf { it > 0 } } } }, "link-conn").apply { isDaemon = true }.start()
         }
         try { s.close() } catch (_: Throwable) {}
     }
 
     private val conns = java.util.concurrent.atomic.AtomicInteger()
     private const val MAX_CONNS = 48
+    /** connections at once from one address, relay viewers included (HLS asks a few at a time) */
+    private val perAddr = ConcurrentHashMap<String, Int>()
+    private const val PER_ADDR = 12
 
     private fun handle(sock: Socket) {
         sock.use { so ->
@@ -205,7 +245,8 @@ object LinkLan {
                 val loop = from.isLoopbackAddress
                 // nobody outside the household's network: the router does not forward this port, and this checks it
                 if (!loop && !PhoneLan.isLan(from)) return
-                so.soTimeout = 15_000
+                // the request itself comes at once (a silent connection holds a thread for nothing)
+                so.soTimeout = 5_000
                 val inp = BufferedInputStream(so.getInputStream())
                 val out = so.getOutputStream()
                 val r = PhoneHttp.read(inp) ?: return
@@ -213,18 +254,23 @@ object LinkLan {
                 when {
                     path.startsWith("/r/") -> {
                         so.soTimeout = 0
+                        // a burst of several MB at the join leaves in a few writes; a blocked viewer is seen sooner
+                        try { so.sendBufferSize = 512 * 1024 } catch (_: Throwable) {}
                         val token = path.removePrefix("/r/").substringBefore('/')
                         val rest = path.removePrefix("/r/$token/")
-                        RelayHub.serve(token, rest, out, r.method == "HEAD", r.headers["range"])
+                        val v = Viewer(so, out)
+                        viewers += v
+                        try { RelayHub.serve(token, rest, v, r.method == "HEAD", r.headers["range"]) } finally { viewers -= v }
                     }
                     r.method == "POST" && path == "/m" -> {
                         val k = Link.keys
                         val text = if (k != null) runCatching { LinkCrypto.unseal(k.key, r.body) }.getOrNull() else null
-                        if (text != null) App.main.post { Link.receive(text, from.hostAddress) }
+                        if (text != null) App.main.post { Link.receive(text, LinkTransport.From("lan", lan = from.hostAddress)) }
                         reply(out, if (text != null) 204 else 403)
                     }
                     r.method == "GET" && path.startsWith("/j/") -> qrPage(path.removePrefix("/j/"), out)
-                    r.method == "POST" && path == "/join" -> joinAsked(r.body, out)
+                    r.method == "POST" && path == "/join" -> joinAsked(r.body, out, from.hostAddress ?: "")
+                    r.method == "POST" && path == "/join/open" -> joinOpen(r.body, out, from.hostAddress ?: "")
                     r.method == "POST" && path == "/join/wait" -> joinWait(r.body, out, so)
                     else -> reply(out, 404)
                 }
@@ -279,6 +325,8 @@ a.b{display:block;background:#e9ecf1;color:#0e1013;text-decoration:none;font-wei
 p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1px}a{color:#90caf9}</style></head><body><main>
 <h1>${esc(texts[0]).replace("%NAME%", name)}</h1><a class="b" href="${esc(intent)}" onclick="setTimeout(function(){location.href='${esc(link)}'},1500)">${esc(texts[1])}</a>
 <p>${esc(texts[2])}</p><p><code>${esc(Link.display(code))}</code></p><p><a href="${esc(RELEASES)}">${esc(texts[3])}</a></p></main></body></html>"""
+        // once: the page carries the group's code in clear over the network (a home network: acceptable, but not twice)
+        qrToken = null
         val b = html.toByteArray(Charsets.UTF_8)
         out.write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${b.size}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
         out.write(b); out.flush()
@@ -289,38 +337,69 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
     // ---- joining from the network
 
     /** A device asking to join, on the member's side: the 6 digits, the key, and the answer once given. */
-    private class Asking(val name: String, val digits: String, val key: ByteArray) { @Volatile var answer: Boolean? = null; val lock = Object(); val at = System.currentTimeMillis() }
+    private class Asking(val name: String, @Volatile var digits: String, @Volatile var key: ByteArray) {
+        @Volatile var answer: Boolean? = null; val lock = Object(); val at = System.currentTimeMillis()
+        /** commit-then-reveal: the joining device's commitment, and this member's keys until the reveal */
+        var commit: String? = null; var mine: JoinKeys? = null
+    }
     private val asking = ConcurrentHashMap<String, Asking>()
 
     /** Shows "<name> asks to join, digits" with Accept / Refuse (set by the interface, main thread). */
     @Volatile var onJoinAsk: ((name: String, digits: String, answer: (Boolean) -> Unit) -> Unit)? = null
 
-    private fun joinAsked(body: ByteArray, out: java.io.OutputStream) {
+    private fun joinAsked(body: ByteArray, out: java.io.OutputStream, fromAddr: String) {
         val m = runCatching { Json.parse(String(body, Charsets.UTF_8)) }.getOrNull() as? Map<*, *>
         val id = m?.get("id") as? String
         val pub = (m?.get("pub") as? String)?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
         val ask = onJoinAsk
-        if (id == null || pub == null || Link.code == null || ask == null) return reply(out, 404)
+        val commit = (m?.get("commit") as? String)?.takeIf { it.length == 64 }
+        if (id == null || (pub == null && commit == null) || Link.code == null || ask == null) return reply(out, 404)
         // one question on screen at a time for each device that asks, and only a few in all: anything on the network
-        // can ask, and each asking is a dialog here
+        // can ask, and each asking is a dialog here (keyed by id and address: another device cannot block a real one by its id)
         val now = System.currentTimeMillis()
         asking.values.removeAll { now - it.at > 130_000 }
-        if (asking.containsKey(id) || asking.size >= 3) return reply(out, 429)
+        val slot = "$id@$fromAddr"
+        if (asking.containsKey(slot) || asking.size >= 3) return reply(out, 429)
         val mine = JoinKeys()
+        if (commit != null) {
+            // its key comes after ours, checked against what it committed to: no digits, no dialog before that
+            asking[slot] = Asking((m["name"] as? String).orEmpty().take(40).ifBlank { "?" }, "", ByteArray(0)).also { it.commit = commit; it.mine = mine }
+            return reply(out, 200, Json.write(mapOf("pub" to Base64.getEncoder().encodeToString(mine.publicKey), "v" to 2L)).toString())
+        }
+        pub!!
         val (digits, key) = try { mine.agree(pub) } catch (_: Throwable) { return reply(out, 400) }
         val a = Asking((m["name"] as? String).orEmpty().take(40).ifBlank { "?" }, digits, key)
-        asking[id] = a
+        asking[slot] = a
         App.main.post { ask(a.name, a.digits) { ok -> synchronized(a.lock) { a.answer = ok; a.lock.notifyAll() } } }
         reply(out, 200, Json.write(mapOf("pub" to Base64.getEncoder().encodeToString(mine.publicKey))).toString())
     }
 
+    /** The joining device reveals the key it committed to: checked, the digits are shown here. */
+    private fun joinOpen(body: ByteArray, out: java.io.OutputStream, fromAddr: String) {
+        val m = runCatching { Json.parse(String(body, Charsets.UTF_8)) }.getOrNull() as? Map<*, *>
+        val id = m?.get("id") as? String ?: return reply(out, 404)
+        val a = asking["$id@$fromAddr"] ?: return reply(out, 404)
+        val pub = (m["pub"] as? String)?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+        val nonce = (m["nonce"] as? String)?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+        val mine = a.mine
+        if (pub == null || nonce == null || mine == null || a.commit == null || !Join.verify(a.commit!!, pub, nonce) || a.digits.isNotEmpty()) {
+            asking.remove("$id@$fromAddr"); return reply(out, 403)
+        }
+        val (digits, key) = try { mine.agree(pub, Join.transcript(pub, mine.publicKey)) } catch (_: Throwable) { asking.remove("$id@$fromAddr"); return reply(out, 400) }
+        a.digits = digits; a.key = key
+        val ask = onJoinAsk ?: return reply(out, 404)
+        App.main.post { ask(a.name, a.digits) { ok -> synchronized(a.lock) { a.answer = ok; a.lock.notifyAll() } } }
+        reply(out, 200, "{}")
+    }
+
     private fun joinWait(body: ByteArray, out: java.io.OutputStream, so: Socket) {
         val id = (runCatching { Json.parse(String(body, Charsets.UTF_8)) }.getOrNull() as? Map<*, *>)?.get("id") as? String
-        val a = id?.let { asking[it] } ?: return reply(out, 404)
+        val k = "$id@${so.inetAddress?.hostAddress}"
+        val a = id?.let { asking[k] }?.takeIf { it.digits.isNotEmpty() } ?: return reply(out, 404)
         so.soTimeout = 0
         val end = System.currentTimeMillis() + 120_000
         synchronized(a.lock) { while (a.answer == null && System.currentTimeMillis() < end) a.lock.wait(1000) }
-        asking.remove(id)
+        asking.remove(k)
         val code = Link.code
         if (a.answer != true || code == null) return reply(out, 403)
         reply(out, 200, Json.write(mapOf("data" to Base64.getEncoder().encodeToString(LinkCrypto.seal(a.key, code)))).toString())
@@ -334,9 +413,20 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
         Thread({
             val code = try {
                 val mine = JoinKeys()
-                val first = postJson("http://$addr/join", mapOf("id" to Link.deviceId, "name" to Link.deviceName, "pub" to Base64.getEncoder().encodeToString(mine.publicKey)), 8_000)
-                val pub = Base64.getDecoder().decode(first["pub"] as String)
-                val (d, key) = mine.agree(pub)
+                val nonce = LinkCrypto.randomBytes(16)
+                val b64 = Base64.getEncoder()
+                // our key is committed to first; a member of 1.2 does not know that (404): the key as before
+                val first = try {
+                    postJson("http://$addr/join", mapOf("id" to Link.deviceId, "name" to Link.deviceName, "commit" to Join.commit(mine.publicKey, nonce)), 8_000)
+                } catch (_: java.io.IOException) { null }
+                val (d, key) = if (first != null && first["v"] == 2L) {
+                    val pub = Base64.getDecoder().decode(first["pub"] as String)
+                    postJson("http://$addr/join/open", mapOf("id" to Link.deviceId, "pub" to b64.encodeToString(mine.publicKey), "nonce" to b64.encodeToString(nonce)), 8_000)
+                    mine.agree(pub, Join.transcript(mine.publicKey, pub))
+                } else {
+                    val old = postJson("http://$addr/join", mapOf("id" to Link.deviceId, "name" to Link.deviceName, "pub" to b64.encodeToString(mine.publicKey)), 8_000)
+                    mine.agree(Base64.getDecoder().decode(old["pub"] as String))
+                }
                 App.main.post { digits(d) }
                 val second = postJson("http://$addr/join/wait", mapOf("id" to Link.deviceId), 130_000)
                 Link.parse(LinkCrypto.unseal(key, Base64.getDecoder().decode(second["data"] as String)))

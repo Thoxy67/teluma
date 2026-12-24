@@ -32,6 +32,9 @@ class App : Application() {
         main.postDelayed({ io.execute { runCatching { com.thoxy.teluma.feature.Cache.housekeeping() } } }, 20_000)
         io.execute { images.diskLimit = com.thoxy.teluma.feature.Cache.imageLimit() }
         runCatching { com.thoxy.teluma.feature.SyncJob.schedule(this) }
+        // the linked devices' ways come up with the process, not with a screen: iroh's endpoint dials the devices it
+        // knows at once, so the first stream of a limited account does not wait for them
+        if (prefs.text("link_code").isNotBlank()) runCatching { com.thoxy.teluma.feature.link.Link.start() }
         Time.h24 = android.text.format.DateFormat.is24HourFormat(this)
         // Settings > General > start when the device wakes up: only a running process hears the screen coming on
         registerReceiver(object : android.content.BroadcastReceiver() {

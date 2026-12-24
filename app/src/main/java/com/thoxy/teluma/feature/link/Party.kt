@@ -28,10 +28,36 @@ import java.util.concurrent.CopyOnWriteArrayList
  * - `state {seq, playing, pos, at}` (host): `pos` in ms (in the programme for a catch-up) read at `at` (host clock);
  *   on each change and every 5 s.
  * - `ctl {op: play | pause | seek, pos?}` (guest to host).
+ * - `ping {to, t1}` (guest) → `pong {to, t1, t2}` (host): the guest measures how far the host's clock is from its own
+ *   (the sample with the shortest round trip, off by half of it at most), so that `at` means something on the guest.
+ *   An older host does not answer: the guest then takes the smallest delay a state ever came with ([Clock]).
  */
 object Party {
-    /** a guest further than this from the host is brought back to it (clocks of phones and boxes agree within ~0.1 s) */
+    /** a guest further than this from the host is brought back to it (the host's clock measured, [Clock]) */
     const val SYNC_MS = 2_500L
+
+    /**
+     * The host's clock as a guest knows it: [offset] is the host's clock minus this device's, from the ping with the
+     * shortest round trip; without any answer, the largest `at - received` a state came with (a state arrives after it
+     * was written: that is at most the offset, and comes close to it).
+     */
+    internal class Clock {
+        private var best = Long.MAX_VALUE
+        var offset: Long? = null; private set
+        private var low: Long? = null
+        fun pong(t1: Long, t2: Long, t3: Long) {
+            val rtt = t3 - t1
+            if (rtt < 0 || rtt > best) return
+            best = rtt; offset = t2 - (t1 + t3) / 2
+        }
+        fun state(at: Long, received: Long) { val d = at - received; if (low == null || d > low!!) low = d }
+        /** host clock minus ours (0 when nothing is known yet) */
+        val value get() = offset ?: low ?: 0L
+    }
+
+    /** Where the host is at [now] (this device's clock), by a state: [pos] read at [at] (host clock), still [playing] or not. */
+    internal fun target(pos: Long, at: Long, playing: Boolean, now: Long, offset: Long): Long =
+        if (playing) pos + (now + offset - at).coerceAtLeast(0) else pos
 
     class Member(val id: String) {
         @Volatile var name = ""
@@ -71,6 +97,9 @@ object Party {
     private val session = LinkCrypto.hex(LinkCrypto.randomBytes(4))
     private var counter = 0L
     private var nostr: Nostr? = null
+    private var key: ByteArray? = null
+    private var clock = Clock()
+    private var lastPing = 0L
     private val seen = object : LinkedHashMap<String, Boolean>() {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > 512
     }
@@ -85,7 +114,7 @@ object Party {
     private fun open(c: String, asHost: Boolean) {
         if (active) leave()
         code = c; host = asHost
-        sentItem = null; remoteItem = null; remoteState = null; itemFrom = null; mine = null; seq = 0; lastHello = 0
+        sentItem = null; remoteItem = null; remoteState = null; itemFrom = null; mine = null; seq = 0; lastHello = 0; clock = Clock(); lastPing = 0
         Thread({
             val seed = LinkCrypto.scrypt(c.toByteArray(Charsets.UTF_8), "teluma-party-v1".toByteArray(Charsets.UTF_8), 1 shl 14, 8, 1, 32)
             val key = LinkCrypto.labelled("party-key", seed)
@@ -94,7 +123,10 @@ object Party {
             do { secret = LinkCrypto.randomBytes(32) } while (!Schnorr.validSecret(secret))
             App.main.post {
                 if (code != c) return@post
-                nostr = Nostr(Nostr.PUBLIC, tag, key, secret, { text -> App.main.post { receive(text) } }, history = 0).also { it.start() }
+                this.key = key
+                // what was said before this device came is asked for too (two minutes): it is told from what is current
+                // by the items' counts and the host's own states, not by the date
+                nostr = Nostr(Nostr.list(Link.relayList), tag, key, secret, { text, _, _ -> App.main.post { receive(text) } }, history = 120).also { it.start() }
                 // the host's party watches what already plays
                 if (host) player?.current?.let { started(it) }
                 App.main.removeCallbacks(tick); App.main.postDelayed(tick, 1000)
@@ -126,7 +158,8 @@ object Party {
         val m = LinkedHashMap<String, Any?>()
         m["v"] = 1L; m["from"] = myId; m["s"] = session; m["n"] = ++counter
         m.putAll(body)
-        nostr?.send(Json.write(m).toString())
+        val k = key ?: return
+        nostr?.send(LinkCrypto.seal(k, Json.write(m).toString()))
     }
 
     private fun receive(text: String) {
@@ -151,10 +184,16 @@ object Party {
                 }
             }
             "bye" -> { members.remove(from); onEvent?.invoke(Event.LEFT, mb.name); if (mb.host && !host) end() }
-            "item" -> if (!host) onItem(m, from)
+            // only the member that hosts says what plays (one that said hello as host)
+            "item" -> if (!host && mb.host) onItem(m, from)
             // only the state of the host whose item plays: a state left by another (an earlier host) means nothing here
             "state" -> if (!host && from == itemFrom) onState(m)
             "ctl" -> if (host) onCtl(m)
+            "ping" -> if (host && m["to"] == myId) send(mapOf("t" to "pong", "to" to from, "t1" to m["t1"], "t2" to System.currentTimeMillis()))
+            "pong" -> if (!host && m["to"] == myId && from == itemFrom) {
+                val t1 = (m["t1"] as? Number)?.toLong(); val t2 = (m["t2"] as? Number)?.toLong()
+                if (t1 != null && t2 != null) clock.pong(t1, t2, System.currentTimeMillis())
+            }
         }
         if (known == null && m["t"] != "hello") hello()
         changed()
@@ -176,7 +215,7 @@ object Party {
             val now = System.currentTimeMillis()
             if (now - lastHello > 15_000) hello()
             members.values.removeAll { (now - it.seen > 60_000).also { gone -> if (gone && it.name.isNotEmpty()) onEvent?.invoke(Event.LEFT, it.name) } }
-            if (host) hostTick() else guestTick()
+            if (host) hostTick() else { if (now - lastPing > 30_000) ping(); guestTick() }
             App.main.postDelayed(this, 1000)
         }
     }
@@ -282,7 +321,11 @@ object Party {
         val old = remoteItem
         // the same item again (sent to a newcomer, or through each relay): nothing changes, what is under way goes on
         if (old != null && from == itemFrom && sameItem(old, m)) return
+        // an item of this host older than the one followed (a relay hands kept events again): not news
+        if (from == itemFrom && s < itemSeq) return
+        if (from != itemFrom) { clock = Clock(); lastPing = 0 }
         remoteItem = m; itemFrom = from; itemSeq = s
+        ping()
         // the state that goes with it comes from its host, after it
         remoteState = null
         findAndPlay(m)
@@ -296,14 +339,19 @@ object Party {
         if (((m["seq"] as? Number)?.toInt() ?: 0) < itemSeq) return
         val at = (m["at"] as? Number)?.toLong() ?: 0
         if (at < ((remoteState?.get("at") as? Number)?.toLong() ?: 0)) return
+        clock.state(at, System.currentTimeMillis())
         remoteState = m
     }
 
     /** where the host is now, by its last state */
-    private fun target(st: Map<*, *>): Long {
-        val pos = (st["pos"] as? Number)?.toLong() ?: 0
-        val at = (st["at"] as? Number)?.toLong() ?: 0
-        return if (st["playing"] == true) pos + (System.currentTimeMillis() - at).coerceAtLeast(0) else pos
+    private fun target(st: Map<*, *>): Long =
+        target((st["pos"] as? Number)?.toLong() ?: 0, (st["at"] as? Number)?.toLong() ?: 0, st["playing"] == true, System.currentTimeMillis(), clock.value)
+
+    /** a guest measures the host's clock (every 30 s) */
+    private fun ping() {
+        val h = itemFrom ?: return
+        lastPing = System.currentTimeMillis()
+        send(mapOf("t" to "ping", "to" to h, "t1" to lastPing))
     }
 
     private fun guestTick() {
@@ -406,7 +454,7 @@ object Party {
                 for (pl in Repo.active.values) {
                     val v = App.db.searchVod(pl.id, name, 40).firstOrNull { it.kind == Vod.MOVIE && it.url != null &&
                         NameClean.matchKey(Vod.shortName(it.name, it.year)) == key && (year == null || it.year == null || it.year.take(4) == year) } ?: continue
-                    return Playing(Playing.VOD, v.name, v.url!!, resumeKey = v.key, img = v.img, subtitle = v.year, vod = VodRef(null, v.name, v.year))
+                    return Playing(Playing.VOD, v.name, v.url!!, resumeKey = v.key, img = v.img, subtitle = v.year, vod = VodRef(null, v.name, v.year), pl = pl.id)
                 }
                 return null
             }
@@ -420,12 +468,12 @@ object Party {
                     // an M3U series: its episodes are rows of the playlist
                     hits.firstOrNull { it.kind == Vod.EPISODE && it.series != null && NameClean.matchKey(Vod.shortName(it.series, it.year)) == key }?.let { v ->
                         App.db.m3uEpisodes(pl.id, v.series!!).firstOrNull { it.season == se && it.episode == ep && it.url != null }?.let { e ->
-                            return Playing(Playing.VOD, e.name, e.url!!, resumeKey = "e:${e.url}", img = e.img, vod = VodRef(null, v.series, v.year, se, ep))
+                            return Playing(Playing.VOD, e.name, e.url!!, resumeKey = "e:${e.url}", img = e.img, vod = VodRef(null, v.series, v.year, se, ep), pl = pl.id)
                         }
                     }
                     val s = hits.firstOrNull { it.kind == Vod.SERIES && NameClean.matchKey(Vod.shortName(it.name, it.year)) == key } ?: continue
                     val e = Repo.seriesInfo(s)?.seasons?.get(se)?.firstOrNull { it.num == ep } ?: continue
-                    return Playing(Playing.VOD, e.title, e.url, resumeKey = e.key, img = e.img ?: s.img, vod = VodRef(s.sid, s.name, s.year, se, ep))
+                    return Playing(Playing.VOD, e.title, e.url, resumeKey = e.key, img = e.img ?: s.img, vod = VodRef(s.sid, s.name, s.year, se, ep), pl = pl.id)
                 }
                 return null
             }

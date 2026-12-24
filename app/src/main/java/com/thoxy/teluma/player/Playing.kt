@@ -35,6 +35,11 @@ class Playing(
     val about: String? = null,
     /** linked devices: the name of the device whose relay this channel is watched through (null: straight from the provider) */
     val via: String? = null,
+    /**
+     * a movie or an episode: the playlist it comes from (its account takes the stream's place: an address on another
+     * server than the playlist's says nothing of it)
+     */
+    val pl: Long? = null,
 ) {
     /** played here as it is: not sent to a TV (remote mode) nor asked of the device whose relay plays (see Host.redirect) */
     var direct = false

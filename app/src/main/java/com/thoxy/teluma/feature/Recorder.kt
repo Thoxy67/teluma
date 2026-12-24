@@ -199,12 +199,15 @@ object Recorder {
             o.use {
                 val until = r.stop
                 // a Stalker channel gets its address now, not when the recording was planned
-                val url = Repo.resolveNow(r.url, App.db.playlists().firstOrNull { it.id == r.pl })
+                val rpl = App.db.playlists().firstOrNull { it.id == r.pl }
+                val url = Repo.resolveNow(r.url, rpl)
                 // the headers the playlist gives the channel (user agent, Referer, Cookie...)
                 val h = Repo.channel(r.ch)?.takeIf { Repo.playlist?.id == r.pl }?.opts?.headers?.takeIf { it.isNotEmpty() }
+                // the portal's keep-alive while the recording runs, whatever the player does
+                if (rpl != null) Repo.playing("rec:$id", r.url, rpl)
                 if (url.substringBefore('?').endsWith(".m3u8", true)) hls(url, o, until, id, h) else plain(url, o, until, id, h)
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {} finally { Repo.playing("rec:$id", null, null) }
         val size = if (NetStorage.isNet(p)) o?.size ?: 0 else File(p).length()
         val ok = size > 0
         // stopped before its end: the recording ends when it was stopped (reference: "01:49 — 01:54, 6 min")
@@ -217,29 +220,58 @@ object Recorder {
 
     private fun alive(id: Long, until: Long) = isRunning(id) && System.currentTimeMillis() < until && !Thread.currentThread().isInterrupted
 
+    /**
+     * How long to wait before connecting again after the [attempt]-th failure in a row ([code]: the HTTP status, null for
+     * a network error); null: give up. A refusal of the account (401, 403, 404, 410) is not asked again and again (panels
+     * count the attempts and ban the line); "too many connections" and network errors back off up to a minute.
+     */
+    fun nextDelay(code: Int?, attempt: Int): Long? = when (code) {
+        401, 403, 404, 410 -> if (attempt >= 3) null else 5_000L * attempt
+        else -> minOf(60_000L, 2_000L shl (attempt - 1).coerceIn(0, 5))
+    }
+
+    private fun hostOf(url: String) = try { URL(url).host } catch (_: Throwable) { "" }
+
     private fun plain(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?) {
         val buf = ByteArray(188 * 512)
         var written = 0L
+        var attempt = 0
+        val host = hostOf(url)
         while (alive(id, until)) {
             try {
+                // never beside a connection this device is closing to that server (the player that gave its place to
+                // this recording, or this recording's own last one)
+                com.thoxy.teluma.player.ConnGate.settle(host, com.thoxy.teluma.player.ConnGate.SCARCE_WAIT_MS)
                 val c = Http.open(url, 30_000, headers, compressed = false)
-                Http.body(c).use { i ->
-                    while (alive(id, until)) {
-                        val n = i.read(buf); if (n < 0) break
-                        out.write(buf, 0, n); written += n
-                        if (written > 8 shl 20) { App.db.updateRecording(id, Db.Recording.RUNNING, size = out.size); written = 0 }
+                try {
+                    Http.body(c).use { i ->
+                        while (alive(id, until)) {
+                            val n = i.read(buf); if (n < 0) break
+                            out.write(buf, 0, n); written += n; attempt = 0
+                            if (written > 8 shl 20) { App.db.updateRecording(id, Db.Recording.RUNNING, size = out.size); written = 0 }
+                        }
                     }
+                } finally {
+                    com.thoxy.teluma.player.ConnGate.leaving(host); Http.close(c); com.thoxy.teluma.player.ConnGate.left(host)
                 }
-                c.disconnect()
-            } catch (_: Throwable) { if (alive(id, until)) Thread.sleep(2000) }
+            } catch (e: Throwable) {
+                if (!alive(id, until)) break
+                val d = nextDelay((e as? Http.Status)?.code, ++attempt) ?: break
+                Thread.sleep(d)
+            }
         }
     }
 
     private fun hls(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?) {
         var media = url
         val seen = LinkedHashSet<String>()
+        var attempt = 0
+        com.thoxy.teluma.player.ConnGate.settle(hostOf(url), com.thoxy.teluma.player.ConnGate.SCARCE_WAIT_MS)
         while (alive(id, until)) {
-            val text = try { Http.stream(media, headers).use { it.readBytes().toString(Charsets.UTF_8) } } catch (_: Throwable) { Thread.sleep(2000); continue }
+            val text = try { Http.stream(media, headers).use { it.readBytes().toString(Charsets.UTF_8) } } catch (e: Throwable) {
+                Thread.sleep(nextDelay((e as? Http.Status)?.code, ++attempt) ?: return); continue
+            }
+            attempt = 0
             val lines = text.lines().map { it.trim() }
             if (lines.any { it.startsWith("#EXT-X-STREAM-INF") }) {
                 // master playlist: take the variant with the highest bandwidth

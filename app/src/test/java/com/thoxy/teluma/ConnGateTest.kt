@@ -13,6 +13,28 @@ import java.util.concurrent.TimeUnit
 
 /** B7: the new channel's connection waits for the old one to close; H2: which film errors are tried again. */
 class ConnGateTest {
+    @Test fun anOlderGenerationIsAbortedWhenTheNextStarts() {
+        val gate = ConnGate()
+        val cut = java.util.concurrent.CountDownLatch(1)
+        val g1 = gate.next()
+        gate.opening("h", g1)
+        // a connection of the first stream that will never close by itself (a stalled provider)
+        val stuck = object : ConnGate.Abortable { override fun abort() { gate.closed("h", g1); gate.untrack(this); cut.countDown() } }
+        gate.track(stuck, g1)
+        val g2 = gate.next()
+        assertTrue("cut", cut.await(ConnGate.ABORT_GRACE_MS + 1_000, java.util.concurrent.TimeUnit.MILLISECONDS))
+        // the next stream then opens at once instead of waiting out the bound
+        assertTrue(gate.opening("h", g2) < 100)
+        // a generation allowed to overlap is never cut
+        val g3 = gate.next(wait = false)
+        val wrong = java.util.concurrent.atomic.AtomicBoolean(false)
+        val keep = object : ConnGate.Abortable { override fun abort() { wrong.set(true) } }
+        gate.track(keep, g3)
+        gate.next()
+        Thread.sleep(ConnGate.ABORT_GRACE_MS + 300)
+        assertTrue("an overlap allowed was cut", !wrong.get())
+    }
+
     @Test fun newStreamWaitsForTheOldConnection() {
         val gate = ConnGate(waitMs = 3_000)
         val old = gate.next()

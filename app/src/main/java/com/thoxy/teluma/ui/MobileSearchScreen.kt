@@ -94,8 +94,10 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
             }
             val byEpg = chans.groupBy { it.epg }
             val now = Time.now()
-            App.db.searchPrograms(pl.id, q, now - 7 * 86_400_000L, signal = sig).forEach { (key, p) ->
-                val c = byEpg[key]?.firstOrNull() ?: return@forEach
+            App.db.searchPrograms(pl.id, q, now - 7 * 86_400_000L - com.thoxy.teluma.data.Epg.maxShift(chans), signal = sig).forEach { (key, raw) ->
+                val c = com.thoxy.teluma.data.Epg.ownerOf(byEpg[key]) ?: return@forEach
+                // the times the guide shows, and the hour the archive is asked for
+                val p = com.thoxy.teluma.data.Epg.shifted(raw, c)
                 val archive = p.stop <= now && c.hasCatchup && p.stop > now - c.catchupDays * 86_400_000L
                 if (p.stop <= now && !archive && !App.prefs.searchPastNoCatchup) return@forEach
                 out += Hit(PROGRAMS, MobileRows.Row(p.title, c.name + "  ·  " + Time.day(p.start) + " " + Time.range(p.start, p.stop), c.logo, wideImg = true,

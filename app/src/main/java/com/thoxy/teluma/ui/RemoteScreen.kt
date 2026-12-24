@@ -46,7 +46,17 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     override fun onDestroy() { Link.listeners -= listener }
     override fun onConfig() = build()
 
-    private fun press(k: String, long: Boolean = false) { tv?.let { Link.remoteKey(it, k, long) } }
+    /** a request for the remote right is out (one at a time) */
+    private var asking = false
+
+    /** a key for the TV: sent when this device may be its remote; else the right is asked for first (its user answers there) */
+    private fun press(k: String, long: Boolean = false) {
+        val p = tv ?: return
+        if (Link.mayDo(p, com.thoxy.teluma.feature.link.Right.REMOTE) == com.thoxy.teluma.feature.link.Choice.ALLOW) { Link.remoteKey(p, k, long); return }
+        if (asking) return
+        asking = true
+        act.needRight(p, com.thoxy.teluma.feature.link.Right.REMOTE, done = { asking = false }) { Link.remoteKey(p, k, long) }
+    }
 
     private fun bindStatus() {
         val p = tv
@@ -159,7 +169,10 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     }
 
     /** Text for the field the TV has focused (search, a name...), typed on this device's keyboard. */
-    private fun typeText() = act.editText(act.getString(R.string.remote_type), "") { t -> if (t.isNotEmpty()) tv?.let { Link.remoteText(it, t) } }
+    private fun typeText() = act.editText(act.getString(R.string.remote_type), "") { t ->
+        val p = tv
+        if (t.isNotEmpty() && p != null) act.needRight(p, com.thoxy.teluma.feature.link.Right.REMOTE) { Link.remoteText(p, t) }
+    }
 
     // ---- the D-pad
 

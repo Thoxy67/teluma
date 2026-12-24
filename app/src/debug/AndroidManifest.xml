@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the iroh measurement bench (docs/iroh.md) and the control and audit bridge (docs/bridge.md).
+     Release APKs hold none of it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".feature.link.iroh.IrohLabActivity"
+            android:exported="true"
+            android:label="Teluma iroh lab"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode" />
+        <service
+            android:name=".feature.link.iroh.IrohLabService"
+            android:exported="true"
+            android:foregroundServiceType="dataSync" />
+        <!-- starts the bridge with the process; `adb shell content call` reaches it (adb, root and the app only) -->
+        <provider android:name=".bridge.BridgeEntry" android:authorities="${applicationId}.bridge"
+            android:exported="true" android:initOrder="-1000" />
+        <!-- `adb shell am broadcast -a com.thoxy.teluma.BRIDGE`: only senders holding DUMP (the shell, the system) -->
+        <receiver android:name=".bridge.BridgeReceiver" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="com.thoxy.teluma.BRIDGE" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

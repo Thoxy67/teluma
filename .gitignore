@@ -9,3 +9,6 @@ keystore.properties
 *.keystore
 __pycache__/
 *.pyc
+
+# the bridge tools: device aliases and tokens of this machine
+tools/teluma-mcp/devices.json

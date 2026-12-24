@@ -46,10 +46,12 @@ class JellyfinTest {
     }
 
     @Test fun addressesToTry() {
-        assertEquals(listOf("http://192.168.1.10:8096", "http://192.168.1.10"), Jellyfin.candidates(" 192.168.1.10/ "))
-        assertEquals(listOf("http://h:8920"), Jellyfin.candidates("h:8920"))
+        assertEquals(listOf("http://192.168.1.10:8096", "http://192.168.1.10", "https://192.168.1.10"), Jellyfin.candidates(" 192.168.1.10/ "))
+        assertEquals(listOf("http://h:8920", "https://h:8920"), Jellyfin.candidates("h:8920"))
         assertEquals(listOf("https://jf.example.org"), Jellyfin.candidates("https://jf.example.org"))
-        assertEquals(listOf("http://[fe80::1]:8096", "http://[fe80::1]"), Jellyfin.candidates("[fe80::1]"))
+        assertEquals(listOf("http://[fe80::1]:8096", "http://[fe80::1]", "https://[fe80::1]"), Jellyfin.candidates("[fe80::1]"))
+        // a scheme typed is taken as typed
+        assertEquals(listOf("http://h:8096", "http://h"), Jellyfin.candidates("http://h"))
         assertEquals(emptyList<String>(), Jellyfin.candidates("  "))
     }
 
@@ -340,5 +342,33 @@ class JellyfinTest {
         )
         assertEquals(listOf("French", "English"), Jellyfin.languages(streams, "Audio"))
         assertEquals(listOf("Forced", "German"), Jellyfin.languages(streams, "Subtitle"))
+    }
+
+    @Test fun candidatesOfferHttps() {
+        assertEquals("https://jf.example.com", Jellyfin.candidates("jf.example.com").last())
+    }
+
+    @Test fun aProxyRedirectToHttpsIsFollowed() {
+        val log = ArrayList<Pair<String, Map<String, String>>>()
+        val t = Jellyfin.Transport { method, url, headers, _ ->
+            log += url to headers
+            when {
+                url == "http://jf.example.com/System/Info/Public" -> Jellyfin.Reply(301, "", "https://jf.example.com/System/Info/Public")
+                url == "https://jf.example.com/System/Info/Public" && method == "GET" -> Jellyfin.Reply(200, """{"ServerName":"Home","Id":"S1"}""")
+                else -> Jellyfin.Reply(404, "")
+            }
+        }
+        val jf = Jellyfin("http://jf.example.com", Jellyfin.Account(deviceId = "d"), "Box", t)
+        assertEquals(Triple("https://jf.example.com", "Home", "S1"), jf.serverInfo())
+        assertEquals(2, log.size)
+        // to another server, the sign-in headers stay behind
+        val other = Jellyfin.Transport { _, url, headers, _ ->
+            log += url to headers
+            if (url.startsWith("http://a/")) Jellyfin.Reply(302, "", "http://b/System/Info/Public") else Jellyfin.Reply(200, """{"ServerName":"B","Id":"S2"}""")
+        }
+        log.clear()
+        Jellyfin("http://a", Jellyfin.Account("u", "tok", "n", "d"), "Box", other).info()
+        assertTrue(log[0].second.containsKey("Authorization"))
+        assertFalse(log[1].second.keys.any { it.equals("Authorization", true) || it.equals("X-Emby-Authorization", true) })
     }
 }

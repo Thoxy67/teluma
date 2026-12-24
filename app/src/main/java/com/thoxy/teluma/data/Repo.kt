@@ -309,12 +309,15 @@ object Repo {
             val base = if (clean) NameClean.clean(c.origName) else c.origName
             c.name = own ?: if (pre.isEmpty() && suf.isEmpty()) base else trimName(base, pre, suf)
             groups?.get(c.key)?.let { c.group = it }
-            epgs?.get(c.key)?.let { c.epg = it }
+            epgs?.get(c.key)?.let { c.epg = if (it == NO_GUIDE) "" else it }
             // channel options, else group options, else the playlist's tvg-shift
             c.epgOffset = (offs?.get(c.key) ?: 0).let { if (it != 0) it else groupOffs?.get(c.group) ?: 0 }
                 .let { if (it != 0) it else c.opts?.shiftMin ?: 0 }
         }
     }
+
+    /** Assign EPG > Unassign: what the channel's guide override says when the user wants none (not even a match by name) */
+    const val NO_GUIDE = "-"
 
     /** Channel name editor: the prefixes and suffixes listed in the settings are cut off the names. */
     fun trimName(name: String, prefixes: List<String>, suffixes: List<String>): String {
@@ -415,12 +418,36 @@ object Repo {
         App.main.post { statusListeners.toList().forEach { it() } }
     }
 
-    /** Downloads the playlist (channels + VOD) then its EPG. Runs in the background. */
+    /** An update asked for: its playlist, what it does, who is told at its end. */
+    private class Req(val pl: Playlist, val guideOnly: Boolean, val epg: Boolean, val reload: Boolean, val done: List<(Throwable?) -> Unit>, val force: Boolean = false)
+
+    /** the updates, one at a time; asked while one runs, they wait their turn ([SyncQueue]) */
+    private val queue = SyncQueue<Req> { a, b -> Req(b.pl, a.guideOnly && b.guideOnly, a.epg || b.epg, a.reload || b.reload, a.done + b.done, a.force || b.force) }
+
+    private fun enqueue(r: Req) {
+        if (queue.offer("${r.pl.id}/${if (r.guideOnly) "g" else "p"}", r)) start(r)
+    }
+
+    private fun start(r: Req) {
+        busy = true
+        val end = { e: Throwable? ->
+            r.done.forEach { it(e) }
+            // the next one waiting, if any
+            val next = queue.done()
+            if (next == null) busy = false else start(next.second)
+        }
+        // what is asked for a playlist deleted meanwhile is answered at once
+        if (r.guideOnly) runEpgOnly(r.pl, r.force, end) else runSync(r.pl, r.epg, r.reload, end)
+    }
+
+    /** Downloads the playlist (channels + VOD) then its EPG. Runs in the background, after the update running if one is. */
     /** [reload]: the lists in memory are read again afterwards (false for a refresh in the background, nothing shown). */
     fun sync(pl: Playlist, epg: Boolean = true, reload: Boolean = true, onDone: ((Throwable?) -> Unit)? = null) {
         if (pl.isJellyfin) { syncJellyfin(pl, onDone); return }
-        if (busy) { onDone?.invoke(IllegalStateException(App.app.getString(R.string.sync_running))); return }
-        busy = true
+        enqueue(Req(pl, false, epg, reload, listOfNotNull(onDone)))
+    }
+
+    private fun runSync(pl: Playlist, epg: Boolean, reload: Boolean, onDone: (Throwable?) -> Unit) {
         App.sync.execute {
             var err: Throwable? = null
             // the lists were read again after the playlist step, and the guide step changed nothing they show
@@ -430,23 +457,25 @@ object Repo {
                 // every request of this update goes with this playlist's user agent, whatever playlist is on screen
                 com.thoxy.teluma.util.Http.syncing(com.thoxy.teluma.util.Http.uaFor(pl)) {
                     syncPlaylist(pl)
-                    if (reload) { App.main.post { if (playlist == null || playlist?.id == pl.id) load(pl.id) }; reloaded = true }
+                    if (reload) { App.main.post { if (shown(pl.id)) load(playlist?.id ?: pl.id) }; reloaded = true }
                     if (epg) guideChanged = syncEpg(pl)
                     Unit
                 }
             } catch (t: Throwable) {
                 err = t
             } finally {
-                busy = false
                 setStatus(null)
                 val again = err != null || !reloaded || guideChanged
                 App.main.post {
-                    if (again && (playlist?.id == pl.id || reload && playlist == null)) load(pl.id)
-                    onDone?.invoke(err)
+                    if (again && (shown(pl.id) || reload && playlist == null)) load(playlist?.id ?: pl.id)
+                    onDone(err)
                 }
             }
         }
     }
+
+    /** the lists on screen show playlist [id] (the primary one, or one switched on beside it) */
+    private fun shown(id: Long) = playlist == null || playlist?.id == id || id in active.keys
 
     /** Jellyfin servers being read: each one on its own, never behind (nor blocking) a playlist or guide update. */
     private val jellyfinBusy = java.util.Collections.synchronizedSet(HashSet<Long>())
@@ -475,17 +504,21 @@ object Repo {
         }
     }
 
-    fun syncEpgOnly(pl: Playlist, onDone: ((Throwable?) -> Unit)? = null) {
-        if (busy) { onDone?.invoke(IllegalStateException(App.app.getString(R.string.sync_running))); return }
-        busy = true
+    /**
+     * The guide alone. [force]: asked by the user (a button): downloaded whatever the server says of its file (a
+     * "not modified" would answer a press with nothing).
+     */
+    fun syncEpgOnly(pl: Playlist, force: Boolean = false, onDone: ((Throwable?) -> Unit)? = null) = enqueue(Req(pl, true, true, true, listOfNotNull(onDone), force))
+
+    private fun runEpgOnly(pl: Playlist, force: Boolean, onDone: (Throwable?) -> Unit) {
         App.sync.execute {
             var err: Throwable? = null
             var changed = false
-            try { changed = com.thoxy.teluma.util.Http.syncing(com.thoxy.teluma.util.Http.uaFor(pl)) { syncEpg(pl) } } catch (t: Throwable) { err = t } finally {
-                busy = false; setStatus(null)
+            try { changed = com.thoxy.teluma.util.Http.syncing(com.thoxy.teluma.util.Http.uaFor(pl)) { syncEpg(pl, force) } } catch (t: Throwable) { err = t } finally {
+                setStatus(null)
                 // a guide the server says has not changed: the lists stay as they are
                 val again = err != null || changed
-                App.main.post { if (again && playlist?.id == pl.id) load(pl.id); onDone?.invoke(err) }
+                App.main.post { if (again && shown(pl.id) && playlist != null) load(playlist!!.id); onDone(err) }
             }
         }
     }
@@ -520,12 +553,22 @@ object Repo {
     private fun syncPlaylist(pl: Playlist) {
         val s = App.app
         if (!pl.isJellyfin) setStatus(s.getString(R.string.updating_playlist, pl.name))
-        val w = App.db.Writer(pl.id)
+        // the rows only go to the playlist this update started with (deleted or changed meanwhile: nothing is kept)
+        val w = App.db.Writer(pl.id, Triple(pl.type, pl.url, pl.user))
         val x = pl.xtream
         val st = pl.stalker
         val (oldLive, oldMovies, oldSeries) = App.db.counts(pl.id)
-        // live channels may replace the old ones (see [mayReplace]); else the whole update stops, the old list kept
-        fun liveOk() { if (pl.withLive && !SyncGuard.mayReplace(w.channels, oldLive)) throw EmptyList() }
+        // a section may replace the old one (see [SyncGuard.mayReplace]): not with nothing, nor with a list cut to a
+        // fraction (unless the next update brings the same: the provider's list did shrink)
+        fun may(part: String, fresh: Int, old: Int): Boolean {
+            val k = "refused_$part"
+            val ok = SyncGuard.mayReplace(fresh, old, App.prefs.plInt(pl.id, k, -1))
+            App.prefs.plPut(pl.id, k, if (ok) -1 else fresh)
+            if (!ok) android.util.Log.w("Teluma", "playlist ${pl.id}: $part $fresh after $old, kept the old one")
+            return ok
+        }
+        // live channels may replace the old ones; else the whole update stops, the old list kept
+        fun liveOk() { if (pl.withLive && !may("live", w.channels, oldLive)) throw EmptyList() }
         // the account line was read in this update: an expired or blocked account explains a failure better than the failure
         var accountRead = false
         try {
@@ -538,7 +581,8 @@ object Repo {
                 setStatus(s.getString(R.string.updating_vod, w.channels))
                 // a portal may have no video club: what it had stays when this part fails
                 val vod = pl.withVod && try { StalkerSync.vod(st, w); true } catch (t: Throwable) { android.util.Log.w("Teluma", "Stalker VOD: $t"); false }
-                w.commit(live = pl.withLive, movies = vod && SyncGuard.mayReplace(w.movies, oldMovies), series = vod && SyncGuard.mayReplace(w.series, oldSeries))
+                w.commit(live = pl.withLive, movies = vod && may("movies", w.movies, oldMovies), series = vod && may("series", w.series, oldSeries),
+                    dropLive = !pl.withLive, dropVod = !pl.withVod)
             } else if (pl.isJellyfin) {
                 w.begin()
                 pl.info = JellyfinSync.sync(pl, w)
@@ -546,27 +590,29 @@ object Repo {
             } else if (x != null) {
                 pl.info = x.login()
                 accountRead = true
-                // multiview screens and recordings stop at this number (data/Connections)
-                App.prefs.plPut(pl.id, "max_conn", x.maxConnections)
                 // what the panel said of itself: archive addresses in its time zone, the live format it allows
                 App.prefs.plPut(pl.id, "xt_tz", x.serverZoneId ?: "")
                 App.prefs.plPut(pl.id, "xt_allowed", x.allowedFormats.joinToString(","))
                 x.zone = App.prefs.xtZone(pl.id)
                 x.format = Xtream.pickFormat(App.prefs.xtFormat(pl.id), x.allowedFormats)
                 w.begin()
-                if (pl.withLive) x.syncLive(w)
+                if (pl.withLive) x.syncLive(w, App.db.channelGroups(pl.id).size)
                 liveOk()
                 setStatus(s.getString(R.string.updating_vod, w.channels))
                 // VOD is optional on some panels, and its calls fail more often (big answers): a part that fails
                 // keeps what was there before, the parts that came complete are taken
                 var movies = false; var series = false
                 if (pl.withVod) {
-                    movies = try { x.syncMovies(w); true } catch (t: Throwable) { android.util.Log.w("Teluma", "Xtream movies: $t"); false }
-                    series = try { x.syncSeries(w); true } catch (t: Throwable) { android.util.Log.w("Teluma", "Xtream series: $t"); false }
+                    movies = try { x.syncMovies(w, App.db.vodGroups(pl.id, Vod.MOVIE).size); true } catch (t: Throwable) { android.util.Log.w("Teluma", "Xtream movies: $t"); false }
+                    series = try { x.syncSeries(w, App.db.vodGroups(pl.id, Vod.SERIES).size); true } catch (t: Throwable) { android.util.Log.w("Teluma", "Xtream series: $t"); false }
                     if (movies) App.prefs.plPut(pl.id, "vcats0", x.movieCats.joinToString("\n"))
                     if (series) App.prefs.plPut(pl.id, "vcats1", x.seriesCats.joinToString("\n"))
                 }
-                w.commit(live = pl.withLive, movies = movies && SyncGuard.mayReplace(w.movies, oldMovies), series = series && SyncGuard.mayReplace(w.series, oldSeries))
+                w.commit(live = pl.withLive, movies = movies && may("movies", w.movies, oldMovies), series = series && may("series", w.series, oldSeries),
+                    dropLive = !pl.withLive, dropVod = !pl.withVod)
+                // multiview screens and recordings stop at this number (data/Connections); an answer without it keeps
+                // the one known
+                Connections.store(pl.id, x.maxConnections)
                 pl.epgAuto = x.epgUrl
             } else {
                 // asked conditionally: a list the server says has not changed is neither downloaded nor written again
@@ -577,8 +623,9 @@ object Repo {
                 val body = f.body
                 if (body == null) {
                     android.util.Log.i("Teluma", "playlist ${pl.id}: not modified")
+                    m3uLimit(pl)
                     pl.updated = System.currentTimeMillis()
-                    App.db.updatePlaylist(pl)
+                    App.db.playlistSynced(pl)
                     return
                 }
                 w.begin()
@@ -587,26 +634,48 @@ object Repo {
                 w.skipVod = !pl.withVod
                 w.skipLive = !pl.withLive && !w.vodOnly
                 w.episodesAsMovies = !M3U_SERIES
-                val r = body.use { M3u.parse(it, w, pl.url, pl.name) }
+                // relative addresses are read against where the list was served from (after its redirects: LIST-11)
+                val r = body.use { M3u.parse(it, w, pl.url, pl.name, landed = f.url) }
                 if (!w.skipLive) liveOk()
-                // nothing at all in a list that had something: an empty or foreign answer
+                // nothing at all in a list that had something: an empty or foreign answer; or a list that ends on an
+                // entry without its address (cut short by the server)
                 if (w.channels + w.vods == 0 && had) throw EmptyList()
-                w.commit(live = pl.withLive, movies = pl.withVod, series = pl.withVod)
-                App.prefs.setValidators(vkey, f.etag, f.lastModified)
+                if (r.cut && had) throw EmptyList()
+                // numbers on some channels only: the playlist order stays the file's
+                if (r.chnoPartial && !w.skipLive) w.fileOrder()
+                val moviesOk = pl.withVod && may("movies", w.movies, oldMovies)
+                val seriesOk = pl.withVod && may("series", w.series, oldSeries)
+                w.commit(live = pl.withLive, movies = moviesOk, series = seriesOk, dropLive = !pl.withLive, dropVod = !pl.withVod)
+                // a part refused: the same file must be read again next time (no "not modified")
+                if (moviesOk == pl.withVod && seriesOk == pl.withVod) App.prefs.setValidators(vkey, f.etag, f.lastModified)
                 // the assistant's guide step decides the guide of the playlists it adds (the address offered there is url-tvg)
                 pl.epgAuto = if (App.prefs.plBool(pl.id, "no_auto_epg", false)) "" else r.epgUrl
                 App.prefs.plPut(pl.id, "url_tvg", r.epgUrl)
                 lockFromPlaylist(pl, r.locked)
                 pl.info = s.getString(R.string.count_info, r.channels, r.vods)
+                m3uLimit(pl)
             }
         } catch (t: Throwable) {
             w.abort()
+            if (t is SyncGuard.Gone) throw t
             if (accountRead) accountWarning(pl)?.let { throw IllegalStateException(it, t) }
             throw if (t is Stalker.Failure) IllegalStateException(stalkerError(t)) else syncError(t)
         }
         pl.updated = System.currentTimeMillis()
-        App.db.updatePlaylist(pl)
+        if (!App.db.playlistSynced(pl)) throw SyncGuard.Gone()
         hideNewGroups(pl)
+    }
+
+    /**
+     * An M3U address of an Xtream account (get.php?username=…, /playlist/U/P): the account's connection limit is asked
+     * of its panel (at most once a day; silent when it fails: what was known stays).
+     */
+    private fun m3uLimit(pl: Playlist) {
+        val now = System.currentTimeMillis()
+        val at = App.prefs.plStr(pl.id, "mc_at").toLongOrNull() ?: 0L
+        if (now - at in 0 until 86_400_000L) return
+        App.prefs.plPut(pl.id, "mc_at", now.toString())
+        Connections.store(pl.id, XtreamDetect.limit(pl.url))
     }
 
     /**
@@ -635,7 +704,8 @@ object Repo {
                 val seen = known.split('\n').toHashSet()
                 names.filter { it !in seen }.forEach { App.db.setFlag(pl.id, "hide", prefix + it, true) }
             }
-            App.prefs.plPut(pl.id, "known_groups$kind", names.joinToString("\n"))
+            // every group ever seen (bounded): one that is missing from a single update is not "new" when it comes back
+            App.prefs.plPut(pl.id, "known_groups$kind", (known.split('\n').filter { it.isNotEmpty() } + names).distinct().takeLast(5000).joinToString("\n"))
         }
     }
 
@@ -647,16 +717,19 @@ object Repo {
     } + (f.detail?.let { "\n$it" } ?: "")
 
     /** Returns whether the guide (or what the lists read of it: EPG logos and ids) changed; false when the source has not. */
-    private fun syncEpg(pl: Playlist): Boolean {
+    private fun syncEpg(pl: Playlist, force: Boolean = false): Boolean {
         val sources = pl.epgSources()
         val portal = pl.stalker
         // an Xtream panel's own guide fills the channels its XMLTV left empty (only beside a source: none means no guide)
         val panel = pl.xtream?.takeIf { sources.isNotEmpty() && pl.withLive }
         // no source left: nothing of the old ones is kept
         if (sources.isEmpty() && portal == null) { App.db.clearEpg(pl.id); return true }
+        // a clock years behind (no network time yet) would keep the wrong days: the guide waits until the date is right
+        if (!SyncGuard.clockPlausible(System.currentTimeMillis())) throw SyncGuard.ClockWrong()
         // the EPG channels chosen by hand (Assign EPG) are fetched too; only what matching needs is read
         val chosen = Custom.overrides(pl.id).epg
-        val chans = App.db.channelsForEpg(pl.id).onEach { c -> chosen[c.key]?.let { c.epg = it } }
+        // a channel the user said has no guide (Assign EPG > Unassign) is not matched again
+        val chans = App.db.channelsForEpg(pl.id).filter { chosen[it.key] != NO_GUIDE }.onEach { c -> chosen[c.key]?.let { c.epg = it } }
         val st = Xmltv.State(chans)
         val now = System.currentTimeMillis()
         val back = maxOf(App.prefs.epgPastDays, chans.maxOfOrNull { it.catchupDays } ?: 0).coerceIn(1, 14) * 86_400_000L
@@ -668,14 +741,16 @@ object Repo {
         if (sources.size == 1 && portal == null && panel == null) {
             var sig = 0
             for (c in chans) sig += (c.epg + '\u0001' + c.name + '\u0001' + c.tvgName).hashCode()
-            vkey = "epg|${pl.id}|${sources[0]}|${App.prefs.epgPastDays}|${App.prefs.epgDays}|${App.prefs.srcOffset(sources[0])}|" +
-                "${App.prefs.epgDescriptions}|${chans.size}|$sig|${if (App.db.epgChannelCount(pl.id) > 0) 1 else 0}"
-            val (etag, lastMod) = App.prefs.validators(vkey)
+            vkey = SyncGuard.epgValidatorKey(pl.id, sources[0], App.prefs.epgPastDays, App.prefs.epgDays, App.prefs.srcOffset(sources[0]),
+                App.prefs.epgDescriptions, chans.size, sig, App.db.hasProgrammes(pl.id))
+            // a file whose later days were left out last time: once the window moved past them, it is read again
+            val cutTo = App.prefs.text("cgto_" + vkey.hashCode()).toLongOrNull() ?: 0L
+            val (etag, lastMod) = if (force || !SyncGuard.mayAskConditionally(now, ahead, cutTo)) null to null else App.prefs.validators(vkey)
             val f = com.thoxy.teluma.util.Http.ifChanged(sources[0], etag, lastMod)
             if (f.body == null) {
-                android.util.Log.i("Teluma", "EPG ${sources[0].substringBefore('?')}: not modified")
+                android.util.Log.i("Teluma", "EPG ${SyncGuard.logName(sources[0])}: not modified")
                 pl.epgUpdated = System.currentTimeMillis()
-                App.db.updatePlaylist(pl)
+                App.db.guideSynced(pl)
                 return false
             }
             single = f
@@ -684,6 +759,7 @@ object Repo {
         var ok = 0
         var failed = 0
         var lastErr: Throwable? = null
+        var cut = false
         try {
             w.begin()
             for ((i, src) in sources.withIndex()) {
@@ -693,15 +769,23 @@ object Repo {
                     val t0 = android.os.SystemClock.elapsedRealtime()
                     // Assign EPG names a source by its host, as the reference does
                     val host = runCatching { java.net.URI(src).host }.getOrNull() ?: src
-                    val r = (single?.body ?: com.thoxy.teluma.util.Http.stream(src)).use { Xmltv.parse(it, st, w, now - back, now + ahead, off * 60_000L, host) }
-                    android.util.Log.i("Teluma", "EPG ${src.substringBefore('?')}: ${r.channels} channels, ${r.programmes} programmes, ${r.kept} kept, " +
-                        "${android.os.SystemClock.elapsedRealtime() - t0} ms")
-                    // an empty body, an error page or a guide without a single programme is no guide: the old one stays
-                    if (!Xmltv.usable(r)) throw Xmltv.Empty()
+                    // a source that fails (half-way, or unusable) takes back its rows and matches: its channels keep their old guide
+                    val r = Xmltv.source(st, w) {
+                        val r = (single?.body ?: com.thoxy.teluma.util.Http.stream(src)).use { Xmltv.parse(it, st, w, now - back, now + ahead, off * 60_000L, host) }
+                        android.util.Log.i("Teluma", "EPG ${SyncGuard.logName(src)}: ${r.channels} channels, ${r.programmes} programmes, ${r.kept} kept, " +
+                            "${android.os.SystemClock.elapsedRealtime() - t0} ms")
+                        // an empty body, an error page or a guide without a single programme is no guide: the old one stays
+                        if (!Xmltv.usable(r)) throw Xmltv.Empty()
+                        r
+                    }
                     ok++
+                    // cut short by the server: its programmes are taken, but its channels keep what they had beyond them,
+                    // and the file is asked for again next time (no "not modified" on a broken copy)
+                    if (!r.complete) { failed++; android.util.Log.w("Teluma", "EPG ${SyncGuard.logName(src)}: cut short") }
+                    if (r.cutAhead) cut = true
                 } catch (t: Throwable) {
                     lastErr = t; failed++
-                    android.util.Log.w("Teluma", "EPG ${src.substringBefore('?')}: $t")
+                    android.util.Log.w("Teluma", "EPG ${SyncGuard.logName(src)}: $t")
                 }
             }
             if (portal != null) {
@@ -711,9 +795,10 @@ object Repo {
             }
             if (panel != null) {
                 try {
-                    // asked from a few threads at once: each takes this update's user agent and retries along
+                    // asked from a few threads at once: each takes this update's user agent; no retry (a channel that
+                    // does not answer stops the fill, it is not asked three times over)
                     val ua = com.thoxy.teluma.util.Http.ua()
-                    val n = XtreamEpg.fill({ sid, full -> com.thoxy.teluma.util.Http.syncing(ua) { panel.channelEpg(sid, full) } }, chans, st, w, now - back, now + ahead, App.prefs.epgDescriptions)
+                    val n = XtreamEpg.fill({ sid, full -> com.thoxy.teluma.util.Http.syncing(ua, retries = 0) { panel.channelEpg(sid, full) } }, chans, st, w, now - back, now + ahead, App.prefs.epgDescriptions)
                     android.util.Log.i("Teluma", "EPG of the Xtream panel: $n programmes")
                     if (n > 0) ok++
                 } catch (t: Throwable) { android.util.Log.w("Teluma", "EPG of the Xtream panel: $t") }
@@ -721,24 +806,30 @@ object Repo {
             if (ok == 0) throw lastErr ?: IllegalStateException("EPG")
             // a source that failed this time: its channels keep the programmes they had
             w.commit(keepMissing = failed > 0)
-            if (failed == 0) vkey?.let { App.prefs.setValidators(it, single?.etag, single?.lastModified) }
+            if (failed == 0) vkey?.let {
+                App.prefs.setValidators(it, single?.etag, single?.lastModified)
+                App.prefs.setText("cgto_" + it.hashCode(), if (cut) (now + ahead).toString() else "")
+            }
         } catch (t: Throwable) { w.abort(); throw t }
-        App.db.setChannelEpg(st.updates)
+        App.db.setChannelEpg(pl.id, st.updates, replace = failed == 0)
         pl.epgUpdated = System.currentTimeMillis()
-        App.db.updatePlaylist(pl)
+        App.db.guideSynced(pl)
         return true
     }
 
-    /** Refreshes what is out of date (on app start). */
+    /**
+     * Refreshes what is out of date (on app start): every playlist that is on, the one on screen first, each one's list
+     * and guide as [SyncGuard.plan] says (they wait their turn in the queue).
+     */
     fun autoSync() {
         // the Jellyfin servers that are on are read again at every start, at once, beside the playlist updates
         App.io.execute { activePlaylists().filter { it.isJellyfin }.forEach { jf -> App.main.post { syncJellyfin(jf) } } }
-        val pl = playlist ?: return
         val now = System.currentTimeMillis()
-        val h = 3_600_000L
-        when {
-            App.prefs.plOnStart(pl.id) || now - pl.updated > App.prefs.plHours(pl.id) * h -> sync(pl, epg = App.prefs.epgOnPlaylist || App.prefs.epgOnStart)
-            (App.prefs.epgOnStart || now - pl.epgUpdated > App.prefs.epgHours * h) && (pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER) -> syncEpgOnly(pl)
+        val lists = (listOfNotNull(playlist) + activePlaylists()).distinctBy { it.id }.filter { !it.isJellyfin }
+        for (pl in lists) {
+            val (list, guide) = SyncGuard.plan(now, pl.updated, pl.epgUpdated, App.prefs.plHours(pl.id), App.prefs.epgHours, App.prefs.plOnStart(pl.id),
+                App.prefs.epgOnStart, App.prefs.epgOnPlaylist, pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER)
+            if (list) sync(pl, epg = guide) else if (guide) syncEpgOnly(pl)
         }
     }
 
@@ -778,16 +869,22 @@ object Repo {
     /** The Stalker playlist a portal link belongs to: the one on screen, else one that is on. */
     private fun stalkerPlaylist() = playlist?.takeIf { it.stalker != null } ?: active.values.firstOrNull { it.stalker != null }
 
-    /** What plays now ([url], null for nothing): a portal stream keeps its box marked as on (Stalker watchdog). */
-    fun playing(url: String?) {
-        Stalker.watch(if (url != null && Stalker.isLink(url)) stalkerPlaylist()?.stalker else null)
+    /** What plays now ([url], null for nothing; [pl] its playlist when known): a portal stream keeps its box marked as on (Stalker watchdog). */
+    fun playing(url: String?, pl: Playlist? = null) = playing(Stalker.PLAYER, url, pl)
+
+    /** Same for another [owner] that plays on its own (a multiview tile, a recording); null [url] when it stops. */
+    fun playing(owner: Any, url: String?, pl: Playlist?) {
+        Stalker.watch(if (url != null && Stalker.isLink(url)) (pl?.takeIf { it.stalker != null } ?: stalkerPlaylist())?.stalker else null, owner)
     }
 
-    /** Same in the background; [done] runs on the UI thread with the address, or with the error. */
-    fun resolve(url: String, startMs: Long = 0, done: (String?, Throwable?) -> Unit) {
+    /**
+     * Same in the background; [done] runs on the UI thread with the address, or with the error. [pl]: the playlist the
+     * link comes from when it is known (with two portals on, the other one would answer for another box).
+     */
+    fun resolve(url: String, startMs: Long = 0, pl: Playlist? = null, done: (String?, Throwable?) -> Unit) {
         if (!isDeferred(url)) { done(url, null); return }
-        // a portal link belongs to the Stalker playlist that is on
-        val pl = stalkerPlaylist() ?: playlist
+        // a portal link belongs to its own Stalker playlist; not known, the one that is on
+        val pl = pl?.takeIf { it.stalker != null || Jellyfin.isUrl(url) } ?: stalkerPlaylist() ?: playlist
         App.sync.execute {
             val r = try { Result.success(resolveNow(url, pl, startMs)) } catch (t: Throwable) { Result.failure(t) }
             App.main.post { done(r.getOrNull(), r.exceptionOrNull()) }
@@ -820,7 +917,7 @@ object Repo {
      */
     fun playlistForStream(url: String): Playlist? {
         if (Jellyfin.isUrl(url)) return null
-        return active.values.firstOrNull { pl -> pl.type != Playlist.TYPE_JELLYFIN && com.thoxy.teluma.feature.link.Slots.streamOf(pl.url, pl.user, url) }
+        return active.values.firstOrNull { pl -> pl.type != Playlist.TYPE_JELLYFIN && com.thoxy.teluma.feature.link.Slots.streamOf(pl.url, pl.user, url, pl.pass) }
     }
 
     fun vodInfo(v: Vod): VodInfo? {

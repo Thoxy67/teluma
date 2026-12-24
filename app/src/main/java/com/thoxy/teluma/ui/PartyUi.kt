@@ -81,7 +81,8 @@ fun MainActivity.partyMenu() {
                 MenuItem(getString(R.string.party_members), enabled = false, header = true),
             ) + (if (members.isEmpty()) listOf(MenuItem(getString(R.string.party_waiting), enabled = false))
                 else members.map { MenuItem(it.name, if (it.host) getString(R.string.party_host) else null, info = true) }) +
-                listOf(MenuItem(getString(R.string.party_leave), keepOpen = true) { Party.leave(); refreshPanels() })
+                listOfNotNull(if (Link.enabled && Link.peers.values.any { it.online }) MenuItem(getString(R.string.link_party_invite), icon = R.drawable.ic_party, keepOpen = true) { partyInvite() } else null,
+                    MenuItem(getString(R.string.party_leave), keepOpen = true) { Party.leave(); refreshPanels() })
         }
     }
     SidePanel(this, getString(R.string.party_title), build(), builder = build).show()

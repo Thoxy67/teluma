@@ -1,0 +1,12 @@
+{
+ "_doc": "12 channels with tvg-ids and the matching XMLTV (url-tvg) from the mock provider (mock_provider.py; adb reverse tcp:8099 tcp:8099)",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "m3u",
+   "name": "Mock M3U",
+   "url": "${MOCK}/playlist.m3u",
+   "vod": false
+  }
+ ]
+}

@@ -180,7 +180,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
 
     private fun start(t: Tile, c: Channel) {
         t.channel = c; t.paused = false
-        Repo.resolve(Repo.liveUrl(c)) { url, _ -> if (url != null && t.channel === c && t in tiles) t.engine.play(url, c.opts) }
+        // a portal channel keeps its box marked as on while the tile plays it, the main player stopped or not
+        Repo.playing(t.id, Repo.liveUrl(c), Repo.playlistOf(c))
+        Repo.resolve(Repo.liveUrl(c), 0, Repo.playlistOf(c)) { url, _ -> if (url != null && t.channel === c && t in tiles) t.engine.play(url, c.opts) }
     }
 
     private fun add(c: Channel) {
@@ -204,7 +206,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         val t = tiles.getOrNull(i) ?: return
         tiles.removeAt(i)
         if (big === t) big = null
-        root.removeView(t.box); t.engine.release(); Link.release(t.id)
+        root.removeView(t.box); t.engine.release(); Link.release(t.id); Repo.playing(t.id, null, null)
         focus = focus.coerceAtMost(tiles.size - 1).coerceAtLeast(0)
         refresh()
     }
@@ -303,7 +305,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     override fun onShow() { if (menu.isOpen) menu.focus() else if (!list.isOpen) root.requestFocus() }
     override fun onDestroy() {
         dead = true
-        list.close(); tiles.forEach { it.engine.release(); Link.release(it.id) }; tiles.clear()
+        list.close(); tiles.forEach { it.engine.release(); Link.release(it.id); Repo.playing(it.id, null, null) }; tiles.clear()
         // a screen still waiting for its place
         for (n in 0 until nextTile) Link.release("mv:$n")
     }

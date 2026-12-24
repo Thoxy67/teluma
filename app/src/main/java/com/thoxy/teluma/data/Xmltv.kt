@@ -16,9 +16,38 @@ object Xmltv {
         /** normalized name -> channels without a usable epg id */
         val byName = HashMap<String, MutableList<Channel>>()
         val all = channels
-        val updates = HashMap<Long, String>()
+        /** channel key -> guide channel matched in this update (by name, or the panel's / portal's own key) */
+        val updates = HashMap<String, String>()
         val filled = HashSet<String>()      // keys already fed by a previous source
-        init { for (c in channels) if (c.epg.isNotEmpty()) wanted.getOrPut(c.epg) { ArrayList() }.add(c) }
+        /** the playlist's own guide id -> its channels: an exact id beats a name match made by an earlier source */
+        internal val own = HashMap<String, MutableList<Channel>>()
+        init { for (c in channels) if (c.epg.isNotEmpty()) { wanted.getOrPut(c.epg) { ArrayList() }.add(c); own.getOrPut(c.epg) { ArrayList() }.add(c) } }
+
+        /** what the current source changed (channel, its id before, its match before), to take back if it fails */
+        private var journal: ArrayList<Triple<Channel, String, String?>>? = null
+        private var filledBefore: Set<String>? = null
+
+        internal fun setEpg(c: Channel, id: String, match: String?) {
+            journal?.add(Triple(c, c.epg, updates[c.key]))
+            c.epg = id
+            if (match == null) updates.remove(c.key) else updates[c.key] = match
+            wanted.getOrPut(id) { ArrayList() }.let { if (c !in it) it.add(c) }
+        }
+
+        /** a source starts: what it changes can be taken back by [undo] */
+        fun begin() { journal = ArrayList(); filledBefore = HashSet(filled) }
+
+        /** the current source failed: its matches are forgotten, as if it had not been read */
+        fun undo() {
+            val j = journal ?: return
+            for ((c, epg, match) in j.asReversed()) {
+                wanted[c.epg]?.let { l -> if (c.epg != epg && own[c.epg]?.contains(c) != true) l.remove(c) }
+                c.epg = epg
+                if (match == null) updates.remove(c.key) else updates[c.key] = match
+            }
+            filledBefore?.let { filled.clear(); filled.addAll(it) }
+            journal = null; filledBefore = null
+        }
     }
 
     /** Where a guide goes (the database's [Db.EpgWriter]; tests count). */
@@ -29,29 +58,61 @@ object Xmltv {
         fun logo(ch: String, url: String)
         /** [ep]: season and episode ([packEp]), 0 when the guide gives none */
         fun add(ch: String, start: Long, stop: Long, title: String, desc: String?, cat: String? = null, ep: Int = 0)
+        /** where the rows of a source begin: [rollbackTo] takes them back when the source fails half-way */
+        fun mark(): Long = 0
+        fun rollbackTo(mark: Long) {}
     }
 
-    /** What one source held: its channels and programmes, and the programmes kept for this playlist. */
-    data class Stats(val channels: Int, val programmes: Int, val kept: Int)
+    /**
+     * Reads one source with [read]; when it throws (a download reset half-way, a guide judged unusable), the rows it
+     * wrote and the matches it made are taken back: a failed source leaves nothing, and the channels it had started
+     * to fill keep their old guide (the update's keepMissing) instead of the part read.
+     */
+    fun <T> source(st: State, w: Sink, read: () -> T): T {
+        val m = w.mark()
+        st.begin()
+        try { return read() } catch (t: Throwable) {
+            try { w.rollbackTo(m) } catch (e: Throwable) { t.addSuppressed(e) }
+            st.undo()
+            throw t
+        }
+    }
+
+    /**
+     * What one source held: its channels and programmes, and the programmes kept for this playlist; [inWindow] the
+     * programmes (of any channel) inside the window asked for; [badTime] those whose start could not be read;
+     * [complete] the document ended with its </tv> (a file cut short by the server parses without error);
+     * [cutAhead] programmes after the window were left out (the file holds more days than kept).
+     */
+    data class Stats(val channels: Int, val programmes: Int, val kept: Int, val inWindow: Int = programmes, val badTime: Int = 0,
+                     val complete: Boolean = true, val cutAhead: Boolean = false)
 
     /** A source that read without error yet holds no programme at all (an empty body, an HTML page): no guide. */
     class Empty : java.io.IOException("the guide holds no programme")
 
-    /** Whether what a source gave may replace the guide: at least one programme (kept for us or not). */
-    fun usable(s: Stats) = s.programmes > 0
+    /**
+     * Whether what a source gave may replace the guide: at least one programme (kept for us or not) inside the window
+     * asked for, and dates that could be read. A guide whose every programme lies outside the window (this device's
+     * clock wrong by years, a file of other days) or whose dates are unreadable would replace the guide with nothing.
+     */
+    fun usable(s: Stats) = s.programmes > 0 && s.inWindow > 0 && s.badTime < s.programmes
 
     /** how long a programme without a stop time lasts when no later one on its channel tells */
     const val OPEN_END_MS = 3_600_000L
+    /** a programme without a stop ends at the next one of its channel, unless that is further than this (a hole in the guide) */
+    const val OPEN_MAX_MS = 8 * 3_600_000L
 
     /** A kept programme whose stop the guide did not give: it ends when the next one of its channel starts. */
     private class Open(val ch: String, val start: Long, val title: String, val desc: String?, val cat: String?, val ep: Int)
 
     /**
      * [srcName]: how Assign EPG names the source of its channels; [keepDesc]: descriptions are stored;
-     * [parser]: the pull parser to read with (Android's own, unless a test gives one).
+     * [parser]: the pull parser to read with (Android's own, unless a test gives one); [lang]: the language whose
+     * title and description are taken when a programme gives several (`lang` attributes), else the first.
      */
     fun parse(input: InputStream, st: State, w: Sink, from: Long, to: Long, offsetMs: Long, srcName: String = "",
-              keepDesc: Boolean = com.thoxy.teluma.App.prefs.epgDescriptions, parser: XmlPullParser? = null): Stats {
+              keepDesc: Boolean = com.thoxy.teluma.App.prefs.epgDescriptions, parser: XmlPullParser? = null,
+              lang: String = java.util.Locale.getDefault().language.lowercase()): Stats {
         val p = parser ?: Xml.newPullParser()
         p.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         // real-world guides carry undeclared entities (&nbsp;) and stray markup: keep going instead of losing the whole source
@@ -72,6 +133,10 @@ object Xmltv {
         val open = HashMap<String, Open>()
         var programmes = 0
         var kept = 0
+        var inWindow = 0
+        var badTime = 0
+        var cutAhead = false
+        var complete = false
         // programmes written, by channel, start minute and title: a guide listing one twice (merged grabs) gives it once
         val seen = LongSet()
         fun write(ch: String, start: Long, stop: Long, title: String, desc: String?, cat: String?, ep: Int) {
@@ -83,6 +148,7 @@ object Xmltv {
         }
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
+            if (ev == XmlPullParser.END_TAG && p.name == "tv") complete = true
             if (ev == XmlPullParser.START_TAG) {
                 when (p.name) {
                     "channel" -> {
@@ -91,7 +157,7 @@ object Xmltv {
                         var icon: String? = null
                         readChildren(p, "channel") { tag ->
                             when (tag) {
-                                "display-name" -> names += p.nextText()
+                                "display-name" -> names += text(p)
                                 "icon" -> { if (icon == null) icon = p.getAttributeValue(null, "src")?.trim()?.ifEmpty { null }; skip(p) }
                                 else -> skip(p)
                             }
@@ -101,7 +167,7 @@ object Xmltv {
                             // a channel declared after the first programme: matched by name now (its earlier programmes are gone)
                             if (resolved) {
                                 val l = late ?: unmatched(st, xmlChannels).also { late = it }
-                                for (n in names + id.substringBeforeLast('.')) l.remove(norm(n))?.forEach { c -> if (c.epg != id && c.epg !in xmlChannels) assign(st, c, id) }
+                                for (n in names + id.substringBeforeLast('.')) norm(n).takeIf { it.isNotEmpty() }?.let { l.remove(it) }?.forEach { c -> if (c.epg != id && c.epg !in xmlChannels) assign(st, c, id) }
                             }
                         }
                     }
@@ -112,9 +178,13 @@ object Xmltv {
                         val start = time(p.getAttributeValue(null, "start"))
                         val stopAttr = p.getAttributeValue(null, "stop")
                         val stop = if (stopAttr.isNullOrBlank()) 0L else time(stopAttr)
+                        if (start == 0L) badTime++
+                        else if (start > to) cutAhead = true
+                        else if (stop == 0L || stop >= from) inWindow++
                         // the programme before it on this channel had no stop: it ends here
+                        // (not over a hole of the guide: a programme then lasts [OPEN_END_MS], not until days later)
                         if (ch != null && start != 0L && open.isNotEmpty()) open[ch]?.let { o ->
-                            if (start > o.start) { open.remove(ch); write(o.ch, o.start, start, o.title, o.desc, o.cat, o.ep) }
+                            if (start > o.start) { open.remove(ch); write(o.ch, o.start, if (start - o.start > OPEN_MAX_MS) o.start + OPEN_END_MS else start, o.title, o.desc, o.cat, o.ep) }
                         }
                         val noStop = stop == 0L && start != 0L
                         // without a stop it may still end inside the window: read it, its end comes with the next one
@@ -127,17 +197,19 @@ object Xmltv {
                             var cats: ArrayList<String>? = null
                             var epNs = 0
                             var epShown = 0
+                            // in the device's language (Belgian, Swiss guides list nl then fr): taken over the first once
+                            var titleHere = false; var subHere = false; var descHere = false
                             readChildren(p, "programme") { tag ->
                                 when (tag) {
                                     "episode-num" -> {
                                         val sys = p.getAttributeValue(null, "system")?.trim()?.lowercase()
-                                        val v = p.nextText()
+                                        val v = text(p)
                                         if (sys == "xmltv_ns") { if (epNs == 0) epNs = episodeNs(v) } else if (epShown == 0) epShown = episodeOnscreen(v)
                                     }
-                                    "title" -> if (title == null) title = p.nextText() else skip(p)
-                                    "sub-title" -> if (sub == null) sub = p.nextText() else skip(p)
-                                    "desc" -> if (desc == null) desc = p.nextText() else skip(p)
-                                    "category" -> p.nextText().trim().takeIf { it.isNotEmpty() }?.let { (cats ?: ArrayList<String>(2).also { l -> cats = l }).add(it) }
+                                    "title" -> { val l = inLang(p, lang); if (title == null || (l && !titleHere)) { title = text(p); titleHere = l } else skip(p) }
+                                    "sub-title" -> { val l = inLang(p, lang); if (sub == null || (l && !subHere)) { sub = text(p); subHere = l } else skip(p) }
+                                    "desc" -> { val l = inLang(p, lang); if (desc == null || (l && !descHere)) { desc = text(p); descHere = l } else skip(p) }
+                                    "category" -> text(p).trim().takeIf { it.isNotEmpty() }?.let { (cats ?: ArrayList<String>(2).also { l -> cats = l }).add(it) }
                                     else -> skip(p)
                                 }
                             }
@@ -162,8 +234,10 @@ object Xmltv {
         for ((id, names) in xmlChannels) w.channel(id, names.firstOrNull()?.trim()?.ifEmpty { null } ?: id, srcName)
         // logos of the channels we have (Appearance > Logos); a source listed first keeps its logo
         for ((id, src) in icons) if (id in st.wanted) w.logo(id, src)
+        // a channel an earlier source matched by name gets the guide of its own id when this one has programmes for it
+        for (id in thisSource) st.own[id]?.forEach { c -> if (c.epg != id && c.key in st.updates) st.setEpg(c, id, null) }
         st.filled += thisSource
-        return Stats(xmlChannels.size, programmes, kept)
+        return Stats(xmlChannels.size, programmes, kept, inWindow, badTime, complete, cutAhead)
     }
 
     /**
@@ -276,9 +350,14 @@ object Xmltv {
 
     private fun assign(st: State, c: Channel, id: String) {
         if (c.epg == id) return
-        c.epg = id
-        st.updates[c.id] = id
-        st.wanted.getOrPut(id) { ArrayList() }.add(c)
+        st.setEpg(c, id, id)
+    }
+
+    /** whether the element at [p] is in language [lang] (its `lang` attribute: "fr", "fr-BE") */
+    private fun inLang(p: XmlPullParser, lang: String): Boolean {
+        if (lang.isEmpty()) return false
+        val l = p.getAttributeValue(null, "lang")?.trim()?.lowercase() ?: return false
+        return l == lang || l.startsWith("$lang-") || l.startsWith("${lang}_")
     }
 
     /**
@@ -287,11 +366,12 @@ object Xmltv {
      */
     private fun resolve(st: State, xml: Map<String, List<String>>) {
         val byName = HashMap<String, String>()
-        for ((id, names) in xml) for (n in names) byName.putIfAbsent(norm(n), id)
-        for ((id, _) in xml) byName.putIfAbsent(norm(id.substringBeforeLast('.')), id)
+        // a name that is nothing once cleaned ("HD", "▬▬▬", an empty display-name) matches nothing
+        for ((id, names) in xml) for (n in names) norm(n).takeIf { it.isNotEmpty() }?.let { byName.putIfAbsent(it, id) }
+        for ((id, _) in xml) norm(id.substringBeforeLast('.')).takeIf { it.isNotEmpty() }?.let { byName.putIfAbsent(it, id) }
         for (c in st.all) {
             if (!unmatchedHere(st, c, xml)) continue
-            val id = c.tvgName?.let { byName[norm(it)] } ?: byName[norm(c.name)] ?: continue
+            val id = c.tvgName?.let { byName[norm(it)] } ?: norm(c.name).takeIf { it.isNotEmpty() }?.let { byName[it] } ?: continue
             assign(st, c, id)
         }
     }
@@ -301,8 +381,8 @@ object Xmltv {
         val m = HashMap<String, MutableList<Channel>>()
         for (c in st.all) {
             if (!unmatchedHere(st, c, xml)) continue
-            c.tvgName?.let { m.getOrPut(norm(it)) { ArrayList() }.add(c) }
-            m.getOrPut(norm(c.name)) { ArrayList() }.add(c)
+            c.tvgName?.let { norm(it) }?.takeIf { it.isNotEmpty() }?.let { m.getOrPut(it) { ArrayList() }.add(c) }
+            norm(c.name).takeIf { it.isNotEmpty() }?.let { m.getOrPut(it) { ArrayList() }.add(c) }
         }
         return m
     }
@@ -341,6 +421,25 @@ object Xmltv {
         }
     }
 
+    /**
+     * The text of the element just started, markup inside it read as its text ("Part 1<br/>Part 2"): nextText()
+     * throws on a child element, and one such programme failed the whole source.
+     */
+    private fun text(p: XmlPullParser): String {
+        if (p.eventType != XmlPullParser.START_TAG) return ""
+        val sb = StringBuilder()
+        var depth = 1
+        while (depth > 0) {
+            when (p.next()) {
+                XmlPullParser.TEXT -> sb.append(p.text)
+                XmlPullParser.START_TAG -> depth++
+                XmlPullParser.END_TAG -> depth--
+                XmlPullParser.END_DOCUMENT -> return sb.toString()
+            }
+        }
+        return sb.toString()
+    }
+
     private fun skip(p: XmlPullParser) {
         if (p.eventType != XmlPullParser.START_TAG) return
         var depth = 1
@@ -357,8 +456,16 @@ object Xmltv {
      * "20261201203000 +0100" -> epoch ms (UTC). The offset may be written +0100, +01:00, +01, Z, UTC / GMT (with or
      * without an offset after it), or left out (UTC, as XMLTV says). No SimpleDateFormat: this runs a million times.
      */
-    fun time(s: String?): Long {
-        if (s == null || s.length < 12) return 0
+    fun time(s0: String?): Long {
+        // spaces around, and the ISO form some home-made guides write (2026-12-01T20:30:00+01:00): the same digits
+        var s = s0?.trim() ?: return 0
+        if (s.length >= 16 && s[4] == '-' && s[7] == '-' && (s[10] == 'T' || s[10] == ' ') && s[13] == ':') {
+            val sec = if (s.length >= 19 && s[16] == ':') s.substring(17, 19) else "00"
+            var rest = s.substring(if (s.length >= 19 && s[16] == ':') 19 else 16)
+            rest = rest.trimStart { it == '.' || it in '0'..'9' }.let { if (it.startsWith("Z")) "+0000" + it.substring(1) else it }
+            s = s.substring(0, 4) + s.substring(5, 7) + s.substring(8, 10) + s.substring(11, 13) + s.substring(14, 16) + sec + " " + rest.trim()
+        }
+        if (s.length < 12) return 0
         fun d(i: Int, n: Int): Int { if (i + n > s.length) return -1; var v = 0; for (k in i until i + n) { val c = s[k]; if (c !in '0'..'9') return -1; v = v * 10 + (c - '0') }; return v }
         val y = d(0, 4); val mo = d(4, 2); val da = d(6, 2); val h = d(8, 2); val mi = d(10, 2)
         val se = if (s.length >= 14) d(12, 2).coerceAtLeast(0) else 0

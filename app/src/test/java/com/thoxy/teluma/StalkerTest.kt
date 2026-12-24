@@ -337,4 +337,52 @@ class StalkerTest {
         // started and stopped without a network
         Stalker.watch(s2); Stalker.watch(s2); Stalker.watch(null)
     }
+
+    @Test fun watchdogWhileAnythingPlays() {
+        val st = stalker(Portal())
+        Stalker.watch(st, "tile"); Stalker.watch(st, "rec:1")
+        assertTrue(Stalker.watched(st))
+        // the tile closes: the recording still plays from the portal
+        Stalker.watch(null, "tile")
+        assertTrue(Stalker.watched(st))
+        Stalker.watch(null, "rec:1")
+        assertFalse(Stalker.watched(st))
+        // the player alone, then another portal: the first one's keep-alive stops
+        val other = stalker(Portal())
+        Stalker.watch(st); Stalker.watch(st)
+        assertTrue(Stalker.watched(st))
+        Stalker.watch(other)
+        assertFalse(Stalker.watched(st)); assertTrue(Stalker.watched(other))
+        Stalker.watch(null)
+        assertFalse(Stalker.watched(other))
+    }
+
+    @Test fun aCutAnswerIsNotWrittenTwice() {
+        val p = Portal()
+        val prog = { id: Int -> """{"id":"$id","start_timestamp":${1796151600 + id * 3600},"stop_timestamp":${1796155200 + id * 3600},"name":"P$id"}""" }
+        val whole = """{"js":{"data":{"7":[${(1..3).joinToString(",") { prog(it) }}]}}}"""
+        var n = 0
+        // the first answer breaks off after two programmes, the next one is whole
+        p.answers["itv.get_epg_info"] = { if (n++ == 0) whole.substring(0, whole.indexOf(prog(3)) + 20) else whole }
+        val got = ArrayList<String>()
+        val sink = object : com.thoxy.teluma.data.Xmltv.Sink {
+            override fun channel(ch: String, name: String, src: String) {}
+            override fun logo(ch: String, url: String) {}
+            override fun add(ch: String, start: Long, stop: Long, title: String, desc: String?, cat: String?, ep: Int) { got += title }
+        }
+        val ch = Channel(1, 1, "C", null, "G", "stalker://itv?cmd=x", "", null, 0, null, "7", "k1", null)
+        val st = stalker(p); st.login()
+        val written = com.thoxy.teluma.data.StalkerSync.epg(st, listOf(ch), com.thoxy.teluma.data.Xmltv.State(listOf(ch)), sink, 0, Long.MAX_VALUE / 2, 1_796_151_600_000L, false)
+        assertEquals(listOf("P1", "P2"), got)
+        assertEquals(2, written)
+        // a broken transfer is not a refused token: no new handshake for it
+        assertEquals(1, p.handshakes)
+        // the cut answer is not asked again within the update
+        assertEquals(1, p.log.count { it == "itv.get_epg_info" })
+        // a programme given twice (answers that overlap) is written once, archive or not
+        p.answers["itv.get_epg_info"] = { """{"js":{"data":{"7":[${prog(1)},${prog(1)},${prog(2)}]}}}""" }
+        got.clear()
+        com.thoxy.teluma.data.StalkerSync.epg(st, listOf(ch), com.thoxy.teluma.data.Xmltv.State(listOf(ch)), sink, 0, Long.MAX_VALUE / 2, 1_796_151_600_000L, false)
+        assertEquals(listOf("P1", "P2"), got)
+    }
 }

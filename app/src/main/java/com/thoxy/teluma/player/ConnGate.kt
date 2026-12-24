@@ -5,6 +5,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
+import com.thoxy.teluma.util.netLog
 
 /**
  * One connection at a time to a server across a channel change. When the player moves to another stream, the old
@@ -18,7 +19,7 @@ import androidx.media3.datasource.TransferListener
  * closed to that server by another player (a change of engine, a multiview screen let go) or by a relay of the linked
  * devices ([retire], [leaving] / [left], [linger]); [settle] is that wait for what opens outside a player (a relay).
  */
-class ConnGate(private val waitMs: Long = 1_500) {
+class ConnGate(@Volatile var waitMs: Long = 1_500) {
     @Volatile var generation = 0; private set
     /** generations below this one are over: their connections still open are being closed */
     private var floor = 0
@@ -51,6 +52,32 @@ class ConnGate(private val waitMs: Long = 1_500) {
         if (f <= floor) return
         for ((host, m) in open) for ((gen, n) in m) if (gen >= floor && gen < f) more(host, n)
         floor = f
+        abortLater(f)
+    }
+
+    /** what each connection open through this gate is, and its generation (to cut one that does not close) */
+    private val sources = HashMap<Abortable, Int>()
+
+    /** a connection that can be cut from another thread ([GatedDataSource]) */
+    interface Abortable { fun abort() }
+
+    fun track(s: Abortable, gen: Int) = synchronized(lock) { sources[s] = gen }
+    fun untrack(s: Abortable) = synchronized(lock) { sources.remove(s) }
+
+    /**
+     * The connections of generations below [f] are left: those still open after [ABORT_GRACE_MS] (a stalled provider
+     * keeps a blocked read for up to the read timeout, 20 s) are cut, so that the account's place is free when the
+     * next stream opens. Generations that may overlap ([free]) are left alone.
+     */
+    private fun abortLater(f: Int) {
+        if (!abortStalled) return
+        val left = sources.filter { it.value < f && it.value !in free }.keys.toList()
+        if (left.isEmpty()) return
+        Thread({
+            try { Thread.sleep(ABORT_GRACE_MS) } catch (_: InterruptedException) { return@Thread }
+            val still = synchronized(lock) { left.filter { it in sources } }
+            for (s in still) { ZapTrace.mark("gate cut a connection still open"); try { s.abort() } catch (_: Throwable) {} }
+        }, "gate-abort").apply { isDaemon = true }.start()
     }
 
     private fun older(host: String, gen: Int) = open[host]?.keys?.any { it < gen } == true
@@ -83,10 +110,18 @@ class ConnGate(private val waitMs: Long = 1_500) {
         lock.notifyAll()
     }
 
+    /** connections of a stream before the current one are still open, to any server */
+    fun olderOpen(): Boolean = synchronized(lock) { open.values.any { m -> m.keys.any { it < generation } } }
+
     /** Connections still open to [host] (tests). */
     fun openTo(host: String): Int = synchronized(lock) { open[host]?.values?.sum() ?: 0 }
 
     companion object {
+        /** cut the connections of a stream left that do not close by themselves ([abortLater]); a hidden setting can turn it off */
+        @Volatile var abortStalled = true
+        const val ABORT_GRACE_MS = 300L
+        /** how long a new stream waits for the old one's connections when the account allows one or two ([waitMs]) */
+        const val SCARCE_WAIT_MS = 5_000L
         /** one lock for every gate: a connection closed by one wakes what waits in another */
         private val lock = Object()
         /** host -> connections being closed, whoever opened them */
@@ -123,6 +158,20 @@ class ConnGate(private val waitMs: Long = 1_500) {
             lingering[host] = maxOf(lingering[host] ?: 0L, clock() + ms)
         }
 
+        /**
+         * Waits, at most [waitMs], until no connection is being closed to any server (a stream let go for another device:
+         * the place is said free once its connection really is); returns the time waited (ms).
+         */
+        fun quiet(waitMs: Long = CLOSING_MS, clock: () -> Long = System::currentTimeMillis): Long = synchronized(lock) {
+            val t0 = clock()
+            var left = waitMs
+            while ((closing.keys.any { busy(it, clock()) } || lingering.values.any { clock() < it }) && left > 0) {
+                lock.wait(minOf(left, 100))
+                left = waitMs - (clock() - t0)
+            }
+            clock() - t0
+        }
+
         /** Waits, at most [waitMs], for the connections being closed to [host]; returns the time waited (ms). */
         fun settle(host: String, waitMs: Long = 1_500, clock: () -> Long = System::currentTimeMillis): Long = synchronized(lock) {
             val t0 = clock()
@@ -138,12 +187,14 @@ class ConnGate(private val waitMs: Long = 1_500) {
 
 /** [upstream] behind a [ConnGate]: the generation is the one of the stream the data source was made for. */
 @OptIn(UnstableApi::class)
-class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int) : DataSource {
+class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int) : DataSource, ConnGate.Abortable {
     class Factory(private val upstream: DataSource.Factory, private val gate: ConnGate) : DataSource.Factory {
         override fun createDataSource(): DataSource = GatedDataSource(upstream.createDataSource(), gate, gate.generation)
     }
 
     private var host: String? = null
+    /** this connection in the debug build's request log ([netLog]) */
+    private var logged: Any? = null
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
@@ -152,10 +203,20 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
         val h = dataSpec.uri.host?.takeIf { scheme == "http" || scheme == "https" }
         if (h != null) { val w = gate.opening(h, gen); host = h; if (w > 0) ZapTrace.mark("gate waited $w ms gen=$gen ${dataSpec.uri.lastPathSegment}") }
         val t = android.os.SystemClock.elapsedRealtime()
-        return try { upstream.open(dataSpec).also { ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}") } } catch (e: Exception) { release(); throw e }
+        if (h != null) { gate.track(this, gen); logged = netLog.begin(dataSpec.uri.toString(), "exo g$gen") }
+        return try {
+            upstream.open(dataSpec).also {
+                ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}")
+                netLog.answered(logged, 200, (upstream.uri ?: dataSpec.uri).toString(), -1)
+            }
+        } catch (e: Exception) {
+            (e as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.let { netLog.answered(logged, it.responseCode, dataSpec.uri.toString(), -1) }
+            netLog.end(logged, e); logged = null
+            release(); throw e
+        }
     }
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = upstream.read(buffer, offset, length)
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = upstream.read(buffer, offset, length).also { if (it > 0) netLog.read(logged, it) }
     override fun getUri() = upstream.uri
     override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 
@@ -163,5 +224,12 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
         try { upstream.close() } finally { if (host != null) ZapTrace.mark("http close gen=$gen"); release() }
     }
 
-    private fun release() { host?.let { gate.closed(it, gen) }; host = null }
+    /** cut from another thread (the stream was left and this connection did not close): the read in progress fails */
+    override fun abort() {
+        try { upstream.close() } catch (_: Throwable) {}
+        netLog.end(logged, java.io.InterruptedIOException("cut by the gate"))
+        release()
+    }
+
+    @Synchronized private fun release() { gate.untrack(this); host?.let { gate.closed(it, gen) }; host = null; netLog.end(logged); logged = null }
 }

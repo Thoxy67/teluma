@@ -513,8 +513,8 @@ fun programEntries(act: MainActivity, c: Channel, p: Program, g: Group?, short: 
     if (future) items += e(R.string.g_remind) { act.toggleReminder(c, p) }
     else if (catchup) {
         items += e(R.string.g_watch_start) { if (act.playCatchup(c, p, g)) played(false) else act.toast(act.getString(R.string.g_no_catchup)) }
-        items += e(R.string.g_external) { Repo.resolve((if (past) Repo.catchupUrl(c, p) else null) ?: Repo.liveUrl(c)) { url, _ -> if (url != null) act.openExternal(url, p.title) } }
-    } else if (!past && !short) items += e(R.string.g_external) { Repo.resolve(Repo.liveUrl(c)) { url, _ -> if (url != null) act.openExternal(url, c.name) } }
+        items += e(R.string.g_external) { act.openExternalGated((if (past) Repo.catchupUrl(c, p) else null) ?: Repo.liveUrl(c), p.title, Repo.playlistOf(c)) }
+    } else if (!past && !short) items += e(R.string.g_external) { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c)) }
     if (future) items += e(R.string.g_record) { act.scheduleRecording(c, p) }
     else if (!past) items += e(R.string.g_record) { act.recordNow(c, p) }
     if (customRec != null) items += e(R.string.g_custom_rec, customRec)

@@ -52,12 +52,12 @@ internal class FileRelay(override val token: String, private val url: String, pr
         ranges = c.responseCode == 206 || c.getHeaderField("Accept-Ranges")?.contains("bytes", true) == true
         type = c.contentType?.substringBefore(';')?.ifBlank { null } ?: when (ext) { "mkv" -> "video/x-matroska"; "mp4", "m4v" -> "video/mp4"; "ts" -> "video/mp2t"; else -> type }
         // this connection is the download's first: never a second one to the provider beside it
-        if (length <= 0) { c.disconnect(); false }
+        if (length <= 0) { Http.close(c); false }
         else {
             dir.mkdirs()
             first = c
             downloading = true
-            Thread({ download() }, "relay-file").apply { isDaemon = true }.start()
+            Thread({ try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}; download() }, "relay-file").apply { isDaemon = true }.start()
             true
         }
     } catch (_: Throwable) { false }
@@ -71,24 +71,52 @@ internal class FileRelay(override val token: String, private val url: String, pr
             lock.notifyAll()
         }
         // never on the thread that asks (the main one): a socket to close, files to delete
+        // the download may be blocked in a read of a stalled provider: its connection is cut now, not 20 s later
         Thread({
-            first?.let { try { it.disconnect() } catch (_: Throwable) {} }; first = null
+            first?.let { Http.close(it) }; first = null
+            cur?.let { Http.close(it) }
             dir.deleteRecursively()
         }, "relay-file-end").apply { isDaemon = true }.start()
     }
+
+    /** the provider's connection the download reads now ([close] cuts it) */
+    @Volatile private var cur: HttpURLConnection? = null
 
     /** the download's thread runs */
     private var downloading = false
 
     private fun blockFile(i: Int) = File(dir, "$i")
 
-    /** the first block to fetch: the one a viewer waits for, else the next missing one after where viewers read */
+    /** when [wanted] was first waited for (a viewer blocked: what may take the download elsewhere) */
+    private var wantedSince = 0L
+
+    /**
+     * The first block to fetch when no connection is open: the one a viewer waits for; else, for the viewer with the
+     * least read ahead of it (two viewers far apart each keep a margin), the next missing block within [LOW] of it.
+     */
     private fun nextBlock(): Int? = synchronized(lock) {
         if (wanted >= 0 && wanted !in have) return wanted
-        val from = (reading.values.minOrNull() ?: 0L) / BLOCK
-        for (i in from.toInt() until minOf(blocks, from.toInt() + AHEAD)) if (i !in have) return i
+        if (reading.isEmpty()) { for (i in 0 until minOf(blocks, LOW)) if (i !in have) return i; return null }
+        val starts = reading.values.map { (it / BLOCK).toInt() }
+        val neediest = starts.minByOrNull { b -> var n = 0; while (b + n < blocks && (b + n) in have) n++; n } ?: 0
+        for (i in neediest until minOf(blocks, neediest + LOW)) if (i !in have) return i
         null
     }
+
+    /** blocks between the earliest viewer and [i] */
+    private fun aheadOf(i: Int): Int = synchronized(lock) { i - ((reading.values.minOrNull() ?: 0L) / BLOCK).toInt() }
+
+    /**
+     * The download should leave block [i] for another one: a viewer is blocked elsewhere, and either this run already
+     * brought [MIN_RUN] blocks or that viewer has waited 2 s (two viewers apart do not make it jump at every block).
+     */
+    private fun elsewhere(i: Int, run: Int): Boolean = synchronized(lock) {
+        wanted >= 0 && wanted != i && wanted !in have && (run >= MIN_RUN || System.currentTimeMillis() - wantedSince > 2_000)
+    }
+
+    /** the block being written ([partIndex], -1: none) and how many of its bytes are in its .part file: viewers read it as it comes */
+    @Volatile private var partIndex = -1
+    @Volatile private var partGot = 0
 
     private fun download() {
         var fails = 0
@@ -103,44 +131,62 @@ internal class FileRelay(override val token: String, private val url: String, pr
             }
             var c: HttpURLConnection? = null
             try {
-                // one connection: from this block on, as long as the blocks it brings are the ones wanted
+                // one connection: from this block on, as long as the viewers want what it brings
                 val from = start.toLong() * BLOCK
                 val opened = first; first = null
                 c = if (opened != null && start == 0) opened else {
-                    opened?.disconnect()
+                    Http.close(opened)
                     Http.open(url, 20_000, if (ranges) headers + ("Range" to "bytes=$from-") else headers, compressed = false)
                 }
-                val inp = c.inputStream
+                cur = c
+                if (closed) break
+                val inp = Http.input(c)
                 if (!ranges || c.responseCode != 206) {
                     // the whole file from its start: what comes before the block is read and dropped
                     if (from > 0) { ranges = false; var left = from; while (left > 0 && !closed) { val n = inp.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) throw java.io.EOFException(); left -= n } }
                 }
                 var i = start
-                while (!closed && i < blocks) {
+                var run = 0
+                run@ while (!closed && i < blocks) {
+                    // far enough ahead of every viewer: the reading stops, the connection stays (the provider sees one
+                    // connection per film, not one per block); until the viewers come within [LOW] blocks, or for
+                    // [PAUSE_MS] at most (servers close idle connections: then it is opened again later, at [LOW])
+                    var pausedAt = 0L
+                    while (!closed && aheadOf(i) >= AHEAD && !elsewhere(i, run)) {
+                        val now = System.currentTimeMillis()
+                        if (pausedAt == 0L) pausedAt = now
+                        if (now - pausedAt > PAUSE_MS) break@run
+                        if (viewers == 0 && now - lastUse > RelaySession.IDLE_MS) break@run
+                        synchronized(lock) { lock.wait(500) }
+                        if (pausedAt != 0L && aheadOf(i) < LOW) break
+                    }
+                    if (closed || elsewhere(i, run) || synchronized(lock) { i in have }) break
                     val size = minOf(BLOCK.toLong(), length - i.toLong() * BLOCK).toInt()
                     val tmp = File(dir, "$i.part")
                     RandomAccessFile(tmp, "rw").use { f ->
+                        f.setLength(0)
+                        partGot = 0; partIndex = i
                         var got = 0
                         while (got < size) {
                             if (closed) throw java.io.IOException("closed")
                             val n = inp.read(buf, 0, minOf(buf.size, size - got))
                             if (n < 0) throw java.io.EOFException()
                             f.write(buf, 0, n); got += n
+                            partGot = got
+                            synchronized(lock) { lock.notifyAll() }
                         }
                     }
                     tmp.renameTo(blockFile(i))
-                    synchronized(lock) { have += i; lock.notifyAll() }
+                    synchronized(lock) { have += i; partIndex = -1; lock.notifyAll() }
                     fails = 0
                     evict()
-                    i++
-                    // a viewer waits elsewhere, or this one goes over blocks already here, or far ahead of every viewer: start again
-                    val next = nextBlock()
-                    if (next != i) break
+                    i++; run++
                 }
             } catch (_: Throwable) {
+                partIndex = -1
                 if (closed || ++fails > 5) break
                 try { Thread.sleep(1000L * fails) } catch (_: InterruptedException) { break }
-            } finally { try { c?.disconnect() } catch (_: Throwable) {} }
+            } finally { cur = null; partIndex = -1; Http.close(c) }
         }
         // ended by itself (idle, or the file could not be read any more): the relay is over
         val asked = synchronized(lock) { closed.also { downloading = false } }
@@ -174,12 +220,31 @@ internal class FileRelay(override val token: String, private val url: String, pr
             val buf = ByteArray(64 * 1024)
             while (pos <= end && !closed) {
                 val b = (pos / BLOCK).toInt()
-                synchronized(lock) {
+                val inBlock = (pos - b.toLong() * BLOCK).toInt()
+                val partial = synchronized(lock) {
                     reading[me] = pos
-                    while (b !in have && !closed) { wanted = b; lock.notifyAll(); lock.wait(1000) }
+                    // the block, whole, or the part of it already written past where this viewer reads
+                    while (b !in have && !(partIndex == b && partGot > inBlock) && !closed) {
+                        if (wanted != b) { wanted = b; wantedSince = System.currentTimeMillis() }
+                        lock.notifyAll(); lock.wait(1000)
+                    }
                     if (wanted == b) wanted = -1
+                    b !in have
                 }
                 if (closed) return
+                if (partial) {
+                    // read as it is written: what is there now, then the loop comes back for more
+                    val upto = minOf(partGot, (end - b.toLong() * BLOCK + 1).coerceAtMost(BLOCK.toLong()).toInt())
+                    try {
+                        RandomAccessFile(File(dir, "$b.part"), "r").use { f ->
+                            f.seek(inBlock.toLong())
+                            var left = upto - inBlock
+                            while (left > 0) { val n = f.read(buf, 0, minOf(buf.size, left)); if (n < 0) break; out.write(buf, 0, n); pos += n; left -= n }
+                        }
+                    } catch (_: java.io.FileNotFoundException) { /* renamed meanwhile: the whole block next time */ }
+                    lastUse = System.currentTimeMillis()
+                    continue
+                }
                 RandomAccessFile(blockFile(b), "r").use { f ->
                     f.seek(pos - b.toLong() * BLOCK)
                     val blockEnd = minOf(end, (b + 1).toLong() * BLOCK - 1)
@@ -216,6 +281,12 @@ internal class FileRelay(override val token: String, private val url: String, pr
         const val BLOCK = 2 * 1024 * 1024
         /** blocks fetched ahead of the viewers (about 30 s of a big film) */
         const val AHEAD = 24
+        /** the download, stopped [AHEAD] blocks ahead, reads on once the viewers are this close; a new connection fetches from here */
+        const val LOW = 12
+        /** blocks a connection brings before another viewer's block may take it elsewhere */
+        const val MIN_RUN = 4
+        /** a stopped download keeps its connection this long, then lets it go (servers close idle ones) */
+        const val PAUSE_MS = 15_000L
         /** blocks kept on disk at most (~256 MB) */
         const val KEEP = 128
     }

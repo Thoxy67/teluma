@@ -1,5 +1,6 @@
 package com.thoxy.teluma.player
 
+import com.thoxy.teluma.util.netLog
 import android.content.Context
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -10,7 +11,7 @@ import dev.jdtech.mpv.MPVLib
 import java.util.Locale
 
 /** libmpv (ffmpeg inside): plays what MediaCodec/ExoPlayer cannot (odd TS, AC3/DTS, interlaced, ...). */
-class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObserver {
+class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObserver, MPVLib.LogObserver {
     override val name = "mpv"
     private val surface = SurfaceView(ctx)
     override val view: View get() = surface
@@ -102,6 +103,9 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         // the library asks for verbose messages: hundreds of logcat lines per stream, each through JNI. Warnings are enough.
         try { mpv.requestLogMessages("warn") } catch (_: Throwable) {}
         mpv.addObserver(this)
+        // ffmpeg's warnings say the HTTP status of a refused stream ("HTTP error 403 Forbidden"): Playback reads it
+        // as ExoPlayer's (a busy account, a refusal right after a zap)
+        try { mpv.addLogObserver(this) } catch (_: Throwable) {}
         for ((p, f) in listOf(
             "time-pos" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE, "duration" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "pause" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "paused-for-cache" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
@@ -116,8 +120,13 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
      * start would wait for the rebuffer amount (3 s by default) instead of the prebuffer one (1.5 s), as ExoPlayer
      * does. The start gets the prebuffer amount, and the rebuffer amount comes back once the stream plays.
      */
-    private val rebufferWait get() = "%.2f".format(Locale.US, (App.prefs.rebufferMs - 250).coerceAtLeast(500) / 1000.0)
-    private val startWait get() = "%.2f".format(Locale.US, App.prefs.prebufferMs.coerceIn(250, 30_000) / 1000.0)
+    private val rebufferWait get() = "%.2f".format(Locale.US, ((App.prefs.rebufferMs - 250).coerceAtLeast(500) + relayExtra) / 1000.0)
+    private val startWait get() = "%.2f".format(Locale.US, (App.prefs.prebufferMs.coerceIn(250, 30_000) + relayExtra) / 1000.0)
+    /** a relayed stream waits for this much more ([Engine.relayed]; mpv: fixed, no raise after a stall) */
+    @Volatile private var relayExtra = 0L
+    override var relayed: Boolean
+        get() = relayExtra > 0
+        set(v) { relayExtra = if (v) RELAY_START_EXTRA_MS else 0L }
     @Volatile private var starting = false
     @Volatile private var restarted = false
     @Volatile private var cachePaused = false
@@ -154,6 +163,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     private var dh = 0L
 
     override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
+        httpCode = 0
         val h = MpvOptions.headers(opts?.extraHeaders.orEmpty())
         mpv.setPropertyString("user-agent", opts?.userAgent?.ifBlank { null } ?: h.userAgent ?: Http.ua())
         applyOpts(opts, h)
@@ -163,13 +173,41 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         starting = true; restarted = false
         mpv.setPropertyString("cache-pause-wait", startWait)
         listener?.onBuffering(true)
-        streamHost = if (url.startsWith("http", true)) try { java.net.URL(url).host } catch (_: Throwable) { null } else null
-        if (hasSurface) load(url) else pendingUrl = url
+        val host = if (url.startsWith("http", true)) try { java.net.URL(url).host } catch (_: Throwable) { null } else null
+        // the stream playing goes first (its connection closes before the next one opens: one-connection accounts)
+        if (streamHost != null && streamHost == host) { leaving(); mpv.command(arrayOf("stop")) }
+        else leaving()
+        streamHost = host
+        val seq = ++loads
+        if (host == null) { if (hasSurface) load(url) else pendingUrl = url; return }
+        // mpv opens its connection at once: it first waits (off the main thread) for what this device is closing to the
+        // same server (the other engine's stream, a relay, a recording, the stream just stopped)
+        Thread({
+            ConnGate.settle(host, ConnGate.SCARCE_WAIT_MS)
+            App.main.post { if (loads != seq) return@post; if (hasSurface) load(url) else pendingUrl = url }
+        }, "mpv-settle").apply { isDaemon = true }.start()
     }
 
-    /** the server of the stream playing: mpv closes its connection by itself, a moment after a stop ([ConnGate.linger]) */
+    /** loads asked for: a settle that ends after another play or a stop loads nothing */
+    @Volatile private var loads = 0
+
+    /** the server of the stream playing, and the one whose connection mpv is closing (until its end-file event) */
     private var streamHost: String? = null
-    private fun leaving() { streamHost?.let { ConnGate.linger(it) }; streamHost = null }
+    @Volatile private var closingHost: String? = null
+    private fun leaving() {
+        val h = streamHost ?: return
+        streamHost = null
+        closedNow()
+        closingHost = h
+        closingLog = streamLog; streamLog = null
+        ConnGate.leaving(h)
+        // mpv says when the file ended; if it never does, the gate's own bound lets what waits go
+        App.main.postDelayed({ if (closingHost == h) closedNow() }, ConnGate.SCARCE_WAIT_MS + 1_000)
+    }
+    private fun closedNow() { closingHost?.let { closingHost = null; ConnGate.left(it) }; netLog.end(closingLog); closingLog = null }
+    /** the stream's connection and the one being closed, in the debug build's request log ([netLog]) */
+    @Volatile private var streamLog: Any? = null
+    @Volatile private var closingLog: Any? = null
 
     private var pendingUrl: String? = null
 
@@ -193,6 +231,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     }
 
     private fun load(url: String) {
+        if (streamHost != null) { netLog.end(streamLog); streamLog = netLog.begin(url, "mpv $loads") }
         // a recording or another local file: opened here, mpv gets its descriptor (see LocalMedia.mpvTarget)
         mpv.command(arrayOf("loadfile", LocalMedia.mpvTarget(url, ::openFd), "replace"))
         mpv.setPropertyBoolean("pause", false)
@@ -208,7 +247,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun addSubtitle(path: String, lang: String?, label: String?): Boolean =
         try { mpv.command(arrayOf("sub-add", path, "select", label.orEmpty(), lang.orEmpty())); true } catch (_: Throwable) { false }
 
-    override fun stop() { pendingUrl = null; mpv.command(arrayOf("stop")); leaving() }
+    override fun stop() { pendingUrl = null; loads++; leaving(); mpv.command(arrayOf("stop")) }
     override fun pause() = mpv.setPropertyBoolean("pause", true)
     override fun resume() = mpv.setPropertyBoolean("pause", false)
     override val isPlaying get() = !paused
@@ -311,10 +350,14 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         try { app.getSystemService(android.hardware.display.DisplayManager::class.java)?.unregisterDisplayListener(displays) } catch (_: Throwable) {}
         surface.holder.removeCallback(this)
         mpv.removeObserver(this)
+        try { mpv.removeLogObserver(this) } catch (_: Throwable) {}
         try { mpv.command(arrayOf("stop")) } catch (_: Throwable) {}
-        leaving()
+        // its events no longer come: destroying mpv closes its connections; a moment is given for the socket to go
+        streamHost?.let { ConnGate.linger(it) }; streamHost = null
         if (hasSurface) { mpv.detachSurface(); hasSurface = false }
         mpv.destroy()
+        closedNow()
+        netLog.end(streamLog); streamLog = null
     }
 
     // ---- surface
@@ -395,6 +438,13 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> App.main.post { listener?.onBuffering(false) }
         }
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) startTracks()
+        // the stream left is closed: its connection with it
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) streamLog?.let { l -> netLog.answered(l, 200, "", -1) }
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE || eventId == MPVLib.MpvEvent.MPV_EVENT_IDLE) {
+            // a file that ended while nothing was leaving it: it failed or came to its end
+            if (closingHost == null && eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) { netLog.end(streamLog); streamLog = null }
+            closedNow()
+        }
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) { restartPos = pos; restarted = true }
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) for (s in sideSubs)
             try { mpv.command(arrayOf("sub-add", s.url, "auto", s.title ?: s.lang ?: s.format, s.lang ?: "")) } catch (_: Throwable) {}
@@ -412,6 +462,15 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             val a = listener?.startAudio(all) ?: return
             if (!a.selected) { ZapTrace.mark("mpv starts on audio $a"); mpv.setPropertyString("aid", a.id) }
         } catch (_: Throwable) {}
+    }
+
+    /** the HTTP status of the stream's last failed request, as ffmpeg told it (0: none) */
+    @Volatile private var httpCode = 0
+    override val lastHttpCode get() = httpCode
+
+    private val httpError = Regex("(?:HTTP error|Server returned) (\\d{3})")
+    override fun logMessage(prefix: String, level: Int, text: String) {
+        httpError.find(text)?.let { httpCode = it.groupValues[1].toInt() }
     }
 
     override fun eventEndFile(reason: Int, error: Int) {

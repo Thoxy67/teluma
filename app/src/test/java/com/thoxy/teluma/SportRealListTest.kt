@@ -105,7 +105,7 @@ class SportRealListTest {
         val stats = gz(dir, "xmltv.xml.gz").use { Xmltv.parse(it, st, sink, now - back, now + 7 * 86_400_000L, 0, "dump", keepDesc = false, parser = StaxPull()) }
         val parseMs = ms(t0)
         // channels the guide matched by name (App.db.setChannelEpg)
-        for (c in chans) st.updates[c.id]?.let { c.epg = it }
+        for (c in chans) st.updates[c.key]?.let { c.epg = it }
         val sportRows = sink.progs.filter { it.sp > 0 }
 
         // ---- the Sport page at the time of the dump

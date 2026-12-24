@@ -71,6 +71,8 @@ class MainActivity : Activity(), Playback.Host {
 
     override fun onResume() {
         super.onResume(); isResumedNow = true; current = this
+        // what the other linked devices asked while this was not on screen (new devices, rights)
+        linkShowPending()
         com.thoxy.teluma.feature.Updater.onResume(this) // self-update check (Teluma only), see feature/Updater.kt
     }
     override fun onPause() { super.onPause(); isResumedNow = false }
@@ -142,6 +144,7 @@ class MainActivity : Activity(), Playback.Host {
     // ---- touch interface (phones and tablets, see docs/mobile.md): the navigation around the screens
 
     private var nav: MobileNav? = null
+    private var tvBar: TvNowBar? = null
     /** rail | (screens over the bottom bar): the touch interface's frame, padded clear of the system bars */
     private var body: LinearLayout? = null
 
@@ -167,6 +170,9 @@ class MainActivity : Activity(), Playback.Host {
         val n = MobileNav(this).also { it.build() }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(screens, LinearLayout.LayoutParams(-1, 0, 1f))
+        // what a TV of the group plays, and its remote (above the navigation, on the sections only)
+        val tv = TvNowBar(this).also { tvBar = it }
+        col.addView(tv, LinearLayout.LayoutParams(-1, -2).apply { val m = dp(8); setMargins(m, m / 2, m, m / 2) })
         col.addView(n.bar, LinearLayout.LayoutParams(-1, -2))
         val b = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         b.addView(n.rail, LinearLayout.LayoutParams(-2, -1))
@@ -192,6 +198,7 @@ class MainActivity : Activity(), Playback.Host {
         val n = nav ?: return
         val s = top?.navSection ?: Section.NONE
         n.show(s != Section.NONE && !isInPictureInPictureMode)
+        tvBar?.allowed = s != Section.NONE && !isInPictureInPictureMode
         if (s != Section.NONE) n.select(s)
     }
 
@@ -629,10 +636,16 @@ class MainActivity : Activity(), Playback.Host {
     override fun message(text: String) = toast(text)
     override fun pinGate(locked: Boolean, action: () -> Unit) = withPin(locked, action)
     override fun linkGate(p: Playing, pl: com.thoxy.teluma.data.Playlist, retry: () -> Unit) = linkChoice(p, pl, retry)
+    override fun linkUnreachable(p: Playing, pl: com.thoxy.teluma.data.Playlist, anyway: () -> Unit) = linkUnreachableChoice(p, pl, anyway)
     override fun redirect(p: Playing): Boolean = remoteRedirect(p)
     override fun relayLost(p: Playing): Boolean = relayLostHere(p)
     // said in a dialog, not a toast: on a TV the stream stopping must come with who took it
-    override fun streamTaken(by: String) { confirm(getString(R.string.link_taken, by), getString(R.string.link_taken_msg), noCancel = true) {} }
+    override fun streamTaken(by: String) {
+        // taken by a device above this one in the group's priorities: said as such
+        val prio = com.thoxy.teluma.feature.link.Link.takenByPriority == by
+        com.thoxy.teluma.feature.link.Link.takenByPriority = null
+        confirm(getString(if (prio) R.string.link_prio_taken else R.string.link_taken, by), getString(R.string.link_taken_msg), noCancel = true) {}
+    }
     /** the settings panels follow the linked devices (who is there, what they play) */
     internal val linkRefresher: () -> Unit = { refreshPanels() }
     /** the choice at the connection limit on screen, if any (a second one replaces it) */

@@ -166,7 +166,11 @@ object Time {
 
     fun now() = System.currentTimeMillis()
 
+    /** the device's zone, followed when it changes while the app runs (as [startOfDay] does) */
+    private fun zone(c: Calendar) { val tz = java.util.TimeZone.getDefault(); if (tz.id != c.timeZone.id) c.timeZone = tz }
+
     fun hm(ms: Long): String = synchronized(cal) {
+        zone(cal)
         cal.timeInMillis = ms
         val h = cal.get(Calendar.HOUR_OF_DAY); val m = cal.get(Calendar.MINUTE)
         // built by hand: this runs for every cell of the guide, String.format is far too slow for that
@@ -179,10 +183,16 @@ object Time {
 
     fun range(a: Long, b: Long) = hm(a) + " – " + hm(b)
 
+    /**
+     * Days from [now]'s day to [ms]'s, in the device's zone: rounded, since a day of a clock change lasts 23 or 25 hours
+     * (a division gave "Today" for tomorrow on the spring change).
+     */
+    fun dayOffset(ms: Long, now: Long = System.currentTimeMillis()): Long = Math.round((startOfDay(ms) - startOfDay(now)) / 86_400_000.0)
+
     fun day(ms: Long): String = synchronized(cal) {
+        zone(cal)
         cal.timeInMillis = ms
-        val today = Calendar.getInstance()
-        val d = (startOfDay(ms) - startOfDay(today.timeInMillis)) / 86_400_000L
+        val d = dayOffset(ms)
         when (d) {
             0L -> App.app.getString(com.thoxy.teluma.R.string.today)
             -1L -> App.app.getString(com.thoxy.teluma.R.string.yesterday)

@@ -15,8 +15,11 @@ object GuideTime {
     const val HALF = 1_800_000L
     const val HOUR = 3_600_000L
 
-    fun floor30(t: Long) = t - Math.floorMod(t, HALF)
-    fun floorHour(t: Long) = t - Math.floorMod(t, HOUR)
+    /** the device zone's offset at [t] (ms): the marks fall on local half hours (+5:30, +5:45 zones) */
+    private fun off(t: Long) = java.util.TimeZone.getDefault().getOffset(t).toLong()
+
+    fun floor30(t: Long, offset: Long = off(t)) = t - Math.floorMod(t + offset, HALF)
+    fun floorHour(t: Long, offset: Long = off(t)) = t - Math.floorMod(t + offset, HOUR)
 
     /** Start of the cell that holds [t] in a row whose programmes are [l] (no guide: one "no information" cell per hour). */
     fun slot(l: List<Program>?, t: Long): Long =

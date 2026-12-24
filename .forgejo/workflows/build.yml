@@ -11,6 +11,10 @@
 # over the copies already installed.
 # The key is only unpacked to publish (never for pull requests).
 # Runner label: repository variable FORGEJO_RUNNER (default "docker").
+#
+# iroh (docs/iroh.md): native/iroh is Rust, built into libteluma_iroh.so by scripts/build-iroh.sh (cargo-ndk). Every run
+# tests it on the host (cargo test). Whether the release APKs carry it is the repository variable TELUMA_IROH,
+# passed as the Gradle property teluma.iroh: "debug" (default: not in release APKs) or "true" (in them).
 name: Build
 
 on:
@@ -28,6 +32,11 @@ env:
   JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
   SDK_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
   SDK_TOOLS_SHA256: 7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
+  # rustup-init; the Rust version itself is native/iroh/rust-toolchain.toml, the NDK is NDK_VERSION
+  RUSTUP_URL: https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+  RUSTUP_SHA256: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+  NDK_VERSION: 30.0.16248370
+  CARGO_NDK_VERSION: 4.1.2
 
 jobs:
   apk:
@@ -38,6 +47,8 @@ jobs:
     env:
       ANDROID_HOME: /root/android-sdk
       JAVA_HOME: /root/jdk
+      RUSTUP_HOME: /root/rustup
+      CARGO_HOME: /root/cargo
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +64,19 @@ jobs:
           # fixed key (hashFiles crashes on this runner): bump it when the SDK, JDK or Gradle versions change
           key: android-37-bt36-jdk21.0.13.1-gradle9.9.1-v1
           restore-keys: android-
+
+      # Rust: toolchain + Android targets, cargo-ndk, crates and the build directory (a cold build of native/iroh for
+      # four ABIs is ~4 min on 32 cores, much longer on a small runner; warm, seconds)
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /root/rustup
+            /root/cargo/bin
+            /root/cargo/registry
+            native/iroh/target
+          # fixed key, bump it with rust-toolchain.toml, Cargo.lock or the NDK
+          key: rust-1.99.1-ndk30.0.16248370-iroh1.6.0-v1
+          restore-keys: rust-
 
       - name: JDK 21 and Android SDK
         run: |
@@ -71,9 +95,26 @@ jobs:
           fi
           export PATH="$JAVA_HOME/bin:$PATH"
           (yes || true) | "$SDKM" --licenses >/dev/null || true   # yes ends with SIGPIPE (141) under pipefail
-          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" >/dev/null
+          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" "ndk;$NDK_VERSION" >/dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Rust toolchain, Android targets and cargo-ndk
+        run: |
+          if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+            curl -sSfL -o /tmp/rustup-init "$RUSTUP_URL"
+            echo "$RUSTUP_SHA256  /tmp/rustup-init" | sha256sum -c -
+            chmod +x /tmp/rustup-init && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain none
+          fi
+          export PATH="$CARGO_HOME/bin:$PATH"
+          # rust-toolchain.toml: installs the pinned toolchain and the four Android targets
+          (cd native/iroh && rustup toolchain install)
+          cargo ndk --version 2>/dev/null | grep -q "$CARGO_NDK_VERSION" || cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
+          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: iroh layer tests (host)
+        run: cd native/iroh && cargo test --locked
 
       - name: Version check (and, for a tag, that it matches versionName)
         id: version
@@ -96,7 +137,8 @@ jobs:
       - name: Lint, tests, release APKs
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-        run: ./gradlew --no-daemon --stacktrace :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
+          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
+        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
 
       - name: Publish the release (new version tag)
         if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v') && steps.version.outputs.new == 'true'

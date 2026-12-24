@@ -1,0 +1,5 @@
+# The toolchain of libteluma_iroh.so (local builds and CI alike); rustup installs it and the Android targets on first use.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android", "i686-linux-android"]

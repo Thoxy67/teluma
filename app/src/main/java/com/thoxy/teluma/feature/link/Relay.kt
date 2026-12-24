@@ -42,7 +42,7 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         // never beside a connection of this device that is still closing (the player's own, let go for this one)
         ConnGate.settle(hostOf(url))
         val c = Http.open(url, 20_000, headers, compressed = false, landed = { rootUrl = it })
-        val inp = c.inputStream
+        val inp = Http.input(c)
         val head = ByteArray(4096)
         var n = 0
         while (n < 7) { val r = inp.read(head, n, head.size - n); if (r < 0) break; n += r }
@@ -52,13 +52,13 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         if (start.startsWith("#EXTM3U")) {
             hls = true
             val rest = inp.readBytes()
-            c.disconnect()
+            Http.close(c)
             playlists[rootUrl] = System.currentTimeMillis() to (head.copyOf(n) + rest)
         } else {
             ring = ByteArray(RING)
             firstConn = c; firstBytes = head.copyOf(n)
             reading = true
-            Thread({ readTs() }, "relay-ts").apply { isDaemon = true }.start()
+            Thread({ try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}; readTs() }, "relay-ts").apply { isDaemon = true }.start()
         }
         true
     } catch (e: Throwable) { LinkLog.i { "relay open failed $e" }; false }
@@ -74,7 +74,14 @@ internal class RelaySession(override val token: String, val channelKey: String, 
             if (reading) ConnGate.leaving(hostOf(url))
         }
         synchronized(lock) { lock.notifyAll() }
+        // the reader may be blocked in a read of a stalled provider (up to its 20 s timeout): its connection is cut
+        // now, off this thread, so that the provider's place is really free when the next stream opens
+        val c = upConn
+        if (c != null) Thread({ Http.close(c) }, "relay-cut").apply { isDaemon = true }.start()
     }
+
+    /** the provider's connection the reader reads, while it does ([close] cuts it) */
+    @Volatile private var upConn: HttpURLConnection? = null
 
     /** Answers a request under /r/[token]/; the connection is the caller's to close. */
     override fun serve(rest: String, out: OutputStream, head: Boolean, range: String?) {
@@ -83,7 +90,7 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         if (hls && rest == "index.m3u8") return servePlaylist(rootUrl, out, head)
         if (hls && rest.startsWith("u/")) {
             val id = rest.substring(2).substringBefore('.').toIntOrNull() ?: return notFound(out)
-            val target = synchronized(uris) { uris[id] } ?: return notFound(out)
+            val target = uriOf(id) ?: return notFound(out)
             return if (rest.endsWith(".m3u8")) servePlaylist(target, out, head) else serveSegment(target, out, head)
         }
         notFound(out)
@@ -108,21 +115,45 @@ internal class RelaySession(override val token: String, val channelKey: String, 
             System.arraycopy(b, o, ring, at, n)
             o += n; l -= n; written += n
         }
+        index.scan({ ring[(it % RING).toInt()] }, written)
         lock.notifyAll()
+    }
+
+    /** where the stream can be joined: a PAT before a keyframe (RELAY-PERF-05) */
+    private val index = TsIndex()
+
+    /**
+     * Where the provider's stream started again after a reconnect (RELAY-PERF-03): a viewer that reaches one ends its
+     * response there, and its player opens the relay again, on the new stream's own start (a torn packet and
+     * timestamps going back inside one response freeze players).
+     */
+    private val epochs = ArrayDeque<Long>()
+
+    /** a new connection to the provider: the torn packet is filled up, and the new stream starts an epoch */
+    private fun newEpoch() = synchronized(lock) {
+        val rem = index.rest(written)
+        if (rem > 0) put(ByteArray(rem) { 0xFF.toByte() }, 0, rem)
+        epochs.addLast(written); while (epochs.size > 8) epochs.removeFirst()
+        index.restart(written)
+        LinkLog.i { "relay ts new epoch at $written" }
     }
 
     private fun readTs() {
         var fails = 0
         var idle = false
         var conn = firstConn
-        var inp: InputStream? = conn?.inputStream
+        upConn = conn
+        var inp: InputStream? = conn?.let { Http.input(it) }
         if (firstBytes.isNotEmpty()) put(firstBytes, 0, firstBytes.size)
         val buf = ByteArray(64 * 1024)
         while (!closed) {
             try {
                 if (inp == null) {
                     conn = Http.open(url, 20_000, headers, compressed = false)
-                    inp = conn.inputStream
+                    upConn = conn
+                    if (closed) { Http.close(conn); break }
+                    inp = Http.input(conn)
+                    if (written > 0) newEpoch()
                 }
                 val n = inp!!.read(buf)
                 if (n < 0) throw java.io.EOFException()
@@ -138,13 +169,13 @@ internal class RelaySession(override val token: String, val channelKey: String, 
                 if (viewers == 0 && System.currentTimeMillis() - lastUse > IDLE_MS) { idle = true; break }
             } catch (e: Throwable) {
                 LinkLog.i { "relay ts upstream lost ($e), fails=${fails + 1}" }
-                try { conn?.disconnect() } catch (_: Throwable) {}
+                Http.close(conn)
                 inp = null; conn = null
                 if (closed || ++fails > 5) break
                 try { Thread.sleep(1000L * fails) } catch (_: InterruptedException) { break }
             }
         }
-        try { conn?.disconnect() } catch (_: Throwable) {}
+        Http.close(conn)
         ended = true
         // given up or left idle: the relay is over (the player goes back to the provider, the viewers are told)
         val asked = synchronized(this) { closed.also { closed = true; reading = false } }
@@ -170,6 +201,8 @@ internal class RelaySession(override val token: String, val channelKey: String, 
     private fun startPos(): Long = synchronized(lock) {
         val oldest = maxOf(0L, written - RING + 1)
         val back = backlog()
+        // a PAT before a keyframe: the player's first picture comes at once, and the whole backlog is margin
+        index.start(oldest, written - back, epochs.lastOrNull() ?: 0L)?.let { return it }
         var p = maxOf(oldest, written - back)
         val limit = minOf(written - 188 * 3, p + 188 * 64)
         while (p < limit) {
@@ -185,10 +218,12 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         if (head) return
         synchronized(this) { viewers++ }
         LinkLog.i { "relay ts viewer +1 = $viewers" }
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}
         try {
             // a viewer that comes before the first bytes waits for them
             synchronized(lock) { while (written == 0L && !closed && !ended) lock.wait(500) }
             var pos = startPos()
+            var from = pos
             val chunk = ByteArray(64 * 1024)
             while (!closed) {
                 var n: Int
@@ -196,8 +231,12 @@ internal class RelaySession(override val token: String, val channelKey: String, 
                     while (written <= pos && !closed && !ended) lock.wait(1000)
                     if (written <= pos) return
                     // too far behind (the ring went round): back to near the writer
-                    if (written - pos > RING - 64 * 1024) { LinkLog.i { "relay ts viewer too slow: skipped ahead" }; pos = startPos() }
-                    n = minOf(chunk.size.toLong(), written - pos).toInt()
+                    if (written - pos > RING - 64 * 1024) { LinkLog.i { "relay ts viewer too slow: skipped ahead" }; pos = startPos(); from = pos }
+                    // the provider's stream started again since this response began: it ends there (the player reopens)
+                    val stop = epochs.firstOrNull { it > from && it >= pos } ?: Long.MAX_VALUE
+                    if (pos >= stop) return
+                    n = minOf(chunk.size.toLong(), written - pos, stop - pos).toInt()
+                    if (n <= 0) { LinkLog.i { "relay ts viewer ends at a new epoch" }; return }
                     val at = (pos % RING).toInt()
                     val first = minOf(n, RING - at)
                     System.arraycopy(ring, at, chunk, 0, first)
@@ -221,13 +260,18 @@ internal class RelaySession(override val token: String, val channelKey: String, 
      * addresses the rewritten playlists point to, by their number in /r/<token>/u/<n>.<ext>: the last [URIS] of them
      * (a live playlist names new segments for ever)
      */
-    private val uris = object : LinkedHashMap<Int, String>() {
+    private val uris = object : LinkedHashMap<Int, String>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, String>?): Boolean {
             if (size <= URIS) return false
             eldest?.value?.let { uriIds.remove(it) }
             return true
         }
     }
+    /**
+     * the playlists' own numbers (a variant playlist reloaded for hours): never forgotten, whatever number of segments
+     * came after them (the segments' are, least recently asked first)
+     */
+    private val playlistUris = HashMap<Int, String>()
     private val uriIds = HashMap<String, Int>()
     private var nextUri = 0
     /** playlist address -> (fetched at, body) */
@@ -236,14 +280,19 @@ internal class RelaySession(override val token: String, val channelKey: String, 
     private var segBytes = 0L
     private val loading = HashMap<String, Object>()
 
-    private fun idOf(u: String): Int = synchronized(uris) { uriIds[u] ?: (nextUri++).also { uriIds[u] = it; uris[it] = u } }
+    private fun idOf(u: String, playlist: Boolean = false): Int = synchronized(uris) {
+        uriIds[u]?.also { uris[it] } ?: (nextUri++).also { uriIds[u] = it; if (playlist && playlistUris.size < 256) playlistUris[it] = u else uris[it] = u }
+    }
+
+    /** the address behind number [id] (null: unknown, or a segment long gone) */
+    internal fun uriOf(id: Int): String? = synchronized(uris) { playlistUris[id] ?: uris[id] }
 
     /** one request to the provider at a time for this relay (playlists, segments, the ones fetched ahead) */
     private val upstream = Any()
 
     private fun fetch(u: String): ByteArray = synchronized(upstream) {
         val c = Http.open(u, 20_000, headers, compressed = false)
-        try { c.inputStream.readBytes() } finally { c.disconnect() }
+        try { Http.input(c).readBytes() } finally { Http.close(c) }
     }
 
     private fun servePlaylist(u: String, out: OutputStream, head: Boolean) {
@@ -264,12 +313,12 @@ internal class RelaySession(override val token: String, val channelKey: String, 
     private val attrUri = Regex("URI=\"([^\"]+)\"")
 
     /** every address of the playlist [base] made absolute, then one of this server's */
-    private fun rewrite(base: String, text: String): String {
+    internal fun rewrite(base: String, text: String): String {
         val b = URL(base)
         fun local(ref: String): String {
             val abs = URL(b, ref.trim()).toString()
             val ext = if (abs.substringBefore('?').endsWith(".m3u8", true) || abs.substringBefore('?').endsWith(".m3u", true)) "m3u8" else "ts"
-            return "/r/$token/u/${idOf(abs)}.$ext"
+            return "/r/$token/u/${idOf(abs, ext == "m3u8")}.$ext"
         }
         val sb = StringBuilder()
         for (line in text.lineSequence()) {
@@ -293,7 +342,8 @@ internal class RelaySession(override val token: String, val channelKey: String, 
      * picture stalled at the live edge.
      */
     private fun prefetch(base: String, text: String) {
-        if (!text.contains("#EXTINF") || closed) return
+        // a film's playlist (it ends): nothing to fetch ahead, its last segments are the end credits
+        if (!text.contains("#EXTINF") || text.contains("#EXT-X-ENDLIST") || closed) return
         val b = try { URL(base) } catch (_: Throwable) { return }
         val segs = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.toList().takeLast(PREFETCH)
         for (ref in segs) {
@@ -349,9 +399,10 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         const val BACKLOG = 3L * 1024 * 1024
         /** seconds of the stream a viewer starts behind the provider (its buffer against jolts) */
         const val BACKLOG_S = 6
-        const val SEG_CACHE = 48L * 1024 * 1024
-        /** live segments fetched ahead of the viewers */
-        const val PREFETCH = 2
+        /** segments kept for the viewers behind: 48 MB, less on a small heap (a 1 GB TV box: an eighth of what Java may use) */
+        val SEG_CACHE = minOf(48L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 8)
+        /** live segments fetched ahead of the viewers (a player starts three target durations behind the edge) */
+        const val PREFETCH = 3
         /** a stream nobody reads for this long is closed */
         const val IDLE_MS = 30_000L
     }
@@ -414,6 +465,29 @@ object RelayHub {
      */
     fun followed(ch: String): Boolean = Link.watched && LinkLan.port > 0 && sessions.any { (k, s) -> k != ch && !s.closed }
 
+    /** the address of the relay serving [ch] now (a live channel), if one does */
+    fun pathOf(ch: String): String? = sessions[ch]?.takeIf { !it.closed && it is RelaySession }?.path
+
+    /**
+     * While this device serves relays, its Wi-Fi stays out of power save (bursts of a sleeping radio are the viewers'
+     * stalls, RELAY-PERF-08); the same while its player reads another device's relay ([receiving]).
+     */
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+    @Volatile var receiving = false
+        set(v) { field = v; App.main.post { wifi() } }
+
+    private fun wifi() {
+        val want = receiving || sessions.values.any { !it.closed }
+        try {
+            if (want && wifiLock == null) {
+                val wm = App.app.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) ?: return
+                @Suppress("DEPRECATION")
+                val mode = if (android.os.Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY else android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                wifiLock = wm.createWifiLock(mode, "teluma-relay").apply { setReferenceCounted(false); acquire() }
+            } else if (!want) { wifiLock?.release(); wifiLock = null }
+        } catch (_: Throwable) {}
+    }
+
     /** Serves channel [ch] (the one playing) to the network; [then] gets its path, or null (main thread). */
     fun share(ch: String, then: (String?) -> Unit) {
         LinkLog.i { "share $ch" }
@@ -436,6 +510,7 @@ object RelayHub {
                 opening.remove(ch)
                 val good = ok && up === u
                 if (good) sessions[ch] = s else s.close()
+                wifi()
                 waiters.forEach { it(if (good) s.path else null) }
                 // this device's player: through the relay now, one connection for all (or straight again, the relay failed)
                 if (up === u) player?.reopen()
@@ -456,6 +531,7 @@ object RelayHub {
     fun keepOnly(ch: String?) {
         val next = up?.takeIf { it.ch == ch }
         for ((k, s) in sessions) if (k != ch) { s.close(); sessions.remove(k); Link.relayEnded(k, next?.ch) }
+        wifi()
     }
 
     fun closeAll() = keepOnly(null)
@@ -468,6 +544,7 @@ object RelayHub {
         val k = sessions.entries.firstOrNull { it.value === s }?.key ?: return@post
         sessions.remove(k)
         Link.relayEnded(k, null)
+        wifi()
         if (!idle && up?.ch == k) player?.reopen()
     }
 
@@ -475,6 +552,7 @@ object RelayHub {
     fun sweep() {
         val now = System.currentTimeMillis()
         for ((k, s) in sessions) if (s.closed || s.viewers == 0 && now - s.lastUse > RelaySession.IDLE_MS) { s.close(); sessions.remove(k) }
+        wifi()
     }
 
     /** What a film's relay left on disk when the app was stopped before its end (once, when the group starts). */
@@ -484,4 +562,54 @@ object RelayHub {
         App.io.execute { try { java.io.File(App.app.cacheDir, "relay").deleteRecursively() } catch (_: Throwable) {} }
     }
     private var cleaned = false
+}
+
+/**
+ * The places of a continuous MPEG-TS stream where a player can start (RELAY-PERF-05): the last PAT before each packet
+ * whose adaptation field says "random access" (a keyframe), positions in the stream's bytes. Fed as the bytes come
+ * ([scan]); packets are read on the 188-byte grid found at the stream's start (found again after a reconnect: [restart]).
+ */
+internal class TsIndex {
+    private var next = -1L
+    private var lastPat = -1L
+    /** where a new stream began ([restart]): its packets are looked for from there */
+    private var resume = -1L
+    private val points = ArrayDeque<Long>()
+
+    /** reads the packets now complete before [written] ([at]: a byte of the stream, by position) */
+    fun scan(at: (Long) -> Byte, written: Long) {
+        if (next < 0) next = sync(at, if (resume >= 0) resume else maxOf(0L, written - 188L * 64), written) ?: return
+        while (next + 188 <= written) {
+            if (at(next) != SYNC) { next = sync(at, next, written) ?: return; continue }
+            val b1 = at(next + 1).toInt() and 0xFF
+            val pid = ((b1 and 0x1F) shl 8) or (at(next + 2).toInt() and 0xFF)
+            if (pid == 0 && b1 and 0x40 != 0) lastPat = next
+            val afc = (at(next + 3).toInt() shr 4) and 3
+            if (afc >= 2 && (at(next + 4).toInt() and 0xFF) > 0 && at(next + 5).toInt() and 0x40 != 0 && lastPat >= 0 && points.lastOrNull() != lastPat) {
+                points.addLast(lastPat); while (points.size > 64) points.removeFirst()
+            }
+            next += 188
+        }
+    }
+
+    /** the next packet start from [from]: three sync bytes 188 apart */
+    private fun sync(at: (Long) -> Byte, from: Long, written: Long): Long? {
+        var p = from
+        while (p + 376 < written) { if (at(p) == SYNC && at(p + 188) == SYNC && at(p + 376) == SYNC) return p; p++ }
+        return null
+    }
+
+    /** bytes to the end of the packet being written at [written] (0: on a packet start, or not known) */
+    fun rest(written: Long): Int = if (next < 0 || written <= next) 0 else ((188 - (written - next) % 188) % 188).toInt()
+
+    /** a new stream from [at] on: its packets are looked for again, the places before it are no use to a player */
+    fun restart(at: Long) { next = -1; lastPat = -1; resume = at; points.removeAll { it < at } }
+
+    /** the newest place at or before [want] (at least the backlog back) not older than [oldest] nor [from]; else the oldest one kept */
+    fun start(oldest: Long, want: Long, from: Long): Long? {
+        val ok = points.filter { it >= oldest && it >= from }
+        return ok.lastOrNull { it <= want } ?: ok.firstOrNull()
+    }
+
+    private companion object { const val SYNC = 0x47.toByte() }
 }

@@ -1,0 +1,11 @@
+{
+ "_doc": "3 channels given inline (no server for the list; the streams point at the mock provider)",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "m3u",
+   "name": "Inline",
+   "text": "#EXTM3U\n#EXTINF:-1 tvg-id=\"test1.mock\" group-title=\"News\",Inline 1\n${MOCK}/live/user/pass/1.ts\n#EXTINF:-1 tvg-id=\"test2.mock\" group-title=\"News\",Inline 2\n${MOCK}/live/user/pass/2.ts\n#EXTINF:-1 group-title=\"Kids\",Inline 3\n${MOCK}/live/user/pass/3.ts\n"
+  }
+ ]
+}

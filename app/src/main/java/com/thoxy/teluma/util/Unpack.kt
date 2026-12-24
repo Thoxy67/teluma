@@ -49,15 +49,16 @@ object Unpack {
 
     private fun isZip(b: BufferedInputStream) = head(b).startsWith(0x50, 0x4B, 0x03, 0x04)
 
-    /** gzip, xz and zstd are undone, anything else is given as it is. */
-    private fun plain(b: BufferedInputStream): InputStream {
+    /** gzip, xz and zstd are undone, anything else is given as it is; a layer inside a layer too (a .gz gzipped again), three at most. */
+    private fun plain(b: BufferedInputStream, layers: Int = 3): InputStream {
         val h = head(b)
-        return when {
+        val inner = when {
             h.startsWith(0x1F, 0x8B) -> BufferedInputStream(GZIPInputStream(b, BUF), BUF)
             h.startsWith(0xFD, 0x37, 0x7A, 0x58, 0x5A, 0x00) -> BufferedInputStream(XzInputStream(b), BUF)
             h.startsWith(0x28, 0xB5, 0x2F, 0xFD) -> BufferedInputStream(ZstdInputStream(b), BUF)
-            else -> b
+            else -> return b
         }
+        return if (layers > 1) plain(inner, layers - 1) else inner
     }
 
     /** The first file of the zip (the first .xml one with [xmlOnly]), itself possibly gzip or xz. */

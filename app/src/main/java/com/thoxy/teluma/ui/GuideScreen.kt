@@ -472,7 +472,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 val prog = p?.takeIf { it.start <= Time.now() }
                 if (prog != null && c.hasCatchup && act.playCatchup(c, prog, group)) toPlayer() else open(c, p)
             }
-            Keymap.Act.EXTERNAL -> c?.let { Repo.resolve(Repo.liveUrl(it)) { url, _ -> if (url != null) act.openExternal(url, it.name) } }
+            Keymap.Act.EXTERNAL -> c?.let { act.openExternalGated(Repo.liveUrl(it), it.name, Repo.playlistOf(it)) }
             Keymap.Act.MENU -> openMenu()
             Keymap.Act.CH_OPTIONS -> c?.let { act.withPin(App.prefs.parental && App.prefs.pinChannelOpts) { manage.channelOptions(it) } }
             Keymap.Act.GROUP_OPTIONS -> group?.let { g -> act.withPin(App.prefs.parental && App.prefs.pinGroupOpts) { manage.groupOptions(g) } }

@@ -13,6 +13,19 @@ class SlotsTest {
     private fun hold(ts: Long, id: String = "player", acct: String = "A") = Hold(acct, "ch", "t", id = id, ts = ts)
     private fun claim(ts: Long, id: String = "player", acct: String = "A") = Hold(acct, "ch", "t", id = id, ts = ts, pending = true)
 
+    /**
+     * GATE-10: limit 2, device A plays (one place) and zaps with a connection to spare: for a moment it has two
+     * connections, and holds two places (the player's and the zap's, Link.holdSpare); device B's claim of "the free
+     * second place" in that moment does not stand.
+     */
+    @Test fun anOverlappingZapCountsTwice() {
+        val a = mapOf("A-dev" to listOf(hold(1), hold(2, id = com.thoxy.teluma.feature.link.Link.ZAP)))
+        assertEquals(2, Slots.count("A", emptyList(), a))
+        assertFalse(Slots.keeps(2, "B-dev", claim(3), listOf(claim(3)), a))
+        // once the old connection closed and the zap's place is let go, the claim stands
+        assertTrue(Slots.keeps(2, "B-dev", claim(3), listOf(claim(3)), mapOf("A-dev" to listOf(hold(1)))))
+    }
+
     @Test fun aClaimGivesWayToAStreamThatPlays() {
         // whatever the stamps say (the clocks of two devices are not the same)
         val mine = claim(10)
@@ -68,10 +81,11 @@ class SlotsTest {
     }
 
     @Test fun theLimitTheGroupKnows() {
-        // nothing known
-        assertEquals(0, Slots.limit(0, false, emptyList()))
+        // nothing known: one stream, the safe guess
+        assertEquals(Slots.UNKNOWN, Slots.limit(null, false, emptyList()))
+        assertEquals(1, Slots.limit(null, false, emptyList()))
         // a device without the limit (an M3U list of the same account) takes the one another says
-        assertEquals(1, Slots.limit(0, false, listOf(1 to false)))
+        assertEquals(2, Slots.limit(null, false, listOf(2 to false)))
         // the smallest of what providers say
         assertEquals(1, Slots.limit(2, false, listOf(1 to false, 3 to false)))
         // set by hand, here or elsewhere: it wins over what a provider says
@@ -79,10 +93,43 @@ class SlotsTest {
         assertEquals(2, Slots.limit(2, true, listOf(1 to false, 4 to true)))
     }
 
+    @Test fun noLimitIsTheUsersChoiceAlone() {
+        // 0 set by hand: no limit, here or said by another device
+        assertEquals(0, Slots.limit(0, true, emptyList()))
+        assertEquals(0, Slots.limit(null, false, listOf(0 to true)))
+        assertEquals(0, Slots.limit(2, false, listOf(0 to true)))
+        // a positive hand-set limit elsewhere is smaller than "no limit"
+        assertEquals(2, Slots.limit(0, true, listOf(2 to true)))
+        // a provider's 0 (or a device of 1.2 saying 0: unknown) is no limit known
+        assertEquals(1, Slots.limit(null, false, listOf(0 to false)))
+    }
+
+    @Test fun theSameAccountUnderAnotherHostOrPortIsOneAccount() {
+        // the login and password are the account: another name of the server, the default port written or not
+        assertEquals(Slots.account(1, "http://a.tv:80", "u", "p"), Slots.account(0, "http://b.tv/get.php?username=u&password=p", ""))
+        assertTrue(Slots.streamOf("http://a.tv", "u", "http://cdn.x:8080/movie/u/p/1.mkv", "p"))
+        assertTrue(!Slots.streamOf("http://a.tv", "u", "http://cdn.x:8080/movie/u/other/1.mkv", "p"))
+        // without a password, the server (its default port dropped) and the login
+        assertEquals(Slots.account(2, "http://h:80/c/", "00:1A:79:00:00:01"), Slots.account(2, "http://H/c", "00:1A:79:00:00:01"))
+    }
+
+    @Test fun sameAccountEveryForm() {
+        val x = Slots.account(1, "http://h:8080", "bob", "pw")
+        assertEquals(x, Slots.account(0, "http://h:8080/playlist/bob/pw/m3u_plus", ""))
+        assertEquals(x, Slots.account(0, "http://h:8080/get.php?username=bob&password=pw", ""))
+        assertEquals(Slots.account(0, "http://h/get.php?username=me%40x.com&password=p", ""), Slots.account(1, "http://h:80", "me@x.com", "p"))
+    }
+
+    @Test fun streamOfEncodedLogin() {
+        assertTrue(Slots.streamOf("http://h:8080", "me@mail.com", "http://h:8080/movie/me%40mail.com/pw/55.mkv", "pw"))
+        assertTrue(Slots.streamOf("http://h", "a b", "http://h/series/a%20b/p/1.mp4", "p"))
+        assertTrue(Slots.streamOf("http://h", "a b", "http://h/series/a%20b/p/1.mp4"))
+    }
+
     @Test fun oneAccountWhateverThePlaylistKind() {
-        val xtream = Slots.account(1, "http://Host.tv:8080/", "bob")
+        val xtream = Slots.account(1, "http://Host.tv:8080/", "bob", "x")
         assertEquals(xtream, Slots.account(0, "http://host.tv:8080/get.php?username=bob&password=x&type=m3u_plus", ""))
-        assertNotEquals(xtream, Slots.account(1, "http://host.tv:8080", "alice"))
+        assertNotEquals(xtream, Slots.account(1, "http://host.tv:8080", "alice", "x"))
         assertNotEquals(xtream, Slots.account(1, "http://other.tv:8080", "bob"))
         // a list without a login: its address
         assertEquals(Slots.account(0, "http://x/list.m3u", ""), Slots.account(0, "http://x/list.m3u/", ""))

@@ -1,0 +1,22 @@
+{
+ "_doc": "the same Xtream mock account (limit 1) on both devices. Then link them: tv call link.group {create:true}; read the code: state link.code reveal=true (adb); tablet call link.group {join:CODE}",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "xtream",
+   "name": "Mock shared",
+   "url": "${MOCK}",
+   "user": "user",
+   "pass": "pass",
+   "limit": 1
+  }
+ ],
+ "devices": {
+  "tv": {
+   "options": {}
+  },
+  "tablet": {
+   "options": {}
+  }
+ }
+}

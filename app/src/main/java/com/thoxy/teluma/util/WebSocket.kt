@@ -54,7 +54,7 @@ class WebSocket(private val url: String, private val listener: Listener) {
             val key = Base64.getEncoder().encodeToString(ByteArray(16).also(random::nextBytes))
             val path = (u.rawPath?.ifEmpty { "/" } ?: "/") + (u.rawQuery?.let { "?$it" } ?: "")
             o.write(("GET $path HTTP/1.1\r\nHost: ${u.host}${if (u.port > 0) ":${u.port}" else ""}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\nUser-Agent: Teluma\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
             o.flush()
             val status = line(inp) ?: throw java.io.IOException("no answer")
             if (!status.contains(" 101")) throw java.io.IOException(status)

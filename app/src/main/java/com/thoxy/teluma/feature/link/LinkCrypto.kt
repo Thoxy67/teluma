@@ -248,10 +248,14 @@ internal object Schnorr {
     /** The x-only public key of [secret]. */
     fun publicKey(secret: ByteArray): ByteArray = bytes32(affine(mul(G, int(secret)))!!.first)
 
+    /** the public point of the last secret signed with: a scalar multiplication saved on each signature (a burst of key presses) */
+    @Volatile private var lastPoint: Triple<BigInteger, BigInteger, BigInteger>? = null
+
     fun sign(secret: ByteArray, message: ByteArray, aux: ByteArray): ByteArray {
         val d0 = int(secret)
         require(d0.signum() > 0 && d0 < N) { "Bad secret key" }
-        val (px, py) = affine(mul(G, d0))!!
+        val (px, py) = lastPoint?.takeIf { it.first == d0 }?.let { it.second to it.third }
+            ?: affine(mul(G, d0))!!.also { lastPoint = Triple(d0, it.first, it.second) }
         val d = if (py.testBit(0)) N.subtract(d0) else d0
         val t = bytes32(d).also { val h = tagged("BIP0340/aux", aux); for (i in 0 until 32) it[i] = (it[i].toInt() xor h[i].toInt()).toByte() }
         val k0 = int(tagged("BIP0340/nonce", t, bytes32(px), message)).mod(N)
@@ -279,6 +283,19 @@ internal object Schnorr {
  * both sides make a P-256 key pair and swap the public points; the ECDH secret gives the 6 digits both screens show
  * (someone compares them and accepts) and the AES key the group's code then travels under.
  */
+/**
+ * Joining from the network without a key chosen to match (LINK-02): the joining device first sends a commitment to its
+ * public key (SHA-256 of key and nonce), receives the member's key, then reveals its own; the member shows the 6
+ * digits only once the reveal matches. A device in the middle can no longer answer with a key ground to give the
+ * same digits on both screens: it must commit before it sees the member's key.
+ */
+internal object Join {
+    fun commit(pub: ByteArray, nonce: ByteArray): String = LinkCrypto.hex(LinkCrypto.sha256(pub + nonce))
+    fun verify(commit: String, pub: ByteArray, nonce: ByteArray): Boolean = commit.length == 64 && commit.equals(commit(pub, nonce), true)
+    /** what the digits are worked out over besides the shared secret: both public keys, the joining device's first */
+    fun transcript(joiner: ByteArray, member: ByteArray): ByteArray = joiner + member
+}
+
 internal class JoinKeys {
     private val pair = java.security.KeyPairGenerator.getInstance("EC").apply {
         initialize(java.security.spec.ECGenParameterSpec("secp256r1"))
@@ -288,12 +305,14 @@ internal class JoinKeys {
     val publicKey: ByteArray = encode((pair.public as java.security.interfaces.ECPublicKey).w)
 
     /** The digits to compare ("123 456") and the AES key, from the other side's public key; throws on a bad key. */
-    fun agree(otherPublic: ByteArray): Pair<String, ByteArray> {
+    fun agree(otherPublic: ByteArray, transcript: ByteArray? = null): Pair<String, ByteArray> {
         val ka = javax.crypto.KeyAgreement.getInstance("ECDH")
         ka.init(pair.private)
         ka.doPhase(decode(otherPublic), true)
         val shared = BigInteger(1, ka.generateSecret()).toString(16).padStart(64, '0').toByteArray(Charsets.UTF_8)
-        val d = LinkCrypto.labelled("code", shared)
+        // with the joining device's commitment ([Join]): the digits cover both public keys, and neither could be chosen
+        // after seeing the other
+        val d = if (transcript == null) LinkCrypto.labelled("code", shared) else LinkCrypto.labelled("code2", shared + transcript)
         val digits = (((d[0].toLong() and 0xff) shl 24) or ((d[1].toLong() and 0xff) shl 16) or ((d[2].toLong() and 0xff) shl 8) or (d[3].toLong() and 0xff)) % 1_000_000
         val code = digits.toString().padStart(6, '0')
         return "${code.substring(0, 3)} ${code.substring(3)}" to LinkCrypto.labelled("key", shared)

@@ -34,6 +34,11 @@ class Sub(
 class SideSub(val url: String, val lang: String?, val title: String?, /** srt, ass, ssa, vtt */ val format: String)
 
 /** What the UI needs from a player: ExoPlayer and mpv implement it. */
+/** what a relayed stream waits for more than the settings say, at first ([Engine.relayed]) */
+const val RELAY_START_EXTRA_MS = 1_500L
+/** the most a relayed stream waits for before it starts again after stalls */
+const val RELAY_MAX_WAIT_MS = 8_000L
+
 interface Engine {
     val view: View
     var listener: Listener?
@@ -85,12 +90,22 @@ interface Engine {
     var overlapOk: Boolean
         get() = false
         set(@Suppress("UNUSED_PARAMETER") v) {}
+    /** connections of the stream before this one are still open (an overlapping zap: [overlapOk]) */
+    val overlapping: Boolean get() = false
     /**
      * The account allows one or two streams at once: a load that times out or gets no answer is not tried again by
      * the engine itself (a panel at its limit holds the request; each new try is one more connection for it). The
      * player tries again at the pace of an account busy with its connections ([Retry]).
      */
     var scarce: Boolean
+        get() = false
+        set(@Suppress("UNUSED_PARAMETER") v) {}
+    /**
+     * The stream comes through a linked device's relay: it cannot be read faster than it is produced, so the margin
+     * it starts with is all it has against a Wi-Fi hiccup. The engine waits [RELAY_START_EXTRA_MS] more stream before
+     * it starts (and after a stall), raised after each stall of the stream up to [RELAY_MAX_WAIT_MS] in all.
+     */
+    var relayed: Boolean
         get() = false
         set(@Suppress("UNUSED_PARAMETER") v) {}
     /**

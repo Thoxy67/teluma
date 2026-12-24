@@ -19,14 +19,14 @@ class SyncJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         if (com.thoxy.teluma.ui.MainActivity.current?.isResumedNow == true) return false
         App.io.execute {
-            val lists = App.db.playlists()
-            val pl = lists.firstOrNull { it.id == App.prefs.playlistId } ?: lists.firstOrNull()
-            val what = pl?.let { due(it, System.currentTimeMillis()) } ?: NONE
-            val done: (Throwable?) -> Unit = { jobFinished(params, false) }
-            when (what) {
-                PLAYLIST -> Repo.sync(pl!!, epg = true, reload = false, onDone = done)
-                GUIDE -> Repo.syncEpgOnly(pl!!, onDone = done)
-                else -> jobFinished(params, false)
+            // every playlist that is on (not only the one on screen), each as it is due
+            val todo = Repo.activePlaylists().filter { !it.isJellyfin }.mapNotNull { pl -> due(pl, System.currentTimeMillis()).takeIf { it != NONE }?.let { pl to it } }
+            if (todo.isEmpty()) { jobFinished(params, false); return@execute }
+            val left = java.util.concurrent.atomic.AtomicInteger(todo.size)
+            // a failure of one does not stop the others; the job ends after the last
+            val done: (Throwable?) -> Unit = { if (left.decrementAndGet() == 0) jobFinished(params, false) }
+            App.main.post {
+                for ((pl, what) in todo) if (what == PLAYLIST) Repo.sync(pl, epg = guideToo(pl), reload = false, onDone = done) else Repo.syncEpgOnly(pl, onDone = done)
             }
         }
         return true
@@ -39,15 +39,13 @@ class SyncJob : JobService() {
         private const val ID = 7001
         const val NONE = 0; const val PLAYLIST = 1; const val GUIDE = 2
 
-        /** What is out of date for [pl] at [now], by the playlist and guide update intervals. */
-        fun due(pl: Playlist, now: Long): Int {
-            val h = 3_600_000L
-            return when {
-                now - pl.updated > App.prefs.plHours(pl.id) * h -> PLAYLIST
-                now - pl.epgUpdated > App.prefs.epgHours * h && (pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER) -> GUIDE
-                else -> NONE
-            }
-        }
+        private fun plan(pl: Playlist, now: Long) = com.thoxy.teluma.data.SyncGuard.plan(now, pl.updated, pl.epgUpdated, App.prefs.plHours(pl.id), App.prefs.epgHours,
+            false, false, false, pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER)
+
+        /** What is out of date for [pl] at [now], by the playlist and guide update intervals ([PLAYLIST]: the list, and its guide if due). */
+        fun due(pl: Playlist, now: Long): Int = plan(pl, now).let { (list, guide) -> if (list) PLAYLIST else if (guide) GUIDE else NONE }
+
+        private fun guideToo(pl: Playlist) = plan(pl, System.currentTimeMillis()).second
 
         /** every [hours] hours, between 1 and 24 */
         fun periodMs(hours: Int) = hours.coerceIn(1, 24) * 3_600_000L

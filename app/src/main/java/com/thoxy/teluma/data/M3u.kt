@@ -28,6 +28,13 @@ object M3u {
         var hls = false
         /** the text was not UTF-8 and was read as Windows-1252 */
         var latin1 = false
+        /** the text ends with an #EXTINF still waiting for its address: a list cut short (a server that stopped half-way) */
+        var cut = false
+        /**
+         * Some channels gave a number (tvg-chno...), others not: the numbers given stand among running positions and
+         * would move those channels to the top of the playlist order; the list is then numbered in file order.
+         */
+        var chnoPartial = false
     }
 
     /** One playlist entry, ready to be stored. */
@@ -115,9 +122,14 @@ object M3u {
         return false
     }
 
-    fun parse(input: InputStream, w: Sink, base: String? = null, name: String? = null): Result {
+    fun parse(input: InputStream, w: Sink, base: String? = null, name: String? = null,
+              /** where the list was served from after redirects: relative addresses are read against it (LIST-11) */
+              landed: String? = null): Result {
+        val rel = landed ?: base
         val res = Result()
-        val lines = Lines(input)
+        // an HTML page (error, login, Cloudflare...) or a JSON answer of a panel, served instead of the list: refused at
+        // its first byte, before a one-line JSON answer of 50 MB is read whole
+        val lines = Lines(input) { b, head -> if (b == '<'.code || b == '{'.code || b == '['.code) throw NotPlaylist(head) }
         // header defaults
         var hShift: String? = null
         var hCatchup: String? = null
@@ -133,7 +145,10 @@ object M3u {
         var headers: LinkedHashMap<String, String>? = null
         var kodi: HashMap<String, String>? = null
         var num = 0
+        var numbered = 0
         val seen = LongIntMap()
+        // keys given so far: a name that ends in "#2" itself must not take the key of the second channel of a name
+        val keys = LongIntMap()
         var anyEntry = false
         var hlsTags = false
         var first = true
@@ -154,7 +169,8 @@ object M3u {
                 when {
                     line.startsWith("#EXTM3U", true) -> {
                         val a = attributes(line, 7)
-                        for (k in arrayOf("url-tvg", "x-tvg-url", "tvg-url")) a[k]?.split(',', ' ', ';')?.forEach { u -> u.trim().takeIf { it.isNotEmpty() }?.let { epg += it } }
+                        // a guide address relative to the list ("guide.xml.gz") is next to it, as the entries are
+                        for (k in arrayOf("url-tvg", "x-tvg-url", "tvg-url")) a[k]?.split(',', ' ', ';')?.forEach { u -> u.trim().takeIf { it.isNotEmpty() }?.let { epg += resolve(it, rel) } }
                         a["tvg-shift"]?.let { hShift = it }
                         (a["catchup"] ?: a["catchup-type"])?.let { hCatchup = it }
                         a["catchup-source"]?.let { hCatchupSrc = it }
@@ -162,6 +178,8 @@ object M3u {
                         // refresh, m3uautoload, cache, deinterlace... mean nothing here
                     }
                     line.startsWith("#EXTINF", true) -> {
+                        // the #EXTINF before got no address: what was said for it (group, image, headers) is not this one's
+                        if (afterInfo) { grp = null; img = null; headers = null; kodi = null }
                         val x = extinf(line)
                         attrs = x.attrs; title = x.title; duration = x.duration
                         afterInfo = true
@@ -201,7 +219,7 @@ object M3u {
             anyEntry = true
             afterInfo = false
             val (rawUrl, pipe) = splitHeaders(line)
-            val url = resolve(rawUrl, base)
+            val url = resolve(rawUrl, rel)
 
             // request headers: attributes, then directives, then the address suffix (the most specific wins)
             val h = LinkedHashMap<String, String>()
@@ -223,7 +241,7 @@ object M3u {
             val tvgName = attrs["tvg-name"]?.trim()?.ifEmpty { null }
             val display = title.ifEmpty { tvgName ?: nameFromUrl(url) }
             val group = attrs["group-title"]?.trim()?.ifEmpty { null } ?: grp?.ifEmpty { null } ?: "—"
-            val logo = (attrs["tvg-logo"]?.ifBlank { null } ?: attrs["logo"]?.ifBlank { null } ?: img?.ifBlank { null })?.trim()?.let { resolve(it, base) }
+            val logo = (attrs["tvg-logo"]?.ifBlank { null } ?: attrs["logo"]?.ifBlank { null } ?: img?.ifBlank { null })?.trim()?.let { resolve(it, rel) }
             val radio = attrs["radio"].let { it.equals("true", true) || it == "1" }
             val lower = url.lowercase().substringBefore('?').substringBefore('#')
             val ext = lower.substringAfterLast('/').substringAfterLast('.', "")
@@ -248,7 +266,9 @@ object M3u {
 
             if (kind == Entry.LIVE) {
                 num++
-                val chno = number(attrs["tvg-chno"]) ?: number(attrs["channel-number"]) ?: number(attrs["tvg-num"]) ?: num
+                val given = number(attrs["tvg-chno"]) ?: number(attrs["channel-number"]) ?: number(attrs["tvg-num"])
+                if (given != null) numbered++
+                val chno = given ?: num
                 val ownType = attrs["catchup"] ?: attrs["catchup-type"]
                 var cu = normCatchup(ownType ?: hCatchup)
                 val ownDays = attrs["catchup-days"] ?: attrs["timeshift"] ?: attrs["tvg-rec"]
@@ -264,6 +284,8 @@ object M3u {
                 var key = "m:$display"
                 val n = seen.inc(hash(display))
                 if (n > 1) key += "#$n"
+                var more = n
+                while (keys.inc(hash(key)) > 1) key = "m:$display#${++more}"
                 val parental = attrs["parent-code"]?.trim()?.let { it.isNotEmpty() && it != "0" } == true ||
                     attrs["censored"]?.trim().let { it == "1" || it.equals("true", true) }
                 if (parental) res.locked += key
@@ -296,6 +318,8 @@ object M3u {
         }
         res.epgUrl = epg.joinToString(",")
         res.latin1 = lines.latin
+        res.cut = afterInfo && !res.hls
+        res.chnoPartial = !res.hls && numbered in 1 until res.channels
         return res
     }
 
@@ -524,7 +548,11 @@ object M3u {
      * Lines of a byte stream, ended by LF, CRLF or CR. UTF-8 (a byte order mark is dropped); a line that is not valid
      * UTF-8 is read as Windows-1252 (Latin-1 lists), that line alone. UTF-16 with its byte order mark too.
      */
-    class Lines(private val input: InputStream) {
+    class Lines(private val input: InputStream, private val first: ((Int, String) -> Unit)? = null) {
+        companion object {
+            /** the longest line kept: an #EXTINF with an inline logo of a few hundred KB still fits */
+            const val MAX_LINE = 1 shl 20
+        }
         private val buf = ByteArray(256 * 1024)
         private var pos = 0
         private var lim = 0
@@ -532,6 +560,8 @@ object M3u {
         private var len = 0
         private var skipLf = false
         private var started = false
+        /** the first byte that is not blank was shown to [first] */
+        private var peeked = false
         private var utf16: BufferedReader? = null
         var latin = false; private set
         private val utf8 = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
@@ -564,6 +594,13 @@ object M3u {
                 if (skipLf) { skipLf = false; if (buf[pos] == '\n'.code.toByte()) { pos++; continue } }
                 var i = pos
                 while (i < lim) { val b = buf[i]; if (b == 10.toByte() || b == 13.toByte()) break; i++ }
+                if (!peeked && first != null) for (k in pos until i) {
+                    val b = buf[k].toInt() and 0xff
+                    if (b == ' '.code || b == '\t'.code) continue
+                    peeked = true
+                    first.invoke(b, String(buf, k, minOf(40, i - k), Charsets.ISO_8859_1))
+                    break
+                }
                 append(pos, i - pos); any = true
                 if (i < lim) {
                     skipLf = buf[i] == 13.toByte()
@@ -574,9 +611,11 @@ object M3u {
             }
         }
 
-        private fun append(from: Int, n: Int) {
-            if (n == 0) return
-            if (len + n > line.size) line = line.copyOf(maxOf(line.size * 2, len + n))
+        /** Adds to the line up to [MAX_LINE] bytes; the rest of a longer line is passed over (no entry is that long). */
+        private fun append(from: Int, n0: Int) {
+            val n = minOf(n0, MAX_LINE - len)
+            if (n <= 0) return
+            if (len + n > line.size) line = line.copyOf(minOf(MAX_LINE, maxOf(line.size * 2, len + n)))
             System.arraycopy(buf, from, line, len, n)
             len += n
         }

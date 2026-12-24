@@ -45,8 +45,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
     var serverZoneId: String? = null; private set
     var allowedFormats: List<String> = emptyList(); private set
 
-    /** user_info.max_connections of the last [login] (0 = not given) */
-    var maxConnections = 0; private set
+    /** user_info.max_connections of the last [login]: a positive count, null when not said ([Connections.parse]) */
+    var maxConnections: Int? = null; private set
 
     /** Checks the account; returns a short status line ("Active · expires 2027-01-01 · 2 connections"). */
     fun login(): String {
@@ -64,7 +64,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
         val status = Json.text(ui["status"]).orEmpty()
         val exp = Json.text(ui["exp_date"])?.toLongOrNull()?.let { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(it * 1000)) }
         val conns = Json.text(ui["max_connections"]).orEmpty()
-        maxConnections = conns.trim().toIntOrNull()?.coerceAtLeast(0) ?: 0
+        maxConnections = Connections.parse(ui["max_connections"])
         return listOfNotNull(status.ifBlank { null }, exp?.let { "⏱ $it" }, conns.ifBlank { null }?.let { "⇄ $it" }).joinToString(" · ")
     }
 
@@ -77,7 +77,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
      */
     fun channelEpg(sid: String, full: Boolean): List<Prog>? {
         val url = if (full) api("get_simple_data_table", "&stream_id=${Http.enc(sid)}") else api("get_short_epg", "&stream_id=${Http.enc(sid)}&limit=50")
-        return parseEpg(Http.text(url))
+        // one small answer per channel: a panel that stays silent 10 s on one is not waited for a minute, many times
+        return parseEpg(Http.text(url, readTimeout = 10_000))
     }
 
     /**
@@ -117,9 +118,9 @@ class Xtream(server: String, private val user: String, private val pass: String,
                 while (r.hasNext()) {
                     val k = r.nextName()
                     when (r.peek()) {
-                        JsonToken.STRING, JsonToken.NUMBER -> m[k] = r.nextString()
-                        JsonToken.BOOLEAN -> m[k] = r.nextBoolean().toString()
-                        JsonToken.NULL -> { r.nextNull(); if (k !in m) m[k] = null }
+                        JsonToken.STRING, JsonToken.NUMBER -> putField(m, k, r.nextString())
+                        JsonToken.BOOLEAN -> putField(m, k, r.nextBoolean().toString())
+                        JsonToken.NULL -> { r.nextNull(); putField(m, k, null) }
                         JsonToken.BEGIN_ARRAY -> if (k == "category_ids") {
                             r.beginArray()
                             var firstId: String? = null
@@ -128,7 +129,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
                                 else -> r.skipValue()
                             }
                             r.endArray()
-                            if (firstId != null && m["category_id"] == null) m["category_id"] = firstId
+                            putField(m, "category_id", firstId, fromList = true)
                         } else r.skipValue()
                         else -> r.skipValue()
                     }
@@ -140,15 +141,19 @@ class Xtream(server: String, private val user: String, private val pass: String,
         }
     }
 
-    fun syncLive(w: Db.Writer) {
+    /** [groupsBefore]: the groups the list had (an answer that lost its categories is refused, see [groupsLost]) */
+    fun syncLive(w: Db.Writer, groupsBefore: Int = 0) {
         val cats = categories("get_live_categories")
         var n = 0
+        var orphans = 0
         val nums = HashSet<Int>()
         each(api("get_live_streams")) { m ->
             val r = liveRow(m, cats, n + 1, nums) ?: return@each
             n++
+            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in cats) orphans++
             w.channel(r.num, r.name, r.logo, r.group, liveUrl(r.sid), r.epg, r.catchup, r.catchupDays, null, r.sid, "x:${r.sid}", null)
         }
+        if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
 
     /** What [syncLive] writes of one stream. */
@@ -161,25 +166,31 @@ class Xtream(server: String, private val user: String, private val pass: String,
     /** Movies, then series (each part fails on its own, see Repo.syncPlaylist). */
     fun syncVod(w: Db.Writer) { syncMovies(w); syncSeries(w) }
 
-    fun syncMovies(w: Db.Writer) {
+    fun syncMovies(w: Db.Writer, groupsBefore: Int = 0) {
         val cats = categories("get_vod_categories")
         movieCats = cats.values.distinct()
+        var orphans = 0
         each(api("get_vod_streams")) { m ->
             val sid = m["stream_id"] ?: return@each
+            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in cats) orphans++
             w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, cats[m["category_id"]] ?: "—",
                 movieUrl(sid, m["container_extension"]), sid, m["container_extension"], m["rating"]?.takeIf { it != "0" && it.isNotBlank() },
-                m["year"] ?: m["releasedate"]?.take(4))
+                m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4))
         }
+        if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
 
-    fun syncSeries(w: Db.Writer) {
+    fun syncSeries(w: Db.Writer, groupsBefore: Int = 0) {
         val scats = categories("get_series_categories")
         seriesCats = scats.values.distinct()
+        var orphans = 0
         each(api("get_series")) { m ->
             val sid = m["series_id"] ?: return@each
+            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in scats) orphans++
             w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, scats[m["category_id"]] ?: "—",
-                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.take(4) ?: m["year"])
+                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.ifBlank { null }?.take(4) ?: m["year"])
         }
+        if (groupsLost(scats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
 
     fun vodInfo(sid: String): VodInfo {
@@ -188,32 +199,62 @@ class Xtream(server: String, private val user: String, private val pass: String,
     }
 
     fun seriesInfo(sid: String): SeriesInfo {
-        val o = JSONObject(Http.text(api("get_series_info", "&series_id=$sid")))
+        val text = Http.text(api("get_series_info", "&series_id=$sid"))
+        val o = JSONObject(text)
         val info = info(o.optJSONObject("info") ?: JSONObject())
-        val seasons = sortedMapOf<Int, MutableList<Episode>>()
-        fun addEpisodes(arr: JSONArray?, seasonHint: Int) {
-            arr ?: return
-            for (i in 0 until arr.length()) {
-                val e = arr.optJSONObject(i) ?: continue
-                val id = e.optString("id")
-                if (id.isBlank()) continue
-                val s = e.optString("season").toIntOrNull() ?: seasonHint
-                val ei = e.optJSONObject("info")
-                seasons.getOrPut(s) { ArrayList() } += Episode(id, s, e.optString("episode_num").toIntOrNull() ?: (i + 1),
-                    e.optString("title").ifBlank { "Episode ${i + 1}" }, episodeUrl(id, e.optString("container_extension")),
-                    ei?.optString("plot")?.ifBlank { null }, ei?.optString("movie_image")?.ifBlank { null },
-                    ei?.optString("duration_secs")?.toIntOrNull() ?: 0)
-            }
-        }
-        when (val eps = o.opt("episodes")) {
-            is JSONObject -> eps.keys().forEach { k -> addEpisodes(eps.optJSONArray(k), k.toIntOrNull() ?: 0) }
-            is JSONArray -> for (i in 0 until eps.length()) addEpisodes(eps.optJSONArray(i), i + 1)
-        }
-        seasons.values.forEach { l -> l.sortBy { it.num } }
-        return SeriesInfo(info, seasons)
+        return SeriesInfo(info, episodes(text, ::episodeUrl))
     }
 
     companion object {
+        /**
+         * The categories came back empty while the streams name categories and the list had several groups: a panel's
+         * hiccup (every channel would land in "—", hidden and locked groups would match nothing). A panel that really
+         * has no categories sends streams without ids, or the list was "—" alone already.
+         */
+        fun groupsLost(catsEmpty: Boolean, streamsWithCategory: Int, groupsBefore: Int): Boolean = catsEmpty && streamsWithCategory > 0 && groupsBefore > 1
+
+        /**
+         * The episodes of a get_series_info answer by season, each season by number; [url] makes the address of an
+         * episode id and its container. Read with [Json]: a JSON null is no text (org.json's optString gives "null",
+         * which made titles "null" and addresses ending in ".null"). "episodes" is an object of seasons, an array of
+         * seasons, or one flat array of episodes that name their season.
+         */
+        fun episodes(body: String, url: (String, String?) -> String): Map<Int, List<Episode>> {
+            val o = (try { Json.parse(body) } catch (_: Exception) { null }).obj() ?: return emptyMap()
+            val seasons = sortedMapOf<Int, MutableList<Episode>>()
+            fun add(arr: List<Any?>?, seasonHint: Int) {
+                arr ?: return
+                for ((i, x) in arr.withIndex()) {
+                    val e = x.obj() ?: continue
+                    val id = e.s("id") ?: continue
+                    val s = e.s("season")?.toIntOrNull() ?: seasonHint
+                    val ei = e["info"].obj()
+                    seasons.getOrPut(s) { ArrayList() } += Episode(id, s, e.s("episode_num")?.toDoubleOrNull()?.toInt() ?: (i + 1),
+                        e.s("title") ?: "Episode ${i + 1}", url(id, e.s("container_extension")),
+                        ei?.s("plot"), ei?.s("movie_image"), ei?.s("duration_secs")?.toDoubleOrNull()?.toInt() ?: 0)
+                }
+            }
+            when (val eps = o["episodes"]) {
+                is Map<*, *> -> for ((k, v) in eps) add(v.list(), (k as? String)?.trim()?.toIntOrNull() ?: 0)
+                is List<*> -> if (eps.firstOrNull { it != null }.obj() != null) add(eps, 1) else for ((i, v) in eps.withIndex()) add(v.list(), i + 1)
+            }
+            seasons.values.forEach { l -> l.sortBy { it.num } }
+            return seasons
+        }
+
+        /**
+         * A field of a stream object as [each] keeps it: a blank "category_id" does not hide the one a "category_ids"
+         * list gives (in either order), nor does a list replace a category_id that is set.
+         */
+        fun putField(m: HashMap<String, String?>, k: String, v: String?, fromList: Boolean = false) {
+            if (k == "category_id") {
+                if (fromList) { if (m[k].isNullOrBlank() && !v.isNullOrBlank()) m[k] = v; return }
+                if (v.isNullOrBlank() && !m[k].isNullOrBlank()) return
+            }
+            if (v == null && k in m) return
+            m[k] = v
+        }
+
         /**
          * One stream of get_live_streams ([m] as [each] gives it, [cats] the category names by id) as the channel
          * [syncLive] writes; [n]: its place among the streams with an id, [nums] the numbers given so far. Null without an id.

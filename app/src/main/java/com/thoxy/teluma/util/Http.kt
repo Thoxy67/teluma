@@ -41,6 +41,9 @@ object Http {
         try { return block() } finally { ctx.set(old) }
     }
 
+    /** Whether the requests of this thread are already tried again by [open] (inside [syncing]): callers then do not add their own retry. */
+    fun retrying(): Boolean = (ctx.get()?.retries ?: 0) > 0
+
     /** Waits between two attempts of a request (tests make it instant). */
     @Volatile var sleeper: (Long) -> Unit = { Thread.sleep(it) }
     private val backoffMs = longArrayOf(1_000, 3_000, 6_000)
@@ -55,8 +58,25 @@ object Http {
      */
     const val ACCEPT_ENCODING = "zstd, br, gzip, deflate"
 
-    /** An HTTP error status, kept so that callers (the player's loaders) can tell a 404 from a broken link. */
-    class Status(val code: Int, val url: String) : IOException("HTTP $code")
+    /**
+     * An HTTP error status, kept so that callers (the player's loaders) can tell a 404 from a broken link.
+     * [retryAfterS]: the server's Retry-After in seconds, when it gave one as a number.
+     */
+    class Status(val code: Int, val url: String, val retryAfterS: Long? = null) : IOException("HTTP $code")
+
+    /**
+     * How long to wait before the next attempt after [e] at [attempt] (0-based); null: not asked again. A 429 asked the
+     * client to slow down: its Retry-After is honoured up to 30 s (asked longer: not retried), else the longest step,
+     * never the first second, which would only add to the load of a server that asked for less.
+     */
+    internal fun retryDelay(e: IOException, attempt: Int): Long? {
+        if (e is Status && e.code == 429) return when (val s = e.retryAfterS) {
+            null -> backoffMs.last()
+            in 0L..30L -> s * 1000L
+            else -> null
+        }
+        return backoffMs[attempt.coerceAtMost(backoffMs.size - 1)]
+    }
 
     /**
      * GET with redirects followed across http/https (HttpURLConnection refuses that on its own). [compressed] asks
@@ -77,37 +97,82 @@ object Http {
                     else -> false
                 }
                 if (!again || attempt >= tries) throw e
-                sleeper(backoffMs[attempt.coerceAtMost(backoffMs.size - 1)])
+                sleeper(retryDelay(e, attempt) ?: throw e)
                 attempt++
             }
         }
     }
 
-    private fun openOnce(url: String, readTimeout: Int, headers: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
+    private val SECRET_HEADERS = setOf("authorization", "cookie", "proxy-authorization", "x-emby-authorization", "x-emby-token")
+
+    /**
+     * The headers a redirect from [from] to [to] takes on: all of them on the same server; to another server, or from
+     * https down to http, never the credentials (a portal's MAC cookie and token, a list's Authorization).
+     */
+    internal fun keptAcross(from: String, to: String, headers: Map<String, String>?): Map<String, String>? {
+        if (headers == null) return null
+        val a = try { URL(from) } catch (_: Exception) { return headers }
+        val b = try { URL(to) } catch (_: Exception) { return headers }
+        val same = a.host.equals(b.host, true) && !(a.protocol == "https" && b.protocol == "http")
+        return if (same) headers else headers.filterKeys { it.lowercase() !in SECRET_HEADERS }
+    }
+
+    private fun openOnce(url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
+        val h = netLog.begin(url, Thread.currentThread().name + if (compressed) "" else " (stream)")
+        try { return openHops(h, url, readTimeout, headers0, connectTimeout, compressed, landed) } catch (e: Throwable) { netLog.end(h, e); throw e }
+    }
+
+    /** No connection could be made at all (refused, no route, connect timeout), as opposed to a server that answered badly. */
+    internal fun connectFailed(e: IOException): Boolean = e is java.net.ConnectException || e is java.net.NoRouteToHostException ||
+        e is java.net.SocketTimeoutException && e.message?.contains("connect", true) == true
+
+    private fun openHops(h: Any?, url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
         var u = url
+        var headers = headers0
+        var hops = 0
         repeat(6) {
             // IPv4 first on a name with both kinds of address (a broken IPv6 route would cost the whole timeout)
+            val t0 = System.nanoTime()
             val t = Ipv4First.target(u, connectTimeout)
-            val c = URL(t.url).openConnection() as HttpURLConnection
-            c.connectTimeout = t.connectTimeout
-            c.readTimeout = readTimeout
-            c.instanceFollowRedirects = false
-            t.host?.let { c.setRequestProperty("Host", it) }
-            // the request's own user agent (a stream's) set below; the playlist's otherwise
-            if (headers?.keys?.any { it.equals("User-Agent", true) } != true) c.setRequestProperty("User-Agent", ua())
-            c.setRequestProperty("Accept", "*/*")
-            c.setRequestProperty("Accept-Encoding", if (compressed) ACCEPT_ENCODING else "identity")
-            headers?.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            if (hops == 0) netLog.resolved(h, (System.nanoTime() - t0) / 1_000_000)
+            fun connect(t: Ipv4First.Target): HttpURLConnection {
+                val c = URL(t.url).openConnection() as HttpURLConnection
+                netLog.bind(h, c)
+                c.connectTimeout = t.connectTimeout
+                c.readTimeout = readTimeout
+                c.instanceFollowRedirects = false
+                t.host?.let { c.setRequestProperty("Host", it) }
+                // the request's own user agent (a stream's) set below; the playlist's otherwise
+                if (headers?.keys?.any { it.equals("User-Agent", true) } != true) c.setRequestProperty("User-Agent", ua())
+                c.setRequestProperty("Accept", "*/*")
+                c.setRequestProperty("Accept-Encoding", if (compressed) ACCEPT_ENCODING else "identity")
+                headers?.forEach { (k, v) -> c.setRequestProperty(k, v) }
+                c.responseCode
+                return c
+            }
+            // the one IPv4 address picked cannot be reached: the name itself, once, with the system's choice of address
+            // among all of them (the other A records, IPv6)
+            val c = try { connect(t) } catch (e: IOException) {
+                if (t.url == u || !connectFailed(e)) throw e
+                connect(Ipv4First.Target(u, null, connectTimeout))
+            }
             val code = c.responseCode
             // not modified: the answer to a conditional request ([ifChanged]), no body
-            if (code == 304) { landed?.invoke(u); return c }
+            if (code == 304) { netLog.answered(h, code, u, hops); netLog.end(h); landed?.invoke(u); return c }
             if (code in 300..399) {
                 val loc = c.getHeaderField("Location") ?: throw IOException("HTTP $code")
                 c.disconnect()
-                u = URL(URL(u), loc).toString()
+                val next = URL(URL(u), loc).toString()
+                headers = keptAcross(u, next, headers)
+                u = next
+                hops++
                 return@repeat
             }
-            if (code >= 400) { c.disconnect(); throw Status(code, u) }
+            netLog.answered(h, code, u, hops)
+            if (code >= 400) {
+                val after = c.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
+                c.disconnect(); throw Status(code, u, after)
+            }
             landed?.invoke(u)
             return c
         }
@@ -115,7 +180,17 @@ object Http {
     }
 
     /** The body of [c] with its Content-Encoding undone. */
-    fun body(c: HttpURLConnection): InputStream = decode(c.inputStream, c.getHeaderField("Content-Encoding"))
+    fun body(c: HttpURLConnection): InputStream = decode(input(c), c.getHeaderField("Content-Encoding"))
+
+    /** The body of [c] as it comes (no encoding undone): what the relays and recordings pass on. */
+    fun input(c: HttpURLConnection): InputStream = netLog.body(netLog.of(c), c.inputStream)
+
+    /** Closes [c]'s connection (any thread; never throws). */
+    fun close(c: HttpURLConnection?) {
+        if (c == null) return
+        netLog.end(netLog.of(c))
+        try { c.disconnect() } catch (_: Throwable) {}
+    }
 
     /**
      * Undoes an HTTP Content-Encoding ([encoding] as the header gives it): gzip, deflate (zlib-wrapped or raw),
@@ -128,7 +203,11 @@ object Http {
         for (e in encoding.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.asReversed()) {
             s = when (e) {
                 "identity" -> s
-                "gzip", "x-gzip" -> GZIPInputStream(s, 64 * 1024)
+                // a body said to be gzip that is not (or empty): read as it is, as the comment below says of misconfigured servers
+                "gzip", "x-gzip" -> BufferedInputStream(s, 64 * 1024).let { b ->
+                    b.mark(2); val m0 = b.read(); val m1 = b.read(); b.reset()
+                    if (m0 == 0x1F && m1 == 0x8B) GZIPInputStream(b, 64 * 1024) else { if (m0 >= 0) warn("Content-Encoding gzip on a plain body"); b }
+                }
                 "deflate" -> deflate(s)
                 "br" -> com.thoxy.teluma.util.brotli.BrotliInputStream(s, 64 * 1024)
                 "zstd" -> ZstdInputStream(BufferedInputStream(s, 64 * 1024))
@@ -157,11 +236,13 @@ object Http {
      * (gzip, xz, zip: guides are served in all of them), see [Unpack], after the transfer's own compression.
      * [media] (a video segment) asks for no compression and is given as it is.
      */
-    fun stream(src: String, headers: Map<String, String>? = null, media: Boolean = false): InputStream =
-        if (media) raw(src, headers, false) else Unpack.open { raw(src, headers, true) }
+    fun stream(src: String, headers: Map<String, String>? = null, media: Boolean = false, readTimeout: Int = 60_000): InputStream =
+        if (media) raw(src, headers, false, readTimeout) else Unpack.open { raw(src, headers, true, readTimeout) }
 
     /** What [ifChanged] got: [body] null when the server says the copy kept is still current (304). */
-    class Fetched(val body: InputStream?, val etag: String?, val lastModified: String?)
+    class Fetched(val body: InputStream?, val etag: String?, val lastModified: String?,
+                  /** the address the answer came from, after the redirects (what its relative addresses are read against) */
+                  val url: String? = null)
 
     /**
      * [stream] asked conditionally: with the ETag / Last-Modified of the last complete download, a server that
@@ -169,30 +250,48 @@ object Http {
      */
     fun ifChanged(src: String, etag: String?, lastModified: String?): Fetched {
         if (!src.startsWith("http://", true) && !src.startsWith("https://", true) || etag == null && lastModified == null) {
-            val c = if (src.startsWith("http", true)) open(src) else null
+            var at: String? = null
+            val c = if (src.startsWith("http", true)) open(src, landed = { at = it }) else null
             return Fetched(if (c != null) Unpack.open { if (firstUse(c)) body(c) else body(open(src)) } else stream(src),
-                c?.getHeaderField("ETag"), c?.getHeaderField("Last-Modified"))
+                c?.getHeaderField("ETag"), c?.getHeaderField("Last-Modified"), at)
         }
         val h = LinkedHashMap<String, String>()
         etag?.let { h["If-None-Match"] = it }
         lastModified?.let { h["If-Modified-Since"] = it }
-        val c = open(src, headers = h)
-        if (c.responseCode == 304) { c.disconnect(); return Fetched(null, etag, lastModified) }
-        return Fetched(Unpack.open { if (firstUse(c)) body(c) else body(open(src)) }, c.getHeaderField("ETag"), c.getHeaderField("Last-Modified"))
+        var at: String? = null
+        val c = open(src, headers = h, landed = { at = it })
+        if (c.responseCode == 304) { c.disconnect(); return Fetched(null, etag, lastModified, at) }
+        return Fetched(Unpack.open { if (firstUse(c)) body(c) else body(open(src)) }, c.getHeaderField("ETag"), c.getHeaderField("Last-Modified"), at)
     }
 
     private val used = java.util.Collections.newSetFromMap(java.util.WeakHashMap<HttpURLConnection, Boolean>())
     /** the connection's body is read once; Unpack may ask a second time (a zip without .xml): a new request then */
     private fun firstUse(c: HttpURLConnection) = synchronized(used) { used.add(c) }
 
-    private fun raw(src: String, headers: Map<String, String>?, compressed: Boolean): InputStream = when {
-        src.startsWith("http://", true) || src.startsWith("https://", true) -> body(open(src, headers = headers, compressed = compressed))
+    private fun raw(src: String, headers: Map<String, String>?, compressed: Boolean, readTimeout: Int = 60_000): InputStream = when {
+        src.startsWith("http://", true) || src.startsWith("https://", true) -> body(open(src, readTimeout, headers = headers, compressed = compressed))
         src.startsWith("content://") || src.startsWith("file://") ->
             App.app.contentResolver.openInputStream(Uri.parse(src)) ?: throw IOException("Cannot open $src")
         else -> java.io.FileInputStream(src)
     }
 
-    fun text(src: String): String = stream(src).use { it.readBytes().toString(Charsets.UTF_8) }
+    /**
+     * A whole answer as text, at most [max] bytes (a list sent where a short answer was asked, a gzip bomb): beyond, an
+     * IOException. [readTimeout]: how long the server may stay silent (shorter for the many small requests of a guide).
+     */
+    fun text(src: String, max: Int = 8 shl 20, readTimeout: Int = 60_000): String =
+        stream(src, readTimeout = readTimeout).use { readCapped(it, max) }.toString(Charsets.UTF_8)
+
+    internal fun readCapped(i: InputStream, max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = i.read(buf); if (n < 0) break
+            out.write(buf, 0, n)
+            if (out.size() > max) throw IOException("answer too large")
+        }
+        return out.toByteArray()
+    }
 
     private fun warn(m: String) { try { android.util.Log.w("Teluma", m) } catch (_: Throwable) {} }
 

@@ -1,0 +1,12 @@
+{
+ "_doc": "guide edge cases: run mock_provider.py --epg tz-dst (offsets +0530, +0100 -> +0200 across now, overlapping programmes)",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "m3u",
+   "name": "Mock TZ",
+   "url": "${MOCK}/playlist.m3u",
+   "vod": false
+  }
+ ]
+}

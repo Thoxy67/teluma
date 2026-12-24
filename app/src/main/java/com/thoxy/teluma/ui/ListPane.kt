@@ -284,7 +284,10 @@ open class ListPane(ctx: Context) : View(ctx) {
         if (changed) onFocusChange?.invoke(n)
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean = gestures.onTouchEvent(e) || super.onTouchEvent(e)
+    /** Touches seen before the list's own handling (true = consumed): the reorder lists drag rows with them. */
+    var touchFilter: ((MotionEvent) -> Boolean)? = null
+
+    override fun onTouchEvent(e: MotionEvent): Boolean = touchFilter?.invoke(e) == true || gestures.onTouchEvent(e) || super.onTouchEvent(e)
 
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {

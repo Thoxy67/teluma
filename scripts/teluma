@@ -1,0 +1,3 @@
+#!/bin/sh
+# Teluma bridge CLI (debug builds only): see docs/bridge.md. The code lives with the MCP server that shares it.
+exec python3 "$(dirname "$0")/../tools/teluma-mcp/teluma.py" "$@"

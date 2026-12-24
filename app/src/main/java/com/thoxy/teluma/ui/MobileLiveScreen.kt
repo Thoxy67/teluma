@@ -491,9 +491,14 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         shownAt = android.os.SystemClock.uptimeMillis()
         if (!autoplayed) {
             autoplayed = true
-            if (hasPreview && act.playing == null && App.prefs.autoplay) Repo.channel(App.prefs.lastChannel)?.let { c ->
-                act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
-            }
+            // with a TV of the group playing, it may be the remote that is wanted (asked first, see launchWithTv)
+            if (hasPreview && act.playing == null && App.prefs.autoplay) act.launchWithTv {
+                // never into the limit panel: a device of the group (a TV this one may not take over, one first heard
+                // without its rights) already uses the account's last place
+                if (act.playing == null && RemoteMode.target == null) Repo.channel(App.prefs.lastChannel)?.takeIf { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.room(it) } != false }?.let { c ->
+                    act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
+                }
+            } else act.launchWithTv {}
         }
         syncPreview(); markPlaying()
         list.invalidate()

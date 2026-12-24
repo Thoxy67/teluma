@@ -1,0 +1,44 @@
+# Teluma's native iroh layer: libteluma_iroh.so, called from app/src/main/java/com/thoxy/teluma/feature/link/iroh/Iroh.kt
+# over plain JNI. Built by scripts/build-iroh.sh (cargo-ndk), see docs/iroh.md.
+# Versions are pinned exactly (with Cargo.lock): bump them together, then run `cargo test`.
+[package]
+name = "teluma_iroh"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+publish = false
+license = "GPL-3.0-or-later"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["portmapper"]
+# UPnP / PCP / NAT-PMP port mappings: more direct paths behind home routers
+portmapper = ["iroh/portmapper"]
+
+[dependencies]
+# no default features: no metrics, no Apple datapath; ring for TLS; webpki roots embedded (no platform verifier,
+# which on Android needs a Java helper library)
+iroh = { version = "=1.6.0", default-features = false, features = ["tls-ring"] }
+iroh-gossip = { version = "=0.103.0", default-features = false, features = ["net"] }
+iroh-mainline-address-lookup = { version = "=0.6.1", default-features = false }
+iroh-mdns-address-lookup = { version = "=0.6.1", default-features = false }
+# rooms from a code: gossip bootstrap through encrypted records on the Mainline DHT, no server
+distributed-topic-tracker = { version = "=0.3.8", default-features = false, features = ["iroh-gossip"] }
+jni = { version = "=0.22.4", default-features = false }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt-multi-thread", "sync", "time", "macros"] }
+bytes = { version = "=1.12.2", default-features = false }
+n0-future = { version = "=0.3.2", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
+tracing = { version = "=0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "env-filter", "std"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+incremental = false

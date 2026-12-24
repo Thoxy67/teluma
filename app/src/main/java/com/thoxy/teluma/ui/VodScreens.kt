@@ -503,7 +503,7 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
     }
 
     protected fun externalButton(url: () -> String?) = ButtonBar.Btn(R.drawable.ic_external, act.getString(R.string.v_external)) {
-        url()?.let { u -> Repo.resolve(u) { r, _ -> if (r != null) act.openExternal(r, name) } }
+        url()?.let { u -> act.openExternalGated(u, name, Repo.playlistOf(vod), vod = true) }
     }
 
     protected fun loadListState(then: () -> Unit) {
@@ -558,7 +558,7 @@ class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         val url = vod.url ?: return
         VodHistory.add(Vod.MOVIE, vod.key)
         act.play(Playing(Playing.VOD, vod.name, url, resumeKey = vod.key, img = vod.img, subtitle = vod.year, startMs = at,
-            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId)))
+            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId), pl = vod.pl.takeIf { it != 0L }))
         act.push(act.player())
     }
 
@@ -600,7 +600,7 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
 
     private fun epMenu(e: Episode) {
         menuFor = e
-        menu.onPick = { closeMenu(); e.url.let { u -> Repo.resolve(u) { r, _ -> if (r != null) act.openExternal(r, name) } } }
+        menu.onPick = { closeMenu(); e.url.let { u -> act.openExternalGated(u, name, Repo.playlistOf(vod), vod = true) } }
         // just above the focused card (its frame starts 4 px over the picture), 4 px in from its left
         (menu.layoutParams as FrameLayout.LayoutParams).apply { leftMargin = rp(56); topMargin = rp(658 + 1 + 55 - 99) }
         menu.requestLayout()
@@ -703,7 +703,7 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         subtitle = name + " · " + act.getString(R.string.season_episode, e.season, e.num), startMs = at,
         next = if (App.prefs.vodNextEpisode) ({ nextOf(e)?.let { playing(it, 0) } }) else null,
         prev = { all.let { l -> l.getOrNull(l.indexOf(e) - 1) }?.let { playing(it, 0) } },
-        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId),
+        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId), pl = vod.pl.takeIf { it != 0L },
     )
 
     private fun play(e: Episode, ask: Boolean) {

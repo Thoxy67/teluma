@@ -45,7 +45,11 @@ object JellyfinSync {
     fun probe(input: String): Triple<String, String, String> {
         var last: Throwable? = null
         for (u in Jellyfin.candidates(input)) {
-            try { val (name, id) = guest(u).info(); return Triple(u, name, id) } catch (t: Throwable) { last = t }
+            // the server's address as it answered: an http one a proxy sent to https is kept as https
+            try { return guest(u).serverInfo() } catch (t: Throwable) {
+                // the https address added last does not hide why the http ones failed (a typed address at home has no https)
+                if (last == null || !u.startsWith("https://", true) || "://" in input) last = t
+            }
         }
         throw IOException(App.app.getString(R.string.jf_no_server_at, input.trim(), reason(last)))
     }

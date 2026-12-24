@@ -133,6 +133,9 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     private val deviceId = Row("")
     private val deviceId2 = Row("")
     private val serial = Row("")
+    /** the account's simultaneous connections, when the user knows them (empty: what the provider says, else 1; 0: no limit) */
+    private val conns = Row("", hint = act.getString(R.string.conn_hint))
+    private fun connsRow() = conns.relabel("${s(R.string.link_max_conn)} (${s(R.string.optional)})")
     private val name = Row("")
     private var pending: Playlist? = null
     private var step = 0
@@ -529,7 +532,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         step = XTREAM
         setStep(R.drawable.ic_login, s(R.string.xtream), "", listOf(
             server.relabel(s(R.string.wz_server)), user.relabel(s(R.string.username)), pass.relabel(s(R.string.password)),
-            live.relabel(s(R.string.wz_include_live)), vod.relabel(s(R.string.wz_include_vod)),
+            live.relabel(s(R.string.wz_include_live)), vod.relabel(s(R.string.wz_include_vod)), connsRow(),
         ), nextBack({ load() }, { showType() }))
     }
 
@@ -541,7 +544,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             stLogin.relabel(optional(s(R.string.username))), stPass.relabel(optional(s(R.string.password))),
             deviceId.relabel(optional(s(R.string.device_id))), deviceId2.relabel(optional(s(R.string.device_id) + " 2")),
             serial.relabel(optional(s(R.string.serial_number))),
-            live.relabel(s(R.string.wz_include_live)), vod.relabel(s(R.string.wz_include_vod)),
+            live.relabel(s(R.string.wz_include_live)), vod.relabel(s(R.string.wz_include_vod)), connsRow(),
         ), nextBack({ load() }, { showType() }))
     }
 
@@ -555,6 +558,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             m3uUrl.relabel(s(R.string.wz_enter_url)),
             Row(s(R.string.wz_paste), kind = Row.ACTION, icon = R.drawable.ic_paste) { paste(m3uUrl) },
             m3uFile.relabel(s(R.string.wz_local)),
+            connsRow(),
         ), nextBack({ load() }, { showType() }), focusRow = focusRow)
     }
 
@@ -629,6 +633,8 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
                 else App.db.addPlaylist(guessed, type, url, login, secret, "", opts)
             // the stream format the link asked for is this account's (the panel may narrow it at login)
             xt?.output?.let { App.prefs.setXtFormat(id, it) }
+            // the limit the user typed (0: none); empty, the provider's or one stream
+            if (!jf) conns.value.trim().toIntOrNull()?.takeIf { it >= 0 }?.let { com.thoxy.teluma.data.Connections.setHand(id, it) }
             val pl = App.db.playlists().first { it.id == id }
             App.main.post {
                 pending = pl
@@ -775,7 +781,8 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             }
         }
         App.io.execute {
-            App.db.updatePlaylist(pl0)
+            App.db.setPlaylistUser(pl0)
+            App.db.setEpgAuto(pl0.id, pl0.epgAuto)
             if (vodOnly) App.db.updatePlaylistLogin(pl0.id, pl0.url, pl0.user, pl0.pass, Playlist.OPT_VOD)
             val pl = App.db.playlists().first { it.id == pl0.id }
             App.main.post {

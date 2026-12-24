@@ -13,6 +13,7 @@ class ReorderRow(val key: String, val label: String, val icon: Int = 0, val valu
  * The other keys are those of the guide's reorder mode (its hint, R.string.g_reorder_hint): OK selects or unselects,
  * Left / Right send the selected rows to the top / bottom. [done] gets the new order when the panel closes, only when
  * something moved.
+ * On a touch screen a long press picks a row up and it follows the finger until it is let go.
  * Settings > Playlists > Reorder playlists differs on the reference: the first row is picked up as the list opens
  * ([pickFirst]), rows are [rowDp] high, the frame is lighter ([frame]) and each drop applies the order ([live]).
  */
@@ -63,6 +64,20 @@ fun MainActivity.reorderPanel(title: String, rows: List<ReorderRow>, pickFirst: 
             }
             else -> false
         }
+    }
+    // touch: a long press picks a row up, it follows the finger, lifting it drops it there
+    var dragging: String? = null
+    if (!isTv) list.onLongClick = { i -> work.getOrNull(i)?.let { r -> dragging = r.key; sel.clear(); sel += r.key; list.parent?.requestDisallowInterceptTouchEvent(true); list.invalidate() } }
+    list.touchFilter = touch@{ e ->
+        val key = dragging ?: return@touch false
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_MOVE -> {
+                val to = list.rowAt(e.y); val from = work.indexOfFirst { it.key == key }
+                if (to >= 0 && from >= 0 && to != from) { val r = work.removeAt(from); work.add(to, r); apply(key) }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { dragging = null; sel.clear(); dropped(); list.invalidate() }
+        }
+        true
     }
     panel.onBack = { if (sel.isEmpty()) false else { sel.clear(); dropped(); list.invalidate(); true } }
     panel.onClose = { if (moved) done(work.map { it.key }) }

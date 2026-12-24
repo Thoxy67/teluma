@@ -247,13 +247,21 @@ class SettingsMenu(private val act: MainActivity) {
         listOfNotNull(
             MenuItem(s(R.string.t_enable_playlist), keepOpen = true, switch = active) { setEnabled(pl, !active) },
             MenuItem(s(R.string.wz_name), pl.name, keepOpen = true) {
-                act.editText(s(R.string.wz_name), pl.name) { v -> pl.name = v.ifBlank { pl.name }; App.db.updatePlaylist(pl); act.refreshPanels(); if (active) Repo.reload() }
+                act.editText(s(R.string.wz_name), pl.name) { v -> pl.name = v.ifBlank { pl.name }; userWrite(pl) { act.refreshPanels(); if (active) Repo.reload() } }
             },
             // Teluma addition, linked devices: the account's limit when the provider does not say it (M3U, Stalker; never
             // Jellyfin, which serves as many streams as wanted)
-            App.prefs.plInt(pl.id, "max_conn_user", 0).takeIf { pl.type != Playlist.TYPE_JELLYFIN }?.let { n ->
-                MenuItem(s(R.string.link_max_conn), (if (n > 0) n.toString() else com.thoxy.teluma.data.Connections.limit(pl).takeIf { it > 0 }?.let { "$it" } ?: "0") + "\n" + s(R.string.link_max_conn_sub), keepOpen = true) {
-                    act.editText(s(R.string.link_max_conn), if (n > 0) n.toString() else "") { v -> App.prefs.plPut(pl.id, "max_conn_user", (v.trim().toIntOrNull() ?: 0).coerceIn(0, 99)); com.thoxy.teluma.feature.link.Link.publish(); act.refreshPanels() }
+            if (pl.type == Playlist.TYPE_JELLYFIN) null else com.thoxy.teluma.data.Connections.let { c ->
+                val hand = c.hand(pl)
+                val shown = when {
+                    hand == 0 -> s(R.string.conn_unlimited)
+                    hand != null -> hand.toString()
+                    else -> c.said(pl)?.toString() ?: s(R.string.conn_assumed, com.thoxy.teluma.feature.link.Slots.UNKNOWN)
+                }
+                MenuItem(s(R.string.link_max_conn), shown + "\n" + s(R.string.link_max_conn_sub), keepOpen = true) {
+                    act.editText(s(R.string.link_max_conn), hand?.toString() ?: "", hint = s(R.string.conn_hint)) { v ->
+                        c.setHand(pl.id, v.trim().toIntOrNull()?.takeIf { it >= 0 }); com.thoxy.teluma.feature.link.Link.publish(); act.refreshPanels()
+                    }
                 }
             },
         ) + (if (pl.type != Playlist.TYPE_M3U) emptyList() else listOf(
@@ -567,8 +575,13 @@ class SettingsMenu(private val act: MainActivity) {
         else {
             pl.epg = (if (on) pl.userSources() + u else pl.userSources() - u).joinToString(" ")
             p.epgPool = p.epgPool + u
-            App.db.updatePlaylist(pl)
+            userWrite(pl) { assigned(pl, u, on) }
+            return
         }
+        assigned(pl, u, on)
+    }
+
+    private fun assigned(pl: Playlist, u: String, on: Boolean) {
         act.refreshPanels()
         // the focus follows the source into its section (rows: manage, priority, header, assigned, header, others)
         val fresh = Repo.playlists().firstOrNull { it.id == pl.id } ?: pl
@@ -576,6 +589,17 @@ class SettingsMenu(private val act: MainActivity) {
         act.focusPanelRow(if (on) 3 + nowOn.indexOf(u) else 3 + nowOn.size + 1 + others.indexOf(u))
         // the guide is built again from the sources now assigned
         Repo.syncEpgOnly(fresh)
+    }
+
+    /**
+     * Writes the user's columns of [lists] (name, guide sources) off the UI thread, then runs [then] on it: an update
+     * swapping in a list of 300,000 rows holds the database's one write connection for seconds, the click must not wait.
+     */
+    private fun userWrite(vararg lists: Playlist, then: () -> Unit) {
+        App.io.execute {
+            try { for (pl in lists) App.db.setPlaylistUser(pl) } catch (e: Exception) { android.util.Log.w("Teluma", "playlist ${lists.map { it.id }}: $e") }
+            App.main.post { then() }
+        }
     }
 
     private fun hostOf(u: String) = u.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore(':')
@@ -590,10 +614,11 @@ class SettingsMenu(private val act: MainActivity) {
                 if (own != null) act.toast(s(R.string.t_cannot_delete_default))
                 else act.editText("EPG URL", url) { v ->
                     val nv = v.trim(); if (nv.isEmpty() || nv == url) return@editText
-                    for (pl in Repo.playlists()) if (url in pl.userSources()) { pl.epg = pl.userSources().map { if (it == url) nv else it }.joinToString(" "); App.db.updatePlaylist(pl) }
+                    val changed = Repo.playlists().filter { url in it.userSources() }.onEach { pl -> pl.epg = pl.userSources().map { if (it == url) nv else it }.joinToString(" ") }
                     p.epgPool = p.epgPool.map { if (it == url) nv else it }
                     if (isDefault(url)) { p.setSrcDefault(url, false); p.setSrcDefault(nv, true) }
-                    act.closeTopPanel(); act.refreshPanels()
+                    act.closeTopPanel()
+                    userWrite(*changed.toTypedArray()) { act.refreshPanels() }
                 }
             },
             MenuItem(s(R.string.t_time_offset), (if (off < 0) "-" else "") + "%d:%02d".format(kotlin.math.abs(off) / 60, kotlin.math.abs(off) % 60), keepOpen = true) {
@@ -606,10 +631,8 @@ class SettingsMenu(private val act: MainActivity) {
                     // gone from every playlist; their guides are rebuilt without it (its programmes and logos go)
                     p.epgPool = p.epgPool - url
                     if (isDefault(url)) p.setSrcDefault(url, false)
-                    for (pl in Repo.playlists()) if (url in pl.userSources()) {
-                        pl.epg = (pl.userSources() - url).joinToString(" "); App.db.updatePlaylist(pl); Repo.syncEpgOnly(pl)
-                    }
-                    act.refreshPanels()
+                    val changed = Repo.playlists().filter { url in it.userSources() }.onEach { pl -> pl.epg = (pl.userSources() - url).joinToString(" ") }
+                    userWrite(*changed.toTypedArray()) { changed.forEach { Repo.syncEpgOnly(it) }; act.refreshPanels() }
                 }
             },
         )
@@ -624,7 +647,7 @@ class SettingsMenu(private val act: MainActivity) {
             android.text.format.DateFormat.format("dd/MM/yyyy HH:mm", last).toString())
         fun syncAll(l: List<Playlist>) {
             val pl = l.firstOrNull() ?: run { act.refreshPanels(); return }
-            Repo.syncEpgOnly(pl) { e -> if (e != null) act.toast(e.message ?: ""); syncAll(l.drop(1)) }
+            Repo.syncEpgOnly(pl, force = true) { e -> if (e != null) act.toast(e.message ?: ""); syncAll(l.drop(1)) }
         }
         listOf(
             page(R.string.epg_sources) { manageSources() },
@@ -1135,7 +1158,7 @@ class SettingsMenu(private val act: MainActivity) {
                     App.main.post {
                         cacheSizes = now; act.toast(s(R.string.c_cleared)); act.refreshPanels()
                         // the guide comes back at once; images come back as they are drawn
-                        if (epg) Repo.playlist?.let { pl -> Repo.load(pl.id); Repo.syncEpgOnly(pl) { act.refreshPanels(); measureCache() } }
+                        if (epg) Repo.playlist?.let { pl -> Repo.load(pl.id); Repo.syncEpgOnly(pl, force = true) { act.refreshPanels(); measureCache() } }
                     }
                 }
             }

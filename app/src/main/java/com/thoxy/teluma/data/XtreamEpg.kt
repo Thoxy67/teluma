@@ -12,7 +12,9 @@ object XtreamEpg {
     /** requests to the panel at the same time */
     const val PARALLEL = 4
 
-    private fun ask(src: Source, sid: String, full: Boolean): List<Xtream.Prog>? = try { src.epg(sid, full) } catch (_: java.io.IOException) { null }
+    /** One channel's answer; a timeout is noted in [slow] (a panel that hangs: the fill stops instead of waiting on every channel). */
+    private fun ask(src: Source, sid: String, full: Boolean, slow: java.util.concurrent.atomic.AtomicBoolean): List<Xtream.Prog>? =
+        try { src.epg(sid, full) } catch (_: java.net.SocketTimeoutException) { slow.set(true); null } catch (_: java.io.IOException) { null }
 
     /** One channel's guide from the panel ([full]: every day, else what is on and next); null when the action is unknown. */
     fun interface Source { fun epg(sid: String, full: Boolean): List<Xtream.Prog>? }
@@ -29,20 +31,21 @@ object XtreamEpg {
             if (c.epg.isNotEmpty() && c.epg in xs.filled) continue
             var key = c.epg
             if (key.isEmpty() || !used.add(key)) { key = "x:$sid"; used += key }
-            if (key != c.epg) { c.epg = key; xs.updates[c.id] = key }
+            if (key != c.epg) { c.epg = key; xs.updates[c.key] = key }
             todo += sid to key
             if (todo.size >= MAX_CHANNELS) break
         }
         var full = true
         var count = 0
         var asked = 0
+        val slow = java.util.concurrent.atomic.AtomicBoolean(false)
         // a few channels asked at a time (each answer takes 0.2 to 2 s), their answers then written one after the
         // other on this thread, in the order of [todo]: the same requests decide the same way as one by one
         val pool = java.util.concurrent.Executors.newFixedThreadPool(PARALLEL)
         try {
             var i = 0
             while (i < todo.size) {
-                if (asked >= GIVE_UP_AFTER && count == 0) break
+                if (asked >= GIVE_UP_AFTER && count == 0 || slow.get()) break
                 // the first channel alone: whether the panel has the full table decides how the others are asked;
                 // and never past [GIVE_UP_AFTER] while nothing came, as one by one
                 var n = if (i == 0) 1 else PARALLEL
@@ -50,15 +53,16 @@ object XtreamEpg {
                 n = minOf(n, todo.size - i)
                 val chunk = todo.subList(i, i + n)
                 val mode = full
-                val answers = chunk.map { (sid, _) -> pool.submit(java.util.concurrent.Callable { ask(src, sid, mode) }) }
+                val answers = chunk.map { (sid, _) -> pool.submit(java.util.concurrent.Callable { ask(src, sid, mode, slow) }) }
                 for ((j, item) in chunk.withIndex()) {
                     val (sid, key) = item
                     asked++
                     var list = try { answers[j].get() } catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e }
                     // asked for the full table before a channel of this chunk showed the panel has none: asked as the rest
-                    if (mode && !full) list = ask(src, sid, false)
+                    if (slow.get()) { if (list.isNullOrEmpty()) continue }
+                    else if (mode && !full) list = ask(src, sid, false, slow)
                     // a panel without the full table: what is on and next, for this one and the rest
-                    else if (list == null && full) { full = false; list = ask(src, sid, false) }
+                    else if (list == null && full) { full = false; list = ask(src, sid, false, slow) }
                     if (list.isNullOrEmpty()) continue
                     val seen = HashSet<Long>()
                     for (p in list) {

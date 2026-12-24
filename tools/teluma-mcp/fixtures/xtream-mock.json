@@ -1,0 +1,13 @@
+{
+ "_doc": "the mock provider as an Xtream Codes account (user / pass); its max_connections is mock_provider.py --max-conn",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "xtream",
+   "name": "Mock Xtream",
+   "url": "${MOCK}",
+   "user": "user",
+   "pass": "pass"
+  }
+ ]
+}

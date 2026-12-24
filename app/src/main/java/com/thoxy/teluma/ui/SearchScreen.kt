@@ -326,8 +326,11 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
                 }
                 val byEpg = chans.groupBy { it.epg }
                 val found = LinkedHashMap<Channel, ArrayList<Program>>()
-                for ((key, p) in App.db.searchProgramsWords(pl.id, terms, now - 7 * 86_400_000L, now, limit = 3000, signal = sig)) {
-                    val c = byEpg[key]?.firstOrNull() ?: continue
+                val ms = Epg.maxShift(chans)
+                for ((key, raw) in App.db.searchProgramsWords(pl.id, terms, now - 7 * 86_400_000L - ms, now, limit = 3000, signal = sig)) {
+                    val c = Epg.ownerOf(byEpg[key]) ?: continue
+                    // the times the guide shows, and the hour the archive is asked for
+                    val p = Epg.shifted(raw, c)
                     if (p.stop <= now && !c.hasCatchup && !App.prefs.searchPastNoCatchup) continue
                     // a catch-up channel: past programmes that started inside its archive only
                     if (p.stop <= now && c.hasCatchup && p.start < now - c.catchupDays * 86_400_000L) continue
@@ -381,7 +384,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     private fun openChMenu() {
         val c = shownChannels.getOrNull(results.channels.focus) ?: return
         chMenu.labels = listOf(act.getString(if (c.fav) R.string.g_fav_remove else R.string.g_fav_add), act.getString(R.string.g_external))
-        menuActions = listOf({ Repo.toggleFav(c) }, { Repo.resolve(Repo.liveUrl(c)) { url, _ -> if (url != null) act.openExternal(url, c.name) } })
+        menuActions = listOf({ Repo.toggleFav(c) }, { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c)) })
         val loc = IntArray(2); val base = IntArray(2)
         results.channels.getLocationOnScreen(loc); root.getLocationOnScreen(base)
         // measured on the reference: 7 px right of the focused card, its top 22 px over the card's bottom

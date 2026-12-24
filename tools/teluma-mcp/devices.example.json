@@ -1,0 +1,7 @@
+{
+  "devices": {
+    "tv": {"serial": "192.168.1.20:5555", "package": "com.thoxy.teluma.bridge"},
+    "tablet": {"serial": "0123456789ABCDEF", "package": "com.thoxy.teluma.bridge"},
+    "tv-net": {"addr": "192.168.1.20:8765", "token": "<from: scripts/teluma -d tv net on>"}
+  }
+}

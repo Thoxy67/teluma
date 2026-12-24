@@ -1,0 +1,13 @@
+{
+ "_doc": "50 000 channels: run mock_provider.py --channels 50000 (its guide covers the first 2000)",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "m3u",
+   "name": "Huge",
+   "url": "${MOCK}/playlist.m3u",
+   "vod": false,
+   "timeout": 600000
+  }
+ ]
+}

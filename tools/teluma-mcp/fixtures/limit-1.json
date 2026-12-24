@@ -1,0 +1,14 @@
+{
+ "_doc": "Xtream mock with a connection limit of 1 set by hand: a second stream (multiview, another device) must wait or be refused, never open",
+ "reset": true,
+ "playlists": [
+  {
+   "type": "xtream",
+   "name": "Mock limit 1",
+   "url": "${MOCK}",
+   "user": "user",
+   "pass": "pass",
+   "limit": 1
+  }
+ ]
+}

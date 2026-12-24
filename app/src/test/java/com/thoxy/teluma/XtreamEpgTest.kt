@@ -58,7 +58,7 @@ class XtreamEpgTest {
         assertEquals(listOf("2" to true, "2" to false, "3" to false), asked)
         assertEquals(listOf("m6.fr" to "P2", "x:3" to "P3"), w.rows)
         // the channel without a guide id gets the panel's key, kept for the next updates
-        assertEquals(mapOf(3L to "x:3"), st.updates)
+        assertEquals(mapOf("k3" to "x:3"), st.updates)
     }
 
     @Test fun panelWithoutGuideIsNotAskedForEveryChannel() {
@@ -79,7 +79,7 @@ class XtreamEpgTest {
             if (c.epg.isNotEmpty() && c.epg in xs.filled) continue
             var key = c.epg
             if (key.isEmpty() || !used.add(key)) { key = "x:$sid"; used += key }
-            if (key != c.epg) { c.epg = key; xs.updates[c.id] = key }
+            if (key != c.epg) { c.epg = key; xs.updates[c.key] = key }
             todo += sid to key
             if (todo.size >= XtreamEpg.MAX_CHANNELS) break
         }
@@ -136,5 +136,22 @@ class XtreamEpgTest {
         XtreamEpg.fill({ sid, full -> asked += sid to full; if (full) null else progs(sid, 1) }, chans, Xmltv.State(chans), Rows(), 0, Long.MAX_VALUE, true)
         assertEquals(setOf("1" to true), asked.filter { it.second }.toSet())
         assertEquals(30, asked.count { !it.second })
+    }
+
+    @Test fun timeoutsStopTheFill() {
+        val chans = (1L..100L).map { chan(it, "", "$it") }
+        // a panel that hangs from the start: one channel asked, not the short guide on top, not the next ones
+        val asked = AtomicInteger()
+        val n = XtreamEpg.fill({ _, _ -> asked.incrementAndGet(); throw java.net.SocketTimeoutException("Read timed out") }, chans, Xmltv.State(chans), Rows(), 0, Long.MAX_VALUE, true)
+        assertEquals(0, n); assertEquals(1, asked.get())
+        // a panel that starts hanging after two channels: what came is written, the fill stops with the chunk that timed out
+        val asked2 = AtomicInteger()
+        val w = Rows()
+        val m = XtreamEpg.fill({ sid, _ ->
+            asked2.incrementAndGet()
+            if (sid.toInt() <= 2) progs(sid, 1) else throw java.net.SocketTimeoutException("Read timed out")
+        }, chans, Xmltv.State(chans), w, 0, Long.MAX_VALUE, true)
+        assertEquals(2, m)
+        assertTrue(asked2.get() <= XtreamEpg.PARALLEL + 1)
     }
 }

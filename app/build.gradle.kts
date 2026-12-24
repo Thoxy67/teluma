@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
@@ -22,6 +23,26 @@ val appVersion = "1.2.0"
 val appVersionCode = appVersion.split('.').map { it.toInt() }.let { (major, minor, fixes) ->
     require(minor < 100 && fixes < 100) { "minor and fixes must stay under 100" }
     major * 10_000 + minor * 100 + fixes
+}
+
+// iroh (docs/iroh.md): libteluma_iroh.so, built from native/iroh (Rust) by scripts/build-iroh.sh before the JNI
+// libraries are merged. Gradle property teluma.iroh: "debug" (the default, gradle.properties: debug builds only),
+// "true" (release builds too), "false" (never: no Rust needed). Without the library, Iroh.available is false.
+val iroh = (findProperty("teluma.iroh") as String?)?.trim() ?: "debug"
+require(iroh in setOf("debug", "true", "false")) { "teluma.iroh is debug, true or false, not $iroh" }
+val irohLibs = layout.buildDirectory.dir("iroh-jniLibs")
+val buildIroh = tasks.register<Exec>("buildIroh") {
+    group = "build"
+    description = "Builds libteluma_iroh.so for every ABI (cargo-ndk)"
+    commandLine("bash", rootProject.file("scripts/build-iroh.sh").path)
+    inputs.dir(rootProject.file("native/iroh/src"))
+    inputs.files(rootProject.file("native/iroh/Cargo.toml"), rootProject.file("native/iroh/Cargo.lock"),
+        rootProject.file("native/iroh/rust-toolchain.toml"), rootProject.file("scripts/build-iroh.sh"))
+    outputs.dir(irohLibs)
+}
+tasks.configureEach {
+    if ((iroh == "true" && name.matches(Regex("merge(Debug|Release)JniLibFolders"))) || (iroh == "debug" && name == "mergeDebugJniLibFolders"))
+        dependsOn(buildIroh)
 }
 
 android {
@@ -57,11 +78,21 @@ android {
     }
 
     buildTypes {
+        // -Pteluma.debugIdSuffix=.lab / .bridge: a debug build installed beside the released app (other package, other data),
+        // e.g. for the iroh bench or to drive it through the debug-only bridge (docs/bridge.md)
+        debug { (findProperty("teluma.debugIdSuffix") as String?)?.let { applicationIdSuffix = it } }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    sourceSets {
+        when (iroh) {
+            "true" -> getByName("main").jniLibs.directories.add(irohLibs.get().asFile.path)
+            "debug" -> getByName("debug").jniLibs.directories.add(irohLibs.get().asFile.path)
         }
     }
 
@@ -112,3 +143,31 @@ kotlin {
         freeCompilerArgs.addAll("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
     }
 }
+
+// The control and audit bridge (docs/bridge.md) lives in src/debug only: a release APK must hold none of it. Checked after
+// every assembleRelease (so in CI too): no bridge class or string in the dex files, no bridge asset, no bridge component.
+val releaseApks = layout.buildDirectory.dir("outputs/apk/release")
+val releaseManifests = layout.buildDirectory.dir("intermediates/merged_manifests/release")
+val checkReleaseHasNoBridge by tasks.registering {
+    description = "Fails when a release APK contains anything of the debug-only bridge"
+    val apkDir = releaseApks.map { it.asFile }
+    val manifestDir = releaseManifests.map { it.asFile }
+    doLast {
+        val marks = listOf("com/thoxy/teluma/bridge", "teluma_bridge_", "TelumaBridge", "com.thoxy.teluma.BRIDGE", "bridge/options.json", "NetRecorder", "bridge-crashes", "IrohLab")
+        val apks = apkDir.get().listFiles { f -> f.extension == "apk" }.orEmpty()
+        check(apks.isNotEmpty()) { "no release APK in ${apkDir.get()}" }
+        for (apk in apks) ZipFile(apk).use { z ->
+            for (e in z.entries()) {
+                if (e.name.startsWith("assets/bridge/")) throw GradleException("${apk.name}: bridge asset ${e.name}")
+                if (!e.name.endsWith(".dex") && e.name != "AndroidManifest.xml") continue
+                val text = String(z.getInputStream(e).readBytes(), Charsets.ISO_8859_1)
+                marks.firstOrNull { text.contains(it) }?.let { throw GradleException("${apk.name}: '$it' found in ${e.name}: the bridge leaked into a release build") }
+            }
+        }
+        manifestDir.get().walkTopDown().filter { it.name == "AndroidManifest.xml" }.forEach { m ->
+            if (m.readText().contains(".bridge.")) throw GradleException("$m declares a bridge component")
+        }
+        logger.lifecycle("checkReleaseHasNoBridge: ${apks.size} release APKs clean")
+    }
+}
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(checkReleaseHasNoBridge) }

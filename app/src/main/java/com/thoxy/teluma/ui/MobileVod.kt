@@ -414,7 +414,7 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
 
     protected fun externalButton(url: String?) {
         url ?: return
-        button(act.getString(R.string.v_external), R.drawable.ic_external) { Repo.resolve(url) { r, _ -> if (r != null) act.openExternal(r, name) } }
+        button(act.getString(R.string.v_external), R.drawable.ic_external) { act.openExternalGated(url, name, Repo.playlistOf(vod), vod = true) }
     }
 
     protected fun historyButton(kind: Int) {
@@ -473,7 +473,7 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
         val url = vod.url ?: return
         VodHistory.add(Vod.MOVIE, vod.key)
         act.play(Playing(Playing.VOD, vod.name, url, resumeKey = vod.key, img = vod.img, subtitle = vod.year, startMs = at,
-            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId),
+            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId), pl = vod.pl.takeIf { it != 0L },
             about = listOf(meta.text, plot.text.takeIf { plot.visibility == View.VISIBLE }, credits.text.takeIf { credits.visibility == View.VISIBLE })
                 .filter { !it.isNullOrBlank() }.joinToString("\n\n").ifBlank { null }))
         act.push(act.player())
@@ -565,7 +565,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
             MenuItem(act.getString(R.string.v_watch_start), icon = R.drawable.ic_start) { go(e, 0) },
             // the player for this play only (the long press of Watch on the page)
             MenuItem(act.getString(R.string.player_engine), icon = R.drawable.ic_tv) { act.pickEngine { go(e, p?.pos ?: 0) } },
-            MenuItem(act.getString(R.string.v_external), icon = R.drawable.ic_external) { Repo.resolve(e.url) { r, _ -> if (r != null) act.openExternal(r, name) } },
+            MenuItem(act.getString(R.string.v_external), icon = R.drawable.ic_external) { act.openExternalGated(e.url, name, Repo.playlistOf(vod), vod = true) },
         )).show()
     }
 
@@ -588,7 +588,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
         subtitle = name + " · " + act.getString(R.string.season_episode, e.season, e.num), startMs = at,
         next = if (App.prefs.vodNextEpisode) ({ nextOf(e)?.let { playing(it, 0) } }) else null,
         prev = { all.let { l -> l.getOrNull(l.indexOf(e) - 1) }?.let { playing(it, 0) } },
-        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId),
+        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId), pl = vod.pl.takeIf { it != 0L },
         // the touch player lists the season under the video: an episode picked there resumes as from this page
         episodes = { data[e.season].orEmpty().map { o -> playing(o, progress[o.key]?.takeIf { it.resumable && App.prefs.vodResume }?.pos ?: 0) } },
     )

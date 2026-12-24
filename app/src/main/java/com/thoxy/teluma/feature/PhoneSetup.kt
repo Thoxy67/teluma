@@ -677,7 +677,7 @@ object PhoneSetup {
                 val pl = c!!.tmp
                 pl.name = s.name.ifBlank { pl.name }
                 if (s.type == Playlist.TYPE_M3U) pl.epg = PhoneSources.mergeEpg(pl.epg, s.epg)
-                App.db.updatePlaylist(pl)
+                App.db.setPlaylistUser(pl)
                 ids[s.ref] = pl.id; added += pl
             } else {
                 ids[s.ref] = old.id
@@ -695,7 +695,7 @@ object PhoneSetup {
                 }
                 val fresh = App.db.playlists().first { it.id == old.id }
                 fresh.name = s.name.ifBlank { old.name }; fresh.epg = s.epg
-                App.db.updatePlaylist(fresh)
+                App.db.setPlaylistUser(fresh)
                 if (c != null) syncNow(fresh)?.let { e -> errors += s.ref to (e.message ?: t(R.string.wz_failed_sub)) }
             }
         }

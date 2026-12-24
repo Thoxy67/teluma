@@ -127,7 +127,7 @@ fun MainActivity.castMenuTo(peer: Link.Peer) {
 object RemoteMode {
     @Volatile var target: String? = null
     val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
-    fun set(id: String?) { target = id; listeners.forEach { it() } }
+    fun set(id: String?) { target = id; RemoteModeStore.save(id); listeners.forEach { it() } }
 }
 
 /** where [p] starts: a film's resume point, a catch-up's moment in its programme, 0 for a channel */

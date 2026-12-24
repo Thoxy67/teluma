@@ -31,6 +31,18 @@ object Retry {
     fun delayMs(httpCode: Int, attempt: Int): Long =
         if (busy(httpCode)) BUSY_MS[(attempt - 1).coerceIn(0, BUSY_MS.size - 1)] else DEFAULT_MS
 
+    /** the waits before the attempts after a refusal of a stream that had just opened ([zapRefusal]) */
+    val ZAP_MS = longArrayOf(1_500, 3_000)
+
+    /**
+     * A refusal (403 and the "busy" answers) of a live stream that has just been opened ([sinceOpenMs]) and shown no
+     * picture, on an account of one or two streams ([scarce]): what a panel says while it still counts the stream just
+     * left (it closes on its side a moment after the device did). The first [ZAP_MS] attempts ask again soon, in the
+     * same format; after them it is an ordinary error.
+     */
+    fun zapRefusal(scarce: Boolean, httpCode: Int, attempt: Int, pictured: Boolean, sinceOpenMs: Long): Boolean =
+        scarce && !pictured && (httpCode == 403 || busy(httpCode)) && attempt in 1..ZAP_MS.size && sinceOpenMs < 15_000
+
     /** a film, an episode or a catch-up that failed mid-way is opened again this many times, where it was */
     const val VOD_ATTEMPTS = 3
     private val VOD_MS = longArrayOf(2_000, 5_000, 10_000)

@@ -60,7 +60,8 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         fun send(method: String, url: String, headers: Map<String, String>, body: String?): Reply
     }
 
-    class Reply(val code: Int, val body: String)
+    /** [location]: where a redirect (3xx) points, as the server wrote it. */
+    class Reply(val code: Int, val body: String, val location: String? = null)
 
     class Failure(val code: Int, val status: Int = 0, detail: String? = null) : IOException(detail ?: "Jellyfin error $code ($status)") {
         companion object {
@@ -81,6 +82,8 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
             c.connectTimeout = 8000
             c.readTimeout = 20000
             c.requestMethod = method
+            // redirects are followed by [Jellyfin.send]: the platform's would not go from http to https
+            c.instanceFollowRedirects = false
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             try {
                 if (body != null) {
@@ -93,7 +96,7 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
                 }
                 val code = c.responseCode
                 val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-                return Reply(code, text)
+                return Reply(code, text, if (code in 300..399) c.getHeaderField("Location") else null)
             } finally { c.disconnect() }
         }
     }
@@ -106,17 +109,39 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         return mapOf("Authorization" to a, "X-Emby-Authorization" to a, "Accept" to "application/json")
     }
 
+    /**
+     * One request, its redirects followed (at most 5, GET only: a reverse proxy sending http to https; a POST is not
+     * sent again as something else). The sign-in headers go on only on the same server. Returns the answer and the
+     * address it came from.
+     */
+    private fun send(method: String, url0: String, headers0: Map<String, String>, body: String?): Pair<Reply, String> {
+        var url = url0; var headers = headers0
+        var r = http.send(method, url, headers, body)
+        var hops = 0
+        while (r.code in 300..399 && method == "GET" && hops++ < 5) {
+            val next = try { URL(URL(url), r.location ?: break).toString() } catch (_: Exception) { break }
+            headers = com.thoxy.teluma.util.Http.keptAcross(url, next, headers) ?: headers
+            url = next
+            r = http.send(method, url, headers, body)
+        }
+        return r to url
+    }
+
     /** One API call; on 401 a password account signs in again once and the call is made again. */
-    private fun call(method: String, path: String, body: Any? = null, again: Boolean = true, anonymous: Boolean = false): Any? {
+    private fun call(method: String, path: String, body: Any? = null, again: Boolean = true, anonymous: Boolean = false): Any? =
+        callAt(method, path, body, again, anonymous).first
+
+    /** [call], with the address the answer came from (after redirects). */
+    private fun callAt(method: String, path: String, body: Any? = null, again: Boolean = true, anonymous: Boolean = false): Pair<Any?, String> {
         val acc = account
-        val r = http.send(method, server + path, headers(if (anonymous) "" else acc.token), body?.let { Json.write(it).toString() })
+        val (r, at) = send(method, server + path, headers(if (anonymous) "" else acc.token), body?.let { Json.write(it).toString() })
         if (r.code == 401) {
-            if (again && acc.withPassword && acc.signedIn) { renew(acc.token); return call(method, path, body, false) }
+            if (again && acc.withPassword && acc.signedIn) { renew(acc.token); return callAt(method, path, body, false) }
             throw Failure(Failure.AUTH, 401)
         }
         if (r.code !in 200..299) throw Failure(Failure.HTTP, r.code)
-        if (r.body.isBlank()) return null
-        return try { Json.parse(r.body) } catch (_: IllegalArgumentException) { throw Failure(Failure.RESPONSE, r.code) }
+        if (r.body.isBlank()) return null to at
+        return try { Json.parse(r.body) to at } catch (_: IllegalArgumentException) { throw Failure(Failure.RESPONSE, r.code) }
     }
 
     @Synchronized private fun renew(stale: String) {
@@ -130,10 +155,19 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
     // ---- sign in
 
     /** The server's name and id (GET /System/Info/Public, no sign-in needed). */
-    fun info(): Pair<String, String> {
-        val m = call("GET", "/System/Info/Public", again = false, anonymous = true).obj() ?: throw Failure(Failure.RESPONSE)
+    fun info(): Pair<String, String> = serverInfo().let { it.second to it.third }
+
+    /**
+     * [info] with the server's base address as it answered: the address asked, or where it was redirected to (a server
+     * typed as http that a proxy sends to https): the one to keep.
+     */
+    fun serverInfo(): Triple<String, String, String> {
+        val path = "/System/Info/Public"
+        val (v, at) = callAt("GET", path, again = false, anonymous = true)
+        val m = v.obj() ?: throw Failure(Failure.RESPONSE)
         if (m["Id"] == null && m["ServerName"] == null) throw Failure(Failure.RESPONSE)
-        return m.str("ServerName").ifEmpty { "Jellyfin" } to m.str("Id")
+        val base = at.substringBefore('?').takeIf { it.endsWith(path, true) }?.dropLast(path.length)?.trimEnd('/') ?: server
+        return Triple(base, m.str("ServerName").ifEmpty { "Jellyfin" }, m.str("Id"))
     }
 
     /** Signs in with a user name and password; the account keeps this object's device id and server. */
@@ -381,7 +415,10 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
             if ("://" !in u) u = "http://$u"
             val host = u.substringAfter("://").substringBefore('/')
             val hasPort = Regex(":\\d+$").containsMatchIn(host) && !host.endsWith("]")
-            return if (hasPort || u.startsWith("https://", true)) listOf(u) else listOf("$u:8096", u)
+            if (u.startsWith("https://", true) || "://" in input.trim()) return if (hasPort || u.startsWith("https://", true)) listOf(u) else listOf("$u:8096", u)
+            // no scheme typed: http first (a server at home), https last (a server behind a proxy that only takes https)
+            val https = "https://" + u.removePrefix("http://")
+            return if (hasPort) listOf(u, https) else listOf("$u:8096", u, https)
         }
 
         /**

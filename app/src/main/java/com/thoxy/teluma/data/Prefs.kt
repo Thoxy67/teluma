@@ -9,6 +9,40 @@ class Prefs(ctx: Context) {
     private fun bool(k: String, d: Boolean) = p.getBoolean(k, d)
     private fun put(k: String, v: Boolean) = p.edit().putBoolean(k, v).apply()
 
+    init { migrateLimits(p) }
+
+    companion object {
+        /**
+         * 1.3: a connection limit set by hand was `max_conn_user` with 0 for "none set"; it is `conn_user` now, where 0
+         * is "no limit" (chosen by the user) and none set is -1 / absent. What a provider said (`max_conn`) was 0 when it
+         * said nothing: removed, it is "not known" now. Done once.
+         */
+        /**
+         * [key] is a setting of playlist [id]: "<key>_<id>" (the exact id after the last "_": "ua_12" is not playlist 2's)
+         * or "fmt_<id>_<channel>". The guide validators ("cg_<hash>_<length>") end with a length, not an id: never.
+         */
+        fun belongsTo(key: String, id: Long): Boolean {
+            if (key.startsWith("cg_") || key.startsWith("ap_") || key.startsWith("src_")) return false
+            if (key.startsWith("fmt_${id}_")) return true
+            if (key.startsWith("fmt_")) return false
+            val i = key.lastIndexOf('_')
+            return i > 0 && key.substring(i + 1) == id.toString()
+        }
+
+        internal fun migrateLimits(p: android.content.SharedPreferences) {
+            if (p.getBoolean("conn_v2", false)) return
+            val e = p.edit()
+            for ((k, v) in p.all) {
+                if (k.startsWith("max_conn_user_")) {
+                    val n = (v as? Int) ?: 0
+                    if (n > 0) e.putInt("conn_user_" + k.removePrefix("max_conn_user_"), n)
+                    e.remove(k)
+                } else if (k.startsWith("max_conn_") && ((v as? Int) ?: 0) <= 0) e.remove(k)
+            }
+            e.putBoolean("conn_v2", true).apply()
+        }
+    }
+
     var playlistId: Long
         get() = p.getLong("playlist", -1)
         set(v) = p.edit().putLong("playlist", v).apply()
@@ -212,6 +246,21 @@ class Prefs(ctx: Context) {
     var defaultSources: List<String>
         get() = str("def_sources").split('\n').filter { it.isNotBlank() }
         set(v) = put("def_sources", v.joinToString("\n"))
+
+    /** the last playlist id given ([Db.addPlaylist]): ids are never given twice */
+    var plSeq: Long
+        get() = p.getLong("pl_seq", 0L)
+        set(v) = p.edit().putLong("pl_seq", v).apply()
+
+    /** Every setting of a deleted playlist ("<key>_<id>", "fmt_<id>_<channel>"), and its place in the lists of playlists. */
+    fun forgetPlaylist(id: Long) {
+        val e = p.edit()
+        for (k in p.all.keys) if (belongsTo(k, id)) e.remove(k)
+        e.putString("pl_order", playlistOrder.filter { it != id }.joinToString(","))
+        e.putString("pl_folded", foldedPlaylists.filter { it != id }.joinToString(","))
+        e.putString("pl_enabled", enabledPlaylists.filter { it != id }.joinToString(","))
+        e.apply()
+    }
 
     // ---- per-playlist values ("<key>_<playlist id>")
     fun plInt(id: Long, k: String, d: Int) = p.getInt("${k}_$id", d)

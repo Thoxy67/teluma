@@ -4,6 +4,8 @@ import com.thoxy.teluma.R
 import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.feature.link.LinkLan
 import com.thoxy.teluma.feature.link.Party
+import com.thoxy.teluma.feature.link.Right
+import com.thoxy.teluma.feature.link.Choice
 import com.thoxy.teluma.player.Playing
 import com.thoxy.teluma.util.LocalNet
 
@@ -35,25 +37,47 @@ class LinkSettings(private val act: MainActivity) {
             MenuItem(s(R.string.link_this_name), Link.deviceName, keepOpen = true) {
                 act.editText(s(R.string.link_this_name), Link.deviceName) { v -> if (v.isNotBlank()) Link.deviceName = v; act.refreshPanels() }
             },
-            MenuItem(s(R.string.link_relays, Link.relays), info = true),
+            MenuItem(s(R.string.link_relays_ok, Link.relays, Link.relaysTotal), s(R.string.link_relay_list_sub), keepOpen = true) {
+                act.editText(s(R.string.link_relay_list), Link.relayList.ifBlank { com.thoxy.teluma.feature.link.Nostr.PUBLIC.joinToString("\n") }) { v ->
+                    // the default list typed back as it was: nothing set by hand
+                    Link.relayList = if (com.thoxy.teluma.feature.link.Nostr.list(v) == com.thoxy.teluma.feature.link.Nostr.PUBLIC) "" else com.thoxy.teluma.feature.link.Nostr.list(v).joinToString("\n")
+                    act.refreshPanels()
+                }
+            },
             // a device watching through this one's relay may change its channel (it changes here, all its viewers follow)
+            // phones and tablets: what happens at start when a TV of the group plays
+            if (act.isTv) null else MenuItem(s(R.string.remote_launch), s(listOf(R.string.remote_launch_ask, R.string.remote_launch_open, R.string.remote_launch_none)[remoteOnLaunch.coerceIn(0, 2)]), keepOpen = true) {
+                remoteOnLaunch = (remoteOnLaunch + 1) % 3; act.refreshPanels()
+            },
             MenuItem(s(R.string.link_allow_zap), keepOpen = true, switch = com.thoxy.teluma.App.prefs.b("link_allow_zap", true)) {
                 com.thoxy.teluma.App.prefs.setB("link_allow_zap", !com.thoxy.teluma.App.prefs.b("link_allow_zap", true)); act.refreshPanels()
             },
             MenuItem(s(R.string.party_title), Party.display(), icon = R.drawable.ic_party, keepOpen = true) { act.partyMenu() },
+            MenuItem(s(R.string.link_priorities), s(R.string.link_priorities_sub), keepOpen = true) { act.priorities() },
             if (!lanOk) MenuItem(s(R.string.link_allow_lan), s(R.string.link_lan_off), keepOpen = true) { withLan { act.refreshPanels() } } else null,
             MenuItem(s(R.string.link_devices), enabled = false, header = true),
         ) + (if (peers.isEmpty()) listOf(MenuItem(s(R.string.link_no_devices), enabled = false)) else peers.map { peer ->
                 if (peer.online) MenuItem(peer.name.ifBlank { "?" }, status(peer), icon = if (peer.tv) R.drawable.ic_tv else R.drawable.ic_remote, keepOpen = true) { act.deviceActions(peer) }
-                else MenuItem(peer.name.ifBlank { "?" }, status(peer), info = true)
+                else MenuItem(peer.name.ifBlank { "?" }, status(peer), keepOpen = true) { act.rightsPage(peer.id) }
             }) +
+            // devices decided about that are not heard now (the page of each: its rights, Forget)
+            com.thoxy.teluma.feature.link.Link.rights.all().filter { !Link.peers.containsKey(it.id) }.map { e ->
+                MenuItem(e.alias.ifBlank { e.name }.ifBlank { "?" }, s(R.string.link_offline), keepOpen = true) { act.rightsPage(e.id) }
+            } +
             listOf(MenuItem(s(R.string.link_leave), keepOpen = true) { act.confirm(s(R.string.link_leave_q), null, s(R.string.link_leave)) { Link.leave(); act.refreshPanels() } })
     }
 
+    /** A device of the group that is away: forgotten, it no longer keeps this one from playing while the group cannot be reached. */
+    private fun forget(peer: Link.Peer) = act.confirm(s(R.string.link_forget_q, peer.name.ifBlank { "?" }), s(R.string.link_forget_msg), s(R.string.link_forget)) {
+        Link.forgetDevice(peer.id); act.refreshPanels()
+    }
+
     private fun status(p: Link.Peer): String {
+        if (Link.rights.entry(p.id)?.state == com.thoxy.teluma.feature.link.LinkRights.State.PENDING) return s(R.string.link_state_pending)
         if (!p.online) return s(R.string.link_offline)
         val where = s(if (p.onLan) R.string.link_home else R.string.link_away)
-        val what = p.holds.firstOrNull()?.title?.ifBlank { null }
+        // what it plays: seen with the right to take it over
+        val what = p.holds.firstOrNull()?.title?.ifBlank { null }?.takeIf { Link.mayDo(p, com.thoxy.teluma.feature.link.Right.TAKE) == com.thoxy.teluma.feature.link.Choice.ALLOW }
         val via = p.via?.let { Link.peers[it]?.name }
         return when {
             what != null && via != null -> where + " · " + s(R.string.link_watching_via, what, via)
@@ -136,39 +160,58 @@ fun MainActivity.linkChoice(p: Playing, pl: com.thoxy.teluma.data.Playlist, retr
     // this device's own recordings and multiview screens hold them all
     if (holders.isEmpty()) { toast(com.thoxy.teluma.data.Connections.refusal(Link.limitOf(acct, pl))); return }
     val items = ArrayList<MenuItem>()
+    // a TV of the group plays it: this phone or tablet may be wanted as its remote, not as a second screen
+    if (!isTv) for (peer in holders.filter { it.tv }) items += MenuItem(getString(R.string.link_use_as_remote, peer.name), icon = R.drawable.ic_remote) {
+        RemoteMode.set(peer.id); push(RemoteScreen(this, peer.id))
+    }
+    var first = -1
     for (peer in holders) {
         val h = peer.holds.firstOrNull { it.acct == acct } ?: continue
-        items += MenuItem(getString(R.string.link_peer_watching, peer.name, h.title), getString(if (peer.onLan) R.string.link_home else R.string.link_away), info = true)
+        val sees = Link.mayDo(peer, Right.TAKE) == Choice.ALLOW
+        // a device above that one in the group's priorities: taking over is the choice offered first
+        val above = com.thoxy.teluma.feature.link.Prio.above(Link.myRank(), Link.rankOf(peer.id)) == true
+        items += MenuItem(if (sees) getString(R.string.link_peer_watching, peer.name, h.title) else getString(R.string.link_holds_stream, peer.name),
+            getString(if (peer.onLan) R.string.link_home else R.string.link_away), info = true)
         val ch = h.ch
-        if (peer.onLan && ch != null && Link.relayable(h)) items += MenuItem(getString(R.string.link_watch_same, h.title, peer.name), icon = R.drawable.ic_live) {
-            Link.askRelay(peer, acct, ch) { url ->
+        val take = MenuItem(getString(R.string.link_take_over, peer.name), when (com.thoxy.teluma.feature.link.Prio.above(Link.myRank(), Link.rankOf(peer.id))) {
+            true -> getString(R.string.link_prio_yours)
+            false -> getString(R.string.link_prio_theirs, peer.name)
+            null -> getString(R.string.link_take_over_sub, p.channel?.name ?: p.title, peer.name)
+        }, icon = R.drawable.ic_login) {
+            needRight(peer, Right.TAKE) {
+                Link.takeOver(peer, acct) { ok ->
+                    // its stream let go: this one asks for its place again, like any other. No answer: nothing opens (the
+                    // stream may still play there; a device that is gone stops counting after a moment)
+                    // the provider is given a moment to close the stream let go there: a panel counts it a little longer
+                    if (ok) com.thoxy.teluma.App.main.postDelayed({ retry() }, TAKEOVER_SETTLE_MS) else toast(getString(R.string.link_no_answer, peer.name))
+                }
+            }
+        }
+        if (above) { if (first < 0) first = items.size; items += take }
+        val shown = if (sees) h.title else p.channel?.name ?: p.title
+        if (peer.onLan && ch != null && Link.relayable(h) && Link.mayDo(peer, Right.RELAY) != Choice.REFUSE) items += MenuItem(getString(R.string.link_watch_same, shown, peer.name), icon = R.drawable.ic_live) {
+            needRight(peer, Right.RELAY) { Link.askRelay(peer, acct, ch) { url ->
                 if (url == null) { toast(getString(R.string.link_relay_failed, peer.name)); return@askRelay }
                 // the channel of this device's own list (the same playlist: the same key), for its guide and its name
                 val local = com.thoxy.teluma.data.Repo.channel(pl.id, ch)
                 play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = if (h.vod) null else local, group = p.group, via = peer.name))
                 if (top !is PlayerScreen && top !is MobilePlayerScreen && isTv) push(player())
-            }
+            } }
         }
-        items += MenuItem(getString(R.string.link_take_over, peer.name), getString(R.string.link_take_over_sub, p.channel?.name ?: p.title, peer.name), icon = R.drawable.ic_login) {
-            Link.takeOver(peer, acct) { ok ->
-                // its stream let go: this one asks for its place again, like any other. No answer: nothing opens (the
-                // stream may still play there; a device that is gone stops counting after a moment)
-                // the provider is given a moment to close the stream let go there: a panel counts it a little longer
-                if (ok) com.thoxy.teluma.App.main.postDelayed({ retry() }, TAKEOVER_SETTLE_MS) else toast(getString(R.string.link_no_answer, peer.name))
-            }
-        }
+        // below it: only asked (its user says yes or no there); refused for good: not offered
+        if (!above && Link.mayDo(peer, Right.TAKE) != Choice.REFUSE) items += take
     }
     items += MenuItem(getString(android.R.string.cancel)) {}
     // one choice at a time: a second play asked meanwhile (the last channel starting with the app) replaces the first
     linkGatePanel?.close()
-    linkGatePanel = SidePanel(this, getString(R.string.link_limit_title), items).also { it.show() }
+    linkGatePanel = SidePanel(this, getString(R.string.link_limit_title), items, initial = first).also { it.show() }
 }
 
 /** Wires the linked devices to this activity: what happens when the group speaks, and starts it. */
 fun MainActivity.linkStart() {
     // said in a dialog, not a toast: on a TV the stream stopping must come with who took it
     Link.owner = this
-    Link.onUnreachable = { toast(getString(R.string.link_unreachable)) }
+    Link.onUnreachable = { toast(getString(R.string.link_unreachable) + "\n" + unreachableWhy()) }
     Link.onRelayEnded = { name -> relayGone(name) }
     // this device's stream moves to another device (chosen as the relay): it stops here and follows that one
     Link.onRelayHandOver = { stopPlayback() }
@@ -189,6 +232,8 @@ fun MainActivity.linkStart() {
             onCancel = { answer(false) }, negative = getString(R.string.link_refuse)) { answer(true) }
     }
     Link.onRemoteText = { t -> (currentFocus as? android.widget.EditText)?.let { f -> f.text.insert(f.selectionStart.coerceAtLeast(0), t) } }
+    // what the others may do here: new devices, requests (see LinkRightsUi.kt)
+    linkRightsStart()
     // the group through the Internet at once; its local network side once Android 17 allows it (LinkLan checks)
     if (Link.enabled) { Link.start(); LocalNet.ensure(this, null) { LinkLan.start(); LinkLan.announce() } }
     partyStart()
@@ -205,6 +250,7 @@ fun MainActivity.linkStop() {
     Link.onUnreachable = null; Link.onRelayEnded = null; Link.onRelayFollow = null; LinkLan.onJoinAsk = null
     Link.onRelayHandOver = null; Link.onBecomeRelay = null
     Link.onRemoteKey = null; Link.onRemoteText = null; LinkLan.qrTexts = null; Link.onPlaylistsAsk = null; Link.onCast = null
+    linkRightsStop()
     partyStop()
 }
 
@@ -295,13 +341,21 @@ fun MainActivity.openRemote() {
 /** What can be done with a device of the group: its remote (a TV, from a phone or tablet), its playlists. */
 fun MainActivity.deviceActions(peer: Link.Peer) {
     val items = ArrayList<MenuItem>()
-    if (peer.tv && !isTv) items += MenuItem(getString(R.string.remote_title), icon = R.drawable.ic_remote) { push(RemoteScreen(this, peer.id)) }
-    peer.holds.firstOrNull { Link.relayable(it) }?.takeIf { peer.onLan }?.let { h -> items += MenuItem(getString(R.string.watch_what), h.title, icon = if (h.vod) R.drawable.ic_movie else R.drawable.ic_live) { watchThrough(peer, h) } }
-    if (!isTv && playing != null) items += MenuItem(getString(R.string.cast_title), icon = R.drawable.ic_cast) {
-        // straight to this device
-        castMenuTo(peer)
+    fun allowed(r: Right) = Link.mayDo(peer, r) != Choice.REFUSE
+    if (peer.tv && !isTv && allowed(Right.REMOTE)) items += MenuItem(getString(R.string.remote_title), icon = R.drawable.ic_remote) { needRight(peer, Right.REMOTE) { push(RemoteScreen(this, peer.id)) } }
+    peer.holds.firstOrNull { Link.relayable(it) }?.takeIf { peer.onLan && allowed(Right.RELAY) }?.let { h ->
+        val title = if (Link.mayDo(peer, Right.TAKE) == Choice.ALLOW) h.title else null
+        items += MenuItem(getString(R.string.watch_what), title, icon = if (h.vod) R.drawable.ic_movie else R.drawable.ic_live) { needRight(peer, Right.RELAY) { watchThrough(peer, h) } }
     }
-    items += MenuItem(getString(R.string.link_pl_import_from, peer.name), icon = R.drawable.ic_playlist_add) { importPlaylists(peer) }
+    if (!isTv && playing != null && allowed(Right.REMOTE)) items += MenuItem(getString(R.string.cast_title), icon = R.drawable.ic_cast) {
+        // straight to this device
+        needRight(peer, Right.REMOTE) { castMenuTo(peer) }
+    }
+    if (allowed(Right.RELAY)) items += MenuItem(getString(R.string.link_pl_import_from, peer.name), icon = R.drawable.ic_playlist_add) { needRight(peer, Right.RELAY) { importPlaylists(peer) } }
+    items += MenuItem(getString(R.string.link_rights), icon = R.drawable.ic_login) { rightsPage(peer.id) }
+    items += MenuItem(getString(R.string.link_forget), icon = R.drawable.ic_delete) {
+        confirm(getString(R.string.link_forget_q, peer.name.ifBlank { "?" }), getString(R.string.link_forget_msg), getString(R.string.link_forget)) { Link.forgetDevice(peer.id); refreshPanels() }
+    }
     SidePanel(this, peer.name.ifBlank { "?" }, items).show()
 }
 
@@ -324,7 +378,8 @@ fun MainActivity.importPlaylists(peer: Link.Peer) {
         if (list == null) { toast(getString(R.string.link_pl_refused, peer.name)); return@askPlaylists }
         if (list.isEmpty()) { toast(getString(R.string.link_pl_none, peer.name)); return@askPlaylists }
         val have = com.thoxy.teluma.App.db.playlists()
-        fun here(x: Link.Shared) = have.any { it.type == x.type && it.url.trimEnd('/') == x.url.trimEnd('/') && it.user == x.user }
+        // the same account whatever its form (another server name, an M3U link of an Xtream account, case, a final /)
+        fun here(x: Link.Shared) = have.any { Link.sameSource(it.type, it.url, it.user, it.pass, x.type, x.url, x.user, x.pass) }
         val fresh = list.filter { !here(it) }
         fun kind(x: Link.Shared) = com.thoxy.teluma.feature.PhoneSources.typeName(x.type).replaceFirstChar { it.uppercase() } + " · " +
             x.url.substringAfter("://").substringBefore('/').substringAfter('@')
@@ -351,6 +406,8 @@ private fun MainActivity.addShared(list: List<Link.Shared>) {
         toast(getString(R.string.link_pl_importing, x.name))
         app.io.execute {
             val id = app.db.addPlaylist(x.name, x.type, x.url, x.user, x.pass, x.epg, x.opts)
+            // what makes it play there (its user agent, the limit set by hand...), before its first download
+            for ((k, v) in x.prefs) app.prefs.plPut(id, k, v)
             val pl = app.db.playlists().first { it.id == id }
             app.main.post {
                 com.thoxy.teluma.data.Repo.sync(pl, epg = false) { e ->
@@ -456,4 +513,52 @@ fun MainActivity.chooseRelay() {
             toast(getString(R.string.relay_moving, ch.name))
         }
     }).show()
+}
+
+/**
+ * "Open in an external player" from a menu: the stream takes its place among its account's streams first, like the
+ * player's ([Link.acquire]; the player of this device lets its own go), and keeps it while the other app plays
+ * ([Link.handOverExternal]). [pl] the playlist it comes from (null: none known, a file, Jellyfin: no place taken). A
+ * portal's address is asked for only once the place is given.
+ */
+fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.teluma.data.Playlist?, vod: Boolean = false) {
+    val repo = com.thoxy.teluma.data.Repo
+    val open = {
+        repo.resolve(url, 0, pl) { r, _ ->
+            if (r == null) { Link.release(Link.PLAYER); return@resolve }
+            if (openExternal(r, title)) Link.handOverExternal() else Link.release(Link.PLAYER)
+        }
+    }
+    if (pl == null || pl.isJellyfin) { repo.resolve(url, 0, pl) { r, _ -> if (r != null) openExternal(r, title) }; return }
+    stopPlayback()
+    fun go() {
+        Link.acquire(Link.PLAYER, pl, null, title, vod, lost = {}) { g ->
+            when (g) {
+                Link.Grant.OK -> open()
+                Link.Grant.FULL -> linkChoice(Playing(if (vod) Playing.VOD else Playing.LIVE, title, url, pl = pl.id), pl) { go() }
+                Link.Grant.UNREACHABLE -> toast(getString(R.string.link_unreachable))
+            }
+        }
+    }
+    go()
+}
+
+/** Why the linked devices cannot be reached, as far as this device can tell: the relays that answer, or no way at all. */
+fun MainActivity.unreachableWhy(): String {
+    val (ok, of) = Link.whyUnreachable() ?: (Link.relays to Link.relaysTotal)
+    return if (ok == 0) getString(R.string.link_why_no_relay) else getString(R.string.link_why_relays, ok, of, Link.relaysNeeded)
+}
+
+/**
+ * [p] cannot have its place: the group cannot be reached. Says why, and offers "Play anyway" (one stream, on this
+ * device's own count) only when no device of the group is known to watch this account; otherwise the stream stays
+ * refused (the provider's limit is not gone over on a guess).
+ */
+fun MainActivity.linkUnreachableChoice(p: Playing, pl: com.thoxy.teluma.data.Playlist, anyway: () -> Unit) {
+    val items = ArrayList<MenuItem>()
+    items += MenuItem(unreachableWhy(), info = true)
+    if (Link.holders(Link.acct(pl)).isEmpty()) items += MenuItem(getString(R.string.link_play_anyway), getString(R.string.link_play_anyway_sub), icon = R.drawable.ic_play_arrow) { anyway() }
+    items += MenuItem(getString(android.R.string.cancel)) {}
+    linkGatePanel?.close()
+    linkGatePanel = SidePanel(this, getString(R.string.link_unreachable_title), items).also { it.show() }
 }

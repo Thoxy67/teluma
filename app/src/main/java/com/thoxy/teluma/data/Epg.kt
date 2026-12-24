@@ -11,8 +11,14 @@ import com.thoxy.teluma.App
  * description pages), for the few channels that need them.
  */
 object Epg {
-    /** programmes of a channel between [from] and [to] (those that overlap it) */
-    private class Win(val from: Long, val to: Long, val list: List<Program>)
+    /**
+     * Programmes of a channel between [from] and [to] (those that overlap it). [prev] is the window loaded before for
+     * the same channel: two readers at distant moments (the phone's grid on another day, the mini player on now)
+     * would otherwise reload each other's window for ever.
+     */
+    private class Win(val from: Long, val to: Long, val list: List<Program>, val prev: Win? = null) {
+        fun serves(at: Long) = covers(from, to, at)
+    }
 
     private val cache = object : LinkedHashMap<String, Win>(512, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Win>?) = size > MAX_CHANNELS
@@ -31,11 +37,17 @@ object Epg {
     private const val MARGIN_PAST = 2 * H
     private const val MARGIN_AHEAD = 6 * H
     private const val SEP = '\u0000'
-    /** key -> window wanted (from, to); a whole guide is Long.MIN_VALUE..Long.MAX_VALUE */
-    private val pending = LinkedHashMap<String, LongArray>()
+    /** key -> windows wanted (from, to), at most two; a whole guide is Long.MIN_VALUE..Long.MAX_VALUE */
+    private val pending = LinkedHashMap<String, ArrayList<LongArray>>()
     private var scheduled = false
     private var generation = 0
     val listeners = ArrayList<() -> Unit>()
+
+    /** where a batch of requests is gathered, read and handed back; tests replace them to run without Android */
+    internal var later: (() -> Unit) -> Unit = { f -> App.main.postDelayed({ f() }, 10) }
+    internal var onDb: (() -> Unit) -> Unit = { f -> App.dbx.execute { f() } }
+    internal var onMain: (() -> Unit) -> Unit = { f -> App.main.post { f() } }
+    internal var load: (Long, List<String>, Long, Long) -> Map<String, List<Program>> = { pl, ids, f, t -> App.db.programs(pl, ids, f, t) }
 
     fun clear() { cache.clear(); whole.clear(); pending.clear(); generation++ }
 
@@ -53,16 +65,18 @@ object Epg {
 
     /**
      * Programs of a channel around [at] if loaded (empty list = no EPG); null = loading, the listeners fire when ready.
-     * While a new window loads, the one before is given.
+     * While a new window loads, a loaded one that holds [at] is given, never the programmes of another day.
      */
     fun of(c: Channel, at: Long = System.currentTimeMillis()): List<Program>? {
         val k = keyOf(c) ?: return emptyList()
         whole[k]?.let { return it.list }
         val w = cache[k]
-        if (w != null && covers(w.from, w.to, at)) return w.list
+        val p = w?.prev
+        if (w != null && w.serves(at)) return w.list
+        if (p != null && p.serves(at)) return p.list
         val (from, to) = windowFor(at)
         request(k, from, to)
-        return w?.list
+        return (if (w != null && at in w.from..w.to) w else p?.takeIf { at in it.from..it.to })?.list
     }
 
     /** Every programme of a channel (null while loading, the listeners fire when ready). */
@@ -74,12 +88,17 @@ object Epg {
     }
 
     private fun request(k: String, from: Long, to: Long) {
-        val old = pending[k]
-        // a whole guide asked for stays asked for
-        if (old == null || old[0] != Long.MIN_VALUE) pending[k] = longArrayOf(from, to)
+        val l = pending.getOrPut(k) { ArrayList(2) }
+        when {
+            // a whole guide asked for stays asked for, and serves every window
+            l.any { it[0] == Long.MIN_VALUE } -> {}
+            from == Long.MIN_VALUE -> { l.clear(); l += longArrayOf(from, to) }
+            l.any { it[0] == from && it[1] == to } -> {}
+            else -> { if (l.size >= 2) l.removeAt(0); l += longArrayOf(from, to) }
+        }
         if (!scheduled) {
             scheduled = true
-            App.main.postDelayed(::flush, 10)
+            later(::flush)
         }
     }
 
@@ -117,29 +136,33 @@ object Epg {
 
     private fun flush() {
         scheduled = false
-        val asked = pending.entries.map { it.key to it.value }; pending.clear()
+        val asked = pending.entries.flatMap { e -> e.value.map { e.key to it } }; pending.clear()
         if (asked.isEmpty()) return
         val gen = generation
-        App.dbx.execute {
+        onDb {
             // one query per playlist and window (the grid asks the same window for all its rows)
-            val res = HashMap<String, List<Program>>()
+            val res = HashMap<Pair<String, Long>, List<Program>>()
             for ((group, ks) in asked.groupBy { (k, w) -> Triple(plOfKey(k), w[0], w[1]) }) {
                 val (pl, from, to) = group
                 // the shift of a channel moves its programmes: the window is asked in the database's times
                 for ((shift, sameShift) in ks.groupBy { shiftOfKey(it.first) }) {
                     val f = if (from == Long.MIN_VALUE) from else from - shift
                     val t = if (to == Long.MAX_VALUE) to else to - shift
-                    val got = App.db.programs(pl, sameShift.map { idOfKey(it.first) }.distinct(), f, t)
-                    for ((k, _) in sameShift) res[k] = got[idOfKey(k)] ?: emptyList()
+                    val got = load(pl, sameShift.map { idOfKey(it.first) }.distinct(), f, t)
+                    for ((k, _) in sameShift) res[k to from] = got[idOfKey(k)] ?: emptyList()
                 }
             }
-            App.main.post {
-                if (gen != generation) return@post
+            onMain {
+                if (gen != generation) return@onMain
                 for ((k, w) in asked) {
-                    val l = res[k] ?: emptyList()
+                    val l = res[k to w[0]] ?: emptyList()
                     val shift = shiftOfKey(k)
-                    val list = if (shift == 0L) l else l.map { Program(it.start + shift, it.stop + shift, it.title) }
-                    if (w[0] == Long.MIN_VALUE) { whole[k] = Win(w[0], w[1], list); cache.remove(k) } else cache[k] = Win(w[0], w[1], list)
+                    val list = tidy(if (shift == 0L) l else l.map { Program(it.start + shift, it.stop + shift, it.title) })
+                    if (w[0] == Long.MIN_VALUE) { whole[k] = Win(w[0], w[1], list); cache.remove(k); continue }
+                    // the window loaded before stays beside the new one, unless it is the same
+                    val old = cache[k]
+                    val keep = old?.takeIf { it.from != w[0] || it.to != w[1] }
+                    cache[k] = Win(w[0], w[1], list, keep?.let { Win(it.from, it.to, it.list) })
                 }
                 listeners.toList().forEach { it() }
             }
@@ -166,10 +189,43 @@ object Epg {
         }
     }
 
+    /** A programme read from the database as [c] shows it: moved by the channel's guide shift (tvg-shift, options). */
+    fun shifted(p: Program, c: Channel): Program =
+        if (c.epgOffset == 0) p else (c.epgOffset * 60_000L).let { Program(p.start + it, p.stop + it, p.title) }
+
+    /**
+     * The channel a programme found in the database belongs to, among those sharing its guide id: the one without a
+     * shift (the "+1" copy of a channel uses the same id with another shift), else the first.
+     */
+    fun ownerOf(l: List<Channel>?): Channel? = l?.firstOrNull { it.epgOffset == 0 } ?: l?.firstOrNull()
+
+    /** The widest guide shift of [l], to widen a time bound asked of the database. */
+    fun maxShift(l: List<Channel>): Long = (l.maxOfOrNull { kotlin.math.abs(it.epgOffset) } ?: 0) * 60_000L
+
     /** The description with the season / episode line before it, as the description pages show it. */
     fun withEpisode(line: String?, desc: String?): String? = when {
         line == null -> desc
         desc.isNullOrBlank() -> line
         else -> "$line · $desc"
+    }
+
+    /**
+     * A channel's programmes as the guide grid and the binary search ([index]) need them: one per start, none over
+     * the next (merged grabs list a slot twice, or with times that overlap): a programme that runs into the next one
+     * ends where it starts; of two at the same start the first is kept. [sorted] by start.
+     */
+    fun tidy(sorted: List<Program>): List<Program> {
+        if (sorted.size < 2) return sorted
+        var clean = true
+        for (i in 1 until sorted.size) if (sorted[i].start <= sorted[i - 1].start || sorted[i - 1].stop > sorted[i].start) { clean = false; break }
+        if (clean) return sorted
+        val out = ArrayList<Program>(sorted.size)
+        for (p in sorted) {
+            val prev = out.lastOrNull()
+            if (prev != null && p.start <= prev.start) continue
+            if (prev != null && prev.stop > p.start) out[out.size - 1] = Program(prev.start, p.start, prev.title)
+            out += p
+        }
+        return out
     }
 }

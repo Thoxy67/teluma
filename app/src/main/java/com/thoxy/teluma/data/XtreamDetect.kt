@@ -73,6 +73,29 @@ object XtreamDetect {
     }
 
     /**
+     * The connection limit of the Xtream account an M3U address names (get.php or /playlist/U/P only: the bare /U/P
+     * guess matches too many other addresses), asked of its player_api.php with short timeouts and no retry: a positive
+     * count, null when the address is no such account, the login is refused or the answer says nothing usable.
+     */
+    fun limit(url: String): Int? {
+        if (!url.contains("get.php", true) && !url.contains("/playlist/", true)) return null
+        val a = parse(url) ?: return null
+        return try {
+            val api = "${a.server}/player_api.php?username=${Http.enc(a.user)}&password=${Http.enc(a.pass)}"
+            val c = Http.open(api, readTimeout = 6_000, connectTimeout = 4_000)
+            val body = try { Http.body(c).use { s -> readUpTo(s, 256 * 1024) } } finally { c.disconnect() }
+            limitOf(body)
+        } catch (_: Exception) { null }
+    }
+
+    /** user_info.max_connections of an accepted login answer ([Connections.parse]), null otherwise */
+    fun limitOf(json: String): Int? {
+        if (!isLogin(json)) return null
+        val info = try { Json.parse(json).obj()?.get("user_info").obj() } catch (_: Exception) { null } ?: return null
+        return Connections.parse(info["max_connections"])
+    }
+
+    /**
      * [parse] then ask the server, with short timeouts (network: not on the UI thread). null = keep the address as
      * an M3U, whatever went wrong (no account in the link, no answer, HTTP error, not JSON, login refused).
      */

@@ -209,7 +209,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(sources)
             .setTrackSelector(selector)
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf).setPrioritizeTimeOverSizeThresholds(true).build())
+            .setLoadControl(RelayLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf).setPrioritizeTimeOverSizeThresholds(true).build(), start.toLong(), rebuf.toLong(), min.toLong()).also { loads = it })
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.setVideoSurfaceView(surface)
@@ -283,6 +283,10 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         App.main.removeCallbacks(retry)
         retries = 0
         lastUrl = url
+        // an account of one or two connections: a stalled one is cut ([ConnGate.abortLater]), and the new stream waits
+        // longer for it rather than open beside it
+        gate.waitMs = if (scarce) ConnGate.SCARCE_WAIT_MS else 1_500
+        ConnGate.abortStalled = com.thoxy.teluma.App.prefs.b("gate_abort", true)
         gate.next(wait = !overlapOk)
         this.startMs = startMs.coerceAtLeast(0)
         val lower = url.lowercase().substringBefore('?')
@@ -499,6 +503,15 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     @Volatile override var archive = false
     @Volatile override var singleUse = false
     override var overlapOk = false
+    override val overlapping get() = gate.olderOpen()
+
+    /** what this relayed stream waits for beyond the settings (0: not relayed) */
+    @Volatile private var extraMs = 0L
+    override var relayed: Boolean
+        get() = extraMs > 0
+        set(v) { val was = extraMs > 0; extraMs = if (!v) 0 else if (was) extraMs else RELAY_START_EXTRA_MS; loads.extraUs = extraMs * 1000 }
+    private lateinit var loads: RelayLoadControl
+    private var playedOnce = false
     @Volatile override var scarce = false
     private var httpCode = 0
     override val lastHttpCode get() = httpCode
@@ -523,6 +536,12 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         // idle = stopped or failed: both are reported on their own (an error must not be wiped by "not buffering")
         if (state == Player.STATE_IDLE) return
         listener?.onBuffering(state == Player.STATE_BUFFERING)
+        // a relayed stream that stalled once it played: it waits for more the next time (up to [RELAY_MAX_WAIT_MS])
+        if (state == Player.STATE_BUFFERING && playedOnce && extraMs > 0) {
+            extraMs = relayRaise(extraMs, App.prefs.rebufferMs.toLong())
+            loads.extraUs = extraMs * 1000
+        }
+        if (state == Player.STATE_READY) playedOnce = true
         if (state == Player.STATE_READY) {
             retries = 0; audioRetries = 0
             guessedHls = false
@@ -707,5 +726,39 @@ private class BaseLayerVideoRenderer(private val ctx: Context, b: androidx.media
         val base = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfosSortedByFormatSupport(ctx,
             selector.getDecoderInfos(mime, requiresSecureDecoder, false), baseFormat(format, mime))
         return declared + base + others
+    }
+}
+
+/** the stream wanted before a relayed stream starts: the settings' amount plus [extraUs], below what the player loads ([loadsMs]) */
+internal fun relayWantUs(baseMs: Long, extraUs: Long, loadsMs: Long): Long = minOf(baseMs * 1000 + extraUs, (loadsMs - 500).coerceAtLeast(baseMs) * 1000)
+
+/** the next wait of a relayed stream after a stall: [RELAY_START_EXTRA_MS] more, the whole wait at most [RELAY_MAX_WAIT_MS] */
+internal fun relayRaise(extraMs: Long, rebufferMs: Long): Long = minOf(extraMs + RELAY_START_EXTRA_MS, (RELAY_MAX_WAIT_MS - rebufferMs).coerceAtLeast(extraMs))
+
+/**
+ * ExoPlayer's load control, with [extraUs] more stream wanted before playback starts or starts again ([Engine.relayed]).
+ * Every call goes to [d], the stock one; only when to start is decided here.
+ */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal class RelayLoadControl(private val d: androidx.media3.exoplayer.LoadControl, private val startMs: Long, private val rebufMs: Long,
+                                /** what the player always loads ahead (min buffer): never wait for more than that, it would never come */
+                                private val loadsMs: Long) : androidx.media3.exoplayer.LoadControl {
+    @Volatile var extraUs = 0L
+    override fun onPrepared(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.onPrepared(playerId)
+    override fun onTracksSelected(parameters: androidx.media3.exoplayer.LoadControl.Parameters, trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
+                                  trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>) = d.onTracksSelected(parameters, trackGroups, trackSelections)
+    override fun onStopped(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.onStopped(playerId)
+    override fun onReleased(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.onReleased(playerId)
+    override fun getAllocator(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.getAllocator(playerId)
+    override fun getBackBufferDurationUs(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.getBackBufferDurationUs(playerId)
+    override fun retainBackBufferFromKeyframe(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.retainBackBufferFromKeyframe(playerId)
+    override fun shouldContinueLoading(parameters: androidx.media3.exoplayer.LoadControl.Parameters) = d.shouldContinueLoading(parameters)
+    override fun shouldContinuePreloading(playerId: androidx.media3.exoplayer.analytics.PlayerId, timeline: androidx.media3.common.Timeline,
+                                          mediaPeriodId: androidx.media3.exoplayer.source.MediaSource.MediaPeriodId, bufferedDurationUs: Long) =
+        d.shouldContinuePreloading(playerId, timeline, mediaPeriodId, bufferedDurationUs)
+    override fun shouldStartPlayback(parameters: androidx.media3.exoplayer.LoadControl.Parameters): Boolean {
+        val extra = extraUs
+        if (extra > 0 && parameters.bufferedDurationUs < relayWantUs(if (parameters.rebuffering) rebufMs else startMs, extra, loadsMs)) return false
+        return d.shouldStartPlayback(parameters)
     }
 }
