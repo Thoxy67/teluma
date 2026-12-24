@@ -1,0 +1,217 @@
+# Audit list
+
+Everything found by the full audit started on 2026-12-24, kept up to date as things are fixed or built: **change the
+status here in the same change as the code**, and add what is found on the way.
+
+- Status: `[ ]` to do, `[~]` in progress, `[x]` done (with the test or check that proves it), `[-]` dropped (with the reason).
+- Priority: **P0** crash, data loss, security or stream limit broken in normal use; **P1** real bug users will meet;
+  **P2** edge case or notable slowness; **P3** improvement.
+- Proof: *checked* = read again in the code by a second reader; *reported* = traced by one auditor only;
+  *to test* = depends on something reading cannot settle (device, Android version, timing).
+- Effort: S, M, L. Ids never change and are never reused.
+
+## Progress of the audit
+
+| Area | State |
+|---|---|
+| Data; features (recorder, backup, updater, phone setup); TV UI; player; utilities, tests and tooling | reported |
+| Device link, mobile UI + translations | in progress |
+| Interactions: connections, data identity, feature and settings parity | reported |
+| Interactions: lifecycle and threads | in progress |
+| Comparison with Tiviate (GPL-3.0): parsing, sport, playback | in progress |
+
+## Bugs
+
+### Recording
+
+- [ ] **REC-1** P0 with two playlists on, S, checked. `feature/Recorder.kt:71,85`: a channel of a secondary playlist is recorded under the primary
+  playlist's id: the stream is counted on the wrong account (limit can be exceeded), a Stalker channel fails, the
+  playlist's headers are lost. Fix: `Repo.playlistOf(c)`.
+- [ ] **REC-2** P1 S, checked. `feature/Recorder.kt` `plain`: when the server ends the body cleanly, it reconnects at once,
+  in a loop, with no delay (risk of a ban, file full of repeated clips). Fix: a clean end counts as a failed attempt.
+- [ ] **REC-3** P1 M, code checked, crash to test. `RecordService` is `dataSync`: 6 h a day at most on Android 15+, no
+  `onTimeout`, `startForeground` not caught, start refused from boot. Fix: `specialUse`, `onTimeout`, catch.
+- [ ] **REC-4** P1 S, to test. No wake lock nor Wi-Fi lock while recording: a sleeping device may stall it.
+- [ ] **REC-5** P2 M, checked. A recording is DONE as soon as one byte is written: disk full, lost NAS or missed HLS
+  segments look like a success; failures are only a toast. Fix: partial state, notification, segment retry, space check.
+- [ ] **REC-6** P2 M, checked. HLS recording ignores `EXT-X-KEY` (AES-128) and `EXT-X-MAP` (fMP4): unplayable file.
+- [ ] **REC-7** P2 S/M, reported. Exact alarms are asked for once; refused, recordings start late or not at all, silently.
+- [ ] **REC-8** P3 S, reported. A recording whose time passed while the device was off stays "scheduled" for ever.
+- [ ] **REC-9** P3 S, checked. Per-channel headers are lost when a recording fires in a cold process.
+- [ ] **REC-10** P3 M, reported. No warning when two scheduled recordings overlap on a one-connection account.
+
+- [ ] **REC-11** P2 S, checked. `ui/GuideManage.kt:376`: a repeated recording adds 24 h a day: one hour off after a clock change.
+- [ ] **REC-12** P2 S, reported. Recordings and multiview skip the playlist's user agent and the Stalker one: refused where
+  normal playback works.
+- [ ] **REC-13** P2 S, checked. HLS recording reads the provider's playlist with no size cap (`Http.readCapped` exists).
+- [ ] **REC-14** P1 S, checked. Recordings of a deleted playlist keep their alarm and run with no place in the account's streams
+  (`Link.acquire(pl = null)` says yes): stream limit. Fix: delete them with the playlist, refuse a missing one.
+- [ ] **REC-15** P2 S/M, reported. A planned recording that finds the account full or the linked devices unreachable at its first
+  second is FAILED for good. Fix: ask again until the programme ends.
+- [ ] **REC-16** P3 S, reported. A recording that loses its place only interrupts its thread: the socket can stay open 30 s.
+
+### Playlists, guide, database
+
+- [ ] **DATA-1** P1 S, checked. `data/Repo.kt:468`: a background update in a cold process calls `load(pl.id)`, which writes
+  that playlist as the primary one; the former primary is no longer on. Also loads every channel with no UI.
+- [ ] **DATA-2** P1 M, checked. `data/StalkerSync.kt:29`: past the request budget the partial catalogue replaces the whole
+  one, series are starved, and every update restarts at the first category. Fix: a cursor, keep the rows not reached.
+- [ ] **DATA-3** P1 M, checked for resume points. Resume points, My list, reminders and history are filed under the primary
+  playlist, not the item's own, and `progress.k` has no playlist: two accounts sharing stream ids mix their positions;
+  deleting the primary deletes the others' data; My list opens a series on the wrong account. Fix: `(playlist, key)`.
+- [ ] **DATA-4** P2 S, code checked, duration not measured. The database is VACUUMed whole on most days (>16 MB free, which
+  every guide update leaves). Fix: only when the waste outweighs the live data.
+- [ ] **DATA-5** P2 S, checked. `ui/Settings.kt:343,485,646`: settings read all the channels of a playlist, or count the
+  whole guide, on the UI thread.
+- [ ] **DATA-6** P2 S, checked. Catch-up of an M3U list of an Xtream panel uses the device's time zone (`xt_tz` is only
+  written for Xtream playlists).
+- [ ] **DATA-7** P2 S, checked. `feature/Cache.kt` `tempFiles`: film details and subtitles older than an hour are deleted at
+  start, so they are asked again (subtitle quota).
+- [ ] **DATA-8** P3 S, reported. The guide commit does not check that the playlist is still the same; name matches are
+  written outside its transaction.
+- [ ] **DATA-9** P3 S, reported. An empty 200 answer from Jellyfin empties its catalogue.
+- [ ] **DATA-10** P3 S/M, reported. `fmt_`, `cg_` and `cgto_` preferences are never cleaned; the whole file is rewritten at every zap.
+- [ ] **DATA-11** P3 S, to test. A guide cut short may count as complete with Android's own XML parser.
+- [ ] **DATA-12** P3 S, reported. Compiled SQL statements are never closed.
+
+- [ ] **DATA-13** P1 S, checked. The learned connection limit (`max_conn_`), time zone and format survive a change of address
+  or login: another provider inherits the old limit (stream limit). Fix: reset them when the account changes.
+- [ ] **DATA-14** P1 M, checked. Turning an M3U playlist into Xtream (or back) changes every channel's key (`m:name` to
+  `x:id`): favourites, hidden and locked channels, order, guide assignments and history are lost. Fix: map the keys.
+- [ ] **DATA-15** P2 M, reported. Last channel, reminders, history and links look a channel up without its playlist: with two
+  Xtream lists they can land on another channel with the same number.
+- [ ] **DATA-16** P2 S, checked. Series progress reads only the 60 latest resume points: older series lose their bars and Resume.
+- [ ] **DATA-17** P2 M, reported. Stored addresses hold the login: after a password change, Continue watching, My list and
+  planned recordings point at dead addresses, and episode marks are lost.
+- [ ] **DATA-18** P2 M, checked. M3U channels and all groups are known by name: a provider renaming one loses its lock, hiding
+  and settings.
+- [ ] **DATA-19** P2 S, reported. After a restore the app is not restarted: alarms, link keys and unlock state stay the old ones.
+- [ ] **DATA-20** P2 S, to test. Favourite and lock writes run on a pool: two quick changes can be stored in the wrong order.
+- [ ] **DATA-21** P2 M, reported. Lock and hide flags are merged by name across playlists: a group locked in one is locked in
+  the other and cannot be unlocked from there. Recent channels of several lists are not merged by time.
+- [ ] **DATA-22** P2 S, reported. The background update uses the global interval, not each playlist's; an app left open never updates.
+- [ ] **DATA-23** P3 S, reported. A wrong clock (box before network time) trims the whole guide or updates everything twice.
+
+### Security and privacy
+
+- [ ] **SEC-1** P0 S, checked. `feature/Backup.kt`: the backup holds the device's link identity and keys; restored on a
+  second device, both ignore each other's streams (`Link.kt:750`) and the limit is no longer shared. It also holds
+  `adb_key`, which opens a shell on the TV, and the PIN, in clear.
+- [ ] **SEC-2** P1 S, checked. `AndroidManifest.xml:43`: `allowBackup` with no rules: credentials, PIN, NAS and link keys
+  go to Android's backup and device transfer (and clone the identity, as SEC-1).
+- [ ] **SEC-3** P2 S, checked. `feature/PhoneSetup.kt:318,328`: the stored password is kept, and sent, when the server's
+  address is changed from the phone page (Xtream, Stalker; Jellyfin already guards it).
+- [ ] **SEC-4** P2 S, reported. The PIN is stored and exported in clear; backup and restore are not behind it.
+- [ ] **SEC-7** P1 M, checked. Parental lock: only `Playback.playChannel` asks the PIN. Catch-up, multiview, the external
+  player key, recordings, and channels sent by a linked device or a party play locked channels without it; their titles
+  show in search, history and sport. Fix: one gate in `Playback.play`, plus multiview and the recorder.
+- [ ] **SEC-8** P2 S, checked. `util/smb/SmbClient.kt:127`: an SMB answer without its signature (or in clear on an encrypted
+  session) is accepted, so signing protects nothing on a hostile network; a guest session is accepted silently.
+- [ ] **SEC-9** P2 S, checked. `player/MpvEngine.kt:72`: mpv accepts any TLS certificate (`tls-verify=no`), ExoPlayer checks
+  them. A deliberate choice for broken providers? To decide by the owner.
+- [ ] **SEC-10** P2 S/M, to check on the Forgejo instance. CI caches holding executables are shared between pull requests and
+  the tag build that signs releases; tests run in the same step as signing.
+- [ ] **SEC-11** P2 S, to test. XZ windows up to 1 GiB, Zstd's running out of memory not caught: a guide can crash a small box.
+- [ ] **SEC-12** P3 S, checked. Debug builds only: the iroh lab service and activity are exported without a permission;
+  with the bridge's network mode on, a token holder can read NAS passwords and playlist logins.
+- [ ] **SEC-13** P3 S, reported. A hostile SFTP or SMB server can cause out of memory, an endless loop or an uncaught exception.
+- [ ] **SEC-14** P3 S, checked. `util/Http.kt`: a redirect to a non-http address throws `ClassCastException`; headers follow a
+  redirect to another port of the same host.
+- [ ] **SEC-5** P3 S, reported. Parental lock: the wrong-code counter resets with the app; a channel sent by a linked device
+  plays without the PIN; Sport opens the player before the PIN is answered.
+- [ ] **SEC-6** P3 S, reported. The phone setup server has no total deadline per request: one client can hold its four slots.
+
+### Other features
+
+- [ ] **FEAT-1** P1 S, to test on Android 9. `feature/Updater.kt:168`: the signature check of a downloaded APK may always
+  fail on API 28, so no update would install.
+- [ ] **FEAT-2** P2 S, to test. Sport scores wait on the network on the 3-thread pool that also serves the UI's reads.
+- [ ] **FEAT-3** P2 M, reported. Phone setup's trial playlists stay for good if the app dies during a check; a changed
+  account is downloaded twice.
+
+### Playback and screens
+
+- [ ] **PLAY-1** P1 S, checked. Touch: the speed chosen for a film stays on the engine: a live channel then plays at ×1.5.
+- [ ] **PLAY-2** P1 S, checked. Multiview does not follow the activity: after Home, up to nine streams go on with their sound
+  and their connections. A reminder's Watch also opens the player over the tiles still playing.
+- [ ] **PLAY-3** P1 S, checked. Auto frame rate is applied only if the stream becomes ready in the full-screen player: preview
+  then full screen, the usual way on TV, never switches it; the delayed switch can fire after leaving.
+- [ ] **PLAY-4** P2 S, checked. `ui/GuideScreen.kt:235`: closing any panel starts the last channel again when nothing plays: it
+  undoes a Stop, and with an external player for live TV it opens that app again. (An auditor also reported a loop on
+  coming back to Teluma: not so, `startActivity` goes through the overridden `startActivityForResult`.)
+- [ ] **PLAY-5** P2 S, checked. Per-channel decoders are read under the primary playlist: ignored for a second list.
+- [ ] **PLAY-6** P2 S, reported. Party with a playback speed other than ×1: everyone is sought every few seconds.
+- [ ] **PLAY-7** P2 M, to test. "Play here" after a relay looks a film up by title only; no resume point through a relay.
+- [ ] **PLAY-8** P3 S, reported. The audio offset is not applied to the guide preview and the mini player.
+- [ ] **PLAY-9** P1 S, checked. The resume point is saved only on stop, change or leaving: a power cut or a crash loses it.
+  Fix: every 30-60 s, and on pause.
+- [ ] **PLAY-10** P1 M, checked. A multiview tile whose stream fails stays black for good, its place still held (no listener).
+- [ ] **PLAY-11** P2 S, checked. On an account with few connections, ExoPlayer's own retries ignore `scarce` after a timeout
+  (about 30 connections instead of 5), and mpv never knows it. Multiview neither.
+- [ ] **PLAY-12** P2 S, checked. mpv says position 0 until the first picture: Reload or Home before it restarts the film at 0:00.
+- [ ] **PLAY-13** P2 S, checked. Error count reset only by a picture: a radio, or sound in the background, stops for good after
+  five drops in an evening.
+- [ ] **PLAY-14** P2 S, checked. A live stream that ends is opened again every 1.5 s without limit, and an address that cannot be
+  resolved is asked again every 3 s for ever.
+- [ ] **PLAY-15** P2 S, checked. Continue watching (touch) and Play next (TV home) start a film without its playlist: on Stalker and
+  plain M3U it is not counted among the account's streams.
+- [ ] **PLAY-16** P2 S, checked. `ui/MobilePlayerScreen.kt:525`: every options sheet adds a guide listener again: leak.
+- [ ] **PLAY-17** P2 S, reported. Auto frame rate is reset when a screen opens over the player and not applied again after.
+- [ ] **PLAY-18** P2 S, reported. `MainActivity.onDestroy` keeps the player's place: other devices see it watching.
+- [ ] **PLAY-19** P2 S, to test. Background audio holds no wake or Wi-Fi lock: silence after a cut with the screen off.
+- [ ] **PLAY-20** P2 S, to test. A film whose stream is cut short is marked watched and the next episode starts.
+- [ ] **PLAY-21** P2 S, to test. `ConnGate`: a live retry may overlap a hung connection; a double close may leave the count at -1.
+- [ ] **PLAY-22** P3 S/M, reported. No audio focus nor media session on TV; screen kept on with nothing playing (phones); engine
+  retries undo a pause; raw English engine errors; "Still watching?" not asked in the background; up to nine players
+  released on the UI thread.
+- [ ] **LINK-1** P3 S, reported. A lost place is said free before its connection is closed; take over is offered on a device that only
+  records; an overlap place is taken for streams that open no provider connection; long waits run on the UI's 3-thread
+  pool; a limit changed by an update is not announced at once.
+- [ ] **UI-1** P2 M, reported. Search: programmes and films of the primary playlist only, films of hidden categories shown,
+  TV and touch match differently.
+- [ ] **UI-2** P2 S, checked. `ui/SearchScreen.kt:165`: a listener never removed keeps every search screen in memory.
+- [ ] **UI-3** P2 S, reported. Logos and posters are downloaded with no size limit.
+- [ ] **UI-4** P2 M, reported. TalkBack: the guide, menus, settings and poster walls say nothing.
+- [ ] **UI-5** P2 S, to test. Moving or copying a big group writes one preference per channel on the UI thread.
+- [ ] **UI-6** P2 M, reported. The app killed while a system picker is open loses the choice.
+- [ ] **UI-7** P2 M, to test. "All movies" builds a card per title: heavy with 50 000 films.
+- [ ] **UI-8** P2 S, reported. Phones show TV-only settings that do nothing there; ExoPlayer-only settings are not marked.
+- [ ] **UI-9** P2 S, reported. A reminder that wakes the device opens the app without the reminder.
+- [ ] **UI-10** P3 M, checked. Arabic and Hebrew ship, but `supportsRtl` is false: left-to-right layout.
+- [ ] **UI-11** P3 S, reported. Smaller ones: storage permission on Android 8-10 needs a second press; shared icon tint;
+  fast-forward past the end of the guide; file picker reads folders on the UI thread; an update stops a recording unasked.
+
+### Tests and docs
+
+- [ ] **TEST-1** P2 M, checked by the count of skipped tests. The SSH and SMB protocol tests never run in CI. Fix: scripted
+  servers in the tests, with wrong signatures and host keys.
+- [ ] **DOC-1** P3 S, reported. docs/mobile.md (double tap 10 s, a file that does not exist) and docs/reference.md (TODO markers).
+
+## Improvements
+
+- [ ] **IMP-1** M. `Repo.load` reads and rebuilds everything for a hidden group or a sort change: keep the rows in memory.
+- [ ] **IMP-2** S/M. Xtream guides never use conditional download: the whole XMLTV and up to 150 requests at each update.
+- [ ] **IMP-3** S/M. `onDowngrade`, and a migration test from every old schema.
+- [ ] **IMP-4** M. Full-text index for programme search, index on `vod(pl, sid)`.
+- [ ] **IMP-5** M. Background update: ask Android to run it again when it is cut, and resume.
+- [ ] **IMP-6** S. A tested allow-list of what a backup holds, shared with Android's extraction rules (with SEC-1, SEC-2).
+- [ ] **IMP-7** M. Tests of the recorder's loops against a local server.
+- [ ] **IMP-8** M. A signature on the release's SHA256SUMS.
+
+- [ ] **IMP-9** M. One reference `(playlist, key)` for everything stored: DATA-3, 15, 17, 21, PLAY-5 and REC-1 have this one cause.
+- [ ] **IMP-10** M. One gate for every way a stream starts (PIN, connection, redirect), automatic starts told apart: SEC-7, PLAY-4.
+- [ ] **IMP-11** M. Speed, audio offset and decoders applied where a stream starts, not by each screen: PLAY-1, 5, 8.
+- [ ] **IMP-12** M. Device secrets in a file of their own, encrypted by the Android Keystore, outside every backup.
+- [ ] **IMP-13** L. Parity: online subtitles, intro marking and multiview on touch; playback speed on TV.
+
+- [ ] **IMP-14** M. Watch the channel being recorded from its file, instead of "limit reached" on a one-connection account.
+- [ ] **IMP-15** M. The player's error and retry logic apart from the engines, tested with a fake engine and clock.
+- [ ] **IMP-16** M. `Screen.onStop` / `onStart`, so every screen with engines follows the activity: PLAY-2.
+
+## Dependencies
+
+- [x] **DEP-1** Updated on 2026-12-24: Media3 1.11.2, Android Gradle Plugin 9.5.3, Gradle 9.9.4, Rust 1.100.1, iroh 1.7.0,
+  jni 0.22.5, tokio 1.55.0, tracing 0.1.45, tracing-subscriber 0.3.24, the rest of Cargo.lock, and in CI rustup 1.29.4 and
+  the SDK command-line tools. Checked: 545 unit tests (19 skipped, as before), 6 Rust tests, lint with no issue, release
+  APKs built and free of the bridge. libmpv 1.1.0 and JUnit 4.13.2 are the latest. Not run on a device yet.
+- [ ] **DEP-2** S. CI actions `checkout` v4 (latest v7) and `cache` v4 (latest v6): try them on the Forgejo runner.
