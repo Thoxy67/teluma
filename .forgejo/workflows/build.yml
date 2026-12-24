@@ -109,7 +109,9 @@ jobs:
           fi
           export PATH="$CARGO_HOME/bin:$PATH"
           # rust-toolchain.toml: installs the pinned toolchain and the four Android targets
-          (cd native/iroh && rustup toolchain install)
+          # (cargo runs from there too: no toolchain is chosen anywhere else)
+          cd native/iroh
+          rustup toolchain install
           cargo ndk --version 2>/dev/null | grep -q "$CARGO_NDK_VERSION" || cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
