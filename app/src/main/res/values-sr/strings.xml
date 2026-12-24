@@ -410,6 +410,9 @@
     <string name="rec_running">Снимање</string>
     <string name="rec_done">Готово</string>
     <string name="rec_failed">Неуспело</string>
+    <string name="rec_partial">Непотпуно</string>
+    <string name="rec_no_space">Нема довољно простора за снимање</string>
+    <string name="rec_overlap">Ово снимање се преклапа са другим, а налог не дозвољава толико стримова истовремено: нека могу да не успеју</string>
     <string name="rec_stop">Заустави снимање</string>
     <string name="v_no_recordings">Нема снимака</string>
     <string name="v_recordings">Снимци</string>

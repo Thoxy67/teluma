@@ -411,6 +411,9 @@
     <string name="rec_running">Nagrywanie</string>
     <string name="rec_done">Gotowe</string>
     <string name="rec_failed">Niepowodzenie</string>
+    <string name="rec_partial">Niekompletne</string>
+    <string name="rec_no_space">Za mało miejsca, aby nagrywać</string>
+    <string name="rec_overlap">To nagranie pokrywa się z innymi, a konto nie pozwala na tyle strumieni naraz: niektóre mogą się nie udać</string>
     <string name="rec_stop">Zatrzymaj nagrywanie</string>
     <string name="v_no_recordings">Brak nagrań</string>
     <string name="v_recordings">Nagrania</string>

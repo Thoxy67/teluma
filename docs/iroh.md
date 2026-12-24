@@ -48,6 +48,10 @@ feature/link/iroh/Iroh.kt   ──JNI calls──▶   jni.rs      static native
   or handed to the path for a datagram; or not: dial failed, link closed, datagram too large).
 - `PeerUp` / `PeerDown` follow the link kept; `Path` reports each change of the selected path: direct (an IP path)
   or relay, with its round trip. `peerInfo(peer)` gives every open path, the packets sent and lost, as JSON.
+- Anyone who learns an endpoint's id may link to it. Those the app did not name (`connect`, `addAddr`) are held to 32
+  links together, 10 s to say the version byte, and frames of 256 KiB. Past 4 MiB of messages not yet read by the app,
+  the streams are not read (QUIC slows the senders) and datagrams are dropped. Teluma opens the group's seal on the
+  events thread: what does not open never reaches the main thread, and an endpoint that sends 8 of them is cut off.
 - Gossip and room messages are **not authenticated by author** (`from` is the neighbour that passed it on): the app
   must seal or sign them, as Link already seals with the group key.
 
@@ -96,7 +100,7 @@ to remove later by writing the room records with one of them.
   are merged; the .so files land in `app/build/iroh-jniLibs/<abi>/`. Without the library, `Iroh.available` is false.
 - By hand: `scripts/build-iroh.sh [abi...]` (needs rustup, `cargo install cargo-ndk --version 4.1.2 --locked`, and
   the NDK under `$ANDROID_HOME/ndk/` or `ANDROID_NDK_HOME`). Release profile: fat LTO, `opt-level = "z"`,
-  one codegen unit, `panic = "abort"`, stripped.
+  one codegen unit, `panic = "unwind"` (a panic ends its task or its call, not the app), stripped.
 - Host tests: `cd native/iroh && cargo test` (loopback, no network); `cargo test -- --ignored` adds the real-DHT room.
 - CI (`.forgejo/workflows/build.yml`): installs rustup (pinned, sha256-checked), the toolchain and targets, cargo-ndk
   and the NDK, caches them with the crates and `target/`, runs `cargo test`, and builds the release with

@@ -141,6 +141,30 @@ class SportDetectTest {
         assertFalse(SportDetect.isSport("Batman v Superman", SportDetect.categoriesOf(SportDetect.FILM_MARK), "beIN Sports 1", "Sport"))
     }
 
+    @Test fun replaysAndRealEvents() {
+        fun live(t: String, vararg c: String) = SportDetect.isSport(t, c.toList(), "Sport 1", null)
+        for (t in listOf("PSG - OM (différé)", "Benfica x Porto (Repetição)", "Flamengo x Vasco (Reposição)", "Arsenal v Chelsea (Delayed)",
+            "إعادة: الهلال - النصر", "ملخص الهلال - النصر")) assertFalse(t, live(t))
+        for (t in listOf("Show Jumping: Grand Prix of Aachen", "WRC: Rally Finland - Special Stage 12", "Chelsea v Arsenal - Extra Time",
+            "Cycling: Ardennes Classics - Liège", "Channel Islands Derby: Jersey v Guernsey", "الأهلي × الزمالك")) assertTrue(t, live(t, "Sport"))
+        assertFalse(live("Show Jumping: Highlights", "Sport"))
+        // a category that says talk
+        assertFalse(live("Le grand débat", "Sports talk"))
+    }
+
+    @Test fun whichFootball() {
+        assertEquals(SportDetect.AMERICAN_FOOTBALL, SportDetect.sportOf("NFL: Bills at Jets", listOf("Football")))
+        assertEquals(SportDetect.AMERICAN_FOOTBALL, SportDetect.sportOf("College Football: Ohio State at Michigan", listOf("Football")))
+        assertEquals(SportDetect.FOOTBALL, SportDetect.sportOf("Monday Night Football: Leeds v Everton", listOf("Football")))
+        assertEquals(null, SportDetect.leagueOf("Calcio: Italia - Francia", emptyList()))
+        assertEquals("soccer/ita.1", SportDetect.leagueOf("Calcio, Serie A: Juventus - Milan", emptyList())?.id)
+    }
+
+    @Test fun sportsChannelNames() {
+        for (n in listOf("MagentaSport 1", "BandSports", "SkySport1", "Movistar Deportes", "ESPORTES", "أبوظبي الرياضية")) assertTrue(n, SportDetect.isSportsChannel(n, null))
+        for (n in listOf("Transport TV", "Passport", "France 2")) assertFalse(n, SportDetect.isSportsChannel(n, null))
+    }
+
     @Test fun sameGameKey() {
         assertEquals(SportDetect.gameKey("EN DIRECT : PSG - OM"), SportDetect.gameKey("PSG / OM"))
         assertEquals(SportDetect.gameKey("Ligue 1 : PSG - OM"), SportDetect.gameKey("PSG vs OM"))

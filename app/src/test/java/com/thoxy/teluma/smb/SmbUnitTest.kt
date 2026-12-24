@@ -151,4 +151,15 @@ class SmbUnitTest {
         assertEquals("Recordings", l[0].name); assertTrue(l[0].dir)
         assertEquals("été.ts", l[1].name); assertEquals(123456789L, l[1].size); assertEquals(1_700_000_000_000L, l[1].mtime)
     }
+
+    /** the numbers of a listing are the server's: none leads out of the answer or in circles (SEC-13) */
+    @Test fun aListingThatLies() {
+        fun entry(next: Int, nameLen: Int) = ByteBuffer.allocate(66).order(ByteOrder.LITTLE_ENDIAN).putInt(0, next).putInt(60, nameLen).put(64, 'a'.code.toByte()).array()
+        assertEquals(listOf("a"), Smb2.parseDirectory(entry(0, 2), 0, 66).map { it.name })
+        assertEquals(1, Smb2.parseDirectory(entry(-66, 2), 0, 66).size)
+        assertEquals(1, Smb2.parseDirectory(entry(Int.MAX_VALUE, 2), 0, 66).size)
+        assertEquals(0, Smb2.parseDirectory(entry(0, -1), 0, 66).size)
+        assertEquals(0, Smb2.parseDirectory(entry(0, Int.MAX_VALUE), 0, 66).size)
+        assertEquals(1, Smb2.parseDirectory(entry(0, 2), 0, Int.MAX_VALUE).size)
+    }
 }

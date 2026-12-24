@@ -411,6 +411,9 @@
     <string name="rec_running">Nahráva sa</string>
     <string name="rec_done">Hotovo</string>
     <string name="rec_failed">Zlyhalo</string>
+    <string name="rec_partial">Neúplné</string>
+    <string name="rec_no_space">Nedostatok miesta na nahrávanie</string>
+    <string name="rec_overlap">Táto nahrávka sa prekrýva s inými a účet nepovoľuje toľko streamov naraz: niektoré môžu zlyhať</string>
     <string name="rec_stop">Zastaviť nahrávanie</string>
     <string name="v_no_recordings">Žiadne nahrávky</string>
     <string name="v_recordings">Nahrávky</string>

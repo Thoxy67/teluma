@@ -90,7 +90,7 @@ class Iroh private constructor(private val executor: Executor, private val liste
     /** Closes the endpoint on a thread of its own (peers are told); no event comes after this call. */
     fun close() {
         val h = takeHandle() ?: return
-        Thread({ IrohJni.close(h) }, "iroh-close").start()
+        com.thoxy.teluma.feature.link.linkThread("iroh-close") { IrohJni.close(h) }.start()
     }
 
     /** The same, waiting until it is done (a few seconds at most): never on the main thread. */

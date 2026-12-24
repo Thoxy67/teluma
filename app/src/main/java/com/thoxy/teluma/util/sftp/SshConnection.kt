@@ -70,6 +70,14 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
         s.tcpNoDelay = true
         s.connect(InetSocketAddress(cfg.host, cfg.port), CONNECT_TIMEOUT_MS)
         s.soTimeout = READ_TIMEOUT_MS
+        // each read has its timeout, the sign-in as a whole has one too: a server may not hold it by sending little by little
+        val guard = Thread({ try { Thread.sleep(SETUP_TIMEOUT_MS); killSocket() } catch (_: InterruptedException) {} }, "sftp-setup").apply { isDaemon = true; start() }
+        try { setup(s) } finally { guard.interrupt() }
+        s.soTimeout = 0 // requests time out on their own; an idle connection may stay idle
+        Thread({ readLoop() }, "sftp-reader ${cfg.host}").apply { isDaemon = true; start() }
+    }
+
+    private fun setup(s: Socket) {
         input = BufferedInputStream(s.getInputStream(), 65536)
         val out = BufferedOutputStream(s.getOutputStream(), 65536)
         out.write("$CLIENT_VERSION\r\n".toByteArray()); out.flush()
@@ -80,8 +88,6 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
         kex(null)
         auth()
         openChannel()
-        s.soTimeout = 0 // requests time out on their own; an idle connection may stay idle
-        Thread({ readLoop() }, "sftp-reader ${cfg.host}").apply { isDaemon = true; start() }
     }
 
     private fun readVersion(): String {
@@ -363,14 +369,16 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
 
     private fun authKeyboard(): List<String>? {
         send(Wr().byte(MSG_USERAUTH_REQUEST).str(cfg.user).str("ssh-connection").str("keyboard-interactive").str("").str("").toBytes())
-        var rounds = 0
+        var rounds = 0; var all = 0
         while (true) {
             val p = nextSetup()
             if (p[0].toInt() != MSG_USERAUTH_INFO_REQUEST) return authResult(p)
             val r = Rd(p, 1)
             r.str(); r.str(); r.str()
             val n = r.int()
-            if (n > 0 && ++rounds > 3) throw SftpAuthException("authentication failed (keyboard-interactive)")
+            if (n !in 0..16) throw SshProtocolException("keyboard-interactive: $n questions")
+            // (a round may ask nothing and only say something)
+            if (n > 0 && ++rounds > 3 || ++all > 10) throw SftpAuthException("authentication failed (keyboard-interactive)")
             val w = Wr().byte(MSG_USERAUTH_INFO_RESPONSE).int(n)
             repeat(n) { w.str(cfg.password) }
             send(w.toBytes())
@@ -469,8 +477,10 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
             }
         } catch (e: IOException) {
             close(e)
-        } catch (e: RuntimeException) {
+        } catch (e: Exception) { // (a key that is not one: GeneralSecurityException)
             close(IOException("SSH reader failed", e))
+        } catch (e: OutOfMemoryError) {
+            close(IOException("SSH reader: out of memory"))
         }
     }
 
@@ -498,6 +508,7 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
         const val CLIENT_VERSION = "SSH-2.0-Teluma_1.0"
         const val CONNECT_TIMEOUT_MS = 10_000
         const val READ_TIMEOUT_MS = 30_000
+        const val SETUP_TIMEOUT_MS = 90_000L
         const val LOCAL_WINDOW = 4 * 1024 * 1024
         const val LOCAL_MAX_PACKET = 64 * 1024
 
@@ -519,7 +530,7 @@ internal class SshConnection private constructor(private val cfg: SftpConfig) {
             val c = SshConnection(cfg)
             try { c.connect() } catch (e: IOException) {
                 c.closeQuietly(); throw e
-            } catch (e: RuntimeException) {
+            } catch (e: Exception) {
                 c.closeQuietly(); throw IOException("SSH setup failed: ${e.message}", e)
             }
             return c

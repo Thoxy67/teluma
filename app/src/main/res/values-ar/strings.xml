@@ -413,6 +413,9 @@
     <string name="rec_running">جارٍ التسجيل</string>
     <string name="rec_done">مكتمل</string>
     <string name="rec_failed">فشل</string>
+    <string name="rec_partial">غير مكتمل</string>
+    <string name="rec_no_space">لا توجد مساحة تخزين كافية للتسجيل</string>
+    <string name="rec_overlap">يتداخل هذا التسجيل مع تسجيلات أخرى، والحساب لا يسمح بهذا العدد من عمليات البث في وقت واحد: قد يفشل بعضها</string>
     <string name="rec_stop">إيقاف التسجيل</string>
     <string name="v_no_recordings">لا يوجد تسجيلات</string>
     <string name="v_recordings">التسجيلات</string>

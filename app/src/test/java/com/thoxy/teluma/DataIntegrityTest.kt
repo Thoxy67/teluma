@@ -41,6 +41,8 @@ class DataIntegrityTest {
         assertFalse(Prefs.belongsTo("ua_12", 2))
         assertTrue(Prefs.belongsTo("fmt_2_m:TF1", 2))
         assertFalse(Prefs.belongsTo("fmt_12_m:TF1", 2))
+        assertTrue(Prefs.belongsTo("ap_fmt_2_m:TF1", 2)); assertFalse(Prefs.belongsTo("ap_fmt_12_m:TF1", 2))
+        assertTrue(Prefs.belongsTo("ap_history_2", 2)); assertFalse(Prefs.belongsTo("ap_history_12", 2))
         assertFalse(Prefs.belongsTo("cg_1a2b_2", 2))
         assertTrue(Prefs.belongsTo("known_groups0_2", 2))
     }

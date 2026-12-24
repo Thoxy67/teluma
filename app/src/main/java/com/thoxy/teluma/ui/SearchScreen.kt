@@ -302,49 +302,31 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     }
 
     private fun search(q: String, focus: Boolean = false) {
-        val pl = Repo.playlist ?: return
+        if (Repo.playlist == null) return
         query = if (q.length < 2) "" else q
         val g = ++gen
         signal?.cancel(); signal = null
         if (query.isEmpty()) { results.set(false, false, false); showHistory(); return }
         val sig = android.os.CancellationSignal().also { signal = it }
-        val chans = Repo.channels
+        // the reference's matching: each word of the query begins a word of the name (SearchMatch)
+        val s = SearchQuery(q, sig)
         val all = allGroup()
         App.io.execute { try {
-            // the reference's matching: each word of the query begins a word of the name (SearchMatch)
-            val terms = com.thoxy.teluma.data.SearchMatch.words(q)
             val now = Time.now()
             var chItems: List<CardStrip.Item> = emptyList()
             var shownCh: List<Channel> = emptyList()
             var blocks: List<ProgramsBlock.Entry> = emptyList()
             if (scope == null) {
                 // the reference lists the channels found by name (the favourites first when the setting asks)
-                val matches = chans.filter { com.thoxy.teluma.data.SearchMatch.matches(it.name, terms) }.sortedBy { it.name.lowercase() }
-                val shown = (if (App.prefs.searchFavFirst) matches.sortedByDescending { it.fav } else matches).take(60)
-                shownCh = shown
-                // the programmes on air straight from the guide store: the cache only holds the channels seen so far
-                val guide = App.db.programs(pl.id, shown.map { it.epg }.filter { it.isNotEmpty() }.distinct())
-                chItems = shown.map { c ->
-                    val shift = c.epgOffset * 60_000L
-                    val p = guide[c.epg]?.let { l -> Epg.find(l, now - shift) }?.let { Program(it.start + shift, it.stop + shift, it.title) }
+                shownCh = s.channels()
+                val guide = s.onAir(shownCh)
+                chItems = shownCh.map { c ->
+                    val p = guide[c]
                     CardStrip.Item(logo = c.logo, name = c.name, sub = p?.title ?: act.getString(R.string.g_no_info), progress = p?.progress(now) ?: -1f) { openChannel(c, all) }
                 }
-                val byEpg = chans.groupBy { it.epg }
-                val found = LinkedHashMap<Channel, ArrayList<Program>>()
-                val ms = Epg.maxShift(chans)
-                for ((key, raw) in App.db.searchProgramsWords(pl.id, terms, now - 7 * 86_400_000L - ms, now, limit = 3000, signal = sig)) {
-                    val c = Epg.ownerOf(byEpg[key]) ?: continue
-                    // the times the guide shows, and the hour the archive is asked for
-                    val p = Epg.shifted(raw, c)
-                    if (p.stop <= now && !c.hasCatchup && !App.prefs.searchPastNoCatchup) continue
-                    // a catch-up channel: past programmes that started inside its archive only
-                    if (p.stop <= now && c.hasCatchup && p.start < now - c.catchupDays * 86_400_000L) continue
-                    found.getOrPut(c) { ArrayList() } += p
-                }
-                blocks = found.entries.sortedBy { it.key.name.lowercase() }.map { ProgramsBlock.Entry(it.key, it.value.sortedBy { p -> p.start }) }
+                blocks = s.programs().map { (c, l) -> ProgramsBlock.Entry(c, l) }
             }
-            // Teluma addition: the Jellyfin accounts that are on are searched too
-            val vods = (listOf(pl) + Repo.activePlaylists().filter { it.isJellyfin && it.id != pl.id }).flatMap { p -> App.db.searchVodWords(p.id, terms, limit = 1000, signal = sig) }
+            val vods = s.vods()
             val byCard = java.util.IdentityHashMap<Card, Vod>()
             fun cards(l: List<Vod>) = l.map { v -> Card(if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name, v.img, VodHeader.rating(v.rating),
                 { act.push(if (v.kind == Vod.MOVIE) MovieScreen(act, v) else SeriesScreen(act, v)) }).also { byCard[it] = v } }
@@ -389,7 +371,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     private fun openChMenu() {
         val c = shownChannels.getOrNull(results.channels.focus) ?: return
         chMenu.labels = listOf(act.getString(if (c.fav) R.string.g_fav_remove else R.string.g_fav_add), act.getString(R.string.g_external))
-        menuActions = listOf({ Repo.toggleFav(c) }, { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c)) })
+        menuActions = listOf({ Repo.toggleFav(c) }, { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c), channel = c) })
         val loc = IntArray(2); val base = IntArray(2)
         results.channels.getLocationOnScreen(loc); root.getLocationOnScreen(base)
         // measured on the reference: 7 px right of the focused card, its top 22 px over the card's bottom

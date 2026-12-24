@@ -60,16 +60,15 @@ private fun MainActivity.entryIcon(label: String): Int = when (label) {
 fun MainActivity.channelSheet(c: Channel, g: Group?, schedule: (() -> Unit)? = null) {
     val manage = GuideManage(this, null)
     val build = {
-        val key = c.key
-        val ch = Repo.allChannels.firstOrNull { it.key == key } ?: c
-        val locked = "c:$key" in Repo.locked
+        val ch = Repo.allChannels.firstOrNull { it.same(c) } ?: c
+        val locked = Repo.hasLock(ch)
         val now = Epg.now(ch)
         listOfNotNull(
             now?.let { MenuItem(it.title, Time.range(it.start, it.stop), info = true) },
             MenuItem(getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { watchChannel(ch, g) },
             schedule?.let { MenuItem(getString(R.string.m_schedule), icon = R.drawable.ic_calendar) { it() } },
             MenuItem(getString(if (ch.fav) R.string.g_fav_remove else R.string.g_fav_add), icon = if (ch.fav) R.drawable.ic_star else R.drawable.ic_star_border, keepOpen = true) {
-                Repo.toggleFav(ch); toast(getString(if (ch.fav) R.string.g_fav_added else R.string.g_fav_removed)); refreshPanels()
+                Haptics.done(window.decorView); Repo.toggleFav(ch); toast(getString(if (ch.fav) R.string.g_fav_added else R.string.g_fav_removed)); refreshPanels()
             },
             now?.let { p -> MenuItem(getString(R.string.g_record), icon = R.drawable.ic_record) { recordNow(ch, p) } },
             now?.let { p -> MenuItem(getString(R.string.v_add_mylist), icon = R.drawable.ic_bookmark_add) { toggleMyList(com.thoxy.teluma.feature.MyList.entryOf(ch, p)) } },

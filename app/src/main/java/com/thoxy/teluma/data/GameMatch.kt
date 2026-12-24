@@ -100,10 +100,9 @@ object GameMatch {
 
     private val REPLAY = SportDetect.words("highlights", "replay", "classic", "classics", "rewind", "review", "recap", "best of", "magazine",
         "encore", "repeat", "condensed", "extended", "goals", "match of the day", "resume", "resumes", "rediffusion", "temps forts",
-        "le meilleur", "retour sur", "avant match", "apres match", "debrief", "late football club", "telefoot", "canal football club")
+        "le meilleur", "retour sur", "avant match", "apres match", "debrief", "differe", "delayed", "re air", "rerun", "differita", "wiederholung", "diferido", "repeticion",
+        "repeticao", "reposicao", "resumen", "resumo", "late football club", "telefoot", "canal football club")
     private val LIVE = SportDetect.words("live", "direct", "en direct")
-    private val YOUTH = SportDetect.words("women", "womens", "ladies", "feminine", "feminin", "feminines", "reserves", "youth", "espoirs",
-        "u 17", "u 18", "u 19", "u 20", "u 21", "u 23", "moins de 20 ans")
     /** Each sport's own names: a programme naming only another sport is another game ("Basket : Monaco - Paris"). */
     private val SPORT_NAMES = mapOf(
         "soccer" to SportDetect.words("football", "soccer", "foot", "futbol", "fussball", "calcio", "futebol", "voetbal", "ligue 1", "premier league"),
@@ -162,7 +161,8 @@ object GameMatch {
         val game = p.game; val league = p.league
         if (REPLAY.foundIn(text) && !LIVE.foundIn(text)) return true
         if (league.foldedNot.foundIn(text)) return true
-        if (!league.event && YOUTH.any { it in text && it !in p.ownText }) return true
+        if (!league.event && ((SportDetect.WOMEN.foundIn(text) && !SportDetect.WOMEN.foundIn(p.ownText)) ||
+                (SportDetect.YOUTH.foundIn(text) && !SportDetect.YOUTH.foundIn(p.ownText)))) return true
         val sport = SPORT_NAMES[game.league.substringBefore('/')] ?: return false
         return !sport.foundIn(text) && SPORT_NAMES.values.any { it.foundIn(text) }
     }

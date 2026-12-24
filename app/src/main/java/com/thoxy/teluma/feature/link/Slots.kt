@@ -24,7 +24,21 @@ object Slots {
                /** asked for, not opened yet */
                val pending: Boolean = false,
                /** the place of its device in the group's priority list as that device has it ([Prio]); null: not listed */
-               val rank: Int? = null)
+               val rank: Int? = null,
+               /**
+                * said by a status that is not proven (a wrong signature, perhaps an old copy): it counts against every
+                * new stream, but stops none that plays (anyone who knows the group's code could else cut a stream)
+                */
+               val unsure: Boolean = false) {
+        fun asUnsure() = Hold(acct, ch, title, vod, id, ts, pending, rank, unsure = true)
+    }
+
+    /** the streams of one device kept at most: what unproven statuses add piles up no further */
+    const val MAX_HOLDS = 32
+
+    /** What a device is known to hold ([known]) with what an unproven status of it says ([said]): added, never replacing. */
+    fun withUnsure(known: List<Hold>, said: List<Hold>): List<Hold> =
+        (known + said.filter { h -> known.none { it.acct == h.acct && it.id == h.id } }.map { it.asUnsure() }).take(MAX_HOLDS)
 
     /**
      * [a] of device [aDev] comes before [b] of [bDev]: two devices both in the priority list, the one above first (its
@@ -37,7 +51,7 @@ object Slots {
 
     /** [o], of device [dev], comes before [h], of device [me], for the account's places */
     private fun ahead(o: Hold, dev: String, h: Hold, me: String): Boolean =
-        o.acct == h.acct && if (h.pending) !o.pending || before(o, dev, h, me) else !o.pending && before(o, dev, h, me)
+        o.acct == h.acct && if (h.pending) !o.pending || before(o, dev, h, me) else !o.pending && !o.unsure && before(o, dev, h, me)
 
     /**
      * Whether [h], a stream or a claim of device [me], has a place among the [limit] the account allows (0 or less:

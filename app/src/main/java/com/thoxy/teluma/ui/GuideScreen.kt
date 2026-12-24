@@ -202,26 +202,26 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         // at start an empty group (Favourites without any) is not reopened: "All channels" is (the reference)
         // the lists were rebuilt: the focus stays on the same channel
         // at start without "Turn on last channel" the focus rests on the last channel watched (reference)
-        val focus = (if (keepGroup) grid.focusedChannel()?.key else null) ?: act.playing?.channel?.key
-            ?: (if (!keepGroup) App.prefs.lastChannel.takeIf { it.isNotEmpty() } else null)
+        val focus = (if (keepGroup) grid.focusedChannel() else null) ?: act.playing?.channel
+            ?: (if (!keepGroup) Repo.lastChannel else null)
         showGroup(group, focus)
         groups.count = shown.size
         groups.checked = shown.indexOf(group)
         if (state >= 1 && groups.focus != groups.checked && groups.checked >= 0) groups.setFocus(groups.checked)
     }
 
-    private fun showGroup(g: Group?, focusKey: String? = null) {
+    private fun showGroup(g: Group?, focus: Channel? = null) {
         group = g
         val list = g?.channels ?: emptyList()
         grid.channels = list
         grid.detailGroup = g?.name ?: ""
-        if (focusKey != null) list.firstOrNull { it.key == focusKey }?.let { grid.focusChannel(it) }
+        if (focus != null) list.firstOrNull { it.same(focus) }?.let { grid.focusChannel(it) }
         header.invalidate()
     }
 
     /** Shows [g] (group options, "reorder channels") and puts the keys back on the grid. */
     internal fun selectGroup(g: Group) {
-        showGroup(g, grid.focusedChannel()?.key)
+        showGroup(g, grid.focusedChannel())
         App.prefs.lastGroup = g.key; App.prefs.lastGroupPl = g.pl
         groups.checked = shown.indexOf(g)
         if (state != 0) setState(0)
@@ -232,12 +232,15 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
 
     override fun onShow() {
         if (state != 0 && !onVideo) logoMotion.play()
-        if (!onVideo && act.playing == null && App.prefs.autoplay) Repo.channel(App.prefs.lastChannel)?.let { c ->
+        // when the guide opens or comes back from another screen; a panel closed over it does not start again what was stopped,
+        // nor anything beside the stream another player app was just given
+        if (!onVideo && (wasHidden || !opened) && !act.outside && act.playing == null && App.prefs.autoplay) Repo.lastChannel?.let { c ->
             act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
         }
+        opened = true
         grid.playing = act.playing?.channel
         // back from the player: the focus is on the channel that plays
-        if (wasHidden && state == 0 && !manage.active) act.playing?.channel?.let { c -> grid.channels.firstOrNull { it.key == c.key }?.let { grid.focusChannel(it) } }
+        if (wasHidden && state == 0 && !manage.active) act.playing?.channel?.let { c -> grid.channels.firstOrNull { it.same(c) }?.let { grid.focusChannel(it) } }
         wasHidden = false
         if (fromPlayer) {
             fromPlayer = false
@@ -258,6 +261,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     }
 
     private var wasHidden = false
+    /** shown once already */
+    private var opened = false
     override fun onHide() { wasHidden = true; hideHint(); logoMotion.stop() }
 
     override fun onPlayback() { grid.playing = act.playing?.channel; header.invalidate() }
@@ -289,13 +294,13 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         val cur = act.playing
         when {
             p != null && p.stop <= now -> {
-                if (cur?.kind == Playing.CATCHUP && cur.channel?.key == c.key && cur.program?.start == p.start) { toPlayer(); return }
+                if (cur?.kind == Playing.CATCHUP && c.same(cur.channel) && cur.program?.start == p.start) { toPlayer(); return }
                 if (!c.hasCatchup || !act.playCatchup(c, p, group)) act.toast(act.getString(R.string.g_no_catchup))
                 else if (onVideo || !App.prefs.b("preview", true)) toPlayer()
             }
             p != null && p.start > now -> openCellMenu(c, p)
-            // same channel (by key: the playlist may have been reloaded since) -> full screen
-            cur?.channel?.key == c.key && cur.kind == Playing.LIVE -> toPlayer(fromPreview = true)
+            // same channel (by key and playlist: the lists may have been reloaded since) -> full screen
+            cur != null && c.same(cur.channel) && cur.kind == Playing.LIVE -> toPlayer(fromPreview = true)
             // Appearance > TV guide > preview off: OK goes straight to full screen
             // over the video: Appearance > TV guide > stay on the guide when changing channels
             onVideo && App.prefs.b("stay_guide", false) -> act.playChannel(c, group)
@@ -380,7 +385,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             }
             items += GuidePopup.Entry(c.name, header = true)
             items += e(if (c.fav) R.string.g_fav_remove else R.string.g_fav_add) { perform(Keymap.Act.FAV) }
-            items += e(if ("c:" + c.key in Repo.locked) R.string.g_unlock_ch else R.string.g_lock_ch) { manage.toggleLock(c) }
+            items += e(if (Repo.hasLock(c)) R.string.g_unlock_ch else R.string.g_lock_ch) { manage.toggleLock(c) }
             items += e(R.string.g_hide_ch) { manage.hide(c) }
             items += e(R.string.g_assign_epg) { manage.assignEpg(c) }
             items += e(R.string.g_ch_options) { perform(Keymap.Act.CH_OPTIONS) }
@@ -472,7 +477,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 val prog = p?.takeIf { it.start <= Time.now() }
                 if (prog != null && c.hasCatchup && act.playCatchup(c, prog, group)) toPlayer() else open(c, p)
             }
-            Keymap.Act.EXTERNAL -> c?.let { act.openExternalGated(Repo.liveUrl(it), it.name, Repo.playlistOf(it)) }
+            Keymap.Act.EXTERNAL -> c?.let { act.openExternalGated(Repo.liveUrl(it), it.name, Repo.playlistOf(it), channel = it) }
             Keymap.Act.MENU -> openMenu()
             Keymap.Act.CH_OPTIONS -> c?.let { act.withPin(App.prefs.parental && App.prefs.pinChannelOpts) { manage.channelOptions(it) } }
             Keymap.Act.GROUP_OPTIONS -> group?.let { g -> act.withPin(App.prefs.parental && App.prefs.pinGroupOpts) { manage.groupOptions(g) } }
@@ -652,7 +657,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             // the group shown in the guide: a bar of the theme colour inside the left of its row
             if (i == groups.checked && !f && !g.isHeader) { markP.color = T.ACCENT; c.round(r.left + dpf(3f), r.centerY() - dpf(8f), r.left + dpf(5.5f), r.centerY() + dpf(8f), dpf(1.25f), markP) }
             if (!rows.drawHeader(c, g, r, f)) {
-                val locked = "g:" + g.key in Repo.locked
+                val locked = Repo.hasLock(g)
                 if (locked) c.drawIcon(icLock, r.right - dpf(28f), r.centerY() - dpf(8f), dpf(16f), if (f) T.onPill(0xFF000000.toInt()) else EpgGrid.GREY)
                 // a locked group keeps its size to itself: the lock takes the count's place
                 val count = if (locked) 0f else rows.drawCount(c, g, r, f)
@@ -664,7 +669,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         groups.onFocusChange = { i -> shown.getOrNull(i)?.takeIf { !it.isHeader }?.let { g ->
             // from its first channel, or from the one that plays when it is in the group
             // the group already shown keeps its focused channel (the reference)
-            if (state == 1 && !Repo.isLocked(g) && !(g.key == group?.key && g.pl == group?.pl)) { showGroup(g, act.playing?.channel?.key?.takeIf { k -> g.channels.any { it.key == k } } ?: g.channels.firstOrNull()?.key); groups.checked = i }
+            if (state == 1 && !Repo.isLocked(g) && !(g.key == group?.key && g.pl == group?.pl)) { showGroup(g, act.playing?.channel?.takeIf { p -> g.channels.any { it.same(p) } } ?: g.channels.firstOrNull()); groups.checked = i }
         } }
         // over the video there is no main menu: Left goes back to the top of the groups
         groups.onLeft = { if (onVideo) groups.setFocus(0) else setState(2); true }
@@ -683,7 +688,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 return
             }
             act.withPin(Repo.isLocked(g)) {
-                showGroup(g, if (first) g.channels.firstOrNull()?.key else grid.focusedChannel()?.key)
+                showGroup(g, if (first) g.channels.firstOrNull() else grid.focusedChannel())
                 App.prefs.lastGroup = g.key; App.prefs.lastGroupPl = g.pl
                 groups.checked = i
                 setState(0)
@@ -772,7 +777,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             val t = (if (Time.startOfDay(start) != Time.startOfDay(now)) Time.day(start) + "  " else "") + Time.hm(start) + " — " + Time.hm(stop)
             c.textAt(t, left, y, tTime, w / 2)
             var x = left + tTime.measureText(t) + dpf(14f)
-            val mark = if (p != null) GuideMarks.of(ch.key, p.start, p.stop) else GuideMarks.NONE
+            val mark = if (p != null) GuideMarks.of(ch,p.start, p.stop) else GuideMarks.NONE
             if (start <= now && now < stop) {
                 liveBar.color = T.ACCENT
                 c.round(x, y - dpf(2f), x + dpf(64f), y + dpf(2f), dpf(2f), barBg)

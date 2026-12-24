@@ -376,23 +376,28 @@ pub extern "system" fn Java_com_thoxy_teluma_feature_link_iroh_IrohJni_leave<'l>
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_thoxy_teluma_feature_link_iroh_IrohJni_networkChange<'l>(
-    _env: EnvUnowned<'l>,
+    mut env: EnvUnowned<'l>,
     _class: JClass<'l>,
     h: jlong,
 ) -> jboolean {
-    to_jbool(handle(h).is_some_and(|h| h.network_change()))
+    env.with_env(|_env| -> Result<jboolean, Error> { Ok(to_jbool(handle(h).is_some_and(|h| h.network_change()))) })
+        .resolve::<LogErrorAndDefault>()
 }
 
 /// Closes the node and frees the handle; blocks up to about 6 s (call it off the main thread).
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_thoxy_teluma_feature_link_iroh_IrohJni_close<'l>(
-    _env: EnvUnowned<'l>,
+    mut env: EnvUnowned<'l>,
     _class: JClass<'l>,
     h: jlong,
 ) {
-    if h != 0 {
-        // Safety: the Box made by `start`, taken back once (Kotlin zeroes its copy first)
-        let h = unsafe { Box::from_raw(h as *mut Handle) };
-        h.close();
-    }
+    env.with_env(|_env| -> Result<(), Error> {
+        if h != 0 {
+            // Safety: the Box made by `start`, taken back once (Kotlin zeroes its copy first)
+            let h = unsafe { Box::from_raw(h as *mut Handle) };
+            h.close();
+        }
+        Ok(())
+    })
+    .resolve::<LogErrorAndDefault>()
 }

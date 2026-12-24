@@ -74,16 +74,17 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
 
     private fun item(r: Db.Recording, now: Long): ProgramRows.Item {
         val range = Time.hm(r.start) + " — " + Time.hm(r.stop)
-        val p = Repo.channel(r.ch)?.let { c -> Epg.of(c, (r.start + r.stop) / 2)?.let { l -> Epg.find(l, (r.start + r.stop) / 2) } }?.takeIf { it.title == r.title }
+        val p = Repo.channel(r.pl, r.ch)?.let { c -> Epg.of(c, (r.start + r.stop) / 2)?.let { l -> Epg.find(l, (r.start + r.stop) / 2) } }?.takeIf { it.title == r.title }
         return when (r.state) {
             Db.Recording.RUNNING -> ProgramRows.Item(r.title, r.start, r.stop, r.ch, r.chName, Time.startOfDay(r.start), range,
                 progress = ((now - r.start).toFloat() / (r.stop - r.start).coerceAtLeast(1)), mark = ProgramRows.REC_RUNNING, action = ProgramRows.DOT,
-                airing = true, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop)
+                airing = true, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop, pl = r.pl)
             Db.Recording.SCHEDULED -> ProgramRows.Item(r.title, r.start, r.stop, r.ch, r.chName, Time.startOfDay(r.start), range,
-                mark = ProgramRows.REC_SCHEDULED, action = R.drawable.ic_cancel, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop)
+                mark = ProgramRows.REC_SCHEDULED, action = R.drawable.ic_cancel, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop, pl = r.pl)
             else -> ProgramRows.Item(r.title, r.start, r.stop, r.ch, r.chName, Time.startOfDay(r.start),
-                range + ",  " + act.getString(R.string.minutes, Time.minutes(r.stop - r.start).coerceAtLeast(1)),
-                action = R.drawable.ic_delete, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop)
+                range + ",  " + act.getString(R.string.minutes, Time.minutes(r.stop - r.start).coerceAtLeast(1)) +
+                    (if (r.state == Db.Recording.PARTIAL) ",  " + act.getString(R.string.rec_partial) else ""),
+                action = R.drawable.ic_delete, tag = r, key = r.id, cardStart = p?.start ?: r.start, cardStop = p?.stop ?: r.stop, pl = r.pl)
         }
     }
 
@@ -112,7 +113,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
                 val url = Recorder.playUrl(act, r)
                 if (url != null) {
                     // the channel and the programme give the replay's banner (logo, times, group); the file is what plays
-                    act.play(Playing(Playing.VOD, r.title, url, channel = Repo.channel(r.ch), program = Program(r.start, r.stop, r.title),
+                    act.play(Playing(Playing.VOD, r.title, url, channel = Repo.channel(r.pl, r.ch), program = Program(r.start, r.stop, r.title),
                         subtitle = r.chName, resumeKey = "r:${r.id}"))
                     act.push(act.player())
                 } else action(r)
@@ -121,7 +122,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
     }
 
     private fun rowMenu(r: Db.Recording) {
-        if (r.state != Db.Recording.DONE) return
+        if (!r.playable) return
         menu.onPick = { closeMenu(); act.openExternalRecording(r.id, r.title) }
         // 8 px in from the row, 1 px under it
         (menu.layoutParams as FrameLayout.LayoutParams).apply { leftMargin = dp(28); topMargin = (rows.focusedBottom + 1f).toInt() }

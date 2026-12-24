@@ -56,6 +56,24 @@ class SlotsTest {
         assertTrue(Slots.keeps(1, "a", hold(50), emptyList(), mapOf("b" to listOf(mine))))
     }
 
+    /** LINK-7: what an unproven status says keeps places from opening, and cuts no stream. */
+    @Test fun anUnprovenHoldBlocksButStopsNothing() {
+        val said = Slots.withUnsure(emptyList(), listOf(hold(1)))
+        val mine = hold(100); val next = claim(100)
+        assertTrue(Slots.keeps(1, "b", mine, listOf(mine), mapOf("a" to said)))
+        assertFalse(Slots.keeps(1, "b", next, listOf(next), mapOf("a" to said)))
+        assertEquals(1, Slots.count("A", emptyList(), mapOf("a" to said)))
+        // what is known of the device stays as it is, and what is added does not pile up
+        val known = listOf(hold(5))
+        val both = Slots.withUnsure(known, listOf(hold(1), hold(2, "mv:1")))
+        assertEquals(listOf(5L, 2L), both.map { it.ts })
+        assertEquals(listOf(false, true), both.map { it.unsure })
+        var l = known
+        for (i in 0 until 5) l = Slots.withUnsure(l, (0 until 20).map { hold(1, "x$i-$it") })
+        assertEquals(Slots.MAX_HOLDS, l.size)
+        assertEquals(5L, l.first().ts)
+    }
+
     @Test fun thisDevicesOwnStreamsCount() {
         val player = hold(10); val rec = hold(20, "rec:1"); val next = claim(30, "mv:0")
         // a player and a recording take the two streams: a multiview screen finds none

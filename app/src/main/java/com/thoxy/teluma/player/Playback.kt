@@ -30,6 +30,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         fun playbackChanged(item: Boolean)
         /** Called when a stream starts in the app (not when it was handed to an external player). */
         fun playStarted()
+        /** [p] is about to ask for its stream: a screen that plays streams of its own (multiview) lets them go first. */
+        fun beforePlay(p: Playing) {}
         /** Pictures are there (buffering ended). */
         fun streamReady()
         /** Hides the last picture of the previous stream until the new one has pictures. */
@@ -93,9 +95,18 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
 
     init { com.thoxy.teluma.feature.link.RelayHub.player = relayPlayer }
 
-    /** The activity is let go: the relays ask nothing more of this player. */
+    /**
+     * The activity is let go: the relays ask nothing more of this player, and its place among the account's streams is
+     * free (nothing plays any more, and nobody is left to stop it). Another activity that wired itself meanwhile keeps its own.
+     */
     fun detach() {
-        com.thoxy.teluma.feature.link.RelayHub.let { if (it.player === relayPlayer) it.player = null }
+        saveProgress()
+        val own = com.thoxy.teluma.feature.link.RelayHub.player === relayPlayer
+        if (own) com.thoxy.teluma.feature.link.RelayHub.player = null
+        asking = null; placeholder = false; playing = null
+        App.main.removeCallbacks(saver)
+        releaseEngine()
+        if (own) com.thoxy.teluma.feature.link.Link.stopped()
     }
 
     /** the playlist (account) a stream comes from: a channel's own, a film's carried with it, else the one its address names (null: none known) */
@@ -224,8 +235,23 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         engine = null; engineType = -1
     }
 
+    /**
+     * The PIN is wanted before [p]: its channel is locked, whatever starts it (the lists, a catch-up, a linked device,
+     * a party, a reminder). Not again for the channel already playing (a seek in its archive, a retry).
+     */
+    private fun wantsPin(p: Playing): Boolean {
+        val c = p.channel ?: return false
+        val cur = playing?.takeIf { it.admitted }?.channel
+        return needsPin(Repo.isLocked(c), p.admitted, cur != null && cur.key == c.key && cur.pl == c.pl)
+    }
+
     fun play(p: Playing, engineOverride: Int? = null) {
+        // "until switching to not blocked channel": the PIN is wanted again once a free channel was chosen
+        if (!p.admitted && p.fallbackOf == null) p.channel?.let { if (!Repo.lockedRaw(it)) Repo.unlockedSwitch = false }
+        if (wantsPin(p)) { host.pinGate(true) { p.admitted = true; play(p, engineOverride) }; return }
+        p.admitted = true
         if (playing !== p && host.redirect(p)) return
+        if (playing !== p) host.beforePlay(p)
         val link = com.thoxy.teluma.feature.link.Link
         val pl = slotOf(p)
         // a stream of a provider opens only in a place taken among its account's streams; a change of channel keeps its place
@@ -241,13 +267,14 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         engine?.stop()
         freshSurface(p)
         host.playStarted()
-        if (playing !== p) errorAttempt = 0
+        if (playing !== p || errorFinal) errorAttempt = 0
         playing = p; error = null; buffering = true; cues = emptyList()
         host.playbackChanged(true)
         // a Jellyfin film: the server is told where it starts (its transcoding begins there)
         Repo.resolve(p.url, p.startMs, playlistOf(p)) { url, err ->
             if (playing !== p) return@resolve
-            if (url != null) start(p, url, engineOverride) else onError(err?.message ?: "", false)
+            // (the engine's last HTTP status is not this failure's)
+            if (url != null) start(p, url, engineOverride) else { stalled = true; onError(err?.message ?: "", false) }
         }
     }
 
@@ -270,7 +297,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         App.main.removeCallbacks(liveRetry)
         App.main.removeCallbacks(vodRetry)
         host.playStarted()
-        if (playing !== p) { errorAttempt = 0; if (retryOf != Retry.itemKey(p.kind, p.url, p.channel?.key, p.program?.start)) vodAttempt = 0; openedAt = android.os.SystemClock.elapsedRealtime(); pictured = false }
+        if (playing !== p) { errorAttempt = 0; if (retryOf != Retry.itemKey(p.kind, p.url, p.channel?.key, p.program?.start)) vodAttempt = 0; openedAt = android.os.SystemClock.elapsedRealtime(); pictured = false; ends = 0; freezes = 0; cutAt = -1 }
+        // asked again by the user after it was given up: all its attempts again
+        else if (errorFinal) { errorAttempt = 0; ends = 0 }
+        steadySince = 0
         retryOf = null
         // the new stream's own position from here (a film keeps its resume point in startMs, a catch-up in base)
         vodAt = 0
@@ -288,13 +318,15 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val e = ensureEngine(engineOverride ?: if (needsExo || Engine.exoCanOpen(url) && !(App.prefs.exoFallback && p.url in needsMpv)) (if (needsExo) Engine.EXO else pref) else Engine.MPV)
         freshSurface(p)
         // decoders chosen for this channel in its options (ExoPlayer asks when it opens the stream)
-        val plId = Repo.playlist?.id
+        // (filed under the channel's own playlist, as its options are)
+        val plId = p.channel?.let { Repo.playlistOf(it) }?.id
         Custom.nowSwAudio = p.channel?.let { c -> plId?.let { Custom.swAudio(it, c.key) } }
         Custom.nowSwVideo = p.channel?.let { c -> plId?.let { Custom.swVideo(it, c.key) } }
         // Appearance > Player > black screen when changing channels: no frozen picture of the channel that was left
         host.blankVideo(App.prefs.b("black_zap", false) && p.kind == Playing.LIVE)
         preferTracks(e, p)
         e.archive = p.kind == Playing.CATCHUP
+        e.live = p.kind == Playing.LIVE
         // a Jellyfin film's subtitle files, offered as tracks
         e.sideSubtitles(com.thoxy.teluma.data.JellyfinSync.subtitles(p.url))
         // a portal's temporary link serves one connection: on an error a new one is asked, never the same one again
@@ -304,7 +336,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         // (the streams of this device and of the linked devices all counted)
         // (the streams of this device and of the linked devices all counted). The overlap takes a place of its own for
         // as long as the old connection is open (GATE-10): the group counts two streams, not one
-        e.overlapOk = p.channel?.let { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.holdSpare(it, c.key, c.name) } } == true
+        // (through a linked device, nothing opens on the account here: no place to take)
+        e.overlapOk = p.via == null && p.channel?.let { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.holdSpare(it, c.key, c.name) } } == true
         if (e.overlapOk) releaseSpare(e)
         // one or two streams for the account: a request left unanswered is not hammered (see Engine.scarce)
         e.scarce = playlistOf(p)?.let { com.thoxy.teluma.data.Connections.limit(it) }?.let { it in 1..2 } == true
@@ -317,7 +350,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         App.main.removeCallbacks(watch)
         if (p.kind == Playing.LIVE) App.main.postDelayed(watch, 1000)
         // the speed chosen for a film stays in the engine: a live stream would run out of data
-        if (p.kind == Playing.LIVE) e.setSpeed(1f)
+        applyRates(e, p)
         App.main.removeCallbacks(saver)
         if (p.kind == Playing.VOD) App.main.postDelayed(saver, SAVE_MS)
         // the whole guide of the channel playing: its programme list, descriptions and catch-up chaining read it
@@ -350,12 +383,15 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         }
         ZapTrace.mark("engine.play ${e.name} $playUrl")
         e.play(playUrl, opts, p.startMs)
+        // opened again after an error while it was paused: it stays paused
+        if (keepPause) e.pause()
+        keepPause = false
         // a Jellyfin item: the server follows the playback (resume point, watched)
         com.thoxy.teluma.data.JellyfinSync.onStart(p.url, p.startMs) { if (playing === p) engine?.let { it.position to !it.isPlaying } else null }
         // the same channel from another playlist stands in for the one chosen: that one stays the last / recent channel
         p.channel?.takeIf { p.fallbackOf == null }?.let { c ->
             if (p.kind == Playing.LIVE) {
-                App.prefs.lastChannel = c.key
+                App.prefs.lastChannel = c.key; App.prefs.lastChannelPl = c.pl
                 p.group?.let { App.prefs.lastGroup = it.key }
                 // Appearance > Player > Recent channels: a channel counts once it was watched for the chosen time
                 val wait = App.prefs.i("recent_delay", 0)
@@ -366,11 +402,20 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         host.playbackChanged(true)
     }
 
-    fun playChannel(c: Channel, g: Group?) {
-        // "until switching to not blocked channel": the PIN is wanted again once a free channel was chosen
-        if (!Repo.lockedRaw(c)) Repo.unlockedSwitch = false
-        host.pinGate(Repo.isLocked(c)) { play(Playing(Playing.LIVE, c.name, Repo.liveUrl(c), channel = c, group = g)) }
+    /**
+     * The audio offset kept for [p] (its own, else the one for all) and the speed, set where every stream starts:
+     * the guide's preview and the mini player have them too, not the full-screen player alone.
+     */
+    private fun applyRates(e: Engine, p: Playing) {
+        e.setAudioDelay(audioOffset(p))
+        // a live stream would run out of data, and a watch party counts its time at the normal speed
+        e.setSpeed(if (p.kind == Playing.LIVE || com.thoxy.teluma.feature.link.Party.active) 1f else speed)
     }
+
+    /** the speed or a watch party changed: what plays follows */
+    fun refreshRates() { applyRates(engine ?: return, playing ?: return) }
+
+    fun playChannel(c: Channel, g: Group?) = play(Playing(Playing.LIVE, c.name, Repo.liveUrl(c), channel = c, group = g))
 
     /**
      * The archive from [startMs] into the programme: the address asks the provider for that moment (to the minute, as
@@ -424,6 +469,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     fun saveProgress() {
         val p = playing ?: return
         val e = engine ?: return
+        if (p.kind == Playing.VOD && p.via != null) { storeRelayed(p, e); return }
         if (p.kind != Playing.VOD || p.resumeKey == null) return
         com.thoxy.teluma.data.JellyfinSync.onLeave(p.url, e.position, e.duration)
         storeProgress(p, e)
@@ -436,15 +482,24 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             val e = engine ?: return
             if (p.kind != Playing.VOD) return
             App.main.postDelayed(this, SAVE_MS)
-            if (p.resumeKey != null && e.isPlaying && !buffering && e.duration > 0) storeProgress(p, e)
+            if (p.via != null) { if (e.isPlaying && !buffering) storeRelayed(p, e) }
+            else if (p.resumeKey != null && e.isPlaying && !buffering && e.duration > 0) storeProgress(p, e)
         }
+    }
+
+    /** A film watched through a relay: its resume point goes to this device's own copy of it, when it has the same account. */
+    private fun storeRelayed(p: Playing, e: Engine) {
+        val pos = e.position; val dur = e.duration
+        if (p.relayKey == null || p.pl == null || pos <= 0 || dur <= 0) return
+        App.io.execute { ownCopy(p.relayKey, p.pl, p.title)?.let { o -> App.db.saveProgress(p.pl, Progress(p.relayKey, pos, dur, o.title, o.img, o.url)) } }
     }
 
     private fun storeProgress(p: Playing, e: Engine) {
         if (p.resumeKey == null) return
-        val pl = Repo.playlist ?: return
+        // under the title's own playlist: two accounts may number their films alike
+        val pl = p.pl ?: Repo.playlist?.id ?: return
         val pr = Progress(p.resumeKey, e.position, e.duration, p.title, p.img, p.url)
-        App.io.execute { App.db.saveProgress(pl.id, pr) }
+        App.io.execute { App.db.saveProgress(pl, pr) }
     }
 
     // ---- Engine.Listener
@@ -480,6 +535,16 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
 
     override fun onVideoSize(w: Int, h: Int) { errorAttempt = 0; relayAttempt = 0; pictured = true; zapRefused = false; host.videoSize(w, h) }
 
+    /** since when the live stream plays without a break (monotonic, 0: it does not), see [watch] */
+    private var steadySince = 0L
+    /** times in a row the live stream came to its end ([Retry.endDelayMs]), or froze with its sound going on */
+    private var ends = 0
+    private var freezes = 0
+    /** the next start of the stream is a retry of one the user had paused */
+    private var keepPause = false
+    /** where the film ended the last time, short of its length (-1: it did not) */
+    private var cutAt = -1L
+
     /** The place of an overlapping zap is let go once the old stream's connections are closed (at most [SPARE_MS]). */
     private fun releaseSpare(e: Engine, since: Long = android.os.SystemClock.elapsedRealtime()) {
         App.main.postDelayed({
@@ -500,6 +565,11 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
 
     /** the remembered choices went to the tracks of the stream playing */
     private var tracksApplied = false
+    /** the sound was turned off by hand for the stream playing (not remembered) */
+    private var soundOff = false
+    /** the tracks the choices were applied to: a live stream can list them again, others, while it plays */
+    private var tracksSeen = ""
+    private fun trackList(e: Engine) = listOf(Engine.TRACK_AUDIO, Engine.TRACK_TEXT).joinToString("#") { t -> e.tracks(t).joinToString("|") { "${it.id}/${it.language}/${it.title}" } }
 
     /** Where the track choices of [p] are kept: per channel (live and catch-up), per movie or episode. */
     private fun trackKey(p: Playing) = p.channel?.key ?: p.resumeKey ?: p.url
@@ -512,7 +582,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
 
     /** The stream opens on the languages chosen before (no flash of another sound), then [applyTracks] refines. */
     private fun preferTracks(e: Engine, p: Playing) {
-        tracksApplied = false
+        tracksApplied = false; soundOff = false
         val sys = TrackRules.systemLanguages()
         e.prefer(TrackRules.audioLanguages(choice(Engine.TRACK_AUDIO, p)), TrackRules.textLanguages(choice(Engine.TRACK_TEXT, p), subsForAll, sys))
     }
@@ -525,11 +595,11 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         if (all.isEmpty() && e.tracks(Engine.TRACK_VIDEO).isEmpty()) return
         // a sound without a decoder here is only picked when mpv can take the stream
         val audio = if (canFallBack()) all else all.filter { it.supported }
-        tracksApplied = true
+        tracksApplied = true; tracksSeen = trackList(e)
         val sys = TrackRules.systemLanguages()
         val ac = choice(Engine.TRACK_AUDIO, p)
         val a = TrackRules.audio(audio, ac, sys, App.prefs.surround)
-        if (a != null && !a.selected) { ZapTrace.mark("applyTracks reselects audio $a (was ${audio.firstOrNull { it.selected }})"); e.selectTrack(Engine.TRACK_AUDIO, a.id) }
+        if (a != null && !a.selected && !soundOff) { ZapTrace.mark("applyTracks reselects audio $a (was ${audio.firstOrNull { it.selected }})"); e.selectTrack(Engine.TRACK_AUDIO, a.id) }
         // that sound moved the stream to mpv: the new engine applies the choices itself
         if (engine !== e) return
         val playingLang = (a ?: audio.firstOrNull { it.selected })?.lang
@@ -551,6 +621,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     fun reapplyTracks() { tracksApplied = false; applyTracks() }
 
     override fun onTracksChanged() {
+        // a live stream that lists its tracks again (a new programme, another encoder) forgets the choice made
+        if (tracksApplied && playing?.kind == Playing.LIVE) engine?.let { if (trackList(it) != tracksSeen) tracksApplied = false }
         if (!tracksApplied) applyTracks()
         host.playbackChanged(false)
     }
@@ -561,6 +633,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val e = engine ?: return
         // kept first: picking a sound ExoPlayer cannot decode restarts the stream in mpv, which takes the choice
         // sound off is for now only: the next stream has sound again
+        if (type == Engine.TRACK_AUDIO) soundOff = t == null
         if (type == Engine.TRACK_AUDIO && t == null) { e.selectTrack(type, null); return }
         if (type != Engine.TRACK_VIDEO) {
             val c = if (t == null) TrackChoice.OFF else TrackChoice.of(e.tracks(type), t)
@@ -610,7 +683,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             // touches no provider); only a device gone, or one that serves it no more, ends it
             val link = com.thoxy.teluma.feature.link.Link
             val peer = link.relayPeer(p.url)
-            val key = if (p.kind == Playing.VOD) p.resumeKey ?: ("u:" + p.url.hashCode()) else p.channel?.key
+            val key = if (p.kind == Playing.VOD) p.relayKey ?: p.resumeKey ?: ("u:" + p.url.hashCode()) else p.channel?.key
             val h = peer?.holds?.firstOrNull { link.relayable(it) && (key == null || it.ch == key) }
             val wait = relayRetry(peer?.online == true && peer.onLan, h != null && !link.relayMoving, ++relayAttempt)
             if (wait != null && peer != null && h != null) {
@@ -623,7 +696,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
                         if (playing !== p) return@askRelayAt
                         if (url == null) { relayAttempt = 0; if (!host.relayLost(p)) onError(msg, format); return@askRelayAt }
                         play(Playing(p.kind, p.title, url, channel = p.channel, group = p.group, resumeKey = p.resumeKey, img = p.img, subtitle = p.subtitle,
-                            startMs = pos, vod = p.vod, via = p.via, pl = p.pl).also { it.direct = true })
+                            startMs = pos, vod = p.vod, via = p.via, pl = p.pl, relayKey = p.relayKey).also { it.direct = true })
                     }
                 }, wait)
                 return
@@ -632,7 +705,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             if (host.relayLost(p)) return
         }
         ZapTrace.mark("error http=${engine?.lastHttpCode} $msg")
-        if (format && fallBackToMpv()) return
+        if (format && fallBackToMpv()) { stalled = false; return }
         // an archive address that fails: the next plausible form of it
         p?.nextArchive()?.let { play(it); return }
         // a stall carries no HTTP status (the engine's last one belongs to an older error)
@@ -688,6 +761,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         if (p.kind == Playing.LIVE) return@Runnable
         retryOf = Retry.itemKey(p.kind, p.url, p.channel?.key, p.program?.start)
         val keep = if (triedFallback) engineType else null
+        keepPause = engine?.isPlaying == false
         if (p.kind == Playing.CATCHUP) {
             val c = p.channel; val prog = p.program
             if (c != null && prog != null) playCatchup(c, prog, p.group, p.base + vodAt)
@@ -779,10 +853,20 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             if (p.kind != Playing.LIVE) return
             App.main.postDelayed(this, 1000)
             // an error is already being retried
-            if (error != null) { stall.reset(); return }
-            if (stall.tick(android.os.SystemClock.elapsedRealtime(), e.isPlaying, buffering, e.position)) {
+            if (error != null) { stall.reset(); steadySince = 0; return }
+            val now = android.os.SystemClock.elapsedRealtime()
+            // it plays, sound alone or not: the attempts of an earlier cut are forgotten (a picture tells it sooner)
+            if (!e.isPlaying || buffering) steadySince = 0
+            else if (steadySince == 0L) steadySince = now
+            else if (now - steadySince >= STEADY_MS) { errorAttempt = 0; relayAttempt = 0; ends = 0 }
+            // enough of the stream is there and nothing comes out: the engine is stuck, not the network
+            val stuck = buffering && e.aheadMs >= STUCK_AHEAD_MS
+            val frozen = !buffering && e.isPlaying && e.frozenMs >= FROZEN_MS
+            if (stall.tick(now, e.isPlaying, buffering, e.position) || frozen) {
+                stall.reset()
                 stalled = true
-                onError("io network connection timeout", false)
+                // a picture that froze under its sound is opened again once, then left to mpv
+                onError("io network connection timeout", stuck || frozen && ++freezes > 1)
             }
         }
     }
@@ -793,7 +877,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val e = engine
         if (p != null && e != null && p.kind == Playing.LIVE && error != null) {
             // a deferred address is asked again: the one that failed was made for a single connection
-            Repo.resolve(p.url, 0, playlistOf(p)) { url0, _ ->
+            Repo.resolve(p.url, 0, playlistOf(p)) { url0, err ->
                 if (playing !== p || engine !== e) return@resolve
                 swapFmt = null
                 // the format remembered for the channel, and on the first retry the other one
@@ -803,7 +887,14 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
                 val relay = if (own) com.thoxy.teluma.feature.link.RelayHub.route(shareKey(p), url0.orEmpty()) else null
                 val url = relay ?: url0?.let { u -> p.channel?.takeIf { own }?.let { c -> Repo.formatOf(c)?.let { LiveFallback.withFormat(u, it) } } ?: u }
                     ?.let { u -> swapAddress(p, u) ?: u }
-                if (url != null) { preferTracks(e, p); e.play(url, curOpts, 0) } else retryLive()
+                if (url != null) {
+                    val held = !e.isPlaying
+                    preferTracks(e, p); e.play(url, curOpts, 0)
+                    // paused by the user when it failed: it stays so
+                    if (held) e.pause()
+                }
+                // no address: an attempt like another
+                else { stalled = true; onError(err?.message ?: error ?: "", false) }
             }
         }
     }
@@ -812,10 +903,17 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val p = playing ?: return
         when (p.kind) {
             Playing.VOD -> {
+                // the server closed the stream before the film's end: opened again where it was; ending twice at the
+                // same place, that is where the film ends, whatever its length says
+                val at = engine?.position ?: 0
+                if (Retry.cutShort(at, engine?.duration ?: 0) && (cutAt < 0 || kotlin.math.abs(at - cutAt) > 5_000)) {
+                    cutAt = at; errorCode = 0
+                    if (retryVod(p, false)) return
+                }
                 engine?.duration?.let { d -> com.thoxy.teluma.data.JellyfinSync.onLeave(p.url, d, d) }
                 // seen to the end: watched (the series page then offers the next episode, a movie starts again)
                 val dur = engine?.duration ?: 0
-                p.resumeKey?.let { k -> Repo.playlist?.let { pl -> App.io.execute { App.db.saveProgress(pl.id, com.thoxy.teluma.feature.NextUp.ended(k, dur, p.title, p.img, p.url)) } } }
+                p.resumeKey?.let { k -> (p.pl ?: Repo.playlist?.id)?.let { pl -> App.io.execute { App.db.saveProgress(pl,com.thoxy.teluma.feature.NextUp.ended(k, dur, p.title, p.img, p.url)) } } }
                 val n = p.next?.invoke()
                 playing = null
                 if (n != null) {
@@ -840,7 +938,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
                 // a relay ends its response where the provider's stream started again (RelaySession epochs): opened
                 // again at once, on the new stream's start
                 val relay = p.via != null || com.thoxy.teluma.feature.link.RelayHub.route(shareKey(p), p.url) != null
-                App.main.postDelayed({ if (playing === p) play(p, keep) }, if (relay) 100 else 1500)
+                val wait = Retry.endDelayMs(++ends, relay)
+                if (wait == null) { ends = 0; if (!otherSource(p)) onUnplayable("live stream ended"); return }
+                buffering = true; host.playbackChanged(false)
+                App.main.postDelayed({ if (playing === p) play(p, keep) }, wait)
             }
         }
     }
@@ -855,6 +956,33 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         internal fun playlistFor(ofChannel: com.thoxy.teluma.data.Playlist?, pl: Long?, active: Map<Long, com.thoxy.teluma.data.Playlist>, url: String,
                                  byUrl: (String) -> com.thoxy.teluma.data.Playlist? = { Repo.playlistForStream(it) }) =
             ofChannel ?: pl?.let { active[it] } ?: byUrl(url)
+
+        /** the speed of films and replays, kept from one to the next while the app runs */
+        @Volatile var speed = 1f
+
+        /** the audio offset of [p] (ms): the one of its channel or film, else the one for all */
+        fun audioOffset(p: Playing): Int = App.prefs.i("ao_" + (p.channel?.key ?: p.resumeKey ?: ""), App.prefs.i("ao_all", 0))
+
+        /** the one rule of the parental lock: [locked] and neither let through already nor the channel on screen */
+        internal fun needsPin(locked: Boolean, admitted: Boolean, sameAsPlaying: Boolean) = locked && !admitted && !sameAsPlaying
+
+        /**
+         * The film or episode the group knows as [key] ("v:..." / "e:...": the key of the playlist [pl], the same
+         * account here), ready to play from this device's own playlist; null when it is not there. Reads the database.
+         */
+        fun ownCopy(key: String?, pl: Long?, title: String): Playing? {
+            if (key == null || pl == null) return null
+            if (key.startsWith("e:")) return key.removePrefix("e:").takeIf { it.isNotEmpty() }?.let { Playing(Playing.VOD, title, it, resumeKey = key, pl = pl) }
+            val v = App.db.vodsByKeys(pl, com.thoxy.teluma.data.Vod.MOVIE, listOf(key)).firstOrNull() ?: return null
+            return Playing(Playing.VOD, v.name, v.url ?: return null, resumeKey = v.key, img = v.img, subtitle = v.year, vod = VodRef(null, v.name, v.year), pl = pl)
+        }
+
+        /** a live stream that played this long without a break is well: its next cut starts the count of attempts again */
+        private const val STEADY_MS = 20_000L
+        /** loading with this much of the stream already read: nothing is missing from the network */
+        private const val STUCK_AHEAD_MS = 12_000L
+        /** no picture for this long while the sound goes on */
+        private const val FROZEN_MS = 15_000L
 
         /**
          * A relayed stream failed for the [attempt]-th time in a row: the wait before asking the relay again (300 ms,

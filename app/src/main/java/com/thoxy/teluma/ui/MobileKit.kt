@@ -13,7 +13,6 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -91,7 +90,7 @@ fun MainActivity.iconButton(icon: Int, description: String, tint: Int = M.TEXT, 
         isClickable = true; isFocusable = true
         minimumWidth = dp(size); minimumHeight = dp(size)
         layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
-        setOnClickListener { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); click() }
+        setOnClickListener { Haptics.tap(this); click() }
     }
 
 /**
@@ -114,7 +113,7 @@ fun MainActivity.pillButton(label: String, icon: Int = 0, primary: Boolean = fal
         contentDescription = label
         tooltipText = label
         tag = PillInfo(label, icon, primary)
-        setOnClickListener { click() }
+        setOnClickListener { Haptics.tap(this); click() }
     }
 
 private class PillInfo(val label: String, val icon: Int, val primary: Boolean)
@@ -129,7 +128,7 @@ class ActionRow(private val act: MainActivity) : LinearLayout(act) {
     /** [long]: a long press on the button (Watch: the choice of the player for that play) */
     fun add(label: String, icon: Int, primary: Boolean = false, long: (() -> Unit)? = null, go: () -> Unit) =
         addView(act.pillButton(label, icon, primary, go).apply {
-            if (long != null) setOnLongClickListener { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); long(); true }
+            if (long != null) setOnLongClickListener { long(); true }
         }, LayoutParams(-2, -2).apply { marginStart = dp(4); marginEnd = dp(4) })
 
     /** 0: every word; 1: the main button's word only; 2: icons only */
@@ -270,11 +269,11 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
                     style(14f, M.TEXT)
                     setPadding(dp(16), 0, dp(16), 0)
                     isClickable = true; isFocusable = true
-                    setOnClickListener { select(i, true) }
-                    setOnLongClickListener { onLongPick?.let { l -> performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); l(i); true } ?: false }
+                    setOnClickListener { if (selected != i) Haptics.pick(this); select(i, true) }
+                    setOnLongClickListener { onLongPick?.let { l -> l(i); true } ?: false }
                 }
             }
-            row.addView(v, LinearLayout.LayoutParams(-2, dp(if (c.header) M.TOUCH else 36)).apply { marginEnd = dp(8) })
+            row.addView(v, LinearLayout.LayoutParams(-2, dp(M.TOUCH)).apply { marginEnd = dp(8) })
         }
         selected = -1
         requestLayout()
@@ -290,7 +289,8 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
             val on = j == i
             v.setTextColor(if (on) M.ON_SEL else M.TEXT)
             v.typeface = if (on) M.medium else Typeface.DEFAULT
-            v.background = M.ripple(M.round(if (on) M.SEL else M.RAISED, 18f), 18f)
+            v.background = M.chip(if (on) M.SEL else M.RAISED)
+            v.isSelected = on
         }
         post { row.getChildAt(i)?.let { c -> if (c.left < scroll.scrollX || c.right > scroll.scrollX + scroll.width) scroll.smoothScrollTo((c.left - dp(24)).coerceAtLeast(0), 0) } }
         if (user) onPick?.invoke(i)
@@ -312,7 +312,7 @@ class Segmented(private val act: MainActivity, choices: List<Pair<String, Int>>,
             setPadding(dp(12), 0, dp(14), 0)
             background = M.chip(0, inset = 7)
             isClickable = true; isFocusable = true
-            setOnClickListener { if (selected != i) { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); select(i, animate = true); onPick(i) } }
+            setOnClickListener { if (selected != i) { Haptics.pick(this); select(i, animate = true); onPick(i) } }
         }
     }
     var selected = -1; private set
@@ -377,6 +377,8 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
     private var y0 = 0f
     private var watching = false
     private var taken = false
+    /** the finger is past the point where letting go changes the group (felt once each time it gets there) */
+    private var past = false
     private var vt: android.view.VelocityTracker? = null
 
     override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
@@ -384,7 +386,7 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
         if (canSwipe == null || content == null) return super.dispatchTouchEvent(e)
         when (e.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> {
-                x0 = e.x; y0 = e.y; watching = true; taken = false
+                x0 = e.x; y0 = e.y; watching = true; taken = false; past = false
                 vt?.recycle(); vt = android.view.VelocityTracker.obtain()
             }
             // a second finger (a pinch...) is not a swipe
@@ -408,6 +410,9 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
             android.view.MotionEvent.ACTION_MOVE -> {
                 // the content follows the finger, held back: a hint of the slide to come
                 content.translationX = dx * 0.4f
+                val far = kotlin.math.abs(dx) > width * 0.25f
+                if (far && !past && canSwipe?.invoke(dirOf(dx)) == true) Haptics.gesture(this)
+                past = far
                 content.alpha = 1f - (kotlin.math.abs(dx) / width.coerceAtLeast(1)).coerceAtMost(0.5f)
             }
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
@@ -417,13 +422,18 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
                 val far = kotlin.math.abs(dx) > width * 0.25f
                 val fast = kotlin.math.abs(v) > dp(600) && v * dx > 0
                 // a fling to the left brings the next group (the one at the right in the bar); mirrored right to left
-                val dir = (if (dx < 0) 1 else -1) * (if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1)
-                if (e.actionMasked == android.view.MotionEvent.ACTION_UP && (far || fast) && canSwipe?.invoke(dir) == true) slide(content, dir, if (dx < 0) -1f else 1f)
+                val dir = dirOf(dx)
+                if (e.actionMasked == android.view.MotionEvent.ACTION_UP && (far || fast) && canSwipe?.invoke(dir) == true) {
+                    if (!far) Haptics.gesture(this)
+                    slide(content, dir, if (dx < 0) -1f else 1f)
+                }
                 else content.animate().translationX(0f).alpha(1f).setDuration(150).start()
             }
         }
         return true
     }
+
+    private fun dirOf(dx: Float) = (if (dx < 0) 1 else -1) * (if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1)
 
     /** out to the side of the fling, the new group in from the other side */
     private fun slide(content: View, dir: Int, side: Float) {

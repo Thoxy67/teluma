@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.database.sqlite.SQLiteStatement
 
-class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
+class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION) {
 
     init { setWriteAheadLoggingEnabled(true) }
 
@@ -20,115 +20,58 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         try { db.rawQuery("PRAGMA wal_autocheckpoint=1000", null).use { it.moveToFirst() } } catch (_: Exception) {}
     }
 
-    override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE playlist(id INTEGER PRIMARY KEY, name TEXT, type INTEGER, url TEXT, user TEXT, pass TEXT, epg TEXT DEFAULT '', epg_auto TEXT DEFAULT '', updated INTEGER DEFAULT 0, epg_updated INTEGER DEFAULT 0, info TEXT DEFAULT '', opts INTEGER DEFAULT 3)")
-        db.execSQL("CREATE TABLE channel(id INTEGER PRIMARY KEY, pl INTEGER, num INTEGER, name TEXT, logo TEXT, grp TEXT, url TEXT, epg TEXT, cu TEXT, cu_days INTEGER, cu_src TEXT, sid TEXT, k TEXT, ua TEXT)")
-        db.execSQL("CREATE INDEX channel_pl ON channel(pl, id)")
-        db.execSQL("CREATE TABLE vod(id INTEGER PRIMARY KEY, pl INTEGER, kind INTEGER, name TEXT, img TEXT, grp TEXT, url TEXT, sid TEXT, ext TEXT, rating TEXT, year TEXT, series TEXT, season INTEGER, episode INTEGER)")
-        db.execSQL("CREATE INDEX vod_pl ON vod(pl, kind, grp)")
-        db.execSQL("CREATE TABLE prog(pl INTEGER, ch TEXT, start INTEGER, stop INTEGER, title TEXT, descr TEXT)")
-        db.execSQL("CREATE INDEX prog_ch ON prog(pl, ch, start)")
-        db.execSQL("CREATE TABLE fav(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
-        db.execSQL("CREATE TABLE recent(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
-        db.execSQL("CREATE TABLE progress(k TEXT PRIMARY KEY, pl INTEGER, pos INTEGER, dur INTEGER, at INTEGER, title TEXT, img TEXT, url TEXT)")
-        v3(db)
-        v4(db)
-        v5(db)
-        v6(db)
-        v7(db)
-        v8(db)
-        v9(db)
-        v10(db)
-        v11(db)
-        sportIndexes(db)
-    }
-
-    /**
-     * The guide channel each channel was matched to by name (or given by the panel or portal: "x:<id>"), by the
-     * channel's key: kept apart from the channel rows, which a list update rewrites (the match used to be lost at each
-     * one, and with it the guide). channel.epg keeps the playlist's own tvg-id.
-     */
-    private fun v11(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS chepg(pl INTEGER, k TEXT, epg TEXT, PRIMARY KEY(pl, k)) WITHOUT ROWID")
-    }
-
-    /**
-     * Which of its two guide slots a playlist reads (see [stage]): 0 its own id, 1 [stage]. A guide update writes the
-     * other one and flips this column: the old guide is never moved, only dropped afterwards. Guides stored before
-     * are under the playlist's own id, slot 0.
-     */
-    private fun v10(db: SQLiteDatabase) {
-        db.execSQL("ALTER TABLE playlist ADD COLUMN epg_slot INTEGER DEFAULT 0")
-    }
-
-    /**
-     * tvg-name of M3U channels (the guide matches it before the shown name), and the order the channel list is read in
-     * (pl, num, id): no temporary sort of the whole list when it loads. It also serves every "pl=?" lookup.
-     */
-    /**
-     * What SportDetect.storedVerdict says of a programme (0 no sport, 1 sport, 2 sport on a sports channel), worked
-     * out when the guide is stored. Left NULL on the rows of a guide stored before: [prepareSport] fills them once.
-     */
-    private fun v9(db: SQLiteDatabase) {
-        db.execSQL("ALTER TABLE prog ADD COLUMN sp INTEGER")
-    }
-
-    /**
-     * Sport reads its programmes by a small covering index of the sport ones only (a few percent of the guide), not
-     * by a scan of every programme and its description. Made with the tables on a new install, and by [prepareSport]
-     * on a worker after an upgrade (building it over a big guide takes seconds). A plain index on (pl, start) was
-     * tried for the other window reads: slower, its order jumps all over a table stored channel after channel.
-     */
-    private fun sportIndexes(db: SQLiteDatabase) {
-        db.execSQL("CREATE INDEX IF NOT EXISTS prog_sport ON prog(pl, stop, start, ch, title, cat, sp) WHERE sp>0")
-    }
-
-    /** season and episode of a programme (XMLTV episode-num, see Xmltv.packEp) */
-    private fun v8(db: SQLiteDatabase) {
-        db.execSQL("ALTER TABLE prog ADD COLUMN ep INTEGER DEFAULT 0")
-    }
-
-    private fun v7(db: SQLiteDatabase) {
-        db.execSQL("ALTER TABLE channel ADD COLUMN tvg_name TEXT")
-        db.execSQL("DROP INDEX IF EXISTS channel_pl")
-        db.execSQL("CREATE INDEX IF NOT EXISTS channel_order ON channel(pl, num, id)")
-    }
-
-    /** the sport categories of a programme (see SportDetect.storedCategories), for the Sport section */
-    private fun v6(db: SQLiteDatabase) {
-        db.execSQL("ALTER TABLE prog ADD COLUMN cat TEXT")
-    }
-
-    /** logos the EPG gives its channels (XMLTV <channel><icon src>), by XMLTV channel id */
-    private fun v5(db: SQLiteDatabase) {
-        // every channel of the EPG sources (Assign EPG lists them, programmes or not)
-        db.execSQL("CREATE TABLE IF NOT EXISTS epgch(pl INTEGER, ch TEXT, name TEXT, src TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
-    }
-
-    private fun v4(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS chlogo(pl INTEGER, ch TEXT, url TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
-    }
-
-    private fun v3(db: SQLiteDatabase) {
-        // my list: programmes, movies, series kept for later
-        db.execSQL("CREATE TABLE IF NOT EXISTS mylist(pl INTEGER, k TEXT, kind INTEGER, title TEXT, img TEXT, sub TEXT, data TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
-        db.execSQL("CREATE TABLE IF NOT EXISTS reminder(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER)")
-        db.execSQL("CREATE TABLE IF NOT EXISTS recording(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER, url TEXT, file TEXT, state INTEGER, size INTEGER DEFAULT 0)")
-        // per playlist flags: kind 'hide' / 'lock', key "g:<group>" or "c:<channel key>"
-        db.execSQL("CREATE TABLE IF NOT EXISTS flag(pl INTEGER, kind TEXT, k TEXT, PRIMARY KEY(pl, kind, k)) WITHOUT ROWID")
-    }
+    override fun onCreate(db: SQLiteDatabase) = Schema.create(db::execSQL)
 
     override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
-        if (old < 2) db.execSQL("ALTER TABLE playlist ADD COLUMN opts INTEGER DEFAULT 3")
-        if (old < 3) v3(db)
-        if (old < 4) v4(db)
-        if (old < 5) v5(db)
-        if (old < 6) v6(db)
-        if (old < 7) v7(db)
-        if (old < 8) v8(db)
-        if (old < 9) v9(db)
-        if (old < 10) v10(db)
-        if (old < 11) v11(db)
+        Schema.upgrade(old, db::execSQL)
+        // the rows stay as they are when this cannot be told: never a reason not to open the database
+        if (old < 12) try { refile(db) } catch (e: Exception) { android.util.Log.w("Teluma", "rows left under their playlist: $e") }
+    }
+
+    /** An older version of the app over a newer database: see [Schema.rebuild]. */
+    override fun onDowngrade(db: SQLiteDatabase, old: Int, new: Int) = Schema.rebuild(db::execSQL) { q ->
+        db.rawQuery(q, null).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+    }
+
+    /**
+     * Resume points, My list and reminders used to be filed under the primary playlist, whichever one they came from:
+     * each goes under its own when what is stored tells it (its address holds the account, or its title or channel is
+     * in the list of one other playlist alone), and stays where it is otherwise.
+     */
+    private fun refile(db: SQLiteDatabase) {
+        val pls = db.rawQuery("SELECT id,name,type,url,user,pass FROM playlist", null).use { c ->
+            buildList { while (c.moveToNext()) add(Playlist(c.getLong(0), c.s(1), c.getInt(2), c.s(3), c.s(4), c.s(5), "", "", 0, 0, "")) }
+        }
+        if (pls.size < 2) return
+        class Row(val table: String, val pl: Long, val k: String, val url: String?, val sid: String?, val ch: String?, val name: String)
+        val rows = ArrayList<Row>()
+        db.rawQuery("SELECT pl,k,url,title FROM progress", null).use { c -> while (c.moveToNext()) rows += Row("progress", c.getLong(0), c.getString(1), c.getString(2), null, null, c.s(3)) }
+        db.rawQuery("SELECT pl,k,data,title,sub FROM mylist", null).use { c ->
+            while (c.moveToNext()) {
+                val o = try { org.json.JSONObject(c.s(2)) } catch (_: Exception) { continue }
+                fun t(k: String) = if (o.isNull(k)) null else o.optString(k).ifEmpty { null }
+                val ch = t("ch")
+                rows += Row("mylist", c.getLong(0), c.getString(1), t("url"), t("sid"), ch, if (ch != null) c.s(4) else c.s(3))
+            }
+        }
+        db.rawQuery("SELECT pl,id,ch,chname FROM reminder", null).use { c -> while (c.moveToNext()) rows += Row("reminder", c.getLong(0), c.getString(1), null, null, c.s(2), c.s(3)) }
+        // what the lists hold of the titles and channels whose address tells nothing: read in a few scans, not one per row
+        val held = HashMap<String, HashSet<Long>>()
+        fun look(sql: String, keys: List<String>) {
+            for (chunk in keys.distinct().chunked(400)) db.rawQuery(sql.replace("#", chunk.joinToString(",") { "?" }), chunk.toTypedArray()).use { c ->
+                while (c.moveToNext()) held.getOrPut(c.s(1)) { HashSet() }.add(c.getLong(0))
+            }
+        }
+        val dark = rows.filter { r -> r.url == null || Refile.byAddress(r.url, pls).isEmpty() }
+        look("SELECT pl, 'u:'||url FROM vod WHERE url IN (#)", dark.mapNotNull { it.url })
+        look("SELECT pl, 's:'||sid||':'||name FROM vod WHERE sid IN (#)", dark.filter { it.url == null }.mapNotNull { it.sid })
+        look("SELECT pl, 'c:'||k||':'||name FROM channel WHERE k IN (#)", dark.mapNotNull { it.ch })
+        for (x in rows) {
+            val found = if (x.url != null) Refile.byAddress(x.url, pls).ifEmpty { held["u:" + x.url].orEmpty() }
+                else held[if (x.ch != null) "c:${x.ch}:${x.name}" else "s:${x.sid}:${x.name}"].orEmpty()
+            val to = Refile.owner(x.pl, found, pls)
+            if (to != x.pl) db.execSQL("UPDATE OR IGNORE ${x.table} SET pl=? WHERE pl=? AND ${if (x.table == "reminder") "id" else "k"}=?", arrayOf<Any>(to, x.pl, x.k))
+        }
     }
 
     private val r get() = readableDatabase
@@ -218,7 +161,72 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
     }
 
     fun updatePlaylistLogin(id: Long, url: String, user: String, pass: String, opts: Int) {
+        val old = playlists().firstOrNull { it.id == id }
         w.update("playlist", ContentValues().apply { put("url", url); put("user", user); put("pass", pass); put("opts", opts) }, "id=?", arrayOf(id.toString()))
+        val now = playlists().firstOrNull { it.id == id }
+        if (old == null || now == null || now.isJellyfin || Refile.change(old, now) == Refile.Change.NONE) return
+        if (Refile.forgets(old, now)) {
+            // what the other account or server said (its limit, time zone, formats) says nothing of this one; the account
+            // line holds the limit too
+            App.prefs.forgetAccount(id, Refile.otherLogin(old, now))
+            w.update("playlist", ContentValues().apply { put("info", "") }, "id=?", arrayOf(id.toString()))
+        }
+        if (Refile.change(old, now) == Refile.Change.SAME) relogin(id) { u -> Refile.relogin(u, old, now) }
+    }
+
+    /**
+     * The addresses kept for playlist [id] outside its lists (resume points, My list, planned recordings) hold its login:
+     * [changed] gives them with the new one, null for those left as they are. The keys made of an address follow it.
+     */
+    private fun relogin(id: Long, changed: (String) -> String?) {
+        fun key(k: String): String? = if (k.startsWith("v:") || k.startsWith("e:")) changed(k.substring(2))?.let { k.substring(0, 2) + it } else null
+        val a = arrayOf(id.toString())
+        w.beginTransactionNonExclusive()
+        try {
+            for ((k, url) in r.rawQuery("SELECT k,url FROM progress WHERE pl=?", a).use { c -> buildList { while (c.moveToNext()) add(c.getString(0) to c.s(1)) } }) {
+                val u = changed(url); val k2 = key(k)
+                if (u != null || k2 != null) w.execSQL("UPDATE OR IGNORE progress SET k=?, url=? WHERE pl=? AND k=?", arrayOf<Any>(k2 ?: k, u ?: url, id, k))
+            }
+            for (e in myList(id)) {
+                val o = try { org.json.JSONObject(e.data ?: continue) } catch (_: Exception) { continue }
+                val u = changed(o.optString("url")) ?: continue
+                w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(key(e.k) ?: e.k, o.put("url", u).toString(), id, e.k))
+            }
+            for (x in recordings()) if (x.pl == id && x.state == Recording.SCHEDULED) changed(x.url)?.let { w.execSQL("UPDATE recording SET url=? WHERE id=?", arrayOf<Any>(it, x.id)) }
+            w.setTransactionSuccessful()
+        } finally { w.endTransaction() }
+        App.prefs.rekeyVodHistory(id, ::key)
+    }
+
+    /**
+     * A list read as M3U is now read as an Xtream account, or back ([xtream]): the films and episodes of the same address
+     * change key (Refile.xtreamKey), and what is kept of them follows.
+     */
+    private fun rekeyVod(pl: Long, xtream: Boolean) {
+        fun key(k: String, url: String): String? {
+            val x = Refile.xtreamKey(url) ?: return null
+            return (if (xtream) x else "v:$url").takeIf { it != k && k == (if (xtream) "v:$url" else x) }
+        }
+        for (p in progressOf(listOf(pl))) key(p.key, p.url)?.let { w.execSQL("UPDATE OR IGNORE progress SET k=? WHERE pl=? AND k=?", arrayOf<Any>(it, pl, p.key)) }
+        if (!xtream) return
+        for (e in myList(pl)) if (e.k.startsWith("v:http")) {
+            val url = e.k.substring(2)
+            val k = key(e.k, url)?.takeIf { it.startsWith("v:") } ?: continue
+            val o = try { org.json.JSONObject(e.data ?: continue) } catch (_: Exception) { continue }
+            w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(k, o.put("sid", k.substring(2)).toString(), pl, e.k))
+        }
+    }
+
+    /** The favourites, flags, reminders... of channels and groups an update renamed, under their new keys ([Refile.Renames]). */
+    private fun rekey(pl: Long, n: Refile.Renames) {
+        for (t in listOf("fav", "recent", "chepg")) for (k in keys(t, pl)) n.channels[k]?.let { w.execSQL("UPDATE OR IGNORE $t SET k=? WHERE pl=? AND k=?", arrayOf<Any>(it, pl, k)) }
+        for (kind in listOf("hide", "lock")) for (k in flags(pl, kind)) n.item(k)?.let { w.execSQL("UPDATE OR IGNORE flag SET k=? WHERE pl=? AND kind=? AND k=?", arrayOf<Any>(it, pl, kind, k)) }
+        for (e in myList(pl)) n.programme(e.k)?.let { (k, ch) ->
+            val o = try { org.json.JSONObject(e.data ?: "{}") } catch (_: Exception) { return@let }
+            w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(k, o.put("ch", ch).toString(), pl, e.k))
+        }
+        for (x in reminders()) if (x.pl == pl) n.channels[x.ch]?.let { w.execSQL("UPDATE reminder SET ch=? WHERE id=?", arrayOf<Any>(it, x.id)) }
+        for (x in recordings()) if (x.pl == pl) n.channels[x.ch]?.let { w.execSQL("UPDATE recording SET ch=? WHERE id=?", arrayOf<Any>(it, x.id)) }
     }
 
     fun clearEpg(pl: Long) {
@@ -258,11 +266,15 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         countsChanged()
     }
 
-    /** Gives the space of deleted rows back to the system when it is worth it (more than [minBytes] unused). */
+    /**
+     * Gives the space of deleted rows back to the system when it is worth it: more than [minBytes] unused, and more than
+     * what is used. The guide lives in two slots by turns, so one guide's worth of free pages is there after every update
+     * and the next one fills it: compacting for it rewrote the whole database, writes waiting, nearly every day.
+     */
     fun vacuumIfWasteful(minBytes: Long = 16L shl 20): Boolean {
-        val free = w.rawQuery("PRAGMA freelist_count", null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
-        val page = w.rawQuery("PRAGMA page_size", null).use { if (it.moveToFirst()) it.getLong(0) else 4096L }
-        if (free * page < minBytes) return false
+        fun n(pragma: String) = w.rawQuery("PRAGMA $pragma", null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
+        val free = n("freelist_count")
+        if (free * n("page_size") < minBytes || minBytes > 0 && free * 2 < n("page_count")) return false
         w.execSQL("VACUUM")
         return true
     }
@@ -466,9 +478,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         /**
          * The new rows take the place of the old ones, for the sections asked: [live] channels, [movies] films,
          * [series] series and episodes. The sections not asked keep their old rows; what was written for them goes.
+         * [part] (an update that stopped before the last category): the film and series categories it did not read to
+         * their end keep their old rows. null: the update brought them all.
+         * What the user keeps of a channel or a film whose key changed follows it, in the same transaction.
          */
-        fun commit(live: Boolean, movies: Boolean, series: Boolean, dropLive: Boolean = false, dropVod: Boolean = false) {
+        fun commit(live: Boolean, movies: Boolean, series: Boolean, dropLive: Boolean = false, dropVod: Boolean = false, part: PartialVod? = null) {
             rows.flush()
+            var renamed: Refile.Renames? = null
             db.beginTransactionNonExclusive()
             try {
                 val a = arrayOf(pl.toString()); val st = arrayOf(stagePl.toString())
@@ -479,12 +495,21 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
                     db.setTransactionSuccessful()
                     throw SyncGuard.Gone()
                 }
-                if (live) { db.delete("channel", "pl=?", a); db.execSQL("UPDATE channel SET pl=? WHERE pl=?", arrayOf<Any>(pl, stagePl)) }
-                val kinds = listOfNotNull("0".takeIf { movies }, "1,2".takeIf { series }).joinToString(",")
-                if (kinds.isNotEmpty()) {
-                    db.delete("vod", "pl=? AND kind IN ($kinds)", a)
+                if (live) {
+                    renamed = renames()?.also { rekey(pl, it) }
+                    db.delete("channel", "pl=?", a); db.execSQL("UPDATE channel SET pl=? WHERE pl=?", arrayOf<Any>(pl, stagePl))
+                }
+                for ((kind, kinds) in listOfNotNull((Vod.MOVIE to "0").takeIf { movies }, (Vod.SERIES to "1,2").takeIf { series })) {
+                    if (part == null) db.delete("vod", "pl=? AND kind IN ($kinds)", a)
+                    else {
+                        val cats = part.cats[kind]; val read = part.read[kind].orEmpty()
+                        for (g in vodGroups(pl, kind).map { it.first }) if (g in read || cats != null && g !in cats) db.delete("vod", "pl=? AND kind IN ($kinds) AND grp=?", arrayOf(pl.toString(), g))
+                        // what came again of the category it stopped in is not there twice
+                        db.execSQL("DELETE FROM vod WHERE pl=? AND kind IN ($kinds) AND sid IN (SELECT sid FROM vod WHERE pl=? AND kind IN ($kinds))", arrayOf<Any>(pl, stagePl))
+                    }
                     db.execSQL("UPDATE vod SET pl=? WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl, stagePl))
                 }
+                if (movies && expect != null && (expect.first == Playlist.TYPE_XTREAM || expect.first == Playlist.TYPE_M3U)) rekeyVod(pl, expect.first == Playlist.TYPE_XTREAM)
                 // a section the user switched off ("Include live", "Include VOD", a VOD list): its old rows go (favourites
                 // and flags are kept apart: switched on again, they come back)
                 if (dropLive && !live) db.delete("channel", "pl=?", a)
@@ -492,7 +517,42 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
                 db.delete("channel", "pl=?", st); db.delete("vod", "pl=?", st)
                 db.setTransactionSuccessful()
             } finally { db.endTransaction() }
+            close()
+            renamed?.let { n ->
+                android.util.Log.i("Teluma", "playlist $pl: ${n.channels.size} channels and ${n.groups.size} groups renamed")
+                Custom.rekey(pl, n)
+                App.prefs.rekey(pl, n)
+                com.thoxy.teluma.feature.History.rekey(pl, n)
+            }
+            if (movies && expect?.first == Playlist.TYPE_XTREAM) App.prefs.rekeyVodHistory(pl) { k -> Refile.xtreamKey(k.removePrefix("v:"))?.takeIf { it.startsWith("v:") && k.startsWith("v:") } }
             countsChanged()
+        }
+
+        private fun close() { ch.close(); vod.close() }
+
+        /** The channels and groups of the old list that the new one has under another key; null when there are none. */
+        private fun renames(): Refile.Renames? {
+            // most updates change no key: the two lists are compared in the database, only what differs is read
+            fun only(of: Long, not: Long) = db.rawQuery("SELECT k,name,url,sid FROM channel WHERE pl=? AND k NOT IN (SELECT k FROM channel WHERE pl=?)", arrayOf(of.toString(), not.toString())).use { c ->
+                buildList { while (c.moveToNext()) add(Refile.Chan(c.getString(0), c.s(1), c.s(2), c.getString(3))) }
+            }
+            fun groups(of: Long, not: Long) = db.rawQuery("SELECT DISTINCT grp FROM channel WHERE pl=? AND grp NOT IN (SELECT grp FROM channel WHERE pl=?)", arrayOf(of.toString(), not.toString())).use { c ->
+                HashSet<String>().apply { while (c.moveToNext()) add(c.getString(0)) }
+            }
+            val gone = only(pl, stagePl)
+            val chans = if (gone.isEmpty()) emptyMap() else Refile.renamed(gone, only(stagePl, pl))
+            val goneGroups = groups(pl, stagePl)
+            val fresh = if (goneGroups.isEmpty()) emptySet() else groups(stagePl, pl)
+            var renamed = emptyMap<String, String>()
+            if (fresh.isNotEmpty()) {
+                val was = HashMap<String, String>()
+                fun each(of: Long, f: (String, String) -> Unit) = db.rawQuery("SELECT k,grp FROM channel WHERE pl=?", arrayOf(of.toString())).use { c -> while (c.moveToNext()) f(c.getString(0), c.s(1)) }
+                each(pl) { k, g -> if (g in goneGroups) was[chans[k] ?: k] = g }
+                val moved = ArrayList<Pair<String, String?>>()
+                each(stagePl) { k, g -> was[k]?.let { moved += it to g.takeIf { x -> x in fresh } } }
+                renamed = Refile.renamedGroups(moved)
+            }
+            return Refile.Renames(chans, renamed).takeUnless { it.isEmpty }
         }
 
         /**
@@ -517,6 +577,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         fun abort() {
             rows.clear()
             try { dropStage() } catch (_: Throwable) {}
+            close()
         }
     }
 
@@ -558,23 +619,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
     fun channelGroups(pl: Long): List<String> =
         r.rawQuery("SELECT grp FROM channel WHERE pl=? GROUP BY grp", arrayOf(pl.toString())).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
 
-    /** channel key -> guide channel, as the last guide update matched them ([v11]) */
+    /** channel key -> guide channel, as the last guide update matched them (chepg, see [Schema]) */
     fun guideMatches(pl: Long): Map<String, String> =
         r.rawQuery("SELECT k,epg FROM chepg WHERE pl=?", arrayOf(pl.toString())).use { c -> HashMap<String, String>(c.count).apply { while (c.moveToNext()) put(c.getString(0), c.getString(1)) } }
-
-    /**
-     * The matches of a guide update (channel key -> guide channel): they replace the playlist's ones ([replace]), or,
-     * when a source failed this time, are added to them (the channels of that source keep what they had).
-     */
-    fun setChannelEpg(pl: Long, matches: Map<String, String>, replace: Boolean) {
-        val st = w.compileStatement("INSERT OR REPLACE INTO chepg(pl,k,epg) VALUES(?,?,?)")
-        w.beginTransactionNonExclusive()
-        try {
-            if (replace) w.delete("chepg", "pl=?", arrayOf(pl.toString()))
-            for ((k, e) in matches) { st.bindLong(1, pl); st.bindString(2, k); st.bindString(3, e); st.executeInsert() }
-            w.setTransactionSuccessful()
-        } finally { w.endTransaction() }
-    }
 
     fun vodGroups(pl: Long, kind: Int): List<Pair<String, Int>> {
         val k = if (kind == Vod.SERIES) "kind IN (1,2)" else "kind=0"
@@ -694,7 +741,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
      * rows are never moved (rewriting every row and its index entries took the longest part of an update), and an
      * update that fails leaves the old guide as it was.
      */
-    inner class EpgWriter(private val pl: Long) : Xmltv.Sink {
+    inner class EpgWriter(private val pl: Long,
+                          /** kind, address and login of the playlist the update started with: the guide only goes to it ([commit]) */
+                          private val expect: Triple<Int, String, String>? = null) : Xmltv.Sink {
         private val db = w
         /** the slot read now and the one written, as [begin] finds them (by default: slot 0 read) */
         private var cur = pl
@@ -755,14 +804,27 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         /**
          * The new guide takes the place of the old one. [keepMissing] (a source failed): the channels the new guide
          * has nothing for keep their old programmes, EPG channels and logos, instead of losing them to a hiccup.
-         * The swap is one short transaction (the copies of [keepMissing], the flip); the old slot is emptied after
-         * it, in small steps that let favourites and resume points through.
+         * [matches] (channel key -> guide channel, as this update found them) replace the playlist's ones, or are added
+         * to them with [keepMissing] (the channels of the source that failed keep theirs).
+         * [keepFrom]: most guides start today or now, while the past days are what Replay plays: what the old guide had
+         * of a channel before the first programme of the new one, and that ended after this moment, is kept.
+         * The swap is one short transaction (the copies, the matches, the flip); the old slot is emptied after it, in
+         * small steps that let favourites and resume points through.
          */
-        fun commit(keepMissing: Boolean = false) {
+        fun commit(matches: Map<String, String>, keepMissing: Boolean, keepFrom: Long) {
             rows.flush()
             var gone = false
             db.beginTransactionNonExclusive()
             try {
+                // the playlist was deleted, or is another one now: this guide is for nobody
+                if (expect != null && !SyncGuard.sameTarget(expect, playlistIdentity(pl))) throw SyncGuard.Gone()
+                db.execSQL("INSERT INTO prog(pl,ch,start,stop,title,descr,cat,ep,sp) SELECT ?,o.ch,o.start,o.stop,o.title,o.descr,o.cat,o.ep,o.sp " +
+                    "FROM (SELECT ch, MIN(start) AS first FROM prog WHERE pl=? GROUP BY ch) n CROSS JOIN prog o " +
+                    "WHERE o.pl=? AND o.ch=n.ch AND o.start<n.first AND o.stop<=n.first AND o.stop>?", arrayOf<Any>(target, target, cur, keepFrom))
+                if (!keepMissing) db.delete("chepg", "pl=?", arrayOf(pl.toString()))
+                db.compileStatement("INSERT OR REPLACE INTO chepg(pl,k,epg) VALUES(?,?,?)").use { m ->
+                    for ((k, e) in matches) { m.bindLong(1, pl); m.bindString(2, k); m.bindString(3, e); m.executeInsert() }
+                }
                 if (keepMissing) {
                     db.execSQL("INSERT INTO prog(pl,ch,start,stop,title,descr,cat,ep,sp) SELECT ?,ch,start,stop,title,descr,cat,ep,sp FROM prog WHERE pl=? " +
                         "AND ch NOT IN (SELECT DISTINCT ch FROM prog WHERE pl=?)", arrayOf<Any>(target, cur, target))
@@ -776,6 +838,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
                 if (flipped == 0) { dropGuide(target); gone = true }
                 db.setTransactionSuccessful()
             } finally { db.endTransaction() }
+            close()
             if (gone) return
             countsChanged()
             // the old guide goes on a thread of its own: the update is done and shown, it does not wait for the cleaning.
@@ -789,7 +852,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         fun abort() {
             rows.clear()
             try { dropGuide(target) } catch (_: Throwable) {}
+            close()
         }
+
+        private fun close() { st.close(); logoSt.close(); chSt.close() }
 
         /**
          * Every guide row under the id [id]: programmes [DROP_STEP] at a time, each step its own short transaction
@@ -899,7 +965,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
                 db.beginTransactionNonExclusive()
                 try {
                     db.execSQL("UPDATE prog SET sp=0 WHERE sp IS NULL")
-                    sportIndexes(db)
+                    Schema.sportIndexes(db::execSQL)
                     db.setTransactionSuccessful()
                 } finally { db.endTransaction() }
                 dataGen++
@@ -990,6 +1056,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         w.execSQL("DELETE FROM recent WHERE pl=? AND k NOT IN (SELECT k FROM recent WHERE pl=? ORDER BY at DESC LIMIT 50)", arrayOf<Any>(pl, pl))
     }
 
+    /** when each channel of the playlist's Recent was last watched, by key */
+    fun recentTimes(pl: Long): Map<String, Long> =
+        r.rawQuery("SELECT k,at FROM recent WHERE pl=?", arrayOf(pl.toString())).use { c -> HashMap<String, Long>().apply { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } }
+
     fun clearRecent(pl: Long) { w.delete("recent", "pl=?", arrayOf(pl.toString())) }
 
     fun saveProgress(pl: Long, p: Progress) {
@@ -1001,19 +1071,24 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun progress(key: String): Progress? = r.rawQuery("SELECT k,pos,dur,title,img,url FROM progress WHERE k=?", arrayOf(key)).use { c ->
-        if (c.moveToFirst()) Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5)) else null
-    }
+    fun progress(pl: Long, key: String): Progress? = progressAt(pl, key)?.first
 
-    fun continueWatching(pl: Long): List<Progress> = r.rawQuery("SELECT k,pos,dur,title,img,url FROM progress WHERE pl=? ORDER BY at DESC LIMIT 60", arrayOf(pl.toString())).use { c ->
-        buildList { while (c.moveToNext()) add(Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5))) }
-    }
+    /** The resume points of playlists [pls], the latest first (all of them, or [limit]). */
+    private fun progressOf(pls: Collection<Long>, limit: Int = -1): List<Progress> =
+        r.rawQuery("SELECT k,pos,dur,title,img,url,pl FROM progress WHERE pl IN (${pls.joinToString(",")}) ORDER BY at DESC LIMIT $limit", null).use { c ->
+            buildList { while (c.moveToNext()) add(Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5), c.getLong(6))) }
+        }
 
-    fun progressMap(pl: Long): Map<String, Progress> = continueWatching(pl).associateBy { it.key }
+    fun continueWatching(pl: Long): List<Progress> = progressOf(listOf(pl), 60)
+    /** The same over several playlists: the latest of all of them. */
+    fun continueWatching(pls: Collection<Long>): List<Progress> = progressOf(pls, 60)
+
+    /** Every resume point of a playlist by key, the latest first (a series left long ago keeps its bars and its Resume). */
+    fun progressMap(pl: Long): Map<String, Progress> = progressOf(listOf(pl)).associateBy { it.key }
 
     /** A resume point and when it was saved (ms), for merging with the one a Jellyfin server keeps. */
-    fun progressAt(key: String): Pair<Progress, Long>? = r.rawQuery("SELECT k,pos,dur,title,img,url,at FROM progress WHERE k=?", arrayOf(key)).use { c ->
-        if (c.moveToFirst()) Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5)) to c.getLong(6) else null
+    fun progressAt(pl: Long, key: String): Pair<Progress, Long>? = r.rawQuery("SELECT k,pos,dur,title,img,url,at FROM progress WHERE pl=? AND k=?", arrayOf(pl.toString(), key)).use { c ->
+        if (c.moveToFirst()) Progress(c.getString(0), c.getLong(1), c.getLong(2), c.s(3), c.getString(4), c.s(5), pl) to c.getLong(6) else null
     }
 
     /** A resume point taken from a Jellyfin server, dated as the server dates it. */
@@ -1035,8 +1110,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
     /** A resume point as stored (title, address as written, null included), with its playlist and date. */
     class ProgressRow(val pl: Long, val pos: Long, val dur: Long, val at: Long, val title: String?, val img: String?, val url: String?)
 
-    /** Every resume point, by key: a Jellyfin library is merged against them without one query per item. */
-    fun progressRows(): HashMap<String, ProgressRow> = r.rawQuery("SELECT k,pl,pos,dur,at,title,img,url FROM progress", null).use { c ->
+    /** Every resume point of a playlist, by key: a Jellyfin library is merged against them without one query per item. */
+    fun progressRows(pl: Long): HashMap<String, ProgressRow> = r.rawQuery("SELECT k,pl,pos,dur,at,title,img,url FROM progress WHERE pl=?", arrayOf(pl.toString())).use { c ->
         HashMap<String, ProgressRow>(c.count).apply {
             while (c.moveToNext()) put(c.getString(0), ProgressRow(c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4), c.getString(5), c.getString(6), c.getString(7)))
         }
@@ -1055,16 +1130,16 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         db.beginTransactionNonExclusive()
         try {
             for (ch in changes) {
-                val now = db.rawQuery("SELECT at FROM progress WHERE k=?", arrayOf(ch.key)).use { if (it.moveToFirst()) it.getLong(0) else null }
+                val now = db.rawQuery("SELECT at FROM progress WHERE pl=? AND k=?", arrayOf(ch.pl.toString(), ch.key)).use { if (it.moveToFirst()) it.getLong(0) else null }
                 if (now != ch.was) continue
                 val p = ch.p
-                if (p == null) deleteProgress(ch.key) else putProgress(ch.pl, p, ch.at)
+                if (p == null) deleteProgress(ch.pl, ch.key) else putProgress(ch.pl, p, ch.at)
             }
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
     }
 
-    fun deleteProgress(key: String) { w.delete("progress", "k=?", arrayOf(key)) }
+    fun deleteProgress(pl: Long, key: String) { w.delete("progress", "pl=? AND k=?", arrayOf(pl.toString(), key)) }
 
     // ---- flags (hidden / locked)
 
@@ -1102,10 +1177,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
 
     // ---- my list
 
-    class ListEntry(val k: String, val kind: Int, val title: String, val img: String?, val sub: String?, val data: String?)
+    class ListEntry(val k: String, val kind: Int, val title: String, val img: String?, val sub: String?, val data: String?,
+                    /** the playlist it is kept under (0: not read from the database) */
+                    val pl: Long = 0)
 
-    fun myList(pl: Long): List<ListEntry> = r.rawQuery("SELECT k,kind,title,img,sub,data FROM mylist WHERE pl=? ORDER BY at DESC", arrayOf(pl.toString())).use { c ->
-        buildList { while (c.moveToNext()) add(ListEntry(c.getString(0), c.getInt(1), c.s(2), c.getString(3), c.getString(4), c.getString(5))) }
+    fun myList(pl: Long): List<ListEntry> = myList(listOf(pl))
+    /** The entries of several playlists together, the last added first. */
+    fun myList(pls: Collection<Long>): List<ListEntry> = r.rawQuery("SELECT k,kind,title,img,sub,data,pl FROM mylist WHERE pl IN (${pls.joinToString(",")}) ORDER BY at DESC", null).use { c ->
+        buildList { while (c.moveToNext()) add(ListEntry(c.getString(0), c.getInt(1), c.s(2), c.getString(3), c.getString(4), c.getString(5), c.getLong(6))) }
     }
 
     fun inMyList(pl: Long, k: String) = r.rawQuery("SELECT 1 FROM mylist WHERE pl=? AND k=?", arrayOf(pl.toString(), k)).use { it.moveToFirst() }
@@ -1134,7 +1213,11 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
 
     class Recording(val id: Long, val pl: Long, val ch: String, val chName: String, val title: String, val start: Long, val stop: Long,
                     val url: String, val file: String?, val state: Int, val size: Long) {
-        companion object { const val SCHEDULED = 0; const val RUNNING = 1; const val DONE = 2; const val FAILED = 3 }
+        /** the files that make it, in the order they play (a stick that holds no more than 4 GB a file, a network storage that went away) */
+        val files: List<String> get() = file?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+        /** there is something to watch: the whole of it, or what could be recorded */
+        val playable get() = state == DONE || state == PARTIAL
+        companion object { const val SCHEDULED = 0; const val RUNNING = 1; const val DONE = 2; const val FAILED = 3; const val PARTIAL = 4 }
     }
 
     fun recordings(): List<Recording> = r.rawQuery("SELECT id,pl,ch,chname,title,start,stop,url,file,state,size FROM recording ORDER BY start DESC", null).use { c ->
@@ -1171,6 +1254,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
      * playlists and guides (channels, films and series, programmes, EPG channels and logos) dropped, in one transaction.
      * Columns this version does not know are left out.
      */
+    fun lockInAll() = w.execSQL(Schema.LOCKS_IN_ALL)
+
     fun replaceAll(tables: Map<String, List<Map<String, Any?>>>) {
         w.beginTransaction()
         try {
@@ -1189,6 +1274,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
             }
             // nothing is downloaded yet: every playlist and guide is due
             w.execSQL("UPDATE playlist SET updated=0, epg_updated=0")
+            // a backup made before each playlist kept its own rows
+            try { refile(w) } catch (e: Exception) { android.util.Log.w("Teluma", "rows left under their playlist: $e") }
             w.setTransactionSuccessful()
         } finally { w.endTransaction() }
         countsChanged()

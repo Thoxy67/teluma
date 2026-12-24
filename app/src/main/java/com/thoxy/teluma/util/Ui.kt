@@ -128,6 +128,7 @@ fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
 /** Draws [text] left-aligned at x, vertically centered on cy, ellipsized to [maxW]. */
 fun Canvas.textAt(text: CharSequence?, x: Float, cy: Float, p: TextPaint, maxW: Float) {
     if (text.isNullOrEmpty() || maxW <= 0) return
+    if (this is SpokenCanvas) { say(text); return }
     val t = if (p.measureText(text, 0, text.length) > maxW) TextUtils.ellipsize(text, p, maxW, TextUtils.TruncateAt.END) else text
     drawText(t, 0, t.length, x, cy - (p.descent() + p.ascent()) / 2, p)
 }
@@ -139,6 +140,8 @@ fun Canvas.textRight(text: String?, right: Float, cy: Float, p: TextPaint) {
 
 fun Canvas.drawIcon(d: Drawable?, l: Float, t: Float, size: Float, tint: Int) {
     d ?: return
+    // its own state (kept once made): the tint of a shared one shows wherever else the same icon is
+    d.mutate()
     d.setBounds(l.toInt(), t.toInt(), (l + size).toInt(), (t + size).toInt())
     d.setTint(tint)
     d.draw(this)

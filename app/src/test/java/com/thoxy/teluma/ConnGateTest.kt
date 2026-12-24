@@ -52,6 +52,14 @@ class ConnGateTest {
         assertEquals(1, gate.openTo("panel0"))
     }
 
+    @Test fun aConnectionSaidClosedTwiceDoesNotHideTheNext() {
+        ConnGate.leaving("twice"); ConnGate.left("twice"); ConnGate.left("twice")
+        ConnGate.leaving("twice")
+        assertTrue(ConnGate.settle("twice", 200) >= 150)
+        ConnGate.left("twice")
+        assertTrue(ConnGate.settle("twice", 200) < 100)
+    }
+
     @Test fun sameStreamAndOtherHostsDoNotWait() {
         val gate = ConnGate(waitMs = 5_000)
         val g = gate.next()

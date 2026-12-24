@@ -27,6 +27,24 @@ class M3uGuardTest {
         notPlaylist("[]")
     }
 
+    /** a stream that never ends: read past its start, the test (and the update) would hang */
+    private fun endless(vararg head: Int) = object : java.io.InputStream() {
+        private var n = 0
+        override fun read(): Int = (if (n < head.size) head[n] else 'x'.code).also { n++ }
+        override fun read(b: ByteArray, off: Int, len: Int): Int { for (i in 0 until len) b[off + i] = read().toByte(); return len }
+    }
+
+    private fun refused(s: java.io.InputStream) {
+        try { M3u.parse(s, { }, "http://h/x"); fail("read as a playlist") } catch (_: M3u.NotPlaylist) {}
+    }
+
+    @Test fun streamsAreRefused() {
+        refused(endless(0x47, 0x40, 0x00, 0x10, 0x00))           // MPEG-TS
+        refused(endless(0x00, 0x00, 0x00, 0x18, 0x66, 0x74))     // MP4
+        refused(endless(0xFF, 0xF1, 0x50, 0x80))                 // AAC
+        refused(endless('G'.code, 'o'.code))                     // text without an entry nor an end
+    }
+
     @Test fun markupLinesAreNoAddresses() {
         for (l in listOf("</html>", "</body>", "<br/>", "<p>x</p>")) {
             assertFalse(l, M3u.looksLikeUrl(l, false)); assertFalse(l, M3u.looksLikeUrl(l, true))

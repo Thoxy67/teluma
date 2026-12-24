@@ -14,6 +14,8 @@ class HomeRowsTest {
     }
 
     @Test fun vodLinksRoundTrip() {
+        assertEquals(Target.Vod("v:42", 7), HomeRows.parse(HomeRows.vodLink("v:42", 7)))
+        // a card placed before the playlist was in the link
         assertEquals(Target.Vod("v:42"), HomeRows.parse(HomeRows.vodLink("v:42")))
         assertEquals(Target.Vod("e:http://h/series/u/p/9.mkv"), HomeRows.parse(HomeRows.vodLink("e:http://h/series/u/p/9.mkv")))
     }

@@ -236,8 +236,11 @@ class FilePickerScreen(
         }
         title.text = volumes.firstOrNull { it.first == d }?.second ?: NetStorage.label(d).takeIf { NetStorage.isNet(d) && isRoot(d) } ?: NetStorage.nameOf(d)
         if (!NetStorage.isNet(d)) {
-            val all = File(d).listFiles()?.filter { !it.isHidden } ?: emptyList()
-            setEntries(folder(d, all.map { Triple(it.name, it.isDirectory, it.isFile) }), from)
+            // read off the UI thread (a slow card, a folder of thousands of files); the last list stays until then
+            com.thoxy.teluma.App.io.execute {
+                val all = (File(d).listFiles() ?: emptyArray()).filter { !it.isHidden }.map { Triple(it.name, it.isDirectory, it.isFile) }
+                com.thoxy.teluma.App.main.post { if (n == listing) setEntries(folder(d, all), from) }
+            }
             return
         }
         // a network folder: ".." at once, the rest once listed

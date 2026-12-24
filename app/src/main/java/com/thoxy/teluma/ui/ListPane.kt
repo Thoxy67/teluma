@@ -190,6 +190,55 @@ open class ListPane(ctx: Context) : View(ctx) {
             binder(c, i, rect, f && hasFocus())
             i++
         }
+        nodes.drawn()
+    }
+
+    /** What a screen reader says of a row; null = the words its [binder] draws. */
+    var labelOf: ((Int) -> String?)? = null
+    /** Rows with a switch or a choice: whether it is on, null for the others. */
+    var checkedOf: ((Int) -> Boolean?)? = null
+    private val spoken by lazy { com.thoxy.teluma.util.SpokenCanvas() }
+    private val spokenRect = RectF()
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids(): List<Int> {
+            val o = offsets()
+            return (0 until count).filter { padV + o[it + 1] - gap - scrollPos > 0 && padV + o[it] - scrollPos < height }
+        }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in 0 until count) return false
+            val o = offsets()
+            val top = padV + o[id] - scrollPos
+            out.set(padH.toFloat(), top, (width - padH).toFloat(), top + (o[id + 1] - o[id] - gap))
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int): String {
+            labelOf?.invoke(id)?.let { return it }
+            if (!box(id, spokenRect)) return ""
+            binder(spoken, id, spokenRect, false)
+            return spoken.take()
+        }
+        override val current get() = if (count > 0) focus else -1
+        override fun canClick(id: Int) = onClick != null && canFocus(id)
+        override fun canLongClick(id: Int) = onLongClick != null
+        override fun checked(id: Int) = checkedOf?.invoke(id)
+        override fun click(id: Int, long: Boolean) = pick(id, long)
+        override fun scroll(dir: Int): Boolean {
+            val before = scrollPos
+            // the pill of an anchored list never moves: the focus does
+            if (anchor >= 0) setFocus(focus + dir * (height / step - 1).coerceAtLeast(1))
+            else { scroller.forceFinished(true); scrollPos += dir * (height - rowH).coerceAtLeast(rowH); clampScroll(); invalidate() }
+            return scrollPos != before
+        }
+    })
+
+    /** A tap on row [i], or a long one. */
+    private fun pick(i: Int, long: Boolean) {
+        val changed = i != focus
+        focus = i; invalidate()
+        if (long) { onLongClick?.invoke(i); return }
+        if (changed) onFocusChange?.invoke(i)
+        onClick?.invoke(i)
     }
 
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
@@ -253,14 +302,12 @@ open class ListPane(ctx: Context) : View(ctx) {
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             val i = rowAt(e.y); if (i < 0) return false
-            val changed = i != focus
-            focus = i; invalidate()
-            if (changed) onFocusChange?.invoke(i)
-            onClick?.invoke(i); return true
+            pick(i, false); return true
         }
         override fun onLongPress(e: MotionEvent) {
             val i = rowAt(e.y); if (i < 0) return
-            focus = i; invalidate(); onLongClick?.invoke(i)
+            if (onLongClick != null) Haptics.long(this@ListPane)
+            pick(i, true)
         }
     })
 

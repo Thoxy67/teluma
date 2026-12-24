@@ -14,6 +14,13 @@ abstract class Screen(val act: MainActivity) {
     open fun onShow() {}
     open fun onHide() {}
     open fun onDestroy() {}
+    /** The app leaves the screen, and comes back in front (the screens under the one on top are told too). */
+    open fun onStop() {}
+    open fun onStart() {}
+    /** the screen plays streams of its own, not the player's (multiview) */
+    open val ownStreams: Boolean = false
+    /** The player is about to ask for a stream: this screen lets its own go (their places are the account's too). */
+    open fun yieldStreams() {}
     /** Gets every key down first. */
     open fun onKey(e: KeyEvent): Boolean = false
     /** Key up, for long-press detection (only when no side panel is open). */

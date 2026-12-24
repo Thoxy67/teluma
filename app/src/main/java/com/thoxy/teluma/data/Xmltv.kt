@@ -120,7 +120,8 @@ object Xmltv {
         // the HTML entities guides are full of (&eacute; &nbsp;) are no XML: name them, or the letters are lost.
         // Replacement texts are only accepted with DOCTYPE processing off (an XMLTV DOCTYPE declares nothing we need).
         try { p.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false) } catch (_: Exception) {}
-        p.setInput(input, null)
+        val tail = Tail(input)
+        p.setInput(tail, null)
         try { for (i in ENTITIES.indices step 2) p.defineEntityReplacementText(ENTITIES[i], ENTITIES[i + 1]) } catch (_: Exception) {}
         val xmlChannels = HashMap<String, MutableList<String>>() // id -> display names
         val icons = HashMap<String, String>() // id -> <icon src>
@@ -204,7 +205,7 @@ object Xmltv {
                                     "episode-num" -> {
                                         val sys = p.getAttributeValue(null, "system")?.trim()?.lowercase()
                                         val v = text(p)
-                                        if (sys == "xmltv_ns") { if (epNs == 0) epNs = episodeNs(v) } else if (epShown == 0) epShown = episodeOnscreen(v)
+                                        if (sys == "xmltv_ns") { if (epNs == 0) epNs = episodeNs(v) } else if (epShown == 0) epShown = episodeOther(sys, v)
                                     }
                                     "title" -> { val l = inLang(p, lang); if (title == null || (l && !titleHere)) { title = text(p); titleHere = l } else skip(p) }
                                     "sub-title" -> { val l = inLang(p, lang); if (sub == null || (l && !subHere)) { sub = text(p); subHere = l } else skip(p) }
@@ -237,7 +238,38 @@ object Xmltv {
         // a channel an earlier source matched by name gets the guide of its own id when this one has programmes for it
         for (id in thisSource) st.own[id]?.forEach { c -> if (c.epg != id && c.key in st.updates) st.setEpg(c, id, null) }
         st.filled += thisSource
-        return Stats(xmlChannels.size, programmes, kept, inWindow, badTime, complete, cutAhead)
+        return Stats(xmlChannels.size, programmes, kept, inWindow, badTime, complete && tail.hasEnd(), cutAhead)
+    }
+
+    /**
+     * Keeps the last bytes read: a lenient parser may close by itself what a file cut short leaves open, so that the
+     * document is complete only when its </tv> was really there.
+     */
+    private class Tail(input: InputStream) : java.io.FilterInputStream(input) {
+        private val kept = ByteArray(64 * 1024)
+        private var total = 0L
+
+        override fun read(): Int = super.read().also { if (it >= 0) kept[(total++ % kept.size).toInt()] = it.toByte() }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = super.read(b, off, len)
+            if (n <= 0) return n
+            val take = minOf(n, kept.size)
+            total += n - take
+            val at = (total % kept.size).toInt()
+            val first = minOf(take, kept.size - at)
+            System.arraycopy(b, off + n - take, kept, at, first)
+            System.arraycopy(b, off + n - take + first, kept, 0, take - first)
+            total += take
+            return n
+        }
+
+        fun hasEnd(): Boolean {
+            val sb = StringBuilder()
+            // zero bytes left out: a guide in UTF-16
+            for (i in maxOf(0L, total - kept.size) until total) kept[(i % kept.size).toInt()].let { if (it != 0.toByte()) sb.append((it.toInt() and 0xFF).toChar()) }
+            return "</tv" in sb
+        }
     }
 
     /**
@@ -335,6 +367,13 @@ object Xmltv {
         return 0
     }
 
+    /**
+     * An episode-num of another system than xmltv_ns: read when it is meant to be shown, or is nothing but a season and an
+     * episode. The rest are references to a programme ("crid://.../e12345", "EP01234567.0042"), no numbers.
+     */
+    internal fun episodeOther(system: String?, v: String): Int =
+        if (system.isNullOrEmpty() || system == "onscreen" || system == "common" || onscreenSE.matchEntire(v.trim()) != null) episodeOnscreen(v) else 0
+
     /** [SportDetect.storedCategories] of [cats], each distinct list worked out once per guide (at most 4096 kept). */
     private fun categories(cats: List<String>, memo: HashMap<String, String?>): String? {
         val k = if (cats.size == 1) cats[0] else cats.joinToString("\u0001")
@@ -363,17 +402,47 @@ object Xmltv {
     /**
      * Channels whose tvg-id is missing or unknown to this source: their tvg-name, else their name, against the
      * display names of the guide (and its ids without the country suffix), the order IPTV players match in.
+     * When these rules or [norm] change, raise SyncGuard.MATCH_RULES: the matches kept are those of the old ones.
      */
     private fun resolve(st: State, xml: Map<String, List<String>>) {
         val byName = HashMap<String, String>()
+        // the names several channels of the guide have ("Discovery" of ten countries): all of them
+        val shared = HashMap<String, MutableList<String>>()
+        fun name(n: String, id: String) {
+            val first = byName.putIfAbsent(n, id) ?: return
+            if (first != id) shared.getOrPut(n) { arrayListOf(first) }.let { if (id !in it) it.add(id) }
+        }
         // a name that is nothing once cleaned ("HD", "▬▬▬", an empty display-name) matches nothing
-        for ((id, names) in xml) for (n in names) norm(n).takeIf { it.isNotEmpty() }?.let { byName.putIfAbsent(it, id) }
-        for ((id, _) in xml) norm(id.substringBeforeLast('.')).takeIf { it.isNotEmpty() }?.let { byName.putIfAbsent(it, id) }
+        for ((id, names) in xml) for (n in names) norm(n).takeIf { it.isNotEmpty() }?.let { name(it, id) }
+        val shown = HashSet(byName.keys)
+        for ((id, _) in xml) norm(id.substringBeforeLast('.')).takeIf { it.isNotEmpty() && it !in shown }?.let { name(it, id) }
+        // the country most of the guide is about: it settles a shared name when the channel says none
+        val main by lazy(LazyThreadSafetyMode.NONE) { xml.keys.groupingBy { countryOf(it) }.eachCount().filterKeys { it.isNotEmpty() }.maxByOrNull { it.value }?.key }
+        fun byName(c: Channel, n: String): String? {
+            val l = shared[n] ?: return byName[n]
+            val own = countryOf(c)
+            return l.firstOrNull { own.isNotEmpty() && countryOf(it) == own } ?: l.firstOrNull { countryOf(it) == main } ?: l.first()
+        }
+        // iptv-org names a feed of a channel after its id ("ARTE.de@SD"); one side may leave it out
+        val feeds = HashMap<String, String>()
+        for (id in xml.keys) if ('@' in id) feeds.putIfAbsent(id.substringBefore('@'), id)
         for (c in st.all) {
             if (!unmatchedHere(st, c, xml)) continue
-            val id = c.tvgName?.let { byName[norm(it)] } ?: norm(c.name).takeIf { it.isNotEmpty() }?.let { byName[it] } ?: continue
+            val base = c.epg.substringBefore('@')
+            val id = (if (base.isEmpty()) null else if (base in xml) base else feeds[base])
+                ?: c.tvgName?.let { byName(c, norm(it)) } ?: norm(c.name).takeIf { it.isNotEmpty() }?.let { byName(c, it) } ?: continue
             assign(st, c, id)
         }
+    }
+
+    private fun country(code: String): String = if (code.uppercase() !in NameClean.COUNTRIES) "" else if (code == "gb") "uk" else code
+    /** the country at the end of a guide id ("bbcone.uk", "arte.de@sd"), "" when there is none */
+    private fun countryOf(id: String): String = country(id.substringBefore('@').substringAfterLast('.', ""))
+    /** the country a channel says: before its name ("UK| BBC One"), else in its own guide id */
+    private fun countryOf(c: Channel): String {
+        var found = ""
+        for (n in listOfNotNull(c.name, c.tvgName)) unprefixed(n.lowercase()) { if (found.isEmpty()) found = country(it) }
+        return found.ifEmpty { countryOf(c.epg) }
     }
 
     /** the channels still without a guide in this source ([xml] its channels so far), by normalised tvg-name and name */
@@ -396,16 +465,37 @@ object Xmltv {
         "ldquo", "“", "rdquo", "”", "hellip", "…", "ndash", "–", "mdash", "—", "euro", "€", "deg", "°", "copy", "©", "reg", "®", "middot", "·",
     )
 
-    private val qualityRe = Regex("\\b(fhd|uhd|hd|sd|4k|hevc|h265|1080p?|720p?|50fps|backup)\\b")
-    private val prefixRe = Regex("^[a-z]{2,3}\\s*[:|]\\s*")
+    private val qualityRe = Regex("\\b(full\\s?hd|ultra\\s?hd|fhd|uhd|qhd|hd|sd|4k|8k|hevc|avc|[hx][ .]?26[45]|hdr(?:10)?|hlg|1080[pi]?|720p?|(?:480|540|576|1440|2160|4320)[pi]|(?:24|25|30|50|60)\\s?fps|backup)\\b")
+    /** "UK: ", "FR| ", "|UK| ", "[UK] ", "(FR) " */
+    private val prefixRe = Regex("^\\s*(?:[|\\[(]\\s*([a-z]{2,4})\\s*[|\\])]+|([a-z]{2,3})\\s*[:|│┃▎]+)\\s*")
+    /** "UK - ": known country codes only, a hyphen is too common in names */
+    private val prefixDashRe = Regex("^\\s*([a-z]{2,4})\\s+[-–—]\\s+")
+    /** what iptv-org writes after a name */
+    private val notesRe = Regex("[\\[(](?:geo-?blocked|not 24/7)[\\])]")
+    /** superscript letters: always a decoration ("ᴴᴰ", "ᶠᴴᴰ", "ᴿᴬᵂ") */
+    private val superscriptRe = Regex("[\\u02B0-\\u02FF\\u1D2C-\\u1D6A\\u1D9B-\\u1DBF\\u2070-\\u209F\\u2122]+")
 
     private val marks = Regex("\\p{Mn}+")
+
+    /** [t] (lower case) without its country or quality prefixes, a name never left empty; [found] gets each code */
+    private inline fun unprefixed(t: String, found: (String) -> Unit = {}): String {
+        var n = t
+        for (round in 0 until 3) {
+            val m = prefixRe.find(n) ?: prefixDashRe.find(n)?.takeIf { it.groupValues[1].uppercase() in NameClean.COUNTRIES } ?: break
+            val rest = n.substring(m.range.last + 1)
+            if (rest.isBlank()) break
+            found(m.groupValues[1].ifEmpty { m.groupValues.getOrElse(2) { "" } })
+            n = rest
+        }
+        return n
+    }
 
     fun norm(s: String): String {
         var t = s.lowercase()
         // "TF1 Séries Films" is "TF1 Series Films"
-        if (t.any { it.code > 0x7F }) t = marks.replace(java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD), "")
-        t = prefixRe.replace(t, "")
+        if (t.any { it.code > 0x7F }) t = marks.replace(java.text.Normalizer.normalize(superscriptRe.replace(t, " "), java.text.Normalizer.Form.NFD), "")
+        t = unprefixed(t)
+        if ('[' in t || '(' in t) t = notesRe.replace(t, "")
         t = qualityRe.replace(t, "")
         val sb = StringBuilder(t.length)
         for (ch in t) if (ch.isLetterOrDigit() || ch == '+') sb.append(ch)

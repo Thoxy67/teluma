@@ -49,7 +49,7 @@ internal class Nostr(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > 1024
     }
     /** this device's events on their way: which relays took them */
-    private class Sent(val at: Long, val done: (Boolean) -> Unit) { val took = HashSet<Int>(); var over = false }
+    private class Sent(val at: Long, /** a status for the relays to keep ([keep]) */ val kept: Boolean, val done: (Boolean) -> Unit) { val took = HashSet<Int>(); var over = false }
     private val sent = LinkedHashMap<String, Sent>()
 
     /** a majority of the relays */
@@ -79,7 +79,8 @@ internal class Nostr(
 
     /**
      * This device's status kept on the relays (replacing the one before), until [ttlS] seconds: a device that comes
-     * reads it at once ([KEPT]), whether or not this one answers.
+     * reads it at once ([KEPT]), whether or not this one answers. A help only: a relay that refuses to keep events (many
+     * do, or limit them) still carries the live ones, so what becomes of these says nothing of its health.
      */
     fun keep(device: String, sealed: ByteArray, ttlS: Long) {
         val d = LinkCrypto.hex(LinkCrypto.sha256((tag + "|" + device).toByteArray(Charsets.UTF_8))).take(32)
@@ -103,12 +104,13 @@ internal class Nostr(
         val event = linkedMapOf("id" to id, "pubkey" to pubkey, "created_at" to createdAt, "kind" to kind.toLong(), "tags" to tags, "content" to content, "sig" to sig)
         val frame = Json.write(listOf("EVENT", event)).toString()
         synchronized(seen) { seen[id] = true }
-        val s = Sent(LinkClock.now(), done)
+        val kept = kind == KEPT
+        val s = Sent(LinkClock.now(), kept, done)
         synchronized(sent) {
             sent[id] = s
             while (sent.size > 64) sent.remove(sent.keys.first())?.let { if (!it.over) { it.over = true; worker.execute { it.done(false) } } }
         }
-        val wrote = links.count { it.write(frame) }
+        val wrote = links.count { it.write(frame, kept) }
         if (wrote < quorum) { finish(id, false); return }
         // not taken by a majority in time: not delivered (what reached some relays may still be heard)
         worker.schedule({ finish(id, false) }, ECHO_MS, TimeUnit.MILLISECONDS)
@@ -116,7 +118,7 @@ internal class Nostr(
 
     private fun finish(id: String, ok: Boolean) {
         val s = synchronized(sent) { sent[id]?.takeIf { !it.over }?.also { it.over = true } } ?: return
-        if (ok) quorumAt = LinkClock.now()
+        if (ok && !s.kept) quorumAt = LinkClock.now()
         try { s.done(ok) } catch (_: Throwable) {}
     }
 
@@ -160,16 +162,18 @@ internal class Nostr(
         @Volatile private var wroteAt = 0L
         @Volatile private var answeredAt = 0L
         @Volatile private var refusedAt = 0L
+        /** when it last refused to keep a status: none is given to it for [KEEP_AGAIN_MS] */
+        @Volatile private var keepRefusedAt = 0L
 
         /** open, and it answers what it is given (an event written [ECHO_MS] ago with no answer: mute), and refused nothing lately */
         val healthy get() = open && answeredAt != 0L && (answeredAt >= wroteAt || LinkClock.since(wroteAt) < ECHO_MS) && LinkClock.since(refusedAt) > REFUSED_MS
 
         fun connect() { if (!closed) WebSocket(url, this).also { ws = it }.connect() }
 
-        fun write(frame: String): Boolean {
-            if (!open) return false
+        fun write(frame: String, kept: Boolean): Boolean {
+            if (!open || kept && LinkClock.since(keepRefusedAt) < KEEP_AGAIN_MS) return false
             val ok = ws?.send(frame) == true
-            if (ok && answeredAt >= wroteAt) wroteAt = LinkClock.now()
+            if (ok && !kept && answeredAt >= wroteAt) wroteAt = LinkClock.now()
             return ok
         }
 
@@ -202,7 +206,9 @@ internal class Nostr(
                 // blocked, pow...: no use until it changes its mind)
                 "OK" -> if (a.size >= 3) {
                     val id = a[1] as? String ?: return
-                    if (a[2] == true) { answered(); took(i, id) } else refusedAt = LinkClock.now()
+                    if (a[2] == true) { answered(); took(i, id) }
+                    else if (synchronized(sent) { sent[id]?.kept } == true) keepRefusedAt = LinkClock.now()
+                    else refusedAt = LinkClock.now()
                 }
                 // the relay ended the subscription, or wants a sign-in this client does not do: as good as mute
                 "CLOSED", "AUTH" -> refusedAt = LinkClock.now()
@@ -226,6 +232,8 @@ internal class Nostr(
         const val ECHO_MS = 8_000L
         /** a relay that refused something is left out for this long */
         const val REFUSED_MS = 60_000L
+        /** a relay that refused to keep a status is asked again after this long */
+        const val KEEP_AGAIN_MS = 600_000L
 
         /**
          * The relays, from five different operators (2026-12: each one accepted and delivered kind 21000 events and kept

@@ -35,7 +35,28 @@ import com.thoxy.teluma.util.visible
 /** [progress]: how far an episode was watched (bar at the bottom of the picture), -1 for none. */
 /** [corner]: a light tag at the top left of the picture ("New episodes" on a series, Teluma addition), null for none. */
 class Card(val title: String, val img: String?, val badge: String? = null, val tag: Any? = null, val fit: Boolean = false, val progress: Float = -1f,
-           val corner: String? = null)
+           val corner: String? = null) {
+    /** what a screen reader says of it */
+    val spoken get() = listOfNotNull(title, badge, corner).joinToString(", ")
+}
+
+/**
+ * The cards of a long list ("All movies": tens of thousands), each made by [make] when it is first shown or looked at.
+ * The last [KEPT] stay as they are: the lift and the scrolling name of the focused card know it by its object.
+ * For the UI thread only.
+ */
+class LazyCards<T : Any>(override val size: Int, private val make: (Int) -> T) : AbstractList<T>() {
+    private val made = object : LinkedHashMap<Int, T>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, T>?) = size > KEPT
+    }
+
+    override fun get(index: Int): T {
+        if (index !in 0 until size) throw IndexOutOfBoundsException("$index of $size")
+        return made.getOrPut(index) { make(index) }
+    }
+
+    companion object { const val KEPT = 200 }
+}
 
 /**
  * Draws the cards of the grids and rows, measured on the reference: picture, then a 26 dp strip #232629 with the
@@ -194,7 +215,27 @@ class CardGrid(ctx: Context) : View(ctx) {
             i++
         }
         painter.flush(c)
+        nodes.drawn()
     }
+
+    /** the posters for a screen reader: an id is the place in [items] */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = ((scrollPos / rowPitch).toInt().coerceAtLeast(0) * cols until items.size).takeWhile { y0 + (it / cols) * rowPitch - scrollPos < height }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in items.indices) return false
+            val left = x0 + (id % cols) * pitch; val top = y0 + (id / cols) * rowPitch - scrollPos
+            out.set(left, top, left + cardW, top + imgH + rpf(52f))
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int) = items.getOrNull(id)?.spoken ?: ""
+        override val current get() = if (items.isEmpty()) -1 else focus
+        override fun click(id: Int, long: Boolean) { setFocus(id); onClick?.invoke(id) }
+        override fun scroll(dir: Int): Boolean {
+            val i = focus + dir * cols
+            if (i < 0 || i / cols > (items.size - 1) / cols) return false
+            setFocus(i, true); return true
+        }
+    })
 
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) { scrollPos = if (scroller.isFinished) target() else scroller.currY.toFloat(); postInvalidateOnAnimation() }
@@ -325,7 +366,48 @@ class CardRows(ctx: Context) : View(ctx) {
             if (dimmed) c.restore()
             y += rowH(r)
         }
+        nodes.drawn()
     }
+
+    /** the cards for a screen reader: an id is the row and the place in it */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        private val perRow = 100_000
+        override fun ids(): List<Int> {
+            val out = ArrayList<Int>()
+            val b = RectF()
+            for (i in row until rows.size) {
+                if (top(i) > height) break
+                for (j in rows[i].cards.indices) { val id = i * perRow + j; if (box(id, b)) out += id else if (b.left >= width) break }
+            }
+            return out
+        }
+        private fun top(i: Int): Float { var y = rpf(1f); for (k in row until i) y += rowH(rows[k]); return y }
+        override fun box(id: Int, out: RectF): Boolean {
+            val i = id / perRow; val j = id % perRow
+            val r = rows.getOrNull(i) ?: return false
+            if (id < 0 || i < row || j >= r.cards.size) return false
+            val x = rpf(52f) - (if (centred) scrollOf(r) else r.focus * pitch(r)) + j * pitch(r)
+            val y = top(i) + rpf(cardsTop)
+            out.set(x, y, x + cardW(r), y + imgH(r) + rpf(52f))
+            return out.right > 0 && out.left < width && out.top < height
+        }
+        override fun label(id: Int): String {
+            val r = rows.getOrNull(id / perRow) ?: return ""
+            return listOfNotNull(r.cards.getOrNull(id % perRow)?.spoken, r.label.takeIf { it.isNotBlank() }).joinToString(", ")
+        }
+        override val current: Int get() = rows.getOrNull(row)?.takeIf { it.cards.isNotEmpty() }?.let { row * perRow + it.focus } ?: -1
+        override fun canLongClick(id: Int) = onMenu != null || onLongClick != null
+        override fun click(id: Int, long: Boolean) {
+            val r = rows.getOrNull(id / perRow) ?: return
+            r.focus = id % perRow
+            focusRow(id / perRow)
+            if (!long) onClick?.invoke(r, r.focus) else (onMenu ?: onLongClick)?.invoke(r, r.focus)
+        }
+        override fun scroll(dir: Int): Boolean {
+            if (row + dir !in rows.indices) return false
+            focusRow(row + dir); return true
+        }
+    })
 
     override fun onFocusChanged(gain: Boolean, direction: Int, r: Rect?) { super.onFocusChanged(gain, direction, r); painter.marquee.reset(); invalidate() }
 
@@ -424,7 +506,28 @@ class ButtonBar(ctx: Context) : View(ctx) {
             c.textAt(b.label, x + rpf(76f), r.centerY(), if (f) tF else t, w)
             x += w + rpf(24f)
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = buttons.indices.toList()
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in buttons.indices) return false
+            var x = rpf(48f) - scroll
+            for (i in 0 until id) x += widthOf(buttons[i]) + rpf(24f)
+            val top = (height - rpf(72f)) / 2f
+            out.set(x, top, x + widthOf(buttons[id]), top + rpf(72f))
+            return true
+        }
+        override fun label(id: Int) = buttons.getOrNull(id)?.label ?: ""
+        override val current get() = if (buttons.isEmpty()) -1 else focus
+        override fun canLongClick(id: Int) = buttons.getOrNull(id)?.long != null
+        override fun click(id: Int, long: Boolean) {
+            val b = buttons.getOrNull(id) ?: return
+            setFocus(id)
+            if (long) b.long?.invoke() else b.action()
+        }
+    })
 
     override fun onFocusChanged(gain: Boolean, direction: Int, r: Rect?) { super.onFocusChanged(gain, direction, r); invalidate() }
 
@@ -636,7 +739,12 @@ class CardMenu(act: MainActivity, private val label: String) : View(act) {
     private val r = android.graphics.RectF()
     private var pressed = false
 
-    init { isFocusable = true; defaultFocusHighlightEnabled = false; visibility = GONE }
+    init {
+        isFocusable = true; defaultFocusHighlightEnabled = false; visibility = GONE
+        // for a screen reader (and a mouse)
+        contentDescription = label
+        setOnClickListener { onPick?.invoke() }
+    }
 
     val isOpen get() = visibility == VISIBLE
     fun open() { marquee.reset(); visibility = VISIBLE; requestFocus(); invalidate() }
@@ -690,7 +798,20 @@ class OptionsMenu(act: MainActivity) : View(act) {
             if (i == focus) { r.set(rpf(8f), top, width - rpf(8f), top + rpf(78f)); c.drawRoundRect(r, rpf(8f), rpf(8f), pill) }
             c.textAt(l, rpf(33f), top + rpf(39f), if (i == focus) dark else light, width - rpf(33f) - rpf(20f))
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = labels.indices.toList()
+        override fun box(id: Int, out: RectF): Boolean {
+            val top = rpf(8f) + id * rpf(80f)
+            out.set(rpf(8f), top, width - rpf(8f), top + rpf(78f))
+            return id in labels.indices
+        }
+        override fun label(id: Int) = labels.getOrNull(id) ?: ""
+        override val current get() = focus
+        override fun click(id: Int, long: Boolean) { focus = id; invalidate(); onPick?.invoke(id) }
+    })
 
     override fun onKeyDown(k: Int, e: KeyEvent): Boolean = when (k) {
         KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BACK -> { if (e.repeatCount == 0) onClose?.invoke(); true }

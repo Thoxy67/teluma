@@ -128,8 +128,12 @@ object M3u {
         val rel = landed ?: base
         val res = Result()
         // an HTML page (error, login, Cloudflare...) or a JSON answer of a panel, served instead of the list: refused at
-        // its first byte, before a one-line JSON answer of 50 MB is read whole
-        val lines = Lines(input) { b, head -> if (b == '<'.code || b == '{'.code || b == '['.code) throw NotPlaylist(head) }
+        // its first byte, before a one-line JSON answer of 50 MB is read whole. So is a video or audio stream, that never
+        // ends: control bytes (MPEG-TS, MP4, MKV, FLV, MP3 with ID3), or the FF an audio frame starts with
+        val lines = Lines(input) { b, head ->
+            if (b == '<'.code || b == '{'.code || b == '['.code) throw NotPlaylist(head)
+            if (b == 0xFF || head.any { it < ' ' && it != '\t' }) throw NotPlaylist("binary data")
+        }
         // header defaults
         var hShift: String? = null
         var hCatchup: String? = null
@@ -217,6 +221,7 @@ object M3u {
             }
             if (!looksLikeUrl(line, afterInfo || localBase)) continue
             anyEntry = true
+            lines.entry()
             afterInfo = false
             val (rawUrl, pipe) = splitHeaders(line)
             val url = resolve(rawUrl, rel)
@@ -552,7 +557,14 @@ object M3u {
         companion object {
             /** the longest line kept: an #EXTINF with an inline logo of a few hundred KB still fits */
             const val MAX_LINE = 1 shl 20
+            /** read without a single entry (bytes, or time while bytes keep coming): a stream, not a list */
+            const val MAX_IDLE_BYTES = 32L shl 20
+            const val MAX_IDLE_MS = 180_000L
         }
+        private var idle = 0L
+        private var since = System.nanoTime()
+        /** an entry was read: what comes is a list */
+        fun entry() { idle = 0; since = System.nanoTime() }
         private val buf = ByteArray(256 * 1024)
         private var pos = 0
         private var lim = 0
@@ -571,6 +583,8 @@ object M3u {
             if (pos < lim) return true
             val r = input.read(buf)
             pos = 0; lim = if (r > 0) r else 0
+            idle += lim
+            if (first != null && lim > 0 && (idle > MAX_IDLE_BYTES || (System.nanoTime() - since) / 1_000_000 > MAX_IDLE_MS)) throw NotPlaylist("no entry")
             return lim > 0
         }
 

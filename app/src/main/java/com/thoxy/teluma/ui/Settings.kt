@@ -16,9 +16,14 @@ import com.thoxy.teluma.feature.Reminders
 import com.thoxy.teluma.player.Engine
 import com.thoxy.teluma.util.Time
 
+/** An address as a settings row shows it: without the password it may carry (user:password@…, …&password=…, …&token=…). */
+internal fun shownUrl(u: String): String = u
+    .replace(Regex("(://[^/@:]*:)[^/@]+@"), "$1••••@")
+    .replace(Regex("([?&](?:password|pass|pwd|token|key|api_key|apikey)=)[^&#]+", RegexOption.IGNORE_CASE), "$1••••")
+
 /**
  * Settings, organised like the reference IPTV app: root list -> section panels -> sub-pages / choices.
- * Everything is available (no premium tier). Options not fully implemented yet are marked TODO(parity).
+ * Everything is available (no premium tier).
  * Options needing a newer Android are shown greyed out with the required version.
  */
 class SettingsMenu(private val act: MainActivity) {
@@ -37,7 +42,7 @@ class SettingsMenu(private val act: MainActivity) {
      * colours, on the row that was changed.
      */
     private fun themeChanged(row: Int) {
-        act.restartUi()
+        act.restartUi(update = false)
         val m = SettingsMenu(act)
         // touch interface: the settings are a section of their own
         if (act.isTv) { m.nextFocus = 3; m.open() } else act.openSection(Section.SETTINGS)
@@ -67,6 +72,25 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun guarded(flag: Boolean, then: () -> Unit) = act.withPin(p.parental && flag) { then() }
 
+    /** a password in a row: that there is one, not which */
+    private fun hiddenText(v: String) = if (v.isEmpty()) v else "••••••••"
+
+    /** what [later] read last */
+    private val known = HashMap<String, Any>()
+
+    /**
+     * What a row shows of the database, read off the UI thread (a list of 300,000 rows takes seconds): what is known now,
+     * null the first time; the panels are shown again when the reading brings something else.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun <V : Any> later(key: String, read: () -> V): V? {
+        App.io.execute {
+            val v = try { read() } catch (e: Exception) { android.util.Log.w("Teluma", "settings $key: $e"); return@execute }
+            App.main.post { if (known.put(key, v) != v) act.refreshPanels() }
+        }
+        return known[key] as V?
+    }
+
     // ------------------------------------------------------------------ root
 
     fun open() = guarded(p.pinSettings) {
@@ -74,7 +98,7 @@ class SettingsMenu(private val act: MainActivity) {
     }
 
     /** The sections of the settings (the root list; the touch interface shows them as a page of its own). */
-    fun rootItems(): List<MenuItem> = listOf(
+    fun rootItems(): List<MenuItem> = listOfNotNull(
         page(R.string.st_general) { general() },
         page(R.string.playlists_menu) { guarded(p.pinPlaylists) { playlists() } },
         // Teluma addition
@@ -84,7 +108,8 @@ class SettingsMenu(private val act: MainActivity) {
         page(R.string.sport) { SportSettings(act).open() },
         page(R.string.st_appearance) { appearance() },
         page(R.string.st_playback) { playback() },
-        page(R.string.st_remote) { remote() },
+        // the keys of a remote control: only the TV interface reads them
+        if (act.isTv) page(R.string.st_remote) { remote() } else null,
         page(R.string.st_parental) { act.withPin(p.parental) { parental() } },
         page(R.string.st_advanced) { advanced() },
         page(R.string.about) { about() },
@@ -93,10 +118,11 @@ class SettingsMenu(private val act: MainActivity) {
     // ------------------------------------------------------------------ General
 
     private fun general() = panel(s(R.string.st_general)) {
-        listOf(
-            // same rows, order and defaults as the reference General page
+        // same rows, order and defaults as the reference General page; starting with the device is a TV's business
+        (if (!act.isTv) emptyList() else listOf(
             sw(R.string.t_boot_start, { p.bootStart }, { p.bootStart = it }, after = { if (p.bootStart) allowBackgroundStart() }),
             sw(R.string.t_wake_start, { p.wakeStart }, { p.wakeStart = it }, sub = s(R.string.t_may_not_work), after = { if (p.wakeStart) allowBackgroundStart() }),
+        )) + listOf(
             sw(R.string.autoplay, { p.autoplay }, { p.autoplay = it }),
             dep(act.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE),
                 if (act.isTv) sw(R.string.t_pip_home, { p.pipHome }, { p.pipHome = it })
@@ -155,7 +181,7 @@ class SettingsMenu(private val act: MainActivity) {
 
     /** "Channels: 60, movies: 28": the counts that are not zero, as on the reference, the first one capitalised (none: no value). */
     private fun counts(pl: Playlist): String? {
-        val (ch, mv, se) = App.db.counts(pl.id)
+        val (ch, mv, se) = later("counts/${pl.id}") { App.db.counts(pl.id) } ?: return null
         val parts = listOfNotNull(s(R.string.wz_channels, ch).takeIf { ch > 0 }, s(R.string.wz_movies, mv).takeIf { mv > 0 }, s(R.string.wz_series, se).takeIf { se > 0 })
         return parts.mapIndexed { i, t -> if (i == 0) t else t.replaceFirstChar { it.lowercase() } }.joinToString(", ").ifEmpty { null }
     }
@@ -232,9 +258,10 @@ class SettingsMenu(private val act: MainActivity) {
         }
     }
 
-    private fun updateAll(list: List<Playlist>) {
-        val pl = list.firstOrNull() ?: run { act.toast(s(R.string.done)); act.refreshPanels(); return }
-        Repo.sync(pl, epg = p.epgOnPlaylist) { updateAll(list.drop(1)) }
+    /** One after the other; what went wrong ([failed]) is told at the end, with the playlist's name. */
+    private fun updateAll(list: List<Playlist>, failed: List<String> = emptyList()) {
+        val pl = list.firstOrNull() ?: run { act.toast(if (failed.isEmpty()) s(R.string.done) else failed.joinToString("\n")); act.refreshPanels(); return }
+        Repo.sync(pl, epg = p.epgOnPlaylist) { e -> updateAll(list.drop(1), if (e == null) failed else failed + "${pl.name}: ${e.message ?: e.javaClass.simpleName}") }
     }
 
     /** One playlist, rows in the reference order. */
@@ -266,7 +293,7 @@ class SettingsMenu(private val act: MainActivity) {
             },
         ) + (if (pl.type != Playlist.TYPE_M3U) emptyList() else listOf(
             // an M3U list has its address right under the name; Xtream / Stalker keep theirs in their own page
-            MenuItem(s(R.string.wz_m3u_address), pl.url, keepOpen = true) {
+            MenuItem(s(R.string.wz_m3u_address), shownUrl(pl.url), keepOpen = true) {
                 act.editText(s(R.string.wz_m3u_address), pl.url) { v -> setM3uAddress(pl, v.trim()) }
             },
         )) + (if (pl.isJellyfin) emptyList() else listOf(
@@ -339,8 +366,10 @@ class SettingsMenu(private val act: MainActivity) {
     }
 
     /** longest replay the playlist itself gives its channels (1 when it gives none) */
-    private fun playlistDays(id: Long): Int =
-        (if (id == Repo.playlist?.id) Repo.allChannels else App.db.channels(id)).maxOfOrNull { it.catchupDays }?.takeIf { it > 0 } ?: 1
+    private fun playlistDays(id: Long): Int {
+        val on = if (id in Repo.active) Repo.allChannels else null
+        return later("days/$id") { (on?.filter { it.pl == id } ?: App.db.channels(id)).maxOfOrNull { it.catchupDays }?.takeIf { it > 0 } ?: 1 } ?: 1
+    }
 
     /** Xtream Codes page: field edits are kept until "Apply changes". */
     private val pendingLogin = HashMap<Long, Triple<String, String, String>>()
@@ -357,7 +386,7 @@ class SettingsMenu(private val act: MainActivity) {
         listOf(
             MenuItem(s(R.string.wz_server), url, keepOpen = true) { act.editText(s(R.string.wz_server), url) { setLogin(Triple(it, user, pass)) } },
             MenuItem(s(R.string.username), user, keepOpen = true) { act.editText(s(R.string.username), user) { setLogin(Triple(url, it, pass)) } },
-            MenuItem(s(R.string.password), pass, keepOpen = true) { act.editText(s(R.string.password), pass, password = true) { setLogin(Triple(url, user, it)) } },
+            MenuItem(s(R.string.password), hiddenText(pass), keepOpen = true) { act.editText(s(R.string.password), pass, password = true) { setLogin(Triple(url, user, it)) } },
             choice(R.string.t_output_format, listOf("ts", "m3u8"), fmt, { if (it == "m3u8") "HLS" else "MPEG-TS" }) { pendingFormat[id] = it },
             MenuItem(s(R.string.wz_include_live), keepOpen = true, switch = (opts and Playlist.OPT_LIVE) != 0) { pendingOpts[id] = opts xor Playlist.OPT_LIVE },
             MenuItem(s(R.string.wz_include_vod), keepOpen = true, switch = (opts and Playlist.OPT_VOD) != 0) { pendingOpts[id] = opts xor Playlist.OPT_VOD },
@@ -385,7 +414,7 @@ class SettingsMenu(private val act: MainActivity) {
         fun set(u: String = url, m: String = mac, x: Stalker.Options = o) { pendingLogin[id] = Triple(u, m, x.pack()); act.refreshPanels() }
         fun optional(label: String) = "$label (${s(R.string.optional)})"
         fun field(label: String, value: String, password: Boolean = false, save: (String) -> Unit) =
-            MenuItem(label, value, keepOpen = true) { act.editText(label, value, password = password) { save(it.trim()) } }
+            MenuItem(label, if (password) hiddenText(value) else value, keepOpen = true) { act.editText(label, value, password = password) { save(it.trim()) } }
         listOf(
             field(s(R.string.wz_server), url) { set(u = it) },
             field(s(R.string.mac_address), mac) { set(m = Stalker.normalizeMac(it)) },
@@ -481,16 +510,19 @@ class SettingsMenu(private val act: MainActivity) {
     private fun groupsOf(pl: Playlist, kind: Int) = panel(s(R.string.t_manage_groups) + "  •  " + s(when (kind) { 0 -> R.string.tv; 1 -> R.string.movies; else -> R.string.series })) {
         val id = pl.id
         val prefix = when (kind) { 0 -> "g:"; 1 -> "vg0:"; else -> "vg1:" }
-        val names = when (kind) {
-            0 -> if (pl.id == Repo.playlist?.id) Repo.allGroupNames else App.db.channels(id).map { it.group }.distinct()
-            else -> App.db.vodGroups(id, if (kind == 1) com.thoxy.teluma.data.Vod.MOVIE else com.thoxy.teluma.data.Vod.SERIES).map { it.first }
-        }
+        // the lists on screen hold this playlist's channels, whichever of the playlists switched on is the main one
+        val shown = kind == 0 && id in Repo.active
+        val channels = if (shown) Repo.allChannels else null
+        val names = later("groups/$id/$kind") {
+            if (kind == 0) ((channels?.filter { it.pl == id } ?: App.db.channels(id)).map { it.group } + com.thoxy.teluma.data.Custom.createdGroups(id)).distinct()
+            else App.db.vodGroups(id, if (kind == 1) com.thoxy.teluma.data.Vod.MOVIE else com.thoxy.teluma.data.Vod.SERIES).map { it.first }
+        } ?: emptyList()
         val hidden = App.db.flags(id, "hide")
         val sorts = act.resources.getStringArray(R.array.group_sort)
         val sort = p.plInt(id, "gsort$kind", 1)
-        fun setAll(hide: Boolean) { App.io.execute { names.forEach { App.db.setFlag(id, "hide", prefix + it, hide) }; App.main.post { if (pl.id == Repo.playlist?.id) Repo.load(id); act.refreshPanels() } } }
+        fun setAll(hide: Boolean) { App.io.execute { App.db.setFlags(names.map { id to prefix + it }, "hide", hide); App.main.post { if (shown) Repo.reload(); act.refreshPanels() } } }
         listOf(
-            choice(R.string.t_group_sort, sorts.indices.toList(), sort, { sorts[it] }) { p.plPut(id, "gsort$kind", it); if (kind == 0 && pl.id == Repo.playlist?.id) Repo.load(id) },
+            choice(R.string.t_group_sort, sorts.indices.toList(), sort, { sorts[it] }) { p.plPut(id, "gsort$kind", it); if (shown) Repo.reload() },
             // manual group order, open while the sort is "Manually"; groups the saved order does not know come after it
             dep(sort == 3, MenuItem(s(R.string.t_reorder_groups), keepOpen = true) {
                 val pos = com.thoxy.teluma.data.Custom.groupsOrder(id, kind).withIndex().associate { it.value to it.index }
@@ -499,7 +531,7 @@ class SettingsMenu(private val act: MainActivity) {
                 }
                 act.reorderPanel(s(R.string.t_reorder_groups), rows) { order ->
                     com.thoxy.teluma.data.Custom.setGroupsOrder(id, kind, order)
-                    if (kind == 0 && pl.id == Repo.playlist?.id) Repo.load(id)
+                    if (shown) Repo.reload()
                 }
             }),
             MenuItem(s(R.string.t_show_all_groups), keepOpen = true) { setAll(false) },
@@ -509,7 +541,7 @@ class SettingsMenu(private val act: MainActivity) {
         ) + names.map { g ->
             val visible = prefix + g !in hidden
             MenuItem(g, keepOpen = true, switch = visible) {
-                App.io.execute { App.db.setFlag(id, "hide", prefix + g, visible); App.main.post { if (kind == 0 && pl.id == Repo.playlist?.id) Repo.load(id); act.refreshPanels() } }
+                App.io.execute { App.db.setFlag(id, "hide", prefix + g, visible); App.main.post { if (shown) Repo.reload(); act.refreshPanels() } }
             }
         }
     }
@@ -533,7 +565,7 @@ class SettingsMenu(private val act: MainActivity) {
     private fun manageSources() = panel(s(R.string.epg_sources)) {
         val used = Repo.playlists().flatMap { it.epgSources() }.toSet()
         allSources().map { u ->
-            MenuItem(srcName(u) + if (isDefault(u)) " " + s(R.string.t_default_src) else "", u,
+            MenuItem(srcName(u) + if (isDefault(u)) " " + s(R.string.t_default_src) else "", shownUrl(u),
                 icon = if (u in used) R.drawable.ic_check_circle else 0, keepOpen = true, oneLine = true) { source(u) }
         } + listOf(
             MenuItem(s(R.string.t_add_source), keepOpen = true) {
@@ -554,12 +586,12 @@ class SettingsMenu(private val act: MainActivity) {
         val on = fresh.epgSources()
         val off = allSources().filter { it !in on }
         fun label(u: String) = if (isDefault(u)) s(R.string.t_default_named, srcName(u)) else srcName(u)
-        fun row(u: String, assigned: Boolean) = MenuItem(label(u), u, keepOpen = true, oneLine = true, switch = assigned) { assign(fresh, u, !assigned) }
+        fun row(u: String, assigned: Boolean) = MenuItem(label(u), shownUrl(u), keepOpen = true, oneLine = true, switch = assigned) { assign(fresh, u, !assigned) }
         listOf(
             page(R.string.t_manage_sources) { manageSources() },
             MenuItem(s(R.string.t_sources_priority), enabled = on.size > 1, row = true, keepOpen = true) {
                 // as the reorder of playlists: the first source picked up, rows with their address
-                act.reorderPanel(s(R.string.t_epg_priority) + " (" + fresh.name + ")", on.map { ReorderRow(it, label(it), value = it) },
+                act.reorderPanel(s(R.string.t_epg_priority) + " (" + fresh.name + ")", on.map { ReorderRow(it, label(it), value = shownUrl(it)) },
                     pickFirst = true, rowDp = 59.5f, frame = 0xFF9B9DA0.toInt()) { order ->
                     p.plPut(fresh.id, "epg_order", order.joinToString("\n")); Repo.syncEpgOnly(fresh)
                 }
@@ -610,9 +642,9 @@ class SettingsMenu(private val act: MainActivity) {
         val own = ownerOf(url)
         listOf(
             MenuItem(s(R.string.t_source_name), srcName(url), keepOpen = true) { act.editText(s(R.string.t_source_name), srcName(url)) { p.setSrcName(url, it); act.refreshPanels() } },
-            MenuItem("EPG URL", url, keepOpen = true) {
+            MenuItem(s(R.string.wz_epg_url), shownUrl(url), keepOpen = true) {
                 if (own != null) act.toast(s(R.string.t_cannot_delete_default))
-                else act.editText("EPG URL", url) { v ->
+                else act.editText(s(R.string.wz_epg_url), url) { v ->
                     val nv = v.trim(); if (nv.isEmpty() || nv == url) return@editText
                     val changed = Repo.playlists().filter { url in it.userSources() }.onEach { pl -> pl.epg = pl.userSources().map { if (it == url) nv else it }.joinToString(" ") }
                     p.epgPool = p.epgPool.map { if (it == url) nv else it }
@@ -643,7 +675,8 @@ class SettingsMenu(private val act: MainActivity) {
         val pls = Repo.activePlaylists()
         val hours = listOf(0, 2, 4, 8, 16, 24, 48, 72, 96, 120, 144)
         val last = pls.maxOfOrNull { it.epgUpdated } ?: 0L
-        val status = if (last <= 0) "—" else s(R.string.t_epg_status, pls.sumOf { App.db.epgChannelCount(it.id) },
+        val described = later("guide") { pls.sumOf { App.db.epgChannelCount(it.id) } }
+        val status = if (last <= 0 || described == null) "—" else s(R.string.t_epg_status, described,
             android.text.format.DateFormat.format("dd/MM/yyyy HH:mm", last).toString())
         fun syncAll(l: List<Playlist>) {
             val pl = l.firstOrNull() ?: run { act.refreshPanels(); return }
@@ -711,11 +744,11 @@ class SettingsMenu(private val act: MainActivity) {
             page(R.string.groups) { appearanceGroups() },
             page(R.string.t_logos) { appearanceLogos() },
             choice(R.string.t_language, listOf("") + Lang.ALL.map { it.first }, Lang.current(act), { lang(it) }) { applyLanguage(it) },
-            choice(R.string.t_text_size, sizes.indices.toList(), p.textSize, { sizes[it] }) { p.textSize = it; act.restartUi() },
+            choice(R.string.t_text_size, sizes.indices.toList(), p.textSize, { sizes[it] }) { p.textSize = it; act.restartUi(update = false) },
             page(R.string.t_theme_colors, arr(R.array.theme_colors).let { it[p.bgColor.coerceIn(0, it.size - 1)] + "  •  " + it[p.accent.coerceIn(0, it.size - 1)] }) { themeColors() },
             // see-through backgrounds over the video: player lists, info panel, menus, cards, the guide over the video (T.ui)
             num(R.string.t_ui_alpha, "ui_alpha", 50, (0..10).map { it * 10 }),
-            choice(R.string.layout, listOf(0, 1, 2), p.layout, { arr(R.array.layouts)[it] }) { p.layout = it; act.restartUi() },
+            choice(R.string.layout, listOf(0, 1, 2), p.layout, { arr(R.array.layouts)[it] }) { p.layout = it; act.restartUi(update = false) },
         )
     }
 
@@ -748,7 +781,7 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun appearanceGuide() = panel(s(R.string.tv_guide)) {
         val sorts = arr(R.array.channel_sort)
-        listOf(
+        listOfNotNull(
             num(R.string.t_channel_sort, "ch_sort", 0, sorts.indices.toList(), { sorts[it] }),
             choice(R.string.t_preview, listOf(true, false), p.b("preview", true), { onOff(it) }) { p.setB("preview", it) },
             choice(R.string.t_name_editor, listOf(true, false), p.b("name_editor", false), { onOff(it) }) { p.setB("name_editor", it) },
@@ -762,8 +795,9 @@ class SettingsMenu(private val act: MainActivity) {
             fl(R.string.t_highlight_progress_only, "hl_progress", true),
             fl(R.string.t_now_indicator, "now_line", true),
             fl(R.string.t_animated_scroll, "anim_scroll", true),
-            fl(R.string.t_stay_on_guide, "stay_guide", false),
-            fl(R.string.t_back_to_now, "back_to_now", true),
+            // what OK and Back do in the TV's guide
+            if (act.isTv) fl(R.string.t_stay_on_guide, "stay_guide", false) else null,
+            if (act.isTv) fl(R.string.t_back_to_now, "back_to_now", true) else null,
             // Teluma: off, a move to another channel lands on its programme on air (EpgGrid.moveRow)
             fl(R.string.t_keep_time, "guide_keep_time", false),
             // Teluma addition: display names without the provider's prefixes and quality tags (data/NameClean)
@@ -772,14 +806,18 @@ class SettingsMenu(private val act: MainActivity) {
         )
     }
 
+    /** The channel list, info panel, menu bar and clock are the TV player's: the touch player has its own controls. */
     private fun appearancePlayer() = panel(s(R.string.player)) {
-        listOf(
+        if (act.isTv) listOf(
             page(R.string.t_channel_list) { apChannelList() },
             page(R.string.t_info_panel) { apInfoPanel() },
             page(R.string.t_history_recent) { apHistory() },
             page(R.string.t_menu) { apMenu() },
             page(R.string.t_clock, onOff(p.b("clock", false))) { apClock() },
-            num(R.string.t_panels_timeout, "panel_sec", 5, (1..10).toList()).let { it },
+            num(R.string.t_panels_timeout, "panel_sec", 5, (1..10).toList()),
+            fl(R.string.t_black_on_zap, "black_zap", false),
+        ) else listOf(
+            page(R.string.t_history_recent) { apHistory() },
             fl(R.string.t_black_on_zap, "black_zap", false),
         )
     }
@@ -814,16 +852,17 @@ class SettingsMenu(private val act: MainActivity) {
     }
 
     private fun apHistory() = panel(s(R.string.t_history_recent)) {
-        listOf(
+        // what only the TV's history page and player show has no row on a phone
+        listOfNotNull(
             header(R.string.history),
             num(R.string.t_history_days, "hist_days", 7, listOf(1, 2, 3, 5, 7, 14, 30)),
             num(R.string.t_history_delay, "hist_delay", 10, listOf(0, 5, 10, 30, 60)),
-            fl(R.string.t_show_current_programs, "hist_current", true),
-            fl(R.string.t_past_without_catchup, "hist_past", false),
+            if (act.isTv) fl(R.string.t_show_current_programs, "hist_current", true) else null,
+            if (act.isTv) fl(R.string.t_past_without_catchup, "hist_past", false) else null,
             header(R.string.recent),
             num(R.string.t_recent_count, "recent_count", 10, listOf(5, 10, 15, 20, 30, 50)),
             num(R.string.t_recent_delay, "recent_delay", 0, listOf(0, 5, 10, 30, 60)),
-            fl(R.string.t_show_names, "recent_names", false),
+            if (act.isTv) fl(R.string.t_show_names, "recent_names", false) else null,
         )
     }
 
@@ -866,7 +905,8 @@ class SettingsMenu(private val act: MainActivity) {
         val sorts = arr(R.array.group_sort)
         val id = Repo.playlist?.id ?: 0
         listOf(
-            choice(R.string.t_group_sort, sorts.indices.toList(), p.plInt(id, "gsort0", 1), { sorts[it] }) { p.plPut(id, "gsort0", it); Repo.playlist?.let { Repo.load(it.id) } },
+            // kept per playlist (Manage groups has each one's own); chosen here, it is for all those switched on
+            choice(R.string.t_group_sort, sorts.indices.toList(), p.plInt(id, "gsort0", 1), { sorts[it] }) { v -> (Repo.active.keys + id).forEach { p.plPut(it, "gsort0", v) }; Repo.reload() },
             MenuItem(s(R.string.t_cat_all_playlists), keepOpen = true, switch = p.b("cat_all_pl", true)) { p.setB("cat_all_pl", !p.b("cat_all_pl", true)); Repo.playlist?.let { Repo.load(it.id) } },
             MenuItem(s(R.string.t_pl_group_all), keepOpen = true, switch = p.b("pl_group_all", true), enabled = p.b("cat_all_pl", true)) { p.setB("pl_group_all", !p.b("pl_group_all", true)); Repo.playlist?.let { Repo.load(it.id) } },
             MenuItem(s(R.string.t_cat_favorites), keepOpen = true, switch = p.b("cat_fav", true)) { p.setB("cat_fav", !p.b("cat_fav", true)); Repo.playlist?.let { Repo.load(it.id) } },
@@ -894,7 +934,7 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun playback() = panel(s(R.string.st_playback)) {
         val presets = arr(R.array.buffer_presets)
-        val engines = listOf("ExoPlayer (Media3 1.11)", "mpv (libmpv)")
+        val engines = listOf("ExoPlayer (Media3)", "mpv (libmpv)")
         val aspects = arr(R.array.aspects)
         val hwsw = listOf(s(R.string.t_hardware), s(R.string.t_software))
         val ext = arr(R.array.external_player)
@@ -905,7 +945,7 @@ class SettingsMenu(private val act: MainActivity) {
             page(R.string.afr, onOff(p.b("afr_live", false) || p.b("afr_vod", false))) { afrPage() },
             sw(R.string.t_surround, { p.surround }, { p.surround = it }, after = { act.resetEngine() }),
             sw(R.string.t_passthrough, { p.passthrough }, { p.passthrough = it }, after = { act.resetEngine() }),
-        ) + (if (tunnelingSupported) listOf(sw(R.string.t_tunneling, { p.tunneling }, { p.tunneling = it }, after = { act.resetEngine() })) else emptyList()) + listOf(
+        ) + (if (tunnelingSupported) listOf(sw(R.string.t_tunneling, { p.tunneling }, { p.tunneling = it }, sub = "ExoPlayer", after = { act.resetEngine() })) else emptyList()) + listOf(
             choice(R.string.t_external_player, listOf(1, 0, 2), p.i("external", 0), { ext[it] }) { p.setI("external", it) },
             page(R.string.t_time_jumps) { timeJumps() },
             // ---- additions of this app: the two players and the detailed preload values
@@ -964,11 +1004,12 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun timeJumps() = panel(s(R.string.t_time_jumps)) {
         val steps = listOf(5, 10, 15, 30, 60, 120, 300, 600)
-        listOf(
+        listOfNotNull(
             choice(R.string.t_jump_bar_back, steps, p.seekBackSec, { jumpName(it) }) { p.seekBackSec = it },
             choice(R.string.t_jump_bar_fwd, steps, p.seekFwdSec, { jumpName(it) }) { p.seekFwdSec = it },
-            num(R.string.t_jump_rw, "jump_rw", 10, steps, { jumpName(it) }),
-            num(R.string.t_jump_ff, "jump_ff", 10, steps, { jumpName(it) }),
+            // the remote's own keys
+            if (act.isTv) num(R.string.t_jump_rw, "jump_rw", 10, steps, { jumpName(it) }) else null,
+            if (act.isTv) num(R.string.t_jump_ff, "jump_ff", 10, steps, { jumpName(it) }) else null,
         )
     }
 
@@ -1021,14 +1062,15 @@ class SettingsMenu(private val act: MainActivity) {
         val keep = arr(R.array.pin_keep)
         val methods = listOf(s(R.string.t_pin_picker), s(R.string.t_keyboard))
         fun relock() { Repo.unlocked = false; Repo.unlockedSwitch = false }
-        listOf(
+        listOfNotNull(
             MenuItem(onOff(on), switch = on, keepOpen = true) {
                 if (on) { p.parental = false; relock() } else if (p.pin.isEmpty()) setPin() else { p.parental = true; relock() }
             },
             dep(on, MenuItem(s(R.string.t_change_pin), keepOpen = true) {
                 act.enterPin(s(R.string.pin_current)) { act.createPin(s(R.string.pin_new)) { relock(); act.refreshPanels() } }
             }),
-            dep(on, choice(R.string.t_pin_method, listOf(0, 1), p.pinMethod, { methods[it] }) { p.pinMethod = it }),
+            // the wheels turn with a remote only
+            if (act.isTv) dep(on, choice(R.string.t_pin_method, listOf(0, 1), p.pinMethod, { methods[it] }) { p.pinMethod = it }) else null,
             dep(on, choice(R.string.t_pin_keep, listOf(0, 1, 2), p.pinKeep, { keep[it] }) { p.pinKeep = it; relock() }),
             dep(on, sw(R.string.t_pin_only_channels, { p.pinOnlyChannels }, { p.pinOnlyChannels = it })),
             header(R.string.t_pin_required_for),
@@ -1052,12 +1094,13 @@ class SettingsMenu(private val act: MainActivity) {
     }
 
     private fun advSearch() = panel(s(R.string.g_search)) {
-        listOf(
-            sw(R.string.t_voice_search, { p.searchVoice }, { p.searchVoice = it }),
-            sw(R.string.t_search_history, { p.searchHistory }, { p.searchHistory = it }),
+        // the touch search opens on the keyboard, keeps no history and always stays under the player
+        listOfNotNull(
+            if (act.isTv) sw(R.string.t_voice_search, { p.searchVoice }, { p.searchVoice = it }) else null,
+            if (act.isTv) sw(R.string.t_search_history, { p.searchHistory }, { p.searchHistory = it }) else null,
             sw(R.string.t_search_fav_first, { p.searchFavFirst }, { p.searchFavFirst = it }),
             sw(R.string.t_search_past, { p.searchPastNoCatchup }, { p.searchPastNoCatchup = it }),
-            sw(R.string.t_search_stay, { p.searchStay }, { p.searchStay = it }),
+            if (act.isTv) sw(R.string.t_search_stay, { p.searchStay }, { p.searchStay = it }) else null,
         )
     }
 

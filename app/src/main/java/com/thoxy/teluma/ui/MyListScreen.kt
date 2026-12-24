@@ -86,10 +86,11 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
         val pl = Repo.playlist ?: return
         val g = ++gen
         val i = current
+        val on = Repo.active.keys
         App.io.execute {
-            val rem = if (i == REMINDERS) App.db.reminders().filter { it.pl == pl.id } else emptyList()
+            val rem = if (i == REMINDERS) App.db.reminders().filter { it.pl == pl.id || it.pl in on } else emptyList()
             val want = when (i) { 0 -> MyList.PROGRAM; MOVIES -> MyList.MOVIE; else -> MyList.SERIES }
-            val l = if (i == REMINDERS) emptyList() else App.db.myList(pl.id).filter { it.kind == want }
+            val l = if (i == REMINDERS) emptyList() else App.db.myList(on + pl.id).filter { it.kind == want }
             App.main.post {
                 if (g != gen) return@post
                 entries = l
@@ -98,7 +99,7 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
                     0 -> rows.items = l.mapNotNull { e -> programTime(e)?.let { (a, b) -> programItem(e, a, b, now) } }.sortedBy { it.start }
                     REMINDERS -> rows.items = rem.sortedBy { it.start }.map { r ->
                         ProgramRows.Item(r.title, r.start, r.stop, r.ch, r.chName, Time.startOfDay(r.start), Time.hm(r.start) + " — " + Time.hm(r.stop),
-                            airing = r.start <= now && now < r.stop, tag = r, key = r.id)
+                            airing = r.start <= now && now < r.stop, tag = r, key = r.id, pl = r.pl)
                     }
                     else -> wall.show(wall.sorted(l.mapNotNull { MyList.vodOf(it) }), act.getString(R.string.v_mylist), keepFocus = keep)
                 }
@@ -112,14 +113,14 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
     }
 
     private fun programItem(e: Db.ListEntry, a: Long, b: Long, now: Long): ProgramRows.Item {
-        val ch = try { JSONObject(e.data!!).optString("ch") } catch (_: Throwable) { "" }
-        val c = Repo.channel(ch)
+        val (pl, ch) = MyList.channelOf(e) ?: (0L to "")
+        val c = Repo.channel(pl, ch)
         val airing = a <= now && now < b
         val catchup = !airing && b <= now && c?.hasCatchup == true && b > now - c.catchupDays * 86_400_000L
         return ProgramRows.Item(e.title, a, b, ch, e.sub ?: c?.name ?: "", Time.startOfDay(a), Time.hm(a) + " — " + Time.hm(b),
             progress = if (airing) (now - a).toFloat() / (b - a).coerceAtLeast(1) else -1f,
             left = if (airing) act.getString(R.string.minutes, Time.minutes(b - now)) else "",
-            mark = if (catchup) ProgramRows.CATCHUP else ProgramRows.NONE, action = R.drawable.ic_delete, airing = airing, tag = e, key = e.k)
+            mark = if (catchup) ProgramRows.CATCHUP else ProgramRows.NONE, action = R.drawable.ic_delete, airing = airing, tag = e, key = e.k, pl = pl)
     }
 
     private fun programTime(e: Db.ListEntry): Pair<Long, Long>? =
@@ -129,7 +130,7 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
         when (e.kind) {
             MyList.PROGRAM -> {
                 val o = try { JSONObject(e.data!!) } catch (_: Throwable) { return }
-                val c = Repo.channel(o.optString("ch")) ?: return
+                val c = MyList.channelOf(e)?.let { (pl, ch) -> Repo.channel(pl, ch) } ?: return
                 val p = Program(o.getLong("start"), o.getLong("stop"), e.title)
                 val now = Time.now()
                 when {
@@ -151,11 +152,10 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
 
     /** The bin at the top right: every programme off the list. */
     private fun clearPrograms() {
-        val pl = Repo.playlist ?: return
         if (entries.isEmpty()) return
         act.confirm2(act.getString(R.string.v_delete_all_programs_q), null, act.getString(R.string.v_delete), act.getString(R.string.v_cancel)) {
             val l = entries
-            App.io.execute { l.forEach { App.db.setMyList(pl.id, it, false) }; App.main.post { load() } }
+            App.io.execute { l.forEach { App.db.setMyList(it.pl, it, false) }; App.main.post { load() } }
         }
     }
 

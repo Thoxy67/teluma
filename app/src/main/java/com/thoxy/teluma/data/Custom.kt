@@ -30,14 +30,50 @@ object Custom {
     fun list(pl: Long, key: String): List<String> = str(pl, key)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
 
     /** null removes the value */
-    fun put(pl: Long, key: String, v: Any?) {
-        val e = p.edit(); val kk = k(pl, key)
-        when (v) {
-            null -> e.remove(kk)
-            is Int -> e.putInt(kk, v)
-            is Boolean -> e.putBoolean(kk, v)
-            is List<*> -> if (v.isEmpty()) e.remove(kk) else e.putString(kk, v.joinToString("\n"))
-            else -> e.putString(kk, v.toString())
+    fun put(pl: Long, key: String, v: Any?) = putAll(pl, mapOf(key to v))
+
+    /** [put] of many values in one write: each write copies the whole file's map (a group of thousands of channels moved). */
+    fun putAll(pl: Long, values: Map<String, Any?>) {
+        val e = p.edit()
+        for ((key, v) in values) {
+            val kk = k(pl, key)
+            when (v) {
+                null -> e.remove(kk)
+                is Int -> e.putInt(kk, v)
+                is Boolean -> e.putBoolean(kk, v)
+                is List<*> -> if (v.isEmpty()) e.remove(kk) else e.putString(kk, v.joinToString("\n"))
+                else -> e.putString(kk, v.toString())
+            }
+        }
+        e.apply()
+    }
+
+    /** The options of the channels and groups an update renamed go to their new keys, and to the lists that name them. */
+    internal fun rekey(pl: Long, n: Refile.Renames) {
+        val pre = "$pl|"
+        val e = p.edit()
+        for ((key, v) in p.all) {
+            if (!key.startsWith(pre)) continue
+            val what = key.substring(pre.length)
+            // "cn:<channel>", "gn:<group>", "x:c:<channel>", "x:g:<group>"
+            val head = if (what.startsWith("x:")) what.take(4) else if (what.length > 3 && what[2] == ':') what.take(3) else ""
+            val to = when (head) {
+                "cn:", "cg:", "ce:", "eo:", "ad:", "vd:", "x:c:" -> n.channels[what.substring(head.length)]
+                "gn:", "gs:", "go:", "gf:", "ge:", "gx:", "x:g:" -> n.groups[what.substring(head.length)]
+                else -> null
+            }
+            // values that name channels (order by hand, channels copied into a group) or groups (moved to, created, order)
+            val new = if (v !is String) v else when {
+                head == "go:" || head == "gx:" -> v.split('\n').joinToString("\n") { n.channels[it] ?: it }
+                head == "cg:" -> n.groups[v] ?: v
+                what == "groups" || what == "gorder" -> v.split('\n').map { n.groups[it] ?: it }.distinct().joinToString("\n")
+                else -> v
+            }
+            if (to == null && new == v) continue
+            val kk = pre + if (to != null) head + to else what
+            // the new key may have been customised already: what is there stays
+            if (to != null) { e.remove(key); if (p.contains(kk)) continue }
+            when (new) { is Int -> e.putInt(kk, new); is Boolean -> e.putBoolean(kk, new); is String -> e.putString(kk, new) }
         }
         e.apply()
     }

@@ -3,15 +3,18 @@
      Release APKs hold none of it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- the lab: only senders holding DUMP (`adb shell am start`, the system), not any app of the device -->
         <activity
             android:name=".feature.link.iroh.IrohLabActivity"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:label="Teluma iroh lab"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode" />
         <service
             android:name=".feature.link.iroh.IrohLabService"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:foregroundServiceType="dataSync" />
         <!-- starts the bridge with the process; `adb shell content call` reaches it (adb, root and the app only) -->
         <provider android:name=".bridge.BridgeEntry" android:authorities="${applicationId}.bridge"

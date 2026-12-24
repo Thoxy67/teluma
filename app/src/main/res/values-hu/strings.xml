@@ -409,6 +409,9 @@
     <string name="rec_running">Felvétel</string>
     <string name="rec_done">Kész</string>
     <string name="rec_failed">Sikertelen</string>
+    <string name="rec_partial">Hiányos</string>
+    <string name="rec_no_space">Nincs elég tárhely a felvételhez</string>
+    <string name="rec_overlap">Ez a felvétel átfedésben van másokkal, és a fiók nem enged ennyi egyidejű adatfolyamot: némelyik meghiúsulhat</string>
     <string name="rec_stop">A rögzítés leállítása</string>
     <string name="v_no_recordings">Nincs rögzített felvétel</string>
     <string name="v_recordings">Rögzítések</string>

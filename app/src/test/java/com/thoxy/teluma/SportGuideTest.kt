@@ -10,6 +10,7 @@ import com.thoxy.teluma.feature.SportGuide
 import com.thoxy.teluma.feature.SportProg
 import com.thoxy.teluma.feature.Team
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -160,6 +161,21 @@ class SportGuideTest {
         }
         // the cards themselves are made the same way: what is compared is how the programmes are found
         return SportGuide.cards(hits, info, teams, now)
+    }
+
+    @Test fun teamsByTheirUsualNames() {
+        val psg = Team("soccer", "160", "Paris Saint-Germain", "soccer/fra.1")
+        val f = SportDetect.FOOTBALL
+        fun named(t: Team, title: String, sport: String = f, matchup: Boolean = true) = t.namedIn(SportDetect.fold(title), matchup, sport)
+        assertTrue(named(psg, "Ligue 1 : PSG - OM"))
+        assertTrue(named(Team("soccer", "360", "Manchester United"), "Man Utd v Leeds"))
+        // the short names are for the games of its sport
+        assertFalse(named(psg, "PSG - Montpellier", SportDetect.HANDBALL)); assertFalse(named(psg, "PSG, le club", matchup = false))
+        // stored as before when followed before, with its league since
+        assertEquals(psg.stored, Team.of(psg.stored)?.stored); assertEquals("", Team.of("soccer\u001F160\u001FPSG")?.league)
+        val asked = com.thoxy.teluma.data.Leagues.of("soccer", psg.league).map { it.id }
+        assertTrue("soccer/fra.coupe_de_france" in asked && "soccer/uefa.champions" in asked && "soccer/eng.1" !in asked)
+        assertTrue("soccer/eng.1" in com.thoxy.teluma.data.Leagues.of("soccer", "soccer/uefa.champions").map { it.id })
     }
 
     @Test fun cacheUseAndInvalidation() {

@@ -9,7 +9,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -271,8 +270,8 @@ class GroupBar(private val act: MainActivity, private val src: CategorySource, p
         }
         contentDescription = if (from != null) "${c.label}, $from" else c.label
         isClickable = true; isFocusable = true
-        setOnClickListener { if (!src.isSelected(c)) src.pick(c) }
-        setOnLongClickListener { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); src.options(c); true }
+        setOnClickListener { if (!src.isSelected(c)) { Haptics.pick(this); src.pick(c) } }
+        setOnLongClickListener { src.options(c); true }
     }
 
     /** "News  Playlist" with the playlist's name smaller and dimmer, kept short */

@@ -110,6 +110,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "time-pos" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE, "duration" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "pause" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "paused-for-cache" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
             "video-out-params/dw" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "video-out-params/dh" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
+            "idle-active" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
             "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "aid" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "sid" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
         )) mpv.observeProperty(p, f)
         surface.holder.addCallback(this)
@@ -163,7 +164,10 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     private var dh = 0L
 
     override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
-        httpCode = 0
+        httpCode = 0; timedOut = false
+        wantPause = false
+        // the panel of an account of one or two streams that does not answer is likely at its limit: ffmpeg must not ask it again by itself
+        mpv.setPropertyString("stream-lavf-o", if (scarce) MpvOptions.RECONNECT_SCARCE else MpvOptions.RECONNECT)
         val h = MpvOptions.headers(opts?.extraHeaders.orEmpty())
         mpv.setPropertyString("user-agent", opts?.userAgent?.ifBlank { null } ?: h.userAgent ?: Http.ua())
         applyOpts(opts, h)
@@ -204,7 +208,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         // mpv says when the file ended; if it never does, the gate's own bound lets what waits go
         App.main.postDelayed({ if (closingHost == h) closedNow() }, ConnGate.SCARCE_WAIT_MS + 1_000)
     }
-    private fun closedNow() { closingHost?.let { closingHost = null; ConnGate.left(it) }; netLog.end(closingLog); closingLog = null }
+    // asked by the main thread and by mpv's: the gate must hear once that the connection closed
+    @Synchronized private fun closedNow() { closingHost?.let { closingHost = null; ConnGate.left(it) }; netLog.end(closingLog); closingLog = null }
     /** the stream's connection and the one being closed, in the debug build's request log ([netLog]) */
     @Volatile private var streamLog: Any? = null
     @Volatile private var closingLog: Any? = null
@@ -234,7 +239,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         if (streamHost != null) { netLog.end(streamLog); streamLog = netLog.begin(url, "mpv $loads") }
         // a recording or another local file: opened here, mpv gets its descriptor (see LocalMedia.mpvTarget)
         mpv.command(arrayOf("loadfile", LocalMedia.mpvTarget(url, ::openFd), "replace"))
-        mpv.setPropertyBoolean("pause", false)
+        // a pause pressed while the stream was opening stays
+        mpv.setPropertyBoolean("pause", wantPause)
     }
 
     /** A local path or a content:// URI opened read-only; the descriptor is detached: mpv owns and closes it. */
@@ -248,8 +254,10 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         try { mpv.command(arrayOf("sub-add", path, "select", label.orEmpty(), lang.orEmpty())); true } catch (_: Throwable) { false }
 
     override fun stop() { pendingUrl = null; loads++; leaving(); mpv.command(arrayOf("stop")) }
-    override fun pause() = mpv.setPropertyBoolean("pause", true)
-    override fun resume() = mpv.setPropertyBoolean("pause", false)
+    private var wantPause = false
+    @Volatile override var scarce = false
+    override fun pause() { wantPause = true; mpv.setPropertyBoolean("pause", true) }
+    override fun resume() { wantPause = false; mpv.setPropertyBoolean("pause", false) }
     override val isPlaying get() = !paused
     override fun seekTo(ms: Long) = mpv.command(arrayOf("seek", "%.2f".format(Locale.US, ms / 1000.0), "absolute"))
     /** until mpv says where it is, the place it was asked to start at (0 would be kept as the resume point) */
@@ -412,6 +420,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun eventProperty(property: String, value: Boolean) {
         when (property) {
             "pause" -> paused = value
+            // nothing is open any more, whatever ended it
+            "idle-active" -> if (value) closedNow()
             "paused-for-cache" -> {
                 ZapTrace.mark("mpv.pausedForCache $value")
                 cachePaused = value
@@ -441,7 +451,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) startTracks()
         // the stream left is closed: its connection with it
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) streamLog?.let { l -> netLog.answered(l, 200, "", -1) }
-        if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE || eventId == MPVLib.MpvEvent.MPV_EVENT_IDLE) {
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) {
             // a file that ended while nothing was leaving it: it failed or came to its end
             if (closingHost == null && eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) { netLog.end(streamLog); streamLog = null }
             closedNow()
@@ -469,16 +479,19 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     @Volatile private var httpCode = 0
     override val lastHttpCode get() = httpCode
 
+    /** ffmpeg said that the server did not answer in time */
+    @Volatile private var timedOut = false
     private val httpError = Regex("(?:HTTP error|Server returned) (\\d{3})")
     override fun logMessage(prefix: String, level: Int, text: String) {
         httpError.find(text)?.let { httpCode = it.groupValues[1].toInt() }
+        if (text.contains("timed out", true)) timedOut = true
     }
 
     override fun eventEndFile(reason: Int, error: Int) {
         // reason: 0 eof, 2 stop, 3 quit, 4 error, 5 redirect
         when (reason) {
             0 -> App.main.post { listener?.onEnded() }
-            4 -> App.main.post { listener?.onError("mpv error $error", false) }
+            4 -> App.main.post { listener?.onError("mpv error $error" + if (timedOut) " (timeout)" else "", false) }
         }
     }
 }

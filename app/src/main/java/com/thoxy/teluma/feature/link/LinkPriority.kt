@@ -8,7 +8,9 @@ package com.thoxy.teluma.feature.link
  *   ([DeviceKey]). The highest valid version wins; two of the same version (written at the same time): the one of the
  *   greater author id. Every device says the one it holds in its status (`pr`), so they all come to the same.
  * - A device may write a new one only when it holds the Admin right on every device whose place changes (itself
- *   excepted); devices put at the end of the list move nobody (a device just approved goes there).
+ *   excepted); devices put at the end of the list move nobody (a device just approved goes there). A first list, or
+ *   one received by a device that holds none, moves every device it names (else whoever writes first puts itself
+ *   above the others), and a device takes a list that names it for the first time only from an admin of it.
  * - What it decides ([Slots]): a device above another takes its stream over without asking; two claims or streams
  *   that crossed (neither heard the other in time) are sorted by it first, then as before by their stamps. Each hold
  *   carries the place its own device has ([Slots.Hold.rank]), so every device compares the same numbers even while
@@ -40,23 +42,30 @@ class Prio(val v: Long, val by: String, val order: List<String>, val sig: ByteAr
 
         /**
          * The devices whose place changes from [old] to [new] (their index differs, or they left the list), [author]
-         * excepted: a device added at the end moves nobody.
+         * excepted: a device added at the end moves nobody. No list before ([old] null or empty): all those of the new one.
          */
-        fun moved(old: List<String>, new: List<String>, author: String): Set<String> =
-            old.withIndex().filter { (i, id) -> id != author && new.indexOf(id) != i }.map { it.value }.toSet()
+        fun moved(old: List<String>?, new: List<String>, author: String): Set<String> =
+            if (old.isNullOrEmpty()) new.filter { it != author }.toSet()
+            else old.withIndex().filter { (i, id) -> id != author && new.indexOf(id) != i }.map { it.value }.toSet()
 
         /**
          * Whether [cand] replaces [cur] ([base]: the record [cur] replaced, against which a record of [cur]'s own
          * version is checked: two written at once from the same one): newer, signed by its author ([verify]), and
-         * written by a device holding the Admin right on each device it moves ([admin]: author, device).
+         * written by a device holding the Admin right on each device it moves ([admin]: author, device), and on [me],
+         * the device that decides, when the list gives it its first place (written in two steps, "itself alone" then
+         * "itself, then the others at the end", a list would else put its author above them).
          */
-        fun accepts(cur: Prio?, base: Prio?, cand: Prio, verify: (Prio) -> Boolean, admin: (String, String) -> Boolean): Boolean {
+        fun accepts(cur: Prio?, base: Prio?, cand: Prio, me: String?, verify: (Prio) -> Boolean, admin: (String, String) -> Boolean): Boolean {
             if (!newer(cand, cur)) return false
             if (cand.order.size > MAX || cand.order.toSet().size != cand.order.size) return false
             if (!verify(cand)) return false
-            val from = (if (cur != null && cand.v == cur.v) base else cur)?.order.orEmpty()
+            val from = (if (cur != null && cand.v == cur.v) base else cur)?.order
+            if (me != null && me != cand.by && me in cand.order && me !in from.orEmpty() && !admin(cand.by, me)) return false
             return moved(from, cand.order, cand.by).all { admin(cand.by, it) }
         }
+
+        fun accepts(cur: Prio?, base: Prio?, cand: Prio, verify: (Prio) -> Boolean, admin: (String, String) -> Boolean): Boolean =
+            accepts(cur, base, cand, null, verify, admin)
 
         /** [cur]'s order with [id] at the end (a device just approved), or null when it is in it already */
         fun appended(cur: Prio?, id: String): List<String>? {

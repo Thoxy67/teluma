@@ -409,6 +409,9 @@
     <string name="rec_running">Spelar in</string>
     <string name="rec_done">Klar</string>
     <string name="rec_failed">Misslyckades</string>
+    <string name="rec_partial">Ofullständig</string>
+    <string name="rec_no_space">Inte tillräckligt med lagringsutrymme för att spela in</string>
+    <string name="rec_overlap">Den här inspelningen överlappar andra och kontot tillåter inte så många strömmar samtidigt: vissa kan misslyckas</string>
     <string name="rec_stop">Stoppa inspelning</string>
     <string name="v_no_recordings">Inga inspelningar</string>
     <string name="v_recordings">Inspelningar</string>

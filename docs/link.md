@@ -54,7 +54,9 @@ Small JSON, sealed with the group key, sent every way at once (`LinkTransport`) 
 - **Local network** (`LinkLan.kt`): UDP broadcast on 47833 every 15 s (`{teluma, id, name, port, g}`, `g` the group
   hint), HTTP server on 47834 (or any free port): `POST /m` (a sealed message), `GET /r/<token>/…` (a relay),
   `POST /join`, `/join/wait`. It answers devices of the local network only. A device counts as on this network only
-  when it was heard there (an address said through Nostr may be another home's 192.168.1.x). On a network change this
+  when it was heard there (an address said through Nostr may be another home's 192.168.1.x), by a message proven fresh:
+  anyone on the network can post an old one again, so a status not proven yet is answered straight there, and the echo
+  in the answer to that proves it (a device of 1.2, which echoes nothing, is taken at its word). On a network change this
   device forgets the addresses of the old network, announces itself at once (and after 1.5 s and 5 s) and asks
   everyone's status; a device whose fresh status, said another way, names another address has left this network.
 
@@ -76,7 +78,8 @@ clocks are never compared with each other.
 
 Each device decides for itself what the others may do with it: there is no admin of the group. The connection limit
 is not a right: every device's statuses, holds and claims always count, whatever it is allowed (approved or not,
-refused, even a status with a wrong signature, which can only add streams to the count).
+refused, even a status with a wrong signature, which can only add streams to the count: they keep a new stream from
+opening, and never stop one that plays).
 
 - **Device key** (LINK-09): each device has an ECDSA P-256 key of its own (`link_dk`, made once, kept across groups;
   `SHA256withECDSA` from Android's own providers: Ed25519 only exists there from API 33, and the Kotlin secp256k1 of
@@ -113,6 +116,8 @@ refused, even a status with a wrong signature, which can only add streams to the
   the sender told (`nr {r, why: ask|refuse}`, at most every 3 s, plus the negative answer the order waits for, with
   `nr`). The sender's interface greys or hides what it may not do, from what each device's status says it may
   (`rg`), and asks first when it is Ask.
+- **Decided at the device**: while a panel that decides rights is open (Linked devices and its pages, a request, a new
+  device), a phone's remote may only go Back and change the volume: a device with Remote cannot answer its own request.
 - **On demand**: `rr {to, rid, r}` → `ra {to, rid, ok}`. Allow: yes at once; Refuse: no, without a prompt; Ask: the
   user there gets "<device> asks for <right>" (Refuse, focused on a TV; Always refuse; Allow once; Always allow).
   The asking device shows a waiting state and takes no answer in 30 s as a no. Requests for one right of one device
@@ -149,8 +154,9 @@ as in the other reorder lists, a touch screen drags them after a long press).
   `teluma-prio1\nv\nby\no joined by commas`. Said in every status; a device takes one that is newer (higher version;
   the same version: the greater author id), signed by its author's key (pinned, else the one it said), and written by
   a device holding Admin on every device whose place it changes (its own excepted; one of the same version is checked
-  against the record before it). Devices added at the end move nobody: a device approved goes there (when there is a
-  list). Kept as `link_prio`.
+  against the record before it). A first list moves every device it names. Devices added at the end move nobody: a
+  device approved goes there (when there is a list); but a device takes a list that names it for the first time only
+  from an admin of it. Kept as `link_prio`, the record before it as `link_prio_base`.
 - A device above another takes its stream over without asking and without the Take over right (`take` with `pr`,
   checked against the receiver's own list): the choice at the limit offers it first, and the device below stops with
   "<device> has priority". A device below may only ask or watch through the relay, whatever its Take over right: its
@@ -183,6 +189,10 @@ counts once). For an account with a limit, in a group:
    same order on every device, so two claims that cross never both stand. Then the stream opens.
 
 What keeps it true afterwards:
+- After standby (the timers did not run for more than 10 s) the group is asked again before any place is given, as at
+  a start; a claim made before is made again.
+- A stream that ends stays in this device's statuses until its connection is really closed (`ConnGate.quiet`, 5 s at
+  most); the answer to a take-over waits for the same.
 - A device silent without a goodbye (crashed, unplugged) still counts for 100 s. A device that only lost the group
   (for 60 s no majority of relays took its status, and some device took none by a way of its own, or one says it has
   not heard this one) stops its streams of accounts with a limit by itself, before the others stop counting them.
@@ -193,8 +203,11 @@ What keeps it true afterwards:
 - On one device, a connection never opens beside one being closed to the same server (`player/ConnGate.kt`): change
   of channel or engine, the relay opening in place of the player's own connection and back, a multiview screen.
 
-Not covered: a stream handed to an external player app (its place is let go at the hand-over), devices that are not
-in the group, and an account whose limit no device of the group knows.
+A stream handed to an external player app keeps its place until Teluma is on screen again; a small foreground service
+(`LinkHoldService`) keeps the app saying so meanwhile.
+
+Not covered: devices that are not in the group, and an account whose limit no device of the group knows (one stream is
+assumed).
 
 ## Relay (`Relay.kt`)
 
@@ -223,7 +236,9 @@ keys are read (or derived once), iroh's endpoint starts and dials the devices it
 and the Nostr key is made on a thread of its own. Measured on the armv7 TV box against a tablet on 4G (docs/iroh.md):
 link up 1.5-1.8 s after the process started, first stream of a limited account allowed at 2.0-2.6 s.
 A process Android has frozen (an app in the background without a foreground service) hears nothing: the link of a
-device works while Teluma is on screen, plays, or records.
+device works while Teluma is on screen, plays, or records. On phones and tablets the ways close by themselves after a
+minute with no screen, no stream, no relay and no party (`Link.park`: no socket, no multicast lock); they open again
+with a screen or when a recording asks for its place. A TV never does.
 
 ## Testing without a second device
 

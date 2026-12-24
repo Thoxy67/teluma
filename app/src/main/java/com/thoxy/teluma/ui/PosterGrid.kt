@@ -130,7 +130,35 @@ class PosterGrid(ctx: Context) : View(ctx) {
             c.textAt(it.sub, left, top + pH + dpf(32f), tSub, iw.toFloat())
             i++
         }
+        nodes.drawn()
     }
+
+    /** the posters for a screen reader: an id is the place in [items] */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids(): List<Int> {
+            val first = ((scrollPos - pad) / stepY).toInt().coerceAtLeast(0) * cols
+            return (first until items.size).takeWhile { pad + (it / cols) * stepY - scrollPos < height }
+        }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in items.indices) return false
+            val left = (pad + (id % cols) * (itemW + gapX)).toFloat(); val top = pad + (id / cols) * stepY - scrollPos
+            out.set(left, top, left + itemW, top + posterH + textH)
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int) = items.getOrNull(id)?.let { listOfNotNull(it.title, it.sub?.takeIf { s -> s.isNotBlank() }, it.badge).joinToString(", ") } ?: ""
+        override val current get() = if (items.isEmpty()) -1 else focus
+        override fun canLongClick(id: Int) = onLongClick != null
+        override fun click(id: Int, long: Boolean) {
+            focus = id; invalidate()
+            if (long) onLongClick?.invoke(id) else onClick?.invoke(id)
+        }
+        override fun scroll(dir: Int): Boolean {
+            val before = scrollPos
+            scroller.forceFinished(true)
+            scrollPos += dir * (height - stepY).coerceAtLeast(stepY); clamp(); invalidate()
+            return scrollPos != before
+        }
+    })
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (items.isEmpty()) return if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) onLeft?.invoke() ?: false else super.onKeyDown(keyCode, event)
@@ -173,7 +201,12 @@ class PosterGrid(ctx: Context) : View(ctx) {
             scroller.fling(0, scrollPos.toInt(), 0, -vy.toInt(), 0, 0, 0, maxScroll().toInt()); postInvalidateOnAnimation(); return true
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean { val i = at(e); if (i >= 0) { focus = i; invalidate(); onClick?.invoke(i) }; return true }
-        override fun onLongPress(e: MotionEvent) { val i = at(e); if (i >= 0) { focus = i; invalidate(); onLongClick?.invoke(i) } }
+        override fun onLongPress(e: MotionEvent) {
+            val i = at(e); if (i < 0) return
+            focus = i; invalidate()
+            if (onLongClick != null) Haptics.long(this@PosterGrid)
+            onLongClick?.invoke(i)
+        }
     })
 
     private fun at(e: MotionEvent): Int {

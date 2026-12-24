@@ -82,8 +82,8 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
         grid.focusChannel(keep)
         grid.marks = when (m) {
             FAV -> { c -> icon(if (c.fav) R.drawable.ic_star else R.drawable.ic_star_border) }
-            LOCK -> { c -> icon(if ("c:" + c.key in Repo.locked) R.drawable.ic_lock else R.drawable.ic_lock_open) }
-            VIS -> { c -> icon(if ("c:" + c.key in Repo.hidden) R.drawable.ic_hide else R.drawable.ic_visibility) }
+            LOCK -> { c -> icon(if (Repo.hasLock(c)) R.drawable.ic_lock else R.drawable.ic_lock_open) }
+            VIS -> { c -> icon(if (Repo.isHidden(c)) R.drawable.ic_hide else R.drawable.ic_visibility) }
             COPY -> { c -> icon(if (c.key in sel) R.drawable.ic_check_box else R.drawable.ic_check_box_blank) }
             else -> { c -> if (c.key in sel) icon(R.drawable.ic_check_box) else null }
         }
@@ -91,8 +91,8 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
             when (m) {
                 // the set state in the theme colour, as the reference does for favourites
                 FAV -> if (c.fav) EpgGrid.ACCENT else ICON
-                LOCK -> if ("c:" + c.key in Repo.locked) EpgGrid.ACCENT else ICON
-                VIS -> if ("c:" + c.key in Repo.hidden) ICON_OFF else ICON
+                LOCK -> if (Repo.hasLock(c)) EpgGrid.ACCENT else ICON
+                VIS -> if (Repo.isHidden(c)) ICON_OFF else ICON
                 else -> if (c.key in sel) EpgGrid.ACCENT else ICON
             }
         }
@@ -152,8 +152,8 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
 
     private fun isSet(c: Channel) = when (mode) {
         FAV -> c.fav
-        LOCK -> "c:" + c.key in Repo.locked
-        VIS -> "c:" + c.key !in Repo.hidden
+        LOCK -> Repo.hasLock(c)
+        VIS -> !Repo.isHidden(c)
         else -> c.key in sel
     }
 
@@ -224,7 +224,7 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
             if (to.isEmpty()) return
             if (move) {
                 // a channel has one group of its own: the first one ticked; the others get it as a copy
-                for (k in keys) Custom.put(id, "cg:$k", to.first())
+                Custom.putAll(id, keys.associate { "cg:$it" to to.first() })
                 Custom.put(id, "gx:$groupKey", Custom.groupExtra(id, groupKey) - keys.toSet())
                 for (t in to.drop(1)) Custom.put(id, "gx:$t", (Custom.groupExtra(id, t) + keys).distinct())
             } else for (t in to) Custom.put(id, "gx:$t", (Custom.groupExtra(id, t) + keys).distinct())
@@ -244,7 +244,7 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
     fun toggleLock(c: Channel) {
         forPl = c.pl
         val key = "c:" + c.key
-        val locked = key in Repo.locked
+        val locked = Repo.hasLock(c)
         fun apply() { Repo.setFlag("lock", key, !locked, pl); toast(if (locked) R.string.g_ch_unlocked else R.string.g_ch_locked) }
         if (App.prefs.pin.isEmpty()) { SettingsMenu(act).setPin(s(R.string.g_pin_create)) { apply() }; return }
         if (!App.prefs.parental) App.prefs.parental = true
@@ -279,7 +279,7 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
         fun load(focusCurrent: Boolean = true) = App.io.execute {
             val list = App.db.epgChannelList(id)
             App.main.post {
-                val cur = Repo.allChannels.firstOrNull { it.key == c.key }?.epg ?: c.epg
+                val cur = Repo.allChannels.firstOrNull { it.same(c) }?.epg ?: c.epg
                 val used = Repo.allChannels.filter { it.pl == c.pl || !Repo.multi }.mapTo(HashSet()) { it.epg }
                 panel.open(list, cur.ifEmpty { null }, used)
             }
@@ -372,14 +372,17 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
                 },
                 MenuItem(s(R.string.g_schedule_rec)) {
                     val n = nameNow()
-                    // a repeated recording is scheduled for its days of the next four weeks
-                    val starts = if (!repeats()) listOf(start) else (0 until 28).map { start + it * 86_400_000L }.filter {
+                    // a repeated recording is scheduled for its days of the next four weeks (the same hour over a clock change)
+                    val starts = if (!repeats()) listOf(start) else (0 until 28).map { n -> cal.timeInMillis = start; cal.add(java.util.Calendar.DAY_OF_YEAR, n); cal.timeInMillis }.filter {
                         cal.timeInMillis = it; days[(cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7]
                     }
-                    starts.forEachIndexed { i, st ->
-                        val p = Program(st, st + duration * minute, n)
-                        if (st <= Time.now()) { if (i == 0) act.recordNow(c, p) }
-                        else Recorder.schedule(act, c, p) { if (i == starts.indexOfFirst { it > Time.now() }) toast(R.string.g_rec_scheduled) }
+                    // (a locked channel: the PIN first, once for all of them)
+                    act.watchGate(c) {
+                        starts.forEachIndexed { i, st ->
+                            val p = Program(st, st + duration * minute, n)
+                            if (st <= Time.now()) { if (i == 0) act.recordNow(c, p, admitted = true) }
+                            else Recorder.schedule(act, c, p) { if (i == starts.indexOfFirst { it > Time.now() }) toast(R.string.g_rec_scheduled) }
+                        }
                     }
                     act.closeAllPanels()
                 },
@@ -408,10 +411,10 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
         val id = pl
         val key = ch.key
         val build = {
-            val c = Repo.allChannels.firstOrNull { it.key == key } ?: ch
+            val c = Repo.allChannels.firstOrNull { it.same(ch) } ?: ch
             val own = Custom.channelName(id, key)
-            val locked = "c:$key" in Repo.locked
-            val playingThis = act.playing?.channel?.key == key
+            val locked = Repo.hasLock(c)
+            val playingThis = ch.same(act.playing?.channel)
             listOf(
                 MenuItem(s(R.string.g_ch_name), c.name, keepOpen = true) {
                     act.editText(s(R.string.g_ch_name), c.name) { n -> Custom.put(id, "cn:$key", n.takeIf { it.isNotBlank() && it != c.origName }); changed() }
@@ -447,12 +450,12 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
         // without a choice of its own the group follows Appearance > TV guide > channel sorting
         fun sortNow() = Custom.groupSort(id, key).let { if (it != Custom.SORT_DEFAULT) it else if (App.prefs.i("ch_sort", 0) == 1) Custom.SORT_NAME else Custom.SORT_PLAYLIST }
         val build = {
-            val locked = "g:$key" in Repo.locked
+            val locked = Repo.hasLock(g)
             val sort = choice(R.string.g_ch_sort, sorts, sortNow(), { sortName(it) }) { Custom.put(id, "gs:$key", it); changed() }
             // the reorder mode belongs to the TV guide: the touch interface (no guide screen) goes without it
             val reorder = if (owner == null) null else MenuItem(s(R.string.g_reorder)) {
                 act.closeAllPanels()
-                (screen.shown.firstOrNull { it.key == key } ?: g).let { screen.selectGroup(it) }
+                (screen.shown.firstOrNull { it.key == key && it.pl == g.pl } ?: g).let { screen.selectGroup(it) }
                 enter(REORDER)
             }
             val external = choice(R.string.g_use_external, listOf(false, true), Custom.external(id, "g:$key") ?: false, { yesNo(it) }) { Custom.put(id, "x:g:$key", if (it) true else null) }
@@ -506,11 +509,13 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
 
     private fun deleteGroup(key: String) {
         val id = pl
-        Custom.put(id, "groups", Custom.createdGroups(id) - key)
+        val gone = HashMap<String, Any?>()
+        gone["groups"] = Custom.createdGroups(id) - key
         // its channels go back to their playlist group
-        for (c in Repo.allChannels) if (Custom.channelGroup(id, c.key) == key) Custom.put(id, "cg:" + c.key, null)
-        for (k in listOf("gx", "gn", "gs", "go", "gf", "ge")) Custom.put(id, "$k:$key", null)
-        Custom.put(id, "x:g:$key", null)
+        for ((ch, g) in Custom.overrides(id).groups) if (g == key) gone["cg:$ch"] = null
+        for (k in listOf("gx", "gn", "gs", "go", "gf", "ge")) gone["$k:$key"] = null
+        gone["x:g:$key"] = null
+        Custom.putAll(id, gone)
         Repo.reload()
     }
 }

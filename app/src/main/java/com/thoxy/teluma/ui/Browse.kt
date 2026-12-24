@@ -121,14 +121,24 @@ fun <V> choiceItem(act: MainActivity, label: String, values: List<V>, current: V
 @SuppressLint("ViewConstructor")
 class IconButton(private val act: MainActivity, icon: Int, private val click: () -> Unit) : View(act) {
     private var d = act.getDrawable(icon)!!.mutate()
-    fun setIcon(icon: Int) { d = act.getDrawable(icon)!!.mutate(); invalidate() }
+    fun setIcon(icon: Int) { d = act.getDrawable(icon)!!.mutate(); describe(icon); invalidate() }
+    /** the words of the icon, for a screen reader */
+    private fun describe(icon: Int) {
+        contentDescription = when (icon) {
+            R.drawable.ic_search -> act.getString(R.string.search)
+            R.drawable.ic_sort -> act.getString(R.string.v_sort)
+            R.drawable.ic_delete -> act.getString(R.string.delete)
+            R.drawable.ic_settings -> act.getString(R.string.settings)
+            else -> null
+        }
+    }
     private val disc = fill(Tm.FOCUS)
     var tint = Tm.ICON
         set(v) { field = v; invalidate() }
     /** Return true when the key is handled (the focus went somewhere); unhandled keys do nothing. */
     var onDir: ((Int) -> Unit)? = null
 
-    init { isFocusable = true; defaultFocusHighlightEnabled = false }
+    init { isFocusable = true; defaultFocusHighlightEnabled = false; describe(icon); setOnClickListener { click() } }
 
     override fun onDraw(c: Canvas) {
         val f = isFocused
@@ -209,7 +219,24 @@ class MenuRail(private val act: MainActivity, private val current: Int) : View(a
                 if (f) Tm.BLACK else if (expanded || i == currentIdx) Tm.WHITE else 0xFF76787A.toInt())
             if (expanded) c.textAt(act.getString(LABELS[order[i]]), rpf(120f), y + rpf(40f), if (f) tF else t, width - rpf(160f))
         }
+        nodes.drawn()
     }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = order.indices.toList()
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id !in order.indices) return false
+            val y = top(id).toFloat()
+            out.set(0f, y, width.toFloat(), y + rpf(80f))
+            return true
+        }
+        override fun label(id: Int) = order.getOrNull(id)?.let { act.getString(LABELS[it]) } ?: ""
+        override val current get() = focusIdx
+        override fun click(id: Int, long: Boolean) = pick(id)
+    })
+
+    /** OK on entry [i]: its section, or back to the one it is already */
+    private fun pick(i: Int) { if (i == currentIdx) onClose?.invoke() else open(act, order[i]) }
 
     override fun onFocusChanged(gain: Boolean, direction: Int, r: android.graphics.Rect?) { super.onFocusChanged(gain, direction, r); invalidate() }
 
@@ -220,7 +247,7 @@ class MenuRail(private val act: MainActivity, private val current: Int) : View(a
             KeyEvent.KEYCODE_DPAD_LEFT -> return true
             KeyEvent.KEYCODE_DPAD_RIGHT -> { onClose?.invoke(); return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                if (e.repeatCount == 0) { if (focusIdx == currentIdx) onClose?.invoke() else open(act, order[focusIdx]) }
+                if (e.repeatCount == 0) pick(focusIdx)
                 return true
             }
         }

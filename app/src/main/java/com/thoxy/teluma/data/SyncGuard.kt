@@ -40,10 +40,14 @@ object SyncGuard {
     /**
      * The key under which a guide download's validators (ETag, Last-Modified) are kept: everything that changes what
      * the same file gives (the source, the settings, the channels and their ids), and whether programmes are stored at
-     * all (a guide cleared, or all trimmed, must be downloaded again even if the file did not change).
+     * all (a guide cleared, or all trimmed, must be downloaded again even if the file did not change). [MATCH_RULES]
+     * too: the matches kept are those of the rules of their time.
      */
     fun epgValidatorKey(plId: Long, source: String, pastDays: Int, days: Int, srcOffset: Int, desc: Boolean, channels: Int, signature: Int, hasProgrammes: Boolean) =
-        "epg|$plId|$source|$pastDays|$days|$srcOffset|$desc|$channels|$signature|${if (hasProgrammes) 1 else 0}"
+        "epg|$MATCH_RULES|$plId|$source|$pastDays|$days|$srcOffset|$desc|$channels|$signature|${if (hasProgrammes) 1 else 0}"
+
+    /** raised when [Xmltv.norm] or the way channels are matched changes */
+    private const val MATCH_RULES = 2
 
     /**
      * Whether a guide may be asked for "if changed": unless the last parse left days out ([cutTo]: the end of the

@@ -149,7 +149,14 @@ class Images(ctx: Context) {
                             e is java.net.UnknownHostException) hostOf(url)?.let { deadHosts[it] = android.os.SystemClock.elapsedRealtime() }
                         throw e
                     }
-                    Http.body(c).use { i -> tmp.outputStream().use { i.copyTo(it) } }; c.disconnect()
+                    try {
+                        if (c.getHeaderFieldLong("Content-Length", -1) > MAX_IMAGE) throw java.io.IOException("image too large")
+                        Http.body(c).use { i -> tmp.outputStream().use { o ->
+                            val b = ByteArray(16 * 1024)
+                            var all = 0L
+                            while (true) { val n = i.read(b); if (n < 0) break; all += n; if (all > MAX_IMAGE) throw java.io.IOException("image too large"); o.write(b, 0, n) }
+                        } }
+                    } finally { c.disconnect() }
                     tmp.renameTo(f)
                 } finally { tmp.delete() }
                 if (written.incrementAndGet() % TRIM_EVERY == 0) trim()
@@ -217,6 +224,8 @@ class Images(ctx: Context) {
 
     private companion object {
         const val RETRY_MS = 5 * 60_000L
+        /** a logo or a poster is never this large: a wrong address (a video, an endless answer) does not fill the storage */
+        private const val MAX_IMAGE = 20L shl 20
         const val TRIM_EVERY = 50
         /** queued requests kept per pool: more than any one screen shows */
         const val MAX_QUEUED = 96

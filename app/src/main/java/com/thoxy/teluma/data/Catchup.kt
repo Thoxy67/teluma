@@ -26,30 +26,48 @@ object Catchup {
         val dur = ((end - start) / 1000).coerceAtLeast(60)
         // whole minutes, rounded up: a 59 min 30 s programme asks for 60, its end is not cut
         val minutes = ((p.stop - start + 59_999) / 60_000).toInt().coerceAtLeast(1)
-        if (c.catchup == "xc" && xtream != null && c.sid != null) return listOf(xtream.timeshiftUrl(c.sid, start, minutes))
+        if (c.catchup == "xc" && xtream != null && c.sid != null) return listOf(xtream.timeshiftUrl(c.sid, start, minutes), xtream.timeshiftPhpUrl(c.sid, start, minutes))
         // the portal's archive goes by programme: the link is made when it is played (Stalker.resolve)
         if (c.catchup == "stalker") return listOfNotNull(c.sid?.let { Stalker.link("archive", "ch" to it, "start" to "${start / 1000}") })
         val src = c.catchupSrc
         // the source as a whole address, or added to the live one when it is only a path / query
-        fun source() = src?.let { template(if ("://" in it) it else c.url + it, start, end, now) }
-        val shift = c.url + (if ('?' in c.url) "&" else "?") + "utc=${start / 1000}&lutc=${now / 1000}"
+        fun source() = src?.let { if ("://" in it) template(it, start, end, now) else join(c.url, template(it, start, end, now)) }
+        val shift = join(c.url, "utc=${start / 1000}&lutc=${now / 1000}")
         val out = when (c.catchup) {
             // Xtream Codes archive of an M3U channel: the account is in its address
             "xc" -> listOfNotNull(xcFromUrl(c.url, start, minutes, zone), source())
             "flussonic", "flussonic-hls", "flussonic-ts", "fs" ->
                 listOfNotNull(source()) + flussonicAll(c.url, c.catchup == "flussonic-ts", start / 1000, dur, (now - start) / 1000)
             // the source is added to the live address
-            "append" -> listOfNotNull(src?.let { c.url + template(it, start, end, now) })
+            "append" -> listOfNotNull(src?.let { join(c.url, template(it, start, end, now)) })
             // the source is the whole archive address ("vod": the same, played as a recording)
             "default", "vod" -> listOfNotNull(src?.let { template(it, start, end, now) })
             // days of archive but no type: the address tells (Xtream form, Flussonic names), then utc / lutc
-            "auto" -> listOfNotNull(source(), xcFromUrl(c.url, start, minutes, zone)) +
-                (if (looksFlussonic(c.url)) flussonicAll(c.url, false, start / 1000, dur, (now - start) / 1000) else emptyList()) + shift
+            "auto" -> listOfNotNull(source(), if (looksXtream(c.url)) xcFromUrl(c.url, start, minutes, zone) else null) +
+                (if (looksFlussonic(c.url) && !edemRe.containsMatchIn(c.url)) flussonicAll(c.url, false, start / 1000, dur, (now - start) / 1000) else emptyList()) + shift
             // shift / timeshift / unknown: utc and lutc on the live address, after the provider's own source
             else -> listOfNotNull(source()) + shift
         }
         return out.distinct()
     }
+
+    private val queryRe = Regex("^[A-Za-z_][\\w.-]*=")
+
+    /** [add] put after the live address [url]: a query joins the one there is ("?" and "&" as they must be), a path is added as it is. */
+    internal fun join(url: String, add: String): String {
+        val query = add.startsWith("?") || add.startsWith("&") || queryRe.containsMatchIn(add)
+        if (!query) return url + add
+        val q = add.trimStart('?', '&')
+        return if (q.isEmpty()) url else url + (if ('?' !in url) "?" else if (url.endsWith("?") || url.endsWith("&")) "" else "&") + q
+    }
+
+    /** EDEM / iLook links (/iptv/TOKEN/ID/index.m3u8): Flussonic names, but only utc / lutc give the past (else live TV) */
+    private val edemRe = Regex("^https?://[^/]+/iptv/[^/]+/\\d+/index\\.m3u8", RegexOption.IGNORE_CASE)
+
+    private val streamIdRe = Regex("^https?://[^/]+/(?:live/)?[^/]+/[^/]+/\\d+(?:\\.(?:ts|m3u8))?(?:\\?.*)?$", RegexOption.IGNORE_CASE)
+
+    /** An address of three parts is an Xtream one only when the last is a stream number (http://h/a/b/news.m3u8 is not). */
+    fun looksXtream(u: String): Boolean = streamIdRe.containsMatchIn(u)
 
     /** The live address ends as a Flussonic output does (index.m3u8, mono.m3u8, video.m3u8, mpegts). */
     fun looksFlussonic(u: String): Boolean {

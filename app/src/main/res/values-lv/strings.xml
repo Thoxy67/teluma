@@ -410,6 +410,9 @@
     <string name="rec_running">Ieraksta</string>
     <string name="rec_done">Pabeigts</string>
     <string name="rec_failed">Neizdevās</string>
+    <string name="rec_partial">Nepilnīgs</string>
+    <string name="rec_no_space">Nepietiek vietas ierakstīšanai</string>
+    <string name="rec_overlap">Šis ieraksts pārklājas ar citiem, un konts neatļauj tik daudz straumju vienlaikus: daži var neizdoties</string>
     <string name="rec_stop">Apturēt ierakstīšanu</string>
     <string name="v_no_recordings">Nav ierakstu</string>
     <string name="v_recordings">Ieraksti</string>

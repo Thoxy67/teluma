@@ -38,7 +38,8 @@ tracing-subscriber = { version = "=0.3.24", default-features = false, features =
 opt-level = "z"
 lto = "fat"
 codegen-units = 1
-panic = "abort"
+# a panic (a bug of a dependency) ends its task or its call, not the app and what it plays
+panic = "unwind"
 strip = true
 debug = false
 incremental = false

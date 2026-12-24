@@ -410,6 +410,9 @@
     <string name="rec_running">Se înregistrează</string>
     <string name="rec_done">Finalizată</string>
     <string name="rec_failed">Eșuată</string>
+    <string name="rec_partial">Incompletă</string>
+    <string name="rec_no_space">Spațiu de stocare insuficient pentru înregistrare</string>
+    <string name="rec_overlap">Această înregistrare se suprapune cu altele, iar contul nu permite atâtea fluxuri simultan: unele pot eșua</string>
     <string name="rec_stop">Opreste inregistrarea</string>
     <string name="v_no_recordings">Nicio înregistrare</string>
     <string name="v_recordings">Înregistrări</string>

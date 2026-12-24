@@ -61,7 +61,9 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
         var day = Long.MIN_VALUE
         for (e in History.all()) {
             val airing = e.start <= now && now < e.stop
-            val c = Repo.channel(e.ch)
+            val c = e.channel
+            // what was watched on a channel behind the PIN does not show until it is given
+            if (c != null && Repo.isLocked(c)) continue
             if (airing && !prefs.b("hist_current", true)) continue
             if (e.stop <= now && !prefs.b("hist_past", false) && c?.hasCatchup != true) continue
             val d = Time.startOfDay(e.at)
@@ -81,7 +83,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
         for (r in all.sortedBy { it.start }) {
             val d = Time.startOfDay(r.start)
             if (d != day) { day = d; l += Line(day = Time.day(r.start).replaceFirstChar { it.uppercase() }) }
-            l += Line(e = History.Entry(r.ch, r.chName, Repo.channel(r.ch)?.logo, r.title, r.start, r.stop, r.start), r = r)
+            l += Line(e = History.Entry(r.ch, r.chName, Repo.channel(r.pl, r.ch)?.logo, r.title, r.start, r.stop, r.start, r.pl), r = r)
         }
         lines = l
         focus = l.indexOfFirst { it.r != null && it.r.id == keepId }.takeIf { it >= 0 } ?: l.indexOfLast { it.e != null }
@@ -105,10 +107,12 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
 
     private fun openRecording(r: com.thoxy.teluma.data.Db.Recording) {
         val url = com.thoxy.teluma.feature.Recorder.playUrl(act, r)
-        if (r.state == com.thoxy.teluma.data.Db.Recording.DONE && url != null) {
-            act.pop()
-            act.play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, r.title, url, subtitle = r.chName, resumeKey = "r:${r.id}"))
-            if (act.top?.isPlayer != true) act.push(act.player())
+        if (r.playable && url != null) {
+            act.watchGate(Repo.channel(r.pl, r.ch)) {
+                act.pop()
+                act.play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, r.title, url, subtitle = r.chName, resumeKey = "r:${r.id}"))
+                if (act.top?.isPlayer != true) act.push(act.player())
+            }
         } else recAction(r)
     }
 
@@ -119,8 +123,8 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
         val e0 = line?.e
         if (e0 == null) { desc.hide(); return }
         // a recording: the card tells of the programme it records (its own times and description), as the reference
-        val e = if (line.r == null) e0 else Repo.channel(e0.ch)?.let { c -> com.thoxy.teluma.data.Epg.of(c, (e0.start + e0.stop) / 2)?.let { l -> com.thoxy.teluma.data.Epg.find(l, (e0.start + e0.stop) / 2) } }
-            ?.takeIf { it.title == e0.title }?.let { History.Entry(e0.ch, e0.chName, e0.logo, it.title, it.start, it.stop, e0.at) } ?: e0
+        val e = if (line.r == null) e0 else e0.channel?.let { c -> com.thoxy.teluma.data.Epg.of(c, (e0.start + e0.stop) / 2)?.let { l -> com.thoxy.teluma.data.Epg.find(l, (e0.start + e0.stop) / 2) } }
+            ?.takeIf { it.title == e0.title }?.let { History.Entry(e0.ch, e0.chName, e0.logo, it.title, it.start, it.stop, e0.at, e0.pl) } ?: e0
         val now = Time.now()
         val airing = e.start <= now && now < e.stop
         fun show(d: String?) {
@@ -129,7 +133,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                 if (airing) act.getString(R.string.minutes, Time.minutes(e.stop - now)) else "", d, focus = false)
         }
         show(null)
-        Repo.channel(e.ch)?.let { c -> com.thoxy.teluma.data.Epg.description(c, Program(e.start, e.stop, e.title)) { show(it) } }
+        e.channel?.let { c -> com.thoxy.teluma.data.Epg.description(c, Program(e.start, e.stop, e.title)) { show(it) } }
     }
 
     override fun onShow() {
@@ -138,7 +142,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
     }
 
     private fun play(e: History.Entry) {
-        val c: Channel = Repo.channel(e.ch) ?: return
+        val c: Channel = e.channel ?: return
         val now = Time.now()
         val g = Repo.groupOf(c) ?: Repo.allGroup
         act.pop()
@@ -197,7 +201,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                         if (f) c.round(dpf(24f), t, dpf(572f), t + dpf(55.5f), dpf(4f), pill)
                         val rec = l.r
                         val airing = if (rec != null) rec.state == com.thoxy.teluma.data.Db.Recording.RUNNING else e.start <= now && now < e.stop
-                        val ch = Repo.channel(e.ch)
+                        val ch = e.channel
                         titleMq.draw(c, e.title, dpf(36f), t + dpf(18.75f), if (f) tTitleF else if (airing && rec == null) tTitleNow else tTitle, dpf(300f), if (f) e.start.toString() + e.ch else null)
                         val tt = if (f) tTimeF else tTime
                         val range = Time.hm(e.start) + " — " + Time.hm(e.stop) +
@@ -245,7 +249,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                 }
                 y += rh
             }
-            lines.getOrNull(focus)?.e?.let { e -> Repo.channel(e.ch)?.let { ch -> c.textRight(Repo.groupLabel(Repo.groupOf(ch)), w - dpf(25f), dpf(517f), tGroup) } }
+            lines.getOrNull(focus)?.e?.let { e -> e.channel?.let { ch -> c.textRight(Repo.groupLabel(Repo.groupOf(ch)), w - dpf(25f), dpf(517f), tGroup) } }
         }
 
         private fun move(d: Int) {

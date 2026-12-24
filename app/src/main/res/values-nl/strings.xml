@@ -409,6 +409,9 @@
     <string name="rec_running">Neemt op</string>
     <string name="rec_done">Klaar</string>
     <string name="rec_failed">Mislukt</string>
+    <string name="rec_partial">Onvolledig</string>
+    <string name="rec_no_space">Onvoldoende opslagruimte om op te nemen</string>
+    <string name="rec_overlap">Deze opname overlapt met andere en het account staat niet zoveel streams tegelijk toe: sommige kunnen mislukken</string>
     <string name="rec_stop">Stop opnames</string>
     <string name="v_no_recordings">Geen opnames</string>
     <string name="v_recordings">Opnames</string>

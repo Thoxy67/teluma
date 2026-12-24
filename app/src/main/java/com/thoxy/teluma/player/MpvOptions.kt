@@ -9,6 +9,9 @@ object MpvOptions {
      */
     const val RECONNECT = "reconnect=1,reconnect_streamed=1,reconnect_delay_max=5,reconnect_on_network_error=1,reconnect_on_http_error=5xx"
 
+    /** the same for an account of one or two streams: a stream cut is opened again, a server that refuses the connection or does not answer is not */
+    const val RECONNECT_SCARCE = "reconnect=1,reconnect_streamed=1,reconnect_delay_max=5"
+
     /** the sounds mpv can hand over undecoded, by its names (audio-spdif) */
     val SPDIF = listOf("ac3", "eac3", "dts", "dts-hd", "truehd")
 

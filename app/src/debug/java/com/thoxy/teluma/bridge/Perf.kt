@@ -89,7 +89,7 @@ object Perf {
         return linkedMapOf(
             "model" to "${Build.MANUFACTURER} ${Build.MODEL}", "device" to Build.DEVICE, "api" to Build.VERSION.SDK_INT, "release" to Build.VERSION.RELEASE, "abis" to Build.SUPPORTED_ABIS.toList(),
             "display" to linkedMapOf("mode" to d.mode.let { "${it.physicalWidth}x${it.physicalHeight}@${it.refreshRate}" }, "modes" to d.supportedModes.map { "${it.physicalWidth}x${it.physicalHeight}@${"%.2f".format(it.refreshRate)}" }.distinct(),
-                "hdr" to d.hdrCapabilities?.supportedHdrTypes?.map { when (it) { 1 -> "DV"; 2 -> "HDR10"; 3 -> "HLG"; 4 -> "HDR10+"; else -> "$it" } }, "density" to ctx.resources.displayMetrics.densityDpi),
+                "hdr" to hdrTypes(d)?.map { when (it) { 1 -> "DV"; 2 -> "HDR10"; 3 -> "HLG"; 4 -> "HDR10+"; else -> "$it" } }, "density" to ctx.resources.displayMetrics.densityDpi),
             "net" to linkedMapOf("wifi" to caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI), "eth" to caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET),
                 "cell" to caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR), "metered" to cm?.isActiveNetworkMetered, "ips" to ips()),
             "battery" to bat?.let { linkedMapOf("pct" to it.getIntExtra("level", -1), "plugged" to (it.getIntExtra("plugged", 0) != 0)) },
@@ -102,3 +102,7 @@ object Perf {
         .filter { !it.isEncoder && (filter == null || it.name.contains(filter, true) || it.supportedTypes.any { t -> t.contains(filter, true) }) }
         .map { listOf(it.name, it.supportedTypes.joinToString(","), if (Build.VERSION.SDK_INT >= 29) (if (it.isHardwareAccelerated) "hw" else "sw") else null) }
 }
+
+/** the HDR formats [d] says it shows (given by its mode since Android 14) */
+private fun hdrTypes(d: android.view.Display): IntArray? =
+    if (Build.VERSION.SDK_INT >= 34) d.mode.supportedHdrTypes else @Suppress("DEPRECATION") d.hdrCapabilities?.supportedHdrTypes

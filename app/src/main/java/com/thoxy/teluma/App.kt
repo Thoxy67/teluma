@@ -70,6 +70,8 @@ class App : Application() {
          * that a long update never queues behind, nor starves, the 3 [io] threads (nor a zap behind an update)
          */
         val sync: ExecutorService = Executors.newCachedThreadPool()
+        /** what other sites say of a film or a match (OnlineMeta, OpenSubtitles): slow ones never hold back the reads of [io] */
+        val net: ExecutorService = Executors.newFixedThreadPool(4)
         /** quick database reads for the UI (EPG of visible rows) */
         val dbx: ExecutorService = Executors.newSingleThreadExecutor()
     }

@@ -21,13 +21,24 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-/** A team followed in Sport: [id] is ESPN's ("" for a name typed in the settings), [family] its competitions ([Leagues.family]). */
-class Team(val family: String, val id: String, val name: String) {
-    val stored get() = listOf(family, id, name).joinToString(SEP)
+/**
+ * A team followed in Sport: [id] is ESPN's ("" for a name typed in the settings), [family] its competitions
+ * ([Leagues.family]), [league] the one of the game it was followed from ("" when not known).
+ */
+class Team(val family: String, val id: String, val name: String, val league: String = "") {
+    val stored get() = (listOf(family, id, name) + listOf(league).filter { it.isNotEmpty() }).joinToString(SEP)
     internal val folded = SportDetect.fold(name)
+    /** the names guides give it ("PSG", "Man Utd"): short ones among them, so only for a game of its sport */
+    private val aliases by lazy { GameMatch.names(Side(id, name, name, emptyList(), null, false), null).map { SportDetect.fold(it) }.filter { it.isNotBlank() } }
+    private val sport by lazy { Leagues.withScores.firstOrNull { Leagues.family(it.id) == family }?.sport }
+
+    /** The programme [folded] ([SportDetect.fold]) names this team; [matchup], [of]: what it is a game of ([SportDetect.sportOf]). */
+    internal fun namedIn(folded: String, matchup: Boolean, of: String): Boolean = this.folded.isNotBlank() && folded.contains(this.folded) ||
+        matchup && (sport == null || of == sport || of == SportDetect.OTHER) && aliases.any { folded.contains(it) }
+
     companion object {
         const val SEP = "\u001F"
-        fun of(s: String) = s.split(SEP).takeIf { it.size == 3 }?.let { (f, i, n) -> Team(f, i, n) }
+        fun of(s: String) = s.split(SEP).takeIf { it.size == 3 || it.size == 4 }?.let { Team(it[0], it[1], it[2], it.getOrElse(3) { "" }) }
     }
 }
 
@@ -59,7 +70,7 @@ object SportPrefs {
         val f = Leagues.family(league)
         val now = follows(league, side)
         teams = if (now) teams.filterNot { t -> (t.id.isNotEmpty() && t.id == side.id && t.family == f) || (t.id.isEmpty() && GameMatch.names(side, Leagues.byId(league)).any { SportDetect.fold(it) == t.folded }) }
-        else teams + Team(f, side.id ?: "", side.name)
+        else teams + Team(f, side.id ?: "", side.name, league)
         return !now
     }
 }
@@ -214,7 +225,8 @@ object SportGuide {
             val start = g.first().first.start
             open.removeAll { start - it.second.first().first.start > MERGE_MS }
             val s = sidesOf(g)
-            val into = s?.let { mine -> open.firstOrNull { (o, _) -> sameSides(mine, o) }?.second }
+            val team = SportDetect.team(g.first().first.title)
+            val into = s?.let { mine -> open.firstOrNull { (o, l) -> sameSides(mine, o) && SportDetect.team(l.first().first.title) == team }?.second }
             if (into != null) { into += g; continue }
             val l = g.toMutableList()
             merged += l
@@ -229,7 +241,7 @@ object SportGuide {
             val league = league0 ?: others.firstNotNullOfOrNull { it.second }
             val sport = league?.sport ?: if (sport0 == SportDetect.OTHER) others.map { it.first }.firstOrNull { it != SportDetect.OTHER } ?: sport0 else sport0
             val t = SportDetect.fold(p.title)
-            SportProg(p, sorted.map { it.second }.distinctBy { it.key }, sport, league, teams.any { it.folded.isNotBlank() && t.contains(it.folded) }, matchup)
+            SportProg(p, sorted.map { it.second }.distinctBy { it.key }, sport, league, teams.any { it.namedIn(t, matchup, sport) }, matchup)
         }.sortedWith(compareBy({ !it.p.isNow(now) }, { it.p.start }, { !it.matchup }, { it.p.title }))
     }
 
@@ -266,6 +278,8 @@ class Board(val mine: List<BoardGame>, val leagues: List<Pair<League, List<Board
 object SportScores {
     /** where the scoreboards are asked (tests point it at a local server) */
     @Volatile var base = Espn.BASE
+    /** its own thread: a slow scores site holds nothing else back ([build] is one at a time anyway) */
+    private val net = java.util.concurrent.Executors.newSingleThreadExecutor()
     private class Fetched(val at: Long, val games: List<Game>, val ok: Boolean)
     private val fetched = ConcurrentHashMap<String, Fetched>()
     private const val MIN = 60_000L
@@ -286,7 +300,7 @@ object SportScores {
         val teams = SportPrefs.teams
         val chans = Repo.channels
         val main = Repo.playlist?.id ?: 0L
-        App.io.execute {
+        net.execute {
             val b = try { build(day, picked, teams, chans, main) } catch (_: Throwable) { Board(emptyList(), emptyList(), true) }
             App.main.post { done(b) }
         }
@@ -298,7 +312,7 @@ object SportScores {
         val dayDates = Espn.days(midnight(now, day), midnight(now, day + 1))
         val allDates = Espn.days(midnight(now, -1), midnight(now, 2))
         // followed teams: their games are looked for in their own competitions too ([Leagues.family])
-        val followLeagues = teams.filter { it.id.isNotEmpty() }.flatMap { t -> Leagues.withScores.filter { Leagues.family(it.id) == t.family } }.map { it.id }.distinct()
+        val followLeagues = teams.filter { it.id.isNotEmpty() }.flatMap { t -> Leagues.of(t.family, t.league) }.map { it.id }.distinct()
         val keys = (picked.flatMap { l -> dayDates.map { "${l.id}|$it" } } + followLeagues.flatMap { l -> allDates.map { "$l|$it" } }).distinct()
         val failed = refresh(keys, now)
 
@@ -333,7 +347,16 @@ object SportScores {
         if (stale.isNotEmpty()) {
             val pool = Executors.newFixedThreadPool(4)
             try {
-                val jobs = stale.map { k -> k to pool.submit<List<Game>> { fetch(k, now) } }
+                // ESPN out of reach (two requests got no answer, none did): the rest of the round is left for the next one
+                val answered = java.util.concurrent.atomic.AtomicBoolean()
+                val silent = java.util.concurrent.atomic.AtomicInteger()
+                val jobs = stale.map { k -> k to pool.submit<List<Game>> {
+                    if (silent.get() >= 2 && !answered.get()) throw IOException("ESPN out of reach")
+                    try { fetch(k, now).also { answered.set(true) } } catch (e: IOException) {
+                        if (e is Http.Status) answered.set(true) else silent.incrementAndGet()
+                        throw e
+                    }
+                } }
                 for ((k, f) in jobs) {
                     val r = try { f.get(20, TimeUnit.SECONDS) } catch (_: Throwable) { null }
                     fetched[k] = Fetched(now, r ?: fetched[k]?.games.orEmpty(), r != null)

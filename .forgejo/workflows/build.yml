@@ -62,8 +62,9 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           # fixed key (hashFiles crashes on this runner): bump it when the SDK, JDK or Gradle versions change
-          key: android-37-bt36-jdk21.0.13.1-gradle9.9.4-v1
-          restore-keys: android-
+          # a pull request has caches of its own: what it leaves there never runs in a build that signs
+          key: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}android-37-bt36-jdk21.0.13.1-gradle9.9.4-v1
+          restore-keys: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}android-
 
       # Rust: toolchain + Android targets, cargo-ndk, crates and the build directory (a cold build of native/iroh for
       # four ABIs is ~4 min on 32 cores, much longer on a small runner; warm, seconds)
@@ -75,8 +76,8 @@ jobs:
             /root/cargo/registry
             native/iroh/target
           # fixed key, bump it with rust-toolchain.toml, Cargo.lock or the NDK
-          key: rust-1.100.1-ndk30.0.16248370-iroh1.7.0-v1
-          restore-keys: rust-
+          key: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}rust-1.100.1-ndk30.0.16248370-iroh1.7.0-v1
+          restore-keys: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}rust-
 
       - name: JDK 21 and Android SDK
         run: |
@@ -122,6 +123,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/version.py check "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
 
+      # the tests run before the signing key is there: nothing they run can read it
+      - name: Lint and tests
+        env:
+          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
+        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:lintRelease :app:testDebugUnitTest
+
       - name: Signing key (publishing only)
         if: github.event_name != 'pull_request' && steps.version.outputs.new == 'true'
         env:
@@ -134,11 +141,11 @@ jobs:
           else echo "::warning::secrets SIGNING_KEYSTORE_B64 / SIGNING_STORE_PASSWORD not set: the APK is built but no release is published"; fi
 
       # libmpv + ffmpeg make each APK 25-32 MB: R8 and packaging fit in the 4 GB heap of gradle.properties
-      - name: Lint, tests, release APKs
+      - name: Release APKs
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
-        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:lintRelease :app:testDebugUnitTest :app:assembleRelease
+        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:assembleRelease
 
       - name: Publish the release (new version tag)
         if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v') && steps.version.outputs.new == 'true'

@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
@@ -111,7 +110,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     private fun round(icon: Int, label: Int, k: String, big: Boolean = false) =
         act.iconButton(icon, act.getString(label), size = if (big) 64 else 56) { press(k) }.apply {
             background = M.ripple(M.round(M.RAISED, if (big) 32f else 28f), if (big) 32f else 28f)
-            setOnLongClickListener { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); press(k, long = true); true }
+            setOnLongClickListener { press(k, long = true); true }
         }
 
     /** a pill with two halves (+ / −): channels, volume */
@@ -121,7 +120,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         fun half(t: String, k: String, d: Int) = act.text(t, 22f, M.TEXT, bold = true).apply {
             gravity = Gravity.CENTER; contentDescription = act.getString(d)
             background = M.ripple(null, 28f); isClickable = true
-            setOnClickListener { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); press(k) }
+            setOnClickListener { Haptics.key(this); press(k) }
         }
         addView(half("+", up, upDesc), LinearLayout.LayoutParams(dp(56), dp(52)))
         addView(act.text(label, 11.5f, M.TEXT3).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(56), -2))
@@ -160,7 +159,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
         fun d(c: String) = act.text(c, 22f, M.TEXT, bold = true).apply {
             gravity = Gravity.CENTER; background = M.ripple(M.round(M.RAISED, 28f), 28f); isClickable = true
-            setOnClickListener { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); press(c) }
+            setOnClickListener { Haptics.key(this); press(c) }
         }
         fun r(vararg c: View) = LinearLayout(act).apply { gravity = Gravity.CENTER; for (x in c) addView(x, LinearLayout.LayoutParams(dp(64), dp(56)).apply { setMargins(dp(8), dp(5), dp(8), dp(5)) }) }
         addView(r(d("1"), d("2"), d("3"))); addView(r(d("4"), d("5"), d("6"))); addView(r(d("7"), d("8"), d("9")))
@@ -202,9 +201,9 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
         private val repeat = object : Runnable {
             override fun run() {
                 val z = zone ?: return
-                if (z == "ok") { longDone = true; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); press("ok", long = true); return }
+                if (z == "ok") { longDone = true; Haptics.long(this@Pad); press("ok", long = true); return }
                 longDone = true
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); press(z)
+                Haptics.key(this@Pad); press(z)
                 App.main.postDelayed(this, 160)
             }
         }
@@ -215,7 +214,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
                 MotionEvent.ACTION_DOWN -> {
                     zone = zoneAt(e.x, e.y) ?: return false
                     longDone = false
-                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    Haptics.key(this)
                     App.main.postDelayed(repeat, 450)
                     invalidate()
                 }

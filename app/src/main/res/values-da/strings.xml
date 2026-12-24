@@ -409,6 +409,9 @@
     <string name="rec_running">Optager</string>
     <string name="rec_done">Færdig</string>
     <string name="rec_failed">Mislykket</string>
+    <string name="rec_partial">Ufuldstændig</string>
+    <string name="rec_no_space">Ikke nok lagerplads til at optage</string>
+    <string name="rec_overlap">Denne optagelse overlapper andre, og kontoen tillader ikke så mange streams på én gang: nogle kan mislykkes</string>
     <string name="rec_stop">Stop optagelse</string>
     <string name="v_no_recordings">Ingen optagelser</string>
     <string name="v_recordings">Optagelser</string>

@@ -94,7 +94,8 @@ object Lang {
         if (Build.VERSION.SDK_INT >= 33) return base
         val tag = stored(base)
         if (tag.isEmpty()) return base
-        val conf = Configuration(base.resources.configuration)
+        // the language alone: whatever else the override says (orientation, size) would stay as it is now for good
+        val conf = Configuration().apply { fontScale = 0f }
         apply(conf, LocaleList.forLanguageTags(tag))
         return base.createConfigurationContext(conf)
     }

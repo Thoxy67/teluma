@@ -115,7 +115,8 @@ object SportDetect {
      * competition does ("Pallavolo, CEV Champions League"). [OTHER] gathers the sports without a section of their own.
      */
     private val NOUNS: List<Pair<String, List<String>>> = listOf(
-        AMERICAN_FOOTBALL to listOf("football americain", "american football", "futbol americano", "futebol americano", "αμερικάνικο ποδόσφαιρο",
+        // ("Monday Night Football" is also the Premier League's, in the United Kingdom)
+        AMERICAN_FOOTBALL to listOf("college football", "sunday night football", "thursday night football", "football americain", "american football", "futbol americano", "futebol americano", "αμερικάνικο ποδόσφαιρο",
             "американский футбол"),
         RUGBY to listOf("rugby", "rugby union", "rugby league", "регби", "ράγκμπι"),
         FOOTBALL to listOf("football", "soccer", "foot", "fussball", "futbol", "futebol", "futboll", "fudbal", "fotbal", "fotball", "fotboll",
@@ -206,7 +207,22 @@ object SportDetect {
         "conferencia de prensa", "documentary", "documentaire", "documental", "documentario", "doku", "dokumentation", "д с", "д ф",
         // replays
         "replay", "rediffusion", "rediff", "re live", "relive", "differita", "wiederholung", "tekrar", "bant", "en diferido", "diferido",
-        "repeticion", "herhaling", "powtorka"))
+        "repeticion", "herhaling", "powtorka", "differe", "en differe", "delayed", "re air", "rerun", "repeat", "replica", "repeticao",
+        "reposicao", "repriza", "reluare", "temps forts", "melhores momentos", "повтор", "إعادة", "ملخص"))
+
+    /** Names of real events that hold a word of [NOT_LIVE] or [FILLERS]: put aside before those are looked for. */
+    private val EVENT_NAMES = Phrases(listOf("show jumping", "horse show", "horse of the year show", "special stage", "special stages",
+        "special olympics", "legends tour", "extra time", "spring classics", "ardennes classics", "ardennes classic", "channel islands",
+        "live coverage of"))
+
+    private fun withoutEventNames(folded: String): String {
+        var t = folded
+        while (true) t = t.replace((EVENT_NAMES.at(t) ?: return t).second, " ")
+    }
+
+    /** Categories of programmes that show no game ("Sports talk", "Sports non-event"); a "Magazine sportif" (Téléfoot) stays */
+    private val TALK = Phrases(listOf("talk", "talkshow", "non event", "sports news", "sport news",
+        "documentary", "documentaire", "documentales", "documental", "documentario", "dokumentation"))
 
     /** "S01E66", "S34" at the end, "Ep. 120": an episode of a series */
     private val EPISODE = Regex("\\bS\\d{1,2}\\s?E\\d{1,3}\\b|\\sS\\d{1,2}$|\\bEp\\.?\\s?\\d+\\b")
@@ -215,7 +231,8 @@ object SportDetect {
     private val LIVE_WORDS = Phrases(listOf("live", "en direct", "direct", "en vivo", "vivo", "ao vivo", "em direto", "direto", "diretta",
         "in diretta", "uzivo", "na zivo", "canli"))
 
-    private val SPORTS_CHANNELS = Phrases(listOf("sport", "sports", "spor", "sportsnet", "sportdigital", "sportitalia", "sportv", "espn", "bein",
+    private val SPORTS_CHANNELS = Phrases(listOf("sport", "sports", "spor", "sportsnet", "sportdigital", "sportitalia", "sportdeutschland", "deporte",
+        "deportes", "teledeporte", "esporte", "esportes", "desporto", "deportivo", "deportiva", "الرياضية", "الرياضة", "رياضة", "sportv", "espn", "bein",
         "dazn", "eurosport", "tsn", "supersport", "l equipe", "lequipe", "infosport", "automoto", "automotorsport", "golf", "foot", "rmc sport",
         "canal sport", "sky sports", "tnt sports", "fox sports", "nba", "nfl", "nhl", "mlb", "ufc", "wwe", "f 1", "tennis", "supertennis",
         "motorvision", "equidia", "polsat sport", "arena sport", "sportklub", "match tv", "ssc", "alkass", "al kass", "abu dhabi sports",
@@ -233,8 +250,8 @@ object SportDetect {
         "wydad", "esperance", "dinamo zagreb", "hajduk", "ferencvaros", "legia", "slavia", "sparta praha", "anderlecht",
         "club brugge", "genk"))
 
-    private val VERSUS = Regex("\\S\\s+(?:vs?\\.?|@|at|x)\\s+\\S", RegexOption.IGNORE_CASE)
-    private val DASH = Regex("\\S\\s+[-–/]\\s+\\S")
+    private val VERSUS = Regex("\\S\\s+(?:vs?\\.?|@|at|x|×)\\s+\\S", RegexOption.IGNORE_CASE)
+    private val DASH = Regex("\\S\\s+[-–—/]\\s+\\S")
     /** Words that only say "against", "live" or the like: left out of [gameKey]. */
     private val KEY_NOISE = setOf("v", "vs", "at", "x", "live", "direct", "en", "le", "la", "les", "de", "du", "the", "match", "multiplex")
 
@@ -251,10 +268,12 @@ object SportDetect {
      */
     fun verdict(title: String, categories: List<String>): Verdict {
         val t = fold(title)
-        if (FILLERS.foundIn(t)) return Verdict.NO
+        val named = withoutEventNames(t)
+        if (FILLERS.foundIn(named)) return Verdict.NO
         val cats = categories.map(::fold)
         if (cats.any(::saysFilm)) return Verdict.NO
-        if (NOT_LIVE.foundIn(t) || EPISODE.containsMatchIn(title)) return Verdict.NO
+        if (NOT_LIVE.foundIn(named) || cats.any(TALK::foundIn)) return Verdict.NO
+        if (title.any(Char::isDigit) && EPISODE.containsMatchIn(title)) return Verdict.NO
         if (cats.any(::namesSport)) return Verdict.YES
         val league = Leagues.find(t) != null
         val noun = ANY_NOUN.foundIn(t)
@@ -272,7 +291,7 @@ object SportDetect {
 
     private const val LED = 1
     private const val LIVE = 2
-    private val PARTS = Regex("\\s*[:|.,;!()]+\\s*|\\s+[-–]+\\s+")
+    private val PARTS = Regex("\\s*[:|.,;!()]+\\s*|\\s+[-–—]+\\s+")
     /** Words of a sporting event: with the name of a sport, a title is one ("Biatlon Dünya Kupası", "Natation : Championnats du monde") */
     private val EVENTS = Phrases(listOf("world cup", "coupe du monde", "weltcup", "copa del mundo", "copa do mundo", "coppa del mondo",
         "dunya kupasi", "puchar swiata", "svetovy pohar", "championnat", "championnats", "championship", "championships", "campeonato",
@@ -312,8 +331,13 @@ object SportDetect {
     }
 
     /** A sports channel by its name or group ("beIN Sports 1", "RMC Sport", "L'Équipe", a "Sport FR" group). */
-    fun isSportsChannel(channelName: String?, groupName: String?): Boolean =
-        SPORTS_CHANNELS.foundIn(fold("${channelName.orEmpty()} ${groupName.orEmpty()}"))
+    fun isSportsChannel(channelName: String?, groupName: String?): Boolean {
+        val f = fold("${channelName.orEmpty()} ${groupName.orEmpty()}")
+        // "MagentaSport", "BandSports", "SkySport1": the word at the end of a name written in one piece
+        return SPORTS_CHANNELS.foundIn(f) || f.split(' ').any { (it.endsWith("sport") || it.endsWith("sports")) && it.trimEnd('s') !in NO_SPORT }
+    }
+
+    private val NO_SPORT = setOf("transport", "passport")
 
     /** True when [categories] name a sport and none says film or series. */
     fun isSportCategory(categories: List<String>): Boolean = categories.map(::fold).let { c -> c.none(::saysFilm) && c.any(::namesSport) }
@@ -327,8 +351,8 @@ object SportDetect {
     internal fun isMatchupByRegex(title: String, sportsChannel: Boolean): Boolean =
         VERSUS.containsMatchIn(title) || (sportsChannel && DASH.containsMatchIn(title))
 
-    private val MATCH_VERSUS = arrayOf("vs.", "vs", "v.", "v", "@", "at", "x")
-    private val MATCH_ANY = MATCH_VERSUS + arrayOf("-", "–", "/")
+    private val MATCH_VERSUS = arrayOf("vs.", "vs", "v.", "v", "@", "at", "x", "×")
+    private val MATCH_ANY = MATCH_VERSUS + arrayOf("-", "–", "—", "/")
     /** lower case as the regular expressions' IGNORE_CASE matches it ("ſ", the long s, is an "s" to them too) */
     private fun lowerAscii(c: Char) = if (c in 'A'..'Z') c + 32 else if (c == 'ſ') 's' else c
     private fun ws(c: Char) = c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
@@ -364,10 +388,13 @@ object SportDetect {
      * channel's name, then a big football club in the title; [OTHER] when none says.
      */
     fun sportOf(title: String, categories: List<String>, channelName: String? = null): String {
-        for (c in categories) sportIn(fold(c))?.let { return it }
-        if (categories.any { OTHER_SPORTS.foundIn(fold(it)) }) return OTHER
         val t = fold(title)
         val league = Leagues.find(t)
+        for (c in categories) sportIn(fold(c))?.let {
+            // American guides say "Football" for theirs: the title tells ("NFL: Bills at Jets", "College Football: ...")
+            return if (it == FOOTBALL && (league?.sport == AMERICAN_FOOTBALL || nounIn(t) == AMERICAN_FOOTBALL)) AMERICAN_FOOTBALL else it
+        }
+        if (categories.any { OTHER_SPORTS.foundIn(fold(it)) }) return OTHER
         // "NFL Football", "Thursday Night Football": the competition tells which football
         nounIn(t)?.let { return if (it == FOOTBALL && league?.sport == AMERICAN_FOOTBALL) AMERICAN_FOOTBALL else it }
         league?.let { return it.sport }
@@ -432,7 +459,7 @@ object SportDetect {
     private val SIDE_NOISE = setOf("united", "city", "real", "club", "town", "athletic", "atletico", "sporting", "olympique", "rovers",
         "wanderers", "county", "albion", "inter", "women", "men", "live", "direct", "the", "and", "des", "del", "los", "las", "les", "der",
         "die", "das", "vs", "fc", "cf", "sc", "ac", "sv", "fk", "sk", "as", "nk", "afc")
-    private val SIDE_SPLIT = Regex("\\s+(?:vs?\\.?|@|x|-|–|/)\\s+|\\s*:\\s+|\\s+\\|\\s+", RegexOption.IGNORE_CASE)
+    private val SIDE_SPLIT = Regex("\\s+(?:vs?\\.?|@|at|x|×|-|–|—|/)\\s+|\\s*:\\s+|\\s+\\|\\s+", RegexOption.IGNORE_CASE)
     private val YEAR = Regex("\\b(?:19|20)\\d\\d\\b")
 
     /**
@@ -452,6 +479,15 @@ object SportDetect {
         }
         return null
     }
+
+    /** Women's and youth teams: another game than the men's of the same clubs. */
+    internal val WOMEN = Phrases(listOf("women", "womens", "ladies", "feminine", "feminin", "feminines", "femenino", "femenina", "feminino",
+        "feminina", "femminile", "frauen", "damen", "vrouwen", "d 1 arkema", "arkema premiere ligue", "liga f", "wsl", "nwsl"))
+    internal val YOUTH = Phrases(listOf("youth", "espoirs", "primavera", "reserves", "u 16", "u 17", "u 18", "u 19", "u 20", "u 21", "u 23",
+        "moins de 20 ans"))
+
+    /** Which teams of the clubs play: 0 the first men's team (or not said), 1 women, 2 youth or reserves, 3 both. */
+    fun team(title: String): Int = fold(title).let { (if (WOMEN.foundIn(it)) 1 else 0) or (if (YOUTH.foundIn(it)) 2 else 0) }
 
     private fun namesSport(category: String) = GENERIC.foundIn(category) || SPORT_WORDS.any { it.second.foundIn(category) }
 
@@ -489,7 +525,7 @@ object SportDetect {
     }
 
     /** The version of the rules behind the stored verdicts: a new one judges the stored guide again (Db.prepareSport). */
-    const val RULES = 2
+    const val RULES = 3
 
     const val SP_NO = 0
     const val SP_YES = 1

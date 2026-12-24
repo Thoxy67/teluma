@@ -92,9 +92,9 @@ overflows fades at its ends and gets a button listing them all.
   of the group (live), the episodes of the season (series) or the film's details (plot, cast, poster).
 - tablet landscape: the video and what plays on the left, the list (channels, episodes, film) on the right; the
   full-screen button goes full screen in place (Back leaves it).
-- landscape (phone): full screen; tap shows the controls (top bar: back, title, PiP, options; middle: previous / -10 s,
-  play/pause, +10 s / next; bottom: seek bar for catch-up and VOD, channel list, guide, tracks, subtitles, display).
-- gestures: double tap left/right = -/+10 s, vertical swipe on the left = brightness, on the right = volume,
+- landscape (phone): full screen; tap shows the controls (top bar: back, title, PiP, options; middle: previous / back,
+  play/pause, forward / next, by the jumps set in Settings, a minute by default; bottom: seek bar for catch-up and VOD, channel list, guide, tracks, subtitles, display).
+- gestures: double tap left/right = those same two buttons, in the middle = play/pause, vertical swipe on the left = brightness, on the right = volume,
   horizontal swipe on live = previous / next channel.
 - channel list: bottom sheet in portrait, side panel in landscape.
 - sheets (same `SidePanel` items, laid out for touch): audio, subtitles, video, display mode, audio offset,
@@ -148,6 +148,6 @@ overflows fades at its ends and gets a button listing them all.
 - `ui/MobileCategories.kt`: the category list, the group bar, the recent groups, the sheet, Sport's button and page.
 - `ui/MobileForm.kt`: form pieces (centred column, fields, choice cards, check rows, wide and text buttons).
 - `ui/MobileNav.kt`: bottom bar / rail, sections.
-- `ui/MobileLiveScreen.kt`, `ui/MobilePlayerScreen.kt`, `ui/MobileVod.kt`, `ui/MobileSections.kt`,
-  `ui/MobileSettingsScreen.kt`.
+- `ui/MobileLiveScreen.kt`, `ui/MobilePlayerScreen.kt`, `ui/MobileVod.kt`, `ui/MobileSearchScreen.kt`,
+  `ui/MobileSportScreen.kt`, `ui/MobileSections.kt` (Settings, My list, Recordings): the sections.
 - `MainActivity` builds the navigation only when `!isTv`; `isTv` keeps every path of the TV interface unchanged.

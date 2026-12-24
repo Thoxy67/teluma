@@ -57,10 +57,14 @@ internal class FileRelay(override val token: String, private val url: String, pr
             dir.mkdirs()
             first = c
             downloading = true
-            Thread({ try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}; download() }, "relay-file").apply { isDaemon = true }.start()
+            // (whatever stops the download, the relay ends and the provider's connection is said closed)
+            linkThread("relay-file", failed = { endDownload(false) }) {
+                try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}
+                download()
+            }.start()
             true
         }
-    } catch (_: Throwable) { false }
+    } catch (_: Throwable) { downloading = false; Http.close(first); false }
 
     override fun close() {
         synchronized(lock) {
@@ -72,11 +76,11 @@ internal class FileRelay(override val token: String, private val url: String, pr
         }
         // never on the thread that asks (the main one): a socket to close, files to delete
         // the download may be blocked in a read of a stalled provider: its connection is cut now, not 20 s later
-        Thread({
+        linkThread("relay-file-end") {
             first?.let { Http.close(it) }; first = null
             cur?.let { Http.close(it) }
             dir.deleteRecursively()
-        }, "relay-file-end").apply { isDaemon = true }.start()
+        }.start()
     }
 
     /** the provider's connection the download reads now ([close] cuts it) */
@@ -188,6 +192,10 @@ internal class FileRelay(override val token: String, private val url: String, pr
                 try { Thread.sleep(1000L * fails) } catch (_: InterruptedException) { break }
             } finally { cur = null; partIndex = -1; Http.close(c) }
         }
+        endDownload(idle)
+    }
+
+    private fun endDownload(idle: Boolean) {
         // ended by itself (idle, or the file could not be read any more): the relay is over
         val asked = synchronized(lock) { closed.also { downloading = false } }
         if (asked) { ConnGate.left(RelaySession.hostOf(url)); dir.deleteRecursively() } else { close(); RelayHub.ended(this, idle) }

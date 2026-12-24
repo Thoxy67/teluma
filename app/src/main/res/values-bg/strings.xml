@@ -409,6 +409,9 @@
     <string name="rec_running">Записва се</string>
     <string name="rec_done">Готово</string>
     <string name="rec_failed">Неуспешен</string>
+    <string name="rec_partial">Непълен</string>
+    <string name="rec_no_space">Няма достатъчно място за запис</string>
+    <string name="rec_overlap">Този запис се застъпва с други, а акаунтът не позволява толкова потоци едновременно: някои може да се провалят</string>
     <string name="rec_stop">Спри записването</string>
     <string name="v_no_recordings">Няма записи</string>
     <string name="v_recordings">Записи</string>

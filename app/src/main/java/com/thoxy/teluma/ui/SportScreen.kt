@@ -591,7 +591,7 @@ class TvSportScreen(act: MainActivity) : BrowseScreen(act, MenuRail.SPORT) {
             Keymap.Act.WATCH_START -> (item as? SportProg)?.let { sp ->
                 if (sp.p.isNow(Time.now()) && sp.channel.hasCatchup && act.playCatchup(sp.channel, sp.p, Repo.groupOf(sp.channel))) act.push(act.player()) else open(sp)
             } ?: item?.let { open(it) }
-            Keymap.Act.EXTERNAL -> ch?.let { c -> act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c)) }
+            Keymap.Act.EXTERNAL -> ch?.let { c -> act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c), channel = c) }
             Keymap.Act.MENU -> openMenu(item)
             Keymap.Act.DESC -> toggleDesc()
             Keymap.Act.FAV -> ch?.let { fav(it) }

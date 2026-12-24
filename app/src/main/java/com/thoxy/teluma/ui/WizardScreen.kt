@@ -481,7 +481,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             Row(s(R.string.rs_local), kind = Row.ACTION, icon = R.drawable.ic_folder) {
                 act.withAllFiles {
                     act.push(FilePickerScreen(act, FilePickerScreen.RESTORE, onPick = { f -> done(f) { act.pop(); act.pop() } },
-                        onSystem = { act.pickFile { uri -> done(uri) { act.pop(); act.pop() } } }))
+                        onSystem = { act.pickFile(Picked.RESTORE) { uri -> done(uri) { act.pop(); act.pop() } } }))
                 }
             },
         ), listOf(
@@ -575,12 +575,17 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         actions.setFocus(0); actions.requestFocus()
     }
 
-    private fun pickLocal(): Unit = act.pickFile { uri ->
+    private fun pickLocal(): Unit = act.pickFile(Picked.PLAYLIST) { uri -> takeLocal(uri) }
+
+    private fun takeLocal(uri: String) {
         localUri = uri
         m3uFile.value = fileName(uri)
         m3uUrl.value = ""
         if (step == M3U) refreshActions()
     }
+
+    /** The M3U step with the file [uri] already chosen (the app was killed while the system's picker was open). */
+    fun openLocal(uri: String) { type = Playlist.TYPE_M3U; takeLocal(uri); showM3u() }
 
     private fun fileName(uri: String): String = try {
         act.contentResolver.query(android.net.Uri.parse(uri), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -596,19 +601,38 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         else listOf(Row(s(R.string.wz_apply), kind = Row.ACTION, enabled = enabled, add = onRestore == null) { apply() }, back)
     }
 
-    /** Downloads the playlist into a pending row, then shows what it contains. */
+    /**
+     * The download the step waits for. One given up (Previous, the steps closed) still ends some time later: its answer
+     * must not be taken for that of the next try.
+     */
+    private var loadGen = 0
+
+    /**
+     * What went wrong in the user's words, when the failure has some (wrong password, account expired, what the server
+     * answered); null when the step's general message says as much.
+     */
+    private fun cause(e: Throwable?): String? = when (e) {
+        null -> null
+        is IllegalStateException -> e.message?.ifBlank { null }
+        is com.thoxy.teluma.util.Http.Status -> s(R.string.wz_failed_sub) + "\n" + e.message
+        else -> null
+    }
+
     /**
      * Downloads the playlist into a pending row, then shows what it contains. An M3U address that is really an
      * Xtream Codes account ([XtreamDetect]) is tried as one first; when that account does not load, or loads no
-     * channel, the address is added again as the plain M3U it was ([tryXtream] false), and only that failing shows an error.
+     * channel, the address is added again as the plain M3U it was ([tryXtream] false), and only that failing shows an
+     * error ([why]: what the account's own failure said, the better explanation of the two).
      */
-    private fun load(tryXtream: Boolean = true, mayReach: Boolean = false) {
+    private fun load(tryXtream: Boolean = true, mayReach: Boolean = false, why: String? = null) {
         // a playlist, portal or server of the local network: Android 17 asks the user first (LocalNet)
         if (!mayReach) {
             val address = when (type) { Playlist.TYPE_M3U -> m3uUrl.value; Playlist.TYPE_JELLYFIN -> jfServer; else -> server.value }
-            com.thoxy.teluma.util.LocalNet.ensure(act, listOf(address)) { load(tryXtream, true) }
+            com.thoxy.teluma.util.LocalNet.ensure(act, listOf(address)) { load(tryXtream, true, why) }
             return
         }
+        discard()
+        val gen = loadGen
         step = LOADING
         name.value = ""
         setStep(R.drawable.ic_download, s(R.string.wz_loading), "", listOf(nameRow(false)), endActions(false))
@@ -625,28 +649,30 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
                 // the reference names an M3U playlist after its host alone, an account after host and port
                 .let { h -> if (m3u) h.substringAfter('@').substringBefore(':') else h }
         App.io.execute {
-            pending?.let { App.db.deletePlaylist(it.id) }
             // an M3U address that is really an Xtream Codes account is added as one (no message: it simply shows as Xtream)
             val xt = if (tryXtream && m3u && url.startsWith("http", true)) com.thoxy.teluma.data.XtreamDetect.detect(url) else null
             // a new playlist starts with its own guide only (the M3U guide step, "Use default source", adds another)
             val id = if (xt != null) App.db.addPlaylist(guessed, Playlist.TYPE_XTREAM, xt.server, xt.user, xt.pass, "", opts)
                 else App.db.addPlaylist(guessed, type, url, login, secret, "", opts)
+            // not the user's before "Apply": the app killed until then, the next start removes it (Repo.load)
+            App.prefs.markUnfinished(id, true)
             // the stream format the link asked for is this account's (the panel may narrow it at login)
             xt?.output?.let { App.prefs.setXtFormat(id, it) }
             // the limit the user typed (0: none); empty, the provider's or one stream
             if (!jf) conns.value.trim().toIntOrNull()?.takeIf { it >= 0 }?.let { com.thoxy.teluma.data.Connections.setHand(id, it) }
             val pl = App.db.playlists().first { it.id == id }
             App.main.post {
+                // given up while its row was being written: nobody waits for it any more
+                if (gen != loadGen) { drop(pl); return@post }
                 pending = pl
                 Repo.sync(pl, epg = false) { e ->
-                    if (step != LOADING) return@sync
-                    if (xt == null) { if (e != null) failed(e.message.takeIf { jf }) else loaded(pl); return@sync }
+                    if (gen != loadGen) return@sync
+                    if (xt == null) { if (e != null) failed(if (jf) e.message else why ?: cause(e)) else loaded(pl); return@sync }
                     App.io.execute {
                         val works = e == null && App.db.counts(pl.id).first > 0
                         App.main.post {
-                            if (step != LOADING || pending?.id != pl.id) return@post
-                            if (works) loaded(pl)
-                            else { pending = null; App.io.execute { App.db.deletePlaylist(pl.id) }; load(tryXtream = false) }
+                            if (gen != loadGen) return@post
+                            if (works) loaded(pl) else load(tryXtream = false, why = (e as? IllegalStateException)?.let { cause(it) })
                         }
                     }
                 }
@@ -665,11 +691,12 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     }
 
     private fun loaded(pl: Playlist) {
+        val gen = loadGen
         App.io.execute {
             val c = App.db.counts(pl.id)
             val fresh = App.db.playlists().firstOrNull { it.id == pl.id } ?: pl
             App.main.post {
-                if (step != LOADING) return@post
+                if (gen != loadGen || step != LOADING) return@post
                 step = LOADED
                 pending = fresh
                 counts = c
@@ -761,6 +788,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
     private fun apply() {
         val pl0 = pending ?: return
         pending = null
+        App.prefs.markUnfinished(pl0.id, false)
         // the first load of the new playlist: the logo loops until the guide shows
         applying = true
         tvLogo?.loading = true
@@ -802,16 +830,27 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
         }
     }
 
+    /** Gives up the download running and the playlist not accepted yet. */
     private fun discard() {
+        loadGen++
         val pl = pending ?: return
         pending = null
-        App.io.execute { App.db.deletePlaylist(pl.id) }
+        drop(pl)
+    }
+
+    private fun drop(pl: Playlist) = App.io.execute {
+        App.db.deletePlaylist(pl.id)
+        App.prefs.markUnfinished(pl.id, false)
+        // the very first playlist shows as soon as it is read (Repo.load): it must not stay the current one
+        App.main.post { if (Repo.playlist?.id == pl.id) Repo.load(-1) }
     }
 
     override fun onDestroy() { jfGen++; discard() }
 
     override fun onBack(): Boolean {
         if (editing != null) { commitEdit(false); return true }
+        // accepted: its first load ends by itself (the guide, or the settings it was added from)
+        if (applying) return true
         when (step) {
             GROUP_NAME -> { showGroupParent(); return true }
             XTREAM, M3U, STALKER -> { showType(); return true }

@@ -258,7 +258,9 @@ internal class SftpSession private constructor(private val conn: SshConnection) 
         val h = expect(call(FXP_OPENDIR) { str(p) }, FXP_HANDLE, p).r.bytes()
         val out = ArrayList<SftpName>()
         try {
+            var rounds = 0
             while (true) {
+                if (++rounds > 20_000 || out.size > 200_000) throw IOException("$p: too many files")
                 val resp = call(FXP_READDIR) { bytes(h) }
                 if (resp.type == FXP_STATUS) {
                     val code = resp.r.int()
@@ -279,7 +281,7 @@ internal class SftpSession private constructor(private val conn: SshConnection) 
         fun open(cfg: SftpConfig): SftpSession {
             val c = SshConnection.open(cfg)
             val s = SftpSession(c)
-            try { s.init(cfg.path) } catch (e: IOException) { c.close(e); throw e }
+            try { s.init(cfg.path) } catch (e: IOException) { c.close(e); throw e } catch (e: RuntimeException) { c.close(); throw IOException("SFTP setup failed: ${e.message}", e) }
             return s
         }
 
@@ -290,6 +292,8 @@ internal class SftpSession private constructor(private val conn: SshConnection) 
 
         fun parseNames(r: Rd): List<SftpName> {
             val n = r.int()
+            // a name takes 12 bytes at least (two lengths and the flags): a larger count is a lie
+            if (n < 0 || n > r.left / 12) throw SshProtocolException("bad SFTP name count $n")
             return List(n) { SftpName(r.str(), r.str(), SftpAttrs.parse(r)) }
         }
 

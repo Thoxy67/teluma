@@ -371,8 +371,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
                 leftPending = false
                 return moveTime(false, allowPast = true)
             }
-            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { viewStart += 86_400_000L; focusTime += 86_400_000L; invalidate(); notifyFocus(); return true }
-            KeyEvent.KEYCODE_MEDIA_REWIND -> { viewStart -= 86_400_000L; focusTime -= 86_400_000L; invalidate(); notifyFocus(); return true }
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { moveDay(1); return true }
+            KeyEvent.KEYCODE_MEDIA_REWIND -> { moveDay(-1); return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (event.repeatCount == 0) { longFired = false; pressed = true }
                 else if (pressed && !longFired && ListPane.heldLong(event)) {
@@ -383,6 +383,14 @@ class EpgGrid(ctx: Context) : View(ctx) {
             }
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    /** Fast-forward / Rewind: a day on or back, no further than the guide goes; the focus moves by as much as the grid. */
+    private fun moveDay(dir: Int) {
+        val from = viewStart
+        viewStart += dir * 86_400_000L; clampTime(); viewStart = floor30(viewStart)
+        focusTime += viewStart - from
+        invalidate(); notifyFocus()
     }
 
     private var longFired = false
@@ -665,8 +673,8 @@ class EpgGrid(ctx: Context) : View(ctx) {
         if (channels.isEmpty()) c.text(emptyText, w / 2 - tEmpty.measureText(emptyText) / 2, (headerH + height) / 2f, tEmpty)
         val nowX = x(now)
         val marks = marks
-        // by key: the channel objects are rebuilt when the lists are
-        val playingKey = playing?.key
+        // not by identity: the channel objects are rebuilt when the lists are
+        val playing = playing
         c.save()
         c.clipRect(0f, headerH.toFloat(), w, height.toFloat())
         for (r in first..last) {
@@ -678,7 +686,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
             val isRow = r == focusRow
             val lit = isRow && focusShown
             // channel column: number, logo, name, play / catch-up marks
-            val isPlaying = playingKey != null && ch.key == playingKey
+            val isPlaying = ch.same(playing)
             // on the guide screen the reference only marks the playing channel with its icon; the colour is for the guide over the video
             val hlPlaying = isPlaying && hlCurrent && overlay
             if (narrow) narrowChannel(c, ch, rowTop, lit, isPlaying, showNumbers, showLogos, showNames)
@@ -728,7 +736,7 @@ class EpgGrid(ctx: Context) : View(ctx) {
                     if (p.start >= viewEnd) break
                     if (p.stop <= viewStart) continue
                     val f = lit && focusTime >= p.start && focusTime < p.stop
-                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch.key, p.start, p.stop), past = p.stop <= now)
+                    cell(c, x(p.start), x(p.stop), top, bot, if (f) 2 else if (isRow) 1 else 0, p.start <= now && now < p.stop, nowX, hlNow, hlProgress, p.title, gl, mark = GuideMarks.of(ch,p.start, p.stop), past = p.stop <= now)
                 }
             }
             c.restore()
@@ -758,7 +766,68 @@ class EpgGrid(ctx: Context) : View(ctx) {
             c.drawRoundRect(dpf(8f) + o, rowTop + o, w + dpf(8f), rowTop + step - o, dpf(4f), dpf(4f), outlineP)
         }
         if (onView != null && viewStart != toldStart) { toldStart = viewStart; post { onView?.invoke() } }
+        nodes.drawn()
     }
+
+    /**
+     * The guide for a screen reader: each channel, then its programmes on screen. An id is the row and the minute of the
+     * week the programme starts at (0: the channel itself), the same as long as the cell shows.
+     */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        private val week = 7 * 24 * 60
+        private val slots = week + 1
+        private fun idOf(r: Int, start: Long) = r * slots + 1 + Math.floorMod(start / 60_000L, week.toLong()).toInt()
+        private fun rowTop(r: Int) = headerH + r * step - rowScroll + (if (r > focusRow) extra else 0)
+        private fun rowOf(id: Int) = id / slots
+
+        /** start, end and programme (null: "no information") of each cell of row [r] on screen */
+        private fun cells(r: Int): List<Triple<Long, Long, Program?>> {
+            val ch = channels.getOrNull(r) ?: return emptyList()
+            val end = viewStart + span
+            val l = Epg.of(ch, viewStart)
+            if (l.isNullOrEmpty()) return generateSequence(floorHour(viewStart)) { it + HOUR }.takeWhile { it < end }.map { Triple(it, it + HOUR, null) }.toList()
+            return l.filter { it.stop > viewStart && it.start < end }.map { Triple(it.start, it.stop, it) }
+        }
+        private fun cell(id: Int) = if (id % slots == 0) null else cells(rowOf(id)).firstOrNull { idOf(rowOf(id), it.first) == id }
+
+        override fun ids(): List<Int> {
+            val first = (rowScroll / step).toInt()
+            val last = minOf(channels.size - 1, ((rowScroll + height - headerH) / step).toInt())
+            return (first..last).filter { rowTop(it) < height && rowTop(it) + step > headerH }
+                .flatMap { r -> listOf(r * slots) + cells(r).map { idOf(r, it.first) } }
+        }
+        override fun box(id: Int, out: RectF): Boolean {
+            if (id < 0 || rowOf(id) >= channels.size) return false
+            val top = rowTop(rowOf(id))
+            if (id % slots == 0) out.set(0f, top, chW.toFloat(), top + step)
+            else { val (a, b) = cell(id) ?: return false; out.set(maxOf(x(a), gridLeft.toFloat()), top, minOf(x(b), width.toFloat()), top + step) }
+            out.top = maxOf(out.top, headerH.toFloat())
+            return out.bottom > out.top && out.top < height && out.right > out.left
+        }
+        override fun label(id: Int): String {
+            val ch = channels.getOrNull(rowOf(id)) ?: return ""
+            if (id % slots == 0) return ch.name
+            val (a, b, p) = cell(id) ?: return ""
+            return ch.name + ", " + (p?.title ?: noInfo) + ", " + Time.range(a, b)
+        }
+        override val current: Int get() =
+            if (channels.isEmpty() || !focusShown) -1 else idOf(focusRow, focusedProgram()?.start ?: floorHour(focusTime))
+        override fun canLongClick(id: Int) = onLongClick != null
+        override fun click(id: Int, long: Boolean) {
+            val ch = channels.getOrNull(rowOf(id)) ?: return
+            if (id % slots == 0) { pickChannel(rowOf(id), ch, long); return }
+            val (a, _, p) = cell(id) ?: return
+            focusRow = rowOf(id); focusTime = maxOf(a, viewStart)
+            invalidate(); notifyFocus()
+            if (long) onLongClick?.invoke(ch, p) else onClick?.invoke(ch, p)
+        }
+        override fun scroll(dir: Int): Boolean {
+            val before = rowScroll
+            rowAnim?.cancel()
+            rowScroll += dir * visibleRows() * step; clampRows(); invalidate()
+            return rowScroll != before
+        }
+    })
 
     /** the time last told to [onView] */
     private var toldStart = 0L
@@ -910,23 +979,25 @@ class EpgGrid(ctx: Context) : View(ctx) {
             postInvalidateOnAnimation(); return true
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean { tap(e, false); return true }
-        override fun onLongPress(e: MotionEvent) { tap(e, true) }
+        override fun onLongPress(e: MotionEvent) { if (e.y >= headerH) Haptics.long(this@EpgGrid); tap(e, true) }
     })
 
     private fun clampTime() {
         val now = Time.now()
-        viewStart = viewStart.coerceIn(now - 7 * 86_400_000L, now + App.prefs.epgDays * 86_400_000L)
+        viewStart = viewStart.coerceIn(now - maxOf(7, App.prefs.epgPastDays) * 86_400_000L, now + App.prefs.epgDays * 86_400_000L)
+    }
+
+    /** A tap on the channel [ch] of row [r], or a long one. */
+    private fun pickChannel(r: Int, ch: Channel, long: Boolean) {
+        focusRow = r; focusTime = Time.now(); invalidate(); notifyFocus()
+        if (long) onLongClick?.invoke(ch, focusedProgram()) else onChannelClick?.invoke(ch) ?: onClick?.invoke(ch, Epg.now(ch))
     }
 
     private fun tap(e: MotionEvent, long: Boolean) {
         if (e.y < headerH) return
         val r = ((e.y - headerH + rowScroll) / step).toInt()
         val ch = channels.getOrNull(r) ?: return
-        if (e.x < chW) {
-            focusRow = r; focusTime = Time.now(); invalidate(); notifyFocus()
-            if (long) onLongClick?.invoke(ch, focusedProgram()) else onChannelClick?.invoke(ch) ?: onClick?.invoke(ch, Epg.now(ch))
-            return
-        }
+        if (e.x < chW) { pickChannel(r, ch, long); return }
         val t = viewStart + ((e.x - gridLeft) * msPerPx).toLong()
         val same = r == focusRow && focusedProgram().let { p -> p != null && t >= p.start && t < p.stop || p == null && floorHour(t) == floorHour(focusTime) }
         focusRow = r; focusTime = t

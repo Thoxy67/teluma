@@ -199,6 +199,7 @@ class SftpFs(private val cfg: SftpConfig) : RemoteFs {
 
         /** the next piece of data, or false at the end */
         private fun advance(): Boolean {
+            var empty = 0
             while (true) {
                 if (eof) return false
                 fill()
@@ -210,7 +211,7 @@ class SftpFs(private val cfg: SftpConfig) : RemoteFs {
                     queue.clear()
                     next = r.off + d.size
                 }
-                if (d.isEmpty()) continue
+                if (d.isEmpty()) { if (++empty > 10) throw IOException("$path: the server sends no data"); continue }
                 cur = d; curPos = 0
                 return true
             }

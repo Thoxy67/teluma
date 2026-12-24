@@ -68,31 +68,37 @@ object XtreamDetect {
 
     /** A player_api.php reply that is an accepted login: user_info.auth is 1. */
     fun isLogin(json: String): Boolean {
-        val info = try { Json.parse(json).obj()?.get("user_info").obj() } catch (_: Exception) { null } ?: return false
+        val info = answer(json)?.get("user_info").obj() ?: return false
         return Json.text(info["auth"])?.trim().let { it == "1" || it == "1.0" || it == "true" }
     }
 
+    private fun answer(json: String): Map<String, Any?>? = try { Json.parse(json.substring(Xtream.jsonStart(json))).obj() } catch (_: Exception) { null }
+
     /**
-     * The connection limit of the Xtream account an M3U address names (get.php or /playlist/U/P only: the bare /U/P
-     * guess matches too many other addresses), asked of its player_api.php with short timeouts and no retry: a positive
-     * count, null when the address is no such account, the login is refused or the answer says nothing usable.
+     * The login answer of the Xtream account an M3U address names (get.php or /playlist/U/P only: the bare /U/P guess
+     * matches too many other addresses), asked of its player_api.php with short timeouts and no retry; null when the
+     * address is no such account or the login is refused.
      */
-    fun limit(url: String): Int? {
+    fun login(url: String): String? {
         if (!url.contains("get.php", true) && !url.contains("/playlist/", true)) return null
         val a = parse(url) ?: return null
         return try {
             val api = "${a.server}/player_api.php?username=${Http.enc(a.user)}&password=${Http.enc(a.pass)}"
             val c = Http.open(api, readTimeout = 6_000, connectTimeout = 4_000)
             val body = try { Http.body(c).use { s -> readUpTo(s, 256 * 1024) } } finally { c.disconnect() }
-            limitOf(body)
+            body.takeIf { isLogin(it) }
         } catch (_: Exception) { null }
     }
 
     /** user_info.max_connections of an accepted login answer ([Connections.parse]), null otherwise */
     fun limitOf(json: String): Int? {
         if (!isLogin(json)) return null
-        val info = try { Json.parse(json).obj()?.get("user_info").obj() } catch (_: Exception) { null } ?: return null
-        return Connections.parse(info["max_connections"])
+        return Connections.parse(answer(json)?.get("user_info").obj()?.get("max_connections"))
+    }
+
+    /** the time zone of the panel ([Xtream.serverZone]) in its login answer, null when it does not say */
+    fun zoneOf(json: String): String? = answer(json)?.get("server_info").obj()?.let {
+        Xtream.serverZone(Json.text(it["timezone"]), Json.text(it["time_now"]), Json.text(it["timestamp_now"])?.toLongOrNull())
     }
 
     /**

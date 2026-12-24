@@ -1,8 +1,8 @@
 # Reference: settings tree of the TV-guide app we align with (5.4.0 beta, scanned 2026-12-01)
 
 Scanned in the free version: items marked (premium) could not be opened then; they are scanned again with
-premium unlocked. Teluma has no paid tier: everything is available. Search the code for `TODO(parity)` for what
-is not fully implemented.
+premium unlocked. Teluma has no paid tier: everything is available. What is known to be missing or wrong is
+listed in `docs/audit.md`.
 
 - Général: auto start at boot · auto start on wake (may not work everywhere) · last channel at start ·
   confirm exit with second Back · User-Agent · UDP proxy (address:port) · backup data · restore data

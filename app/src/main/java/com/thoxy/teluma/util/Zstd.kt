@@ -164,7 +164,7 @@ class ZstdInputStream(private val src: InputStream) : InputStream() {
         var target = 1024
         while (target < need) target = target shl 1
         histMax = target
-        if (hist.size > histMax || hist.isEmpty()) { hist = ByteArray(minOf(histMax, 1 shl 20)) }
+        if (hist.size > histMax || hist.isEmpty()) { hist = room(minOf(histMax, 1 shl 20)) { ByteArray(it) } }
         mask = hist.size - 1
         wp = 0; rp = 0; produced = 0
         rep[0] = 1; rep[1] = 4; rep[2] = 8
@@ -183,12 +183,15 @@ class ZstdInputStream(private val src: InputStream) : InputStream() {
         inFrame = false
     }
 
+    private inline fun room(size: Int, make: (Int) -> ByteArray): ByteArray =
+        try { make(size) } catch (_: OutOfMemoryError) { throw IOException("zstd: not enough memory for the window of this file") }
+
     /** Makes room for [n] more bytes: grows the history while the frame has not wrapped it yet. */
     private fun ensureRoom(n: Int) {
         if (wp + n <= hist.size || hist.size >= histMax) return
         var cap = hist.size
         while (cap < wp + n && cap < histMax) cap = cap shl 1
-        hist = hist.copyOf(cap)
+        hist = room(cap) { hist.copyOf(it) }
         mask = cap - 1
     }
 

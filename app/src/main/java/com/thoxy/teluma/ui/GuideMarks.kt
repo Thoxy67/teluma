@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
+import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Db
 import com.thoxy.teluma.feature.Recorder
 import com.thoxy.teluma.feature.Reminders
@@ -22,6 +23,7 @@ object GuideMarks {
     const val RECORD = 2
     const val RECORDING = 3
 
+    // by "<playlist id>/<channel key>"
     private var reminders: Map<String, Set<Long>> = emptyMap()
     private var recordings: Map<String, List<Db.Recording>> = emptyMap()
     private val listeners = ArrayList<() -> Unit>()
@@ -39,14 +41,16 @@ object GuideMarks {
 
     fun reload() {
         App.io.execute {
-            val rem = App.db.reminders().groupBy { it.ch }.mapValues { e -> e.value.map { it.start }.toSet() }
-            val rec = App.db.recordings().filter { it.state == Db.Recording.SCHEDULED || it.state == Db.Recording.RUNNING }.groupBy { it.ch }
+            val rem = App.db.reminders().groupBy { "${it.pl}/${it.ch}" }.mapValues { e -> e.value.map { it.start }.toSet() }
+            val rec = App.db.recordings().filter { it.state == Db.Recording.SCHEDULED || it.state == Db.Recording.RUNNING }.groupBy { "${it.pl}/${it.ch}" }
             App.main.post { reminders = rem; recordings = rec; listeners.toList().forEach { it() } }
         }
     }
 
-    /** the mark of the programme [start]..[stop] of channel [ch] */
-    fun of(ch: String, start: Long, stop: Long): Int {
+    /** the mark of the programme [start]..[stop] of channel [c] */
+    fun of(c: Channel, start: Long, stop: Long): Int {
+        if (recordings.isEmpty() && reminders.isEmpty()) return NONE
+        val ch = "${c.pl}/${c.key}"
         // a recording marks the programme whose end it covers (it starts before the programme ends)
         recordings[ch]?.firstOrNull { it.start < stop && it.stop >= stop }?.let { return if (it.state == Db.Recording.RUNNING) RECORDING else RECORD }
         return if (reminders[ch]?.contains(start) == true) REMINDER else NONE

@@ -52,11 +52,11 @@ interface LinkTransport {
     enum class Kind { RELIABLE, QUICK }
 
     /**
-     * Where a message comes from: the way; for the local network the sender's address (what proves it is fresh, and
-     * near); the key the way authenticated the sender by, if any (a Nostr event's signer, a link's endpoint id).
-     * [direct]: straight from the device, not a copy a store may hand again later.
+     * Where a message comes from: the way; for the local network the sender's address; the key the way authenticated the
+     * sender by, if any (a Nostr event's signer, a link's endpoint id). [direct]: straight from the device for sure, not
+     * a copy someone may hand again later (said by [Link.receive]).
      */
-    class From(val way: String, val lan: String? = null, val key: String? = null, val direct: Boolean = lan != null,
+    class From(val way: String, val lan: String? = null, val key: String? = null, val direct: Boolean = false,
                /** a copy a store handed again when this device subscribed (perhaps long stale): never counted on its own */
                val stored: Boolean = false)
 

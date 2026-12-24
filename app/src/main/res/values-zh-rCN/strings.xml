@@ -408,6 +408,9 @@
     <string name="rec_running">录制中</string>
     <string name="rec_done">已完成</string>
     <string name="rec_failed">失败</string>
+    <string name="rec_partial">不完整</string>
+    <string name="rec_no_space">存储空间不足，无法录制</string>
+    <string name="rec_overlap">此录制与其他录制时间重叠，而该账户不允许同时使用这么多路流：部分录制可能会失败</string>
     <string name="rec_stop">停止录制</string>
     <string name="v_no_recordings">没有录像</string>
     <string name="v_recordings">录像</string>

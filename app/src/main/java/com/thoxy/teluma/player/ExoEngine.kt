@@ -30,7 +30,7 @@ import com.thoxy.teluma.App
 import com.thoxy.teluma.util.Http
 
 @OptIn(UnstableApi::class)
-class ExoEngine(ctx: Context) : Engine, Player.Listener {
+class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine share the memory */ private val tile: Boolean = false) : Engine, Player.Listener {
     override val name = "ExoPlayer"
     private val ctx = ctx
     /**
@@ -50,6 +50,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     private fun newSurface(): SurfaceView = SurfaceView(ctx).also { v ->
         v.holder.addCallback(object : android.view.SurfaceHolder.Callback {
             override fun surfaceCreated(h: android.view.SurfaceHolder) {
+                if (v === surface) picturesDue()
                 if (v !== surface || !pendingPrepare) return
                 // after the player's own callback (added first) took the surface
                 App.main.post { if (v === surface && pendingPrepare) { App.main.removeCallbacks(prepareAnyway); prepareAnyway.run() } }
@@ -86,7 +87,10 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     }
     private val player: ExoPlayer
     private var retries = 0
-    private var lastUrl: String? = null
+    @Volatile private var lastUrl: String? = null
+    /** the cookies and the login of the stream playing */
+    @Volatile private var session = StreamSession()
+    @Volatile override var live = false
     private var startMs = 0L
     /** the address says what the stream is (.m3u8, .ts): no second guess when it fails */
     private var typedUrl = false
@@ -114,7 +118,13 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
             else if (scarce && Retry.timeout(info.exception)) C.TIME_UNSET
             else super.getRetryDelayMsFor(info)
     }
-    private val retry = Runnable { if (!released && lastUrl != null) { player.prepare(); player.playWhenReady = true } }
+    private val retry = Runnable { if (!released && lastUrl != null) reopen() }
+
+    /**
+     * The stream opened again after a failure: its connections of before count as those of a stream left (waited for, and
+     * cut when they hang). A pause pressed meanwhile stays.
+     */
+    private fun reopen() { gate.next(wait = true); player.prepare() }
 
     /** DRM of the current stream (from the playlist), used by [drmProvider] */
     private var drm: com.thoxy.teluma.data.Drm? = null
@@ -153,11 +163,16 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         // playlists and manifests come compressed when the server can (zstd, br, gzip, deflate), media never;
         // the playlist's headers of the stream (Referer, Cookie...) go on every request, through both paths
         // on a channel change, the new stream's connections wait for the old one's to close (one-connection accounts)
-        dataSources = DefaultDataSource.Factory(ctx, androidx.media3.datasource.ResolvingDataSource.Factory(GatedDataSource.Factory(CompressedDataSource.Factory(http, { userAgent }, { archive }), gate)) { spec ->
-            val h = extraHeaders
+        dataSources = DefaultDataSource.Factory(ctx, androidx.media3.datasource.ResolvingDataSource.Factory(GatedDataSource.Factory(CompressedDataSource.Factory(http, { userAgent }, { archive }), gate,
+            endless = { spec -> live && spec.uri.toString() == lastUrl && endlessAddress(spec.uri.path.orEmpty()) }, answered = { url, answer -> session.answered(url, answer) })) { spec ->
+            val h = session.headers(spec.uri.toString(), extraHeaders)
             if (h.isEmpty()) spec else spec.withAdditionalHeaders(h)
         })
         val sources = DefaultMediaSourceFactory(dataSources, extractors).setLoadErrorHandlingPolicy(loadErrors).setDrmSessionManagerProvider(drmProvider)
+        // the stream kept in memory, whatever the buffer asked in seconds: a third of what the app may use (4K at 50 Mbps
+        // fills a small box's in seconds), and for the nine screens of multiview together no more than that
+        val heap = Runtime.getRuntime().maxMemory()
+        val maxBytes = (if (tile) (heap / 27).coerceIn(8L shl 20, 32L shl 20) else (heap / 3).coerceIn(24L shl 20, 144L shl 20)).toInt()
         // software decoders on request (Settings > Playback > decoders); fall back to anything if none exists
         val codecSelector = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunneling ->
             val all = androidx.media3.exoplayer.mediacodec.MediaCodecUtil.getDecoderInfos(mime, secure, tunneling)
@@ -209,7 +224,8 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(sources)
             .setTrackSelector(selector)
-            .setLoadControl(RelayLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf).setPrioritizeTimeOverSizeThresholds(true).build(), start.toLong(), rebuf.toLong(), min.toLong()).also { loads = it })
+            .setLoadControl(RelayLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, maxOf(buf, min), start, rebuf)
+                .setTargetBufferBytes(maxBytes).setPrioritizeTimeOverSizeThresholds(!tile).build(), start.toLong(), rebuf.toLong(), min.toLong()).also { loads = it })
             .setHandleAudioBecomingNoisy(true)
             .build()
         player.setVideoSurfaceView(surface)
@@ -261,7 +277,20 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     private var fpsLastUs = -1L
     private var fpsMinGapUs = Long.MAX_VALUE
     private var fpsFrames = 0
+    /** when the last picture was given to the screen (monotonic), 0 before the first; [picturesDue] starts the count again */
+    @Volatile private var lastFrameAt = 0L
+    private fun picturesDue() { if (lastFrameAt != 0L) lastFrameAt = android.os.SystemClock.elapsedRealtime() }
+    private var videoOn = true
+    override val frozenMs: Long get() {
+        val at = lastFrameAt
+        // a slide show, a hidden picture or a sound alone are not a frozen picture
+        if (at == 0L || !videoOn || player.videoFormat == null || stateFps() < 10f || !surface.isShown || surface.holder.surface?.isValid != true) return 0
+        return android.os.SystemClock.elapsedRealtime() - at
+    }
+    override val aheadMs get() = player.totalBufferedDuration
+
     private val frameMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
+        lastFrameAt = android.os.SystemClock.elapsedRealtime()
         if (measuredFps > 0f) return@VideoFrameMetadataListener
         val gap = pts - fpsLastUs
         fpsLastUs = pts
@@ -279,6 +308,10 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         userAgent = opts?.userAgent?.ifBlank { null } ?: Http.ua()
         http.setUserAgent(userAgent)
         extraHeaders = opts?.extraHeaders.orEmpty()
+        session = StreamSession()
+        // Teluma's own auto frame rate picks the screen's mode: ExoPlayer's hint for the same screen would compete with it
+        player.videoChangeFrameRateStrategy = if (App.prefs.b("afr_live", false) || App.prefs.b("afr_vod", false)) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
+            else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
         drm = opts?.drm
         App.main.removeCallbacks(retry)
         retries = 0
@@ -308,6 +341,13 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         videoDecoder = null
         reportedTracks = false
         measuredFps = 0f; fpsLastUs = -1L; fpsMinGapUs = Long.MAX_VALUE; fpsFrames = 0
+        lastFrameAt = 0L
+        hiddenAudio = false
+        // the second reading of this very address never came to play: it is not tried again
+        val key = silentKey(url)
+        if (secondOf == key) knownSilent += key
+        secondOf = null
+        allCodecs = key in knownHidden
         player.setVideoFrameMetadataListener(frameMeter)
         addedSubs.clear()
         lastMime = mime
@@ -365,7 +405,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         if (mime == MimeTypes.APPLICATION_M3U8 && addedSubs.isEmpty()) {
             // HLS segments get the same lenient TS reading as plain TS streams (the default factory reads them strictly)
             player.setMediaSource(androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSources)
-                .setExtractorFactory(androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(tsFlags, true))
+                .setExtractorFactory(HlsReaders(androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(tsFlags, true)))
                 // prepared from its first segment: the CEA-608 captions of a picture whose playlist does not declare them
                 // show up as a track ("Closed captions 1"), as on the reference; from the playlist alone they would not
                 .setAllowChunklessPreparation(false)
@@ -391,7 +431,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
 
     override fun stop() { App.main.removeCallbacks(retry); App.main.removeCallbacks(prepareAnyway); pendingPrepare = false; player.stop(); player.clearMediaItems(); lastUrl = null; gate.retire() }
     override fun pause() { player.playWhenReady = false }
-    override fun resume() { player.playWhenReady = true }
+    override fun resume() { picturesDue(); player.playWhenReady = true }
     override val isPlaying get() = player.playWhenReady
     override fun seekTo(ms: Long) = player.seekTo(ms.coerceAtLeast(0))
     override val position get() = player.currentPosition
@@ -519,6 +559,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
     /** the video track is left out of the selection: no decoding, and adaptive streams load the sound only */
     override fun setVideoEnabled(on: Boolean) {
         if (released) return
+        videoOn = on; picturesDue()
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !on).build()
     }
 
@@ -543,6 +584,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         }
         if (state == Player.STATE_READY) playedOnce = true
         if (state == Player.STATE_READY) {
+            picturesDue()
             retries = 0; audioRetries = 0
             guessedHls = false
             if (hlsRetry) { hlsRetry = false; lastUrl?.let { knownHls += it.substringBefore('?') } }
@@ -572,6 +614,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
      * play mute or black. Reported as a format problem so mpv can take it.
      */
     override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+        if (!tracks.isEmpty && secondReading(tracks)) return
         if (!tracks.isEmpty) listener?.onTracksChanged()
         if (reportedTracks || tracks.isEmpty) return
         val noAudio = tracks.containsType(C.TRACK_TYPE_AUDIO) && !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true)
@@ -590,6 +633,52 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
             f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION &&
                 Hdr.baseLayerMime(Hdr.dvProfile(f.codecs), f.colorInfo?.colorTransfer ?: -1, f.colorInfo?.colorRange == C.COLOR_RANGE_FULL) == null
         }
+    }
+
+    /** the playlist of the stream names the codecs of its picture and none for the sound: an AAC sound in its segments is then left out by the reader */
+    @Volatile private var hiddenAudio = false
+    /** the stream is read again without minding the codecs its playlist names ([secondReading]) */
+    @Volatile private var allCodecs = false
+    /** the address whose second reading has not played yet */
+    private var secondOf: String? = null
+    private fun silentKey(url: String) = url.substringBefore('?')
+
+    /**
+     * An HLS stream without any sound, whose playlist names the codecs of its picture only: it is read once more
+     * without minding that list. One that is really silent is remembered, and never read twice again.
+     */
+    private fun secondReading(tracks: androidx.media3.common.Tracks): Boolean {
+        val url = lastUrl ?: return false
+        val sound = tracks.containsType(C.TRACK_TYPE_AUDIO)
+        if (allCodecs) {
+            secondOf = null
+            if (sound) knownHidden += silentKey(url) else { knownSilent += silentKey(url); knownHidden -= silentKey(url) }
+            return false
+        }
+        if (!hiddenAudio || sound || singleUse || !tracks.containsType(C.TRACK_TYPE_VIDEO) || silentKey(url) in knownSilent) return false
+        hiddenAudio = false; allCodecs = true; secondOf = silentKey(url)
+        ZapTrace.mark("exo: no sound named by the playlist, read again")
+        startMs = if (live) 0 else player.currentPosition.coerceAtLeast(0)
+        // not from inside the player's own event
+        App.main.post { if (!released && lastUrl == url && allCodecs) { listener?.onBuffering(true); gate.next(wait = true); load(url, MimeTypes.APPLICATION_M3U8) } }
+        return true
+    }
+
+    /** The readers of HLS segments, which note a playlist that names no sound and can be told to look for it anyway. */
+    private inner class HlsReaders(private var d: androidx.media3.exoplayer.hls.HlsExtractorFactory) : androidx.media3.exoplayer.hls.HlsExtractorFactory {
+        override fun createExtractor(uri: Uri, format: Format, muxedCaptionFormats: List<Format>?, timestampAdjuster: androidx.media3.common.util.TimestampAdjuster,
+                                     responseHeaders: Map<String, List<String>>, sniffingExtractorInput: androidx.media3.extractor.ExtractorInput,
+                                     playerId: androidx.media3.exoplayer.analytics.PlayerId): androidx.media3.exoplayer.hls.HlsMediaChunkExtractor {
+            val pictureOnly = namesPictureOnly(format.codecs)
+            if (pictureOnly) hiddenAudio = true
+            return d.createExtractor(uri, if (pictureOnly && allCodecs) format.buildUpon().setCodecs(null).build() else format, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
+        }
+        override fun setSubtitleParserFactory(f: androidx.media3.extractor.text.SubtitleParser.Factory): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.setSubtitleParserFactory(f); return this }
+        @Suppress("DEPRECATION")
+        @Deprecated("as in Media3")
+        override fun experimentalParseSubtitlesDuringExtraction(on: Boolean): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalParseSubtitlesDuringExtraction(on); return this }
+        override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecs: Int): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalSetCodecsToParseWithinGopSampleDependencies(codecs); return this }
+        override fun getOutputTextFormat(f: Format): Format = d.getOutputTextFormat(f)
     }
 
     /** The decoder named in the error chain, when a decoder is what failed. */
@@ -612,7 +701,7 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         val height = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat?.height ?: player.videoFormat?.height ?: 0
         if (MimeTypes.isVideo(bad.mimeType) && height > 720 && left.all { it.softwareOnly }) return false
         listener?.onBuffering(true)
-        player.prepare(); player.playWhenReady = true
+        reopen()
         return true
     }
 
@@ -622,6 +711,10 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
          * holds a token): each zap to them would otherwise open them as a file, fail to parse and load them again.
          */
         val knownHls: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+        /** HLS addresses whose sound was found by the second reading: read that way at once */
+        val knownHidden: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+        /** HLS addresses that have no sound, or did not play when it was looked for ([secondReading]), for the session */
+        val knownSilent: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
     }
 
     override fun onPlayerError(error: PlaybackException) {
@@ -658,8 +751,11 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         // live streams drop: reconnect a few times before giving up
         // (a refusal by the server, 403 / 404..., was already retried 6 times by the loader: report it, the caller keeps trying;
         // a one-use link is not opened again either: the caller asks for a new one)
-        val network = code in 2000..2999 && code != PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
-        if (network && !singleUse && retries < 5 && url != null) {
+        // (nor on an account of one or two streams one that got no answer: the panel is likely at its limit, and each
+        // try is one more connection for it; the caller asks again, slowly)
+        val reader = Retry.readerFault(error)
+        val network = code in 2000..2999 && code != PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS && !reader
+        if (network && !singleUse && !(scarce && Retry.timeout(error)) && retries < 5 && url != null) {
             retries++
             listener?.onBuffering(true)
             App.main.removeCallbacks(retry)
@@ -677,11 +773,23 @@ class ExoEngine(ctx: Context) : Engine, Player.Listener {
         }
         // the hardware decoder gave up while it claimed to handle the format: the next decoder may play it
         if (code in 4001..4003 && tryNextDecoder(error)) return
-        val format = code in 3000..3999 || code in 4000..4999
+        // a broken stream (FLV most of all) that upsets the reader itself is not a network error: mpv may read it
+        val format = code in 3000..3999 || code in 4000..4999 || reader
         httpCode = generateSequence(error.cause) { it.cause }.filterIsInstance<androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode ?: 0
         listener?.onError(error.errorCodeName.removePrefix("ERROR_CODE_").replace('_', ' ').lowercase() + (error.message?.let { " — $it" } ?: ""), format)
     }
 }
+
+/** [codecs] of an HLS playlist name a picture and no sound */
+@OptIn(UnstableApi::class)
+internal fun namesPictureOnly(codecs: String?): Boolean {
+    val l = codecs?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: return false
+    return l.any { MimeTypes.isVideo(MimeTypes.getMediaMimeType(it)) } && l.none { MimeTypes.isAudio(MimeTypes.getMediaMimeType(it)) }
+}
+
+/** the address of a live channel ([path]) is a stream without end, not a file of a 24/7 channel: MPEG-TS, or no type given */
+internal fun endlessAddress(path: String): Boolean =
+    path.substringAfterLast('/').substringAfterLast('.', "").lowercase().let { it.isEmpty() || it == "ts" || it.all { c -> c.isDigit() } }
 
 /** pictures counted to measure the frame rate of a stream that does not state it */
 private const val FPS_FRAMES = 25

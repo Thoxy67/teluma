@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.thoxy.teluma.App
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Connections
@@ -19,6 +20,8 @@ import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.player.Engine
 import com.thoxy.teluma.player.ExoEngine
+import com.thoxy.teluma.player.Playing
+import com.thoxy.teluma.player.Retry
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
 import com.thoxy.teluma.util.style
@@ -36,9 +39,25 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         val id: String) {
         var channel: Channel? = null
         var paused = false
+        /** nothing plays in it: let go for a while ([suspend]), given up after its attempts, or refused its place */
+        var off = false
+        /** attempts in a row at a stream that fails (as the player: Retry.ATTEMPTS), and ends of it ([Retry.endDelayMs]) */
+        var attempt = 0
+        var ends = 0
+        /** its next attempt, and the end of the wait after which it is taken as playing well */
+        var retry: Runnable? = null
+        var well: Runnable? = null
         val box = FrameLayout(ctx)
+        val note = TextView(ctx).apply {
+            style(13f, 0xFFFFFFFF.toInt()); gravity = Gravity.CENTER; setPadding(dp(8), dp(6), dp(8), dp(6)); setBackgroundColor(0x99000000.toInt()); visibility = View.GONE
+        }
     }
 
+    // (before the init block, which adds the first screen)
+    private var dead = false
+    private var nextTile = 0
+    /** the streams were let go: the app left the screen, or the player asked for one (a reminder, a linked device) */
+    private var suspended = false
     private val tiles = ArrayList<Tile>()
     private var focus = 0
     /** the screen shown big ("Enlarge screen"), null in the grid layouts */
@@ -150,14 +169,15 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
      * opens (this device's and the linked devices': feature/link/Link.acquire); an account that allows no more
      * refuses the screen with a message, instead of the provider cutting another one. [then] runs once the place is given.
      */
-    private fun place(id: String, c: Channel, then: () -> Unit) {
+    private fun place(id: String, c: Channel, refused: (String) -> Unit = { act.toast(it) }, then: () -> Unit) {
         val pl = Repo.playlistOf(c)
         Link.acquire(id, pl, c.key, c.name, lost = { by -> lost(id, by) }) { g ->
-            if (dead) { Link.release(id); return@acquire }
+            // the screen closed, or let its streams go, while the place was asked for
+            if (dead || suspended) { Link.release(id); return@acquire }
             when (g) {
                 Link.Grant.OK -> then()
-                Link.Grant.FULL -> act.toast(Connections.refusal(pl?.let { Link.limitOf(Link.acct(it), it) } ?: 0))
-                Link.Grant.UNREACHABLE -> act.toast(act.getString(R.string.link_unreachable))
+                Link.Grant.FULL -> refused(Connections.refusal(pl?.let { Link.limitOf(Link.acct(it), it) } ?: 0))
+                Link.Grant.UNREACHABLE -> refused(act.getString(R.string.link_unreachable))
             }
         }
     }
@@ -170,19 +190,108 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         if (by != null) act.toast(act.getString(R.string.link_taken, by))
     }
 
-    private var dead = false
-    private var nextTile = 0
-
-    private fun play(t: Tile, c: Channel) = place(t.id, c) {
+    private fun play(t: Tile, c: Channel) = place(t.id, c, refused = { m -> act.toast(m); if (t.off) note(t, m) }) {
         if (t !in tiles) { Link.release(t.id); return@place }
+        t.attempt = 0; t.ends = 0
         start(t, c)
     }
 
+    private fun note(t: Tile, text: String?) { t.note.text = text; t.note.visibility = if (text == null) View.GONE else View.VISIBLE }
+
+    private fun calm(t: Tile) {
+        t.retry?.let { App.main.removeCallbacks(it) }; t.retry = null
+        t.well?.let { App.main.removeCallbacks(it) }; t.well = null
+    }
+
+    /** Nothing plays in [t] any more and its place is free; its channel stays, to be played again. */
+    private fun quiet(t: Tile) {
+        calm(t)
+        t.off = true
+        t.engine.stop(); Link.release(t.id); Repo.playing(t.id, null, null)
+    }
+
+    /** The stream of [t] failed: tried again a few times at the pace of the player, then given up, its place free again. */
+    private fun failed(t: Tile, msg: String) {
+        if (t.off || t !in tiles) return
+        val c = t.channel ?: return
+        calm(t)
+        val code = t.engine.lastHttpCode
+        val err = act.getString(R.string.p_error_code, act.getString(R.string.p_error), if (code > 0) act.getString(R.string.p_code, code) else msg)
+        if (++t.attempt > Retry.ATTEMPTS) { quiet(t); note(t, err); return }
+        note(t, act.getString(R.string.p_retrying, err, t.attempt, Retry.ATTEMPTS))
+        // an account of one or two streams that does not answer is likely at its limit: given time, as in the player
+        val busy = t.engine.scarce && code == 0 && msg.contains("timeout", true)
+        again(t, c, Retry.delayMs(if (busy) 458 else code, t.attempt))
+    }
+
+    private fun again(t: Tile, c: Channel, wait: Long) {
+        val r = Runnable { t.retry = null; if (!t.off && t in tiles && t.channel === c) start(t, c) }
+        t.retry = r
+        App.main.postDelayed(r, wait)
+    }
+
+    private fun listen(t: Tile) {
+        t.engine.listener = object : Engine.Listener {
+            override fun onBuffering(b: Boolean) {
+                if (t.off) return
+                t.well?.let { App.main.removeCallbacks(it) }; t.well = null
+                if (b) return
+                note(t, null)
+                // it plays for a while: its next failure starts the count again
+                t.well = Runnable { t.well = null; t.attempt = 0; t.ends = 0 }.also { App.main.postDelayed(it, WELL_MS) }
+            }
+            override fun onVideoSize(w: Int, h: Int) {}
+            override fun onError(msg: String, format: Boolean) = failed(t, msg)
+            override fun onUnplayable(msg: String) = failed(t, msg)
+            override fun onEnded() {
+                val c = t.channel ?: return
+                if (t.off || t !in tiles) return
+                calm(t)
+                val wait = Retry.endDelayMs(++t.ends, relay = false)
+                if (wait == null) { quiet(t); note(t, act.getString(R.string.p_error)) } else again(t, c, wait)
+            }
+        }
+    }
+
+    override val ownStreams get() = true
+    override fun yieldStreams() = suspend()
+    override fun onStop() = suspend()
+    override fun onStart() { if (act.top === this) resume() }
+
+    private fun suspend() {
+        if (dead) return
+        suspended = true
+        for (t in tiles) if (!t.off) { quiet(t); note(t, null) }
+    }
+
+    /** In front again: every screen asks for its place, and plays once it has it. */
+    private fun resume() {
+        if (!suspended || dead || !act.isStartedNow) return
+        suspended = false
+        // what the player was given meanwhile ends here, as when multiview opens
+        if (act.playing != null) act.stopPlayback()
+        for (t in tiles.toList()) t.channel?.let { play(t, it) }
+        refresh()
+    }
+
     private fun start(t: Tile, c: Channel) {
-        t.channel = c; t.paused = false
+        calm(t)
+        t.channel = c; t.paused = false; t.off = false
+        val pl = Repo.playlistOf(c)
         // a portal channel keeps its box marked as on while the tile plays it, the main player stopped or not
-        Repo.playing(t.id, Repo.liveUrl(c), Repo.playlistOf(c))
-        Repo.resolve(Repo.liveUrl(c), 0, Repo.playlistOf(c)) { url, _ -> if (url != null && t.channel === c && t in tiles) t.engine.play(url, c.opts) }
+        val link = Repo.liveUrl(c)
+        Repo.playing(t.id, link, pl)
+        Repo.resolve(link, 0, pl) { url, err ->
+            if (t.channel !== c || t !in tiles || t.off) return@resolve
+            if (url == null) { failed(t, err?.message ?: ""); return@resolve }
+            val e = t.engine
+            // as the player opens it: the user agent of the channel's own playlist, a portal's address used once, and
+            // an account of one or two streams not hammered
+            e.live = true
+            e.singleUse = com.thoxy.teluma.data.Stalker.isLink(link)
+            e.scarce = pl?.let { Connections.limit(it) }?.let { it in 1..2 } == true
+            e.play(url, com.thoxy.teluma.player.Playback.optsFor(c.opts ?: com.thoxy.teluma.data.StreamOpts(), pl?.let { com.thoxy.teluma.util.Http.uaFor(it) }), 0)
+        }
     }
 
     private fun add(c: Channel) {
@@ -190,9 +299,11 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         val id = "mv:" + nextTile++
         place(id, c) {
             if (tiles.size >= MAX) { Link.release(id); return@place }
-            val e = ExoEngine(act)
+            val e = ExoEngine(act, tile = true)
             val t = Tile(act, e, id)
             t.box.addView(e.view, FrameLayout.LayoutParams(-1, -1))
+            t.box.addView(t.note, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+            listen(t)
             (e.view as? android.view.SurfaceView)?.setZOrderMediaOverlay(false)
             root.addView(t.box, 0, FrameLayout.LayoutParams(0, 0))
             tiles += t
@@ -206,9 +317,16 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         val t = tiles.getOrNull(i) ?: return
         tiles.removeAt(i)
         if (big === t) big = null
-        root.removeView(t.box); t.engine.release(); Link.release(t.id); Repo.playing(t.id, null, null)
+        root.removeView(t.box); drop(t)
         focus = focus.coerceAtMost(tiles.size - 1).coerceAtLeast(0)
         refresh()
+    }
+
+    /** [t] is closed: its stream and its place at once, its player (which takes a moment to let its decoder go) just after. */
+    private fun drop(t: Tile) {
+        quiet(t)
+        t.engine.listener = null
+        App.main.post { t.engine.release() }
     }
 
     private fun refresh() {
@@ -229,7 +347,11 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         }
         items += e(R.string.mv_change) { pickChannel(t) }
         if (n > 1 && t != null) {
-            items += e(if (t.paused) R.string.mv_play else R.string.mv_pause) { t.paused = !t.paused; if (t.paused) t.engine.pause() else t.engine.resume() }
+            items += e(if (t.paused || t.off) R.string.mv_play else R.string.mv_pause) {
+                // given up after its attempts: played again from the start
+                if (t.off) { t.channel?.let { c -> play(t, c) }; return@e }
+                t.paused = !t.paused; if (t.paused) t.engine.pause() else t.engine.resume()
+            }
             items += e(if (big === t) R.string.mv_reduce else R.string.mv_enlarge) { big = if (big === t) null else t; refresh() }
             items += e(R.string.mv_fullscreen) { toFullScreen() }
             items += e(R.string.mv_remove) { remove(focus) }
@@ -242,25 +364,30 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
 
     /** The channel list of the player, laid over the screens: OK takes the channel for a new screen or for [into]. */
     private fun pickChannel(into: Tile?) {
-        list.pick = { c -> closePicker(); if (into != null && into in tiles) { play(into, c); refresh() } else add(c) }
+        list.pick = { c -> closePicker(); gate(c) { if (into != null && into in tiles) { play(into, c); refresh() } else add(c) } }
         list.pickKey = (into ?: tiles.getOrNull(focus))?.channel?.key
         list.preview = false
         list.open(false)
     }
 
+    /** the PIN of a locked channel, unless one of the screens shows it already */
+    private fun gate(c: Channel, go: () -> Unit) { if (tiles.any { c.same(it.channel) }) go() else act.watchGate(c, go) }
+
     private fun closePicker() { list.close(); list.pick = null; root.requestFocus() }
 
     private fun searchAndAdd() {
         val s = SearchScreen(act)
-        (s as? TvSearchScreen)?.pickChannel = { c -> add(c) }
+        (s as? TvSearchScreen)?.pickChannel = { c -> gate(c) { add(c) } }
         act.push(s)
     }
 
     /** Full screen on the focused channel (Back twice, "Full screen"). */
     private fun toFullScreen() {
-        val c = tiles.getOrNull(focus)?.channel
-        act.pop()
-        if (c != null) { act.playChannel(c, null); act.push(act.player()) }
+        val c = tiles.getOrNull(focus)?.channel ?: run { act.pop(); return }
+        // the player takes this screen's place (its streams end with it): the guide underneath does not show, nor start
+        // its own channel, in between. The PIN of a locked channel was given when it came here
+        act.replace(act.player())
+        act.play(Playing(Playing.LIVE, c.name, Repo.liveUrl(c), channel = c).also { it.admitted = true })
     }
 
     private fun move(dx: Int, dy: Int) {
@@ -302,13 +429,17 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         return true
     }
 
-    override fun onShow() { if (menu.isOpen) menu.focus() else if (!list.isOpen) root.requestFocus() }
+    override fun onShow() { resume(); if (menu.isOpen) menu.focus() else if (!list.isOpen) root.requestFocus() }
     override fun onDestroy() {
         dead = true
-        list.close(); tiles.forEach { it.engine.release(); Link.release(it.id); Repo.playing(it.id, null, null) }; tiles.clear()
+        list.close(); tiles.forEach { drop(it) }; tiles.clear()
         // a screen still waiting for its place
         for (n in 0 until nextTile) Link.release("mv:$n")
     }
 
-    companion object { private const val MAX = 9 }
+    companion object {
+        private const val MAX = 9
+        /** a screen that played this long without a break is well (as Playback's own) */
+        private const val WELL_MS = 20_000L
+    }
 }

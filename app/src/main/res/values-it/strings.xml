@@ -410,6 +410,9 @@
     <string name="rec_running">In registrazione</string>
     <string name="rec_done">Completata</string>
     <string name="rec_failed">Non riuscita</string>
+    <string name="rec_partial">Incompleta</string>
+    <string name="rec_no_space">Spazio di archiviazione insufficiente per registrare</string>
+    <string name="rec_overlap">Questa registrazione si sovrappone ad altre e l\'account non consente così tanti flussi contemporaneamente: alcune potrebbero non riuscire</string>
     <string name="rec_stop">Ferma la registrazione</string>
     <string name="v_no_recordings">Nessuna registrazione</string>
     <string name="v_recordings">Registrazioni</string>

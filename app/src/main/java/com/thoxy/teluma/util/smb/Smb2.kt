@@ -86,16 +86,17 @@ object Smb2 {
     fun parseDirectory(buf: ByteArray, off: Int, len: Int): List<RemoteEntry> {
         val out = ArrayList<RemoteEntry>()
         var p = off
-        val end = off + len
+        // the numbers are the server's: nothing outside the answer is read, and it only goes forward
+        val end = minOf(off.toLong() + len, buf.size.toLong()).toInt()
         while (p + 64 <= end) {
             val next = le32(buf, p)
             val nameLen = le32(buf, p + 60)
-            if (p + 64 + nameLen > end) break
+            if (nameLen < 0 || nameLen > end - p - 64) break
             val name = String(buf, p + 64, nameLen, Charsets.UTF_16LE)
             val attrs = le32(buf, p + 56)
             if (name != "." && name != "..")
                 out += RemoteEntry(name, attrs and ATTR_DIRECTORY != 0, le64(buf, p + 40), toMillis(le64(buf, p + 24)))
-            if (next == 0) break
+            if (next < 64 || next > end - p) break
             p += next
         }
         return out

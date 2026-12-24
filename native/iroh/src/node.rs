@@ -5,10 +5,10 @@
 //! non-blocking (it queues), so the JNI layer never waits on the network.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fmt::Write as _,
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU64, AtomicUsize, Ordering},
         Arc, Mutex,
     },
     time::Duration,
@@ -43,10 +43,21 @@ const DUP_GRACE: Duration = Duration::from_secs(3);
 /// peer that dials while an older link is up has lost that one (it restarted, changed network...):
 /// its new connection is kept, whatever the ids, else we would keep writing on a dead link.
 const SIMULTANEOUS: Duration = Duration::from_secs(3);
+/// Anyone who learns this endpoint's id may open a link: what those the app did not name
+/// ([`Node::connect`], [`Node::add_addr`]) may use is bounded. Links at once, theirs together:
+pub const MAX_STRANGERS: usize = 32;
+/// the largest frame of theirs (a status, a playlist's part: far under it),
+pub const STRANGER_FRAME: usize = 256 * 1024;
+/// and the time a new link has to say its first byte.
+const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
+/// Messages waiting for the app, in bytes: past it the links are not read (each sender is slowed by
+/// QUIC's own flow control) and datagrams are dropped.
+const MAX_QUEUED: usize = 4 << 20;
 /// Close codes.
 const CLOSE_BYE: u32 = 0;
 const CLOSE_DUP: u32 = 2;
 const CLOSE_PROTO: u32 = 3;
+const CLOSE_BUSY: u32 = 4;
 
 /// Which relays the endpoint uses.
 #[derive(Clone, Debug)]
@@ -75,11 +86,14 @@ pub struct Options {
     pub mdns: bool,
     /// Bind on 127.0.0.1 only (tests).
     pub localhost: bool,
+    /// Bytes of the messages told and not read yet ([`Event::cost`]): whoever reads the events takes
+    /// them off (`EventStream` does).
+    pub queued: Arc<AtomicUsize>,
 }
 
 impl Options {
     pub fn new(secret: [u8; 32]) -> Self {
-        Self { secret, relays: Relays::Default, n0_dns: true, dht: true, dht_ip: false, mdns: true, localhost: false }
+        Self { secret, relays: Relays::Default, n0_dns: true, dht: true, dht_ip: false, mdns: true, localhost: false, queued: Arc::default() }
     }
 
     /// Bit flags from the JNI side; see `Iroh.kt` (`F_*`).
@@ -99,6 +113,7 @@ impl Options {
             dht_ip: flags & F_DHT_IP != 0,
             mdns: flags & F_MDNS != 0,
             localhost: flags & F_LOCALHOST != 0,
+            queued: Arc::default(),
         }
     }
 }
@@ -140,6 +155,17 @@ pub enum Event {
     Error { what: String },
 }
 
+impl Event {
+    /// What it counts for in [`Options::queued`]: a message's bytes, and a little for itself (empty
+    /// ones pile up too); nothing for the others.
+    pub fn cost(&self) -> usize {
+        match self {
+            Event::Message { data, .. } => data.len() + 64,
+            _ => 0,
+        }
+    }
+}
+
 /// Where events go: a std channel, so the events thread can wait with a timeout and stop on its own.
 pub type Events = std::sync::mpsc::Sender<Event>;
 
@@ -168,6 +194,20 @@ struct Shared {
     gen: AtomicU64,
     /// addresses the app learnt another way (LAN, a QR code, a message): used by every dial, gossip's too
     memory: MemoryLookup,
+    /// the endpoints the app named: not held to what strangers may use
+    known: Mutex<HashSet<EndpointId>>,
+    /// strangers' connections that have not said their first byte yet
+    waiting: AtomicUsize,
+    queued: Arc<AtomicUsize>,
+}
+
+/// One of [`Shared::waiting`], until it is dropped.
+struct Waiting(Arc<Shared>);
+
+impl Drop for Waiting {
+    fn drop(&mut self) {
+        self.0.waiting.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 enum TopicHandle {
@@ -200,13 +240,36 @@ impl std::fmt::Debug for Handler {
 
 impl ProtocolHandler for Handler {
     async fn accept(&self, conn: Connection) -> Result<(), AcceptError> {
-        let (send, mut recv) = conn.accept_bi().await?;
-        let mut hello = [0u8; 1];
-        if recv.read_exact(&mut hello).await.is_err() || hello[0] != STREAM_HELLO {
+        let s = &self.0;
+        let peer = conn.remote_id();
+        // counted until it is registered (then its link is)
+        let _waiting = if s.is_known(&peer) {
+            None
+        } else {
+            let here = s.waiting.fetch_add(1, Ordering::AcqRel) + 1;
+            let w = Waiting(s.clone());
+            if here + s.strangers(&peer) > MAX_STRANGERS {
+                conn.close(CLOSE_BUSY.into(), b"busy");
+                return Ok(());
+            }
+            Some(w)
+        };
+        let hello = tokio::time::timeout(HELLO_TIMEOUT, async {
+            let (send, mut recv) = conn.accept_bi().await?;
+            let mut hello = [0u8; 1];
+            let ok = recv.read_exact(&mut hello).await.is_ok() && hello[0] == STREAM_HELLO;
+            Ok::<_, AcceptError>(ok.then_some((send, recv)))
+        })
+        .await;
+        let streams = match hello {
+            Ok(r) => r?,
+            Err(_) => None,
+        };
+        let Some((send, recv)) = streams else {
             conn.close(CLOSE_PROTO.into(), b"protocol");
             return Ok(());
-        }
-        self.0.register(conn, send, recv, false);
+        };
+        s.register(conn, send, recv, false);
         Ok(())
     }
 }
@@ -325,6 +388,9 @@ impl Node {
             queues: Mutex::new(HashMap::new()),
             gen: AtomicU64::new(1),
             memory,
+            known: Mutex::new(HashSet::new()),
+            waiting: AtomicUsize::new(0),
+            queued: opts.queued.clone(),
         });
         let gossip = Gossip::builder().spawn(ep.clone());
         let router = Router::builder(ep.clone())
@@ -403,8 +469,10 @@ impl Node {
         self.shared.queue(addr.id, Out::Dial(addr));
     }
 
-    /// Remembers addresses of a peer learnt another way, without dialing it.
+    /// Remembers addresses of a peer learnt another way (or its bare id: one the app knows), without
+    /// dialing it.
     pub fn add_addr(&self, addr: EndpointAddr) {
+        self.shared.known.lock().unwrap().insert(addr.id);
         if !addr.is_empty() {
             self.shared.memory.add_endpoint_info(addr);
         }
@@ -577,7 +645,23 @@ fn forward(ev: &Events, topic: &str, e: iroh_gossip::Event) -> bool {
 
 impl Shared {
     fn emit(&self, e: Event) {
+        self.queued.fetch_add(e.cost(), Ordering::AcqRel);
         let _ = self.events.send(e);
+    }
+
+    /// Too much waits for the app: nothing more is taken from the links.
+    fn full(&self) -> bool {
+        self.queued.load(Ordering::Acquire) > MAX_QUEUED
+    }
+
+    fn is_known(&self, peer: &EndpointId) -> bool {
+        self.known.lock().unwrap().contains(peer)
+    }
+
+    /// Links up to endpoints the app did not name, `except` left out (a new link takes its old one's place).
+    fn strangers(&self, except: &EndpointId) -> usize {
+        let known = self.known.lock().unwrap();
+        self.links.lock().unwrap().keys().filter(|p| *p != except && !known.contains(*p)).count()
     }
 
     fn queue(self: &Arc<Self>, peer: EndpointId, out: Out) {
@@ -674,8 +758,12 @@ impl Shared {
                 if recv.read_exact(&mut len).await.is_err() {
                     break;
                 }
+                while s.full() {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
                 let n = u32::from_be_bytes(len) as usize;
-                if n > MAX_FRAME {
+                let most = if s.is_known(&peer) { MAX_FRAME } else { STRANGER_FRAME };
+                if n > most {
                     conn.close(CLOSE_PROTO.into(), b"frame too large");
                     break;
                 }
@@ -692,6 +780,9 @@ impl Shared {
         let pp = p.clone();
         tokio::spawn(async move {
             while let Ok(d) = conn.read_datagram().await {
+                if s.full() {
+                    continue;
+                }
                 s.emit(Event::Message { peer: pp.clone(), data: d.to_vec(), reliable: false });
             }
         });

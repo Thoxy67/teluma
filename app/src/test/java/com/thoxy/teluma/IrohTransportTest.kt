@@ -35,6 +35,9 @@ class IrohTransportTest {
             calls += "send ${peer.take(4)} ${if (reliable) "stream" else "datagram"} ${data.size} #$token"; return accept
         }
         override fun connect(addr: String): Boolean { calls += "connect ${addr.take(4)}"; return true }
+        /** the addresses it was told are of the group (kept apart from [calls]: nothing is dialed) */
+        val known = ArrayList<String>()
+        override fun know(addr: String): Boolean { known += addr; return true }
         override fun disconnect(peer: String): Boolean { calls += "disconnect ${peer.take(4)}"; return true }
         override fun joinRoom(secret: ByteArray): ByteArray? { calls += "room"; return ByteArray(32) }
         override fun leave(topic: ByteArray): Boolean { calls += "leave"; return true }
@@ -80,6 +83,8 @@ class IrohTransportTest {
         assertEquals(listOf("connect aaaa"), node.calls)
         // not again before its time (15 s, then longer)
         t.learn(p, A, null); assertEquals(1, node.calls.size)
+        // the endpoint is told once that this one is of the group (LINK-8: strangers are held to less)
+        assertEquals(listOf("$A relay:https://r/"), node.known)
         clock += 15_000; t.nudge(p); assertEquals(2, node.calls.size)
         clock += 15_000; t.nudge(p); assertEquals(2, node.calls.size)
         clock += 15_000; t.nudge(p); assertEquals(3, node.calls.size)

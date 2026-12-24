@@ -57,7 +57,8 @@ object Leagues {
             notWords = listOf("darts", "indian premier league", "ipl", "russian premier league", "ukrainian premier league", "egyptian",
                 "netball", "snooker", "hockey", "kazakhstan", "bangladesh", "lebanese", "nigeria", "nigerian", "premier league of")),
         soccer("esp.1", "LaLiga", setOf("ES"), "laliga", "la liga", "liga espagnole", "чемпионат испании", "ла лига"),
-        League("soccer/ita.1", "Serie A", SportDetect.FOOTBALL, listOf("serie a", "calcio", "чемпионат италии"), defaultIn = setOf("IT"),
+        League("soccer/ita.1", "Serie A", SportDetect.FOOTBALL, listOf("serie a", "чемпионат италии"), defaultIn = setOf("IT"),
+            matchOnly = listOf("calcio"),
             notWords = listOf("brasileirao", "brasileiro", "brasil", "brazil", "femminile", "serie a1", "serie a2")),
         League("soccer/ger.1", "Bundesliga", SportDetect.FOOTBALL, listOf("bundesliga", "чемпионат германии", "бундеслига"), defaultIn = setOf("DE", "AT", "CH"),
             notWords = listOf("2 bundesliga", "admiral bundesliga", "osterreich", "austria", "frauen", "handball", "basketball", "hockey")),
@@ -143,6 +144,16 @@ object Leagues {
     private val BY_FIRST: Map<String, IntArray> = HashMap<String, MutableSet<Int>>().apply {
         for ((k, l) in ALL.withIndex()) for (w in l.folded) w.trim().substringBefore(' ').takeIf { it.isNotEmpty() }?.let { getOrPut(it) { LinkedHashSet() } += k }
     }.mapValues { it.value.toIntArray() }
+
+    /**
+     * Where a club followed from a game of [leagueId] plays: its country's competitions and Europe's. All those of its
+     * [family] when that game does not tell its country (a Champions League one, a team typed in the settings).
+     */
+    fun of(family: String, leagueId: String): List<League> {
+        val all = withScores.filter { family(it.id) == family }
+        val country = leagueId.substringAfter("soccer/", "").substringBefore('.').takeIf { it.length == 3 } ?: return all
+        return all.filter { it.id.startsWith("soccer/$country.") || it.id.startsWith("soccer/uefa.") }
+    }
 
     /** What a followed team is keyed on: ESPN keeps a club's id in every football competition, so "soccer" covers them all. */
     fun family(leagueId: String): String = leagueId.substringBefore('/').let { if (it == "soccer" || it == "rugby") it else leagueId }

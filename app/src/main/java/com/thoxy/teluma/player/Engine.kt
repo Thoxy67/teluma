@@ -109,6 +109,17 @@ interface Engine {
         get() = false
         set(@Suppress("UNUSED_PARAMETER") v) {}
     /**
+     * What plays next is live TV: it has no end, whatever length its server gives (some make one up, and the end of
+     * the stream is then looked for instead of its start).
+     */
+    var live: Boolean
+        get() = false
+        set(@Suppress("UNUSED_PARAMETER") v) {}
+    /** how long no picture has come while the stream plays and its pictures are on screen (ms); 0: all is well, or not known */
+    val frozenMs: Long get() = 0
+    /** stream read ahead of what plays (ms), 0 when not known */
+    val aheadMs: Long get() = 0
+    /**
      * A new video surface for the next stream when the current one has shown a picture (another film, live TV left
      * for a film): no last picture of the previous stream goes back on screen, and its HDR mode with it. Returns true
      * when [view] changed (to be put on screen in place of the old one).

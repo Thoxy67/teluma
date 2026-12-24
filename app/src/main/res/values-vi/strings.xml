@@ -408,6 +408,9 @@
     <string name="rec_running">Đang ghi</string>
     <string name="rec_done">Xong</string>
     <string name="rec_failed">Thất bại</string>
+    <string name="rec_partial">Chưa đầy đủ</string>
+    <string name="rec_no_space">Không đủ dung lượng lưu trữ để ghi</string>
+    <string name="rec_overlap">Bản ghi này trùng giờ với bản ghi khác và tài khoản không cho phép nhiều luồng cùng lúc như vậy: một số có thể thất bại</string>
     <string name="rec_stop">Dừng ghi</string>
     <string name="v_no_recordings">Không có bản ghi</string>
     <string name="v_recordings">Bản ghi</string>

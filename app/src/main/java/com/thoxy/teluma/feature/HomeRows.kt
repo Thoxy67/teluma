@@ -42,11 +42,12 @@ object HomeRows {
     /** What a home screen entry opens: a channel of a playlist, or a film / episode by its resume key. */
     sealed class Target {
         data class Live(val pl: Long, val key: String) : Target()
-        data class Vod(val key: String) : Target()
+        /** [pl]: its playlist, 0 in the links written before it was kept in them */
+        data class Vod(val key: String, val pl: Long = 0) : Target()
     }
 
     fun channelLink(pl: Long, key: String) = "$SCHEME://channel?p=$pl&k=" + URLEncoder.encode(key, "UTF-8")
-    fun vodLink(key: String) = "$SCHEME://vod?k=" + URLEncoder.encode(key, "UTF-8")
+    fun vodLink(key: String, pl: Long = 0) = "$SCHEME://vod?" + (if (pl > 0) "p=$pl&" else "") + "k=" + URLEncoder.encode(key, "UTF-8")
 
     /** The entry a link names; null for anything else. */
     fun parse(link: String?): Target? {
@@ -58,7 +59,7 @@ object HomeRows {
         val key = q["k"]?.takeIf { it.isNotEmpty() } ?: return null
         return when (u.host) {
             "channel" -> Target.Live(q["p"]?.toLongOrNull() ?: return null, key)
-            "vod" -> Target.Vod(key)
+            "vod" -> Target.Vod(key, q["p"]?.toLongOrNull() ?: 0)
             else -> null
         }
     }
@@ -195,10 +196,11 @@ object HomeRows {
     /** Films and episodes left half-way, newest first, in the system's "Play next" row (replaced as a whole). */
     @Synchronized
     private fun watchNext(ctx: Context, pls: List<Long>) {
-        val list = pls.flatMap { App.db.continueWatching(it) }
+        // the latest of all the playlists together, not one playlist's after another's
+        val list = App.db.continueWatching(pls)
             .filter { (it.key.startsWith("v:") || it.key.startsWith("e:")) && it.resumable }
-            .distinctBy { it.key }.take(WATCH_NEXT_MAX)
-        val sig = list.map { "${it.key}/${it.pos / 60_000}" }
+            .take(WATCH_NEXT_MAX)
+        val sig = list.map { "${it.pl}/${it.key}/${it.pos / 60_000}" }
         if (last["watch_next"] == sig) return
         val r = ctx.contentResolver
         r.query(TvContract.WatchNextPrograms.CONTENT_URI, arrayOf(TvContract.WatchNextPrograms._ID), null, null, null)?.use { c ->
@@ -220,8 +222,8 @@ object HomeRows {
                 if (p.dur > 0) put(TvContract.WatchNextPrograms.COLUMN_DURATION_MILLIS, p.dur.toInt())
                 // the order of Teluma's own list (the database gives no time here)
                 put(TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, now - i * 1000L)
-                put(TvContract.WatchNextPrograms.COLUMN_INTENT_URI, appLink(ctx, vodLink(p.key)))
-                put(TvContract.WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID, p.key)
+                put(TvContract.WatchNextPrograms.COLUMN_INTENT_URI, appLink(ctx, vodLink(p.key, p.pl)))
+                put(TvContract.WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID, "${p.pl}/${p.key}")
             })
         }
         last["watch_next"] = sig

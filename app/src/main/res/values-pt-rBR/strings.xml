@@ -410,6 +410,9 @@
     <string name="rec_running">Gravando</string>
     <string name="rec_done">Concluída</string>
     <string name="rec_failed">Falhou</string>
+    <string name="rec_partial">Incompleta</string>
+    <string name="rec_no_space">Espaço de armazenamento insuficiente para gravar</string>
+    <string name="rec_overlap">Esta gravação coincide com outras e a conta não permite tantas transmissões ao mesmo tempo: algumas podem falhar</string>
     <string name="rec_stop">Encerrar gravação</string>
     <string name="v_no_recordings">Sem gravações</string>
     <string name="v_recordings">Gravações</string>

@@ -25,6 +25,9 @@ import java.util.concurrent.atomic.AtomicReference
 class LinkReachTest {
     /** A tiny Nostr relay: [mute] takes the socket and never answers (as relay.primal.net did). */
     private class Relay(val mute: Boolean) {
+        /** false: it refuses the statuses to keep (kind 30078), as many relays do; how many it was given */
+        @Volatile var keeps = true
+        val asked = java.util.concurrent.atomic.AtomicInteger()
         val server = ServerSocket(0)
         val subs = CopyOnWriteArrayList<Pair<OutputStream, String>>()
         val url get() = "ws://127.0.0.1:${server.localPort}"
@@ -52,6 +55,11 @@ class LinkReachTest {
                     "REQ" -> subs += out to (a[1] as String)
                     "EVENT" -> {
                         val e = a[1] as Map<*, *>
+                        if ((e["kind"] as Number).toInt() == Nostr.KEPT && !keeps) {
+                            asked.incrementAndGet()
+                            synchronized(this) { send(out, Json.write(listOf("OK", e["id"], false, "blocked: kind")).toString()) }
+                            continue
+                        }
                         synchronized(this) { send(out, Json.write(listOf("OK", e["id"], true, "")).toString()) }
                         for ((o, sub) in subs) synchronized(this) { send(o, Json.write(listOf("EVENT", sub, e)).toString()) }
                     }
@@ -118,6 +126,25 @@ class LinkReachTest {
         assertEquals(2, n.healthy)
         assertTrue(n.up)
         assertTrue(n.quorumAt != 0L)
+    }
+
+    /** LINK-11: a relay that keeps nothing still carries the live messages: it stays a working one. */
+    @Test fun aRelayThatRefusesToKeepStillCounts() {
+        val n = nostr(false)
+        relays[0].keeps = false
+        waitOpen(n, 1)
+        assertEquals(true, sendAndWait(n))
+        n.keep("dev", LinkCrypto.seal(ByteArray(32) { 1 }, "{}"), 120)
+        val end = System.currentTimeMillis() + 5_000
+        while (relays[0].asked.get() == 0 && System.currentTimeMillis() < end) Thread.sleep(20)
+        assertEquals(1, relays[0].asked.get())
+        Thread.sleep(200)
+        assertTrue(n.up)
+        assertEquals(true, sendAndWait(n))
+        // and it is not asked again at each status
+        n.keep("dev", LinkCrypto.seal(ByteArray(32) { 1 }, "{}"), 120)
+        assertEquals(true, sendAndWait(n))
+        assertEquals(1, relays[0].asked.get())
     }
 
     @Test fun anotherDeviceHearsWhatASharedRelayCarries() {

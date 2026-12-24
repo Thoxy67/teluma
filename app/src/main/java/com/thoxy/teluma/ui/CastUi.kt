@@ -54,7 +54,7 @@ internal fun MainActivity.castReceive(peer: Link.Peer, item: Map<*, *>, pos: Lon
                         val vod = item["k"] == "mv" || item["k"] == "ep"
                         val title = (item["title"] as? String).orEmpty()
                         play(Playing(if (vod) Playing.VOD else Playing.LIVE, title, url, channel = if (vod) null else Repo.channel(c), via = peer.name,
-                            startMs = if (vod) maxOf(at, pos) else 0))
+                            startMs = if (vod) maxOf(at, pos) else 0, pl = if (vod) playlistOfAccount(a) else null, relayKey = if (vod) c else null))
                         toPlayer(); reply("relay")
                     }
                 }
@@ -87,15 +87,19 @@ fun MainActivity.watchFromDevice() {
     SidePanel(this, getString(R.string.watch_device), items).show()
 }
 
-/** [h], what [peer] plays, here through its relay (a film where it is in it). */
-fun MainActivity.watchThrough(peer: Link.Peer, h: com.thoxy.teluma.feature.link.Slots.Hold) {
+/** [h], what [peer] plays, here through its relay (a film where it is in it), once its Relay right is given (asked there if need be). */
+fun MainActivity.watchThrough(peer: Link.Peer, h: com.thoxy.teluma.feature.link.Slots.Hold) =
+    needRight(peer, com.thoxy.teluma.feature.link.Right.RELAY) { watchAllowed(peer, h) }
+
+private fun MainActivity.watchAllowed(peer: Link.Peer, h: com.thoxy.teluma.feature.link.Slots.Hold) {
     val ch = h.ch ?: return
     val wait = progress(getString(R.string.link_pl_waiting, peer.name))
     Link.askRelayAt(peer, h.acct, ch) { url, at ->
         wait.dismiss()
         if (url == null) { toast(getString(R.string.link_relay_failed, peer.name)); return@askRelayAt }
         val local = if (h.vod) null else Repo.channel(ch)
-        play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = local, via = peer.name, startMs = if (h.vod) at else 0))
+        play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = local, via = peer.name, startMs = if (h.vod) at else 0,
+            pl = if (h.vod) playlistOfAccount(h.acct) else null, relayKey = if (h.vod) ch else null))
         toPlayer()
     }
 }
@@ -149,7 +153,7 @@ internal fun MainActivity.remoteRedirect(p: Playing): Boolean {
     }
     // a channel or a film picked while this device watches through another's relay
     val cur = playing ?: return false
-    if (cur.via == null || p.via != null || (p.kind != Playing.LIVE && p.kind != Playing.VOD)) return false
+    if (cur.via == null || (p.kind != Playing.LIVE && p.kind != Playing.VOD)) return false
     val host = Link.relayPeer(cur.url) ?: return false
     val item = Party.itemOf(p)?.plus("zap" to true) ?: return false
     Link.cast(host, item, startOf(p)) { how ->

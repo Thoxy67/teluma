@@ -84,6 +84,8 @@ class Channel(
     /** minutes added to the programme times (channel options, else group options) */
     @JvmField var epgOffset = 0
     val hasCatchup get() = catchupDays > 0 && catchup != null
+    /** the same channel of the same playlist, whichever read of the lists each comes from ([key] alone may be in two playlists) */
+    fun same(o: Channel?) = o != null && (o === this || o.key == key && o.pl == pl)
 }
 
 class Program(@JvmField val start: Long, @JvmField val stop: Long, @JvmField val title: String) {
@@ -168,7 +170,9 @@ class VodInfo(val plot: String?, val genre: String?, val cast: String?, val dire
 
 class SeriesInfo(val info: VodInfo, val seasons: Map<Int, List<Episode>>)
 
-class Progress(val key: String, val pos: Long, val dur: Long, val title: String, val img: String?, val url: String) {
+class Progress(val key: String, val pos: Long, val dur: Long, val title: String, val img: String?, val url: String,
+               /** the playlist it is kept under (0: not read from the database) */
+               val pl: Long = 0) {
     /** less than 3 minutes left: seen (the reference then offers the next episode, and no "Resume") */
     val watched get() = dur > 0 && dur - pos < 180_000
     /** "Resume" is offered: past the first 40 seconds and not seen */

@@ -58,10 +58,14 @@ internal class RelaySession(override val token: String, val channelKey: String, 
             ring = ByteArray(RING)
             firstConn = c; firstBytes = head.copyOf(n)
             reading = true
-            Thread({ try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}; readTs() }, "relay-ts").apply { isDaemon = true }.start()
+            // (whatever stops the reader, the relay ends and the provider's connection is said closed)
+            linkThread("relay-ts", failed = { Http.close(upConn); endTs(false) }) {
+                try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_MORE_FAVORABLE) } catch (_: Throwable) {}
+                readTs()
+            }.start()
         }
         true
-    } catch (e: Throwable) { LinkLog.i { "relay open failed $e" }; false }
+    } catch (e: Throwable) { LinkLog.i { "relay open failed $e" }; reading = false; Http.close(firstConn); false }
 
     override fun close() {
         LinkLog.i { "relay close" }
@@ -77,7 +81,7 @@ internal class RelaySession(override val token: String, val channelKey: String, 
         // the reader may be blocked in a read of a stalled provider (up to its 20 s timeout): its connection is cut
         // now, off this thread, so that the provider's place is really free when the next stream opens
         val c = upConn
-        if (c != null) Thread({ Http.close(c) }, "relay-cut").apply { isDaemon = true }.start()
+        if (c != null) linkThread("relay-cut") { Http.close(c) }.start()
     }
 
     /** the provider's connection the reader reads, while it does ([close] cuts it) */
@@ -176,6 +180,11 @@ internal class RelaySession(override val token: String, val channelKey: String, 
             }
         }
         Http.close(conn)
+        endTs(idle)
+    }
+
+    /** the reader is over, its connection closed */
+    private fun endTs(idle: Boolean) {
         ended = true
         // given up or left idle: the relay is over (the player goes back to the provider, the viewers are told)
         val asked = synchronized(this) { closed.also { closed = true; reading = false } }
@@ -274,8 +283,10 @@ internal class RelaySession(override val token: String, val channelKey: String, 
     private val playlistUris = HashMap<Int, String>()
     private val uriIds = HashMap<String, Int>()
     private var nextUri = 0
-    /** playlist address -> (fetched at, body) */
-    private val playlists = HashMap<String, Pair<Long, ByteArray>>()
+    /** playlist address -> (fetched at, body): the last ones used (a provider may name its playlists anew at each reload) */
+    private val playlists = object : LinkedHashMap<String, Pair<Long, ByteArray>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, ByteArray>>?) = size > 16
+    }
     private val segments = object : LinkedHashMap<String, ByteArray>(16, 0.75f, true) {}
     private var segBytes = 0L
     private val loading = HashMap<String, Object>()
@@ -500,7 +511,8 @@ object RelayHub {
         opening[ch] = waiters
         // the player's own connection first let go: the relay's takes its place, never beside it
         player?.halt()
-        App.io.execute {
+        // (a thread of its own: [App.io] may be busy with a sync for longer than the devices wait)
+        linkThread("relay-open", failed = { App.main.post { opening.remove(ch)?.forEach { it(null) }; if (up === u) player?.reopen() } }) {
             val token = LinkCrypto.hex(LinkCrypto.randomBytes(12))
             // a film or an episode: a file read by ranges (an HLS one is relayed as playlists and segments, like a channel)
             val s: Relayed = if (u.vod && !u.url.substringBefore('?').endsWith(".m3u8", true)) FileRelay(token, u.url, u.headers)
@@ -515,7 +527,7 @@ object RelayHub {
                 // this device's player: through the relay now, one connection for all (or straight again, the relay failed)
                 if (up === u) player?.reopen()
             }
-        }
+        }.start()
     }
 
     fun serve(token: String, rest: String, out: java.io.OutputStream, head: Boolean, range: String? = null) {

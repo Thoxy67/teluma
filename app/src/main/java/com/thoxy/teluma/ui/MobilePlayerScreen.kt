@@ -200,7 +200,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66000000) }, null)
         isClickable = true
         layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)).apply { setMargins(dp(14), 0, dp(14), 0) }
-        setOnClickListener { click(); restartHide() }
+        setOnClickListener { Haptics.tap(this); click(); restartHide() }
     }
 
     private fun buildControls() {
@@ -250,10 +250,10 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 val (_, dur) = timeline()
-                if (dur > 0) { seekTarget = dur * v / 1000; posText.text = Time.clock(seekTarget) }
+                if (dur > 0) { seekTarget = dur * v / 1000; posText.text = Time.clock(seekTarget); seekSteps.move(s, v / 1000f) }
             }
-            override fun onStartTrackingTouch(s: SeekBar) { dragging = true; root.removeCallbacks(hideRun) }
-            override fun onStopTrackingTouch(s: SeekBar) { dragging = false; seekApply.run(); restartHide() }
+            override fun onStartTrackingTouch(s: SeekBar) { dragging = true; seekSteps.start(s.progress / 1000f); root.removeCallbacks(hideRun) }
+            override fun onStopTrackingTouch(s: SeekBar) { dragging = false; Haptics.tap(s); seekApply.run(); restartHide() }
         })
     }
 
@@ -605,6 +605,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private var dragKind = 0
     private var dragStart = 0f
     private var dragValue = 0f
+    private var dragSteps = HapticSteps(20)
+    private val seekSteps = HapticSteps(50)
 
     private val gestures = GestureDetector(act, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean { dragKind = 0; return true }
@@ -613,6 +615,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             showControls(!ctrl.isShown); return true
         }
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            Haptics.tap(hole)
             val third = hole.width / 3f
             when {
                 e.x < third -> prev()
@@ -629,10 +632,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                     dragKind = if (s.x < hole.width / 2f) 1 else 2
                     dragStart = e2.y
                     dragValue = if (dragKind == 1) brightness() else audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-                } else if (abs(ddx) > dp(48) && abs(ddx) > abs(ddy) * 2f && playing?.channel != null && isLive) dragKind = 3
+                    // the volume is felt at each of its own steps
+                    dragSteps = HapticSteps(if (dragKind == 1) 20 else audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceIn(1, 50)).apply { start(dragValue) }
+                    Haptics.gesture(hole)
+                } else if (abs(ddx) > dp(48) && abs(ddx) > abs(ddy) * 2f && playing?.channel != null && isLive) { dragKind = 3; Haptics.gesture(hole) }
             }
             if (dragKind == 1 || dragKind == 2) {
                 val v = (dragValue + (dragStart - e2.y) / (hole.height * 0.8f)).coerceIn(0f, 1f)
+                dragSteps.move(hole, v)
                 if (dragKind == 1) setBrightness(v)
                 else {
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
@@ -684,7 +691,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         items += MenuItem(act.getString(R.string.km_a_video_tracks), act.video.let { v -> if (v.videoW > 0) "${v.videoW} × ${v.videoH}" else null }, icon = R.drawable.ic_videocam) { trackSheet(Engine.TRACK_VIDEO) }
         items += MenuItem(act.getString(R.string.km_a_display), act.resources.getStringArray(R.array.display_modes)[PlayerScreen.DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], icon = R.drawable.ic_aspect) { displaySheet() }
         items += MenuItem(act.getString(R.string.km_a_audio_offset), act.getString(R.string.ms, audioDelay), icon = R.drawable.ic_offset) { delaySheet() }
-        if (p.kind != Playing.LIVE) items += MenuItem(act.getString(R.string.m_speed), speedLabel(speed), icon = R.drawable.ic_speed) { speedSheet() }
+        // (in a watch party everyone plays at the normal speed)
+        if (p.kind != Playing.LIVE && !com.thoxy.teluma.feature.link.Party.active) items += MenuItem(act.getString(R.string.m_speed), speedLabel(speed), icon = R.drawable.ic_speed) { speedSheet() }
         items += MenuItem(act.getString(R.string.km_a_sleep), sleepLabel(), icon = if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer) { sleepSheet() }
         if (act.canPip) items += MenuItem(act.getString(R.string.km_a_pip), icon = R.drawable.ic_pip) { act.enterPip() }
         // Teluma addition: the sound goes on when the app leaves the screen (Settings > General)
@@ -751,7 +759,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private var audioDelay = 0
     private var settingsFor: String? = null
 
-    /** the audio offset kept for this channel (or all) and the speed go to the engine when a stream starts */
+    /** the audio offset kept for this channel (or all) goes to the engine when a stream starts (the speed: Playback) */
     private fun applyChannelSettings() {
         val p = playing ?: return
         val k = p.url + "@" + System.identityHashCode(act.engine)
@@ -759,7 +767,6 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         settingsFor = k
         audioDelay = App.prefs.i("ao_" + chKey(), App.prefs.i("ao_all", 0))
         act.engine?.setAudioDelay(audioDelay)
-        if (p.kind != Playing.LIVE && speed != 1f) act.engine?.setSpeed(speed)
     }
 
     private fun setDelay(v: Int) { act.engine?.setAudioDelay(v); audioDelay = v; App.prefs.setI("ao_" + chKey(), v) }
@@ -781,7 +788,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
 
     private fun speedSheet() {
         SidePanel(act, act.getString(R.string.m_speed), SPEEDS.map { v ->
-            MenuItem(speedLabel(v), checked = v == speed) { speed = v; act.engine?.setSpeed(v) }
+            MenuItem(speedLabel(v), checked = v == speed) { speed = v; act.refreshRates() }
         }).show()
         showControls(false)
     }
@@ -850,7 +857,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     companion object {
         private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
         /** playback speed of films and replays, kept from one to the next while the app runs */
-        private var speed = 1f
+        private var speed by com.thoxy.teluma.player.Playback.Companion::speed
         private var sleepAt = 0L
         private var sleepMin = 0
         private val sleepRun = Runnable { sleepAt = 0; MainActivity.current?.let { it.stopPlayback(); it.finish() } }

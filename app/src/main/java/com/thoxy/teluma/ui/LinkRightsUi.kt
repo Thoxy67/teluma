@@ -70,7 +70,7 @@ fun MainActivity.rightPrompt(p: LinkRights.Pending) {
         MenuItem(getString(R.string.link_right_once)) { answer(Answer.ONCE) },
         MenuItem(getString(R.string.link_right_always)) { answer(Answer.ALWAYS) },
     )
-    panel = SidePanel(this, Link.askText(p, deviceLabel(p.id)), items, initial = 1).also {
+    panel = SidePanel(this, Link.askText(p, deviceLabel(p.id)), items, initial = 1).decidedHere().also {
         it.onClose = { shown -= p.key }
         it.show()
     }
@@ -102,7 +102,7 @@ fun MainActivity.approvalPrompt(e: LinkRights.Entry) {
         },
         MenuItem(getString(R.string.link_refuse)) { Link.refuseDevice(e.id); refreshPanels() },
     )
-    SidePanel(this, getString(R.string.link_new_device, deviceLabel(e.id)), items, initial = 1).also {
+    SidePanel(this, getString(R.string.link_new_device, deviceLabel(e.id)), items, initial = 1).decidedHere().also {
         it.onClose = { shown -= "new/" + e.id }
         it.show()
     }
@@ -186,7 +186,7 @@ fun MainActivity.rightsPage(id: String) {
         }
         items
     }
-    SidePanel(this, deviceLabel(id), build(), builder = build, page = true).show()
+    SidePanel(this, deviceLabel(id), build(), builder = build, page = true).decidedHere().show()
 }
 
 private fun MainActivity.historyText(h: LinkRights.Event): String {
@@ -219,7 +219,7 @@ private fun MainActivity.adminPage(peer: Link.Peer) {
             }
         }.ifEmpty { listOf(MenuItem(getString(R.string.link_no_devices), enabled = false)) }
     }
-    SidePanel(this, getString(R.string.link_manage_there, peer.name), build(), builder = build, page = true).show()
+    SidePanel(this, getString(R.string.link_manage_there, peer.name), build(), builder = build, page = true).decidedHere().show()
 }
 
 private fun MainActivity.adminDevice(peer: Link.Peer, id: String, name: String) {
@@ -237,7 +237,7 @@ private fun MainActivity.adminDevice(peer: Link.Peer, id: String, name: String) 
             Link.adminSet(peer, id, "revoke") { ok -> toast(getString(if (ok) R.string.link_admin_done else R.string.link_no_answer, peer.name)); refreshPanels() }
         }
     }
-    SidePanel(this, "$name · ${peer.name}", build(), builder = build).show()
+    SidePanel(this, "$name · ${peer.name}", build(), builder = build).decidedHere().show()
 }
 
 /**

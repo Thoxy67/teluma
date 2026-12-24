@@ -14,13 +14,16 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import com.thoxy.teluma.data.Db
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.remote.RemoteFs
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.io.RandomAccessFile
 
 /**
  * Lends the file of a done recording to another player app ("Open in external player"): content://<app>.recordings/<id>,
  * read only, and only for a recording the database knows. A recording on a network storage (net://…) is lent the same
- * way, and this is also how the app's own players read it: a seekable file descriptor whose reads go to the share
+ * way, one in several files (Db.Recording.files) as if it were one, and this is also how the app's own players read it: a seekable file descriptor whose reads go to the share
  * (StorageManager.openProxyFileDescriptor, Android 8), so ExoPlayer and mpv seek in it as in a local file.
  */
 class RecordingProvider : ContentProvider() {
@@ -28,50 +31,79 @@ class RecordingProvider : ContentProvider() {
 
     private fun recordingOf(uri: Uri): Db.Recording {
         val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
-        return App.db.recordings().firstOrNull { it.id == id }?.takeIf { it.file != null } ?: throw FileNotFoundException(uri.toString())
+        return App.db.recordings().firstOrNull { it.id == id }?.takeIf { it.files.isNotEmpty() } ?: throw FileNotFoundException(uri.toString())
     }
 
     private fun fileOf(uri: Uri): File {
-        val path = recordingOf(uri).file!!
+        val path = recordingOf(uri).files.first()
         return File(path).takeIf { it.isFile } ?: throw FileNotFoundException(path)
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw SecurityException("read only")
         val r = recordingOf(uri)
-        if (NetStorage.isNet(r.file!!)) return openNet(r.file)
+        if (r.files.size > 1 || NetStorage.isNet(r.files.first())) return openParts(r.files)
         return ParcelFileDescriptor.open(fileOf(uri), ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    /** a file of a network storage as a seekable descriptor; its own connection, closed with it */
-    private fun openNet(place: String): ParcelFileDescriptor {
-        val s = NetStorage.serverOf(place) ?: throw FileNotFoundException(place)
-        val fs = NetStorage.open(s)
-        val path = NetStorage.pathOf(place)
-        val size = try { fs.stat(path)?.size } catch (e: java.io.IOException) { fs.close(); throw FileNotFoundException(e.message) } ?: run { fs.close(); throw FileNotFoundException(place) }
+    /** a file, here or on a network storage (its own connection, closed with it) */
+    private class Part(place: String) {
+        private val net: RemoteFs?
+        private val path: String
+        private val file: RandomAccessFile?
+        val size: Long
+
+        init {
+            if (NetStorage.isNet(place)) {
+                val fs = NetStorage.open(NetStorage.serverOf(place) ?: throw FileNotFoundException(place))
+                net = fs; file = null
+                path = NetStorage.pathOf(place)
+                size = try { fs.stat(path)?.size } catch (e: IOException) { fs.close(); throw FileNotFoundException(e.message) } ?: run { fs.close(); throw FileNotFoundException(place) }
+            } else {
+                val f = RandomAccessFile(place, "r")
+                net = null; file = f; path = place
+                size = f.length()
+            }
+        }
+
+        fun read(at: Long, b: ByteArray, off: Int, len: Int): Int = net?.read(path, at, b, off, len) ?: file!!.run { seek(at); read(b, off, len) }
+        fun close() { try { net?.close(); file?.close() } catch (_: Throwable) {} }
+    }
+
+    /** [places] one after the other as a seekable descriptor */
+    private fun openParts(places: List<String>): ParcelFileDescriptor {
+        val parts = ArrayList<Part>()
+        try { places.forEach { parts += Part(it) } } catch (e: Exception) { parts.forEach { it.close() }; throw e as? FileNotFoundException ?: FileNotFoundException(e.message) }
+        val size = parts.sumOf { it.size }
         val sm = context!!.getSystemService(StorageManager::class.java)
         return sm.openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, object : ProxyFileDescriptorCallback() {
             override fun onGetSize() = size
             override fun onRead(offset: Long, n: Int, data: ByteArray): Int {
                 var got = 0
                 try {
-                    while (got < n) {
-                        val k = fs.read(path, offset + got, data, got, n - got)
-                        if (k <= 0) break
-                        got += k
+                    var start = 0L
+                    for (p in parts) {
+                        while (got < n && offset + got < start + p.size) {
+                            val at = offset + got - start
+                            val k = p.read(at, data, got, minOf((n - got).toLong(), p.size - at).toInt())
+                            if (k <= 0) return got
+                            got += k
+                        }
+                        start += p.size
                     }
-                } catch (e: java.io.IOException) { if (got == 0) throw ErrnoException("read", OsConstants.EIO) }
+                } catch (e: IOException) { if (got == 0) throw ErrnoException("read", OsConstants.EIO) }
                 return got
             }
-            override fun onRelease() { try { fs.close() } catch (_: Throwable) {} }
+            override fun onRelease() = parts.forEach { it.close() }
         }, handler)
     }
 
-    override fun getType(uri: Uri) = "video/mp2t"
+    override fun getType(uri: Uri) = if (recordingOf(uri).files.first().endsWith(".mp4", true)) "video/mp4" else "video/mp2t"
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor {
         val r = recordingOf(uri)
-        val (name, size) = if (NetStorage.isNet(r.file!!)) NetStorage.nameOf(r.file) to r.size else fileOf(uri).let { it.name to it.length() }
+        val first = r.files.first()
+        val (name, size) = if (r.files.size > 1 || NetStorage.isNet(first)) NetStorage.nameOf(first) to r.size else fileOf(uri).let { it.name to it.length() }
         return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)).apply { addRow(arrayOf<Any>(name, size)) }
     }
 
@@ -80,7 +112,7 @@ class RecordingProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
 
     companion object {
-        /** the thread the network reads of [openNet] run on */
+        /** the thread the network reads of [openParts] run on */
         private val handler by lazy { android.os.Handler(android.os.HandlerThread("rec-net").apply { start() }.looper) }
 
         fun uri(ctx: Context, id: Long): Uri = Uri.parse("content://${ctx.packageName}.recordings/$id")

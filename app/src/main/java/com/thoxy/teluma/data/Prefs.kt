@@ -9,7 +9,11 @@ class Prefs(ctx: Context) {
     private fun bool(k: String, d: Boolean) = p.getBoolean(k, d)
     private fun put(k: String, v: Boolean) = p.edit().putBoolean(k, v).apply()
 
-    init { migrateLimits(p) }
+    init {
+        migrateLimits(p)
+        // the PIN was kept in clear before: hashed once
+        p.getString("pin", null)?.let { old -> val v = Pin.stored(old); if (v != old) p.edit().putString("pin", v).apply() }
+    }
 
     companion object {
         /**
@@ -19,9 +23,11 @@ class Prefs(ctx: Context) {
          */
         /**
          * [key] is a setting of playlist [id]: "<key>_<id>" (the exact id after the last "_": "ua_12" is not playlist 2's)
-         * or "fmt_<id>_<channel>". The guide validators ("cg_<hash>_<length>") end with a length, not an id: never.
+         * or "fmt_<id>_<channel>" (written "ap_fmt_..." by [setSv]), or its history. The guide validators
+         * ("cg_<hash>_<length>") end with a length, not an id: never.
          */
         fun belongsTo(key: String, id: Long): Boolean {
+            if (key.startsWith("ap_fmt_${id}_") || key == "ap_history_$id") return true
             if (key.startsWith("cg_") || key.startsWith("ap_") || key.startsWith("src_")) return false
             if (key.startsWith("fmt_${id}_")) return true
             if (key.startsWith("fmt_")) return false
@@ -62,6 +68,10 @@ class Prefs(ctx: Context) {
     var lastChannel: String
         get() = p.getString("last_channel", "") ?: ""
         set(v) = p.edit().putString("last_channel", v).apply()
+    /** playlist of [lastChannel] (two playlists can have a channel of that key); 0 = not known */
+    var lastChannelPl: Long
+        get() = p.getLong("last_channel_pl", 0L)
+        set(v) = p.edit().putLong("last_channel_pl", v).apply()
     var lastGroup: String
         get() = p.getString("last_group", "") ?: ""
         set(v) = p.edit().putString("last_group", v).apply()
@@ -121,10 +131,12 @@ class Prefs(ctx: Context) {
     var epgOffsetMin get() = int("epg_offset", 0); set(v) = put("epg_offset", v)
     var playlistHours get() = int("pl_hours", 24); set(v) = put("pl_hours", v)
     var epgHours get() = int("epg_hours", 24); set(v) = put("epg_hours", v)
-    /** parental control PIN ("" = off) */
+    /** parental control PIN ("" = off), as [Pin] keeps it: given in digits, never read back in digits ([pinIs]) */
     var pin: String
         get() = p.getString("pin", "") ?: ""
-        set(v) = p.edit().putString("pin", v).apply()
+        set(v) = p.edit().putString("pin", Pin.stored(v)).apply()
+    /** Whether [typed] is the parental PIN: the one place that compares it. */
+    fun pinIs(typed: String) = Pin.matches(pin, typed)
     /** switch the display refresh rate to the video frame rate */
     var afr get() = bool("afr", false); set(v) = put("afr", v)
     /** reminder: minutes before the programme */
@@ -252,6 +264,11 @@ class Prefs(ctx: Context) {
         get() = p.getLong("pl_seq", 0L)
         set(v) = p.edit().putLong("pl_seq", v).apply()
 
+    /** playlists the assistant downloaded and the user has not accepted yet: removed at the next start ([Repo.load]) */
+    val unfinishedPlaylists: Set<Long> get() = str("pl_unfinished").split(',').mapNotNull { it.toLongOrNull() }.toSet()
+    @Synchronized fun markUnfinished(id: Long, on: Boolean) =
+        put("pl_unfinished", (if (on) unfinishedPlaylists + id else unfinishedPlaylists - id).joinToString(","))
+
     /** Every setting of a deleted playlist ("<key>_<id>", "fmt_<id>_<channel>"), and its place in the lists of playlists. */
     fun forgetPlaylist(id: Long) {
         val e = p.edit()
@@ -259,6 +276,54 @@ class Prefs(ctx: Context) {
         e.putString("pl_order", playlistOrder.filter { it != id }.joinToString(","))
         e.putString("pl_folded", foldedPlaylists.filter { it != id }.joinToString(","))
         e.putString("pl_enabled", enabledPlaylists.filter { it != id }.joinToString(","))
+        e.apply()
+    }
+
+    /**
+     * Playlist [id] now names another account or server: what the one before told of itself goes (its connection limit
+     * above all: the new account may allow less). [otherLogin]: the limit set by hand was for the other login, it goes
+     * too; one stream is assumed until the new account says its own.
+     */
+    fun forgetAccount(id: Long, otherLogin: Boolean) {
+        val e = p.edit()
+        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed")) e.remove("${k}_$id")
+        if (otherLogin) e.remove("conn_user_$id")
+        for (k in p.all.keys) if (k.startsWith("ap_fmt_${id}_")) e.remove(k)
+        e.apply()
+    }
+
+    /** The channels and groups of playlist [id] that an update renamed: the last ones watched, the locks taken from the list, the formats. */
+    internal fun rekey(id: Long, n: Refile.Renames) {
+        val e = p.edit()
+        if (lastChannelPl == id || lastChannelPl == 0L && playlistId == id) n.channels[lastChannel]?.let { e.putString("last_channel", it) }
+        if (lastGroupPl == id || lastGroupPl == 0L && playlistId == id) n.groups[lastGroup]?.let { e.putString("last_group", it) }
+        plStr(id, "pl_locked").takeIf { it.isNotEmpty() }?.let { s -> e.putString("pl_locked_$id", s.split('\n').joinToString("\n") { n.channels[it] ?: it }) }
+        // a group under a new name is no new group (they may start hidden)
+        plStr(id, "known_groups0").takeIf { it.isNotEmpty() && n.groups.isNotEmpty() }?.let { s -> e.putString("known_groups0_$id", (s.split('\n') + n.groups.values).distinct().joinToString("\n")) }
+        val pre = "ap_fmt_${id}_"
+        for ((k, v) in p.all) if (k.startsWith(pre)) n.channels[k.substring(pre.length)]?.let { e.remove(k); if (v is String) e.putString(pre + it, v) }
+        e.apply()
+    }
+
+    /** The films and series watched ("vhist0" / "vhist1", keys of Vod.key) whose key changed: [key] gives the new one, null for the same. */
+    fun rekeyVodHistory(id: Long, key: (String) -> String?) {
+        for (k in listOf("vhist0", "vhist1")) {
+            val old = plStr(id, k)
+            if (old.isEmpty()) continue
+            val new = old.split('\n').map { key(it) ?: it }.distinct().joinToString("\n")
+            if (new != old) plPut(id, k, new)
+        }
+    }
+
+    /**
+     * What is kept under a hash of an address and its settings (download validators, "cut to" marks) is never asked for
+     * again once either changes: past [max] of them all go, and each file is downloaded once more.
+     */
+    fun trimHashes(max: Int = 60) {
+        val keys = p.all.keys.filter { it.startsWith("cg_") || it.startsWith("cgto_") }
+        if (keys.size <= max) return
+        val e = p.edit()
+        for (k in keys) e.remove(k)
         e.apply()
     }
 

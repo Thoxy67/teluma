@@ -409,6 +409,9 @@
     <string name="rec_running">Läuft</string>
     <string name="rec_done">Fertig</string>
     <string name="rec_failed">Fehlgeschlagen</string>
+    <string name="rec_partial">Unvollständig</string>
+    <string name="rec_no_space">Nicht genügend Speicherplatz für die Aufnahme</string>
+    <string name="rec_overlap">Diese Aufnahme überschneidet sich mit anderen, und das Konto erlaubt nicht so viele Streams gleichzeitig: Einige können fehlschlagen</string>
     <string name="rec_stop">Aufnahme stoppen</string>
     <string name="v_no_recordings">Keine Aufnahmen</string>
     <string name="v_recordings">Aufnahmen</string>

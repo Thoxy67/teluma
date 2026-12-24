@@ -197,7 +197,10 @@ class MobileHistoryScreen(act: MainActivity) : MobilePage(act, act.getString(R.s
         root.addView(empty, LinearLayout.LayoutParams(-1, -2))
         empty.text = act.getString(R.string.nothing_here)
         list.onRow = { r -> open(r.tag as History.Entry) }
-        list.onRowLong = { r -> val e = r.tag as History.Entry; History.remove(e); load() }
+        list.onRowLong = { r ->
+            val e = r.tag as History.Entry
+            act.confirm2(act.getString(R.string.v_delete_program_q), e.title, act.getString(R.string.v_delete), act.getString(R.string.v_cancel)) { History.remove(e); load() }
+        }
         load()
     }
 
@@ -207,9 +210,11 @@ class MobileHistoryScreen(act: MainActivity) : MobilePage(act, act.getString(R.s
         val rows = ArrayList<MobileRows.Row>()
         var day = -1L
         for (e in l) {
+            val c = e.channel
+            // what was watched on a channel behind the PIN does not show until it is given
+            if (c != null && Repo.isLocked(c)) continue
             val d = Time.startOfDay(e.at)
             if (d != day) { day = d; rows += MobileRows.Row(Time.day(d), header = true) }
-            val c = Repo.channel(e.ch)
             val archive = e.stop <= now && c?.hasCatchup == true && e.stop > now - c.catchupDays * 86_400_000L
             rows += MobileRows.Row(e.title, e.chName + "  ·  " + Time.range(e.start, e.stop), e.logo, wideImg = true,
                 progress = if (e.start <= now && now < e.stop) (now - e.start).toFloat() / (e.stop - e.start).coerceAtLeast(1) else -1f,
@@ -220,7 +225,7 @@ class MobileHistoryScreen(act: MainActivity) : MobilePage(act, act.getString(R.s
     }
 
     private fun open(e: History.Entry) {
-        val c = Repo.channel(e.ch) ?: return
+        val c = e.channel ?: return
         val p = Program(e.start, e.stop, e.title)
         val now = Time.now()
         when {
@@ -264,10 +269,11 @@ class MobileMyListScreen(act: MainActivity, start: Int = PROGRAMS) :
         val g = ++gen
         val i = current
         list.visible(i < MOVIES); grid.visible(i >= MOVIES)
+        val on = Repo.active.keys
         App.io.execute {
-            val rem = if (i == REMINDERS) App.db.reminders().filter { it.pl == pl.id } else emptyList()
+            val rem = if (i == REMINDERS) App.db.reminders().filter { it.pl == pl.id || it.pl in on } else emptyList()
             val want = when (i) { PROGRAMS -> MyList.PROGRAM; MOVIES -> MyList.MOVIE; else -> MyList.SERIES }
-            val l = if (i == REMINDERS) emptyList() else App.db.myList(pl.id).filter { it.kind == want }
+            val l = if (i == REMINDERS) emptyList() else App.db.myList(on + pl.id).filter { it.kind == want }
             App.main.post {
                 if (g != gen) return@post
                 val now = Time.now()
@@ -279,7 +285,7 @@ class MobileMyListScreen(act: MainActivity, start: Int = PROGRAMS) :
                             progress = if (a <= now && now < b) (now - a).toFloat() / (b - a).coerceAtLeast(1) else -1f, tag = e)
                     }
                     REMINDERS -> list.rows = rem.sortedBy { it.start }.map { r ->
-                        MobileRows.Row(r.title, r.chName + "  ·  " + Time.day(r.start) + "  " + Time.range(r.start, r.stop), Repo.channel(r.ch)?.logo, wideImg = true, mark = R.drawable.ic_bell, tag = r)
+                        MobileRows.Row(r.title, r.chName + "  ·  " + Time.day(r.start) + "  " + Time.range(r.start, r.stop), Repo.channel(r.pl, r.ch)?.logo, wideImg = true, mark = R.drawable.ic_bell, tag = r)
                     }
                     else -> grid.items = l.mapNotNull { MyList.vodOf(it) }.map { v -> PosterGrid.Item(v.name, v.img, v.year, 0f, v) }
                 }
@@ -295,7 +301,7 @@ class MobileMyListScreen(act: MainActivity, start: Int = PROGRAMS) :
             is Db.Reminder -> remove(tag)
             is Db.ListEntry -> {
                 val o = try { JSONObject(tag.data!!) } catch (_: Throwable) { return }
-                val c = Repo.channel(o.optString("ch")) ?: return
+                val c = MyList.channelOf(tag)?.let { (pl, ch) -> Repo.channel(pl, ch) } ?: return
                 act.programSheet(c, Program(o.getLong("start"), o.getLong("stop"), tag.title), null)
             }
         }
@@ -344,10 +350,10 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
     private fun load() {
         Recorder.all { l ->
             list.rows = l.map { rec ->
-                val state = act.getString(when (rec.state) { Db.Recording.SCHEDULED -> R.string.rec_scheduled; Db.Recording.RUNNING -> R.string.rec_running; Db.Recording.DONE -> R.string.rec_done; else -> R.string.rec_failed })
+                val state = act.getString(when (rec.state) { Db.Recording.SCHEDULED -> R.string.rec_scheduled; Db.Recording.RUNNING -> R.string.rec_running; Db.Recording.DONE -> R.string.rec_done; Db.Recording.PARTIAL -> R.string.rec_partial; else -> R.string.rec_failed })
                 val size = if (rec.size > 0) "  ·  %.0f MB".format(rec.size / 1048576.0) else ""
                 MobileRows.Row(rec.title, rec.chName + "  ·  " + Time.day(rec.start) + " " + Time.range(rec.start, rec.stop) + "  ·  " + state + size,
-                    Repo.channel(rec.ch)?.logo, icon = R.drawable.ic_dvr, wideImg = true,
+                    Repo.channel(rec.pl, rec.ch)?.logo, icon = R.drawable.ic_dvr, wideImg = true,
                     mark = if (rec.state == Db.Recording.RUNNING) R.drawable.ic_record else 0, dim = rec.state == Db.Recording.FAILED, tag = rec)
             }
             empty.visible(l.isEmpty())
@@ -356,16 +362,18 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
 
     private fun open(r: Db.Recording) {
         val url = Recorder.playUrl(act, r)
-        if (r.state == Db.Recording.DONE && url != null) {
-            act.play(Playing(Playing.VOD, r.title, url, subtitle = r.chName, resumeKey = "r:${r.id}"))
-            act.push(act.player())
+        if (r.playable && url != null) {
+            act.watchGate(Repo.channel(r.pl, r.ch)) {
+                act.play(Playing(Playing.VOD, r.title, url, subtitle = r.chName, resumeKey = "r:${r.id}"))
+                act.push(act.player())
+            }
         } else menu(r)
     }
 
     private fun menu(r: Db.Recording) {
         SidePanel(act, r.title, listOfNotNull(
-            if (r.state == Db.Recording.DONE) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(r) } else null,
-            if (r.state == Db.Recording.DONE) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external) { act.openExternalRecording(r.id, r.title) } else null,
+            if (r.playable) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(r) } else null,
+            if (r.playable) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external) { act.openExternalRecording(r.id, r.title) } else null,
             if (r.state == Db.Recording.RUNNING) MenuItem(act.getString(R.string.rec_stop), icon = R.drawable.ic_cancel) { Recorder.stop(r.id) } else null,
             MenuItem(act.getString(R.string.delete), icon = R.drawable.ic_delete) { Recorder.delete(act, r) { load() } },
         )).show()

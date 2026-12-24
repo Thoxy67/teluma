@@ -18,7 +18,27 @@ fn secret(n: u8) -> [u8; 32] {
 }
 
 fn local(n: u8) -> Options {
-    Options { secret: secret(n), relays: Relays::Disabled, n0_dns: false, dht: false, dht_ip: false, mdns: false, localhost: true }
+    Options { secret: secret(n), relays: Relays::Disabled, n0_dns: false, dht: false, dht_ip: false, mdns: false, localhost: true, queued: Default::default() }
+}
+
+/// An endpoint the app did not name may not send frames as large as the others, nor keep every link.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn strangers_are_bounded() {
+    let (a, arx) = start(20).await;
+    let (b, brx) = start(21).await;
+    let bid: iroh::EndpointId = b.id().parse().unwrap();
+    a.connect(node::parse_addr(&b.addr()).unwrap());
+    wait(&arx, 10, |e| matches!(e, Event::PeerUp { .. }).then_some(())).await;
+    // b was never told of a: its large frame closes the link
+    a.send(bid, vec![1; node::STRANGER_FRAME + 1], true);
+    wait(&brx, 10, |e| matches!(e, Event::PeerDown { .. }).then_some(())).await;
+    // told of it (its bare id is enough), the same frame is taken
+    b.add_addr(node::parse_addr(&a.id()).unwrap());
+    wait(&arx, 10, |e| matches!(e, Event::PeerDown { .. }).then_some(())).await;
+    a.send(bid, vec![2; node::STRANGER_FRAME + 1], true);
+    wait(&brx, 15, |e| matches!(e, Event::Message { data, .. } if data.len() == node::STRANGER_FRAME + 1).then_some(())).await;
+    a.close().await;
+    b.close().await;
 }
 
 async fn start(n: u8) -> (Node, Receiver<Event>) {

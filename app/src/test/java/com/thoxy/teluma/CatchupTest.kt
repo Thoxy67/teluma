@@ -61,6 +61,23 @@ class CatchupTest {
         assertEquals(urls("http://h/live/u/p/7.ts").first(), Catchup.url(ch("http://h/live/u/p/7.ts", "auto"), prog, now, 0, null, java.util.TimeZone.getTimeZone("UTC")))
     }
 
+    @Test fun appendedQueriesJoinTheAddress() {
+        fun one(u: String, src: String) = Catchup.urls(ch(u, "append", src), prog, now, 0, null).single()
+        assertEquals("http://h/a.ts?token=1&utc=1796151600", one("http://h/a.ts?token=1", "?utc={utc}"))
+        assertEquals("http://h/a.ts?utc=1796151600", one("http://h/a.ts", "&utc={utc}"))
+        assertEquals("http://h/a.ts?utc=1796151600", one("http://h/a.ts", "?utc={utc}"))
+        assertEquals("http://h/a.ts?token=1&utc=1796151600", one("http://h/a.ts?token=1", "utc={utc}"))
+        assertEquals("http://h/a/1796151600.ts", one("http://h/a", "/{utc}.ts"))
+    }
+
+    @Test fun autoTellsAddressesApart() {
+        fun urls(u: String) = Catchup.urls(ch(u, "auto"), prog, now, 0, null, java.util.TimeZone.getTimeZone("UTC"))
+        // three parts, but no stream number: no account in it
+        assertEquals(listOf("http://h/fr/news/one.ts?utc=1796151600&lutc=1796158800"), urls("http://h/fr/news/one.ts"))
+        // EDEM: utc / lutc only
+        assertEquals(listOf("http://x.edem.tv/iptv/TOKEN/123/index.m3u8?utc=1796151600&lutc=1796158800"), urls("http://x.edem.tv/iptv/TOKEN/123/index.m3u8"))
+    }
+
     @Test fun fallbacksPerType() {
         // shift with a source on another host: the source, then the live address's own form
         assertEquals(listOf("http://arc/1796151600.ts", "http://h/a.ts?utc=1796151600&lutc=1796158800"),

@@ -409,6 +409,9 @@
     <string name="rec_running">Kaydediliyor</string>
     <string name="rec_done">Bitti</string>
     <string name="rec_failed">Başarısız</string>
+    <string name="rec_partial">Eksik</string>
+    <string name="rec_no_space">Kayıt için yeterli depolama alanı yok</string>
+    <string name="rec_overlap">Bu kayıt başkalarıyla çakışıyor ve hesap aynı anda bu kadar yayına izin vermiyor: bazıları başarısız olabilir</string>
     <string name="rec_stop">Kaydı durdur</string>
     <string name="v_no_recordings">Kayıt yok</string>
     <string name="v_recordings">Kayıtlar</string>

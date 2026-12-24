@@ -26,7 +26,7 @@ internal class IrohTransport(
     private val dialed: Set<String> = emptySet(),
     /** the group's room secret ([roomSecret]) */
     private val roomKey: ByteArray,
-    /** a message from the endpoint [String] (sealed: [Link] opens it) */
+    /** a message from the endpoint [String], as the node gives it ([Link]'s opens the seal before this thread sees it) */
     private val onMessage: (ByteArray, String) -> Unit,
     /**
      * a link has come up (its endpoint), or the relay (null): everyone's status is asked for ([Link.wayUp]), and straight
@@ -135,7 +135,8 @@ internal class IrohTransport(
         val was = peer.addrs[NAME]
         peer.addrs[NAME] = ep
         hints[peer.id] = text ?: hints[peer.id]?.takeIf { it.startsWith(ep) } ?: ep
-        if (was != ep) { dialAt.remove(ep); dialGap.remove(ep) }
+        // one of the group for the endpoint too: its links are not counted among the strangers'
+        if (was != ep) { dialAt.remove(ep); dialGap.remove(ep); n?.know(hints[peer.id] ?: ep) }
         nudge(peer)
     }
 
@@ -278,6 +279,8 @@ internal interface IrohNode {
     val addr: String?
     fun send(peer: String, data: ByteArray, reliable: Boolean, token: Long): Boolean
     fun connect(addr: String): Boolean
+    /** [addr] is of a device of the group (not dialed): it is not held to what strangers may use */
+    fun know(addr: String): Boolean = false
     fun disconnect(peer: String): Boolean
     fun joinRoom(secret: ByteArray): ByteArray?
     fun leave(topic: ByteArray): Boolean
@@ -290,6 +293,7 @@ internal interface IrohNode {
             override val addr get() = i.addr
             override fun send(peer: String, data: ByteArray, reliable: Boolean, token: Long) = i.send(peer, data, reliable, token)
             override fun connect(addr: String) = i.connect(addr)
+            override fun know(addr: String) = i.addAddr(addr)
             override fun disconnect(peer: String) = i.disconnect(peer)
             override fun joinRoom(secret: ByteArray) = i.joinRoom(secret)
             override fun leave(topic: ByteArray) = i.leave(topic)

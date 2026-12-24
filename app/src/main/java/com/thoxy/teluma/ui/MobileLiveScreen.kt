@@ -310,14 +310,14 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         list.count = shown.size
         markPlaying()
         grid.channels = shown
-        act.playing?.channel?.let { c -> shown.firstOrNull { it.key == c.key }?.let { grid.focusChannel(it) } }
+        act.playing?.channel?.let { c -> shown.firstOrNull { it.same(c) }?.let { grid.focusChannel(it) } }
         if (mode == GUIDE) { bindDays(); syncTime() }
         list.invalidate()
     }
 
     private fun markPlaying() {
-        val k = act.playing?.channel?.key
-        list.checked = if (k == null) -1 else shown.indexOfFirst { it.key == k }
+        val p = act.playing?.channel
+        list.checked = if (p == null) -1 else shown.indexOfFirst { it.same(p) }
         grid.playing = act.playing?.channel
     }
 
@@ -392,7 +392,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     /** A channel tapped: it plays where the video has its place (tapped again: full screen), else full screen at once. */
     private fun tapChannel(c: Channel) {
         val cur = act.playing
-        val same = cur?.kind == Playing.LIVE && cur.channel?.key == c.key
+        val same = cur?.kind == Playing.LIVE && c.same(cur.channel)
         val previewAfter = act.isTablet || !act.landscape
         when {
             same -> act.push(act.player())
@@ -470,7 +470,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         infoActions.removeAllViews()
         infoActions.add(act.getString(R.string.mv_fullscreen), R.drawable.ic_fullscreen, primary = true) { act.push(act.player()) }
         infoActions.add(act.getString(if (c.fav) R.string.g_fav_remove else R.string.g_fav_add), if (c.fav) R.drawable.ic_star else R.drawable.ic_star_border) {
-            Repo.toggleFav(c); bindInfo(); list.invalidate()
+            Haptics.done(infoActions); Repo.toggleFav(c); bindInfo(); list.invalidate()
         }
         if (act.playing?.kind == Playing.LIVE) infoActions.add(act.getString(R.string.g_record), R.drawable.ic_record) { act.recordNow(c, prog) }
         infoActions.add(act.getString(R.string.g_ch_options), R.drawable.ic_more) { act.channelSheet(c, group) { showSchedule(c) } }
@@ -495,7 +495,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             if (hasPreview && act.playing == null && App.prefs.autoplay) act.launchWithTv {
                 // never into the limit panel: a device of the group (a TV this one may not take over, one first heard
                 // without its rights) already uses the account's last place
-                if (act.playing == null && RemoteMode.target == null) Repo.channel(App.prefs.lastChannel)?.takeIf { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.room(it) } != false }?.let { c ->
+                if (act.playing == null && RemoteMode.target == null) Repo.lastChannel?.takeIf { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.room(it) } != false }?.let { c ->
                     act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
                 }
             } else act.launchWithTv {}
@@ -513,7 +513,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     override fun reselected() {
         val i = list.checked.takeIf { it >= 0 } ?: 0
         list.setFocus(i, center = true)
-        act.playing?.channel?.let { c -> shown.firstOrNull { it.key == c.key }?.let { grid.focusChannel(it) } }
+        act.playing?.channel?.let { c -> shown.firstOrNull { it.same(c) }?.let { grid.focusChannel(it) } }
     }
 
     companion object {

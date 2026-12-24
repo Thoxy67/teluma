@@ -41,6 +41,10 @@ class Xtream(server: String, private val user: String, private val pass: String,
     fun timeshiftUrl(sid: String, start: Long, durationMin: Int): String =
         "$base/timeshift/$u/$p/$durationMin/${timeshiftTime(start, zone)}/$sid.ts"
 
+    /** The same archive by its older address, the only one some panels answer. */
+    fun timeshiftPhpUrl(sid: String, start: Long, durationMin: Int): String =
+        "$base/streaming/timeshift.php?$auth&stream=${Http.enc(sid)}&start=${timeshiftTime(start, zone)}&duration=$durationMin"
+
     /** What [login] learnt of the server: its time zone ([serverZone] form) and the stream formats the account may use. */
     var serverZoneId: String? = null; private set
     var allowedFormats: List<String> = emptyList(); private set
@@ -54,7 +58,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
         val body = try { Http.text(api(null)) } catch (e: Http.Status) {
             if (e.code in REFUSED) throw BadAnswer(BadAnswer.AUTH, "HTTP ${e.code}") else throw e
         }
-        val o = (try { Json.parse(body) } catch (_: Exception) { null }).obj()
+        val o = (try { Json.parse(body.substring(jsonStart(body))) } catch (_: Exception) { null }).obj()
             ?: throw BadAnswer(if (looksLikeHtml(body)) BadAnswer.HTML else BadAnswer.OTHER, body.trim().take(60))
         val ui = o["user_info"].obj() ?: throw BadAnswer(BadAnswer.OTHER, "no user_info")
         if (Json.text(ui["auth"])?.trim() == "0") throw BadAnswer(BadAnswer.AUTH, "auth=0")
@@ -98,12 +102,13 @@ class Xtream(server: String, private val user: String, private val pass: String,
     }
 
     /**
-     * Streams each object of a JSON array result as a flat string map (nested values skipped; the first of a
-     * "category_ids" list stands for "category_id"). [strict]: anything but an array is an error ([BadAnswer]), never
-     * an empty list. A refused account (auth 0) is one in any case.
+     * Streams each object of a JSON array result as a flat string map (nested values skipped; for "category_ids" see
+     * [putField]). [strict]: anything but an array is an error ([BadAnswer]), never an empty list. A refused account
+     * (auth 0) is one in any case.
      */
     fun each(url: String, strict: Boolean = true, f: (Map<String, String?>) -> Unit) {
-        Http.stream(url).use { s0 ->
+        // a panel puts a list of 100,000 films together before its first byte
+        Http.stream(url, readTimeout = 120_000).use { s0 ->
             val s = BufferedInputStream(s0, 64 * 1024)
             if (!expectArray(s, strict)) return
             val r = JsonReader(InputStreamReader(s, Charsets.UTF_8))
@@ -123,13 +128,13 @@ class Xtream(server: String, private val user: String, private val pass: String,
                         JsonToken.NULL -> { r.nextNull(); putField(m, k, null) }
                         JsonToken.BEGIN_ARRAY -> if (k == "category_ids") {
                             r.beginArray()
-                            var firstId: String? = null
+                            val ids = ArrayList<String>(2)
                             while (r.hasNext()) when (r.peek()) {
-                                JsonToken.STRING, JsonToken.NUMBER -> { val v = r.nextString(); if (firstId == null) firstId = v }
+                                JsonToken.STRING, JsonToken.NUMBER -> ids += r.nextString()
                                 else -> r.skipValue()
                             }
                             r.endArray()
-                            putField(m, "category_id", firstId, fromList = true)
+                            putField(m, k, ids.joinToString(","))
                         } else r.skipValue()
                         else -> r.skipValue()
                     }
@@ -150,7 +155,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
         each(api("get_live_streams")) { m ->
             val r = liveRow(m, cats, n + 1, nums) ?: return@each
             n++
-            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in cats) orphans++
+            if (!m["category_id"].isNullOrBlank() && categoryOf(m, cats) == null) orphans++
             w.channel(r.num, r.name, r.logo, r.group, liveUrl(r.sid), r.epg, r.catchup, r.catchupDays, null, r.sid, "x:${r.sid}", null)
         }
         if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
@@ -172,8 +177,9 @@ class Xtream(server: String, private val user: String, private val pass: String,
         var orphans = 0
         each(api("get_vod_streams")) { m ->
             val sid = m["stream_id"] ?: return@each
-            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in cats) orphans++
-            w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, cats[m["category_id"]] ?: "—",
+            val cat = categoryOf(m, cats)
+            if (!m["category_id"].isNullOrBlank() && cat == null) orphans++
+            w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, cat ?: "—",
                 movieUrl(sid, m["container_extension"]), sid, m["container_extension"], m["rating"]?.takeIf { it != "0" && it.isNotBlank() },
                 m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4))
         }
@@ -186,20 +192,23 @@ class Xtream(server: String, private val user: String, private val pass: String,
         var orphans = 0
         each(api("get_series")) { m ->
             val sid = m["series_id"] ?: return@each
-            if (!m["category_id"].isNullOrBlank() && m["category_id"] !in scats) orphans++
-            w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, scats[m["category_id"]] ?: "—",
+            val cat = categoryOf(m, scats)
+            if (!m["category_id"].isNullOrBlank() && cat == null) orphans++
+            w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, cat ?: "—",
                 null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.ifBlank { null }?.take(4) ?: m["year"])
         }
         if (groupsLost(scats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
 
+    private fun json(url: String): String = Http.text(url).let { it.substring(jsonStart(it)) }
+
     fun vodInfo(sid: String): VodInfo {
-        val o = JSONObject(Http.text(api("get_vod_info", "&vod_id=$sid")))
+        val o = JSONObject(json(api("get_vod_info", "&vod_id=$sid")))
         return info(o.optJSONObject("info") ?: JSONObject())
     }
 
     fun seriesInfo(sid: String): SeriesInfo {
-        val text = Http.text(api("get_series_info", "&series_id=$sid"))
+        val text = json(api("get_series_info", "&series_id=$sid"))
         val o = JSONObject(text)
         val info = info(o.optJSONObject("info") ?: JSONObject())
         return SeriesInfo(info, episodes(text, ::episodeUrl))
@@ -244,16 +253,36 @@ class Xtream(server: String, private val user: String, private val pass: String,
 
         /**
          * A field of a stream object as [each] keeps it: a blank "category_id" does not hide the one a "category_ids"
-         * list gives (in either order), nor does a list replace a category_id that is set.
+         * list gives (in either order), nor does a list replace a category_id that is set. The list (an array, or the
+         * text "[1,2]") is kept too, its ids separated by commas; ids are written one way ([catId]).
          */
         fun putField(m: HashMap<String, String?>, k: String, v: String?, fromList: Boolean = false) {
+            if (k == "category_ids") {
+                val ids = v.orEmpty().trim(' ', '[', ']').split(',').mapNotNull { catId(it.trim(' ', '"', '\'')) }
+                m[k] = ids.joinToString(",")
+                putField(m, "category_id", ids.firstOrNull(), fromList = true)
+                return
+            }
             if (k == "category_id") {
-                if (fromList) { if (m[k].isNullOrBlank() && !v.isNullOrBlank()) m[k] = v; return }
-                if (v.isNullOrBlank() && !m[k].isNullOrBlank()) return
+                val id = catId(v)
+                if (fromList) { if (m[k].isNullOrBlank() && id != null) m[k] = id; return }
+                if (id == null && !m[k].isNullOrBlank()) return
+                m[k] = id
+                return
             }
             if (v == null && k in m) return
             m[k] = v
         }
+
+        /** A category id as the categories and the streams both write it: "07", 7 and 7.0 are the same one; null when blank. */
+        fun catId(v: String?): String? {
+            val t = v?.trim()?.removeSuffix(".0")?.ifEmpty { null } ?: return null
+            return if (t.all { it in '0'..'9' }) t.trimStart('0').ifEmpty { "0" } else t
+        }
+
+        /** The name of a stream's category: its category_id, else the first of its category_ids that the panel lists. */
+        fun categoryOf(m: Map<String, String?>, cats: Map<String, String>): String? =
+            cats[m["category_id"]] ?: m["category_ids"]?.split(',')?.firstNotNullOfOrNull { cats[it] }
 
         /**
          * One stream of get_live_streams ([m] as [each] gives it, [cats] the category names by id) as the channel
@@ -264,7 +293,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
             val archive = flag(m["tv_archive"])
             // provider num values often repeat or are 0: the place in the list then
             val num = m["num"]?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 && nums.add(it) } ?: n.also { nums.add(it) }
-            return LiveRow(num, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, cats[m["category_id"]] ?: "—", sid,
+            return LiveRow(num, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, categoryOf(m, cats) ?: "—", sid,
                 m["epg_channel_id"]?.ifBlank { null }, if (archive) "xc" else null,
                 if (archive) (m["tv_archive_duration"]?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0)
         }
@@ -275,7 +304,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
          * answer holds no epg_listings at all.
          */
         fun parseEpg(body: String): List<Prog>? {
-            val root = try { Json.parse(body) } catch (_: Exception) { return null }
+            val root = try { Json.parse(body.substring(jsonStart(body))) } catch (_: Exception) { return null }
             val list = root.obj()?.get("epg_listings").list() ?: return null
             val out = ArrayList<Prog>(list.size)
             for (it in list) {
@@ -361,6 +390,21 @@ class Xtream(server: String, private val user: String, private val pass: String,
             return t.startsWith("<") || "<html" in t || "<!doctype" in t
         }
 
+        private val notice = Regex("\\b(?:Notice|Warning|Deprecated|Strict Standards)\\b.*\\bline\\b", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        private val value = Regex("\\[\\s*\\{\\s*\"|\\{\\s*\"|\\[\\s*\\]\\s*$|\\{\\s*\\}\\s*$")
+
+        /**
+         * Where the JSON of an answer starts: 0, or after the messages a badly set up PHP server prints before it
+         * ("<br /><b>Notice</b>: Undefined index ... on line <b>12</b><br />[{...").
+         */
+        fun jsonStart(text: String): Int {
+            val first = text.firstOrNull { !it.isWhitespace() && it != '\uFEFF' }
+            if (first == null || first == '[' || first == '{') return 0
+            val head = text.take(64 * 1024)
+            val at = value.find(head)?.range?.first ?: return 0
+            return if (notice.containsMatchIn(head.substring(0, at))) at else 0
+        }
+
         /**
          * Looks at the start of a list answer: true for a JSON array (read it), false for a value that stands for "no
          * items" when not [strict] ({}, null, an empty body). Throws [BadAnswer] for a refused account
@@ -372,7 +416,11 @@ class Xtream(server: String, private val user: String, private val pass: String,
             var n = 0
             while (n < head.size) { val r = s.read(head, n, head.size - n); if (r < 0) break; n += r }
             s.reset()
-            var i = 0
+            // read past the notice of a panel's PHP, if any: the reader gets the JSON alone
+            val start = jsonStart(String(head, 0, n, Charsets.ISO_8859_1))
+            var left = start.toLong()
+            while (left > 0) { val k = s.skip(left); if (k <= 0) break; left -= k }
+            var i = start
             if (n >= 3 && head[0] == 0xEF.toByte() && head[1] == 0xBB.toByte() && head[2] == 0xBF.toByte()) i = 3
             while (i < n && (head[i] == ' '.code.toByte() || head[i] == '\n'.code.toByte() || head[i] == '\r'.code.toByte() || head[i] == '\t'.code.toByte())) i++
             if (i < n && head[i] == '['.code.toByte()) return true

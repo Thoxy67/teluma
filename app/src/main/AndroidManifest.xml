@@ -16,11 +16,15 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- recordings, Android 14+: "data sync" is cut after 6 hours a day and may not start at boot (Android 15) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- phones and tablets: the sound of what plays goes on in the background (feature/PlaybackService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- recordings and reminders start on time: granted by itself from Android 13, by the user on Android 12 -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- self-update: Android's package installer, which asks the user -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -79,13 +83,22 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
         <!-- the Wireless debugging pairing code typed in a notification (Private DNS on phones and tablets) -->
         <receiver android:name=".feature.AdbPairReceiver" android:exported="false" />
         <!-- periodic refresh of the playlist and guide (JobScheduler) -->
         <service android:name=".feature.SyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
-        <service android:name=".feature.RecordService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".feature.RecordService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Records the live TV programme the user chose, for as long as the programme lasts" />
+        </service>
+        <!-- a stream handed to another player app: its place among the account's streams is said to the linked devices -->
+        <service android:name=".feature.link.LinkHoldService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Tells the user's other devices that one of the account's streams is in use while an external player plays it" />
+        </service>
         <service android:name=".feature.PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <!-- the buttons of the media notification and of the picture-in-picture window -->
         <receiver android:name=".feature.MediaActionReceiver" android:exported="false" />

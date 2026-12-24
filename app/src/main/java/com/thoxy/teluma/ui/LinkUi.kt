@@ -16,7 +16,7 @@ import com.thoxy.teluma.util.LocalNet
 class LinkSettings(private val act: MainActivity) {
     private fun s(id: Int, vararg a: Any) = act.getString(id, *a)
 
-    fun open() = SidePanel(act, s(R.string.link_title), items(), builder = ::items, page = true).show()
+    fun open() = SidePanel(act, s(R.string.link_title), items(), builder = ::items, page = true).decidedHere().show()
 
     private fun items(): List<MenuItem> {
         val lanOk = LocalNet.granted(act)
@@ -173,6 +173,8 @@ fun MainActivity.linkChoice(p: Playing, pl: com.thoxy.teluma.data.Playlist, retr
         items += MenuItem(if (sees) getString(R.string.link_peer_watching, peer.name, h.title) else getString(R.string.link_holds_stream, peer.name),
             getString(if (peer.onLan) R.string.link_home else R.string.link_away), info = true)
         val ch = h.ch
+        // what that device can let go: not a recording, nor a stream it handed to another app (it would answer no)
+        val gives = peer.holds.any { it.acct == acct && !it.id.startsWith("rec:") && it.id != Link.EXTERNAL }
         val take = MenuItem(getString(R.string.link_take_over, peer.name), when (com.thoxy.teluma.feature.link.Prio.above(Link.myRank(), Link.rankOf(peer.id))) {
             true -> getString(R.string.link_prio_yours)
             false -> getString(R.string.link_prio_theirs, peer.name)
@@ -187,19 +189,20 @@ fun MainActivity.linkChoice(p: Playing, pl: com.thoxy.teluma.data.Playlist, retr
                 }
             }
         }
-        if (above) { if (first < 0) first = items.size; items += take }
+        if (above && gives) { if (first < 0) first = items.size; items += take }
         val shown = if (sees) h.title else p.channel?.name ?: p.title
         if (peer.onLan && ch != null && Link.relayable(h) && Link.mayDo(peer, Right.RELAY) != Choice.REFUSE) items += MenuItem(getString(R.string.link_watch_same, shown, peer.name), icon = R.drawable.ic_live) {
             needRight(peer, Right.RELAY) { Link.askRelay(peer, acct, ch) { url ->
                 if (url == null) { toast(getString(R.string.link_relay_failed, peer.name)); return@askRelay }
                 // the channel of this device's own list (the same playlist: the same key), for its guide and its name
                 val local = com.thoxy.teluma.data.Repo.channel(pl.id, ch)
-                play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = if (h.vod) null else local, group = p.group, via = peer.name))
+                play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = if (h.vod) null else local, group = p.group, via = peer.name,
+                    pl = if (h.vod) pl.id else null, relayKey = if (h.vod) ch else null))
                 if (top !is PlayerScreen && top !is MobilePlayerScreen && isTv) push(player())
             } }
         }
         // below it: only asked (its user says yes or no there); refused for good: not offered
-        if (!above && Link.mayDo(peer, Right.TAKE) != Choice.REFUSE) items += take
+        if (!above && gives && Link.mayDo(peer, Right.TAKE) != Choice.REFUSE) items += take
     }
     items += MenuItem(getString(android.R.string.cancel)) {}
     // one choice at a time: a second play asked meanwhile (the last channel starting with the app) replaces the first
@@ -215,7 +218,7 @@ fun MainActivity.linkStart() {
     Link.onRelayEnded = { name -> relayGone(name) }
     // this device's stream moves to another device (chosen as the relay): it stops here and follows that one
     Link.onRelayHandOver = { stopPlayback() }
-    Link.onBecomeRelay = { _, key, title, vod, at -> becomeRelayHere(key, title, vod, at) }
+    Link.onBecomeRelay = { acct, key, title, vod, at -> becomeRelayHere(acct, key, title, vod, at) }
     Link.onRelayFollow = { peer, acct, key, title, vod -> relayFollow(peer, acct, key, title, vod) }
     LinkLan.onJoinAsk = { name, digits, answer ->
         confirm(getString(R.string.link_join_ask, name), getString(R.string.link_join_ask_msg, name, digits), getString(R.string.link_accept), onCancel = { answer(false) }, negative = getString(R.string.link_refuse)) { answer(true) }
@@ -231,7 +234,7 @@ fun MainActivity.linkStart() {
         confirm(getString(R.string.link_pl_ask, peer.name), getString(R.string.link_pl_ask_msg), getString(R.string.link_accept),
             onCancel = { answer(false) }, negative = getString(R.string.link_refuse)) { answer(true) }
     }
-    Link.onRemoteText = { t -> (currentFocus as? android.widget.EditText)?.let { f -> f.text.insert(f.selectionStart.coerceAtLeast(0), t) } }
+    Link.onRemoteText = { t -> if (!decidingHere()) (currentFocus as? android.widget.EditText)?.let { f -> f.text.insert(f.selectionStart.coerceAtLeast(0), t) } }
     // what the others may do here: new devices, requests (see LinkRightsUi.kt)
     linkRightsStart()
     // the group through the Internet at once; its local network side once Android 17 allows it (LinkLan checks)
@@ -270,13 +273,29 @@ fun MainActivity.relayFollow(peer: Link.Peer, acct: String, key: String, title: 
         if (playing !== was) return@askRelayAt
         if (url == null) { stopPlayback(); toast(getString(R.string.link_relay_ended, peer.name)); return@askRelayAt }
         val local = if (vod) null else com.thoxy.teluma.data.Repo.channel(key)
-        play(Playing(if (vod) Playing.VOD else Playing.LIVE, local?.name ?: title, url, channel = local, group = was?.group, via = peer.name, startMs = if (vod) at else 0))
+        play(Playing(if (vod) Playing.VOD else Playing.LIVE, local?.name ?: title, url, channel = local, group = was?.group, via = peer.name, startMs = if (vod) at else 0,
+            pl = if (vod) playlistOfAccount(acct) else null, relayKey = if (vod) key else null))
     }
 }
 
+/** the panels opened with [decidedHere] (those gone since are dropped as others come) */
+private val decided = ArrayList<java.lang.ref.WeakReference<SidePanel>>()
+
+/**
+ * This panel decides what the other devices may do here (requests, new devices, rights, priorities, the group itself):
+ * only someone at this device answers it. A device with the Remote right alone could else press its own "Always allow".
+ */
+internal fun SidePanel.decidedHere(): SidePanel = also { p ->
+    decided.removeAll { it.get() == null }
+    decided += java.lang.ref.WeakReference(p)
+}
+
+/** such a panel is open: a phone's remote may only leave it (Back) */
+private fun MainActivity.decidingHere() = decided.any { r -> r.get()?.let { panelOpen(it) } == true }
+
 /**
  * A key of a phone used as this TV's remote, pressed in this activity (nothing is injected into Android: the keys reach
- * this app's window only). The volume keys change the TV's own volume.
+ * this app's window only). The volume keys change the TV's own volume. Where rights are decided, only Back ([decidedHere]).
  */
 fun MainActivity.remotePress(k: String, long: Boolean) {
     val am = getSystemService(android.media.AudioManager::class.java)
@@ -286,12 +305,15 @@ fun MainActivity.remotePress(k: String, long: Boolean) {
         "mute" -> { am?.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_TOGGLE_MUTE, android.media.AudioManager.FLAG_SHOW_UI); return }
     }
     val code = RemoteKeys.code(k) ?: return
+    if (k != "back" && decidingHere()) return
     val t0 = android.os.SystemClock.uptimeMillis()
     dispatchKeyEvent(android.view.KeyEvent(t0, t0, android.view.KeyEvent.ACTION_DOWN, code, 0))
     if (!long) { dispatchKeyEvent(android.view.KeyEvent(t0, t0 + 50, android.view.KeyEvent.ACTION_UP, code, 0)); return }
     // held: the repeat a held key gives, then the release, as the remote's own long press
     val lp = android.view.ViewConfiguration.getLongPressTimeout().toLong()
     com.thoxy.teluma.App.main.postDelayed({
+        // (a request came up meanwhile: this press was not for it)
+        if (k != "back" && decidingHere()) { dispatchKeyEvent(android.view.KeyEvent(t0, t0 + lp, android.view.KeyEvent.ACTION_UP, code, 0, 0, android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0, android.view.KeyEvent.FLAG_CANCELED)); return@postDelayed }
         dispatchKeyEvent(android.view.KeyEvent(t0, t0 + lp, android.view.KeyEvent.ACTION_DOWN, code, 1, 0, android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0, android.view.KeyEvent.FLAG_LONG_PRESS))
         dispatchKeyEvent(android.view.KeyEvent(t0, t0 + lp + 100, android.view.KeyEvent.ACTION_UP, code, 0))
     }, lp)
@@ -449,6 +471,9 @@ internal fun MainActivity.relayLostHere(p: Playing): Boolean {
     return true
 }
 
+/** this device's playlist of the account [acct] (feature/link/Link.acct), null when it has none */
+internal fun playlistOfAccount(acct: String): Long? = com.thoxy.teluma.data.Repo.active.values.firstOrNull { Link.acct(it) == acct }?.id
+
 /** [was], a stream watched through a relay, played here from this device's own playlists (at [pos] for a film) */
 private fun MainActivity.playHere(was: Playing, pos: Long) {
     val c = was.channel
@@ -457,7 +482,8 @@ private fun MainActivity.playHere(was: Playing, pos: Long) {
         return
     }
     com.thoxy.teluma.App.io.execute {
-        val found = runCatching { Party.find(mapOf("k" to "mv", "nm" to was.title)) }.getOrNull()
+        // the very film or episode when this device has the same account, else one of the same title
+        val found = runCatching { com.thoxy.teluma.player.Playback.ownCopy(was.relayKey, was.pl, was.title) ?: Party.find(mapOf("k" to "mv", "nm" to was.title)) }.getOrNull()
         com.thoxy.teluma.App.main.post {
             if (found == null) { toast(getString(R.string.party_not_found, was.title)); return@post }
             found.startMs = pos; found.direct = true; play(found)
@@ -469,7 +495,7 @@ private fun MainActivity.playHere(was: Playing, pos: Long) {
  * This device was chosen to serve the stream for the others: once the former relay let it go (and a moment for the
  * provider to close it), it opens it here, from its own playlists; the others follow when its status says it serves it.
  */
-private fun MainActivity.becomeRelayHere(key: String, title: String, vod: Boolean, at: Long) {
+private fun MainActivity.becomeRelayHere(acct: String, key: String, title: String, vod: Boolean, at: Long) {
     com.thoxy.teluma.App.main.postDelayed({
         val c = if (vod) null else com.thoxy.teluma.data.Repo.channel(key)
         if (c != null) {
@@ -478,7 +504,7 @@ private fun MainActivity.becomeRelayHere(key: String, title: String, vod: Boolea
             return@postDelayed
         }
         com.thoxy.teluma.App.io.execute {
-            val found = runCatching { Party.find(mapOf("k" to "mv", "nm" to title)) }.getOrNull()
+            val found = runCatching { com.thoxy.teluma.player.Playback.ownCopy(key, playlistOfAccount(acct), title) ?: Party.find(mapOf("k" to "mv", "nm" to title)) }.getOrNull()
             com.thoxy.teluma.App.main.post {
                 if (found == null) { toast(getString(R.string.party_not_found, title)); return@post }
                 found.startMs = at; found.direct = true; play(found)
@@ -519,9 +545,10 @@ fun MainActivity.chooseRelay() {
  * "Open in an external player" from a menu: the stream takes its place among its account's streams first, like the
  * player's ([Link.acquire]; the player of this device lets its own go), and keeps it while the other app plays
  * ([Link.handOverExternal]). [pl] the playlist it comes from (null: none known, a file, Jellyfin: no place taken). A
- * portal's address is asked for only once the place is given.
+ * portal's address is asked for only once the place is given. [channel]: the live channel it is, locked or not.
  */
-fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.teluma.data.Playlist?, vod: Boolean = false) {
+fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.teluma.data.Playlist?, vod: Boolean = false, channel: com.thoxy.teluma.data.Channel? = null) {
+    if (channel != null) { watchGate(channel) { openExternalGated(url, title, pl, vod) }; return }
     val repo = com.thoxy.teluma.data.Repo
     val open = {
         repo.resolve(url, 0, pl) { r, _ ->

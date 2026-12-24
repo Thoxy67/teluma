@@ -414,6 +414,9 @@
     <string name="rec_running">Recording</string>
     <string name="rec_done">Done</string>
     <string name="rec_failed">Failed</string>
+    <string name="rec_partial">Incomplete</string>
+    <string name="rec_no_space">Not enough storage space to record</string>
+    <string name="rec_overlap">This recording overlaps others, and the account does not allow that many streams at once: some may fail</string>
     <string name="rec_stop">Stop recording</string>
     <string name="v_no_recordings">No recordings</string>
     <string name="v_recordings">Recordings</string>

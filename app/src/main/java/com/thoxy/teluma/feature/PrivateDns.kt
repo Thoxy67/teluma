@@ -108,11 +108,13 @@ object PrivateDns {
     private fun adb(act: MainActivity, service: String, done: () -> Unit) {
         var waiting: android.app.Dialog? = null
         val s = { id: Int -> act.getString(id) }
+        // the answer can come long after: a card on an activity that was closed, or made again, crashes
+        fun gone() = act.isFinishing || act.isDestroyed
         thread(name = "adb") {
             val ok = try {
                 Adb.run(keys, service) {
                     App.main.post {
-                        if (!act.isFinishing) waiting = act.confirm(s(R.string.allow_debugging), act.getString(R.string.allow_debugging_msg, s(R.string.app_name)),
+                        if (!gone()) waiting = act.confirm(s(R.string.allow_debugging), act.getString(R.string.allow_debugging_msg, s(R.string.app_name)),
                             act.getString(android.R.string.ok), onCancel = { Adb.cancel() }) {}
                     }
                 }
@@ -126,18 +128,18 @@ object PrivateDns {
                 }
                 App.main.post {
                     runCatching { waiting?.dismiss() }
-                    if (!act.isFinishing) act.confirm(s(R.string.adb_off_title), act.getString(R.string.adb_off_msg, keys.adbPort), s(R.string.open_developer_options)) { developerOptions(act) }
+                    if (!gone()) act.confirm(s(R.string.adb_off_title), act.getString(R.string.adb_off_msg, keys.adbPort), s(R.string.open_developer_options)) { developerOptions(act) }
                 }
                 false
             } catch (e: Exception) {
                 App.main.post {
                     runCatching { waiting?.dismiss() }
-                    if (e.message != Adb.CANCELLED && !act.isFinishing)
+                    if (e.message != Adb.CANCELLED && !gone())
                         act.confirm(s(R.string.did_not_work), act.getString(R.string.adb_failed_msg, reason(e)), s(R.string.open_developer_options)) { developerOptions(act) }
                 }
                 false
             }
-            App.main.post { runCatching { waiting?.dismiss() }; if (ok) done(); act.focusPanels() }
+            App.main.post { runCatching { waiting?.dismiss() }; if (!gone()) { if (ok) done(); act.focusPanels() } }
         }
     }
 }

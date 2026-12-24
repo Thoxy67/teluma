@@ -16,29 +16,48 @@ import com.thoxy.teluma.util.dp
  * ("Don't require PIN after unlocking"); the other gates (settings, options) follow the same choice unless
  * "Don't require for channels only" is on.
  */
-fun MainActivity.withPin(locked: Boolean, action: () -> Unit) {
+fun MainActivity.withPin(locked: Boolean, cancelled: () -> Unit = {}, action: () -> Unit) {
     val p = App.prefs
     if (!locked || p.pin.isEmpty() || !p.parental) { action(); return }
     if ((Repo.unlocked || Repo.unlockedSwitch) && !p.pinOnlyChannels) { action(); return }
-    enterPin(getString(R.string.pin_enter)) {
+    enterPin(getString(R.string.pin_enter), cancelled) {
         when (p.pinKeep) { 1 -> Repo.unlockedSwitch = true; 2 -> Repo.unlocked = true }
         action()
     }
 }
 
-private var pinFails = 0
+/**
+ * Something else than playing is done with channel [c] (recording it, a multiview screen, another app): the PIN first
+ * when it is locked, unless it is the channel on screen. What plays in the player is asked for in Playback.play itself.
+ */
+fun MainActivity.watchGate(c: com.thoxy.teluma.data.Channel?, action: () -> Unit) {
+    val cur = playing?.takeIf { it.admitted }?.channel
+    withPin(c != null && com.thoxy.teluma.player.Playback.needsPin(Repo.isLocked(c), false, cur != null && cur.same(c)), action = action)
+}
+
+/** Time left (ms) of a block of the PIN entry that ends at [until]; a clock set back must not make it longer than it is. */
+internal fun pinBlockLeft(until: Long, now: Long): Long = (until - now).coerceIn(0, PIN_BLOCK_SEC * 1000L)
+
+/** the same block on the clock that nobody can set, for as long as the app runs */
 private var pinBlockedUntil = 0L
 
-/** Asks for the current PIN with the chosen input method; five wrong codes block the entry for a while. */
-fun MainActivity.enterPin(title: String, ok: () -> Unit) {
-    val left = pinBlockedUntil - android.os.SystemClock.elapsedRealtime()
-    if (left > 0) { toast(getString(R.string.pin_blocked, ((left + 999) / 1000).toInt())); return }
-    askPinAny(title) { pin ->
-        if (pin == App.prefs.pin) { pinFails = 0; ok() }
-        else if (++pinFails >= 5) {
-            pinFails = 0; pinBlockedUntil = android.os.SystemClock.elapsedRealtime() + PIN_BLOCK_SEC * 1000L
-            toast(getString(R.string.pin_blocked, PIN_BLOCK_SEC))
-        } else enterPin(getString(R.string.pin_wrong), ok)
+/**
+ * Asks for the current PIN with the chosen input method; five wrong codes block the entry for a while. The count and
+ * the block are kept (seconds of the day's clock): closing the app does not give five more tries. [cancelled]: no code was given.
+ */
+fun MainActivity.enterPin(title: String, cancelled: () -> Unit = {}, ok: () -> Unit) {
+    val left = maxOf(pinBlockLeft(App.prefs.i("pin_block", 0) * 1000L, System.currentTimeMillis()), pinBlockedUntil - android.os.SystemClock.elapsedRealtime())
+    if (left > 0) { toast(getString(R.string.pin_blocked, ((left + 999) / 1000).toInt())); cancelled(); return }
+    askPinAny(title, cancelled) { pin ->
+        if (App.prefs.pinIs(pin)) { App.prefs.setI("pin_fails", 0); ok(); return@askPinAny }
+        Haptics.refused(window.decorView)
+        val fails = App.prefs.i("pin_fails", 0) + 1
+        if (fails >= 5) {
+            App.prefs.setI("pin_fails", 0)
+            App.prefs.setI("pin_block", (System.currentTimeMillis() / 1000).toInt() + PIN_BLOCK_SEC)
+            pinBlockedUntil = android.os.SystemClock.elapsedRealtime() + PIN_BLOCK_SEC * 1000L
+            toast(getString(R.string.pin_blocked, PIN_BLOCK_SEC)); cancelled()
+        } else { App.prefs.setI("pin_fails", fails); enterPin(getString(R.string.pin_wrong), cancelled, ok) }
     }
 }
 
@@ -48,27 +67,32 @@ private const val PIN_BLOCK_SEC = 30
 fun MainActivity.createPin(title: String, done: () -> Unit) {
     askPinAny(title) { a ->
         askPinAny(getString(R.string.pin_confirm)) { b ->
-            if (a == b) { App.prefs.pin = a; done() } else createPin(getString(R.string.pin_mismatch), done)
+            if (a == b) { App.prefs.pin = a; done() } else { Haptics.refused(window.decorView); createPin(getString(R.string.pin_mismatch), done) }
         }
     }
 }
 
-/** PIN entry with the method of Settings > Parental controls: the four wheels or the keyboard. */
-fun MainActivity.askPinAny(title: String, done: (String) -> Unit) =
-    if (App.prefs.pinMethod == 1) askPin(title, done) else askPinWheel(title, done)
+/** PIN entry with the method of Settings > Parental controls: the four wheels (for the keys of a remote) or the keyboard, always it on touch. */
+fun MainActivity.askPinAny(title: String, cancelled: () -> Unit = {}, done: (String) -> Unit) {
+    // one question at a time: a later one (another channel asked for meanwhile) takes the place of the first
+    pinDialog?.takeIf { it.isShowing }?.dismiss()
+    pinDialog = if (App.prefs.pinMethod == 1 || !isTv) askPin(title, cancelled, done) else askPinWheel(title, cancelled, done)
+}
 
 /** Keyboard entry: four digits typed in a field. */
-fun MainActivity.askPin(title: String, done: (String) -> Unit) {
+fun MainActivity.askPin(title: String, cancelled: () -> Unit = {}, done: (String) -> Unit): android.app.Dialog {
     val e = EditText(this).apply {
         inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         setTextColor(T.TEXT); textSize = 22f; gravity = Gravity.CENTER
         filters = arrayOf(android.text.InputFilter.LengthFilter(4))
     }
     val box = FrameLayout(this).apply { setPadding(dp(40), dp(8), dp(40), 0); addView(e) }
-    android.app.AlertDialog.Builder(this).setTitle(title).setView(box)
-        .setPositiveButton(android.R.string.ok) { _, _ -> e.text.toString().takeIf { it.length == 4 }?.let(done) }
-        .setNegativeButton(android.R.string.cancel, null).show()
+    val d = android.app.AlertDialog.Builder(this).setTitle(title).setView(box)
+        .setPositiveButton(android.R.string.ok) { _, _ -> e.text.toString().let { if (it.length == 4) done(it) else cancelled() } }
+        .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled() }
+        .setOnCancelListener { cancelled() }.show()
     e.requestFocus()
+    return d
 }
 
 /**
@@ -76,7 +100,7 @@ fun MainActivity.askPin(title: String, done: (String) -> Unit) {
  * 340 dp wide card, title 20 dp medium on two lines, four digit wheels 41 dp apart. Up / Down turn the wheel,
  * Left / Right change wheel, OK goes to the next wheel and accepts on the last one, Back cancels.
  */
-fun MainActivity.askPinWheel(title: String, done: (String) -> Unit) {
+fun MainActivity.askPinWheel(title: String, cancelled: () -> Unit = {}, done: (String) -> Unit): android.app.Dialog {
     val d = android.app.Dialog(this)
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val digits = IntArray(4)
@@ -124,6 +148,8 @@ fun MainActivity.askPinWheel(title: String, done: (String) -> Unit) {
         setLayout(dp(340), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
         setDimAmount(0.6f)
     }
+    d.setOnCancelListener { cancelled() }
     d.show()
     v.requestFocus()
+    return d
 }

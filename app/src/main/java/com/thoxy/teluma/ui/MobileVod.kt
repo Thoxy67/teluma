@@ -202,7 +202,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
             val pls = Repo.activePlaylists().ifEmpty { listOfNotNull(Repo.playlist) }
             if (pls.isEmpty()) return@execute
             var l: List<Vod> = when (cat.id) {
-                TvVodScreen.ML -> pls.flatMap { p -> App.db.myList(p.id).filter { it.kind == (if (kind == Vod.MOVIE) MyList.MOVIE else MyList.SERIES) }.mapNotNull { e -> MyList.vodOf(e)?.also { it.pl = p.id } } }
+                TvVodScreen.ML -> pls.flatMap { p -> App.db.myList(p.id).filter { it.kind == (if (kind == Vod.MOVIE) MyList.MOVIE else MyList.SERIES) }.mapNotNull { e -> MyList.vodOf(e)?.also { if (it.pl == 0L) it.pl = p.id } } }
                 // the titles of the history only (at most 100), in the order of the history
                 TvVodScreen.HIST -> pls.flatMap { p ->
                     val keys = VodHistory.keys(p.id, kind)
@@ -218,11 +218,9 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
             if (g != gen) return@execute
             if (cat.id != TvVodScreen.HIST) l = sorted(l)
             val prog = if (kind == Vod.MOVIE) pls.fold(HashMap<String, Progress>()) { m, p -> m.putAll(App.db.progressMap(p.id)); m } else emptyMap()
-            // the posters are made here too: thousands of them would hold the main thread (card() reads no view)
-            val items = l.map { card(it, prog) }
             App.main.post {
                 if (g != gen) return@post
-                grid.items = items
+                grid.items = LazyCards(l.size) { card(l[it], prog) }
                 grid.setFocus(0)
                 empty.text = act.getString(R.string.nothing_here)
                 empty.visible(l.isEmpty())
@@ -262,7 +260,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
 
     private fun open(tag: Any?) {
         when (tag) {
-            is Progress -> { act.play(Playing(Playing.VOD, tag.title, tag.url, resumeKey = tag.key, img = tag.img, startMs = tag.pos)); act.push(act.player()) }
+            // with the playlist it was watched from: its account is the one the stream counts for
+            is Progress -> { act.play(Playing(Playing.VOD, tag.title, tag.url, resumeKey = tag.key, img = tag.img, startMs = tag.pos, pl = tag.pl.takeIf { it != 0L })); act.push(act.player()) }
             is Vod -> act.push(if (tag.kind == Vod.MOVIE) MovieScreen(act, tag) else SeriesScreen(act, tag))
         }
     }
@@ -273,7 +272,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         SidePanel(act, name, listOfNotNull(
             MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(v) },
             MenuItem(act.getString(R.string.mylist_toggle), icon = R.drawable.ic_bookmark) { act.toggleMyList(MyList.entryOf(v)) { if (current?.id == TvVodScreen.ML) current?.let { select(it) } } },
-            if (VodHistory.has(kind, v.key)) MenuItem(act.getString(R.string.v_remove_history), icon = R.drawable.ic_delete) { VodHistory.remove(kind, v.key); current?.let { select(it) } } else null,
+            if (VodHistory.has(kind, v)) MenuItem(act.getString(R.string.v_remove_history), icon = R.drawable.ic_delete) { VodHistory.remove(kind, v); current?.let { select(it) } } else null,
         )).show()
     }
 
@@ -418,12 +417,11 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
     }
 
     protected fun historyButton(kind: Int) {
-        if (VodHistory.has(kind, vod.key)) button(act.getString(R.string.v_remove_history), R.drawable.ic_delete) { VodHistory.remove(kind, vod.key); buttons() }
+        if (VodHistory.has(kind, vod)) button(act.getString(R.string.v_remove_history), R.drawable.ic_delete) { VodHistory.remove(kind, vod); buttons() }
     }
 
     protected fun loadListState(then: () -> Unit) {
-        val pl = Repo.playlist ?: return
-        App.io.execute { val on = App.db.inMyList(pl.id, vod.key); App.main.post { inList = on; then() } }
+        App.io.execute { val on = App.db.inMyList(Repo.plOf(vod), vod.key); App.main.post { inList = on; then() } }
     }
 
     protected fun details(i: VodInfo?, extra: String? = null) {
@@ -449,7 +447,7 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
 
     init {
         buttons()
-        App.io.execute {
+        App.net.execute {
             val i = OnlineMeta.movie(vod, try { Repo.vodInfo(vod) } catch (_: Throwable) { null })
             App.main.post { info = i; details(i); buttons() }
         }
@@ -471,7 +469,7 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
 
     private fun play(at: Long) {
         val url = vod.url ?: return
-        VodHistory.add(Vod.MOVIE, vod.key)
+        VodHistory.add(Vod.MOVIE, vod)
         act.play(Playing(Playing.VOD, vod.name, url, resumeKey = vod.key, img = vod.img, subtitle = vod.year, startMs = at,
             vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId), pl = vod.pl.takeIf { it != 0L },
             about = listOf(meta.text, plot.text.takeIf { plot.visibility == View.VISIBLE }, credits.text.takeIf { credits.visibility == View.VISIBLE })
@@ -480,7 +478,7 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
     }
 
     override fun onShow() {
-        App.io.execute { Repo.pullProgress(vod); val p = App.db.progress(vod.key)?.takeIf { it.resumable }; App.main.post { resume = p; loadListState { buttons() } } }
+        App.io.execute { Repo.pullProgress(vod); val p = App.db.progress(Repo.plOf(vod), vod.key)?.takeIf { it.resumable }; App.main.post { resume = p; loadListState { buttons() } } }
     }
 }
 
@@ -506,7 +504,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
 
     private fun load() {
         val pl = Repo.playlist ?: return
-        App.io.execute {
+        App.net.execute {
             val base: SeriesInfo? = try { Repo.seriesInfo(vod) } catch (_: Throwable) { null }
             learnEpisodes(vod, base)
             val si = OnlineMeta.series(vod, base)
@@ -514,7 +512,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
                 App.db.m3uEpisodes(if (vod.pl != 0L) vod.pl else pl.id, vod.series).filter { it.url != null }.map { Episode(it.url!!, it.season, it.episode, it.name, it.url, null, it.img, 0) }
                     .groupBy { it.season }.toSortedMap()
             } else emptyMap()
-            val prog = App.db.progressMap(pl.id)
+            val prog = App.db.progressMap(Repo.plOf(vod))
             App.main.post {
                 data = eps; progress = prog; info = si?.info
                 val n = eps.size
@@ -594,7 +592,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
     )
 
     private fun go(e: Episode, at: Long) {
-        VodHistory.add(Vod.SERIES, vod.key)
+        VodHistory.add(Vod.SERIES, vod)
         VodComfort.newEpisodes.watched(seriesIdOf(vod), all.size)
         act.play(playing(e, at)); act.push(act.player())
     }
@@ -607,7 +605,6 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
     }
 
     override fun onShow() {
-        val pl = Repo.playlist ?: return
-        App.io.execute { val prog = App.db.progressMap(pl.id); App.main.post { progress = prog; if (data.isNotEmpty()) showSeason(); loadListState { buttons() } } }
+        App.io.execute { val prog = App.db.progressMap(Repo.plOf(vod)); App.main.post { progress = prog; if (data.isNotEmpty()) showSeason(); loadListState { buttons() } } }
     }
 }

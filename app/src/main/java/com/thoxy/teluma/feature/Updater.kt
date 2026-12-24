@@ -17,6 +17,7 @@ import com.thoxy.teluma.data.list
 import com.thoxy.teluma.data.obj
 import com.thoxy.teluma.ui.MainActivity
 import com.thoxy.teluma.ui.MenuItem
+import com.thoxy.teluma.ui.confirm
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -166,9 +167,10 @@ object Updater {
     private fun signers(ctx: Context, file: File?): Set<String> {
         val pm = ctx.packageManager
         val sigs = if (Build.VERSION.SDK_INT >= 28) {
-            val flags = PackageManager.GET_SIGNING_CERTIFICATES
+            // Android 9 reads no signingInfo from a file, only the older field
+            val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
             val info = if (file != null) pm.getPackageArchiveInfo(file.path, flags) else pm.getPackageInfo(ctx.packageName, flags)
-            info?.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory }
+            info?.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory } ?: info?.signatures
         } else {
             val flags = PackageManager.GET_SIGNATURES
             (if (file != null) pm.getPackageArchiveInfo(file.path, flags) else pm.getPackageInfo(ctx.packageName, flags))?.signatures
@@ -240,7 +242,12 @@ object Updater {
         f.delete()
     }
 
-    private fun install(act: MainActivity, r: UpdateFeed.Release) {
+    /** [sure]: the user knows that the recordings going on stop (Android closes the app to replace it) */
+    private fun install(act: MainActivity, r: UpdateFeed.Release, sure: Boolean = false) {
+        if (!sure && Recorder.activeCount > 0) {
+            act.confirm(act.getString(R.string.p_stop_rec_q), act.getString(R.string.recording_running), act.getString(R.string.upd_update)) { install(act, r, true) }
+            return
+        }
         // this app needs "install unknown apps" (Android 8+, minSdk 26); ask first, before downloading 25 MB for nothing
         if (!act.packageManager.canRequestPackageInstalls()) {
             act.toast(act.getString(R.string.upd_allow_unknown))

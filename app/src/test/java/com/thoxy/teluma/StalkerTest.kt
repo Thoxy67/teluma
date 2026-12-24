@@ -49,6 +49,32 @@ class StalkerTest {
     private fun stalker(p: Portal, url: String = "http://p/stalker_portal/c/", opt: Stalker.Options = Stalker.Options()) =
         Stalker(url, "00:1a:79:aa:bb:cc", opt, p, "Europe/Paris")
 
+    @Test fun aClubTooBigForOneUpdateGoesOnWhereItStopped() {
+        val p = Portal()
+        p.answers["vod.get_categories"] = { """{"js":[{"id":"*","title":"All"},{"id":"1","title":"Action"},{"id":"2","title":"Drama"}]}""" }
+        p.answers["series.get_categories"] = { """{"js":[{"id":"5","title":"Action"}]}""" }
+        for (t in listOf("vod", "series")) p.answers["$t.get_ordered_list"] = { q -> """{"js":{"total_items":1,"data":[{"id":"${q["category"]}","name":"$t${q["category"]}","cmd":"c"}]}}""" }
+        val s = stalker(p)
+        val got = ArrayList<String>()
+        fun lists() = p.log.count { it.endsWith("get_ordered_list") }
+        // time runs out while the second category is read
+        val part = com.thoxy.teluma.data.StalkerSync.vod(s, "", { if (lists() < 2) 0L else com.thoxy.teluma.data.StalkerSync.VOD_MS }) { _, name, _, _, _, _, _, _, _ -> got += name }!!
+        assertEquals(listOf("vod1", "vod2"), got)
+        assertEquals("vod:2", part.next)
+        assertEquals(mapOf(Vod.MOVIE to setOf("Action", "Drama"), Vod.SERIES to setOf("Action", "Drama")), part.cats)
+        // the series of "Action" were not read: a category of that name keeps its series
+        assertEquals(mapOf(Vod.MOVIE to setOf("Action"), Vod.SERIES to emptySet<String>()), part.read)
+        // the next update starts there, and reads the rest
+        got.clear()
+        assertNull(com.thoxy.teluma.data.StalkerSync.vod(s, part.next, { 0L }) { _, name, _, _, _, _, _, _, _ -> got += name })
+        assertEquals(listOf("vod2", "series5", "vod1"), got)
+    }
+
+    @Test fun archiveInHoursOrDays() {
+        fun days(d: Int) = stalker(Portal()).channelOf(mapOf("id" to "1", "cmd" to "c", "enable_tv_archive" to "1", "tv_archive_duration" to "$d"))!!.archiveDays
+        assertEquals(listOf(3, 7, 7, 1, 2), listOf(72, 168, 7, 12, 48).map { days(it) })
+    }
+
     @Test fun portalAddresses() {
         val load = "http://h:8080/stalker_portal/server/load.php"
         assertEquals(listOf(load, "http://h:8080/stalker_portal/portal.php"), Stalker.endpoints("http://h:8080/stalker_portal/c/"))

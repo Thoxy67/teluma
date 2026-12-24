@@ -162,6 +162,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             n >= 3 -> 78f; n == 2 -> 62f; else -> ROW_H.toFloat() } + (if (mobile && !isHeader(it) && !isNote(it)) TOUCH_EXTRA else 0f)).toInt() }
         list.focusable = { i -> items[i].enabled && !items[i].header && !items[i].info }
         list.count = items.size
+        list.labelOf = { i -> items.getOrNull(i)?.let { listOfNotNull(it.label, it.value).joinToString(", ") } }
+        list.checkedOf = { i -> items.getOrNull(i)?.let { it.switch ?: it.checked } }
         list.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val it = items[i]
             var x = r.left + dpf(16f)
@@ -244,6 +246,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         list.onClick = { i ->
             val it = items[i]
             if (it.enabled && !it.info) {
+                if (it.checked != null) Haptics.toggle(list, it.checked != true) else Haptics.tap(list)
                 if (!it.keepOpen) close()
                 it.action?.invoke()
                 act.refreshPanels()
@@ -382,10 +385,20 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
 
     // ---- the sheet of a [content] view
 
+    private var dragFar = false
+
     /** the sheet follows the finger down; let go far or fast enough, it closes, else it comes back */
     private fun drag(dy: Float, end: Float) {
         if (!sheetBottom) return
-        if (end.isNaN()) { panel.animate().cancel(); panel.translationY = dy.coerceAtLeast(0f); return }
+        if (end.isNaN()) {
+            panel.animate().cancel(); panel.translationY = dy.coerceAtLeast(0f)
+            // far enough: let go now, it closes
+            val far = dy > panel.height * 0.25f
+            if (far && !dragFar) Haptics.gesture(panel)
+            dragFar = far
+            return
+        }
+        dragFar = false
         if (dy > panel.height * 0.25f || end > dp(1000) && dy > dp(8)) panel.animate().translationY(panel.height.toFloat()).setDuration(160).withEndAction { close() }.start()
         else panel.animate().translationY(0f).setDuration(160).start()
     }

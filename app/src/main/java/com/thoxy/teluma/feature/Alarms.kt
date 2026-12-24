@@ -20,6 +20,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Settings > General > start on boot
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED && com.thoxy.teluma.App.prefs.bootStart) launch(ctx)
             }
+            // the user allowed exact alarms: those set without are set again
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> { Reminders.scheduleAll(ctx); Recorder.scheduleAll(ctx) }
             ACTION_REMIND -> Reminders.fire(ctx, intent.getLongExtra("id", 0))
             ACTION_RECORD -> Recorder.fire(ctx, intent.getLongExtra("id", 0))
         }
@@ -43,6 +45,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 Intent(ctx, AlarmReceiver::class.java).setAction(action).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
             if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            // the system makes any window last ten minutes at least: a recording is woken before its start and waits for it
+            else if (action == ACTION_RECORD) am.setWindow(AlarmManager.RTC_WAKEUP, at - 11 * 60_000, 10 * 60_000, pi)
             else am.setWindow(AlarmManager.RTC_WAKEUP, at - 60_000, 60_000, pi)
         }
 

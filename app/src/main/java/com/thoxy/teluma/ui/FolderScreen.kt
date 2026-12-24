@@ -121,14 +121,17 @@ class FolderScreen(act: MainActivity, private val logos: Boolean = false) : Scre
      * Recordings: the reference's file picker; its "Select" applies the folder at once, as OK would.
      */
     private fun browse() {
-        if (logos && act.pickFolder { uri -> setPath(uri) }) return
+        if (logos && act.pickFolder(Picked.LOGOS) { uri -> setPath(uri) }) return
         act.withAllFiles {
             act.push(FilePickerScreen(act, FilePickerScreen.RECORDINGS, onPick = { dir -> act.pop(); setPath(dir); apply() }, onSystem = {
-                if (!act.pickFolder { uri -> treePath(uri)?.let { act.pop(); setPath(it); apply() } ?: act.toast(act.getString(R.string.f_rec_failed)) })
+                if (!act.pickFolder(Picked.RECORDINGS) { uri -> treePath(uri)?.let { act.pop(); setPath(it); apply() } ?: act.toast(act.getString(R.string.f_rec_failed)) })
                     act.toast(act.getString(R.string.fp_no_system))
             }))
         }
     }
+
+    /** The folder [uri] was chosen in the system's picker, the app killed meanwhile: shown here, applied by OK as any other. */
+    fun openChosen(uri: String) { (if (logos) uri else treePath(uri))?.let { setPath(it) } ?: act.toast(act.getString(R.string.f_rec_failed)) }
 
     /** the file system path of a folder chosen in the system picker (internal storage or a card), null when it has none */
     private fun treePath(uri: String): String? = try {

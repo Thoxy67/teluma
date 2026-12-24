@@ -76,34 +76,30 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
     private fun hideKeyboard() { act.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(input.windowToken, 0) }
 
     private fun search(q: String) {
-        val pl = Repo.playlist ?: return
+        if (Repo.playlist == null) return
         // a search still running for an older text must not post its results over the cleared field
         if (q.length < 2) { gen++; signal?.cancel(); signal = null; hits = emptyList(); show(); return }
         val g = ++gen
         signal?.cancel()
         val sig = android.os.CancellationSignal().also { signal = it }
-        val chans = Repo.channels
+        val s = SearchQuery(q, sig)
         val all = Repo.allGroup
         App.io.execute { try {
             val out = ArrayList<Hit>()
-            val ql = q.lowercase()
-            val matches = chans.filter { ql in it.name.lowercase() }
-            (if (App.prefs.searchFavFirst) matches.sortedByDescending { it.fav } else matches).take(60).forEach { c ->
-                val now = com.thoxy.teluma.data.Epg.now(c)
-                out += Hit(CHANNELS, MobileRows.Row(c.name, now?.title ?: c.group, c.logo, icon = R.drawable.ic_tv, wideImg = true), { act.watchChannel(c, all) })
+            val chans = s.channels()
+            val onAir = s.onAir(chans)
+            chans.forEach { c ->
+                out += Hit(CHANNELS, MobileRows.Row(c.name, onAir[c]?.title ?: c.group, c.logo, icon = R.drawable.ic_tv, wideImg = true), { act.watchChannel(c, all) })
             }
-            val byEpg = chans.groupBy { it.epg }
             val now = Time.now()
-            App.db.searchPrograms(pl.id, q, now - 7 * 86_400_000L - com.thoxy.teluma.data.Epg.maxShift(chans), signal = sig).forEach { (key, raw) ->
-                val c = com.thoxy.teluma.data.Epg.ownerOf(byEpg[key]) ?: return@forEach
-                // the times the guide shows, and the hour the archive is asked for
-                val p = com.thoxy.teluma.data.Epg.shifted(raw, c)
-                val archive = p.stop <= now && c.hasCatchup && p.stop > now - c.catchupDays * 86_400_000L
-                if (p.stop <= now && !archive && !App.prefs.searchPastNoCatchup) return@forEach
+            // a single list here, not one per channel: on air and to come first, then the latest past ones
+            s.programs().flatMap { (c, l) -> l.map { c to it } }
+                .sortedWith(compareBy<Pair<Channel, Program>> { it.second.stop <= now }.thenBy { (_, p) -> if (p.stop <= now) -p.start else p.start })
+                .take(MAX_PROGRAMS).forEach { (c, p) ->
                 out += Hit(PROGRAMS, MobileRows.Row(p.title, c.name + "  ·  " + Time.day(p.start) + " " + Time.range(p.start, p.stop), c.logo, wideImg = true,
-                    progress = if (p.isNow(now)) p.progress(now) else -1f, mark = if (archive) R.drawable.ic_history else 0), { openProgram(c, p, all) })
+                    progress = if (p.isNow(now)) p.progress(now) else -1f, mark = if (SearchQuery.archived(p, c, now)) R.drawable.ic_history else 0), { openProgram(c, p, all) })
             }
-            App.db.searchVod(pl.id, q, signal = sig).forEach { v ->
+            s.vods(limit = 200).forEach { v ->
                 val series = v.kind != Vod.MOVIE
                 out += Hit(if (series) SERIES else MOVIES, MobileRows.Row(if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name,
                     listOfNotNull(v.year, v.group).joinToString("  ·  "), v.img, icon = if (series) R.drawable.ic_series_outline else R.drawable.ic_movie_outline), { act.push(if (series) SeriesScreen(act, v) else MovieScreen(act, v)) })
@@ -149,6 +145,8 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
         const val PROGRAMS = 2
         const val MOVIES = 3
         const val SERIES = 4
+        /** a common word is found thousands of times in a guide of two weeks */
+        private const val MAX_PROGRAMS = 300
     }
 
 }

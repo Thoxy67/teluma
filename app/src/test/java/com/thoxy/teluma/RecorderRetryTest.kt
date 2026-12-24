@@ -36,6 +36,10 @@ class RedirectHeadersTest {
         assertEquals(h, com.thoxy.teluma.util.Http.keptAcross("http://a.tv/x", "http://a.tv/y", h))
         assertEquals(mapOf("Referer" to "r"), com.thoxy.teluma.util.Http.keptAcross("http://a.tv/x", "http://b.tv/y", h))
         assertEquals(mapOf("Referer" to "r"), com.thoxy.teluma.util.Http.keptAcross("https://a.tv/x", "http://a.tv/y", h))
+        // another port is another server, but not the same one going to https
+        assertEquals(mapOf("Referer" to "r"), com.thoxy.teluma.util.Http.keptAcross("http://a.tv:80/x", "http://a.tv:8080/y", h))
+        assertEquals(h, com.thoxy.teluma.util.Http.keptAcross("http://a.tv/x", "http://a.tv:80/y", h))
+        assertEquals(h, com.thoxy.teluma.util.Http.keptAcross("http://a.tv/x", "https://a.tv/y", h))
         assertEquals("http://dual.test/a.m3u8", com.thoxy.teluma.player.addressAfter("http://dual.test/a.m3u8", "http://dual.test/x"))
     }
 }

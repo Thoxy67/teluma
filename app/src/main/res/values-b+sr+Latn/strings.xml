@@ -410,6 +410,9 @@
     <string name="rec_running">Snimanje</string>
     <string name="rec_done">Gotovo</string>
     <string name="rec_failed">Neuspelo</string>
+    <string name="rec_partial">Nepotpuno</string>
+    <string name="rec_no_space">Nema dovoljno prostora za snimanje</string>
+    <string name="rec_overlap">Ovo snimanje se preklapa sa drugim, a nalog ne dozvoljava toliko strimova istovremeno: neka mogu da ne uspeju</string>
     <string name="rec_stop">Zaustavi snimanje</string>
     <string name="v_no_recordings">Nema snimaka</string>
     <string name="v_recordings">Snimci</string>

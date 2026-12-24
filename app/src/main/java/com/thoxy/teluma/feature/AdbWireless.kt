@@ -98,16 +98,17 @@ object AdbWireless {
     fun start(act: MainActivity, keys: Adb.Keys, service: String, done: () -> Unit) {
         if (!onWifi()) {
             App.main.post {
-                if (!act.isFinishing) act.confirm(s(R.string.did_not_work), s(R.string.wd_no_wifi) + "\n\n" + grantNote(), s(R.string.open_developer_options)) { developerOptions(act) }
+                if (!act.isFinishing && !act.isDestroyed) act.confirm(s(R.string.did_not_work), s(R.string.wd_no_wifi) + "\n\n" + grantNote(), s(R.string.open_developer_options)) { developerOptions(act) }
             }
             return
         }
         var wait: android.app.Dialog? = null
-        App.main.post { if (!act.isFinishing) wait = act.progress(s(R.string.wd_title) + "…") }
+        App.main.post { if (!act.isFinishing && !act.isDestroyed) wait = act.progress(s(R.string.wd_title) + "…") }
         val ran = try { runPaired(keys, service); true } catch (e: Exception) { false }
         App.main.post {
             runCatching { wait?.dismiss() }
-            if (ran) done() else if (!act.isFinishing) guide(act, keys, service, done)
+            if (act.isFinishing || act.isDestroyed) return@post
+            if (ran) done() else guide(act, keys, service, done)
         }
     }
 

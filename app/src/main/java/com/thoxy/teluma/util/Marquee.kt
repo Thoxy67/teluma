@@ -38,6 +38,7 @@ class Marquee(private val view: View) {
      */
     fun draw(c: Canvas, text: CharSequence?, x: Float, cy: Float, p: TextPaint, maxW: Float, key: Any?) {
         if (text.isNullOrEmpty() || maxW <= 0) return
+        if (c is SpokenCanvas) { c.say(text); return }
         val tw = p.measureText(text, 0, text.length)
         if (key == null || tw <= maxW) { c.textAt(text, x, cy, p, maxW); return }
         val now = SystemClock.uptimeMillis()

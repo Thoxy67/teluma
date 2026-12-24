@@ -409,6 +409,9 @@
     <string name="rec_running">იწერება</string>
     <string name="rec_done">დასრულდა</string>
     <string name="rec_failed">ვერ შესრულდა</string>
+    <string name="rec_partial">არასრული</string>
+    <string name="rec_no_space">ჩასაწერად საკმარისი ადგილი არ არის</string>
+    <string name="rec_overlap">ეს ჩანაწერი სხვებს ემთხვევა, ანგარიში კი ამდენ ერთდროულ ნაკადს არ უშვებს: ზოგიერთი შეიძლება ვერ ჩაიწეროს</string>
     <string name="rec_stop">ჩაწერის შეწყვეტა</string>
     <string name="v_no_recordings">ჩანაწერები არ არის</string>
     <string name="v_recordings">ჩანაწერები</string>

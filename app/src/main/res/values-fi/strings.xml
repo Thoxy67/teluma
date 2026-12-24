@@ -409,6 +409,9 @@
     <string name="rec_running">Tallennetaan</string>
     <string name="rec_done">Valmis</string>
     <string name="rec_failed">Epäonnistui</string>
+    <string name="rec_partial">Epätäydellinen</string>
+    <string name="rec_no_space">Tallennustila ei riitä tallentamiseen</string>
+    <string name="rec_overlap">Tämä tallennus on päällekkäin muiden kanssa, eikä tili salli näin monta suoratoistoa samaan aikaan: osa voi epäonnistua</string>
     <string name="rec_stop">Pysäytä tallennus</string>
     <string name="v_no_recordings">Ei tallennuksia</string>
     <string name="v_recordings">Tallennukset</string>

@@ -102,7 +102,7 @@ fun MainActivity.checkRow(label: String, radio: Boolean, checked: Boolean, click
         minHeight = dp(56)
         setPadding(dp(12), 0, dp(8), 0)
         background = M.ripple(null, 12f)
-        setOnClickListener { click() }
+        setOnClickListener { Haptics.toggle(this, isChecked); click() }
     }
 
 /**

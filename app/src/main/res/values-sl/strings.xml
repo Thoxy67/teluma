@@ -411,6 +411,9 @@
     <string name="rec_running">Snemanje</string>
     <string name="rec_done">Končano</string>
     <string name="rec_failed">Ni uspelo</string>
+    <string name="rec_partial">Nepopolno</string>
+    <string name="rec_no_space">Ni dovolj prostora za snemanje</string>
+    <string name="rec_overlap">To snemanje se prekriva z drugimi, račun pa ne dovoljuje toliko pretokov hkrati: nekatera morda ne bodo uspela</string>
     <string name="rec_stop">Ustavi snemanje</string>
     <string name="v_no_recordings">Ni posnetkov</string>
     <string name="v_recordings">Posnetki</string>

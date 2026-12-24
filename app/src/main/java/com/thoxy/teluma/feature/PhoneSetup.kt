@@ -365,6 +365,15 @@ object PhoneSources {
 class PhoneServer(private val bindTo: InetAddress, private val router: PhoneRouter) {
     private var socket: ServerSocket? = null
     private val slots = Semaphore(4)
+    private fun <T> within(seconds: Long, c: Socket, block: () -> T): T {
+        val f = clock.schedule({ runCatching { c.close() } }, seconds, TimeUnit.SECONDS)
+        try { return block() } finally { f.cancel(false) }
+    }
+
+    private companion object {
+        /** closes the connection of a client that is too slow: a read has its own timeout, but one byte at a time would hold a slot for ever */
+        val clock by lazy { java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "phone-clock").apply { isDaemon = true } } }
+    }
     val port get() = socket?.localPort ?: -1
 
     fun start(ports: List<Int> = (8650..8659).toList()): Boolean {
@@ -386,11 +395,11 @@ class PhoneServer(private val bindTo: InetAddress, private val router: PhoneRout
     private fun serve(c: Socket) {
         c.soTimeout = 10_000 // the request must come quickly; the reply to "apply" may take minutes, that is only writing
         val out = c.getOutputStream()
-        val r = try { PhoneHttp.read(BufferedInputStream(c.getInputStream())) ?: return } catch (e: HttpError) {
-            PhoneHttp.write(out, HttpResponse(e.code)); return
+        val r = try { within(20, c) { PhoneHttp.read(BufferedInputStream(c.getInputStream())) } ?: return } catch (e: HttpError) {
+            within(20, c) { PhoneHttp.write(out, HttpResponse(e.code)) }; return
         }
         val resp = try { router.route(r) } catch (_: Throwable) { HttpResponse(503) }
-        PhoneHttp.write(out, resp, head = r.method == "HEAD")
+        within(60, c) { PhoneHttp.write(out, resp, head = r.method == "HEAD") }
     }
 }
 
@@ -587,6 +596,26 @@ object PhoneSetup {
     /** A source checked on a scratch playlist; [xtream] when its M3U address turned out to be an Xtream account. */
     private class Checked(val src: PhoneSource, val tmp: Playlist, val xtream: XtreamDetect.Account?)
 
+    // the playlists added only to be checked: should the app die meanwhile, the next start removes them ([cleanTrials])
+    private val trials get() = App.app.getSharedPreferences("teluma_setup", android.content.Context.MODE_PRIVATE)
+    private fun trialIds() = trials.getStringSet("trial", null).orEmpty().toSet()
+    // commit: known on disk before the long download starts
+    @android.annotation.SuppressLint("ApplySharedPref")
+    private fun trial(id: Long): Long { trials.edit().putStringSet("trial", trialIds() + id.toString()).commit(); return id }
+    private fun noTrial(id: Long) = trials.edit().putStringSet("trial", trialIds() - id.toString()).apply()
+    private fun dropTrial(id: Long) { App.db.deletePlaylist(id); noTrial(id) }
+
+    /** Off the UI thread, once the app has started: the trial playlists of a check that never ended. */
+    fun cleanTrials() {
+        if (!applying.tryLock()) return
+        try {
+            val l = trialIds().mapNotNull { it.toLongOrNull() }
+            if (l.isEmpty()) return
+            l.forEach { dropTrial(it) }
+            App.main.post { if (Repo.playlist?.id in l) Repo.load(App.prefs.playlistId) }
+        } finally { applying.unlock() }
+    }
+
     /** Repo.sync, waited for (off the UI thread). */
     private fun syncNow(pl: Playlist, epg: Boolean = false): Throwable? {
         repeat(3) {
@@ -615,18 +644,18 @@ object PhoneSetup {
                 .let { h -> if (m3u) h.substringAfter('@').substringBefore(':') else h }
         val xt = if (tryXtream && m3u && s.url.startsWith("http", true)) XtreamDetect.detect(s.url) else null
         val defaults = App.prefs.defaultSources.joinToString(" ")
-        val id = if (xt != null) App.db.addPlaylist(guessed, Playlist.TYPE_XTREAM, xt.server, xt.user, xt.pass, defaults, s.opts)
-            else App.db.addPlaylist(guessed, s.type, s.url, s.user, s.pass, defaults, s.opts)
+        val id = trial(if (xt != null) App.db.addPlaylist(guessed, Playlist.TYPE_XTREAM, xt.server, xt.user, xt.pass, defaults, s.opts)
+            else App.db.addPlaylist(guessed, s.type, s.url, s.user, s.pass, defaults, s.opts))
         // the stream format the link asked for is this account's (the panel may narrow it at login)
         xt?.output?.let { App.prefs.setXtFormat(id, it) }
         val pl = App.db.playlists().first { it.id == id }
         val e = syncNow(pl)
         if (xt == null) {
-            if (e != null) { App.db.deletePlaylist(id); return null to (e.message ?: t(R.string.wz_failed_sub)) }
+            if (e != null) { dropTrial(id); return null to (e.message ?: t(R.string.wz_failed_sub)) }
             return Checked(s, App.db.playlists().firstOrNull { it.id == id } ?: pl, null) to null
         }
         if (e == null && App.db.counts(id).first > 0) return Checked(s, App.db.playlists().firstOrNull { it.id == id } ?: pl, xt) to null
-        App.db.deletePlaylist(id)
+        dropTrial(id)
         return check(s, tryXtream = false)
     }
 
@@ -642,10 +671,10 @@ object PhoneSetup {
             return null to t(R.string.jf_sign_in_failed, why)
         }
         val (server, a) = acc
-        val id = App.db.addPlaylist("${a.serverName} · ${a.userName}", Playlist.TYPE_JELLYFIN, server, a.userName, a.pack(), "", Playlist.OPT_VOD)
+        val id = trial(App.db.addPlaylist("${a.serverName} · ${a.userName}", Playlist.TYPE_JELLYFIN, server, a.userName, a.pack(), "", Playlist.OPT_VOD))
         val pl = App.db.playlists().first { it.id == id }
         val e = syncNow(pl)
-        if (e != null) { App.db.deletePlaylist(id); return null to (e.message ?: t(R.string.wz_failed_sub)) }
+        if (e != null) { dropTrial(id); return null to (e.message ?: t(R.string.wz_failed_sub)) }
         return Checked(s, App.db.playlists().firstOrNull { it.id == id } ?: pl, null) to null
     }
 
@@ -662,7 +691,7 @@ object PhoneSetup {
             if (c != null) checked += c else errors += s.ref to err.orEmpty()
         }
         if (errors.isNotEmpty()) {
-            for (c in checked) App.db.deletePlaylist(c.tmp.id)
+            for (c in checked) dropTrial(c.tmp.id)
             // a scratch playlist may have been loaded (first start): back to what was shown
             App.main.post { if (Repo.playlist?.id != loadedBefore) Repo.load(App.prefs.playlistId) }
             return 422 to fail(errors)
@@ -681,11 +710,12 @@ object PhoneSetup {
                 pl.name = s.name.ifBlank { pl.name }
                 if (s.type == Playlist.TYPE_M3U) pl.epg = PhoneSources.mergeEpg(pl.epg, s.epg)
                 App.db.setPlaylistUser(pl)
+                noTrial(pl.id)
                 ids[s.ref] = pl.id; added += pl
             } else {
                 ids[s.ref] = old.id
                 if (c != null) {
-                    App.db.deletePlaylist(c.tmp.id)
+                    dropTrial(c.tmp.id)
                     val type = if (c.xtream != null) Playlist.TYPE_XTREAM else old.type
                     App.db.updatePlaylistType(old.id, type)
                     if (c.xtream != null) {

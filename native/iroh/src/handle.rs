@@ -7,7 +7,7 @@
 
 use std::{
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         mpsc::{Receiver, RecvTimeoutError},
         Arc, Mutex,
     },
@@ -37,10 +37,18 @@ enum Cmd {
 pub struct EventStream {
     rx: Receiver<Event>,
     stop: Arc<AtomicBool>,
+    /// see [`Options::queued`]
+    queued: Arc<AtomicUsize>,
 }
 
 impl EventStream {
     pub fn next(&self) -> Option<Event> {
+        let e = self.wait()?;
+        self.queued.fetch_sub(e.cost(), Ordering::AcqRel);
+        Some(e)
+    }
+
+    fn wait(&self) -> Option<Event> {
         loop {
             match self.rx.recv_timeout(Duration::from_millis(250)) {
                 Ok(e) => return Some(e),
@@ -79,7 +87,7 @@ impl Handle {
             .map_err(|e| format!("runtime: {e}"))?;
         let (ev_tx, ev_rx) = std::sync::mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
-        let stream = EventStream { rx: ev_rx, stop: stop.clone() };
+        let stream = EventStream { rx: ev_rx, stop: stop.clone(), queued: opts.queued.clone() };
         let events_thread = std::thread::Builder::new()
             .name("iroh-events".into())
             .spawn(move || deliver(stream))

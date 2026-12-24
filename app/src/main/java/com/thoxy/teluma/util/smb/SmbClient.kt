@@ -112,9 +112,13 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
     /** the answer to [m]: interim "pending" answers and notifications for other ids are skipped */
     private fun receive(m: Long): Smb2.Msg {
         val inp = input ?: throw IOException("not connected")
+        val end = System.nanoTime() + WAIT_MS * 1_000_000
         while (true) {
+            // a server that keeps talking of something else (each message starts the socket's own timeout again)
+            if (System.nanoTime() - end > 0) throw java.net.SocketTimeoutException("no answer from the SMB server")
             val len = inp.readInt() and 0xffffff
-            if (len < 64 || len > 16 shl 20) throw IOException("bad SMB frame")
+            // the largest answer asked for is a read of 1 MiB
+            if (len < 64 || len > MAX_FRAME) throw IOException("bad SMB frame")
             var raw = ByteArray(len)
             inp.readFully(raw)
             val wasEncrypted = raw[0] == 0xfd.toByte()
@@ -124,7 +128,13 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
             credits += msg.credits
             if (msg.mid != m) continue // an oplock break or a cancelled request
             if (msg.status == Smb2.STATUS_PENDING && msg.flags and Smb2.FLAG_ASYNC != 0) continue
-            if (!wasEncrypted && msg.flags and Smb2.FLAG_SIGNED != 0 && signKey != null && msg.cmd != Smb2.SESSION_SETUP) verify(raw)
+            // what was asked signed or encrypted is answered the same way, or somebody else answers. Only the end of the
+            // session is told without its key (the connection is then opened again)
+            if (!wasEncrypted && msg.cmd != Smb2.SESSION_SETUP && msg.cmd != Smb2.NEGOTIATE &&
+                msg.status != Smb2.STATUS_NETWORK_SESSION_EXPIRED && msg.status != Smb2.STATUS_USER_SESSION_DELETED) {
+                if (encrypting) throw IOException("SMB answer in clear on an encrypted session")
+                if (signing) { if (msg.flags and Smb2.FLAG_SIGNED == 0) throw IOException("SMB answer without its signature"); verify(raw) }
+            }
             return msg
         }
     }
@@ -233,7 +243,9 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
         var token = Spnego.init(ntlm.negotiate())
         var hash = preauth
         var flags: Int
+        var rounds = 0
         while (true) {
+            if (++rounds > 5) throw IOException("session setup does not end")
             val b = Le()
             b.i16(25); b.i8(0); b.i8(1); b.i32(0); b.i32(0); b.i16(Smb2.HEADER + 24); b.i16(token.size); b.i64(0); b.bytes(token)
             val (m, req) = send(Smb2.SESSION_SETUP, b)
@@ -253,7 +265,7 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
             flags = r.u16(2)
             // the final answer is signed with the new key: checked once the keys are known
             deriveKeys(ntlm.sessionKey, flags, hash)
-            if (r.flags and Smb2.FLAG_SIGNED != 0 && signKey != null) verify(r.raw)
+            if (signKey != null) { if (r.flags and Smb2.FLAG_SIGNED != 0) verify(r.raw) else if (dialect == Smb2.D311) throw IOException("session setup without its signature") }
             break
         }
     }
@@ -261,6 +273,9 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
     private fun deriveKeys(sessionKey: ByteArray?, flags: Int, hash: ByteArray) {
         guest = flags and (Smb2.SESSION_GUEST or Smb2.SESSION_NULL) != 0 || sessionKey == null
         if (guest || sessionKey == null) {
+            // a name and a password were given, and the server (or somebody in its place) lets in without checking them:
+            // nothing of that session is protected. Guest shares are signed in to without a name
+            if (cfg.user.isNotEmpty() && cfg.password.isNotEmpty()) throw SmbException(Smb2.STATUS_LOGON_FAILURE, "guest session")
             if (signingRequired && flags and Smb2.SESSION_NULL == 0) throw IOException("the server requires signing, which a guest session cannot do")
             return
         }
@@ -323,12 +338,16 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
     /** runs [f] signed in, opening the connection again once when it broke (not on an error status of the server) */
     private fun <T> session(f: () -> T): T = synchronized(lock) {
         ensure()
-        try { f() } catch (e: IOException) {
+        try { try { f() } catch (e: RuntimeException) { throw broken(e) } } catch (e: IOException) {
             if (e is SmbException && e.status != Smb2.STATUS_NETWORK_SESSION_EXPIRED && e.status != Smb2.STATUS_USER_SESSION_DELETED) throw e
             if (e is FileNotFoundException) throw e
-            drop(); open(); f()
+            drop(); open()
+            try { f() } catch (x: RuntimeException) { throw broken(x) }
         }
     }
+
+    /** an answer whose numbers make no sense (an offset out of it) is a bad server, not a bug of the caller */
+    private fun broken(e: RuntimeException): IOException { drop(); return IOException("bad SMB answer (${e.javaClass.simpleName})", e) }
 
     override fun list(path: String): List<RemoteEntry> = session {
         val h = create(path, Smb2.ACCESS_LIST, Smb2.OPEN, Smb2.OPT_DIRECTORY)
@@ -336,7 +355,9 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
             val out = ArrayList<RemoteEntry>()
             val star = Smb2.utf16("*")
             var first = true
+            var rounds = 0
             while (true) {
+                if (++rounds > 10_000 || out.size > MAX_ENTRIES) throw IOException("list $path: too many files")
                 val b = Le()
                 b.i16(33); b.i8(1); b.i8(if (first) 1 else 0); b.i32(0); b.bytes(h.id)
                 b.i16(Smb2.HEADER + 32); b.i16(star.size); b.i32(minOf(maxRead, 65536)); b.bytes(star)
@@ -380,6 +401,7 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
         val dOff = r.raw[Smb2.HEADER + 2].toInt() and 0xff
         val dLen = r.u32(4)
         if (dLen == 0) return -1
+        if (dLen < 0 || dLen > n || dOff + dLen > r.raw.size) throw IOException("bad SMB read answer")
         System.arraycopy(r.raw, dOff, buf, off, dLen)
         return dLen
     }
@@ -389,7 +411,7 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
         b.i16(49); b.i16(Smb2.HEADER + 48); b.i32(len); b.i64(offset); b.bytes(h.id); b.i32(0); b.i32(0); b.i16(0); b.i16(0); b.i32(0)
         b.write(data, off, len)
         val r = check(call(Smb2.WRITE, b, len), "write")
-        return r.u32(4)
+        return r.u32(4).also { if (it > len) throw IOException("bad SMB write answer") }
     }
 
     override fun openRead(path: String, offset: Long): InputStream = object : InputStream() {
@@ -491,5 +513,11 @@ class SmbClient(private val cfg: SmbConfig, private val dialects: IntArray = Smb
 
     private fun closeRead(path: String) {
         if (readPath == path) { readHandle?.let { closeHandle(it) }; readHandle = null; readPath = null }
+    }
+
+    private companion object {
+        const val MAX_FRAME = 4 shl 20
+        const val WAIT_MS = 120_000L
+        const val MAX_ENTRIES = 200_000
     }
 }

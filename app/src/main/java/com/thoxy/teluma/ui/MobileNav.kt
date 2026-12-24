@@ -3,7 +3,6 @@ package com.thoxy.teluma.ui
 import android.annotation.SuppressLint
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -106,7 +105,7 @@ class MobileNav(private val act: MainActivity) {
             tooltipText = act.getString(label)
             isClickable = true; isFocusable = true
             background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF), null, null)
-            setOnClickListener { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); pick(id) }
+            setOnClickListener { Haptics.pick(this); pick(id) }
         }
         val ic = ImageView(act).apply {
             setImageDrawable(act.getDrawable(icon)?.mutate())

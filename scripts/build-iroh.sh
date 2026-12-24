@@ -6,7 +6,7 @@
 #
 # Needs rustup (native/iroh/rust-toolchain.toml picks the toolchain and installs the Android targets), cargo-ndk
 # (`cargo install cargo-ndk --version 4.1.2 --locked`) and the NDK (ANDROID_NDK_HOME, or the newest
-# $ANDROID_HOME/ndk/*). Release profile: LTO, opt-level z, stripped, panic=abort (native/iroh/Cargo.toml).
+# $ANDROID_HOME/ndk/*). Release profile: LTO, opt-level z, stripped, panic=unwind (native/iroh/Cargo.toml).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CRATE="$ROOT/native/iroh"

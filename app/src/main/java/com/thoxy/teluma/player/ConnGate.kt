@@ -134,7 +134,8 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
 
         private val closingUntil = HashMap<String, Long>()
 
-        private fun less(host: String) { val n = (closing[host] ?: 0) - 1; if (n == 0) { closing.remove(host); closingUntil.remove(host) } else closing[host] = n }
+        // never below zero: a connection said closed twice (two threads of an engine) must not hide the next one
+        private fun less(host: String) { val n = (closing[host] ?: 0) - 1; if (n <= 0) { closing.remove(host); closingUntil.remove(host) } else closing[host] = n }
 
         private fun busy(host: String, now: Long): Boolean {
             if ((closing[host] ?: 0) > 0 && now < (closingUntil[host] ?: 0L)) return true
@@ -187,10 +188,16 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
 
 /** [upstream] behind a [ConnGate]: the generation is the one of the stream the data source was made for. */
 @OptIn(UnstableApi::class)
-class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int) : DataSource, ConnGate.Abortable {
-    class Factory(private val upstream: DataSource.Factory, private val gate: ConnGate) : DataSource.Factory {
-        override fun createDataSource(): DataSource = GatedDataSource(upstream.createDataSource(), gate, gate.generation)
+class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int,
+                      private val endless: (DataSpec) -> Boolean = { false }, private val answered: ((String, Map<String, List<String>>) -> Unit)? = null) : DataSource, ConnGate.Abortable {
+    /** [endless]: the length the server gives for that request means nothing (a live stream); [answered]: address and headers of each answer */
+    class Factory(private val upstream: DataSource.Factory, private val gate: ConnGate, private val endless: (DataSpec) -> Boolean = { false },
+                  private val answered: ((String, Map<String, List<String>>) -> Unit)? = null) : DataSource.Factory {
+        override fun createDataSource(): DataSource = GatedDataSource(upstream.createDataSource(), gate, gate.generation, endless, answered)
     }
+
+    /** cut by the gate ([abort]): its stream was left, it opens nothing any more */
+    @Volatile private var cut = false
 
     private var host: String? = null
     /** this connection in the debug build's request log ([netLog]) */
@@ -199,16 +206,20 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
+        if (cut) throw java.io.InterruptedIOException("cut by the gate")
         val scheme = dataSpec.uri.scheme?.lowercase()
         val h = dataSpec.uri.host?.takeIf { scheme == "http" || scheme == "https" }
         if (h != null) { val w = gate.opening(h, gen); host = h; if (w > 0) ZapTrace.mark("gate waited $w ms gen=$gen ${dataSpec.uri.lastPathSegment}") }
         val t = android.os.SystemClock.elapsedRealtime()
         if (h != null) { gate.track(this, gen); logged = netLog.begin(dataSpec.uri.toString(), "exo g$gen") }
         return try {
-            upstream.open(dataSpec).also {
-                ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}")
-                netLog.answered(logged, 200, (upstream.uri ?: dataSpec.uri).toString(), -1)
-            }
+            val length = upstream.open(dataSpec)
+            // cut while it was opening: the gate counts it closed already, so it must not stay open
+            if (cut) { try { upstream.close() } catch (_: Exception) {}; throw java.io.InterruptedIOException("cut by the gate") }
+            ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}")
+            netLog.answered(logged, 200, (upstream.uri ?: dataSpec.uri).toString(), -1)
+            if (h != null) answered?.invoke((upstream.uri ?: dataSpec.uri).toString(), upstream.responseHeaders)
+            if (h != null && endless(dataSpec)) androidx.media3.common.C.LENGTH_UNSET.toLong() else length
         } catch (e: Exception) {
             (e as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.let { netLog.answered(logged, it.responseCode, dataSpec.uri.toString(), -1) }
             netLog.end(logged, e); logged = null
@@ -226,6 +237,7 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
 
     /** cut from another thread (the stream was left and this connection did not close): the read in progress fails */
     override fun abort() {
+        cut = true
         try { upstream.close() } catch (_: Throwable) {}
         netLog.end(logged, java.io.InterruptedIOException("cut by the gate"))
         release()

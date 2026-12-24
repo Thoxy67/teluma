@@ -74,6 +74,7 @@ class MainActivity : Activity(), Playback.Host {
         // what the other linked devices asked while this was not on screen (new devices, rights)
         linkShowPending()
         com.thoxy.teluma.feature.Updater.onResume(this) // self-update check (Teluma only), see feature/Updater.kt
+        showWoken()
     }
     override fun onPause() { super.onPause(); isResumedNow = false }
     /** between onStart and onStop (visible, picture-in-picture included) */
@@ -83,8 +84,11 @@ class MainActivity : Activity(), Playback.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // opened again by the system, or from the recent apps: the link or the reminder it once started with was followed then
+        if (savedInstanceState != null || (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) intent = Intent()
+        pickFor = savedInstanceState?.getString("pick_for")
         detectMode()
+        keepAwake()
         root = FrameLayout(this).apply { setBackgroundColor(T.BG) }
         video = VideoFrame(this).apply { visibility = View.GONE }
         screens = ScreensFrame(this)
@@ -153,6 +157,10 @@ class MainActivity : Activity(), Playback.Host {
      * phones and tablets (called again when Appearance > Layout changes).
      */
     private fun arrange() {
+        // Android 8-10 say nothing of the keyboard in the insets ([body] listens to them): there the window makes room for it
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT < 30) window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
+            if (isTv) WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING else WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         (screens.parent as? android.view.ViewGroup)?.removeView(screens)
         body?.let { root.removeView(it) }
         body = null; nav = null
@@ -227,6 +235,9 @@ class MainActivity : Activity(), Playback.Host {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (isTv) return
+        // a device folded or unfolded, a window resized: the layout of a phone or of a tablet, as the room says now (the
+        // picture-in-picture window is small on every device and shows the video only)
+        if (!isInPictureInPictureMode) isPhone = newConfig.smallestScreenWidthDp < 600
         nav?.build()
         syncNav()
         for (p in panels) p.relayout()
@@ -242,7 +253,9 @@ class MainActivity : Activity(), Playback.Host {
             !packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
         isTv = when (App.prefs.layout) { 1 -> true; 2 -> false; else -> tvHardware }
         isPhone = !isTv && resources.configuration.smallestScreenWidthDp < 600
-        com.thoxy.teluma.util.textScale = floatArrayOf(0.88f, 1f, 1.15f, 1.3f)[App.prefs.textSize.coerceIn(0, 3)]
+        // phones and tablets follow the system's font size too, up to what the rows have room for ("Very large")
+        val system = if (isTv) 1f else resources.configuration.fontScale
+        com.thoxy.teluma.util.textScale = (floatArrayOf(0.88f, 1f, 1.15f, 1.3f)[App.prefs.textSize.coerceIn(0, 3)] * system).coerceIn(0.8f, 1.3f)
         T.applyTheme(App.prefs.bgColor, App.prefs.accent, App.prefs.i("sel_color", 0))
     }
 
@@ -255,16 +268,28 @@ class MainActivity : Activity(), Playback.Host {
         if (!isStartedNow) { startWaits = true; return }
         if (stack.isNotEmpty()) return
         if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
-        if (Repo.playlist == null) { push(WelcomeScreen(this)); return }
+        if (Repo.playlist == null) { push(WelcomeScreen(this)); followPick(); return }
         push(home())
         // playlists and guides kept on the local network: Android 17 asks once before they are updated (LocalNet)
-        com.thoxy.teluma.util.LocalNet.ensure(this, Repo.active.values.flatMap { listOf(it.url) + it.epgSources() }) { Repo.autoSync() }
+        if (updateOnStart) com.thoxy.teluma.util.LocalNet.ensure(this, Repo.active.values.flatMap { listOf(it.url) + it.epgSources() }) { Repo.autoSync() }
         // the guide starts the last channel in its preview; open it full screen like a TV would
         if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
         openReminder(intent)
         openLink(intent)
         openGroupLink(intent)
         com.thoxy.teluma.feature.HomeRows.start(this)
+        showWoken()
+        followPick()
+    }
+
+    /** The reminder that woke the device ("Wake up from sleep mode"): shown as soon as the app is in front, in place of its notification. */
+    private fun showWoken() {
+        val r = Reminders.woken ?: return
+        if (stack.isEmpty() || !isResumedNow) return
+        Reminders.woken = null
+        if (r.stop <= System.currentTimeMillis()) return
+        getSystemService(android.app.NotificationManager::class.java)?.cancel(r.id.toInt())
+        showReminder(r)
     }
 
     /** The terms of use of the first start were accepted: they never show again and the app starts. */
@@ -276,6 +301,8 @@ class MainActivity : Activity(), Playback.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // the lists are still being read: what it asks is followed when they are there ([start])
+        if (stack.isEmpty()) { if (intent.data != null || intent.hasExtra(Reminders.EXTRA_CHANNEL)) this.intent = intent; return }
         openReminder(intent)
         openLink(intent)
         openGroupLink(intent)
@@ -287,8 +314,9 @@ class MainActivity : Activity(), Playback.Host {
      */
     private fun openLink(i: Intent?) {
         val t = com.thoxy.teluma.feature.HomeRows.parse(i?.dataString) ?: return
+        if (stack.isEmpty()) return
         i?.data = null
-        if (stack.isEmpty() || Repo.playlist == null) return
+        if (Repo.playlist == null) return
         App.main.post {
             when (t) {
                 is com.thoxy.teluma.feature.HomeRows.Target.Live -> {
@@ -297,9 +325,11 @@ class MainActivity : Activity(), Playback.Host {
                     if (top?.isPlayer != true) push(player())
                 }
                 is com.thoxy.teluma.feature.HomeRows.Target.Vod -> App.io.execute {
-                    val pr = App.db.progress(t.key) ?: return@execute
+                    // a link of before says no playlist: the one that has the film
+                    val pls = if (t.pl != 0L) listOf(t.pl) else Repo.activePlaylists().map { it.id }
+                    val pr = pls.firstNotNullOfOrNull { App.db.progress(it, t.key) } ?: return@execute
                     App.main.post {
-                        play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, pr.title, pr.url, resumeKey = pr.key, img = pr.img, startMs = pr.pos))
+                        play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, pr.title, pr.url, resumeKey = pr.key, img = pr.img, startMs = pr.pos, pl = pr.pl))
                         if (top?.isPlayer != true) push(player())
                     }
                 }
@@ -310,23 +340,31 @@ class MainActivity : Activity(), Playback.Host {
     /** The notification of a reminder was selected: watch its channel. */
     private fun openReminder(i: Intent?) {
         val key = i?.getStringExtra(Reminders.EXTRA_CHANNEL) ?: return
-        i.removeExtra(Reminders.EXTRA_CHANNEL)
         if (stack.isEmpty()) return
-        val c = Repo.channel(key) ?: return
+        i.removeExtra(Reminders.EXTRA_CHANNEL)
+        Reminders.woken = null
+        val c = Repo.channel(i.getLongExtra(Reminders.EXTRA_PLAYLIST, 0L), key) ?: return
         playChannel(c, null)
         if (top?.isPlayer != true) push(player())
     }
 
     fun home(): Screen = if (isTv) GuideScreen(this) else MobileLiveScreen(this)
 
-    /** After the first playlist is added, or the layout setting changed. */
-    fun restartUi() {
+    /** [start] also updates what is out of date */
+    private var updateOnStart = true
+
+    /**
+     * After the first playlist is added, or the layout setting changed. [update] false: only the look changed, the
+     * playlists and guides are not looked at again.
+     */
+    fun restartUi(update: Boolean = true) {
+        updateOnStart = update
         while (panels.isNotEmpty()) panels.last().close()
         // a channel of the playlist that was just left must not keep playing over the new one
-        (playing ?: suspendedLive)?.channel?.let { c -> if (Repo.channel(c.key) !== c) { stopPlayback(); suspendedLive = null } }
+        (playing ?: suspendedLive)?.channel?.let { c -> if (Repo.channel(c.pl, c.key) !== c) { stopPlayback(); suspendedLive = null } }
         while (stack.isNotEmpty()) { val s = stack.removeAt(stack.size - 1); s.onHide(); s.onDestroy(); screens.removeView(s.view) }
         val wasTv = isTv
-        detectMode()
+        detectMode(); keepAwake()
         if (wasTv != isTv) { requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; immersive(false); arrange() }
         else nav?.build()
         if (isTv) immersive(true)
@@ -376,7 +414,8 @@ class MainActivity : Activity(), Playback.Host {
 
     private fun videoForScreen() {
         val s = top ?: return
-        if (!s.isPlayer) Afr.reset(this)
+        // the display follows the video in the full-screen player only, also when it opens on a stream already playing
+        if (!s.isPlayer) { App.main.removeCallbacks(afrRun); Afr.reset(this) } else if (!buffering && error == null) streamReady()
         val withMini = mini?.wanted(s, playing) == true
         if (s.video == Screen.VIDEO_NONE && playing?.kind == Playing.LIVE && !withMini) {
             val p = playing; stopPlayback(); suspendedLive = p
@@ -622,6 +661,21 @@ class MainActivity : Activity(), Playback.Host {
     fun saveProgress() = playback.saveProgress()
     /** frees the decoder (playback stopped from the notification with the app in the background) */
     fun freeEngine() = playback.releaseEngine()
+    /** the speed or the audio offset was changed: what plays follows */
+    fun refreshRates() = playback.refreshRates()
+    /** the PIN question on screen, if any */
+    internal var pinDialog: android.app.Dialog? = null
+    /** a stream was handed to another player app, which is in front (or about to be) */
+    var outside = false; private set
+
+    /** The screen stays on: always on TV (as the app always did), on phones and tablets only while something plays. */
+    fun keepAwake() {
+        val on = isTv || playing != null && engine?.isPlaying == true
+        if (on == awake) return
+        awake = on
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+    private var awake = false
 
     // phones and tablets: session, notification, picture-in-picture buttons, sound in the background (see feature/)
     private val controls = MediaControls(this)
@@ -630,6 +684,7 @@ class MainActivity : Activity(), Playback.Host {
     /** Hands a stream to another player app (VLC, mpv...): the system's default one, or its own question (reference). */
     override fun openExternal(url: String, title: String): Boolean = try {
         startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), "video/*").putExtra("title", title))
+        outside = true
         true
     } catch (_: Throwable) { false }
 
@@ -645,7 +700,10 @@ class MainActivity : Activity(), Playback.Host {
     override fun videoSize(w: Int, h: Int) { video.setVideoSize(w, h); root.post { updatePip() } }
     override fun playStarted() { suspendedLive = null }
     override fun message(text: String) = toast(text)
-    override fun pinGate(locked: Boolean, action: () -> Unit) = withPin(locked, action)
+    // no code given: the player that was opened for the locked channel, with nothing to play, closes
+    override fun pinGate(locked: Boolean, action: () -> Unit) =
+        withPin(locked, cancelled = { App.main.post { if (playing == null && top?.isPlayer == true) pop() } }, action = action)
+    override fun beforePlay(p: Playing) { for (s in stack) s.yieldStreams() }
     override fun linkGate(p: Playing, pl: com.thoxy.teluma.data.Playlist, retry: () -> Unit) = linkChoice(p, pl, retry)
     override fun linkUnreachable(p: Playing, pl: com.thoxy.teluma.data.Playlist, anyway: () -> Unit) = linkUnreachableChoice(p, pl, anyway)
     override fun redirect(p: Playing): Boolean = remoteRedirect(p)
@@ -658,7 +716,12 @@ class MainActivity : Activity(), Playback.Host {
         confirm(getString(if (prio) R.string.link_prio_taken else R.string.link_taken, by), getString(R.string.link_taken_msg), noCancel = true) {}
     }
     /** the settings panels follow the linked devices (who is there, what they play) */
-    internal val linkRefresher: () -> Unit = { refreshPanels() }
+    internal val linkRefresher: () -> Unit = {
+        // a watch party begins or ends: everyone at the normal speed in it, back to one's own after it
+        com.thoxy.teluma.feature.link.Party.active.let { if (it != inParty) { inParty = it; refreshRates() } }
+        refreshPanels()
+    }
+    private var inParty = false
     /** the choice at the connection limit on screen, if any (a second one replaces it) */
     internal var linkGatePanel: SidePanel? = null
     override fun finished() { if (top?.isPlayer == true) pop() }
@@ -682,14 +745,21 @@ class MainActivity : Activity(), Playback.Host {
 
     /** Pictures are there: Settings > Playback > auto frame rate, in the full-screen player only. */
     override fun streamReady() {
-        val pk = playing?.kind
-        val afrOn = if (pk == Playing.VOD) App.prefs.b("afr_vod", false) else App.prefs.b("afr_live", false)
+        // one switch at a time: the one still waiting was for the stream before
+        App.main.removeCallbacks(afrRun)
+        if (top?.isPlayer == true && playing != null) App.main.postDelayed(afrRun, App.prefs.i("afr_delay", 0) * 1000L)
+    }
+
+    /** the auto frame rate itself, after its delay: for what plays by then, if the player is still there */
+    private val afrRun = Runnable {
+        val p = playing
+        if (p == null || top?.isPlayer != true || !isStartedNow) return@Runnable
+        val afrOn = if (p.kind == Playing.VOD) App.prefs.b("afr_vod", false) else App.prefs.b("afr_live", false)
         val rate = App.prefs.b("afr_refresh", true); val res = App.prefs.b("afr_res", false)
-        if (top?.isPlayer == true && afrOn && (rate || res)) engine?.frameRate?.let { fps ->
-            // "only for 50/60 FPS" leaves film rates (24/25/30) alone
-            val rateNow = rate && (!App.prefs.b("afr_5060", false) || fps > 45f)
-            App.main.postDelayed({ Afr.apply(this, fps, rateNow, res, video.videoH) }, App.prefs.i("afr_delay", 0) * 1000L)
-        }
+        if (!afrOn || !rate && !res) return@Runnable
+        val fps = engine?.frameRate ?: return@Runnable
+        // "only for 50/60 FPS" leaves film rates (24/25/30) alone
+        Afr.apply(this, fps, rate && (!App.prefs.b("afr_5060", false) || fps > 45f), res, video.videoH)
     }
 
     // ---- lifecycle
@@ -771,6 +841,8 @@ class MainActivity : Activity(), Playback.Host {
         isStartedNow = false
         leftApp = !ownActivity && !isChangingConfigurations
         ownActivity = false
+        App.main.removeCallbacks(afrRun)
+        for (s in stack) s.onStop()
         // phones and tablets, "Keep playing the sound in the background": only the pictures stop
         if (background.onStop()) { com.thoxy.teluma.feature.HomeRows.progressChanged(); return }
         if (playing != null) {
@@ -786,6 +858,7 @@ class MainActivity : Activity(), Playback.Host {
     override fun onStart() {
         super.onStart()
         isStartedNow = true
+        outside = false
         // back from an external player: the stream it was handed is over, its place is free again
         com.thoxy.teluma.feature.link.Link.backFromExternal()
         if (startWaits) { startWaits = false; start(); return }
@@ -795,12 +868,15 @@ class MainActivity : Activity(), Playback.Host {
         suspendedOnStop = null
         val left = leftApp
         leftApp = false
+        for (s in stack.toList()) s.onStart()
+        // multiview plays its own streams again: the last channel does not start beside them
+        if (p == null && stack.any { it.ownStreams }) { suspendedLive = null; if (isTv) immersive(true); return }
         // TV, back in front from the launcher, as the reference: a film or episode goes on where it was; otherwise with
         // "Turn on last channel on app start" the last channel plays full screen whatever screen was left, without it
         // the full-screen TV player is closed and nothing plays (the screen underneath stays)
         if (left && isTv && stack.isNotEmpty() && Repo.playlist != null && (p == null || p.kind == Playing.LIVE)) {
             suspendedLive = null
-            val last = if (App.prefs.autoplay) Repo.channel(App.prefs.lastChannel) else null
+            val last = if (App.prefs.autoplay) Repo.lastChannel else null
             if (last != null) {
                 playChannel(last, p?.group?.takeIf { last in it.channels } ?: Repo.allGroup)
                 if (top?.isPlayer != true) push(player())
@@ -859,20 +935,44 @@ class MainActivity : Activity(), Playback.Host {
             val u = data?.data; val cb = treeCb; treeCb = null
             if (resultCode == RESULT_OK && u != null) {
                 try { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Throwable) {}
-                cb?.invoke(u.toString())
+                if (cb != null) cb(u.toString()) else pickLeft(u)
             }
+            pickFor = null
             return
         }
-        if (requestCode == REQ_CREATE) { val u = data?.data; if (resultCode == RESULT_OK && u != null) createCb?.invoke(u); createCb = null; return }
+        if (requestCode == REQ_CREATE) {
+            val u = data?.data; val cb = createCb; createCb = null
+            if (resultCode == RESULT_OK && u != null) { if (cb != null) cb(u) else pickLeft(u) }
+            pickFor = null
+            return
+        }
         if (requestCode == REQ_FILE && resultCode == RESULT_OK) {
             val uri = data?.data
             if (uri != null) {
                 try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Throwable) {}
-                pendingFile?.invoke(uri.toString())
+                val cb = pendingFile
+                if (cb != null) cb(uri.toString()) else pickLeft(uri)
             }
         }
-        pendingFile = null
+        if (requestCode == REQ_FILE) { pendingFile = null; pickFor = null }
     }
+
+    /** what the system's picker in front was opened for ([Picked]): kept when the app is killed under it, unlike its callback */
+    private var pickFor: String? = null
+    /** a choice whose callback is gone, until the first screen is there: what for, address */
+    private var leftPick: Pair<String, String>? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pickFor?.let { outState.putString("pick_for", it) }
+    }
+
+    private fun pickLeft(u: android.net.Uri) {
+        leftPick = (pickFor ?: return) to u.toString()
+        if (stack.isNotEmpty()) followPick()
+    }
+
+    private fun followPick() { val (what, uri) = leftPick ?: return; leftPick = null; takePicked(what, uri) }
 
     private var pendingFile: ((String) -> Unit)? = null
     private var voiceCb: ((String) -> Unit)? = null
@@ -889,15 +989,22 @@ class MainActivity : Activity(), Playback.Host {
         } catch (_: Throwable) { voiceCb = null; false }
     }
 
-    fun pickFile(done: (String) -> Unit) {
-        pendingFile = done
+    /** [what]: one of [Picked] */
+    fun pickFile(what: String, done: (String) -> Unit) {
+        pendingFile = done; pickFor = what
         try {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_FILE)
-        } catch (_: Throwable) { pendingFile = null; toast(getString(R.string.no_file_picker)) }
+        } catch (_: Throwable) { pendingFile = null; pickFor = null; toast(getString(R.string.no_file_picker)) }
     }
 
     private var immersiveOn = false
+
+    /** a dialog, the keyboard or a system window had the focus: some systems bring the bars back with it, and leave them */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && immersiveOn) immersive(true)
+    }
 
     @Suppress("DEPRECATION")
     fun immersive(on: Boolean) {
@@ -916,23 +1023,23 @@ class MainActivity : Activity(), Playback.Host {
     private var treeCb: ((String) -> Unit)? = null
 
     /** The system's folder picker (read access kept across restarts); false when the device has none. */
-    fun pickFolder(done: (String) -> Unit): Boolean {
+    fun pickFolder(what: String, done: (String) -> Unit): Boolean {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-        treeCb = done
+        treeCb = done; pickFor = what
         return try {
             @Suppress("DEPRECATION")
             startActivityForResult(i, REQ_TREE); true
-        } catch (_: Throwable) { treeCb = null; false }
+        } catch (_: Throwable) { treeCb = null; pickFor = null; false }
     }
 
     /** The system's "save as" picker; false when there is none. */
-    fun createFile(name: String, done: (android.net.Uri) -> Unit): Boolean {
-        createCb = done
+    fun createFile(name: String, what: String, done: (android.net.Uri) -> Unit): Boolean {
+        createCb = done; pickFor = what
         return try {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), REQ_CREATE)
             true
-        } catch (_: Throwable) { createCb = null; false }
+        } catch (_: Throwable) { createCb = null; pickFor = null; false }
     }
 
     companion object {

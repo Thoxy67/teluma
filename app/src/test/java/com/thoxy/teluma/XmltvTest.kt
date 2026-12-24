@@ -108,6 +108,42 @@ class XmltvTest {
         assertEquals(Xmltv.norm("Canal+ Décalé"), Xmltv.norm("CANAL+ DECALE"))
     }
 
+    @Test fun decorationsAreLeftOutOfNames() {
+        for (n in listOf("UK - BBC One", "|UK| BBC One", "[UK] BBC One", "(UK) BBC One", "UK: BBC One", "UK| BBC One", "BBC One ᴴᴰ", "BBC One Full HD",
+                "BBC One Ultra HD", "BBC One H.265", "BBC One 1080i", "BBC One HDR10", "BBC One 8K", "BBC One 50 FPS", "BBC One [Geo-blocked]", "BBC One (720p) [Not 24/7]"))
+            assertEquals(n, "bbcone", Xmltv.norm(n))
+        // no code, no quality: names
+        assertEquals("abc", Xmltv.norm("ABC"))
+        assertEquals("kidsmovies", Xmltv.norm("Kids - Movies"))
+        assertEquals("sat1", Xmltv.norm("SAT.1"))
+    }
+
+    private fun guide(vararg ids: Pair<String, String>) = "<tv>" + ids.joinToString("") { (id, name) -> "<channel id=\"$id\"><display-name>$name</display-name></channel>" } +
+        ids.joinToString("") { (id, _) -> "<programme channel=\"$id\" start=\"20261201193000\" stop=\"20261201203000\"><title>T</title></programme>" } + "</tv>"
+
+    @Test fun feedsOfAChannelShareItsGuide() {
+        val a = chan(1, "Arte", "arte.de@sd"); val b = chan(2, "Other name", "bfm.fr")
+        parse(guide("ARTE.de" to "ARTE Deutsch", "BFM.fr@HD" to "BFM"), a, b)
+        assertEquals("arte.de", a.epg); assertEquals("bfm.fr@hd", b.epg)
+    }
+
+    @Test fun aNameOfSeveralCountriesGoesToItsOwn() {
+        val uk = chan(1, "UK| Discovery"); val de = chan(2, "Discovery HD", "discohd.de"); val none = chan(3, "Discovery")
+        parse(guide("discovery.pl" to "Discovery", "discovery.uk" to "Discovery", "discovery.de" to "Discovery", "tf1.fr" to "TF1", "zdf.de" to "ZDF"), uk, de, none)
+        assertEquals("discovery.uk", uk.epg)
+        assertEquals("discovery.de", de.epg)
+        // nothing said: the country the guide is mostly about
+        assertEquals("discovery.de", none.epg)
+    }
+
+    @Test fun programmeReferencesAreNoEpisodes() {
+        assertEquals(0, Xmltv.episodeOther("crid", "crid://bds.tv/e12345"))
+        assertEquals(0, Xmltv.episodeOther("dd_progid", "EP01234567.0042"))
+        assertEquals(Xmltv.packEp(1, 5), Xmltv.episodeOther("sxxexx", "S01E05"))
+        assertEquals(Xmltv.packEp(1, 5), Xmltv.episodeOther(null, "S01E05"))
+        assertEquals(Xmltv.packEp(0, 44), Xmltv.episodeOther("onscreen", "Ep. 44"))
+    }
+
     @Test fun episodeNumbers() {
         assertEquals(Xmltv.packEp(1, 5), Xmltv.episodeNs("0.4."))
         assertEquals(Xmltv.packEp(3, 10), Xmltv.episodeNs(" 2/5 . 9/12 . 0/1 "))

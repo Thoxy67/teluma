@@ -78,6 +78,48 @@ class RetryTest {
     }
 }
 
+class StreamEndTest {
+    @Test fun aLiveStreamThatKeepsEndingIsAskedLessAndLessThenLeft() {
+        assertEquals(listOf(1_500L, 3_000L, 6_000L, 10_000L, 15_000L, 15_000L, 15_000L, 15_000L, null), (1..9).map { com.thoxy.teluma.player.Retry.endDelayMs(it, relay = false) })
+        // a relay ends where the provider's stream started again: opened at once, but not for ever
+        assertEquals(listOf(100L, 100L, 100L, 10_000L), (1..4).map { com.thoxy.teluma.player.Retry.endDelayMs(it, relay = true) })
+        assertEquals(null, com.thoxy.teluma.player.Retry.endDelayMs(9, relay = true))
+    }
+
+    @Test fun aFilmCutFarFromItsEndIsNotWatched() {
+        val h = 3_600_000L
+        assertTrue(com.thoxy.teluma.player.Retry.cutShort(h, 2 * h))
+        // the credits, an episode a minute short of its stated length, a length nobody gave
+        assertFalse(com.thoxy.teluma.player.Retry.cutShort(2 * h - 300_000, 2 * h))
+        assertFalse(com.thoxy.teluma.player.Retry.cutShort(1_150_000, 1_200_000))
+        assertFalse(com.thoxy.teluma.player.Retry.cutShort(h, 0))
+        // never started: an error of its own, not a cut
+        assertFalse(com.thoxy.teluma.player.Retry.cutShort(0, h))
+    }
+
+    @Test fun onlyStreamsWithoutEndLoseTheirLength() {
+        for (p in listOf("/live/u/p/12.ts", "/u/p/12", "/live/u/p/12.TS")) assertTrue(p, com.thoxy.teluma.player.endlessAddress(p))
+        for (p in listOf("/24-7/film.mp4", "/a/film.mkv", "/live/index.m3u8", "/a/x.mpd")) assertFalse(p, com.thoxy.teluma.player.endlessAddress(p))
+    }
+}
+
+class PinGateTest {
+    @Test fun aLockedChannelIsAskedForOnce() {
+        val asks = { locked: Boolean, admitted: Boolean, same: Boolean -> com.thoxy.teluma.player.Playback.needsPin(locked, admitted, same) }
+        assertTrue(asks(true, false, false))
+        assertFalse(asks(false, false, false))
+        // let through already (a retry), or a seek in the archive of the channel on screen
+        assertFalse(asks(true, true, false)); assertFalse(asks(true, false, true))
+    }
+
+    @Test fun theBlockEndsWhateverTheClockDoes() {
+        assertEquals(12_000L, com.thoxy.teluma.ui.pinBlockLeft(112_000, 100_000))
+        assertEquals(0L, com.thoxy.teluma.ui.pinBlockLeft(0, 100_000))
+        // the clock was set back a year: thirty seconds at most
+        assertEquals(30_000L, com.thoxy.teluma.ui.pinBlockLeft(100_000_000, 100_000))
+    }
+}
+
 class GuideWindowTest {
     private val h = 3_600_000L
 

@@ -42,7 +42,9 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
     }
 
     private object Net : Transport {
-        override fun get(url: String, headers: Map<String, String>): Reader = InputStreamReader(Http.stream(url, headers), Charsets.UTF_8)
+        // the answers that hold every channel or the whole guide take a big portal a while to put together
+        override fun get(url: String, headers: Map<String, String>): Reader = InputStreamReader(Http.stream(url, headers,
+            readTimeout = if ("action=get_all_channels" in url || "action=get_epg_info" in url) 120_000 else 60_000), Charsets.UTF_8)
         override fun retries() = Http.retrying()
     }
 
@@ -227,7 +229,8 @@ class Stalker(portal: String, mac: String, private val opt: Options = Options(),
         val id = m.s("id") ?: return null
         val cmd = m.s("cmd") ?: m["cmds"].list()?.firstNotNullOfOrNull { it.obj()?.s("url") } ?: return null
         val archive = m.flag("enable_tv_archive") || m.flag("tv_archive") || m.flag("archive")
-        val hours = m.s("tv_archive_duration", "archive_duration")?.toIntOrNull() ?: 0
+        // hours; a few portals write days, and no archive is kept for three or seven hours
+        val hours = (m.s("tv_archive_duration", "archive_duration")?.toIntOrNull() ?: 0).let { if (it in 1..10 || it == 14) it * 24 else it }
         val direct = if (m.flag("use_http_tmp_link") || m.flag("use_load_balancing")) null
             else cmdUrl(cmd)?.takeIf { !isLocal(it) && playsAsIs(it, candidates.first()) }
         return Ch(id, m.s("number")?.toIntOrNull(), m.s("name") ?: id, m.s("logo")?.let { absolute(it, "misc/logos/320/") }, m.s("tv_genre_id"),

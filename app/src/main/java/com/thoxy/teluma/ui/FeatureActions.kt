@@ -19,11 +19,12 @@ import com.thoxy.teluma.util.Time
 // The features themselves know nothing about screens, so another interface can drive them the same way.
 
 fun MainActivity.toggleMyList(e: Db.ListEntry, done: (() -> Unit)? = null) =
-    MyList.toggle(e) { on -> toast(getString(if (on) R.string.mylist_added else R.string.mylist_removed)); done?.invoke() }
+    MyList.toggle(e) { on -> Haptics.done(window.decorView); toast(getString(if (on) R.string.mylist_added else R.string.mylist_removed)); done?.invoke() }
 
-fun MainActivity.recordNow(c: Channel, p: Program?) = recordWarning { Recorder.recordNow(this, c, p) { toast(getString(if (p != null) R.string.rec_until_end else R.string.rec_one_hour)) } }
+/** [admitted]: the PIN of a locked channel was asked for already */
+fun MainActivity.recordNow(c: Channel, p: Program?, admitted: Boolean = false): Unit = if (!admitted) watchGate(c) { recordNow(c, p, true) } else recordWarning { Recorder.recordNow(this, c, p) { Haptics.done(window.decorView); toast(getString(if (p != null) R.string.rec_until_end else R.string.rec_one_hour)) } }
 
-fun MainActivity.scheduleRecording(c: Channel, p: Program) = recordWarning { Recorder.schedule(this, c, p) { toast(getString(R.string.recording_scheduled)); askExactAlarms() } }
+fun MainActivity.scheduleRecording(c: Channel, p: Program) = watchGate(c) { recordWarning { Recorder.schedule(this, c, p) { Haptics.done(window.decorView); toast(getString(R.string.recording_scheduled)); askExactAlarms() } } }
 
 /**
  * Before a recording, until "Don't show again" is ticked, the reference warns that recording may not work everywhere
@@ -113,7 +114,7 @@ private fun MainActivity.askOverlayDialog() =
     }
 
 private fun MainActivity.doToggleReminder(c: Channel, p: Program) =
-    Reminders.toggle(this, c, p) { added -> toast(getString(if (added) R.string.reminder_added else R.string.reminder_deleted)); if (added) askExactAlarms() }
+    Reminders.toggle(this, c, p) { added -> Haptics.done(window.decorView); toast(getString(if (added) R.string.reminder_added else R.string.reminder_deleted)); if (added) askExactAlarms() }
 
 private fun MainActivity.exactAlarms() = android.os.Build.VERSION.SDK_INT < 31 ||
     getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() != false
@@ -132,7 +133,7 @@ private fun MainActivity.askExactAlarmsDialog() =
  * Settings > Other > Reminders has the focus and runs by itself when the popup timeout is over ("None" keeps the popup).
  */
 fun MainActivity.showReminder(r: Db.Reminder) {
-    val c = Repo.channel(r.ch)
+    val c = Repo.channel(r.pl, r.ch)
     fun watch() { if (c != null) { playChannel(c, null); if (top?.isPlayer != true) push(player()) } }
     fun later() = Reminders.snooze(this, r)
     var answered = false
@@ -158,34 +159,63 @@ fun MainActivity.withAllFiles(then: () -> Unit) {
     val ok = if (Build.VERSION.SDK_INT >= 30) android.os.Environment.isExternalStorageManager()
         else checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
     if (ok) { then(); return }
-    if (Build.VERSION.SDK_INT < 30) { requestPermissions(arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 1); return }
+    if (Build.VERSION.SDK_INT < 30) { withPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) { if (it) then() }; return }
     confirm("", getString(R.string.f_all_files, getString(R.string.app_name)), getString(R.string.settings)) {
         try { startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:$packageName"))) }
         catch (_: Throwable) { try { startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } catch (_: Throwable) {} }
     }
 }
 
-/** Settings > General > Backup: the reference's folder picker, then the file written there (or where the system picker says). */
-fun MainActivity.exportBackup() = withAllFiles {
-    fun save(open: () -> java.io.OutputStream?) {
-        val wait = progress(getString(R.string.bk_creating))
-        App.io.execute {
-            val ok = try { open()?.use { it.write(Backup.write(this).toByteArray()) } != null } catch (_: Throwable) { false }
-            App.main.post { wait.dismiss(); toast(getString(if (ok) R.string.bk_created else R.string.bk_failed)) }
-        }
+/**
+ * What a picker of the system is opened for. The app can be killed while it is in front (little memory): what waited
+ * for the answer is gone, but Android starts the app again with the choice, and this says where it goes ([takePicked]).
+ */
+object Picked {
+    const val PLAYLIST = "playlist"
+    const val RESTORE = "restore"
+    const val BACKUP = "backup"
+    const val LOGOS = "logos"
+    const val RECORDINGS = "recordings"
+}
+
+/** The choice [uri] of a picker opened for [what] ([Picked]) by an app killed since: the step it belongs to opens again with it. */
+fun MainActivity.takePicked(what: String, uri: String) {
+    when (what) {
+        Picked.PLAYLIST -> push(WizardScreen(this, first = Repo.playlist == null).also { it.openLocal(uri) })
+        Picked.RESTORE -> askRestore(uri) {}
+        Picked.BACKUP -> saveBackup { contentResolver.openOutputStream(android.net.Uri.parse(uri)) }
+        Picked.LOGOS, Picked.RECORDINGS -> push(FolderScreen(this, logos = what == Picked.LOGOS).also { it.openChosen(uri) })
     }
+}
+
+private fun MainActivity.saveBackup(open: () -> java.io.OutputStream?) {
+    val wait = progress(getString(R.string.bk_creating))
+    App.io.execute {
+        val ok = try { open()?.use { it.write(Backup.write(this).toByteArray()) } != null } catch (_: Throwable) { false }
+        App.main.post { wait.dismiss(); toast(getString(if (ok) R.string.bk_created else R.string.bk_failed)) }
+    }
+}
+
+/**
+ * Settings > General > Backup: the reference's folder picker, then the file written there (or where the system picker says).
+ * Behind the PIN: the file holds the accounts.
+ */
+fun MainActivity.exportBackup() = withPin(App.prefs.parental) { withAllFiles {
     push(FilePickerScreen(this, FilePickerScreen.BACKUP, onPick = { dir ->
         pop()
         val name = Backup.fileName(this)
-        save { if (com.thoxy.teluma.feature.NetStorage.isNet(dir)) com.thoxy.teluma.feature.NetStorage.write(com.thoxy.teluma.feature.NetStorage.join(dir, name))
+        saveBackup { if (com.thoxy.teluma.feature.NetStorage.isNet(dir)) com.thoxy.teluma.feature.NetStorage.write(com.thoxy.teluma.feature.NetStorage.join(dir, name))
             else java.io.FileOutputStream(java.io.File(dir, name)) }
     }, onSystem = {
-        if (!createFile(Backup.fileName(this)) { uri -> pop(); save { contentResolver.openOutputStream(uri) } }) toast(getString(R.string.fp_no_system))
+        if (!createFile(Backup.fileName(this), Picked.BACKUP) { uri -> pop(); saveBackup { contentResolver.openOutputStream(uri) } }) toast(getString(R.string.fp_no_system))
     }))
-}
+} }
 
-/** Settings > General > Restore: the reference's "Backup file" step (address, clipboard or a local file), then the confirmation. */
-fun MainActivity.restoreBackup() {
+/**
+ * Settings > General > Restore: the reference's "Backup file" step (address, clipboard or a local file), then the
+ * confirmation. Behind the PIN: a backup without one would take the parental control away.
+ */
+fun MainActivity.restoreBackup() = withPin(App.prefs.parental) {
     push(WizardScreen(this, false, onRestore = { source, close -> askRestore(source, close) }))
 }
 

@@ -106,6 +106,42 @@ class XtreamTest {
         assertEquals("[1,2]", s.readBytes().toString(Charsets.UTF_8))
     }
 
+    @Test fun aPhpNoticeBeforeTheJsonIsPassedOver() {
+        val notice = "<br />\n<b>Notice</b>:  Undefined index: x in <b>/www/player_api.php</b> on line <b>12</b><br />\n"
+        val s = BufferedInputStream((notice + "[{\"stream_id\":1}]").byteInputStream())
+        assertTrue(Xtream.expectArray(s, true))
+        assertEquals("[{\"stream_id\":1}]", s.readBytes().toString(Charsets.UTF_8))
+        assertTrue(peek("Warning: Undefined array key \"a\" in /x.php on line 3\n[]"))
+        refused(notice + "{\"user_info\":{\"auth\":0}}", Xtream.BadAnswer.AUTH)
+        assertEquals(0, Xtream.jsonStart("{\"a\":1}"))
+        // a web page with a script in it stays one
+        refused("<html><script>var a=[{\"b\":1}]</script></html>", Xtream.BadAnswer.HTML)
+        assertTrue(com.thoxy.teluma.data.XtreamDetect.isLogin(notice + "{\"user_info\":{\"auth\":1}}"))
+    }
+
+    @Test fun categoryIdsAreWrittenOneWay() {
+        for (v in listOf("7", "07", " 7 ", "7.0")) assertEquals("7", Xtream.catId(v))
+        assertEquals("0", Xtream.catId("0")); assertNull(Xtream.catId(" ")); assertEquals("a7", Xtream.catId("a7"))
+        val cats = mapOf("7" to "Films", "9" to "Sport")
+        fun of(vararg f: Pair<String, String?>) = Xtream.categoryOf(HashMap<String, String?>().also { m -> for ((k, v) in f) Xtream.putField(m, k, v) }, cats)
+        assertEquals("Films", of("category_id" to "07"))
+        assertEquals("Films", of("category_ids" to "[7,9]"))
+        assertEquals("Sport", of("category_id" to "3", "category_ids" to "[\"4\", \"09\"]"))
+        assertNull(of("category_id" to "3"))
+    }
+
+    @Test fun theOlderArchiveAddressComesSecond() {
+        val c = Channel(1, 1, "TF1", null, "G", "http://h/live/u/p/7.ts", "", "xc", 3, null, "7", "k", null)
+        val l = Catchup.urls(c, Program(start, start + 3_600_000L, "News"), start + 7_200_000L, 0, Xtream("http://h", "u", "p", ams))
+        assertEquals("http://h/streaming/timeshift.php?username=u&password=p&stream=7&start=2026-12-01:20-00&duration=60", l[1])
+    }
+
+    @Test fun theZoneOfAnM3uAccount() {
+        val login = "{\"user_info\":{\"auth\":1},\"server_info\":{\"timezone\":\"Europe/Amsterdam\",\"time_now\":\"2026-12-01 20:00:00\",\"timestamp_now\":${start / 1000}}}"
+        assertEquals("Europe/Amsterdam", com.thoxy.teluma.data.XtreamDetect.zoneOf(login))
+        assertNull(com.thoxy.teluma.data.XtreamDetect.zoneOf("{\"user_info\":{\"auth\":1}}"))
+    }
+
     @Test fun emptyUpdateKeepsTheList() {
         assertFalse(SyncGuard.mayReplace(0, 1200))
         assertTrue(SyncGuard.mayReplace(0, 0))

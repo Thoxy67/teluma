@@ -190,12 +190,14 @@ class MediaControls(private val act: MainActivity) {
 
     /** Something changed (or may have): the session, the notification and the picture-in-picture buttons follow. */
     fun sync(force: Boolean = false) {
+        act.keepAwake()
         if (act.isTv) { if (active) deactivate(); return }
         val p = act.playing
         if (p == null) { if (active) deactivate(); return }
         if (!active) activate()
         val e = act.engine
         val wants = e?.isPlaying == true
+        if (foreground) PlaybackService.hold(wants)
         if (wants && !hasFocus && !requestFocus()) e?.pause()
         val st = when {
             e?.isPlaying != true -> PlaybackState.STATE_PAUSED

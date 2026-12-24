@@ -48,7 +48,12 @@ class ProgramRows(private val act: MainActivity) : View(act) {
         val cardStart: Long = start, val cardStop: Long = stop,
         /** what keeps the focus on the same row when the list is set again */
         val key: Any? = tag,
-    )
+        /** playlist of the channel [ch], 0 when it is not known */
+        val pl: Long = 0,
+    ) {
+        /** the channel, while its playlist is on */
+        val channel get() = Repo.channel(pl, ch)
+    }
 
     companion object { const val NONE = 0; const val CATCHUP = 1; const val REC_RUNNING = 2; const val REC_SCHEDULED = 3; const val DOT = -1 }
 
@@ -122,7 +127,7 @@ class ProgramRows(private val act: MainActivity) : View(act) {
                 if (airing) act.getString(R.string.minutes, Time.minutes(b - now)) else "", d, focus = false, archive = e.mark == CATCHUP && !airing)
         }
         show(null)
-        Repo.channel(e.ch)?.let { c -> com.thoxy.teluma.data.Epg.description(c, Program(a, b, e.title)) { show(it) } }
+        e.channel?.let { c -> com.thoxy.teluma.data.Epg.description(c, Program(a, b, e.title)) { show(it) } }
     }
 
     private val titleMq = com.thoxy.teluma.util.Marquee(this)
@@ -159,7 +164,8 @@ class ProgramRows(private val act: MainActivity) : View(act) {
                         REC_SCHEDULED -> c.drawIcon(icRec, x, y + dpf(31.5f), dpf(14f), if (f) 0xFF3A3D40.toInt() else 0xFFA1A2A3.toInt())
                         REC_RUNNING -> c.drawCircle(x + dpf(7f), y + dpf(38.5f), dpf(5.5f), red)
                     }
-                    val logo = Repo.channel(e.ch)?.logo
+                    val ch = e.channel
+                    val logo = ch?.logo
                     App.images.get(logo, dp(50), dp(33), this)?.let { b ->
                         val lw = dpf(49.5f); val lh = dpf(33f)
                         val s = minOf(lw / b.width, lh / b.height)
@@ -168,7 +174,7 @@ class ProgramRows(private val act: MainActivity) : View(act) {
                         dst.set((lx + (lw - bw) / 2).toInt(), (ly + (lh - bh) / 2).toInt(), (lx + (lw + bw) / 2).toInt(), (ly + (lh + bh) / 2).toInt())
                         c.drawBitmap(b, null, dst, bmp)
                     }
-                    nameMq.draw(c, Repo.channel(e.ch)?.name ?: e.chName, dpf(425.5f), y + dpf(28f), if (f) tNameF else tName, dpf(96f), if (f) e.key else null)
+                    nameMq.draw(c, ch?.name ?: e.chName, dpf(425.5f), y + dpf(28f), if (f) tNameF else tName, dpf(96f), if (f) e.key else null)
                     if (sel && e.action != 0) {
                         val on = part == 1
                         if (on) c.drawCircle(dpf(546f), y + dpf(28f), dpf(18f), pill)
@@ -179,8 +185,39 @@ class ProgramRows(private val act: MainActivity) : View(act) {
             }
             y += rh
         }
-        focused()?.let { e -> Repo.channel(e.ch)?.let { ch -> c.textRight(Repo.groupLabel(Repo.groupOf(ch)), w - dpf(24f), dpf(518.25f), tGroup) } }
+        focused()?.let { e -> e.channel?.let { ch -> c.textRight(Repo.groupLabel(Repo.groupOf(ch)), w - dpf(24f), dpf(518.25f), tGroup) } }
+        nodes.drawn()
     }
+
+    /** the rows for a screen reader: an id is the place in [lines] (the days are read, not pressed) */
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids(): List<Int> { val b = android.graphics.RectF(); return lines.indices.filter { box(it, b) } }
+        override fun box(id: Int, out: android.graphics.RectF): Boolean {
+            val l = lines.getOrNull(id) ?: return false
+            if (focus < 0) return false
+            val y = pin - topOf(focus) + topOf(id)
+            out.set(dpf(24f), y, dpf(572f), y + hOf(l) - dpf(4f))
+            return out.bottom > 0 && out.top < height
+        }
+        override fun label(id: Int): String {
+            val l = lines.getOrNull(id) ?: return ""
+            val e = l.item ?: return l.day ?: ""
+            return listOf(e.title, e.line, e.left, e.channel?.name ?: e.chName).filter { it.isNotBlank() }.joinToString(", ")
+        }
+        override val current get() = focus
+        override fun canClick(id: Int) = lines.getOrNull(id)?.item != null
+        override fun canLongClick(id: Int) = onLongClick != null
+        override fun click(id: Int, long: Boolean) {
+            val e = lines.getOrNull(id)?.item ?: return
+            if (id != focus) { focus = id; part = 0; showDesc(); invalidate() }
+            if (long) onLongClick?.invoke(e) else onClick?.invoke(e)
+        }
+        override fun scroll(dir: Int): Boolean {
+            // the focused row never moves: the focus does, without going round
+            val i = (if (dir > 0) focus + 1 until lines.size else focus - 1 downTo 0).firstOrNull { lines[it].item != null } ?: return false
+            focus = i; part = 0; showDesc(); invalidate(); return true
+        }
+    })
 
     /** Up on the first row goes to the last one and Down on the last to the first (reference) */
     private fun move(d: Int) {

@@ -110,6 +110,8 @@ object Link {
             set(v) { if (v == null) addrs.remove("lan") else addrs["lan"] = v }
         /** monotonic times: last sealed message from it on this network, last message, last message of ours it took */
         @Volatile var lanSeen = 0L
+        /** the same as [lanSeen], never set back to "not here" (a send that failed, a network change) */
+        internal var lanHeard = 0L
         @Volatile var seen = 0L
         @Volatile var ackedAt = 0L
         /** when this device said the nonce that device echoed last (monotonic): the last time it is known to hear us */
@@ -247,15 +249,115 @@ object Link {
      */
     @Volatile private var syncAt = 0L
     private var lastStatus = 0L
+    /**
+     * Which start of the ways the background threads work for: what one of them made for a start that is over (the group
+     * left and joined again at once, the relays changed) is dropped. Main thread.
+     */
+    private var gen = 0
+    /** the limits said in the last status: said again as soon as one changes */
+    private var saidLimits: List<Map<String, Any?>> = emptyList()
+    /** when the timers last ran (monotonic: that clock goes on during standby, the timers do not; 0: never) */
+    private var tickAt = 0L
     private val tick = object : Runnable {
         override fun run() {
+            woke()
+            tickAt = LinkClock.now()
+            if (idle()) { park(); return }
             if (LinkClock.since(lastStatus) >= STATUS_MS) { publishNow(); prune() }
+            // a limit learnt or set since: the others count with it now, not at the next status
+            else if (limitsSaid() != saidLimits) publishNow()
             fence()
             room()
             // a link gone quiet (its device froze, or changed network unseen) is dialed again
             iroh?.recheck(LinkClock.now() - IrohTransport.QUIET_MS)
             App.main.postDelayed(this, TICK_MS)
         }
+    }
+
+    /**
+     * The timers stopped for much longer than their period ([last] to [now]): the device was in standby, or the system
+     * froze the app. What the others hold may have changed, and they may have stopped counting this device.
+     */
+    internal fun slept(last: Long, now: Long): Boolean = last != 0L && now - last > SLEPT_MS
+    private const val SLEPT_MS = 10_000L
+
+    /**
+     * After standby ([slept]): as at a start, what the others hold is asked for and heard again before any place is
+     * given ([ready] is false until then), and the streams nobody heard of for too long are let go ([fence]).
+     */
+    private fun woke() {
+        if (keys == null || parked || !slept(tickAt, LinkClock.now())) return
+        LinkLog.i { "awake after ${LinkClock.since(tickAt) / 1000} s" }
+        tickAt = LinkClock.now(); wokeAt = tickAt
+        greeted.clear(); answered.clear()
+        networkChanged(true)
+        // the devices of this network, at the address each had
+        for (peer in peers.values) peer.lan?.let { greet(it) }
+        // (posted: this may run inside a request of the player, which a lost place would call back)
+        App.main.post { fence() }
+    }
+    /** when this device last woke ([woke], monotonic): a claim made before it is made again */
+    private var wokeAt = 0L
+
+    // ---- at rest: a phone or tablet nobody uses keeps no socket and no multicast lock (its battery)
+
+    /** the ways are closed because nothing needs them ([idle]); the group and its keys stay */
+    private var parked = false
+    /** when a screen of the app was last there (monotonic) */
+    private var frontAt = 0L
+    private const val PARK_MS = 60_000L
+
+    /** a TV box: always on power, and the device the others reach (its remote, its relay): never at rest */
+    private val tvBox by lazy {
+        App.app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) ||
+            App.app.getSystemService(android.app.UiModeManager::class.java)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+    }
+
+    private fun idle(): Boolean {
+        val busy = com.thoxy.teluma.ui.MainActivity.current?.isStartedNow == true || mine.isNotEmpty() || claims.isNotEmpty() ||
+            ending.isNotEmpty() || waiting.isNotEmpty() || via != null || Party.code != null
+        if (busy) frontAt = LinkClock.now()
+        return !busy && LinkClock.since(frontAt) > PARK_MS && !tvBox
+    }
+
+    private fun park() {
+        LinkLog.i { "at rest: the ways close" }
+        parked = true; gen++
+        App.main.removeCallbacks(tick); App.main.removeCallbacks(publishLater)
+        nostr?.close(); nostr = null; nostrMade = null
+        closeIroh()
+        ways = emptyList(); syncAt = 0
+        for (peer in peers.values) peer.lanSeen = 0
+        LinkLan.stop()
+        changed()
+    }
+
+    /** A screen opens, or a place is asked for (a recording): the ways open again, as at a start. */
+    private fun unpark() {
+        frontAt = LinkClock.now()
+        if (!parked) return
+        parked = false
+        LinkLog.i { "awake: the ways open" }
+        greeted.clear(); answered.clear()
+        LinkLan.start()
+        reopenWays()
+        tickAt = LinkClock.now()
+        App.main.removeCallbacks(tick); App.main.postDelayed(tick, TICK_MS)
+    }
+
+    private var watchingScreens = false
+    private fun watchScreens() {
+        if (watchingScreens) return
+        watchingScreens = true
+        App.app.registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(a: android.app.Activity) = unpark()
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivityStopped(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
     }
 
     /** when the group's room was last wanted ([IrohTransport.roomWanted]); when the ways were opened */
@@ -276,39 +378,42 @@ object Link {
         val c = code ?: return
         if (started) return
         started = true
+        val g = ++gen
         // the rights are read (and the devices known before them made home devices) before any device is heard
         rights.all()
         RelayHub.clean()
-        Thread({
+        linkThread("link-keys", failed = { App.main.post { if (gen == g) started = false } }) {
             val p0 = LinkClock.now()
             val k = keysFor(c)
             val p1 = LinkClock.now()
             // the relays' signing key on a thread of its own (secp256k1 in Kotlin: most of a second on a small box): the
             // relays join the ways when it is there
-            if (nostrOn) Thread({
+            if (nostrOn) linkThread("link-nostr") {
                 val n = newNostr(k)
                 App.main.post {
-                    if (!started || code != c || !nostrOn || nostr != null) return@post
+                    if (gen != g || !started || code != c || !nostrOn || nostr != null) return@post
                     if (keys == null) nostrMade = n
                     else if (keys === k) { nostr = n; ways = ways + NostrTransport(n); n.start() }
                 }
-            }, "link-nostr").apply { isDaemon = true }.start()
+            }.start()
             // iroh's endpoint starts here, and dials the devices it knows, without waiting for the main thread (busy with
             // the first screen at launch)
-            val early = if (irohOn) runCatching { preIroh() }.getOrNull() else null
+            val early = if (irohOn) runCatching { preIroh(k) }.getOrNull() else null
             LinkLog.i { "keys ${p1 - p0} ms, iroh ${LinkClock.now() - p1} ms" }
             App.main.post {
-                if (!started || code != c) { early?.node?.close(); runCatching { multicast?.release() }; multicast = null; return@post }
+                if (gen != g || !started || code != c) { early?.drop(); return@post }
                 keys = k; upAt = LinkClock.now()
-                openWays(k, early, nostrLater = true)
+                openWays(k, early)
                 // the devices of the group already heard on this network
                 LinkLan.announce()
                 LinkLan.adopt()
                 watchNetwork()
+                watchScreens()
+                frontAt = LinkClock.now(); tickAt = LinkClock.now()
                 App.main.removeCallbacks(tick); App.main.postDelayed(tick, TICK_MS)
                 changed()
             }
-        }, "link-keys").apply { isDaemon = true }.start()
+        }.start()
     }
 
     /** The relays' way, not started (any thread): a signing key of this start alone, so what the relays see of this device changes with each start. */
@@ -319,15 +424,16 @@ object Link {
             opened = { first -> App.main.post { wayUp(first) } })
     }
 
-    /** the relays' way made before the others were opened ([start]) */
+    /** the relays' way made before the others were opened ([start], [reopenWays]) */
     private var nostrMade: Nostr? = null
 
-    private fun openWays(k: Keys, early: Early? = null, nostrLater: Boolean = false) {
+    /** Opens the ways with what was made off the main thread: iroh's endpoint ([early]), the relays' way ([nostrMade]). */
+    private fun openWays(k: Keys, early: Early?) {
         val list = mutableListOf<LinkTransport>(LanTransport)
         // iroh first: its endpoint binds and dials the devices it knows while the relays' sockets open
-        val i = if (irohOn) openIroh(k, early) else null
-        if (i != null) list += i
-        val n = if (!nostrOn) null else if (nostrLater) nostrMade.also { nostrMade = null } else newNostr(k)
+        val i = if (irohOn && early != null) openIroh(k, early) else null
+        if (i != null) list += i else early?.drop()
+        val n = nostrMade.also { nostrMade = null }?.takeIf { nostrOn }
         if (n != null) list += NostrTransport(n)
         nostr = n; iroh = i
         ways = list; waysAt = LinkClock.now()
@@ -344,12 +450,23 @@ object Link {
      * multicast lock while it runs.
      */
     /** An endpoint started off the main thread, the addresses it dials already, and its events until the way takes it. */
-    private class Early(val node: IrohNode, val dialed: Set<String>, val events: ArrayList<com.thoxy.teluma.feature.link.iroh.Iroh.Event>) {
+    private class Early(val node: IrohNode, val dialed: Set<String>, val events: ArrayList<com.thoxy.teluma.feature.link.iroh.Iroh.Event>,
+                        /** held while the endpoint listens for others on this network */
+                        val lock: android.net.wifi.WifiManager.MulticastLock?) {
         @Volatile var way: IrohTransport? = null
+        /** the endpoint is not wanted any more */
+        fun drop() { node.close(); runCatching { lock?.release() } }
     }
 
-    /** Starts this device's endpoint (any thread) and dials the devices of the group it knows. */
-    private fun preIroh(): Early? {
+    /** messages of an endpoint that do not open with the group's key before its link is closed */
+    private const val IROH_STRIKES = 8
+
+    /**
+     * Starts this device's endpoint (any thread) and dials the devices of the group it knows. Its messages are opened
+     * with [k] on its own thread: anyone may open a link and send, and what is not of the group must cost the main
+     * thread nothing (it is dropped here, and an endpoint that sends nothing else is cut off).
+     */
+    private fun preIroh(k: Keys): Early? {
         val secret = IrohTransport.secret(p.text("link_iroh")) { p.setText("link_iroh", it) }
         val mdns = com.thoxy.teluma.util.LocalNet.granted(App.app)
         val events = ArrayList<com.thoxy.teluma.feature.link.iroh.Iroh.Event>()
@@ -357,33 +474,51 @@ object Link {
         val t0 = LinkClock.now()
         if (!com.thoxy.teluma.feature.link.iroh.Iroh.init(App.app)) return null
         val t1 = LinkClock.now()
+        val strikes = HashMap<String, Int>()
         val node = try {
-            com.thoxy.teluma.feature.link.iroh.Iroh.start(App.app, secret, com.thoxy.teluma.feature.link.iroh.Iroh.Options(mdns = mdns), { r -> App.main.post(r) }) { ev ->
-                // main thread: to the way once it is there, kept until then
-                val w = e?.way
-                if (w != null) w.onEvent(ev) else events += ev
+            com.thoxy.teluma.feature.link.iroh.Iroh.start(App.app, secret, com.thoxy.teluma.feature.link.iroh.Iroh.Options(mdns = mdns), { r -> r.run() }) { ev0 ->
+                // the endpoint's own thread
+                val ev = if (ev0 !is com.thoxy.teluma.feature.link.iroh.Iroh.Event.Message) ev0 else {
+                    val text = runCatching { LinkCrypto.unseal(k.key, ev0.data) }.getOrNull()
+                    if (text == null) {
+                        if (strikes.size > 256) strikes.clear()
+                        val n = (strikes[ev0.peer] ?: 0) + 1; strikes[ev0.peer] = n
+                        if (n >= IROH_STRIKES) { strikes.remove(ev0.peer); LinkLog.i { "iroh ${ev0.peer.take(8)}: not of the group, cut off" }; e?.node?.disconnect(ev0.peer) }
+                        return@start
+                    }
+                    strikes.remove(ev0.peer)
+                    com.thoxy.teluma.feature.link.iroh.Iroh.Event.Message(ev0.peer, text.toByteArray(Charsets.UTF_8), ev0.reliable)
+                }
+                App.main.post {
+                    // to the way once it is there, kept until then
+                    val w = e?.way
+                    if (w != null) w.onEvent(ev) else events += ev
+                }
             }
         } catch (t: Throwable) { LinkLog.i { "iroh: $t" }; return null }
-        if (mdns) multicast = runCatching {
+        val lock = if (!mdns) null else runCatching {
             (App.app.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as? android.net.wifi.WifiManager)
                 ?.createMulticastLock("teluma-iroh")?.apply { setReferenceCounted(false); acquire() }
         }.getOrNull()
         val dial = IrohTransport.plan(IrohTransport.readKnown(p.text("link_iroh_peers")))
         dial.forEach { node.connect(it) }
         LinkLog.i { "iroh started (library ${t1 - t0} ms, start ${LinkClock.now() - t1} ms), dialing ${dial.size}" }
-        return Early(IrohNode.native(node), dial.toSet(), events).also { e = it }
+        return Early(IrohNode.native(node), dial.toSet(), events, lock).also { e = it }
     }
 
-    private fun openIroh(k: Keys, early: Early?): IrohTransport? {
-        val pre = early ?: runCatching { preIroh() }.getOrNull() ?: return null
+    private fun openIroh(k: Keys, pre: Early): IrohTransport {
+        multicast = pre.lock
         val t = IrohTransport(
             node = { pre.node },
             dialed = pre.dialed,
             roomKey = IrohTransport.roomSecret(k.key),
-            onMessage = { data, ep ->
-                runCatching { LinkCrypto.unseal(k.key, data) }.getOrNull()?.let { receive(it, LinkTransport.From(IrohTransport.NAME, key = ep, direct = false)) }
+            // (opened already, see preIroh)
+            onMessage = { data, ep -> receive(String(data, Charsets.UTF_8), LinkTransport.From(IrohTransport.NAME, key = ep)) },
+            // (a link of an endpoint nobody of the group said is its own: greeted, but no reason to ask everyone)
+            onUp = { first, ep ->
+                if (ep != null) greetIroh(ep)
+                if (first || ep == null || peers.values.any { it.addrs[IrohTransport.NAME] == ep }) wayUp(first)
             },
-            onUp = { first, ep -> if (ep != null) greetIroh(ep); wayUp(first) },
             onNeighbor = { ep -> greetIroh(ep) },
             onAddr = { publish() })
         t.seed(IrohTransport.readKnown(p.text("link_iroh_peers")))
@@ -405,15 +540,32 @@ object Link {
     }
 
     /** The relays were changed in the settings (or a way turned on or off): the Internet ways open again. */
-    private fun restartWays() {
+    private fun restartWays() { if (!parked) reopenWays() }
+
+    /** Closes the Internet ways and opens them again; what takes a moment (a signing key, an endpoint) off the main thread. */
+    private fun reopenWays() {
         val k = keys ?: return
-        nostr?.close(); nostr = null
+        nostr?.close(); nostr = null; nostrMade = null
         closeIroh()
+        ways = listOf(LanTransport)
         syncAt = 0
-        openWays(k)
+        val g = ++gen
+        linkThread("link-ways") {
+            val n = if (nostrOn) newNostr(k) else null
+            val early = if (irohOn) runCatching { preIroh(k) }.getOrNull() else null
+            App.main.post {
+                if (gen != g || keys !== k) { early?.drop(); return@post }
+                nostrMade = n
+                openWays(k, early)
+                LinkLan.announce()
+                changed()
+            }
+        }.start()
         changed()
     }
 
+    /** when this device last changed network, or woke from standby (monotonic): addresses learnt before mean nothing */
+    private var netAt = 0L
     private var netCallback: android.net.ConnectivityManager.NetworkCallback? = null
 
     /** A new network (Wi-Fi to mobile data, back home): the relays' sockets of the old one are dead without knowing it. */
@@ -437,7 +589,9 @@ object Link {
      * device that was "at home" is not any more), and the devices of the new one are found at once.
      */
     private fun networkChanged(up: Boolean) {
+        if (parked) return
         LinkLog.i { "network ${if (up) "changed" else "lost"}" }
+        netAt = LinkClock.now()
         iroh?.networkChange()
         for (peer in peers.values) peer.lanSeen = 0
         if (!up) { changed(); return }
@@ -469,29 +623,48 @@ object Link {
     internal fun greetIroh(ep: String) {
         val k = keys ?: return
         val t = iroh ?: return
-        if (LinkClock.since(greeted["iroh:$ep"] ?: 0L) < 5_000) return
-        greeted["iroh:$ep"] = LinkClock.now()
+        if (!pace(greeted, "iroh:$ep", 5_000)) return
         t.sendTo(ep, LinkCrypto.seal(k.key, frame(statusBody(ask = true))))
         if (syncAt == 0L) syncAt = LinkClock.now()
     }
 
     private val greeted = HashMap<String, Long>()
+    /** when a status went back to each address of this network whose message was not proven ([answerHere]) */
+    private val answered = HashMap<String, Long>()
+
+    /** [key] may go now: its last time in [last] is [ms] ago (then noted). Made-up addresses do not pile up in it. */
+    private fun pace(last: HashMap<String, Long>, key: String, ms: Long): Boolean {
+        val now = LinkClock.now()
+        last[key]?.let { if (now - it < ms) return false }
+        if (last.size >= 128) { last.values.removeAll { now - it >= ms }; if (last.size >= 128) return false }
+        last[key] = now
+        return true
+    }
 
     /** A device of the group announced itself at [addr] on this network: our status (asking for its own) goes straight there. */
-    internal fun greet(addr: String) {
+    internal fun greet(addr: String) { if (keys != null && pace(greeted, addr, 5_000)) statusTo(addr) }
+
+    /**
+     * A status that is not proven fresh came from [addr] on this network: ours goes straight back there. It echoes the
+     * nonce of the one received (this device is then proven there) and says one of its own (whose echo proves the other
+     * here): only then is that address taken as the device's. (Not under [greet]'s pace: both sides may just have greeted.)
+     */
+    private fun answerHere(addr: String) { if (keys != null && pace(answered, addr, 1_000)) statusTo(addr) }
+
+    private fun statusTo(addr: String) {
         val k = keys ?: return
-        if (LinkClock.since(greeted[addr] ?: 0L) < 5_000) return
-        greeted[addr] = LinkClock.now()
         LinkLan.post(addr, LinkCrypto.seal(k.key, frame(statusBody(ask = true))))
         if (syncAt == 0L) syncAt = LinkClock.now()
     }
 
     private fun stopGroup() {
-        started = false
+        started = false; gen++; parked = false; tickAt = 0
         App.main.removeCallbacks(tick)
         nostr?.close(); nostr = null; ways = emptyList()
         closeIroh()
         keys = null; upAt = 0; syncAt = 0; nostrMade = null
+        ending.clear(); onFree.clear(); greeted.clear(); answered.clear()
+        LinkHoldService.stop()
         peers.clear()
         inbox.clear()
         RelayHub.closeAll()
@@ -518,7 +691,7 @@ object Link {
         learned.clear(); p.setText("link_limits", "")
         p.setText("link_iroh_peers", "")
         // what the devices of that group may do here, and its priorities: nothing of it is kept
-        rights.clear(); prio = null; prioBase = null; p.setText("link_prio", "")
+        rights.clear(); prio = null; prioBase = null
         stopGroup()
         // nothing left to do on the local network (a device looking for a group to join starts it again)
         LinkLan.stop()
@@ -556,12 +729,20 @@ object Link {
     /**
      * One message for one device: by the first way that reaches it on its own (this network, then its iroh link), and
      * when that fails (an address gone stale: the device changed network, its server another port), by the next one,
-     * then the same message through the room ways (the receiver handles it once, by its counter). See [pick].
+     * then the same message through the room ways (the receiver handles it once, by its counter). See [pick]. [every]: by
+     * all of them at once, as the statuses (a take-over and its answer: someone waits for them, and a way that takes a
+     * message without delivering it is only noticed seconds later).
      */
-    private fun sendTo(peer: Peer, body: Map<String, Any?>, kind: LinkTransport.Kind = LinkTransport.Kind.RELIABLE) {
+    private fun sendTo(peer: Peer, body: Map<String, Any?>, kind: LinkTransport.Kind = LinkTransport.Kind.RELIABLE, every: Boolean = false) {
         val k = keys ?: return
         val sealed = LinkCrypto.seal(k.key, frame(body))
         val order = pick(ways, peer)
+        if (every) {
+            for (w in order) w.direct(peer, sealed, kind) { ok ->
+                if (!w.room) App.main.post { if (ok) peer.ackedAt = LinkClock.now() else if (w === LanTransport) peer.lanSeen = 0 }
+            }
+            return
+        }
         fun from(i: Int) {
             val w = order.getOrNull(i) ?: return
             // the rooms last, all at once
@@ -757,7 +938,7 @@ object Link {
             // counts what it holds (more streams can only keep a place from opening); nothing else of it is followed
             val to0 = m["to"] as? String
             if (to0 != null && to0 != deviceId) return
-            val peer = if (t0 == "st") peers.getOrPut(from) { Peer(from) } else peers[from]
+            val peer = if (t0 == "st") peerOf(from) else peers[from]
             if (auth == Auth.FORGED) { LinkLog.i { "$t0 under the name of ${peer?.name ?: from}: wrong signature" }; peer?.forgedAt = LinkClock.now() }
             if (t0 == "st" && peer != null) {
                 // the invariant first: counted like any status of the group (a device whose key changed still holds its streams)
@@ -774,13 +955,17 @@ object Link {
         val to = m["to"] as? String
         // over an iroh link: straight from the device only when the link is that device's endpoint ([IrohTransport.bound])
         val way = if (way0.way == IrohTransport.NAME) LinkTransport.From(way0.way, key = way0.key,
-            direct = IrohTransport.bound(way0.key, m["ik"], peers[from]?.addrs?.get(IrohTransport.NAME))) else way0
+            direct = IrohTransport.bound(way0.key, m["ik"], peers[from]?.addrs?.get(IrohTransport.NAME)))
+        // over the local network: anyone on it can post again a message it read there, so only a device of 1.2 (it echoes
+        // nothing, it could never be proven) is taken at its word
+        else if (way0.lan != null) LinkTransport.From(way0.way, lan = way0.lan, direct = LinkInbox.lanProves((m["v"] as? Number)?.toInt(), rights.keyOf(from) != null))
+        else way0
         val verdict = inbox.judge(from, s, n, at, way.direct, echo)
         if (verdict == LinkInbox.Verdict.DUP) return
         if (to != null && to != deviceId) return
         val fresh = verdict == LinkInbox.Verdict.FRESH
         val known = peers.containsKey(from)
-        val peer = peers.getOrPut(from) { Peer(from) }
+        val peer = peerOf(from) ?: return
         // a session's Nostr key (an endpoint's id), as its own status said it: an event of that session signed by another
         // key (a message on another endpoint's link) is someone else's, unless it is a status that names that key (the
         // device opened its ways again: new relays, a way turned on)
@@ -838,6 +1023,18 @@ object Link {
         changed()
     }
 
+    private const val MAX_PEERS = 64
+
+    /**
+     * The device [id], new or known. Past [MAX_PEERS] (made-up ids: no household has that many) the one silent for longest
+     * gives its place, never one whose streams still count; null: they all do.
+     */
+    private fun peerOf(id: String): Peer? {
+        peers[id]?.let { return it }
+        if (peers.size >= MAX_PEERS) peers.remove((peers.values.filter { !it.holding }.minByOrNull { it.seen } ?: return null).id)
+        return Peer(id).also { peers[id] = it }
+    }
+
     /** the age of a message of a proven session, by its sender's clock set right (0 when that cannot be told) */
     private fun age(from: String, s: String?, at: Long): Long = inbox.age(from, s, at) ?: 0L
 
@@ -848,7 +1045,7 @@ object Link {
         publishNow(ask = true)
     }
 
-    private fun parseHolds(m: Map<*, *>): List<Slots.Hold> = (m["holds"] as? List<*>)?.take(32)?.mapNotNull { h -> (h as? Map<*, *>)?.let {
+    private fun parseHolds(m: Map<*, *>): List<Slots.Hold> = (m["holds"] as? List<*>)?.take(Slots.MAX_HOLDS)?.mapNotNull { h -> (h as? Map<*, *>)?.let {
         val a = ownAcct(it["a2"] as? String, it["a"] as? String) ?: return@mapNotNull null
         Slots.Hold(a, it["c"] as? String, (it["ti"] as? String).orEmpty().take(80), it["k"] == "vod",
             (it["i"] as? String).orEmpty().take(40), (it["ts"] as? Number)?.toLong() ?: 0L, it["p"] == true,
@@ -874,11 +1071,13 @@ object Link {
         val holds = parseHolds(m)
         if (auth == Auth.FORGED || auth == Auth.UNKNOWN) {
             // not that device's (or not proven yet): what it holds is added to what is counted, nothing else is taken
-            if (peer.holding) peer.holds = peer.holds + holds.filter { h -> peer.holds.none { it.acct == h.acct && it.id == h.id } }
+            // (against new streams only: it stops none that plays here, [Slots.Hold.unsure])
+            if (peer.holding) peer.holds = Slots.withUnsure(peer.holds, holds)
             askFresh(peer)
             return
         }
         onRights(peer, m, auth, fresh)
+        val lanPort = (m["lan"] as? String)?.substringAfterLast(':')?.toIntOrNull()?.takeIf { it in 1..65535 }
         if (fresh) {
             // the ways do not keep the order: a status older than the last one heard of this session says nothing new
             if (s == peer.stS && n <= peer.stN) return
@@ -895,15 +1094,18 @@ object Link {
             IrohTransport.parse(m)?.let { (ik, ia) -> iroh?.let { it.learn(peer, ik, ia); saveIroh() } }
             // it echoes a nonce of ours: it heard this device then
             inbox.issuedAt(echo)?.let { if (it > peer.hearsUsAt) peer.hearsUsAt = it }
+            // heard over a way that never went down (a link that outlived a network change): the group is there again
+            if (syncAt == 0L) wayUp()
         } else {
             // perhaps an old copy (a relay's), perhaps a device whose clock is far off: its streams count, none is let go
             // of on its word, and its status is asked for (the answer echoes ours and proves it)
             // (an ephemeral status a relay kept and hands back at the subscription may be an hour old: only asked about;
             // a device's kept record, latest only and expiring, counts)
             val keep = if (peer.holding) peer.holds else emptyList()
-            if (!way.stored) peer.holds = keep + holds.filter { h -> keep.none { it.acct == h.acct && it.id == h.id } }
+            if (!way.stored) peer.holds = Slots.withUnsure(keep, holds)
             if (peer.name.isEmpty()) peer.name = (m["name"] as? String)?.take(40).orEmpty()
-            askFresh(peer)
+            peer.qn = (m["qn"] as? String)?.take(16)
+            if (way.lan != null && lanPort != null) answerHere("${way.lan}:$lanPort") else askFresh(peer)
         }
         peer.name = (m["name"] as? String)?.take(40) ?: peer.name
         // the name the user gave it here
@@ -911,8 +1113,8 @@ object Link {
         peer.qn = (m["qn"] as? String)?.take(16)
         if (m.containsKey("ck")) peer.acks = true
         // its address on our network: only from a message that came that way (an address said through Nostr may be
-        // another home's 192.168.1.x)
-        if (way.lan != null) (m["lan"] as? String)?.substringAfterLast(':')?.toIntOrNull()?.let { port -> peer.lan = "${way.lan}:$port"; peer.lanSeen = now }
+        // another home's 192.168.1.x), and proven fresh (an old one posted again would send what is for it elsewhere)
+        if (way.lan != null) { if (fresh && lanPort != null) { peer.lan = "${way.lan}:$lanPort"; peer.lanSeen = now; peer.lanHeard = now } }
         // said fresh by another way: a device whose server is elsewhere now has left this network
         else if (fresh && peer.onLan && movedAway(peer.lan, m["lan"] as? String)) { LinkLog.i { "${peer.name} left this network" }; peer.lanSeen = 0 }
         peer.holds.forEach { if (it.ts > lamport) lamport = it.ts }
@@ -1012,7 +1214,7 @@ object Link {
     /** a stream that waits for its place */
     private class Claim(val id: String, val pl: Playlist, val acct: String, val ch: String?, val title: String, val vod: Boolean,
                         val lost: (String?) -> Unit, val then: (Grant) -> Unit) {
-        val born = LinkClock.now()
+        var born = LinkClock.now()
         /** said to the group (pending) once the group is up, and when */
         var hold: Slots.Hold? = null
         var claimedAt = 0L
@@ -1033,13 +1235,16 @@ object Link {
     fun publish() { App.main.removeCallbacks(publishLater); App.main.postDelayed(publishLater, 300) }
 
     private fun statusBody(ask: Boolean): Map<String, Any?> {
-        val holds = ownHolds()
+        // (one that already plays again under the same name is the same place, not two)
+        val now = ownHolds()
+        val holds = now + ending.filter { e -> now.none { it.acct == e.acct && it.id == e.id } }
         val v1 = v1Of()
+        val limits = limitsSaid().also { saidLimits = it }
         val body = linkedMapOf<String, Any?>("t" to "st", "name" to deviceName, "lan" to LinkLan.address(), "nk" to nostr?.pubkey,
             "ik" to iroh?.id, "ia" to iroh?.addr?.take(IrohTransport.ADDR_MAX),
             "holds" to holds.map { h -> linkedMapOf("a" to (v1[h.acct] ?: h.acct), "a2" to h.acct, "c" to h.ch, "ti" to h.title, "k" to if (h.vod) "vod" else "live", "i" to h.id, "ts" to h.ts, "p" to h.pending)
                 .apply { h.rank?.let { put("r", it.toLong()) } } },
-            "lim" to limitsSaid(), "via" to via, "tv" to isTv, "qn" to inbox.issue(),
+            "lim" to limits, "via" to via, "tv" to isTv, "qn" to inbox.issue(),
             // rights (docs/link.md): this device's key, its model, what each device may do here, the group's priorities
             "dk" to deviceKey.said, "md" to (android.os.Build.MODEL ?: "").take(40), "rv" to 1L, "rg" to rights.said(), "pr" to prio?.toMap(),
             "echo" to peers.values.filter { it.online && it.qn != null }.associate { it.id to it.qn },
@@ -1053,10 +1258,10 @@ object Link {
         peers.values.filter { it.holding }.flatMap { peer -> peer.holds.filter { it.pending }.map { peer.id to it } }
 
     private fun publishNow(ask: Boolean = false) {
-        if (keys == null) return
+        if (keys == null || parked) return
         App.main.removeCallbacks(publishLater)
         lastStatus = LinkClock.now()
-        val holds = ownHolds().isNotEmpty()
+        val holds = ownHolds().isNotEmpty() || ending.isNotEmpty()
         send(statusBody(ask), kept = holds || keptHolds)
         keptHolds = holds
     }
@@ -1161,6 +1366,7 @@ object Link {
      * (nothing of a provider: a file, another device's relay): the place [id] had is let go.
      */
     fun acquire(id: String, pl: Playlist?, ch: String?, title: String, vod: Boolean = false, lost: (String?) -> Unit, then: (Grant) -> Unit) {
+        woke()
         // what [id] was waiting for is not wanted any more
         claims.remove(id)?.let { if (it.hold != null) publish() }
         if (pl == null) { release(id); then(Grant.OK); return }
@@ -1197,6 +1403,10 @@ object Link {
         LinkLog.i { "step ${c.id} ready=$ready limit=${limitOf(c.acct, c.pl)} count=${Slots.count(c.acct, ownHolds(), othersHolds())} others=${othersHolds().mapValues { e -> e.value.map { "${it.id}:${it.ch}:${it.pending}" } }}" }
         // a recording that starts with no screen open: the group comes up for it
         if (enabled && !started) start()
+        unpark()
+        // standby between the question and now: the group is asked again, as for a new one
+        woke()
+        if (c.born < wokeAt) c.born = LinkClock.now()
         val limit = limitOf(c.acct, c.pl)
         // this device's own streams alone decide: no group, or no limit
         val alone = { if (limit > 0 && ownHolds().count { it.acct == c.acct } >= limit) finish(c, Grant.FULL) else grant(c) }
@@ -1209,13 +1419,15 @@ object Link {
         }
         if (limit <= 0) return alone()
         if (Slots.count(c.acct, ownHolds(), othersHolds()) >= limit) return finish(c, Grant.FULL)
-        c.hold = Slots.Hold(c.acct, c.ch, c.title, c.vod, c.id, stamp(), pending = true, rank = myRank())
+        val h = Slots.Hold(c.acct, c.ch, c.title, c.vod, c.id, stamp(), pending = true, rank = myRank())
+        c.hold = h
         c.claimedAt = LinkClock.now()
         val wait = claimMs()
         if (wait == 0L && waitingFor(c).isEmpty()) return settle(c)
         publishNow()
-        if (wait > 0) App.main.postDelayed({ settle(c) }, wait)
-        App.main.postDelayed({ settle(c, last = true) }, ACK_MS)
+        // (the claim may be made again meanwhile, after standby: these are for this one)
+        if (wait > 0) App.main.postDelayed({ if (c.hold === h) settle(c) }, wait)
+        App.main.postDelayed({ if (c.hold === h) settle(c, last = true) }, ACK_MS)
     }
 
     /** the devices online that acknowledge claims and have not said they heard [c] */
@@ -1225,6 +1437,9 @@ object Link {
     private fun settle(c: Claim, last: Boolean = false) {
         if (claims[c.id] !== c) return
         val h = c.hold ?: return
+        // standby while the claim stood: what was heard before it says nothing of now
+        woke()
+        if (c.claimedAt < wokeAt) { c.hold = null; c.acked.clear(); step(c); return }
         if (!last && (LinkClock.since(c.claimedAt) < claimMs() || waitingFor(c).isNotEmpty())) return
         LinkLog.i { "settle ${c.id} reachable=$reachable acked=${c.acked.size} waiting=${waitingFor(c).map { it.name }} keeps=${Slots.keeps(limitOf(c.acct, c.pl), deviceId, h, ownHolds(), othersHolds())}" }
         if (others && !reachable) return finish(c, Grant.UNREACHABLE)
@@ -1234,9 +1449,11 @@ object Link {
     private fun grant(c: Claim) {
         LinkLog.i { "grant ${c.id} ${c.ch}" }
         claims.remove(c.id)
+        val old = mine[c.id]?.hold
         mine[c.id] = Own(Slots.Hold(c.acct, c.ch, c.title, c.vod, c.id, c.hold?.ts ?: stamp(), rank = c.hold?.rank ?: myRank()), c.pl, c.lost)
-        publishNow()
-        c.then(Grant.OK)
+        // the stream this one replaces, of another account, still has its connection until this one opens
+        val open = { publishNow(); c.then(Grant.OK) }
+        if (old != null && old.acct != c.acct) ended(old, open) else open()
     }
 
     private fun finish(c: Claim, g: Grant) {
@@ -1286,14 +1503,39 @@ object Link {
     /**
      * The stream [id] of this device ended: its place (or its claim) is free. A place is said free once this device's
      * connections being closed are closed (at most a few seconds, [com.thoxy.teluma.player.ConnGate.quiet]): a device
-     * that takes it at once does not open beside the stream still closing here.
+     * that takes it at once does not open beside the stream still closing here. Until then the statuses still list it
+     * ([ending]).
      */
     fun release(id: String) {
         val c = claims.remove(id)
         val o = mine.remove(id)
-        if (o != null && keys != null) Thread({ com.thoxy.teluma.player.ConnGate.quiet(); App.main.post { publish() } }, "link-release").apply { isDaemon = true }.start()
+        if (o != null) ended(o.hold)
         else if (c?.hold != null) publish()
     }
+
+    /** the streams of this device that ended while their connections are being closed: the others still count them */
+    private val ending = ArrayList<Slots.Hold>()
+    /** what waits for them ([whenFree]) */
+    private val onFree = ArrayList<() -> Unit>()
+
+    /** [h] is over ([stop]: what closes it, if not done yet): its place is said free once its connection is closed. */
+    private fun ended(h: Slots.Hold, stop: () -> Unit = {}) {
+        if (keys == null) return stop()
+        // (no channel said: nobody can watch it through this device any more)
+        val e = Slots.Hold(h.acct, null, h.title, h.vod, h.id, h.ts, rank = h.rank)
+        ending += e
+        stop()
+        val free = {
+            if (ending.remove(e)) publishNow()
+            if (ending.isEmpty()) { val l = onFree.toList(); onFree.clear(); l.forEach { it() } }
+        }
+        linkThread("link-release") {
+            try { com.thoxy.teluma.player.ConnGate.quiet() } finally { App.main.post { free() } }
+        }.start()
+    }
+
+    /** [then] once the streams that ended here are really closed, and said so (at once when there are none) */
+    private fun whenFree(then: () -> Unit) { if (ending.isEmpty()) then() else onFree += then }
 
     /** the stream [id] of this device has its place among the streams of [pl]'s account */
     fun has(id: String, pl: Playlist): Boolean = mine[id]?.hold?.acct == acct(pl)
@@ -1328,8 +1570,7 @@ object Link {
     private fun lose(o: Own, by: String?) {
         LinkLog.i { "lose ${o.hold.id} ${o.hold.ch} by=$by" }
         if (mine[o.hold.id] === o) mine.remove(o.hold.id)
-        publishNow()
-        o.lost(by)
+        ended(o.hold) { o.lost(by) }
     }
 
     /**
@@ -1347,7 +1588,8 @@ object Link {
         for (w in mine.values.toList()) {
             val a = w.hold.acct
             val limit = limitOf(a, w.pl)
-            if (limit <= 0 || mine[w.hold.id] !== w) continue
+            // (a stream in another app cannot be stopped from here: letting its place go would only hide it)
+            if (limit <= 0 || mine[w.hold.id] !== w || w.hold.id == EXTERNAL) continue
             if (!Slots.keeps(limit, deviceId, w.hold, ownHolds(), o)) lose(w, peers.values.firstOrNull { it.holding && it.holds.any { h -> h.acct == a && !h.pending } }?.name)
         }
     }
@@ -1359,7 +1601,7 @@ object Link {
      */
     private fun fence() {
         if (keys == null || mine.isEmpty() || !others || delivered()) return
-        val cut = mine.values.filter { !it.forced && limitOf(it.hold.acct, it.pl) > 0 }
+        val cut = mine.values.filter { !it.forced && it.hold.id != EXTERNAL && limitOf(it.hold.acct, it.pl) > 0 }
         if (cut.isEmpty()) return
         LinkLog.i { "fence: ${cut.map { it.hold.id }} (relays ${nostr?.healthy}/${nostr?.quorum}, linked ${allLinked})" }
         cut.forEach { lose(it, null) }
@@ -1416,17 +1658,20 @@ object Link {
     /**
      * The player handed its stream to another app (an external player): that app now holds a connection of the
      * account, which this app cannot see end. The place stays taken, as [EXTERNAL], until this app is on screen again
-     * ([backFromExternal]); no take-over gives it (this app could not stop that other app).
+     * ([backFromExternal]); no take-over gives it (this app could not stop that other app). This app is in the
+     * background meanwhile: it is kept running ([LinkHoldService]), else the system freezes it, its statuses stop, and
+     * the others take the place as free after [HOLD_MS].
      */
     fun handOverExternal(id: String = PLAYER) {
         val o = mine.remove(id) ?: return
         o.hold = Slots.Hold(o.hold.acct, null, o.hold.title, o.hold.vod, EXTERNAL, o.hold.ts, rank = o.hold.rank)
         mine[EXTERNAL] = o
         publishNow()
+        if (enabled && limitOf(o.hold.acct, o.pl) > 0) LinkHoldService.start(o.hold.title)
     }
 
     /** This app is on screen again: the stream handed to an external player is over. */
-    fun backFromExternal() = release(EXTERNAL)
+    fun backFromExternal() { LinkHoldService.stop(); release(EXTERNAL) }
 
     /** The player stopped. */
     fun stopped() {
@@ -1454,7 +1699,7 @@ object Link {
         val rid = LinkCrypto.hex(LinkCrypto.randomBytes(6))
         waiting[rid] = then
         val to = (body["to"] as? String)?.let { peers[it] }
-        if (to != null) sendTo(to, body + ("rid" to rid)) else send(body + ("rid" to rid))
+        if (to != null) sendTo(to, body + ("rid" to rid), every = body["t"] == "take") else send(body + ("rid" to rid))
         App.main.postDelayed({ waiting.remove(rid)?.invoke(null) }, timeoutMs)
     }
 
@@ -1481,15 +1726,32 @@ object Link {
      */
     private fun probeGone(peer: Peer, then: (Boolean) -> Unit) {
         val lan = peer.lan
-        if (lan == null || LinkClock.since(peer.lanSeen) < GONE_QUIET_MS) return then(false)
-        Thread({
+        val wall = System.currentTimeMillis()
+        val here = LinkLan.nearby.values.filter { wall - it.at < 60_000 }.map { it.id to it.addr }
+        val seen = peer.seen
+        // (an address learnt on another network means nothing on this one)
+        if (lan == null || peer.lanHeard == 0L || peer.lanHeard < netAt || LinkClock.since(peer.lanHeard) < GONE_QUIET_MS ||
+            elsewhere(peer.id, lan, peer.lanHeard, seen, here)) return then(false)
+        linkThread("link-probe", failed = { App.main.post { then(false) } }) {
             val tries = (0 until 2).map { i ->
                 if (i > 0) Thread.sleep(1_000)
                 try { java.net.Socket().use { it.connect(java.net.InetSocketAddress(lan.substringBeforeLast(':'), lan.substringAfterLast(':').toInt()), 1_500) }; null }
                 catch (e: Throwable) { e }
             }
-            App.main.post { then(goneBy(tries)) }
-        }, "link-probe").apply { isDaemon = true }.start()
+            // (heard meanwhile, by any way: it is there)
+            App.main.post { then(goneBy(tries) && peer.seen == seen) }
+        }.start()
+    }
+
+    /**
+     * What refuses at [lan], where device [id] was, says nothing of that device: it was heard by another way after its
+     * last message on this network ([lanHeard], [seen]: it went elsewhere), or the network's announces ([here]: device,
+     * address) have it at another address, or another device at that one.
+     */
+    internal fun elsewhere(id: String, lan: String, lanHeard: Long, seen: Long, here: List<Pair<String, String>>): Boolean {
+        val ip = lan.substringBeforeLast(':')
+        // (one status goes by every way: its slower copies come a moment after the network's)
+        return seen - lanHeard > 5_000 || here.any { (dev, addr) -> if (dev == id) addr != lan else addr.substringBeforeLast(':') == ip }
     }
 
     /** every try was refused outright (a timeout or an unreachable network says nothing of the app) */
@@ -1506,12 +1768,12 @@ object Link {
         val by = (m["by"] as? String)?.take(40) ?: peer.name
         // taken by a device above this one in the priorities: the notice says so
         takenByPriority = if (m["pr"] == true && Prio.above(rankOf(peer.id), myRank()) == true) by else null
+        // one that has just ended here will do as well (the user stopped it meanwhile)
+        val ok = o != null || ending.any { it.acct == a }
         if (o != null) lose(o, by)
-        val took = { sendTo(peer, mapOf("t" to "took", "to" to peer.id, "rid" to m["rid"], "ok" to (o != null))) }
-        if (o == null) return took()
         // said once the stream's connection is closed (the taker opens on this answer): a stalled one is cut by the
         // player's gate, 5 s at most
-        App.io.execute { com.thoxy.teluma.player.ConnGate.quiet(); App.main.post { took() } }
+        whenFree { sendTo(peer, mapOf("t" to "took", "to" to peer.id, "rid" to m["rid"], "ok" to ok), every = true) }
     }
 
     /** Asks [peer] (on this network) to serve channel [ch] of [acct]; [then] gets the address to play, or null. */
@@ -1647,7 +1909,8 @@ object Link {
         // this device watches on, through the new relay, once it serves
         onRelayHandOver?.invoke()
         awaitRelay(peer.id, h.acct, h.ch, h.title, h.vod)
-        sendTo(peer, mapOf("t" to "mvok", "to" to peer.id, "rid" to rid, "ok" to true, "pos" to pos))
+        // it opens on this answer: once this device's connection is closed and its place said free
+        whenFree { sendTo(peer, mapOf("t" to "mvok", "to" to peer.id, "rid" to rid, "ok" to true, "pos" to pos)) }
     }
 
     /** What this device's player does when its stream moves to another device: stop (its place is let go). */
@@ -1903,8 +2166,15 @@ object Link {
     var prio: Prio?
         get() { if (!prioLoaded) { prioLoaded = true; prio0 = runCatching { Prio.of(Json.parse(p.text("link_prio"))) }.getOrNull() }; return prio0 }
         private set(v) { prioLoaded = true; prio0 = v; p.setText("link_prio", v?.let { Json.write(it.toMap()).toString() } ?: "") }
-    /** the list [prio] replaced: what a list of the same version (written at the same time) is checked against */
-    private var prioBase: Prio? = null
+    private var prioBaseLoaded = false
+    private var prioBase0: Prio? = null
+    /**
+     * The list [prio] replaced (`link_prio_base`, kept across restarts): what a list of the same version (written at the
+     * same time) is checked against.
+     */
+    private var prioBase: Prio?
+        get() { if (!prioBaseLoaded) { prioBaseLoaded = true; prioBase0 = runCatching { Prio.of(Json.parse(p.text("link_prio_base"))) }.getOrNull() }; return prioBase0 }
+        set(v) { prioBaseLoaded = true; prioBase0 = v; p.setText("link_prio_base", v?.let { Json.write(it.toMap()).toString() } ?: "") }
 
     /** this device's place in the priorities (0 first), null: not in the list */
     fun myRank(): Int? = prio?.rank(deviceId)
@@ -1915,7 +2185,7 @@ object Link {
         cand ?: return
         val cur = prio
         if (cur != null && !Prio.newer(cand, cur)) return
-        if (!Prio.accepts(cur, prioBase, cand, ::prioSigned, ::adminOf)) { LinkLog.i { "priorities v${cand.v} of ${cand.by} not taken" }; return }
+        if (!Prio.accepts(cur, prioBase, cand, deviceId, ::prioSigned, ::adminOf)) { LinkLog.i { "priorities v${cand.v} of ${cand.by} not taken" }; return }
         if (cur == null || cand.v > cur.v) prioBase = cur
         prio = cand
         LinkLog.i { "priorities v${cand.v} by ${cand.by}: ${cand.order}" }
@@ -1945,7 +2215,7 @@ object Link {
     fun setPriority(order: List<String>): List<String> {
         val cur = prio
         val o = order.distinct().take(Prio.MAX)
-        val lacking = Prio.moved(cur?.order.orEmpty(), o, deviceId).filter { !adminOf(deviceId, it) }
+        val lacking = Prio.moved(cur?.order, o, deviceId).filter { !adminOf(deviceId, it) }
         if (lacking.isNotEmpty()) return lacking
         val v = (cur?.v ?: 0L) + 1
         prioBase = cur

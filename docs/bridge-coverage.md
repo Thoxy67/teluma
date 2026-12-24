@@ -82,6 +82,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | restoreBackup | ui/FeatureActions.kt |
 | scheduleRecording | ui/FeatureActions.kt |
 | showReminder | ui/FeatureActions.kt |
+| takePicked | ui/FeatureActions.kt |
 | toggleMyList | ui/FeatureActions.kt |
 | toggleReminder | ui/FeatureActions.kt |
 | withAllFiles | ui/FeatureActions.kt |
@@ -127,6 +128,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | askPinWheel | ui/Parental.kt |
 | createPin | ui/Parental.kt |
 | enterPin | ui/Parental.kt |
+| watchGate | ui/Parental.kt |
 | withPin | ui/Parental.kt |
 | partyMenu | ui/PartyUi.kt |
 | partyStart | ui/PartyUi.kt |

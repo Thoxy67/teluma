@@ -22,13 +22,59 @@ import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.util.Http
 import java.io.File
 import java.io.FileOutputStream
-import java.io.FilterOutputStream
 import java.io.OutputStream
-import java.net.URL
+import java.util.Locale
 
-/** Records live streams to files: plain copy for MPEG-TS, segment by segment for HLS. */
+/**
+ * Records live streams to files: when, on which account's place, and what becomes of the row. The stream itself is
+ * [RecordStream], the file or files [RecordFile].
+ */
 object Recorder {
-    private val running = HashMap<Long, Thread>()
+    /** One recording at work, on its own thread, from [start] to the last byte written. */
+    private class Job(val id: Long) {
+        lateinit var thread: Thread
+        /** stopped by the user, or deleted */
+        @Volatile var stopped = false; private set
+        /** its place among the account's streams was taken back */
+        @Volatile var lost = false
+        private var stream: RecordStream? = null
+        private val lock = Object()
+        private var waiting = false
+
+        fun stop() {
+            val s = synchronized(lock) {
+                stopped = true
+                lock.notifyAll()
+                // only while it waits for its place: an interrupt in the middle of a write would lose the end of the file
+                if (waiting) thread.interrupt()
+                stream
+            }
+            s?.cut()
+        }
+
+        fun lose() { synchronized(lock) { lost = true; stream }?.cut() }
+
+        fun run(s: RecordStream): RecordStream.Result {
+            synchronized(lock) { stream = s; if (stopped || lost) s.cut() }
+            try { return s.run() } finally { synchronized(lock) { stream = null } }
+        }
+
+        fun pause(ms: Long) {
+            val end = System.nanoTime() + ms * 1_000_000
+            synchronized(lock) {
+                var left = ms
+                while (left > 0 && !stopped) { lock.wait(left); left = (end - System.nanoTime()) / 1_000_000 }
+            }
+        }
+
+        /** [block], a wait that only an interrupt ends; null when it was stopped */
+        fun <T : Any> interruptible(block: () -> T): T? {
+            synchronized(lock) { if (stopped) return null; waiting = true }
+            return try { block() } catch (_: InterruptedException) { null } finally { synchronized(lock) { waiting = false; Thread.interrupted() } }
+        }
+    }
+
+    private val running = HashMap<Long, Job>()
     val listeners = ArrayList<() -> Unit>()
 
     /** like the reference (Download/<app>/Recordings): Download/Teluma/Recordings, used until another one is chosen */
@@ -56,15 +102,19 @@ object Recorder {
 
     /**
      * The address the player gets for a done recording, or null when its file is missing: a file of the device as it
-     * is; one on a network storage through [RecordingProvider] (a seekable file descriptor reading the share).
+     * is; one on a network storage, or in several files, through [RecordingProvider] (a seekable file descriptor reading the share).
      */
     fun playUrl(ctx: Context, r: Db.Recording): String? {
-        val f = r.file ?: return null
-        if (NetStorage.isNet(f)) return if (r.size > 0 && NetStorage.serverOf(f) != null) RecordingProvider.uri(ctx, r.id).toString() else null
-        return File(f).takeIf { it.isFile && it.length() > 0 }?.toURI()?.toString()
+        val l = r.files
+        if (l.isEmpty()) return null
+        if (l.size == 1 && !NetStorage.isNet(l[0])) return File(l[0]).takeIf { it.isFile && it.length() > 0 }?.toURI()?.toString()
+        // several files, or one of a network storage: read as one by the provider
+        return if (r.size > 0 && l.all { if (NetStorage.isNet(it)) NetStorage.serverOf(it) != null else File(it).isFile }) RecordingProvider.uri(ctx, r.id).toString() else null
     }
 
-    fun isRunning(id: Long) = synchronized(running) { id in running }
+    fun isRunning(id: Long) = synchronized(running) { running[id]?.stopped == false }
+    /** its thread still works, if only to close its file after a stop */
+    private fun atWork(id: Long) = synchronized(running) { id in running }
     val activeCount get() = synchronized(running) { running.size }
 
     /** Starts now and stops at the end of [p] (+ margin), or after one hour without EPG; [done] runs on the UI thread once started. */
@@ -79,6 +129,7 @@ object Recorder {
         App.io.execute {
             val id = App.db.addRecording(own, c.key, c.name, p?.title ?: c.name, now, stop, Repo.liveUrl(c))
             App.main.post { start(app, id); done() }
+            warnOverlap(own, now, stop, id)
         }
     }
 
@@ -92,14 +143,54 @@ object Recorder {
             AlarmReceiver.set(app, AlarmReceiver.ACTION_RECORD, id, p.start - before)
             App.main.post(done)
             notifyChanged()
+            warnOverlap(own, p.start, p.stop, id)
+        }
+    }
+
+    /** how many of [others] (start, stop) run at once, at most, within [start]..[stop], this one included */
+    fun atOnce(others: List<Pair<Long, Long>>, start: Long, stop: Long): Int {
+        val l = others.filter { (a, b) -> a < stop && b > start }
+        // the count only goes up where one starts
+        return 1 + ((l.map { maxOf(it.first, start) } + start).maxOfOrNull { t -> l.count { (a, b) -> a <= t && t < b } } ?: 0)
+    }
+
+    private var warnedAt = 0L
+
+    /** The recording [id] is set beside others of its account at the same time, more than the account allows: said now, not found out then. */
+    private fun warnOverlap(pl: Long, start: Long, stop: Long, id: Long) {
+        // the minutes added before and after a programme do not count: programmes that follow each other are fine
+        val before = App.prefs.recordBefore * 60_000L; val after = App.prefs.recordAfter * 60_000L
+        val pls = App.db.playlists()
+        val p = pls.firstOrNull { it.id == pl } ?: return
+        App.main.post {
+            val acct = Link.acct(p)
+            val limit = Link.limitOf(acct, p)
+            if (limit <= 0) return@post
+            val same = pls.filter { Link.acct(it) == acct }.map { it.id }.toSet()
+            App.io.execute {
+                val others = App.db.recordings().filter { it.id != id && it.pl in same && (it.state == Db.Recording.SCHEDULED || it.state == Db.Recording.RUNNING) }
+                    .map { it.start + before to it.stop - after }
+                val now = System.currentTimeMillis()
+                // a repeated recording sets many: said once
+                if (atOnce(others, start, stop) > limit && now - warnedAt > 5_000) { warnedAt = now; message(App.app.getString(R.string.rec_overlap)) }
+            }
         }
     }
 
     /** Stops it if it runs, cancels its alarm, deletes the row and the file; [done] runs on the UI thread. */
     fun delete(ctx: Context, r: Db.Recording, done: () -> Unit) {
+        val job = synchronized(running) { running[r.id] }
         stop(r.id)
         AlarmReceiver.cancel(ctx.applicationContext, AlarmReceiver.ACTION_RECORD, r.id)
-        App.io.execute { r.file?.let { if (NetStorage.isNet(it)) NetStorage.delete(it) else File(it).delete() }; App.db.deleteRecording(r.id); App.main.post(done); notifyChanged() }
+        // its thread closes its file first (a network storage may take a while): never on the pool the lists are read with
+        Thread({
+            try {
+                job?.thread?.join(60_000)
+                (App.db.recordings().firstOrNull { it.id == r.id } ?: r).files.forEach { if (NetStorage.isNet(it)) NetStorage.delete(it) else File(it).delete() }
+                App.db.deleteRecording(r.id)
+            } catch (e: Exception) { android.util.Log.w("Teluma", "recording ${r.id} not deleted: $e") }
+            App.main.post(done); notifyChanged()
+        }, "rec-delete").start()
     }
 
     fun all(done: (List<Db.Recording>) -> Unit) {
@@ -109,14 +200,18 @@ object Recorder {
     fun scheduleAll(ctx: Context) {
         App.io.execute {
             val now = System.currentTimeMillis()
-            for (r in App.db.recordings()) {
-                if (r.state == Db.Recording.SCHEDULED && r.stop > now) {
-                    if (r.start <= now) App.main.post { start(ctx, r.id) } else AlarmReceiver.set(ctx, AlarmReceiver.ACTION_RECORD, r.id, r.start)
-                } else if (r.state == Db.Recording.RUNNING && !isRunning(r.id)) {
-                    // the process was stopped while it recorded: it goes on in the same file until its end (the reference keeps recording)
-                    App.db.updateRecording(r.id, if (r.stop > now) Db.Recording.SCHEDULED else Db.Recording.DONE)
-                    if (r.stop > now) App.main.post { start(ctx, r.id) }
+            for (r in App.db.recordings()) if (!atWork(r.id)) when {
+                r.state != Db.Recording.SCHEDULED && r.state != Db.Recording.RUNNING -> {}
+                // its time passed while the device was off, or the process was stopped while it recorded and until its end
+                r.stop <= now -> {
+                    val some = r.files.isNotEmpty() && r.size > 0
+                    App.db.updateRecording(r.id, if (some) Db.Recording.PARTIAL else Db.Recording.FAILED)
+                    if (now - r.stop < 86_400_000L) tell(ctx, r, App.app.getString(if (some) R.string.rec_partial else R.string.rec_failed))
+                    notifyChanged()
                 }
+                // stopped with the process: it goes on in the same file until its end (the reference keeps recording)
+                r.state == Db.Recording.RUNNING || r.start <= now -> App.main.post { start(ctx, r.id) }
+                else -> AlarmReceiver.set(ctx, AlarmReceiver.ACTION_RECORD, r.id, r.start)
             }
         }
     }
@@ -124,115 +219,186 @@ object Recorder {
     fun fire(ctx: Context, id: Long) = start(ctx, id)
 
     fun start(ctx: Context, id: Long) {
-        if (isRunning(id)) return
-        val t = Thread({ run(ctx.applicationContext, id) }, "rec-$id")
-        synchronized(running) { running[id] = t }
+        val app = ctx.applicationContext
+        val job = Job(id)
+        synchronized(running) { if (id in running) return; running[id] = job }
+        // held from here, while the alarm still keeps the device awake
+        val letSleep = awake(app)
+        job.thread = Thread({
+            // whatever goes wrong here ends this recording, never the app
+            try { work(app, job) } catch (t: Throwable) {
+                android.util.Log.w("Teluma", "recording $id", t)
+                try { App.db.recordings().firstOrNull { it.id == id }?.let { App.db.updateRecording(id, if (it.size > 0) Db.Recording.PARTIAL else Db.Recording.FAILED) } } catch (_: Throwable) {}
+            } finally {
+                letSleep()
+                synchronized(running) { running.remove(id) }
+                notifyChanged()
+                if (activeCount == 0) RecordService.finish()
+            }
+        }, "rec-$id")
         try {
-            ctx.startForegroundService(Intent(ctx, RecordService::class.java))
+            app.startForegroundService(Intent(app, RecordService::class.java))
         } catch (_: Throwable) { /* background start refused: the app process keeps recording while alive */ }
-        t.start()
+        job.thread.start()
         notifyChanged()
+    }
+
+    /** Keeps the processor and the Wi-Fi awake (a box that goes to sleep would stop receiving); what it returns lets them go. */
+    @android.annotation.SuppressLint("WakelockTimeout") // let go when the recording ends, however it ends
+    private fun awake(ctx: Context): () -> Unit {
+        val cpu = try {
+            ctx.getSystemService(android.os.PowerManager::class.java)?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "teluma:record")
+                ?.apply { setReferenceCounted(false); acquire() }
+        } catch (_: Exception) { null }
+        val wifi = try {
+            // the low latency mode of newer versions only holds while the app is on screen
+            @Suppress("DEPRECATION")
+            ctx.getSystemService(android.net.wifi.WifiManager::class.java)?.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "teluma:record")
+                ?.apply { setReferenceCounted(false); acquire() }
+        } catch (_: Exception) { null }
+        return {
+            try { wifi?.release() } catch (_: Exception) {}
+            try { cpu?.release() } catch (_: Exception) {}
+        }
     }
 
     /** The recording of [channelKey] that runs now, if any (the Record key stops it). */
     fun runningFor(channelKey: String, done: (Db.Recording?) -> Unit) {
-        val ids = synchronized(running) { running.keys.toList() }
+        val ids = synchronized(running) { running.values.filter { !it.stopped }.map { it.id } }
         if (ids.isEmpty()) { done(null); return }
         App.io.execute { val r = App.db.recordings().firstOrNull { it.id in ids && it.ch == channelKey }; App.main.post { done(r) } }
     }
 
-    fun stop(id: Long) { synchronized(running) { running.remove(id) }?.interrupt(); notifyChanged() }
+    fun stop(id: Long) { synchronized(running) { running[id] }?.stop(); notifyChanged() }
 
     private fun notifyChanged() = App.main.post { listeners.toList().forEach { it() } }
 
-    private fun run(ctx: Context, id: Long) {
-        val r = App.db.recordings().firstOrNull { it.id == id }
-        if (r == null) { synchronized(running) { running.remove(id) }; return }
-        // Teluma addition: the recording takes its place among its account's streams before it opens (this device's
-        // and the linked devices': feature/link/Link.acquire). Other recordings, multiview screens or devices that take
-        // them all leave this one undone, with a message; the channel playing in this app gives its own place
-        val hold = "rec:$id"
-        val pl = App.db.playlists().firstOrNull { it.id == r.pl }
+    /** Everything a recording does, on its thread. */
+    private fun work(ctx: Context, job: Job) {
+        val id = job.id
+        val r = App.db.recordings().firstOrNull { it.id == id } ?: return
+        // an alarm that may not be exact comes early
+        while (!job.stopped && System.currentTimeMillis() < r.start) job.pause(r.start - System.currentTimeMillis())
         // its playlist was deleted since: its stream would open with no place among the account's
-        if (pl == null) { failed(ctx, id); return }
-        // stopped or deleted while it waited for its place: nothing to say
-        val g = try { Link.acquireBlocking(hold, pl, r.ch, r.title, lost = { stop(id) }, yielded = { message(ctx.getString(R.string.conn_rec_warn)) }) }
-            catch (_: InterruptedException) { failed(ctx, id); return }
-        if (g != Link.Grant.OK) {
-            failed(ctx, id)
-            message(if (g == Link.Grant.FULL) Connections.refusal(Link.limitOf(Link.acct(pl), pl)) else ctx.getString(R.string.link_unreachable))
-            return
+        val pl = App.db.playlists().firstOrNull { it.id == r.pl }
+        if (pl == null) { App.db.updateRecording(id, Db.Recording.FAILED); tell(ctx, r, ctx.getString(R.string.rec_failed)); return }
+        val file = RecordFile(r.files, Folder(ctx, r))
+        val hold = "rec:$id"
+        var end = RecordStream.End.TIME
+        var missed = 0L
+        var mute = false
+        var error: Exception? = null
+        var told = false
+        // when what is recorded should go on from: the programme's start, or where the process was stopped
+        var from = if (r.files.isEmpty()) r.start + App.prefs.recordBefore * 60_000L
+            else r.files.last().takeIf { !NetStorage.isNet(it) }?.let { File(it).lastModified() }?.takeIf { it > 0 } ?: System.currentTimeMillis()
+        try {
+            while (!job.stopped && System.currentTimeMillis() < r.stop) {
+                // Teluma addition: the recording takes its place among its account's streams before it opens (this device's
+                // and the linked devices': feature/link/Link.acquire). While other recordings, multiview screens or devices
+                // take them all, or the devices cannot be reached, it asks again until its programme ends; the channel
+                // playing in this app gives its own place
+                job.lost = false
+                val g = job.interruptible {
+                    Link.acquireBlocking(hold, pl, r.ch, r.title, lost = { job.lose() }, yielded = { message(ctx.getString(R.string.conn_rec_warn)) })
+                } ?: break
+                if (g != Link.Grant.OK) {
+                    if (!told) message(if (g == Link.Grant.FULL) Connections.refusal(Link.limitOf(Link.acct(pl), pl)) else ctx.getString(R.string.link_unreachable))
+                    told = true
+                    job.pause(PLACE_RETRY_MS)
+                    continue
+                }
+                val res = try {
+                    (System.currentTimeMillis() - from).let { if (it > LATE_MS) missed += it }
+                    App.db.updateRecording(id, Db.Recording.RUNNING)
+                    notifyChanged()
+                    job.run(stream(r, pl, file))
+                } finally {
+                    Repo.playing(hold, null, null)
+                    App.main.post { Link.release(hold) }
+                }
+                from = System.currentTimeMillis()
+                missed += res.missedMs; mute = mute || res.mute; end = res.end; error = res.error
+                // its place was taken back: asked for again; anything else is the end of it
+                if (!job.lost) break
+            }
+        } finally {
+            try { file.close() } catch (e: WriteFailed) { if (end != RecordStream.End.WRITE) { end = RecordStream.End.WRITE; error = e } }
         }
-        try { record(ctx, id, r, pl) } finally { App.main.post { Link.release(hold) } }
+        val now = System.currentTimeMillis()
+        if (!job.stopped && end != RecordStream.End.OVER) (minOf(now, r.stop) - from).let { if (it > LATE_MS) missed += it }
+        if (!job.stopped && end != RecordStream.End.OVER && now < r.stop) missed += r.stop - now
+        val state = outcome(file.size, missed, mute, end)
+        // stopped before its end: the recording ends when it was stopped (reference: "01:49 — 01:54, 6 min")
+        App.db.updateRecording(id, state, size = file.size, stop = now.takeIf { it < r.stop } ?: -1L)
+        if (state != Db.Recording.DONE && !job.stopped) {
+            val w = error as? WriteFailed
+            val why = when {
+                w?.full == true -> ctx.getString(R.string.rec_no_space)
+                end == RecordStream.End.WRITE || end == RecordStream.End.REFUSED || end == RecordStream.End.UNSUPPORTED || file.size == 0L -> error?.message
+                else -> null
+            }
+            tell(ctx, r, listOfNotNull(ctx.getString(if (state == Db.Recording.PARTIAL) R.string.rec_partial else R.string.rec_failed), why).joinToString(": "))
+        }
     }
 
-    /** The recording [id] did not open its stream. */
-    private fun failed(ctx: Context, id: Long) {
-        App.db.updateRecording(id, Db.Recording.FAILED)
-        synchronized(running) { running.remove(id) }
-        notifyChanged()
-        if (activeCount == 0) ctx.stopService(Intent(ctx, RecordService::class.java))
+    /** What a recording that ended has become: whole, incomplete (something of the programme is missing) or failed. */
+    internal fun outcome(size: Long, missedMs: Long, mute: Boolean, end: RecordStream.End): Int = when {
+        size <= 0 -> Db.Recording.FAILED
+        missedMs > MISSED_OK_MS || mute || end == RecordStream.End.REFUSED || end == RecordStream.End.WRITE || end == RecordStream.End.UNSUPPORTED -> Db.Recording.PARTIAL
+        else -> Db.Recording.DONE
+    }
+
+    private const val PLACE_RETRY_MS = 10_000L
+    private const val LATE_MS = 5_000L
+    /** a stream cut now and then loses a few seconds: a recording that misses no more is whole */
+    const val MISSED_OK_MS = 30_000L
+
+    private fun stream(r: Db.Recording, pl: Playlist, file: RecordFile): RecordStream {
+        // the channel as its playlist has it now, read from the database: the alarm may have started the app with no
+        // list loaded. Gone from the list: the address kept when the recording was planned
+        val c = App.db.channel(r.pl, r.ch)
+        val live = c?.let { Repo.liveUrl(it) } ?: r.url
+        // what the player sends: the channel's headers (Referer, Cookie...), and its playlist's user agent when it has none
+        val h = com.thoxy.teluma.player.Playback.optsFor(c?.opts ?: com.thoxy.teluma.data.StreamOpts(), Http.uaFor(pl))?.headers?.takeIf { it.isNotEmpty() }
+        // the portal's keep-alive while the recording runs, whatever the player does
+        Repo.playing("rec:${r.id}", live, pl)
+        // a Stalker channel gets its address at each connection, not when the recording was planned
+        return RecordStream({ Repo.resolveNow(live, pl) }, h, file, r.stop, startMs = if (file.size > 0) System.currentTimeMillis() - r.start else 0,
+            kind = { file.ext = it },
+            progress = { App.db.updateRecording(r.id, Db.Recording.RUNNING, size = file.size) })
+    }
+
+    /** Where the files of [r] go: the folder chosen (a network storage too), the device's when that one cannot be reached. */
+    private class Folder(private val ctx: Context, private val r: Db.Recording) : RecordFile.Store {
+        private val name = "%tY%<tm%<td-%<tH%<tM %s".format(Locale.ROOT, r.start.coerceAtLeast(System.currentTimeMillis() - 60_000),
+            (r.chName + " " + r.title).replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(80))
+
+        override fun place(n: Int, ext: String, device: Boolean): String {
+            val file = name + (if (n == 0) "" else " - ${n + 1}")
+            val d = if (device) dir(ctx).path else Recorder.place(ctx)
+            if (isNet(d)) return NetStorage.join(d, "$file.$ext")
+            // never over another recording
+            return generateSequence(0) { it + 1 }.map { File(d, file + (if (it == 0) "" else " ($it)") + ".$ext") }.first { !it.exists() }.path
+        }
+
+        override fun isNet(place: String) = NetStorage.isNet(place)
+        override fun open(place: String, append: Boolean): OutputStream = if (isNet(place)) NetStorage.write(place, append) else FileOutputStream(place, append)
+        override fun size(place: String): Long = if (isNet(place)) NetStorage.size(place) else File(place).length()
+        @android.annotation.SuppressLint("UsableSpace") // what is there now, not what the system could clear
+        override fun free(place: String): Long = File(place).parentFile?.usableSpace ?: 0
+        override fun lost(place: String) { message(ctx.getString(R.string.net_failed, ctx.getString(R.string.net_unreachable, NetStorage.label(Recorder.place(ctx))))) }
+        override fun changed(places: List<String>) { App.db.updateRecording(r.id, Db.Recording.RUNNING, places.joinToString("\n")); notifyChanged() }
+    }
+
+    /** Says what became of [r]: a notification that stays, and a short notice when the app is on screen. */
+    private fun tell(ctx: Context, r: Db.Recording, text: String) {
+        App.main.post { AlarmReceiver.notify(ctx, 1_000_000 + r.id.toInt(), r.title, r.chName + " · " + text, ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)) }
+        message(r.title + ": " + text)
     }
 
     /** Short notice on screen (from any thread; nothing when the app has no window) */
     private fun message(text: String) = App.main.post { android.widget.Toast.makeText(App.app, text, android.widget.Toast.LENGTH_LONG).show() }
-
-    /** counts what is written, for the size shown while it records */
-    private class Counting(out: OutputStream, var size: Long) : FilterOutputStream(out) {
-        override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len); size += len }
-        override fun write(b: Int) { out.write(b); size++ }
-    }
-
-    private fun record(ctx: Context, id: Long, r: Db.Recording, rpl: Playlist) {
-        val safe = (r.chName + " " + r.title).replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(80)
-        val name = "%tY%<tm%<td-%<tH%<tM %s.ts".format(r.start.coerceAtLeast(System.currentTimeMillis() - 60_000), safe)
-        // a recording started again after the process stopped goes on in its file; else a new file in the folder,
-        // on the network storage when one is chosen (the device's folder when it cannot be reached)
-        var place = r.file?.takeIf { if (NetStorage.isNet(it)) NetStorage.serverOf(it) != null else File(it).exists() }
-        var out: Counting? = null
-        if (place == null) {
-            val dir = place(ctx)
-            if (NetStorage.isNet(dir)) try {
-                place = NetStorage.join(dir, name)
-                out = Counting(NetStorage.write(place, append = false), 0)
-            } catch (_: Throwable) { place = null; message(ctx.getString(R.string.net_failed, ctx.getString(R.string.net_unreachable, NetStorage.label(dir)))) }
-            if (place == null) place = File(dir(ctx), name).path
-        }
-        val p: String = place!!
-        App.db.updateRecording(id, Db.Recording.RUNNING, p, 0)
-        notifyChanged()
-        try {
-            if (out == null) out = if (NetStorage.isNet(p)) Counting(NetStorage.write(p, append = true), r.size.coerceAtLeast(0))
-                else Counting(FileOutputStream(p, true), File(p).length())
-        } catch (_: Throwable) {}
-        val o = out
-        if (o != null) try {
-            o.use {
-                val until = r.stop
-                // the channel as its playlist has it now, read from the database: the alarm may have started the app with no
-                // list loaded. Gone from the list: the address kept when the recording was planned
-                val c = App.db.channel(r.pl, r.ch)
-                val live = c?.let { Repo.liveUrl(it) } ?: r.url
-                // a Stalker channel gets its address now, not when the recording was planned
-                val url = Repo.resolveNow(live, rpl)
-                // what the player sends: the channel's headers (Referer, Cookie...), and its playlist's user agent when it has none
-                val h = com.thoxy.teluma.player.Playback.optsFor(c?.opts ?: com.thoxy.teluma.data.StreamOpts(), Http.uaFor(rpl))?.headers?.takeIf { it.isNotEmpty() }
-                // the portal's keep-alive while the recording runs, whatever the player does
-                Repo.playing("rec:$id", live, rpl)
-                if (url.substringBefore('?').endsWith(".m3u8", true) || plain(url, o, until, id, h)) hls(url, o, until, id, h)
-            }
-        } catch (_: Throwable) {} finally { Repo.playing("rec:$id", null, null) }
-        val size = if (NetStorage.isNet(p)) o?.size ?: 0 else File(p).length()
-        val ok = size > 0
-        // stopped before its end: the recording ends when it was stopped (reference: "01:49 — 01:54, 6 min")
-        val end = System.currentTimeMillis().takeIf { it < r.stop } ?: -1L
-        App.db.updateRecording(id, if (ok) Db.Recording.DONE else Db.Recording.FAILED, p, size, end)
-        synchronized(running) { running.remove(id) }
-        notifyChanged()
-        if (activeCount == 0) ctx.stopService(Intent(ctx, RecordService::class.java))
-    }
-
-    private fun alive(id: Long, until: Long) = isRunning(id) && System.currentTimeMillis() < until && !Thread.currentThread().isInterrupted
 
     /**
      * How long to wait before connecting again after the [attempt]-th failure in a row ([code]: the HTTP status, null for
@@ -253,93 +419,56 @@ object Recorder {
      * clip of a panel at its limit is asked for less and less often.
      */
     fun endDelay(got: Long, attempt: Int): Long = if (got >= GOOD_BYTES) 500L else nextDelay(null, attempt) ?: 60_000L
-
-    private fun hostOf(url: String) = try { URL(url).host } catch (_: Throwable) { "" }
-
-    /** Copies the stream until the end of the recording. True, with nothing written, when [url] is an HLS playlist without its name. */
-    private fun plain(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?): Boolean {
-        val buf = ByteArray(188 * 512)
-        var written = 0L
-        var attempt = 0
-        val host = hostOf(url)
-        while (alive(id, until)) {
-            var got = 0L
-            try {
-                // never beside a connection this device is closing to that server (the player that gave its place to
-                // this recording, or this recording's own last one)
-                com.thoxy.teluma.player.ConnGate.settle(host, com.thoxy.teluma.player.ConnGate.SCARCE_WAIT_MS)
-                val c = Http.open(url, 30_000, headers, compressed = false)
-                try {
-                    Http.body(c).use { i ->
-                        while (alive(id, until)) {
-                            val n = i.read(buf); if (n < 0) break
-                            if (got == 0L && n >= 7 && String(buf, 0, 7, Charsets.ISO_8859_1) == "#EXTM3U") return true
-                            out.write(buf, 0, n); written += n; got += n
-                            if (got >= GOOD_BYTES) attempt = 0
-                            if (written > 8 shl 20) { App.db.updateRecording(id, Db.Recording.RUNNING, size = out.size); written = 0 }
-                        }
-                    }
-                } finally {
-                    com.thoxy.teluma.player.ConnGate.leaving(host); Http.close(c); com.thoxy.teluma.player.ConnGate.left(host)
-                }
-                if (alive(id, until)) Thread.sleep(endDelay(got, ++attempt))
-            } catch (e: Throwable) {
-                if (!alive(id, until)) break
-                val d = nextDelay((e as? Http.Status)?.code, ++attempt) ?: break
-                Thread.sleep(d)
-            }
-        }
-        return false
-    }
-
-    private fun hls(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?) {
-        var media = url
-        val seen = LinkedHashSet<String>()
-        var attempt = 0
-        com.thoxy.teluma.player.ConnGate.settle(hostOf(url), com.thoxy.teluma.player.ConnGate.SCARCE_WAIT_MS)
-        while (alive(id, until)) {
-            val text = try { Http.stream(media, headers).use { it.readBytes().toString(Charsets.UTF_8) } } catch (e: Throwable) {
-                Thread.sleep(nextDelay((e as? Http.Status)?.code, ++attempt) ?: return); continue
-            }
-            attempt = 0
-            val lines = text.lines().map { it.trim() }
-            if (lines.any { it.startsWith("#EXT-X-STREAM-INF") }) {
-                // master playlist: take the variant with the highest bandwidth
-                var best = 0L; var bestUri: String? = null
-                for ((i, l) in lines.withIndex()) if (l.startsWith("#EXT-X-STREAM-INF")) {
-                    val bw = Regex("BANDWIDTH=(\\d+)").find(l)?.groupValues?.get(1)?.toLongOrNull() ?: 0
-                    val uri = lines.getOrNull(i + 1)?.takeIf { !it.startsWith("#") }
-                    if (uri != null && bw >= best) { best = bw; bestUri = uri }
-                }
-                media = URL(URL(media), bestUri ?: return).toString(); continue
-            }
-            var target = 6
-            for (l in lines) {
-                if (l.startsWith("#EXT-X-TARGETDURATION:")) target = l.substringAfter(':').toIntOrNull() ?: 6
-                if (l.isEmpty() || l.startsWith("#")) continue
-                val seg = URL(URL(media), l).toString()
-                if (!seen.add(seg)) continue
-                if (!alive(id, until)) return
-                try { Http.stream(seg, headers, media = true).use { it.copyTo(out) } } catch (_: Throwable) {}
-                while (seen.size > 500) seen.remove(seen.first())
-            }
-            App.db.updateRecording(id, Db.Recording.RUNNING, size = out.size)
-            if (lines.any { it.startsWith("#EXT-X-ENDLIST") }) return
-            Thread.sleep(target * 500L)
-        }
-    }
 }
 
-/** Keeps the process alive while recordings run (foreground, data sync). */
+/** Keeps the process alive while recordings run (foreground). */
 class RecordService : Service() {
     override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(com.thoxy.teluma.util.Lang.wrap(base))
     override fun onBind(intent: Intent?): IBinder? = null
+    override fun onCreate() { super.onCreate(); instance = this }
+    override fun onDestroy() { if (instance === this) instance = null; super.onDestroy() }
+
+    private var inForeground = false
+    private var last = 0
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val nm = getSystemService(NotificationManager::class.java)
-        nm?.createNotificationChannel(NotificationChannel("rec", getString(R.string.recordings), NotificationManager.IMPORTANCE_LOW))
-        val n = Notification.Builder(this, "rec").setSmallIcon(R.drawable.ic_tv).setContentTitle(getString(R.string.recording_running)).setOngoing(true).build()
-        if (Build.VERSION.SDK_INT >= 29) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(7, n)
-        if (Recorder.activeCount == 0) stopSelf()
+        last = startId
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.createNotificationChannel(NotificationChannel("rec", getString(R.string.recordings), NotificationManager.IMPORTANCE_LOW))
+            val n = Notification.Builder(this, "rec").setSmallIcon(R.drawable.ic_tv).setContentTitle(getString(R.string.recording_running)).setOngoing(true).build()
+            when {
+                // a recording may be longer than the 6 hours a day Android 15 gives to "data sync", which may not start at boot either
+                Build.VERSION.SDK_INT >= 34 -> startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                Build.VERSION.SDK_INT >= 29 -> startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                else -> startForeground(7, n)
+            }
+            inForeground = true
+        } catch (e: Exception) {
+            // refused from the background: the recording goes on as long as the process lives
+            android.util.Log.w("Teluma", "recording without its foreground service: $e")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (Recorder.activeCount == 0) leave()
         return START_NOT_STICKY
+    }
+
+    private fun leave() {
+        inForeground = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        // not when a recording asked for it again meanwhile: its start has yet to come through
+        stopSelf(last)
+    }
+
+    /** The system's time for the service is over: it leaves at once (staying would close the app), the recordings go on without it. */
+    override fun onTimeout(startId: Int) = leave()
+    override fun onTimeout(startId: Int, fgsType: Int) = leave()
+
+    companion object {
+        private var instance: RecordService? = null
+
+        /** No recording left: the service goes, unless it is still starting (stopped before it is in the foreground, Android closes the app): it then leaves by itself. */
+        fun finish() { App.main.post { if (Recorder.activeCount == 0) instance?.takeIf { it.inForeground }?.leave() } }
     }
 }

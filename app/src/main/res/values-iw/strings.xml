@@ -411,6 +411,9 @@
     <string name="rec_running">מקליט</string>
     <string name="rec_done">הסתיים</string>
     <string name="rec_failed">נכשל</string>
+    <string name="rec_partial">לא שלם</string>
+    <string name="rec_no_space">אין מספיק שטח אחסון להקלטה</string>
+    <string name="rec_overlap">ההקלטה הזו חופפת להקלטות אחרות, והחשבון אינו מאפשר כל כך הרבה שידורים בו-זמנית: חלקן עלולות להיכשל</string>
     <string name="rec_stop">הפסק הקלטה</string>
     <string name="v_no_recordings">אין הקלטות</string>
     <string name="v_recordings">הקלטות</string>

@@ -618,6 +618,7 @@ internal class Lzma2Decoder(private val xz: XzInputStream, val dictSize: Long) :
         /** zeros after a chunk: one symbol never reads further than this past its end before the check */
         const val SLACK = 64
         const val FIRST_WINDOW = 1 shl 20
-        const val MAX_WINDOW = 1L shl 30
+        /** xz -9 needs 64 MiB; a file that asks for more than the app can spare is refused instead of taking all of it */
+        val MAX_WINDOW = minOf(256L shl 20, Runtime.getRuntime().maxMemory() / 3)
     }
 }

@@ -13,7 +13,7 @@ object NameClean {
     private const val SEP = "|│┃▎▏:•●◉★►▶»"
 
     /** country codes accepted before " - " (a hyphen alone is too common in real names to take any code) */
-    private val COUNTRIES = ("AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CY CZ DE DK DZ EE EG ES FI FR GB GE GR HR HU " +
+    internal val COUNTRIES = ("AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CY CZ DE DK DZ EE EG ES FI FR GB GE GR HR HU " +
         "ID IE IL IN IQ IR IS IT JO JP KR KW KZ LB LT LU LV LY MA MD ME MK MT MX MY NL NO NZ PE PH PK PL PS PT QA RO RS RU SA " +
         "SE SG SI SK SN SY TH TN TR TW UA UK US UY VN YE ZA EN EXYU ARB LAT AFR").split(' ').toHashSet()
 

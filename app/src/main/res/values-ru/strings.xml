@@ -411,6 +411,9 @@
     <string name="rec_running">Идёт запись</string>
     <string name="rec_done">Готово</string>
     <string name="rec_failed">Ошибка</string>
+    <string name="rec_partial">Неполная</string>
+    <string name="rec_no_space">Недостаточно места для записи</string>
+    <string name="rec_overlap">Эта запись пересекается с другими, а аккаунт не допускает столько потоков одновременно: некоторые могут не удаться</string>
     <string name="rec_stop">Остановить запись</string>
     <string name="v_no_recordings">Нет записей</string>
     <string name="v_recordings">Записи</string>

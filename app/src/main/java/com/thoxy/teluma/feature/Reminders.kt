@@ -14,13 +14,16 @@ import com.thoxy.teluma.util.Time
 object Reminders {
     /** Set by the activity: shows a due reminder in the app, returns false when the app is not in front. */
     var presenter: ((Db.Reminder) -> Boolean)? = null
+    /** the reminder that turned the device on ([wake]), until the app is in front to show it (UI thread) */
+    @Volatile var woken: Db.Reminder? = null
     /** run on the UI thread after a reminder is set or removed */
     val listeners = ArrayList<() -> Unit>()
     private fun notifyChanged() = App.main.post { listeners.toList().forEach { it() } }
 
     /** Sets a reminder for the programme, or removes the one it has; [done] gets the new state on the UI thread. */
     fun toggle(ctx: Context, c: Channel, p: Program, done: (added: Boolean) -> Unit) {
-        val pl = Repo.playlist ?: return
+        // the channel's own playlist, not the primary one: another may have a channel of the same key
+        val pl = Repo.playlistOf(c) ?: return
         val app = ctx.applicationContext
         App.io.execute {
             val existing = App.db.reminders().firstOrNull { it.pl == pl.id && it.ch == c.key && it.start == p.start }
@@ -56,7 +59,7 @@ object Reminders {
         App.io.execute { val l = App.db.reminders(); App.main.post { done(l) } }
     }
 
-    fun has(c: Channel, p: Program, all: List<Db.Reminder>) = all.any { it.ch == c.key && it.start == p.start }
+    fun has(c: Channel, p: Program, all: List<Db.Reminder>) = all.any { it.ch == c.key && it.pl == Repo.playlistOf(c)?.id && it.start == p.start }
 
     fun scheduleAll(ctx: Context) {
         App.io.execute {
@@ -74,8 +77,11 @@ object Reminders {
             App.db.deleteReminder(id)
             App.main.post {
                 if (App.prefs.reminderWake) wake(ctx)
-                if (presenter?.invoke(r) != true) AlarmReceiver.notify(ctx, id.toInt(), r.title, r.chName + " · " + Time.hm(r.start),
-                    ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.putExtra(EXTRA_CHANNEL, r.ch))
+                if (presenter?.invoke(r) == true) return@post
+                // the app is on its way: it shows the reminder itself; the notification stays for when it may not come
+                if (App.prefs.reminderWake) woken = r
+                AlarmReceiver.notify(ctx, id.toInt(), r.title, r.chName + " · " + Time.hm(r.start),
+                    ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.putExtra(EXTRA_CHANNEL, r.ch)?.putExtra(EXTRA_PLAYLIST, r.pl))
             }
         }
     }
@@ -95,4 +101,6 @@ object Reminders {
 
     /** channel key carried by the notification of a reminder */
     const val EXTRA_CHANNEL = "channel"
+    /** id of the channel's playlist, beside it */
+    const val EXTRA_PLAYLIST = "playlist"
 }

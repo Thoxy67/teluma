@@ -60,13 +60,27 @@ object LinkLan {
         if (running) return
         if (!LocalNet.granted(App.app)) return
         running = true
+        val g = ++gen
         try {
             lock = (App.app.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.createMulticastLock("teluma-link")?.apply { setReferenceCounted(false); acquire() }
         } catch (_: Throwable) {}
-        Thread({ serve() }, "link-http").apply { isDaemon = true }.start()
-        Thread({ listen() }, "link-udp").apply { isDaemon = true }.start()
+        linkThread("link-http") { keepUp("server", g) { serve(g) } }.start()
+        linkThread("link-udp") { keepUp("discovery", g) { listen(g) } }.start()
         App.main.removeCallbacks(announcer); App.main.post(announcer)
     }
+
+    /** which [start] the threads work for: those of one that was stopped end, even when another came at once */
+    @Volatile private var gen = 0
+    private fun live(g: Int) = running && gen == g
+
+    /** Runs [part] again a moment after it ended, until [stop]: a socket the system closed (a Wi-Fi gone, no file handle left) is no end. */
+    private fun keepUp(what: String, g: Int, part: () -> Unit) {
+        while (live(g)) {
+            try { part() } catch (t: Throwable) { LinkLog.i { "local network $what: $t" } }
+            if (live(g)) { LinkLog.i { "local network $what ended: again in ${RESTART_MS / 1000} s" }; Thread.sleep(RESTART_MS) }
+        }
+    }
+    private const val RESTART_MS = 3_000L
 
     /**
      * Stops everything of the local network (the group was left): the server, the discovery, and the multicast lock,
@@ -80,7 +94,7 @@ object LinkLan {
         val s = server; val u = udp
         server = null; udp = null
         // sockets are closed off the thread that asks (the main one)
-        Thread({ try { s?.close() } catch (_: Throwable) {}; try { u?.close() } catch (_: Throwable) {} }, "link-stop").apply { isDaemon = true }.start()
+        linkThread("link-stop") { try { s?.close() } catch (_: Throwable) {}; try { u?.close() } catch (_: Throwable) {} }.start()
         try { lock?.release() } catch (_: Throwable) {}
         lock = null
         nearby.clear()
@@ -89,7 +103,7 @@ object LinkLan {
     /** The devices of our group heard on this network before its keys were there (the app starting): taken as [onAnnounce] does. */
     fun adopt() {
         val now = System.currentTimeMillis()
-        for (n in nearby.values) if (now - n.at < Link.ONLINE_MS) onAnnounce(n.id, n.addr, n.group, n.name, n.at)
+        for (n in nearby.values) if (now - n.at < Link.ONLINE_MS) onAnnounce(n.id, n.addr, n.group, true)
     }
 
     private val announcer = object : Runnable {
@@ -113,7 +127,7 @@ object LinkLan {
     private fun dropStalledViewers() {
         val now = System.currentTimeMillis()
         val gone = viewers.filter { it.since != 0L && now - it.since > STALLED_MS }
-        if (gone.isNotEmpty()) Thread({ for (v in gone) { LinkLog.i { "relay viewer stalled: cut" }; try { v.so.close() } catch (_: Throwable) {} } }, "link-cut").apply { isDaemon = true }.start()
+        if (gone.isNotEmpty()) linkThread("link-cut") { for (v in gone) { LinkLog.i { "relay viewer stalled: cut" }; try { v.so.close() } catch (_: Throwable) {} } }.start()
     }
     private const val STALLED_MS = 20_000L
 
@@ -144,41 +158,64 @@ object LinkLan {
         return l.distinct()
     }
 
-    private fun listen() {
-        var mine: DatagramSocket? = null
+    /** devices kept in [nearby] at most, and new or changed ones looked at in a second (anyone on the network can send announces) */
+    private const val MAX_NEARBY = 64
+    private const val NEWS_PER_S = 20
+
+    private fun listen(g0: Int) {
+        val s = DatagramSocket(null)
         try {
-            val s = DatagramSocket(null).apply { reuseAddress = true; broadcast = true; bind(InetSocketAddress(DISCOVERY_PORT)) }
-            udp = s; mine = s
+            s.reuseAddress = true; s.broadcast = true; s.bind(InetSocketAddress(DISCOVERY_PORT))
+            udp = s
             val buf = ByteArray(2048)
-            while (running && udp === s) {
+            // the second under way, the news in it
+            var second = 0L; var news = 0
+            while (live(g0) && udp === s) {
                 val pk = DatagramPacket(buf, buf.size)
                 s.receive(pk)
                 if (!PhoneLan.isLan(pk.address)) continue
                 val m = runCatching { Json.parse(String(pk.data, 0, pk.length, Charsets.UTF_8)) }.getOrNull() as? Map<*, *> ?: continue
                 if (m["teluma"] == null) continue
-                val id = m["id"] as? String ?: continue
+                val id = (m["id"] as? String)?.takeIf { it.length in 1..64 } ?: continue
                 if (id == Link.deviceId) continue
                 val port = (m["port"] as? Number)?.toInt() ?: continue
                 val addr = "${pk.address.hostAddress}:$port"
                 val g = m["g"] as? String
-                nearby[id] = Nearby(id, (m["name"] as? String).orEmpty().take(40), addr, g, System.currentTimeMillis())
-                App.main.post { onAnnounce(id, addr, g, (m["name"] as? String).orEmpty().take(40), System.currentTimeMillis()) }
+                val now = System.currentTimeMillis()
+                val was = nearby[id]
+                val n = Nearby(id, (m["name"] as? String).orEmpty().take(40), addr, g, now)
+                // the same device says the same every 15 s: the main thread is woken only for what changes something
+                val new = isNews(was, n)
+                if (new) {
+                    if (now / 1000 != second) { second = now / 1000; news = 0 }
+                    if (++news > NEWS_PER_S) continue
+                }
+                if (was == null && nearby.size >= MAX_NEARBY) {
+                    nearby.values.removeAll { now - it.at > 60_000 }
+                    if (nearby.size >= MAX_NEARBY) continue
+                }
+                nearby[n.id] = n
+                // (one of our group not yet heard on this network is greeted, at each of its announces)
+                if (new || g != null && g == Link.keys?.lanHint && Link.peers[id]?.onLan != true) App.main.post { onAnnounce(id, addr, g, new) }
                 // a device without a group looks for one to join: the members say so at once (at most every 2 s)
-                if (g == null && Link.keys != null && System.currentTimeMillis() - lastReply > 2_000) { lastReply = System.currentTimeMillis(); announce() }
+                if (g == null && Link.keys != null && now - lastReply > 2_000) { lastReply = now; announce() }
             }
-        } catch (_: Throwable) {
-        } finally { mine?.close(); if (udp === mine) udp = null }
+        } finally { try { s.close() } catch (_: Throwable) {}; if (udp === s) udp = null }
     }
+
+    /** [n] says something [was] (what its device said before, if anything) did not: another address, group or name, or it is back */
+    internal fun isNews(was: Nearby?, n: Nearby): Boolean =
+        was == null || was.addr != n.addr || was.group != n.group || was.name != n.name || n.at - was.at > 60_000
 
     /**
      * A device that says it is of our group on this network. A broadcast proves nothing (anyone may repeat the group's
      * hint and the ids it heard): the device only counts as on this network once a sealed message of its own came
      * from that address ([Link.receive]). Here our status (asking for its own) goes straight to the address it gave.
      */
-    private fun onAnnounce(id: String, addr: String, g: String?, name: String, @Suppress("UNUSED_PARAMETER") at: Long) {
+    private fun onAnnounce(id: String, addr: String, g: String?, new: Boolean) {
         val k = Link.keys
         if (k != null && g == k.lanHint && Link.peers[id]?.onLan != true) Link.greet(addr)
-        Link.changed()
+        if (new) Link.changed()
     }
 
     /**
@@ -212,24 +249,27 @@ object LinkLan {
 
     // ---- the server
 
-    private fun serve() {
+    private fun serve(g: Int) {
         val s = try { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(SERVER_PORT)) } }
-            catch (_: Throwable) { try { ServerSocket(0) } catch (_: Throwable) { running = false; return } }
-        if (!running) { try { s.close() } catch (_: Throwable) {}; return }
-        server = s
-        App.main.post { announce(); Link.publish() }
-        while (running && server === s) {
-            val sock = try { s.accept() } catch (_: Throwable) { break }
-            // a thread each (a relay's viewer stays for hours); past what a household's devices can open, refused; and
-            // a few at a time from one address (one device cannot take every thread)
-            val from = sock.inetAddress?.hostAddress ?: ""
-            if (conns.incrementAndGet() > MAX_CONNS || (perAddr.merge(from, 1, Int::plus) ?: 0) > PER_ADDR) {
-                conns.decrementAndGet(); perAddr.computeIfPresent(from) { _, n -> (n - 1).takeIf { it > 0 } }
-                try { sock.close() } catch (_: Throwable) {}; continue
-            }
-            Thread({ try { handle(sock) } finally { conns.decrementAndGet(); perAddr.computeIfPresent(from) { _, n -> (n - 1).takeIf { it > 0 } } } }, "link-conn").apply { isDaemon = true }.start()
-        }
-        try { s.close() } catch (_: Throwable) {}
+            catch (_: Throwable) { ServerSocket(0) }
+        try {
+            if (!live(g)) return
+            server = s
+            App.main.post { announce(); Link.publish() }
+            while (live(g) && server === s) take(s.accept())
+        } finally { try { s.close() } catch (_: Throwable) {}; if (server === s) server = null }
+    }
+
+    /** A connection: answered on a thread of its own, or refused. */
+    private fun take(sock: Socket) {
+        // a thread each (a relay's viewer stays for hours); past what a household's devices can open, refused; and
+        // a few at a time from one address (one device cannot take every thread)
+        val from = sock.inetAddress?.hostAddress ?: ""
+        fun over() { conns.decrementAndGet(); perAddr.computeIfPresent(from) { _, n -> (n - 1).takeIf { it > 0 } }; try { sock.close() } catch (_: Throwable) {} }
+        val all = conns.incrementAndGet(); val its = perAddr.merge(from, 1, Int::plus) ?: 0
+        if (all > MAX_CONNS || its > PER_ADDR) { over(); return }
+        // (no thread to be had: this connection is refused, the server goes on)
+        try { linkThread("link-conn") { try { handle(sock) } finally { over() } }.start() } catch (t: Throwable) { LinkLog.i { "connection refused: $t" }; over() }
     }
 
     private val conns = java.util.concurrent.atomic.AtomicInteger()
@@ -346,6 +386,11 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
 
     /** Shows "<name> asks to join, digits" with Accept / Refuse (set by the interface, main thread). */
     @Volatile var onJoinAsk: ((name: String, digits: String, answer: (Boolean) -> Unit) -> Unit)? = null
+        // the screen the question was on is gone, and the question with it: refused, not left to hold up the next one
+        set(v) { field = v; asking.values.forEach { a -> if (a.digits.isNotEmpty()) synchronized(a.lock) { if (a.answer == null) a.answer = false; a.lock.notifyAll() } } }
+
+    /** a question on screen, not answered yet: the next one waits its turn (429), two would cover each other */
+    private fun onScreen() = asking.values.any { it.digits.isNotEmpty() && it.answer == null }
 
     private fun joinAsked(body: ByteArray, out: java.io.OutputStream, fromAddr: String) {
         val m = runCatching { Json.parse(String(body, Charsets.UTF_8)) }.getOrNull() as? Map<*, *>
@@ -355,11 +400,12 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
         val commit = (m?.get("commit") as? String)?.takeIf { it.length == 64 }
         if (id == null || (pub == null && commit == null) || Link.code == null || ask == null) return reply(out, 404)
         // one question on screen at a time for each device that asks, and only a few in all: anything on the network
-        // can ask, and each asking is a dialog here (keyed by id and address: another device cannot block a real one by its id)
+        // can ask, and each asking is a dialog here (keyed by id and address: another device cannot block a real one by its
+        // id; one for each address: made-up ids give no more). One that says nothing after its commitment goes sooner
         val now = System.currentTimeMillis()
-        asking.values.removeAll { now - it.at > 130_000 }
+        asking.values.removeAll { now - it.at > if (it.digits.isEmpty()) 15_000 else 130_000 }
         val slot = "$id@$fromAddr"
-        if (asking.containsKey(slot) || asking.size >= 3) return reply(out, 429)
+        if (asking.keys.any { it.endsWith("@$fromAddr") } || asking.size >= 3 || commit == null && onScreen()) return reply(out, 429)
         val mine = JoinKeys()
         if (commit != null) {
             // its key comes after ours, checked against what it committed to: no digits, no dialog before that
@@ -386,8 +432,9 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
             asking.remove("$id@$fromAddr"); return reply(out, 403)
         }
         val (digits, key) = try { mine.agree(pub, Join.transcript(pub, mine.publicKey)) } catch (_: Throwable) { asking.remove("$id@$fromAddr"); return reply(out, 400) }
-        a.digits = digits; a.key = key
-        val ask = onJoinAsk ?: return reply(out, 404)
+        val ask = onJoinAsk
+        if (ask == null || onScreen()) { asking.remove("$id@$fromAddr"); return reply(out, if (ask == null) 404 else 429) }
+        a.key = key; a.digits = digits
         App.main.post { ask(a.name, a.digits) { ok -> synchronized(a.lock) { a.answer = ok; a.lock.notifyAll() } } }
         reply(out, 200, "{}")
     }
@@ -410,7 +457,7 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
      * group's code once accepted, or null (refused, unreachable, two minutes passed).
      */
     fun requestJoin(addr: String, digits: (String) -> Unit, done: (String?) -> Unit) {
-        Thread({
+        linkThread("link-join") {
             val code = try {
                 val mine = JoinKeys()
                 val nonce = LinkCrypto.randomBytes(16)
@@ -432,7 +479,7 @@ p{color:#9aa1ab;margin:8px 0}code{color:#e6e8eb;font-size:18px;letter-spacing:1p
                 Link.parse(LinkCrypto.unseal(key, Base64.getDecoder().decode(second["data"] as String)))
             } catch (_: Throwable) { null }
             App.main.post { done(code) }
-        }, "link-join").apply { isDaemon = true }.start()
+        }.start()
     }
 
     private fun postJson(url: String, body: Map<String, Any?>, timeout: Int): Map<*, *> {

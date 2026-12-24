@@ -410,6 +410,9 @@
     <string name="rec_running">En cours</string>
     <string name="rec_done">Terminé</string>
     <string name="rec_failed">Échec</string>
+    <string name="rec_partial">Incomplet</string>
+    <string name="rec_no_space">Espace de stockage insuffisant pour enregistrer</string>
+    <string name="rec_overlap">Cet enregistrement en chevauche d\'autres et le compte n\'autorise pas autant de flux à la fois : certains peuvent échouer</string>
     <string name="rec_stop">Arrêter l\'enregistrement</string>
     <string name="v_no_recordings">Aucun enregistrements</string>
     <string name="v_recordings">Enregistrements</string>

@@ -3,6 +3,9 @@ package com.thoxy.teluma.feature
 import android.content.Context
 import android.content.SharedPreferences
 import com.thoxy.teluma.App
+import com.thoxy.teluma.data.Db
+import com.thoxy.teluma.data.Repo
+import com.thoxy.teluma.feature.link.Link
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -31,8 +34,14 @@ object Backup {
      * code, the rights it gave) and the key the TV's debugging trusts. Two devices restored with one id would each
      * take the other's streams for its own, and the account's limit would not hold between them.
      */
-    fun deviceBound(key: String) = key.startsWith("adb_") || key == "remote_target" || key == "cache_hk_day" ||
-        key.startsWith("link_") && key !in LINK_SETTINGS
+    fun deviceBound(key: String): Boolean {
+        // Prefs.sv and the like store under "ap_<name>"
+        val k = key.removePrefix("ap_")
+        return k.startsWith("adb_") || k in DEVICE || k.startsWith("link_") && k !in LINK_SETTINGS
+    }
+
+    /** the phone's chosen TV, the day of the last cleaning, the count of wrong PINs */
+    private val DEVICE = setOf("remote_target", "cache_hk_day", "pin_fails", "pin_block")
 
     /** e.g. Teluma_backup_20261202_204224_v12.json */
     fun fileName(ctx: Context): String {
@@ -52,6 +61,7 @@ object Backup {
             for (row in App.db.rows(t)) put(JSONObject().apply { for ((k, v) in row) if (v !is ByteArray) put(k, v ?: JSONObject.NULL) })
         })
         o.put("tables", tables)
+        o.put("db", com.thoxy.teluma.data.Schema.VERSION)
         return o.toString()
     }
 
@@ -66,7 +76,20 @@ object Backup {
             val a = tables.getJSONArray(t)
             (0 until a.length()).map { i -> a.getJSONObject(i).let { r -> r.keys().asSequence().associateWith { k -> r.get(k).takeIf { it != JSONObject.NULL } } } }
         }
+        // the alarms of what is replaced go with it; a planned recording stays only while its playlist is the same account
+        val before = App.db.playlists().associateBy { it.id }
+        val reminded = App.db.reminders()
         App.db.replaceAll(rows)
+        // made before a lock belonged to its playlist: nothing it locked opens
+        if (o.optInt("db") < 12) App.db.lockInAll()
+        reminded.forEach { AlarmReceiver.cancel(ctx, AlarmReceiver.ACTION_REMIND, it.id) }
+        val after = App.db.playlists().associateBy { it.id }
+        for (r in App.db.recordings()) if (r.state == Db.Recording.SCHEDULED) {
+            val a = before[r.pl]; val b = after[r.pl]
+            if (a != null && b != null && a.type == b.type && a.url == b.url && a.user == b.user) continue
+            AlarmReceiver.cancel(ctx, AlarmReceiver.ACTION_RECORD, r.id)
+            App.db.deleteRecording(r.id)
+        }
         val prefs = o.optJSONObject("prefs") ?: JSONObject()
         for (name in PREFS) {
             val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
@@ -78,6 +101,13 @@ object Backup {
         }
         // the terms were accepted on this device
         App.prefs.termsAccepted = true
+        // the app goes on without starting again: what it holds in memory follows the restored settings
+        val app = ctx.applicationContext
+        Reminders.scheduleAll(app)
+        App.main.post {
+            Repo.unlocked = false; Repo.unlockedSwitch = false
+            if (Link.enabled) Link.setWays(Link.nostrOn, Link.irohOn)
+        }
     }
 
     /** [key, type, value] for each setting (b boolean, i int, l long, f float, s string, set string set) */
@@ -99,7 +129,8 @@ object Backup {
             "i" -> ed.putInt(k, e.getInt(2))
             "l" -> ed.putLong(k, e.getLong(2))
             "f" -> ed.putFloat(k, e.getDouble(2).toFloat())
-            "s" -> ed.putString(k, e.getString(2))
+            // an older backup has the PIN in clear
+            "s" -> ed.putString(k, e.getString(2).let { if (k == "pin") com.thoxy.teluma.data.Pin.stored(it) else it })
             "set" -> e.getJSONArray(2).let { a -> ed.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
         }
     }

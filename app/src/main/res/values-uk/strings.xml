@@ -411,6 +411,9 @@
     <string name="rec_running">Триває запис</string>
     <string name="rec_done">Готово</string>
     <string name="rec_failed">Помилка</string>
+    <string name="rec_partial">Неповний</string>
+    <string name="rec_no_space">Недостатньо місця для запису</string>
+    <string name="rec_overlap">Цей запис перетинається з іншими, а обліковий запис не дозволяє стільки потоків одночасно: деякі можуть не вдатися</string>
     <string name="rec_stop">Зупинити запис</string>
     <string name="v_no_recordings">Записи відсутні</string>
     <string name="v_recordings">Записи</string>

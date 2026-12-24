@@ -40,7 +40,14 @@ class Playing(
      * server than the playlist's says nothing of it)
      */
     val pl: Long? = null,
+    /**
+     * a film or an episode watched through a relay ([via]): what its device knows it by, which is this device's own key
+     * for it when [pl] is the same account (its resume point, and the way to play it here)
+     */
+    val relayKey: String? = null,
 ) {
+    /** the parental PIN was given for it, or not needed (see [Playback.play]): its retries do not ask again */
+    var admitted = false
     /** played here as it is: not sent to a TV (remote mode) nor asked of the device whose relay plays (see Host.redirect) */
     var direct = false
     /** A catch-up whose address failed: the same programme at its next plausible address, null when none is left. */

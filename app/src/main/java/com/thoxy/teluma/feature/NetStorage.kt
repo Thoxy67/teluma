@@ -126,7 +126,7 @@ object NetStorage {
     /** reads a whole file of a server (a backup) */
     fun readText(place: String): String {
         val s = serverOf(place) ?: throw java.io.FileNotFoundException(place)
-        return open(s).use { fs -> fs.openRead(pathOf(place)).use { it.readBytes().toString(Charsets.UTF_8) } }
+        return open(s).use { fs -> fs.openRead(pathOf(place)).use { com.thoxy.teluma.util.Http.readCapped(it, 64 shl 20).toString(Charsets.UTF_8) } }
     }
 
     /** a stream writing [place]; closing it closes the connection */

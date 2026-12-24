@@ -243,4 +243,13 @@ class SshUnitTest {
         assertEquals(BigInteger.valueOf(-1), r.mpint())
         try { r.int(); fail() } catch (e: SshProtocolException) {}
     }
+
+    /** a count of names larger than the message can hold is refused before anything is made for it (SEC-13) */
+    @Test fun aListingThatLies() {
+        for (n in listOf(Int.MAX_VALUE, -1, 2)) try {
+            SftpSession.parseNames(Rd(Wr().int(n).str("a").str("a").int(0).toBytes()))
+            fail("$n names")
+        } catch (_: SshProtocolException) {}
+        assertEquals(listOf("a"), SftpSession.parseNames(Rd(Wr().int(1).str("a").str("a").int(0).toBytes())).map { it.name })
+    }
 }

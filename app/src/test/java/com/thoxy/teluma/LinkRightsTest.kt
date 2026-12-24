@@ -357,6 +357,36 @@ class LinkRightsTest {
         assertNull(Prio.appended(cur, "tab"))
     }
 
+    /** LINK-3: with no list before, whoever writes one puts itself where it likes: it needs Admin on all the others. */
+    @Test fun aFirstListNeedsTheAdminRightOnEveryDeviceItNames() {
+        val a = DeviceKey.create(); val keys = mapOf("a" to a)
+        val first = signed(1, a, "a", listOf("a", "tv", "tab"))
+        assertEquals(setOf("tv", "tab"), Prio.moved(null, first.order, "a"))
+        assertEquals(setOf("tv", "tab"), Prio.moved(emptyList(), first.order, "a"))
+        assertFalse(Prio.accepts(null, null, first, verify(keys)) { _, _ -> false })
+        assertFalse(Prio.accepts(null, null, first, verify(keys)) { _, x -> x == "tv" })
+        assertTrue(Prio.accepts(null, null, first, verify(keys)) { _, x -> x == "tv" || x == "tab" })
+        // the same in two steps, itself alone and then the others "at the end": refused by the device named without its leave
+        val alone = signed(1, a, "a", listOf("a"))
+        val then = signed(2, a, "a", listOf("a", "tv"))
+        assertTrue(Prio.accepts(null, null, alone, "tv", verify(keys)) { _, _ -> false })
+        assertFalse(Prio.accepts(alone, null, then, "tv", verify(keys)) { _, _ -> false })
+        assertTrue(Prio.accepts(alone, null, then, "tv", verify(keys)) { _, x -> x == "tv" })
+    }
+
+    /** The replaced list as it is kept across a restart: a list of the same version is still checked against it. */
+    @Test fun theListBeforeIsKeptWhole() {
+        val a = DeviceKey.create(); val b = DeviceKey.create(); val keys = mapOf("a" to a, "b" to b)
+        val base = signed(1, a, "a", listOf("tv", "a", "b"))
+        val kept = Prio.of(com.thoxy.teluma.data.Json.parse(com.thoxy.teluma.data.Json.write(base.toMap()).toString()))!!
+        assertEquals(base.order, kept.order); assertEquals(base.v, kept.v); assertTrue(verify(keys)(kept))
+        val cur = signed(2, a, "a", listOf("tv", "a", "b", "new"))
+        val same = signed(2, b, "b", listOf("tv", "a", "b", "other"))
+        // without it, the same list would move every device
+        assertTrue(Prio.accepts(cur, kept, same, verify(keys)) { _, _ -> false })
+        assertFalse(Prio.accepts(cur, null, same, verify(keys)) { _, _ -> false })
+    }
+
     @Test fun aboveBelowOrNeither() {
         assertEquals(true, Prio.above(0, 1)); assertEquals(false, Prio.above(2, 1))
         assertNull(Prio.above(null, 1)); assertNull(Prio.above(1, 1))

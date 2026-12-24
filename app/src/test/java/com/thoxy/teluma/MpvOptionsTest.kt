@@ -16,6 +16,13 @@ class MpvOptionsTest {
         assertFalse("4xx" in MpvOptions.RECONNECT)
     }
 
+    @Test fun aScarceAccountIsNotAskedAgainByFfmpeg() {
+        val o = MpvOptions.RECONNECT_SCARCE.split(',').associate { it.substringBefore('=') to it.substringAfter('=') }
+        // a stream cut goes on; a server that refuses or does not answer is left to the player's own pace
+        assertEquals("1", o["reconnect"])
+        assertFalse("reconnect_on_network_error" in o); assertFalse("reconnect_on_http_error" in o)
+    }
+
     @Test fun headersSplitAsMpvTakesThem() {
         val h = MpvOptions.headers(linkedMapOf("referer" to "http://r/", "User-Agent" to "UA/1", "Cookie" to "a=1, b=2", "X-Bad" to "x\r\ny: z", "Origin" to "http://o"))
         assertEquals("http://r/", h.referrer)

@@ -60,6 +60,26 @@ object Retry {
     }
 
     /**
+     * Wait before a live stream that came to its end is opened again, the [n]th time (1..) since it last played for a
+     * while: longer and longer, and null after [ENDS] times (a provider that closes the stream as soon as it opens would
+     * otherwise be asked for ever). A relay ([relay]) ends its answer where the provider's stream started again: the
+     * first times are at once.
+     */
+    fun endDelayMs(n: Int, relay: Boolean): Long? =
+        if (relay && n <= 3) 100L else END_MS.getOrElse(n - 1) { if (n <= ENDS) END_MS.last() else null }
+    private val END_MS = arrayOf(1_500L, 3_000L, 6_000L, 10_000L, 15_000L)
+    const val ENDS = 8
+
+    /**
+     * A film that ended at [pos] of [dur] was cut short (the server closed the stream): far from its end, credits and
+     * rounded lengths apart. False when the length is not known.
+     */
+    fun cutShort(pos: Long, dur: Long): Boolean = dur > 0 && pos > 0 && dur - pos > maxOf(60_000L, dur / 20)
+
+    /** a fault of the engine's own reader on what the server sent (not the network): another engine may read it */
+    fun readerFault(t: Throwable?): Boolean = generateSequence(t) { it.cause }.take(12).any { it.javaClass.name.endsWith("Loader\$UnexpectedLoaderException") }
+
+    /**
      * What a film / catch-up retry is about, so its attempts carry over: a catch-up is asked again at another address
      * (the minute it failed at), so it is the channel and programme; a film its address.
      */

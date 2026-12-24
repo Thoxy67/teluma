@@ -85,11 +85,13 @@ object Http {
      */
     fun open(url: String, readTimeout: Int = 60_000, headers: Map<String, String>? = null, connectTimeout: Int = 15_000, compressed: Boolean = true,
              /** told the address the answer came from, after the redirects (what its relative addresses are read against) */
-             landed: ((String) -> Unit)? = null): HttpURLConnection {
+             landed: ((String) -> Unit)? = null,
+             /** told each connection before it connects: what cuts it from another thread needs it (an exception gives up) */
+             made: ((HttpURLConnection) -> Unit)? = null): HttpURLConnection {
         val tries = (ctx.get()?.retries ?: 0).coerceAtLeast(0)
         var attempt = 0
         while (true) {
-            try { return openOnce(url, readTimeout, headers, connectTimeout, compressed, landed) } catch (e: IOException) {
+            try { return openOnce(url, readTimeout, headers, connectTimeout, compressed, landed, made) } catch (e: IOException) {
                 val again = when (e) {
                     is Status -> retryable(e.code)
                     is java.net.ConnectException, is java.net.SocketTimeoutException, is java.net.NoRouteToHostException,
@@ -106,27 +108,33 @@ object Http {
     private val SECRET_HEADERS = setOf("authorization", "cookie", "proxy-authorization", "x-emby-authorization", "x-emby-token")
 
     /**
-     * The headers a redirect from [from] to [to] takes on: all of them on the same server; to another server, or from
+     * The headers a redirect from [from] to [to] takes on: all of them on the same server (host and port); to another one, or from
      * https down to http, never the credentials (a portal's MAC cookie and token, a list's Authorization).
      */
     internal fun keptAcross(from: String, to: String, headers: Map<String, String>?): Map<String, String>? {
         if (headers == null) return null
         val a = try { URL(from) } catch (_: Exception) { return headers }
         val b = try { URL(to) } catch (_: Exception) { return headers }
-        val same = a.host.equals(b.host, true) && !(a.protocol == "https" && b.protocol == "http")
+        // another port is another server; the same host going from http to its https port (80 to 443, Jellyfin's 8096 to 8920) is not
+        val port = a.port.takeIf { it != -1 } ?: a.defaultPort
+        val port2 = b.port.takeIf { it != -1 } ?: b.defaultPort
+        val same = a.host.equals(b.host, true) && !(a.protocol == "https" && b.protocol == "http") &&
+            (port == port2 || a.protocol == "http" && b.protocol == "https")
         return if (same) headers else headers.filterKeys { it.lowercase() !in SECRET_HEADERS }
     }
 
-    private fun openOnce(url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
+    private fun openOnce(url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?,
+                         made: ((HttpURLConnection) -> Unit)?): HttpURLConnection {
         val h = netLog.begin(url, Thread.currentThread().name + if (compressed) "" else " (stream)")
-        try { return openHops(h, url, readTimeout, headers0, connectTimeout, compressed, landed) } catch (e: Throwable) { netLog.end(h, e); throw e }
+        try { return openHops(h, url, readTimeout, headers0, connectTimeout, compressed, landed, made) } catch (e: Throwable) { netLog.end(h, e); throw e }
     }
 
     /** No connection could be made at all (refused, no route, connect timeout), as opposed to a server that answered badly. */
     internal fun connectFailed(e: IOException): Boolean = e is java.net.ConnectException || e is java.net.NoRouteToHostException ||
         e is java.net.SocketTimeoutException && e.message?.contains("connect", true) == true
 
-    private fun openHops(h: Any?, url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?): HttpURLConnection {
+    private fun openHops(h: Any?, url: String, readTimeout: Int, headers0: Map<String, String>?, connectTimeout: Int, compressed: Boolean, landed: ((String) -> Unit)?,
+                         made: ((HttpURLConnection) -> Unit)?): HttpURLConnection {
         var u = url
         var headers = headers0
         var hops = 0
@@ -136,7 +144,10 @@ object Http {
             val t = Ipv4First.target(u, connectTimeout)
             if (hops == 0) netLog.resolved(h, (System.nanoTime() - t0) / 1_000_000)
             fun connect(t: Ipv4First.Target): HttpURLConnection {
-                val c = URL(t.url).openConnection() as HttpURLConnection
+                // an address or a redirect to something else (rtsp, ftp, file): refused, not followed
+                val c = URL(t.url).takeIf { it.protocol.equals("http", true) || it.protocol.equals("https", true) }?.openConnection() as? HttpURLConnection
+                    ?: throw IOException("Not an http address")
+                made?.invoke(c)
                 netLog.bind(h, c)
                 c.connectTimeout = t.connectTimeout
                 c.readTimeout = readTimeout

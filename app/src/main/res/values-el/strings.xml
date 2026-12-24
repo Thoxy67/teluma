@@ -409,6 +409,9 @@
     <string name="rec_running">Εγγράφεται</string>
     <string name="rec_done">Ολοκληρώθηκε</string>
     <string name="rec_failed">Απέτυχε</string>
+    <string name="rec_partial">Ελλιπής</string>
+    <string name="rec_no_space">Δεν υπάρχει αρκετός χώρος για εγγραφή</string>
+    <string name="rec_overlap">Αυτή η εγγραφή επικαλύπτεται με άλλες και ο λογαριασμός δεν επιτρέπει τόσες ροές ταυτόχρονα: κάποιες μπορεί να αποτύχουν</string>
     <string name="rec_stop">Διακοπή εγγραφής</string>
     <string name="v_no_recordings">Δεν υπάρχουν εγγραφές</string>
     <string name="v_recordings">Εγγραφές</string>

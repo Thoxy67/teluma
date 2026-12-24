@@ -332,7 +332,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         if (p === segFor) return
         segFor = p; serverSegs = emptyList(); absentSegs = emptySet(); autoSkipped.clear()
         userIntro = p?.vod?.series?.let { com.thoxy.teluma.feature.VodComfort.intros.of(it) }
-        if (p != null && isFilm) App.io.execute {
+        if (p != null && isFilm) App.net.execute {
             val r = com.thoxy.teluma.feature.SkipSources.find(p)
             if (!r.isEmpty) App.main.post { if (segFor === p) { serverSegs = r.segments; absentSegs = r.absent; updateSkip() } }
         }
@@ -375,7 +375,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun shareIntro(m: com.thoxy.teluma.feature.IntroMark) {
         val ref = playing?.vod ?: return
         popup.close()
-        App.io.execute {
+        App.net.execute {
             val r = runCatching {
                 val imdb = com.thoxy.teluma.feature.SkipSources.imdbOf(ref) ?: throw java.io.IOException("IMDb ?")
                 com.thoxy.teluma.feature.IntroDb.submit(ref, imdb, m.startMs, m.endMs)
@@ -679,7 +679,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val p = playing
         popup.close()
         act.toast(s(R.string.p_subs_searching))
-        App.io.execute {
+        App.net.execute {
             val r = runCatching { com.thoxy.teluma.feature.OpenSubtitles.search(ref) }
             App.main.post {
                 if (playing !== p) return@post
@@ -697,7 +697,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     private fun loadSub(h: com.thoxy.teluma.feature.SubHit, p: com.thoxy.teluma.player.Playing?) {
-        App.io.execute {
+        App.net.execute {
             val r = runCatching { com.thoxy.teluma.feature.OpenSubtitles.download(h) }
             App.main.post {
                 if (playing !== p) return@post

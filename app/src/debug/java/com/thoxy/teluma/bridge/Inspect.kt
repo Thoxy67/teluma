@@ -170,7 +170,7 @@ object Inspect {
         }
         Bridge.command("threads", "the process's threads: by name group, or with stacks", arg("stacks", "bool", "stack traces"), arg("grep", "string", "only threads whose name contains it")) { r ->
             val all = Thread.getAllStackTraces().filterKeys { t -> r.str("grep")?.let { t.name.contains(it, true) } ?: true }
-            if (r.bool("stacks") == true) all.entries.take(80).associate { (t, s) -> "${t.name}#${t.id} ${t.state}" to s.take(12).map { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" } }
+            if (r.bool("stacks") == true) all.entries.take(80).associate { (t, s) -> "${t.name}#${idOf(t)} ${t.state}" to s.take(12).map { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" } }
             else linkedMapOf("n" to all.size, "groups" to all.keys.groupingBy { it.name.replace(Regex("\\d+"), "#") }.eachCount().toList().sortedByDescending { it.second }.toMap())
         }
         Bridge.command("crashes", "uncaught exceptions of this process since it started (with stacks), and the app's error-level logs", arg("n", "int", "default 10")) { r ->
@@ -184,3 +184,5 @@ object Inspect {
         call("panels.refresh", "rebuilds the open settings panels") { App.main.post { MainActivity.current?.refreshPanels() }; "ok" }
     }
 }
+
+private fun idOf(t: Thread): Long = if (android.os.Build.VERSION.SDK_INT >= 36) t.threadId() else @Suppress("DEPRECATION") t.id

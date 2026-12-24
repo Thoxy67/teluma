@@ -67,6 +67,9 @@ object Cache {
 
     private const val DAY = 86_400_000L
 
+    /** a file of the cache folder's [folder], [age] ms old, is not worth keeping: film details last what MetaCache trusts them for, subtitles as long as a film may be watched again */
+    fun expired(folder: String?, age: Long) = age > when (folder) { "meta" -> 7 * DAY; "subs" -> 30 * DAY; else -> 3_600_000L }
+
     /**
      * Startup pass, off the UI thread: images under their limit and no half downloads, downloaded updates that are
      * installed or old removed, temporary files left by a crash removed; once a day also the programmes older than any
@@ -82,14 +85,17 @@ object Cache {
         val lowStorage = cacheDir.usableSpace < 200 * MB
         App.images.disk.trim(if (lowStorage) minOf(App.images.diskLimit, 25 * MB) else App.images.diskLimit)
         removeObsoleteUpdates()
-        tempFiles().filter { now - it.lastModified() > 3_600_000L }.forEach { it.delete() }
-        // once a day: the guide
+        PhoneSetup.cleanTrials()
+        tempFiles().filter { expired(it.parentFile?.name, now - it.lastModified()) }.forEach { it.delete() }
+        // once a day: the guide. Not by a clock known to be wrong (a box before the network set it)
+        if (!com.thoxy.teluma.data.SyncGuard.clockPlausible(now)) return
         if (!force && now / DAY <= App.prefs.i("cache_hk_day", 0)) return
         App.prefs.setI("cache_hk_day", (now / DAY).toInt())
         runCatching {
             val keepDays = maxOf(App.prefs.epgPastDays, App.db.playlists().maxOfOrNull { maxCatchupDays(it.id) } ?: 0).coerceIn(1, 30) + 1
             App.db.trimEpg(now - keepDays * DAY)
             App.db.vacuumIfWasteful()
+            App.prefs.trimHashes()
         }
     }
 

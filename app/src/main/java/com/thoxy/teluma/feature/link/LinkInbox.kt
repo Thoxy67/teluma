@@ -7,7 +7,8 @@ package com.thoxy.teluma.feature.link
  * apart (a TV box with no battery clock, a phone set by hand), and relays hand old "ephemeral" events again to whoever
  * subscribes. So for each sender's session this device learns once how far that sender's clock is from its own
  * ([Sess.skew]), from a message that is fresh for sure:
- * - one that came straight over the local network (a POST of that device, not a relay's stored copy);
+ * - one that came over the iroh link of that device's own endpoint; over the local network, only one of a device of 1.2
+ *   ([lanProves]): anyone on it may post an old message again;
  * - a status that echoes a nonce this device put in one of its own statuses less than [maxAge] ago (that status was
  *   written after the nonce was heard).
  * Then a message of that session is stale when it is older than [maxAge] by its sender's clock set right.
@@ -64,4 +65,12 @@ internal class LinkInbox(private val maxAge: Long = Link.MAX_AGE_MS) {
     @Synchronized fun proven(from: String, s: String?) = sessions["$from/$s"]?.skew != null
 
     @Synchronized fun clear() { sessions.clear(); seen.clear() }
+
+    companion object {
+        /**
+         * Whether a message is fresh for having come over the local network: only one of a device of 1.2 ([version] 1 of
+         * the messages), which echoes nothing, and which has no key here yet ([pinned]: it has been updated since).
+         */
+        fun lanProves(version: Int?, pinned: Boolean) = version == 1 && !pinned
+    }
 }

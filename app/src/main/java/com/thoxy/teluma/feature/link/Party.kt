@@ -115,7 +115,7 @@ object Party {
         if (active) leave()
         code = c; host = asHost
         sentItem = null; remoteItem = null; remoteState = null; itemFrom = null; mine = null; seq = 0; lastHello = 0; clock = Clock(); lastPing = 0
-        Thread({
+        linkThread("party-keys", failed = { App.main.post { if (code == c) leave() } }) {
             val seed = LinkCrypto.scrypt(c.toByteArray(Charsets.UTF_8), "teluma-party-v1".toByteArray(Charsets.UTF_8), 1 shl 14, 8, 1, 32)
             val key = LinkCrypto.labelled("party-key", seed)
             val tag = LinkCrypto.hex(LinkCrypto.labelled("party-tag", seed))
@@ -132,7 +132,7 @@ object Party {
                 App.main.removeCallbacks(tick); App.main.postDelayed(tick, 1000)
                 changed()
             }
-        }, "party-keys").apply { isDaemon = true }.start()
+        }.start()
         changed()
     }
 

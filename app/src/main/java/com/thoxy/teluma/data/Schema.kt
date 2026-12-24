@@ -1,0 +1,130 @@
+package com.thoxy.teluma.data
+
+/**
+ * The tables of teluma.db and how each version turns into the next, as SQL alone ([exec] runs one statement): [Db] runs
+ * it on a device, the tests on the sqlite3 command, from every version there was.
+ */
+internal object Schema {
+    const val VERSION = 12
+
+    /** what is locked by its name in one playlist is locked in all: how locks applied before version 12 ([v12], older backups) */
+    const val LOCKS_IN_ALL = "INSERT OR IGNORE INTO flag(pl,kind,k) SELECT p.id,f.kind,f.k FROM flag f, playlist p WHERE f.kind='lock' AND (f.k LIKE 'g:%' OR f.k LIKE 'c:m:%')"
+
+    /** what the user made: kept whatever happens. The other tables are downloaded again. */
+    val USER_TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recording", "flag")
+
+    fun create(exec: (String) -> Unit) {
+        v1(exec)
+        exec("ALTER TABLE playlist ADD COLUMN opts INTEGER DEFAULT 3")
+        for (v in 3..VERSION) step(v, exec)
+        sportIndexes(exec)
+    }
+
+    fun upgrade(old: Int, exec: (String) -> Unit) { for (v in old + 1..VERSION) step(v, exec) }
+
+    /** What turns version [v] - 1 into version [v]. */
+    fun step(v: Int, exec: (String) -> Unit): Unit = when (v) {
+        2 -> exec("ALTER TABLE playlist ADD COLUMN opts INTEGER DEFAULT 3")
+        3 -> v3(exec)
+        // logos the EPG gives its channels (XMLTV <channel><icon src>), by XMLTV channel id
+        4 -> exec("CREATE TABLE IF NOT EXISTS chlogo(pl INTEGER, ch TEXT, url TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
+        // every channel of the EPG sources (Assign EPG lists them, programmes or not)
+        5 -> exec("CREATE TABLE IF NOT EXISTS epgch(pl INTEGER, ch TEXT, name TEXT, src TEXT, PRIMARY KEY(pl, ch)) WITHOUT ROWID")
+        // the sport categories of a programme (see SportDetect.storedCategories), for the Sport section
+        6 -> exec("ALTER TABLE prog ADD COLUMN cat TEXT")
+        7 -> v7(exec)
+        // season and episode of a programme (XMLTV episode-num, see Xmltv.packEp)
+        8 -> exec("ALTER TABLE prog ADD COLUMN ep INTEGER DEFAULT 0")
+        // What SportDetect.storedVerdict says of a programme (0 no sport, 1 sport, 2 sport on a sports channel), worked
+        // out when the guide is stored. Left NULL on the rows of a guide stored before: Db.prepareSport fills them once.
+        9 -> exec("ALTER TABLE prog ADD COLUMN sp INTEGER")
+        // Which of its two guide slots a playlist reads (see Db.stage): 0 its own id, 1 the stage. A guide update writes
+        // the other one and flips this column: the old guide is never moved, only dropped afterwards. Guides stored
+        // before are under the playlist's own id, slot 0.
+        10 -> exec("ALTER TABLE playlist ADD COLUMN epg_slot INTEGER DEFAULT 0")
+        // The guide channel each channel was matched to by name (or given by the panel or portal: "x:<id>"), by the
+        // channel's key: kept apart from the channel rows, which a list update rewrites (the match used to be lost at
+        // each one, and with it the guide). channel.epg keeps the playlist's own tvg-id.
+        11 -> exec("CREATE TABLE IF NOT EXISTS chepg(pl INTEGER, k TEXT, epg TEXT, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        12 -> v12(exec)
+        else -> {}
+    }
+
+    fun v1(exec: (String) -> Unit) {
+        exec("CREATE TABLE playlist(id INTEGER PRIMARY KEY, name TEXT, type INTEGER, url TEXT, user TEXT, pass TEXT, epg TEXT DEFAULT '', epg_auto TEXT DEFAULT '', updated INTEGER DEFAULT 0, epg_updated INTEGER DEFAULT 0, info TEXT DEFAULT '')")
+        exec("CREATE TABLE channel(id INTEGER PRIMARY KEY, pl INTEGER, num INTEGER, name TEXT, logo TEXT, grp TEXT, url TEXT, epg TEXT, cu TEXT, cu_days INTEGER, cu_src TEXT, sid TEXT, k TEXT, ua TEXT)")
+        exec("CREATE INDEX channel_pl ON channel(pl, id)")
+        exec("CREATE TABLE vod(id INTEGER PRIMARY KEY, pl INTEGER, kind INTEGER, name TEXT, img TEXT, grp TEXT, url TEXT, sid TEXT, ext TEXT, rating TEXT, year TEXT, series TEXT, season INTEGER, episode INTEGER)")
+        exec("CREATE INDEX vod_pl ON vod(pl, kind, grp)")
+        exec("CREATE TABLE prog(pl INTEGER, ch TEXT, start INTEGER, stop INTEGER, title TEXT, descr TEXT)")
+        exec("CREATE INDEX prog_ch ON prog(pl, ch, start)")
+        exec("CREATE TABLE fav(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        exec("CREATE TABLE recent(pl INTEGER, k TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        exec("CREATE TABLE progress(k TEXT PRIMARY KEY, pl INTEGER, pos INTEGER, dur INTEGER, at INTEGER, title TEXT, img TEXT, url TEXT)")
+    }
+
+    private fun v3(exec: (String) -> Unit) {
+        // my list: programmes, movies, series kept for later
+        exec("CREATE TABLE IF NOT EXISTS mylist(pl INTEGER, k TEXT, kind INTEGER, title TEXT, img TEXT, sub TEXT, data TEXT, at INTEGER, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        exec("CREATE TABLE IF NOT EXISTS reminder(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER)")
+        exec("CREATE TABLE IF NOT EXISTS recording(id INTEGER PRIMARY KEY, pl INTEGER, ch TEXT, chname TEXT, title TEXT, start INTEGER, stop INTEGER, url TEXT, file TEXT, state INTEGER, size INTEGER DEFAULT 0)")
+        // per playlist flags: kind 'hide' / 'lock', key "g:<group>" or "c:<channel key>"
+        exec("CREATE TABLE IF NOT EXISTS flag(pl INTEGER, kind TEXT, k TEXT, PRIMARY KEY(pl, kind, k)) WITHOUT ROWID")
+    }
+
+    /**
+     * tvg-name of M3U channels (the guide matches it before the shown name), and the order the channel list is read in
+     * (pl, num, id): no temporary sort of the whole list when it loads. It also serves every "pl=?" lookup.
+     */
+    private fun v7(exec: (String) -> Unit) {
+        exec("ALTER TABLE channel ADD COLUMN tvg_name TEXT")
+        exec("DROP INDEX IF EXISTS channel_pl")
+        exec("CREATE INDEX IF NOT EXISTS channel_order ON channel(pl, num, id)")
+    }
+
+    /**
+     * A resume point belongs to a playlist as everything else does: two accounts that number their films alike kept one
+     * point for both. (Db then files the rows under the playlist they come from, see [Db.refile].)
+     * A lock belongs to its playlist too: until now a group (or a named channel) locked in one was locked in all, so
+     * what was locked is locked in each of them, and nothing opens by itself with the update.
+     * And every guide is due: names are matched by better rules, the matches kept are those of the old ones.
+     */
+    private fun v12(exec: (String) -> Unit) {
+        exec("CREATE TABLE progress_new(pl INTEGER, k TEXT, pos INTEGER, dur INTEGER, at INTEGER, title TEXT, img TEXT, url TEXT, PRIMARY KEY(pl, k)) WITHOUT ROWID")
+        exec("INSERT OR REPLACE INTO progress_new(pl,k,pos,dur,at,title,img,url) SELECT COALESCE(pl,0),k,pos,dur,at,title,img,url FROM progress WHERE k IS NOT NULL")
+        exec("DROP TABLE progress")
+        exec("ALTER TABLE progress_new RENAME TO progress")
+        exec(LOCKS_IN_ALL)
+        exec("UPDATE playlist SET epg_updated=0")
+    }
+
+    /**
+     * Sport reads its programmes by a small covering index of the sport ones only (a few percent of the guide), not
+     * by a scan of every programme and its description. Made with the tables on a new install, and by [Db.prepareSport]
+     * on a worker after an upgrade (building it over a big guide takes seconds). A plain index on (pl, start) was
+     * tried for the other window reads: slower, its order jumps all over a table stored channel after channel.
+     */
+    fun sportIndexes(exec: (String) -> Unit) =
+        exec("CREATE INDEX IF NOT EXISTS prog_sport ON prog(pl, stop, start, ch, title, cat, sp) WHERE sp>0")
+
+    /**
+     * The database of a later version, opened by this one (an older APK installed over it): Android would refuse to open
+     * it and the app would close at every start. The tables are made again as this version knows them, what the user
+     * made is copied (the columns both know), the rest is downloaded again. [query]: the first column of each row.
+     */
+    fun rebuild(exec: (String) -> Unit, query: (String) -> List<String>) {
+        for (i in query("SELECT name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL")) exec("DROP INDEX \"$i\"")
+        val kept = ArrayList<String>()
+        for (t in query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name<>'android_metadata'")) {
+            if (t in USER_TABLES) { exec("ALTER TABLE $t RENAME TO kept_$t"); kept += t } else exec("DROP TABLE \"$t\"")
+        }
+        create(exec)
+        fun columns(t: String) = query("SELECT name FROM pragma_table_info('$t')")
+        for (t in kept) {
+            val both = (columns("kept_$t") intersect columns(t).toSet()).joinToString(",")
+            if (both.isNotEmpty()) exec("INSERT OR IGNORE INTO $t($both) SELECT $both FROM kept_$t")
+            exec("DROP TABLE kept_$t")
+        }
+        exec("UPDATE playlist SET epg_slot=0, updated=0, epg_updated=0")
+    }
+}

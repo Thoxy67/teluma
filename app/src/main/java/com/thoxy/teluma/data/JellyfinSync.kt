@@ -62,13 +62,15 @@ object JellyfinSync {
         val acc = c.account
         if (!acc.signedIn) throw IllegalStateException(App.app.getString(R.string.jf_err_session))
         val serverName = try { c.info().first } catch (t: Throwable) { throw friendly(t) }
-        val libs = try { c.libraries() } catch (t: Throwable) { throw friendly(t) }.filter { it.id !in acc.skip }
-        val primary = App.prefs.playlistId
+        val shared = try { c.libraries() } catch (t: Throwable) { throw friendly(t) }
+        // no library at all where there were films or series: a server still starting up, not an account that lost them
+        if (shared.isEmpty() && App.db.counts(pl.id).let { it.second + it.third > 0 }) throw IOException("Jellyfin: no library, the last catalogue is kept")
+        val libs = shared.filter { it.id !in acc.skip }
         val favs = App.prefs.plBool(pl.id, "jf_favs", true)
         val favourites = ArrayList<Vod>()
         val movieCats = ArrayList<String>(); val seriesCats = ArrayList<String>()
         // the movies' resume points merged against the stored ones read once, written in one transaction at the end
-        val resume = App.db.progressRows()
+        val resume = App.db.progressRows(pl.id)
         val changes = ArrayList<Db.ProgressChange>()
         var read = false
         try {
@@ -83,7 +85,7 @@ object JellyfinSync {
                         val year = i.year.takeIf { it > 0 }?.toString()
                         w.vod(kind, i.name, img, lib.name, url, null, null, rating, year)
                         val v = Vod(0, kind, i.name, img, lib.name, url, null, null, rating, year, null, 0, 0).also { it.pl = pl.id }
-                        if (kind == Vod.MOVIE) mergeInto(resume, changes, primary, v.key, i, img, url)
+                        if (kind == Vod.MOVIE) mergeInto(resume, changes, pl.id, v.key, i, img, url)
                         if (favs && i.favorite) favourites += v
                     }
                 } catch (t: Throwable) { throw friendly(t) }
@@ -95,7 +97,7 @@ object JellyfinSync {
         }
         App.prefs.plPut(pl.id, "vcats0", movieCats.joinToString("\n")); App.prefs.plPut(pl.id, "vcats1", seriesCats.joinToString("\n"))
         // Jellyfin's favourites join My list (added only: what is taken off My list leaves the favourites too, see [favourite])
-        for (v in favourites) { val e = MyList.entryOf(v); if (!App.db.inMyList(primary, e.k)) App.db.setMyList(primary, e, true) }
+        for (v in favourites) { val e = MyList.entryOf(v); if (!App.db.inMyList(pl.id, e.k)) App.db.setMyList(pl.id, e, true) }
         val name = serverName.ifEmpty { acc.serverName }
         if (name != acc.serverName) { c.account = acc.copy(serverName = name); App.db.updatePlaylistLogin(pl.id, pl.url, pl.user, c.account.pack(), pl.opts) }
         return "$name · ${acc.userName}"
@@ -126,12 +128,11 @@ object JellyfinSync {
         val (pl, id) = Jellyfin.parseUrl(v.url) ?: return null
         val (c, _) = clientOf(v.url) ?: return null
         val (series, eps) = try { c.item(id) to c.episodes(id) } catch (t: Throwable) { throw friendly(t) }
-        val primary = App.prefs.playlistId
         val seasons = eps.map { e ->
             val url = Jellyfin.url(pl, e.id)
             val img = c.image(e.id, "Primary", e.primaryTag, 480)
             val ep = Episode(e.id, e.season, e.episode, e.name, url, e.overview, img, (e.runtimeMs / 1000).toInt())
-            merge(primary, ep.key, e, img ?: v.img, url)
+            merge(pl, ep.key, e, img ?: v.img, url)
             ep
         }.groupBy { it.season }.toSortedMap()
         return SeriesInfo(info(c, series, eps), seasons)
@@ -142,7 +143,7 @@ object JellyfinSync {
         if (v.kind != Vod.MOVIE) return
         val (c, id) = clientOf(v.url) ?: return
         val i = try { c.item(id) } catch (_: Throwable) { return }
-        merge(App.prefs.playlistId, v.key, i, v.img, v.url!!)
+        merge(Jellyfin.parseUrl(v.url)?.first ?: return, v.key, i, v.img, v.url!!)
     }
 
     /**
@@ -151,10 +152,10 @@ object JellyfinSync {
      * "not watched, at the start" after the local point was saved takes it off.
      */
     private fun merge(pl: Long, key: String, i: Jellyfin.Item, img: String?, url: String) {
-        val local = App.db.progressAt(key)
+        val local = App.db.progressAt(pl, key)
         val ch = decide(local?.first?.pos, local?.first?.dur, local?.second, key, i, img, url) { p, at -> App.db.progressIs(pl, p, at) } ?: return
         val p = ch.first
-        if (p == null) App.db.deleteProgress(key) else App.db.putProgress(pl, p, ch.second)
+        if (p == null) App.db.deleteProgress(pl, key) else App.db.putProgress(pl, p, ch.second)
     }
 
     /** [merge] against [rows] (the stored points, kept up to date here); the writes go to [out]. */
