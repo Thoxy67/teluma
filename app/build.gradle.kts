@@ -129,7 +129,7 @@ android {
 }
 
 dependencies {
-    val media3 = "1.11.1"
+    val media3 = "1.11.2"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     // DASH: protected (Widevine / PlayReady / ClearKey) MPEG-DASH streams, which mpv cannot decrypt

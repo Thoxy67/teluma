@@ -77,15 +77,15 @@ nodes. Each room runs its own DHT node (distributed-topic-tracker's design): one
 
 | Crate | Version | Features |
 |---|---|---|
-| iroh | 1.6.0 | `tls-ring`, `portmapper` (UPnP / PCP / NAT-PMP); no metrics, no platform verifier (webpki roots embedded) |
+| iroh | 1.7.0 | `tls-ring`, `portmapper` (UPnP / PCP / NAT-PMP); no metrics, no platform verifier (webpki roots embedded) |
 | iroh-gossip | 0.103.0 | `net` |
 | iroh-mainline-address-lookup | 0.6.1 | |
 | iroh-mdns-address-lookup | 0.6.1 | |
 | distributed-topic-tracker | 0.3.8 | `iroh-gossip` |
-| jni | 0.22.4 | |
-| tokio 1.54.1, bytes 1.12.2, n0-future 0.3.2, sha2 0.11.3, tracing 0.1.44, tracing-subscriber 0.3.23 | | minimal |
+| jni | 0.22.5 | |
+| tokio 1.55.0, bytes 1.12.2, n0-future 0.3.2, sha2 0.11.3, tracing 0.1.45, tracing-subscriber 0.3.24 | | minimal |
 
-Toolchain: Rust 1.99.1 (`native/iroh/rust-toolchain.toml`), cargo-ndk 4.1.2, NDK 30.0.16248370, minSdk 26.
+Toolchain: Rust 1.100.1 (`native/iroh/rust-toolchain.toml`), cargo-ndk 4.1.2, NDK 30.0.16248370, minSdk 26.
 Two DHT implementations are linked (n0's `n0_mainline` for address lookup, `mainline` 8 for rooms): a size cost
 to remove later by writing the room records with one of them.
 

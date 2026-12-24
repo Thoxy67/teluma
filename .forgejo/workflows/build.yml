@@ -30,11 +30,11 @@ env:
   # pinned downloads, checked by sha256 (bump them together)
   JDK_URL: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz
   JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
-  SDK_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
-  SDK_TOOLS_SHA256: 7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
+  SDK_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+  SDK_TOOLS_SHA256: c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
   # rustup-init; the Rust version itself is native/iroh/rust-toolchain.toml, the NDK is NDK_VERSION
-  RUSTUP_URL: https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
-  RUSTUP_SHA256: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+  RUSTUP_URL: https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init
+  RUSTUP_SHA256: dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
   NDK_VERSION: 30.0.16248370
   CARGO_NDK_VERSION: 4.1.2
 
@@ -62,7 +62,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           # fixed key (hashFiles crashes on this runner): bump it when the SDK, JDK or Gradle versions change
-          key: android-37-bt36-jdk21.0.13.1-gradle9.9.1-v1
+          key: android-37-bt36-jdk21.0.13.1-gradle9.9.4-v1
           restore-keys: android-
 
       # Rust: toolchain + Android targets, cargo-ndk, crates and the build directory (a cold build of native/iroh for
@@ -75,7 +75,7 @@ jobs:
             /root/cargo/registry
             native/iroh/target
           # fixed key, bump it with rust-toolchain.toml, Cargo.lock or the NDK
-          key: rust-1.99.1-ndk30.0.16248370-iroh1.6.0-v1
+          key: rust-1.100.1-ndk30.0.16248370-iroh1.7.0-v1
           restore-keys: rust-
 
       - name: JDK 21 and Android SDK
