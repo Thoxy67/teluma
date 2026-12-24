@@ -18,7 +18,7 @@ status here in the same change as the code**, and add what is found on the way.
 | Device link | reported |
 | Interactions: connections, data identity, feature and settings parity, lifecycle and threads | reported |
 | Comparison with Tiviate (GPL-3.0): playback | reported |
-| Comparison with Tiviate: parsing, sport | in progress |
+| Comparison with Tiviate: parsing, sport (measured on a desktop JVM, not on a device) | reported |
 
 ## Bugs
 
@@ -107,6 +107,40 @@ status here in the same change as the code**, and add what is found on the way.
   the other and cannot be unlocked from there. Recent channels of several lists are not merged by time.
 - [ ] **DATA-22** P2 S, reported. The background update uses the global interval, not each playlist's; an app left open never updates.
 - [ ] **DATA-23** P3 S, reported. A wrong clock (box before network time) trims the whole guide or updates everything twice.
+
+From the comparison with Tiviate (Teluma reads an M3U list twice as fast and with half the memory; these are the gaps):
+
+- [ ] **DATA-24** P1 M, checked. `data/Db.kt` `EpgWriter.commit`: a guide update drops the programmes already aired when the new
+  file starts now or today: nothing left to replay on a catch-up channel. Fix: carry the past over before the swap.
+- [ ] **DATA-25** P1 S, checked. `data/Xmltv.kt` `norm`: "UK - BBC One", "|UK| BBC One", "[UK] BBC One", "BBC One ᴴᴰ", "Full HD",
+  8K, H264, HDR... find no guide by name. Fix: a second try with `NameClean`, a longer list of qualities.
+- [ ] **DATA-26** P2 S, reported. iptv-org ids with a feed (`ARTE.de@SD`) do not match the guide's `ARTE.de`; "[Geo-blocked]" and
+  "[Not 24/7]" stay in the names compared.
+- [ ] **DATA-27** P2 S, checked. `data/M3u.kt`: a video stream given as a playlist is read without end and blocks every other update.
+- [ ] **DATA-28** P2 S, checked. `data/Xtream.kt` `expectArray`, `login`: a PHP notice before the JSON fails the call.
+- [ ] **DATA-29** P2 M, reported. Xtream categories: only the first of `category_ids` counts; "07" and 7 are not the same id;
+  a list sent as text is ignored.
+- [ ] **DATA-30** P2 S, to test. Updates run at the interface's priority: a slow box may stop answering the remote meanwhile.
+- [ ] **DATA-31** P2 S/M, reported. Archive addresses: one form only for Xtream accounts, "auto" takes any three-part address for an
+  Xtream one, EDEM links are asked in the Flussonic form (answered with live TV).
+- [ ] **DATA-32** P3 S, reported. A display name shared by several countries goes to any of them; every `episode-num` system is read as an
+  episode number (`crid://…/e12345`).
+- [ ] **DATA-33** P3 S, reported. A Stalker archive given in days is read as hours; 60 s without an answer is short for big panels; an M3U
+  address that stops working has no fallback to the panel's API.
+
+### Sport
+
+- [ ] **SPORT-1** P2 S, checked. Replay words missing (différé, Repetição, Reposição, Delayed, إعادة, ملخص...): replays shown as live.
+- [ ] **SPORT-2** P2 S, checked. `NOT_LIVE` hides real events: "Show Jumping", "Special Stage", "Extra Time", "Ardennes Classics"...
+- [ ] **SPORT-3** P2 S, reported. Followed teams are matched by ESPN's full name only: "PSG", "Man Utd" never count as My teams.
+- [ ] **SPORT-4** P2 S, checked. `data/Leagues.kt:60`: "calcio" alone means Serie A.
+- [ ] **SPORT-5** P2 S, checked. A "Football" category puts the NFL and college football under soccer.
+- [ ] **SPORT-6** P2 S, checked. Sports channels not known as such: deportes, esportes, desporto, الرياضية, MagentaSport, SkySport1...
+- [ ] **SPORT-7** P2 S, reported. ESPN out of reach: every request of the round is tried (about 48 s) instead of stopping at the first failure.
+- [ ] **SPORT-8** P2 M, reported. One followed football club asks every football league (about 50 requests).
+- [ ] **SPORT-9** P3 S, reported. "Lakers @ Celtics" and "Lakers at Celtics" are two cards; women's and U21 games merge with the men's; women's
+  leagues count as showing the men's game; "×", "—" are not matchups; "Channel Islands Derby" is taken for a filler;
+  a "Sports talk" category counts as sport.
 
 ### Security and privacy
 
@@ -301,6 +335,14 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **IMP-24** L. The link's decisions (claims, places, fence) apart from the singleton, tested with several simulated devices:
   standby, cuts, replays, crossed claims.
 - [ ] **IMP-25** S. Orders (take over and its answer) sent by every way at once, as statuses are.
+
+- [ ] **IMP-26** M. Skip the guide's unwanted programmes before the XML parser (up to 5 times faster when few channels are wanted).
+- [ ] **IMP-27** S/M. Sport: a row of the provider's event channels with no guide; `EPISODE` only when the title has a digit; tests of the scores.
+
+## Licence
+
+- [ ] **LIC-1** To decide by the owner. An auditor finds that the sport code (`SportDetect`, `GameMatch`, `Leagues`, `Espn`, `Sports`) shares
+  expressions, structure and comments with Tiviate's, which is GPL-3.0, while Teluma is MIT. Git does not say which came first.
 
 ## Dependencies
 
