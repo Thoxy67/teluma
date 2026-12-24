@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Quando un canale non funziona ancora dopo i tentativi</string>
     <string name="t_tshift">Riavvolgi la TV in diretta</string>
     <string name="t_tshift_sub">Il canale in riproduzione viene conservato su questo dispositivo, fino a questa dimensione, per metterlo in pausa e tornare indietro. Cancellato al cambio di canale. Vale dal prossimo canale.</string>
+    <string name="zap_quick">Cambio canale rapido</string>
+    <string name="zap_quick_sub">I canali partono con mezzo secondo caricato. Se un fornitore poi si blocca, torna al precaricamento completo.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Opzioni di ricerca</string>
     <string name="t_rc_rwff">Usa RW/FF per cercare o mettere in pausa mentre guardi il catch-up</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Lasciare il controllo a %1$s?</string>
     <string name="link_prio_theirs">%1$s ha la priorità: viene chiesto prima</string>
     <string name="link_prio_yield_sub">Priorità inferiore a questo dispositivo: ciò che è in riproduzione qui si ferma solo se lo consenti</string>
+    <string name="remote_touch">Superficie tattile</string>
+    <string name="remote_touch_hint">Scorri per spostarti, tocca per OK</string>
     <!-- updater -->
     <string name="upd_check">Controlla aggiornamenti</string>
     <string name="upd_none">Nessun aggiornamento disponibile</string>

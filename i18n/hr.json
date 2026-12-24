@@ -448,7 +448,7 @@
     "rec_series_on": "Serija će se snimati. Planirana snimanja: %1$d",
     "rec_series_off_q": "Prestati snimati ovu seriju? Njezina planirana snimanja se otkazuju.",
     "rec_watch_file": "Ovaj se kanal snima: prikazuje se iz snimke",
-    "rec_stop":"Zaustavi snimanje",
+    "rec_stop": "Zaustavi snimanje",
     "v_no_recordings": "Nema snimki",
     "v_recordings": "Snimke",
     "v_rec_folder": "Mapa snimki",
@@ -743,7 +743,9 @@
     "t_live_failover": "Isti kanal s drugog popisa za reprodukciju",
     "t_live_failover_sub": "Kad kanal i dalje ne radi nakon ponovnih pokušaja",
     "t_tshift": "Premotavanje TV-a uživo",
-    "t_tshift_sub": "Kanal koji se reproducira čuva se na ovom uređaju, do ove veličine, kako biste ga mogli pauzirati i vratiti unatrag. Briše se pri promjeni kanala. Vrijedi od sljedećeg kanala."
+    "t_tshift_sub": "Kanal koji se reproducira čuva se na ovom uređaju, do ove veličine, kako biste ga mogli pauzirati i vratiti unatrag. Briše se pri promjeni kanala. Vrijedi od sljedećeg kanala.",
+    "zap_quick": "Brza promjena kanala",
+    "zap_quick_sub": "Kanali počinju s pola sekunde učitanog. Pružatelj koji zatim zastane opet dobiva puno predučitavanje."
   },
   "settings.remote": {
     "t_move_options": "Opcije premotavanja",
@@ -904,7 +906,7 @@
     "a_report": "Prijavi problem",
     "a_report_note": "Tekstualna datoteka s onim što je aplikacija nedavno zabilježila. Adrese, korisnička imena, lozinke i nazivi popisa skriveni su. Ništa se ne šalje samo: vi birate kamo datoteka ide.",
     "a_report_failed": "Izvješće nije bilo moguće izraditi",
-    "a_license":"Licenca",
+    "a_license": "Licenca",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s vas poziva na zajedničko gledanje",
     "link_right_ask_yield": "Dopustiti da %1$s preuzme?",
     "link_prio_theirs": "%1$s ima prednost: prvo ga se pita",
-    "link_prio_yield_sub": "Niži prioritet od ovog uređaja: ono što se ovdje reproducira staje samo uz vaše dopuštenje"
+    "link_prio_yield_sub": "Niži prioritet od ovog uređaja: ono što se ovdje reproducira staje samo uz vaše dopuštenje",
+    "remote_touch": "Dodirna površina",
+    "remote_touch_hint": "Povucite za pomicanje, dodirnite za OK"
   },
   "updater": {
     "upd_check": "Provjeri ima li ažuriranja",

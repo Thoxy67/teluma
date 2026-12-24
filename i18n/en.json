@@ -447,7 +447,7 @@
     "rec_series_on": "The series will be recorded. Planned recordings: %1$d",
     "rec_series_off_q": "Stop recording this series? Its planned recordings are cancelled.",
     "rec_watch_file": "This channel is being recorded: it is shown from its recording",
-    "rec_stop":"Stop recording",
+    "rec_stop": "Stop recording",
     "v_no_recordings": "No recordings",
     "v_recordings": "Recordings",
     "v_rec_folder": "Recordings folder",
@@ -741,7 +741,9 @@
     "t_live_failover": "Same channel from another playlist",
     "t_live_failover_sub": "When a channel still fails after the retries",
     "t_tshift": "Rewind live TV",
-    "t_tshift_sub": "The channel playing is kept on this device, up to this size, so that you can pause it and go back. Erased when the channel changes. Applies from the next channel."
+    "t_tshift_sub": "The channel playing is kept on this device, up to this size, so that you can pause it and go back. Erased when the channel changes. Applies from the next channel.",
+    "zap_quick": "Fast channel change",
+    "zap_quick_sub": "Live channels start with half a second loaded. A provider that stalls after that gets the full preload again."
   },
   "settings.remote": {
     "t_move_options": "Seeking options",
@@ -902,7 +904,7 @@
     "a_report": "Report a problem",
     "a_report_note": "A text file with what the app noted lately. Addresses, logins, passwords and playlist names are hidden. Nothing is sent by itself: you choose where the file goes.",
     "a_report_failed": "The report could not be made",
-    "a_license":"License",
+    "a_license": "License",
     "a_author": "Author"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s invites you to a watch party",
     "link_right_ask_yield": "Let %1$s take over?",
     "link_prio_theirs": "%1$s has priority: it is asked first",
-    "link_prio_yield_sub": "Lower priority than this device: what plays here stops only if you allow it"
+    "link_prio_yield_sub": "Lower priority than this device: what plays here stops only if you allow it",
+    "remote_touch": "Touch surface",
+    "remote_touch_hint": "Slide to move, tap for OK"
   },
   "updater": {
     "upd_check": "Check for updates",

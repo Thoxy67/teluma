@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Wenn ein Sender nach den Wiederholungen weiter ausfällt</string>
     <string name="t_tshift">Live-TV zurückspulen</string>
     <string name="t_tshift_sub">Der laufende Sender wird bis zu dieser Größe auf diesem Gerät gespeichert, damit Sie ihn anhalten und zurückspulen können. Wird beim Senderwechsel gelöscht. Gilt ab dem nächsten Sender.</string>
+    <string name="zap_quick">Schnelles Umschalten</string>
+    <string name="zap_quick_sub">Sender starten mit einer halben Sekunde Vorlauf. Stockt ein Anbieter danach, gilt für ihn wieder das volle Vorladen.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Spuloptionen</string>
     <string name="t_rc_rwff">Verwende RW / FF / Pause zum Suchen / Pausieren, während du anschaust</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">%1$s übernehmen lassen?</string>
     <string name="link_prio_theirs">%1$s hat Vorrang: es wird zuerst gefragt</string>
     <string name="link_prio_yield_sub">Niedrigere Priorität als dieses Gerät: Was hier läuft, stoppt nur mit Ihrer Erlaubnis</string>
+    <string name="remote_touch">Touchfläche</string>
+    <string name="remote_touch_hint">Wischen zum Bewegen, tippen für OK</string>
     <!-- updater -->
     <string name="upd_check">Nach Updates suchen</string>
     <string name="upd_none">Kein Update verfügbar</string>

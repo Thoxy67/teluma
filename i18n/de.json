@@ -447,7 +447,7 @@
     "rec_series_on": "Die Serie wird aufgenommen. Geplante Aufnahmen: %1$d",
     "rec_series_off_q": "Diese Serie nicht mehr aufnehmen? Ihre geplanten Aufnahmen werden abgebrochen.",
     "rec_watch_file": "Dieser Sender wird aufgenommen: Er wird aus der Aufnahme gezeigt",
-    "rec_stop":"Aufnahme stoppen",
+    "rec_stop": "Aufnahme stoppen",
     "v_no_recordings": "Keine Aufnahmen",
     "v_recordings": "Aufnahmen",
     "v_rec_folder": "Aufnahmeverzeichnis",
@@ -741,7 +741,9 @@
     "t_live_failover": "Derselbe Sender aus einer anderen Playlist",
     "t_live_failover_sub": "Wenn ein Sender nach den Wiederholungen weiter ausfällt",
     "t_tshift": "Live-TV zurückspulen",
-    "t_tshift_sub": "Der laufende Sender wird bis zu dieser Größe auf diesem Gerät gespeichert, damit Sie ihn anhalten und zurückspulen können. Wird beim Senderwechsel gelöscht. Gilt ab dem nächsten Sender."
+    "t_tshift_sub": "Der laufende Sender wird bis zu dieser Größe auf diesem Gerät gespeichert, damit Sie ihn anhalten und zurückspulen können. Wird beim Senderwechsel gelöscht. Gilt ab dem nächsten Sender.",
+    "zap_quick": "Schnelles Umschalten",
+    "zap_quick_sub": "Sender starten mit einer halben Sekunde Vorlauf. Stockt ein Anbieter danach, gilt für ihn wieder das volle Vorladen."
   },
   "settings.remote": {
     "t_move_options": "Spuloptionen",
@@ -902,7 +904,7 @@
     "a_report": "Problem melden",
     "a_report_note": "Eine Textdatei mit dem, was die App zuletzt festgehalten hat. Adressen, Benutzernamen, Passwörter und Namen der Playlists sind verborgen. Nichts wird von selbst gesendet: Sie entscheiden, wohin die Datei geht.",
     "a_report_failed": "Der Bericht konnte nicht erstellt werden",
-    "a_license":"Lizenz",
+    "a_license": "Lizenz",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s lädt dich zu einer Watch-Party ein",
     "link_right_ask_yield": "%1$s übernehmen lassen?",
     "link_prio_theirs": "%1$s hat Vorrang: es wird zuerst gefragt",
-    "link_prio_yield_sub": "Niedrigere Priorität als dieses Gerät: Was hier läuft, stoppt nur mit Ihrer Erlaubnis"
+    "link_prio_yield_sub": "Niedrigere Priorität als dieses Gerät: Was hier läuft, stoppt nur mit Ihrer Erlaubnis",
+    "remote_touch": "Touchfläche",
+    "remote_touch_hint": "Wischen zum Bewegen, tippen für OK"
   },
   "updater": {
     "upd_check": "Nach Updates suchen",

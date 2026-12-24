@@ -449,7 +449,7 @@
     "rec_series_on": "Serial będzie nagrywany. Zaplanowane nagrania: %1$d",
     "rec_series_off_q": "Przestać nagrywać ten serial? Jego zaplanowane nagrania zostaną anulowane.",
     "rec_watch_file": "Ten kanał jest nagrywany: obraz pochodzi z nagrania",
-    "rec_stop":"Zatrzymaj nagrywanie",
+    "rec_stop": "Zatrzymaj nagrywanie",
     "v_no_recordings": "Brak nagrań",
     "v_recordings": "Nagrania",
     "v_rec_folder": "Folder nagrań",
@@ -745,7 +745,9 @@
     "t_live_failover": "Ten sam kanał z innej playlisty",
     "t_live_failover_sub": "Gdy kanał nadal nie działa po ponownych próbach",
     "t_tshift": "Przewijanie telewizji na żywo",
-    "t_tshift_sub": "Odtwarzany kanał jest przechowywany na tym urządzeniu, do tego rozmiaru, aby można go było wstrzymać i cofnąć. Usuwany przy zmianie kanału. Działa od następnego kanału."
+    "t_tshift_sub": "Odtwarzany kanał jest przechowywany na tym urządzeniu, do tego rozmiaru, aby można go było wstrzymać i cofnąć. Usuwany przy zmianie kanału. Działa od następnego kanału.",
+    "zap_quick": "Szybkie przełączanie kanałów",
+    "zap_quick_sub": "Kanały startują po wczytaniu pół sekundy. Dostawca, który potem się zacina, znów dostaje pełne wstępne ładowanie."
   },
   "settings.remote": {
     "t_move_options": "Opcje przewijania w odtwarzaczu",
@@ -906,7 +908,7 @@
     "a_report": "Zgłoś problem",
     "a_report_note": "Plik tekstowy z tym, co aplikacja ostatnio zanotowała. Adresy, loginy, hasła i nazwy playlist są ukryte. Nic nie jest wysyłane samo: to Ty wybierasz, dokąd trafi plik.",
     "a_report_failed": "Nie udało się utworzyć raportu",
-    "a_license":"Licencja",
+    "a_license": "Licencja",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1389,7 +1391,9 @@
     "link_party_invited": "%1$s zaprasza cię do wspólnego oglądania",
     "link_right_ask_yield": "Pozwolić %1$s przejąć?",
     "link_prio_theirs": "%1$s ma pierwszeństwo: najpierw zostanie zapytane",
-    "link_prio_yield_sub": "Niższy priorytet niż to urządzenie: to, co tu gra, zatrzyma się tylko za Twoją zgodą"
+    "link_prio_yield_sub": "Niższy priorytet niż to urządzenie: to, co tu gra, zatrzyma się tylko za Twoją zgodą",
+    "remote_touch": "Powierzchnia dotykowa",
+    "remote_touch_hint": "Przesuń, aby się poruszać, dotknij, aby wybrać OK"
   },
   "updater": {
     "upd_check": "Sprawdź aktualizacje",

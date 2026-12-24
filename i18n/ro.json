@@ -448,7 +448,7 @@
     "rec_series_on": "Serialul va fi înregistrat. Înregistrări programate: %1$d",
     "rec_series_off_q": "Nu mai înregistrezi acest serial? Înregistrările lui programate se anulează.",
     "rec_watch_file": "Acest canal se înregistrează: este afișat din înregistrare",
-    "rec_stop":"Opreste inregistrarea",
+    "rec_stop": "Opreste inregistrarea",
     "v_no_recordings": "Nicio înregistrare",
     "v_recordings": "Înregistrări",
     "v_rec_folder": "Dosar înregistrări",
@@ -743,7 +743,9 @@
     "t_live_failover": "Același canal din altă listă de redare",
     "t_live_failover_sub": "Când un canal tot nu merge după reîncercări",
     "t_tshift": "Derulare înapoi în direct",
-    "t_tshift_sub": "Canalul redat este păstrat pe acest dispozitiv, până la această dimensiune, ca să îl puteți pune pe pauză și da înapoi. Se șterge la schimbarea canalului. Se aplică de la următorul canal."
+    "t_tshift_sub": "Canalul redat este păstrat pe acest dispozitiv, până la această dimensiune, ca să îl puteți pune pe pauză și da înapoi. Se șterge la schimbarea canalului. Se aplică de la următorul canal.",
+    "zap_quick": "Schimbare rapidă a canalului",
+    "zap_quick_sub": "Canalele pornesc cu o jumătate de secundă încărcată. Un furnizor care se blochează apoi primește din nou preîncărcarea completă."
   },
   "settings.remote": {
     "t_move_options": "Optiuni explorare",
@@ -904,7 +906,7 @@
     "a_report": "Raportează o problemă",
     "a_report_note": "Un fișier text cu ce a notat aplicația în ultima vreme. Adresele, numele de utilizator, parolele și numele listelor sunt ascunse. Nimic nu se trimite singur: tu alegi unde ajunge fișierul.",
     "a_report_failed": "Raportul nu a putut fi creat",
-    "a_license":"Licență",
+    "a_license": "Licență",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s vă invită la o vizionare împreună",
     "link_right_ask_yield": "Lăsați %1$s să preia?",
     "link_prio_theirs": "%1$s are prioritate: este întrebat mai întâi",
-    "link_prio_yield_sub": "Prioritate mai mică decât acest dispozitiv: ce rulează aici se oprește doar cu permisiunea dvs."
+    "link_prio_yield_sub": "Prioritate mai mică decât acest dispozitiv: ce rulează aici se oprește doar cu permisiunea dvs.",
+    "remote_touch": "Suprafață tactilă",
+    "remote_touch_hint": "Glisați pentru deplasare, atingeți pentru OK"
   },
   "updater": {
     "upd_check": "Căutați actualizări",

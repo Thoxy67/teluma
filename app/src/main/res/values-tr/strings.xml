@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Bir kanal yeniden denemelerden sonra da çalışmazsa</string>
     <string name="t_tshift">Canlı TV\'yi geri sar</string>
     <string name="t_tshift_sub">Oynatılan kanal, duraklatıp geri sarabilmeniz için bu boyuta kadar bu cihazda tutulur. Kanal değişince silinir. Bir sonraki kanaldan itibaren geçerlidir.</string>
+    <string name="zap_quick">Hızlı kanal değiştirme</string>
+    <string name="zap_quick_sub">Kanallar yarım saniyelik yüklemeyle başlar. Ardından takılan bir sağlayıcı yeniden tam ön yükleme alır.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Sarma seçenekleri</string>
     <string name="t_rc_rwff">Yakalamayı izlerken sarmak/duraklatmak için RW/FF/Duraklat tuşlarını kullanın</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">%1$s devralsın mı?</string>
     <string name="link_prio_theirs">%1$s önceliğe sahip: önce ona sorulur</string>
     <string name="link_prio_yield_sub">Bu cihazdan düşük öncelik: burada oynatılan yalnızca izin verirseniz durur</string>
+    <string name="remote_touch">Dokunmatik yüzey</string>
+    <string name="remote_touch_hint">Hareket için kaydırın, OK için dokunun</string>
     <!-- updater -->
     <string name="upd_check">Güncellemeleri denetle</string>
     <string name="upd_none">Kullanılabilir güncelleme yok</string>

@@ -447,7 +447,7 @@
     "rec_series_on": "A sorozat rögzítve lesz. Ütemezett felvételek: %1$d",
     "rec_series_off_q": "Leállítja a sorozat rögzítését? Az ütemezett felvételei törlődnek.",
     "rec_watch_file": "Ennek a csatornának a rögzítése folyik: a felvételről látható",
-    "rec_stop":"A rögzítés leállítása",
+    "rec_stop": "A rögzítés leállítása",
     "v_no_recordings": "Nincs rögzített felvétel",
     "v_recordings": "Rögzítések",
     "v_rec_folder": "Felvételek mappája",
@@ -741,7 +741,9 @@
     "t_live_failover": "Ugyanaz a csatorna másik lejátszási listából",
     "t_live_failover_sub": "Ha egy csatorna az újrapróbálások után sem működik",
     "t_tshift": "Élő adás visszatekerése",
-    "t_tshift_sub": "A lejátszott csatornát ez az eszköz legfeljebb ekkora méretben megőrzi, hogy megállíthassa és visszatekerhesse. Csatornaváltáskor törlődik. A következő csatornától érvényes."
+    "t_tshift_sub": "A lejátszott csatornát ez az eszköz legfeljebb ekkora méretben megőrzi, hogy megállíthassa és visszatekerhesse. Csatornaváltáskor törlődik. A következő csatornától érvényes.",
+    "zap_quick": "Gyors csatornaváltás",
+    "zap_quick_sub": "A csatornák fél másodpercnyi betöltött adással indulnak. Ha egy szolgáltató ezután akadozik, újra a teljes előtöltést kapja."
   },
   "settings.remote": {
     "t_move_options": "Keresési opciók",
@@ -902,7 +904,7 @@
     "a_report": "Hiba bejelentése",
     "a_report_note": "Szövegfájl arról, amit az alkalmazás mostanában feljegyzett. A címek, felhasználónevek, jelszavak és a lejátszási listák nevei rejtettek. Semmi sem kerül elküldésre magától: Ön dönti el, hová kerül a fájl.",
     "a_report_failed": "A jelentést nem sikerült elkészíteni",
-    "a_license":"Licenc",
+    "a_license": "Licenc",
     "a_author": "Szerző"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s meghív egy közös nézésre",
     "link_right_ask_yield": "Átveheti %1$s?",
     "link_prio_theirs": "%1$s elsőbbséget élvez: először őt kérdezzük",
-    "link_prio_yield_sub": "Alacsonyabb prioritás, mint ez az eszköz: ami itt megy, csak az engedélyeddel áll le"
+    "link_prio_yield_sub": "Alacsonyabb prioritás, mint ez az eszköz: ami itt megy, csak az engedélyeddel áll le",
+    "remote_touch": "Érintőfelület",
+    "remote_touch_hint": "Húzza a mozgáshoz, koppintson az OK-hoz"
   },
   "updater": {
     "upd_check": "Frissítések keresése",

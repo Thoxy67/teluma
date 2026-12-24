@@ -733,6 +733,8 @@
     <string name="t_live_failover_sub">When a channel still fails after the retries</string>
     <string name="t_tshift">Rewind live TV</string>
     <string name="t_tshift_sub">The channel playing is kept on this device, up to this size, so that you can pause it and go back. Erased when the channel changes. Applies from the next channel.</string>
+    <string name="zap_quick">Fast channel change</string>
+    <string name="zap_quick_sub">Live channels start with half a second loaded. A provider that stalls after that gets the full preload again.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Seeking options</string>
     <string name="t_rc_rwff">Use RW/FF/Pause for seeking/pause while watching catch-up</string>
@@ -1365,6 +1367,8 @@
     <string name="link_right_ask_yield">Let %1$s take over?</string>
     <string name="link_prio_theirs">%1$s has priority: it is asked first</string>
     <string name="link_prio_yield_sub">Lower priority than this device: what plays here stops only if you allow it</string>
+    <string name="remote_touch">Touch surface</string>
+    <string name="remote_touch_hint">Slide to move, tap for OK</string>
     <!-- updater -->
     <string name="upd_check">Check for updates</string>
     <string name="upd_none">No update available</string>

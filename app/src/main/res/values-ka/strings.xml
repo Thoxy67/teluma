@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">როცა არხი განმეორებითი ცდების შემდეგაც არ მუშაობს</string>
     <string name="t_tshift">პირდაპირი ეთერის უკან გადახვევა</string>
     <string name="t_tshift_sub">მიმდინარე არხი ინახება ამ მოწყობილობაზე ამ ზომამდე, რომ შეძლოთ მისი დაპაუზება და უკან გადახვევა. იშლება არხის შეცვლისას. მოქმედებს შემდეგი არხიდან.</string>
+    <string name="zap_quick">არხების სწრაფი გადართვა</string>
+    <string name="zap_quick_sub">არხები იწყება ნახევარი წამის ჩატვირთვით. პროვაიდერი, რომელიც შემდეგ ჩერდება, კვლავ სრულ წინასწარ ჩატვირთვას იღებს.</string>
     <!-- settings.remote -->
     <string name="t_move_options">გადახვევის პარამეტრები</string>
     <string name="t_rc_rwff">RW/FF/პაუზა ღილაკების გამოყენება გადახვევისთვის/პაუზისთვის არქივის ყურებისას</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">მისცეთ %1$s-ს მართვის უფლება?</string>
     <string name="link_prio_theirs">%1$s-ს აქვს პრიორიტეტი: ჯერ მას ეკითხებიან</string>
     <string name="link_prio_yield_sub">ამ მოწყობილობაზე დაბალი პრიორიტეტი: აქ დაკვრა შეჩერდება მხოლოდ თქვენი ნებართვით</string>
+    <string name="remote_touch">სენსორული ზედაპირი</string>
+    <string name="remote_touch_hint">გადაუსვით გადასაადგილებლად, შეეხეთ OK-სთვის</string>
     <!-- updater -->
     <string name="upd_check">განახლებების შემოწმება</string>
     <string name="upd_none">განახლება არ არის ხელმისაწვდომი</string>

@@ -726,6 +726,8 @@
     <string name="t_live_failover_sub">频道重试后仍无法播放时</string>
     <string name="t_tshift">回看直播电视</string>
     <string name="t_tshift_sub">正在播放的频道会保存在此设备上（不超过此大小），以便暂停和回看。切换频道时删除。从下一个频道开始生效。</string>
+    <string name="zap_quick">快速换台</string>
+    <string name="zap_quick_sub">频道加载半秒后即开始播放。若某服务商随后卡顿，将恢复完整预加载。</string>
     <!-- settings.remote -->
     <string name="t_move_options">时移选项</string>
     <string name="t_rc_rwff">回放时按快退/快进(暂停)键定位时移(暂停)</string>
@@ -1357,6 +1359,8 @@
     <string name="link_right_ask_yield">让 %1$s 接管吗？</string>
     <string name="link_prio_theirs">%1$s 优先：将先征求其同意</string>
     <string name="link_prio_yield_sub">优先级低于本设备：只有在你允许时，这里正在播放的内容才会停止</string>
+    <string name="remote_touch">触控板</string>
+    <string name="remote_touch_hint">滑动移动，轻点确定</string>
     <!-- updater -->
     <string name="upd_check">检查更新</string>
     <string name="upd_none">暂无可用更新</string>

@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Når en kanal stadig fejler efter de nye forsøg</string>
     <string name="t_tshift">Spol tilbage i live-tv</string>
     <string name="t_tshift_sub">Kanalen, der afspilles, gemmes på denne enhed op til denne størrelse, så du kan sætte den på pause og spole tilbage. Slettes ved kanalskift. Gælder fra næste kanal.</string>
+    <string name="zap_quick">Hurtigt kanalskift</string>
+    <string name="zap_quick_sub">Kanaler starter med et halvt sekund indlæst. En udbyder, der går i stå derefter, får den fulde forindlæsning igen.</string>
     <!-- settings.remote -->
     <string name="t_move_options">søge indstillinger</string>
     <string name="t_rc_rwff">Brug RW/FF/Pause for at søge/pause når der ses indhentning (catch-up)</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">Lad %1$s overtage?</string>
     <string name="link_prio_theirs">%1$s har forrang: den bliver spurgt først</string>
     <string name="link_prio_yield_sub">Lavere prioritet end denne enhed: det, der afspilles her, stopper kun, hvis du tillader det</string>
+    <string name="remote_touch">Berøringsflade</string>
+    <string name="remote_touch_hint">Stryg for at flytte, tryk for OK</string>
     <!-- updater -->
     <string name="upd_check">Søg efter opdateringer</string>
     <string name="upd_none">Ingen opdatering tilgængelig</string>

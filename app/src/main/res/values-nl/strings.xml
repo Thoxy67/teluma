@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Als een zender na de nieuwe pogingen nog steeds faalt</string>
     <string name="t_tshift">Live-tv terugspoelen</string>
     <string name="t_tshift_sub">De zender die speelt wordt op dit apparaat bewaard, tot deze grootte, zodat je kunt pauzeren en terugspoelen. Gewist bij het wisselen van zender. Geldt vanaf de volgende zender.</string>
+    <string name="zap_quick">Snel zappen</string>
+    <string name="zap_quick_sub">Zenders starten met een halve seconde geladen. Hapert een aanbieder daarna, dan krijgt die weer de volledige voorlaadtijd.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Spoel opties</string>
     <string name="t_rc_rwff">Gebruik RW/FF/Pause om te zoeken/pauzeren terwijl U de catchup functie gebruikt</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">%1$s laten overnemen?</string>
     <string name="link_prio_theirs">%1$s heeft voorrang: dat wordt eerst gevraagd</string>
     <string name="link_prio_yield_sub">Lagere prioriteit dan dit apparaat: wat hier speelt stopt alleen als je het toestaat</string>
+    <string name="remote_touch">Aanraakvlak</string>
+    <string name="remote_touch_hint">Veeg om te bewegen, tik voor OK</string>
     <!-- updater -->
     <string name="upd_check">Controleren op updates</string>
     <string name="upd_none">Geen update beschikbaar</string>

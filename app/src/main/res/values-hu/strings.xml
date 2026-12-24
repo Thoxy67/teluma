@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Ha egy csatorna az újrapróbálások után sem működik</string>
     <string name="t_tshift">Élő adás visszatekerése</string>
     <string name="t_tshift_sub">A lejátszott csatornát ez az eszköz legfeljebb ekkora méretben megőrzi, hogy megállíthassa és visszatekerhesse. Csatornaváltáskor törlődik. A következő csatornától érvényes.</string>
+    <string name="zap_quick">Gyors csatornaváltás</string>
+    <string name="zap_quick_sub">A csatornák fél másodpercnyi betöltött adással indulnak. Ha egy szolgáltató ezután akadozik, újra a teljes előtöltést kapja.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Keresési opciók</string>
     <string name="t_rc_rwff">Az RW/FF/Szünet használata a visszajátszás közben történő kereséshez/szüneteltetéshez</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">Átveheti %1$s?</string>
     <string name="link_prio_theirs">%1$s elsőbbséget élvez: először őt kérdezzük</string>
     <string name="link_prio_yield_sub">Alacsonyabb prioritás, mint ez az eszköz: ami itt megy, csak az engedélyeddel áll le</string>
+    <string name="remote_touch">Érintőfelület</string>
+    <string name="remote_touch_hint">Húzza a mozgáshoz, koppintson az OK-hoz</string>
     <!-- updater -->
     <string name="upd_check">Frissítések keresése</string>
     <string name="upd_none">Nincs elérhető frissítés</string>

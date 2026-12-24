@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Ja kanāls joprojām nedarbojas pēc atkārtotiem mēģinājumiem</string>
     <string name="t_tshift">Tiešraides TV attīšana atpakaļ</string>
     <string name="t_tshift_sub">Atskaņotais kanāls tiek glabāts šajā ierīcē līdz šim izmēram, lai to varētu apturēt un attīt atpakaļ. Tiek dzēsts, mainot kanālu. Attiecas no nākamā kanāla.</string>
+    <string name="zap_quick">Ātra kanālu pārslēgšana</string>
+    <string name="zap_quick_sub">Kanāli sākas ar pussekundi ielādētu. Pakalpojums, kas pēc tam apstājas, atkal saņem pilnu priekšielādi.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Pārtīšanas iespējas</string>
     <string name="t_rc_rwff">Izmantojiet RW/FF/Pauze, lai pārtītu/pauzētu arhīvos</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Ļaut %1$s pārņemt?</string>
     <string name="link_prio_theirs">%1$s ir prioritāte: vispirms jautā tai</string>
     <string name="link_prio_yield_sub">Zemāka prioritāte nekā šai ierīcei: tas, kas šeit atskaņojas, apstāsies tikai ar jūsu atļauju</string>
+    <string name="remote_touch">Skārienvirsma</string>
+    <string name="remote_touch_hint">Velciet, lai pārvietotos, pieskarieties, lai izvēlētos OK</string>
     <!-- updater -->
     <string name="upd_check">Pārbaudīt atjauninājumus</string>
     <string name="upd_none">Nav pieejamu atjauninājumu</string>

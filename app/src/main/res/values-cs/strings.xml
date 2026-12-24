@@ -732,6 +732,8 @@
     <string name="t_live_failover_sub">Když kanál nefunguje ani po opakovaných pokusech</string>
     <string name="t_tshift">Přetáčení živého vysílání</string>
     <string name="t_tshift_sub">Přehrávaný kanál se ukládá v tomto zařízení až do této velikosti, abyste ho mohli pozastavit a vrátit se zpět. Při změně kanálu se smaže. Platí od dalšího kanálu.</string>
+    <string name="zap_quick">Rychlé přepínání kanálů</string>
+    <string name="zap_quick_sub">Kanály začínají s načtenou půlsekundou. Poskytovatel, který se poté zasekne, dostane opět plné přednačtení.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Možnosti vyhledávání</string>
     <string name="t_rc_rwff">Použijte RW/FF/Pauza pro vyhledávání/pauzu při sledování catch-upu</string>
@@ -1366,6 +1368,8 @@
     <string name="link_right_ask_yield">Nechat %1$s převzít?</string>
     <string name="link_prio_theirs">%1$s má přednost: nejdřív se zeptá</string>
     <string name="link_prio_yield_sub">Nižší priorita než toto zařízení: co zde hraje, se zastaví jen s vaším svolením</string>
+    <string name="remote_touch">Dotyková plocha</string>
+    <string name="remote_touch_hint">Posouvejte přejetím, OK klepnutím</string>
     <!-- updater -->
     <string name="upd_check">Zkontrolovat aktualizace</string>
     <string name="upd_none">Není k dispozici žádná aktualizace</string>

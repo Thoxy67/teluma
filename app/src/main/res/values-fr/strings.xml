@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Quand une chaîne échoue encore après les nouvelles tentatives</string>
     <string name="t_tshift">Revenir en arrière dans le direct</string>
     <string name="t_tshift_sub">La chaîne en cours est gardée sur cet appareil, jusqu\'à cette taille, pour la mettre en pause et revenir en arrière. Effacée au changement de chaîne. S\'applique dès la prochaine chaîne.</string>
+    <string name="zap_quick">Zapping rapide</string>
+    <string name="zap_quick_sub">Les chaînes démarrent avec une demi-seconde préchargée. Un fournisseur qui coupe ensuite retrouve le préchargement complet.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Options de déplacement</string>
     <string name="t_rc_rwff">Utiliser RW/FF/Pause pour se déplacer/mettre en pause pendant la lecture d\'un Replay</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Laisser %1$s prendre la main ?</string>
     <string name="link_prio_theirs">%1$s est prioritaire : on lui demande d\'abord</string>
     <string name="link_prio_yield_sub">Moins prioritaire que cet appareil : ce qui joue ici ne s\'arrête que si vous l\'autorisez</string>
+    <string name="remote_touch">Surface tactile</string>
+    <string name="remote_touch_hint">Glissez pour vous déplacer, touchez pour OK</string>
     <!-- updater -->
     <string name="upd_check">Rechercher des mises à jour</string>
     <string name="upd_none">Aucune mise à jour disponible</string>

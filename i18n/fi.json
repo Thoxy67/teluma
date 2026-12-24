@@ -447,7 +447,7 @@
     "rec_series_on": "Sarja tallennetaan. Ajastettuja tallennuksia: %1$d",
     "rec_series_off_q": "Lopetetaanko tämän sarjan tallennus? Sen ajastetut tallennukset perutaan.",
     "rec_watch_file": "Tätä kanavaa tallennetaan: se näytetään tallenteesta",
-    "rec_stop":"Pysäytä tallennus",
+    "rec_stop": "Pysäytä tallennus",
     "v_no_recordings": "Ei tallennuksia",
     "v_recordings": "Tallennukset",
     "v_rec_folder": "Tallennuskansio",
@@ -741,7 +741,9 @@
     "t_live_failover": "Sama kanava toisesta soittolistasta",
     "t_live_failover_sub": "Kun kanava ei toimi uusintayritystenkään jälkeen",
     "t_tshift": "Kelaa suoraa TV-lähetystä taaksepäin",
-    "t_tshift_sub": "Toistettava kanava tallennetaan tälle laitteelle enintään tämän kokoisena, jotta voit keskeyttää ja kelata taaksepäin. Poistetaan, kun kanava vaihtuu. Voimassa seuraavasta kanavasta alkaen."
+    "t_tshift_sub": "Toistettava kanava tallennetaan tälle laitteelle enintään tämän kokoisena, jotta voit keskeyttää ja kelata taaksepäin. Poistetaan, kun kanava vaihtuu. Voimassa seuraavasta kanavasta alkaen.",
+    "zap_quick": "Nopea kanavanvaihto",
+    "zap_quick_sub": "Kanavat alkavat, kun puoli sekuntia on ladattu. Jos palvelu sen jälkeen pätkii, se saa taas täyden esilatauksen."
   },
   "settings.remote": {
     "t_move_options": "Hakuasetukset",
@@ -902,7 +904,7 @@
     "a_report": "Ilmoita ongelmasta",
     "a_report_note": "Tekstitiedosto siitä, mitä sovellus on viime aikoina kirjannut. Osoitteet, käyttäjätunnukset, salasanat ja soittolistojen nimet on piilotettu. Mitään ei lähetetä itsestään: sinä valitset, minne tiedosto menee.",
     "a_report_failed": "Raporttia ei voitu luoda",
-    "a_license":"Lisenssi",
+    "a_license": "Lisenssi",
     "a_author": "Tekijä"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s kutsuu sinut yhteiskatseluun",
     "link_right_ask_yield": "Annetaanko %1$s ottaa ohjauksen?",
     "link_prio_theirs": "%1$s on etusijalla: siltä kysytään ensin",
-    "link_prio_yield_sub": "Alempi prioriteetti kuin tällä laitteella: täällä toistuva pysähtyy vain luvallasi"
+    "link_prio_yield_sub": "Alempi prioriteetti kuin tällä laitteella: täällä toistuva pysähtyy vain luvallasi",
+    "remote_touch": "Kosketuspinta",
+    "remote_touch_hint": "Liikuta pyyhkäisemällä, OK napauttamalla"
   },
   "updater": {
     "upd_check": "Tarkista päivitykset",

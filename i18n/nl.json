@@ -447,7 +447,7 @@
     "rec_series_on": "De serie wordt opgenomen. Geplande opnames: %1$d",
     "rec_series_off_q": "Deze serie niet meer opnemen? De geplande opnames worden geannuleerd.",
     "rec_watch_file": "Dit kanaal wordt opgenomen: het wordt vanuit de opname getoond",
-    "rec_stop":"Stop opnames",
+    "rec_stop": "Stop opnames",
     "v_no_recordings": "Geen opnames",
     "v_recordings": "Opnames",
     "v_rec_folder": "Opnames folder",
@@ -741,7 +741,9 @@
     "t_live_failover": "Dezelfde zender uit een andere afspeellijst",
     "t_live_failover_sub": "Als een zender na de nieuwe pogingen nog steeds faalt",
     "t_tshift": "Live-tv terugspoelen",
-    "t_tshift_sub": "De zender die speelt wordt op dit apparaat bewaard, tot deze grootte, zodat je kunt pauzeren en terugspoelen. Gewist bij het wisselen van zender. Geldt vanaf de volgende zender."
+    "t_tshift_sub": "De zender die speelt wordt op dit apparaat bewaard, tot deze grootte, zodat je kunt pauzeren en terugspoelen. Gewist bij het wisselen van zender. Geldt vanaf de volgende zender.",
+    "zap_quick": "Snel zappen",
+    "zap_quick_sub": "Zenders starten met een halve seconde geladen. Hapert een aanbieder daarna, dan krijgt die weer de volledige voorlaadtijd."
   },
   "settings.remote": {
     "t_move_options": "Spoel opties",
@@ -902,7 +904,7 @@
     "a_report": "Een probleem melden",
     "a_report_note": "Een tekstbestand met wat de app onlangs heeft genoteerd. Adressen, gebruikersnamen, wachtwoorden en namen van afspeellijsten zijn verborgen. Er wordt niets vanzelf verzonden: u kiest waar het bestand heen gaat.",
     "a_report_failed": "Het rapport kon niet worden gemaakt",
-    "a_license":"Licentie",
+    "a_license": "Licentie",
     "a_author": "Auteur"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s nodigt je uit voor een watch party",
     "link_right_ask_yield": "%1$s laten overnemen?",
     "link_prio_theirs": "%1$s heeft voorrang: dat wordt eerst gevraagd",
-    "link_prio_yield_sub": "Lagere prioriteit dan dit apparaat: wat hier speelt stopt alleen als je het toestaat"
+    "link_prio_yield_sub": "Lagere prioriteit dan dit apparaat: wat hier speelt stopt alleen als je het toestaat",
+    "remote_touch": "Aanraakvlak",
+    "remote_touch_hint": "Veeg om te bewegen, tik voor OK"
   },
   "updater": {
     "upd_check": "Controleren op updates",

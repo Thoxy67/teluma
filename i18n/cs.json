@@ -449,7 +449,7 @@
     "rec_series_on": "Seriál se bude nahrávat. Naplánovaná nahrávání: %1$d",
     "rec_series_off_q": "Přestat nahrávat tento seriál? Jeho naplánovaná nahrávání se zruší.",
     "rec_watch_file": "Tento kanál se nahrává: zobrazuje se z nahrávky",
-    "rec_stop":"Zastavit nahrávání",
+    "rec_stop": "Zastavit nahrávání",
     "v_no_recordings": "Žádné nahrávky",
     "v_recordings": "Nahrávky",
     "v_rec_folder": "Složka nahrávek",
@@ -745,7 +745,9 @@
     "t_live_failover": "Stejný kanál z jiného playlistu",
     "t_live_failover_sub": "Když kanál nefunguje ani po opakovaných pokusech",
     "t_tshift": "Přetáčení živého vysílání",
-    "t_tshift_sub": "Přehrávaný kanál se ukládá v tomto zařízení až do této velikosti, abyste ho mohli pozastavit a vrátit se zpět. Při změně kanálu se smaže. Platí od dalšího kanálu."
+    "t_tshift_sub": "Přehrávaný kanál se ukládá v tomto zařízení až do této velikosti, abyste ho mohli pozastavit a vrátit se zpět. Při změně kanálu se smaže. Platí od dalšího kanálu.",
+    "zap_quick": "Rychlé přepínání kanálů",
+    "zap_quick_sub": "Kanály začínají s načtenou půlsekundou. Poskytovatel, který se poté zasekne, dostane opět plné přednačtení."
   },
   "settings.remote": {
     "t_move_options": "Možnosti vyhledávání",
@@ -906,7 +908,7 @@
     "a_report": "Nahlásit problém",
     "a_report_note": "Textový soubor s tím, co si aplikace v poslední době zaznamenala. Adresy, přihlašovací jména, hesla a názvy playlistů jsou skryté. Nic se neodesílá samo: sami zvolíte, kam soubor půjde.",
     "a_report_failed": "Hlášení se nepodařilo vytvořit",
-    "a_license":"Licence",
+    "a_license": "Licence",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1389,7 +1391,9 @@
     "link_party_invited": "%1$s vás zve ke společnému sledování",
     "link_right_ask_yield": "Nechat %1$s převzít?",
     "link_prio_theirs": "%1$s má přednost: nejdřív se zeptá",
-    "link_prio_yield_sub": "Nižší priorita než toto zařízení: co zde hraje, se zastaví jen s vaším svolením"
+    "link_prio_yield_sub": "Nižší priorita než toto zařízení: co zde hraje, se zastaví jen s vaším svolením",
+    "remote_touch": "Dotyková plocha",
+    "remote_touch_hint": "Posouvejte přejetím, OK klepnutím"
   },
   "updater": {
     "upd_check": "Zkontrolovat aktualizace",

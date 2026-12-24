@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">När en kanal fortfarande inte fungerar efter de nya försöken</string>
     <string name="t_tshift">Spola tillbaka direktsänd tv</string>
     <string name="t_tshift_sub">Kanalen som spelas sparas på den här enheten, upp till den här storleken, så att du kan pausa och spola tillbaka. Raderas vid kanalbyte. Gäller från nästa kanal.</string>
+    <string name="zap_quick">Snabbt kanalbyte</string>
+    <string name="zap_quick_sub">Kanaler startar med en halv sekund inläst. En leverantör som hackar därefter får full förladdning igen.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Sökningsalternativ</string>
     <string name="t_rc_rwff">Använd RW/FF för söka/pausa när ser på catch-up</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">Låta %1$s ta över?</string>
     <string name="link_prio_theirs">%1$s har företräde: den tillfrågas först</string>
     <string name="link_prio_yield_sub">Lägre prioritet än den här enheten: det som spelas här stoppas bara om du tillåter det</string>
+    <string name="remote_touch">Pekyta</string>
+    <string name="remote_touch_hint">Svep för att flytta, tryck för OK</string>
     <!-- updater -->
     <string name="upd_check">Sök efter uppdateringar</string>
     <string name="upd_none">Ingen uppdatering tillgänglig</string>

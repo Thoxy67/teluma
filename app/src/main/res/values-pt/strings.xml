@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Quando um canal continua a falhar após as novas tentativas</string>
     <string name="t_tshift">Recuar na TV em direto</string>
     <string name="t_tshift_sub">O canal em reprodução é guardado neste dispositivo, até este tamanho, para o poder pausar e recuar. Apagado ao mudar de canal. Aplica-se a partir do próximo canal.</string>
+    <string name="zap_quick">Mudança de canal rápida</string>
+    <string name="zap_quick_sub">Os canais começam com meio segundo carregado. Se um fornecedor parar a seguir, volta ao pré-carregamento completo.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Opções de navegação</string>
     <string name="t_rc_rwff">Usar RW/FF/Pausa para navegar/pausar durante o replay</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Deixar %1$s assumir?</string>
     <string name="link_prio_theirs">%1$s tem prioridade: é perguntado primeiro</string>
     <string name="link_prio_yield_sub">Prioridade inferior a este dispositivo: o que está a tocar aqui só para se o permitir</string>
+    <string name="remote_touch">Superfície tátil</string>
+    <string name="remote_touch_hint">Deslize para mover, toque para OK</string>
     <!-- updater -->
     <string name="upd_check">Procurar atualizações</string>
     <string name="upd_none">Nenhuma atualização disponível</string>

@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Када канал и даље не ради након поновних покушаја</string>
     <string name="t_tshift">Премотавање ТВ-а уживо</string>
     <string name="t_tshift_sub">Канал који се репродукује чува се на овом уређају, до ове величине, да бисте могли да га паузирате и вратите уназад. Брише се при промени канала. Важи од следећег канала.</string>
+    <string name="zap_quick">Брза промена канала</string>
+    <string name="zap_quick_sub">Канали почињу са пола секунде учитаног. Провајдер који затим застане поново добија пуно предучитавање.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Опције премотавања</string>
     <string name="t_rc_rwff">Користи RW/FF/Пауза за премотавање/паузирање при гледању catch-up-а</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Дозволити да %1$s преузме?</string>
     <string name="link_prio_theirs">%1$s има предност: прво се пита</string>
     <string name="link_prio_yield_sub">Нижи приоритет од овог уређаја: оно што се овде пушта зауставља се само уз вашу дозволу</string>
+    <string name="remote_touch">Површина на додир</string>
+    <string name="remote_touch_hint">Превуците за померање, додирните за OK</string>
     <!-- updater -->
     <string name="upd_check">Провери има ли ажурирања</string>
     <string name="upd_none">Нема доступних ажурирања</string>

@@ -736,6 +736,8 @@
     <string name="t_live_failover_sub">عندما تظل القناة تفشل بعد إعادة المحاولات</string>
     <string name="t_tshift">إرجاع البث المباشر</string>
     <string name="t_tshift_sub">تُحفظ القناة المعروضة على هذا الجهاز حتى هذا الحجم لتتمكن من إيقافها مؤقتًا والرجوع فيها. تُمحى عند تغيير القناة. يسري ذلك بدءًا من القناة التالية.</string>
+    <string name="zap_quick">تبديل سريع للقنوات</string>
+    <string name="zap_quick_sub">تبدأ القنوات بعد تحميل نصف ثانية. وإذا توقف مزود بعد ذلك يعود له التحميل المسبق الكامل.</string>
     <!-- settings.remote -->
     <string name="t_move_options">خيارات البحث</string>
     <string name="t_rc_rwff">استخدم أزرار الترجيع / التقديم / الإيقاف المؤقت للبحث / التوقف أثناء مشاهدة البرامج المسجلة</string>
@@ -1372,6 +1374,8 @@
     <string name="link_right_ask_yield">هل تسمح لـ %1$s بتولي التشغيل؟</string>
     <string name="link_prio_theirs">%1$s له الأولوية: يُسأل أولاً</string>
     <string name="link_prio_yield_sub">أولوية أقل من هذا الجهاز: ما يُشغَّل هنا لا يتوقف إلا بإذنك</string>
+    <string name="remote_touch">سطح لمس</string>
+    <string name="remote_touch_hint">اسحب للتنقل، والمس للضغط على OK</string>
     <!-- updater -->
     <string name="upd_check">التحقق من وجود تحديثات</string>
     <string name="upd_none">لا يوجد تحديث متاح</string>

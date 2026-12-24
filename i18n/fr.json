@@ -448,7 +448,7 @@
     "rec_series_on": "La série sera enregistrée. Enregistrements prévus : %1$d",
     "rec_series_off_q": "Ne plus enregistrer cette série ? Ses enregistrements prévus sont annulés.",
     "rec_watch_file": "Cette chaîne est en cours d'enregistrement : elle est affichée depuis son enregistrement",
-    "rec_stop":"Arrêter l'enregistrement",
+    "rec_stop": "Arrêter l'enregistrement",
     "v_no_recordings": "Aucun enregistrements",
     "v_recordings": "Enregistrements",
     "v_rec_folder": "Dossier des enregistrements",
@@ -743,7 +743,9 @@
     "t_live_failover": "Même chaîne d'une autre liste de lecture",
     "t_live_failover_sub": "Quand une chaîne échoue encore après les nouvelles tentatives",
     "t_tshift": "Revenir en arrière dans le direct",
-    "t_tshift_sub": "La chaîne en cours est gardée sur cet appareil, jusqu'à cette taille, pour la mettre en pause et revenir en arrière. Effacée au changement de chaîne. S'applique dès la prochaine chaîne."
+    "t_tshift_sub": "La chaîne en cours est gardée sur cet appareil, jusqu'à cette taille, pour la mettre en pause et revenir en arrière. Effacée au changement de chaîne. S'applique dès la prochaine chaîne.",
+    "zap_quick": "Zapping rapide",
+    "zap_quick_sub": "Les chaînes démarrent avec une demi-seconde préchargée. Un fournisseur qui coupe ensuite retrouve le préchargement complet."
   },
   "settings.remote": {
     "t_move_options": "Options de déplacement",
@@ -904,7 +906,7 @@
     "a_report": "Signaler un problème",
     "a_report_note": "Un fichier texte avec ce que l'application a noté récemment. Les adresses, les identifiants, les mots de passe et les noms des playlists sont masqués. Rien n'est envoyé tout seul : vous choisissez où va le fichier.",
     "a_report_failed": "Le rapport n'a pas pu être créé",
-    "a_license":"Licence",
+    "a_license": "Licence",
     "a_author": "Auteur"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s vous invite à une watch party",
     "link_right_ask_yield": "Laisser %1$s prendre la main ?",
     "link_prio_theirs": "%1$s est prioritaire : on lui demande d'abord",
-    "link_prio_yield_sub": "Moins prioritaire que cet appareil : ce qui joue ici ne s'arrête que si vous l'autorisez"
+    "link_prio_yield_sub": "Moins prioritaire que cet appareil : ce qui joue ici ne s'arrête que si vous l'autorisez",
+    "remote_touch": "Surface tactile",
+    "remote_touch_hint": "Glissez pour vous déplacer, touchez pour OK"
   },
   "updater": {
     "upd_check": "Rechercher des mises à jour",

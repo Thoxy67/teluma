@@ -448,7 +448,7 @@
     "rec_series_on": "A série será gravada. Gravações agendadas: %1$d",
     "rec_series_off_q": "Parar de gravar esta série? As gravações agendadas dela serão canceladas.",
     "rec_watch_file": "Este canal está sendo gravado: ele é exibido a partir da gravação",
-    "rec_stop":"Encerrar gravação",
+    "rec_stop": "Encerrar gravação",
     "v_no_recordings": "Sem gravações",
     "v_recordings": "Gravações",
     "v_rec_folder": "Pasta de gravações",
@@ -743,7 +743,9 @@
     "t_live_failover": "O mesmo canal de outra playlist",
     "t_live_failover_sub": "Quando um canal continua falhando após as novas tentativas",
     "t_tshift": "Voltar na TV ao vivo",
-    "t_tshift_sub": "O canal em reprodução é guardado neste dispositivo, até este tamanho, para você pausar e voltar. Apagado ao trocar de canal. Vale a partir do próximo canal."
+    "t_tshift_sub": "O canal em reprodução é guardado neste dispositivo, até este tamanho, para você pausar e voltar. Apagado ao trocar de canal. Vale a partir do próximo canal.",
+    "zap_quick": "Troca de canal rápida",
+    "zap_quick_sub": "Os canais começam com meio segundo carregado. Se um provedor travar em seguida, volta ao pré-carregamento completo."
   },
   "settings.remote": {
     "t_move_options": "Opções de busca",
@@ -904,7 +906,7 @@
     "a_report": "Relatar um problema",
     "a_report_note": "Um arquivo de texto com o que o aplicativo anotou recentemente. Endereços, usuários, senhas e nomes das listas ficam ocultos. Nada é enviado sozinho: você escolhe para onde o arquivo vai.",
     "a_report_failed": "Não foi possível criar o relatório",
-    "a_license":"Licença",
+    "a_license": "Licença",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s convida você para uma watch party",
     "link_right_ask_yield": "Deixar %1$s assumir?",
     "link_prio_theirs": "%1$s tem prioridade: ele é consultado primeiro",
-    "link_prio_yield_sub": "Prioridade menor que este dispositivo: o que toca aqui só para se você permitir"
+    "link_prio_yield_sub": "Prioridade menor que este dispositivo: o que toca aqui só para se você permitir",
+    "remote_touch": "Superfície de toque",
+    "remote_touch_hint": "Deslize para mover, toque para OK"
   },
   "updater": {
     "upd_check": "Verificar atualizações",

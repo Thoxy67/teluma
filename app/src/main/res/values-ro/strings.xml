@@ -730,6 +730,8 @@
     <string name="t_live_failover_sub">Când un canal tot nu merge după reîncercări</string>
     <string name="t_tshift">Derulare înapoi în direct</string>
     <string name="t_tshift_sub">Canalul redat este păstrat pe acest dispozitiv, până la această dimensiune, ca să îl puteți pune pe pauză și da înapoi. Se șterge la schimbarea canalului. Se aplică de la următorul canal.</string>
+    <string name="zap_quick">Schimbare rapidă a canalului</string>
+    <string name="zap_quick_sub">Canalele pornesc cu o jumătate de secundă încărcată. Un furnizor care se blochează apoi primește din nou preîncărcarea completă.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Optiuni explorare</string>
     <string name="t_rc_rwff">Utilizați RW/FF/Pauză pentru seeking/pauză în timpul vizionării catch-up</string>
@@ -1363,6 +1365,8 @@
     <string name="link_right_ask_yield">Lăsați %1$s să preia?</string>
     <string name="link_prio_theirs">%1$s are prioritate: este întrebat mai întâi</string>
     <string name="link_prio_yield_sub">Prioritate mai mică decât acest dispozitiv: ce rulează aici se oprește doar cu permisiunea dvs.</string>
+    <string name="remote_touch">Suprafață tactilă</string>
+    <string name="remote_touch_hint">Glisați pentru deplasare, atingeți pentru OK</string>
     <!-- updater -->
     <string name="upd_check">Căutați actualizări</string>
     <string name="upd_none">Nicio actualizare disponibilă</string>

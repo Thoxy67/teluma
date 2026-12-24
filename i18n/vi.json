@@ -446,7 +446,7 @@
     "rec_series_on": "Loạt phim sẽ được ghi. Số bản ghi đã lên lịch: %1$d",
     "rec_series_off_q": "Ngừng ghi loạt phim này? Các bản ghi đã lên lịch của nó sẽ bị hủy.",
     "rec_watch_file": "Kênh này đang được ghi: hình được phát từ bản ghi",
-    "rec_stop":"Dừng ghi",
+    "rec_stop": "Dừng ghi",
     "v_no_recordings": "Không có bản ghi",
     "v_recordings": "Bản ghi",
     "v_rec_folder": "Thư mục ghi lại",
@@ -739,7 +739,9 @@
     "t_live_failover": "Cùng kênh từ danh sách phát khác",
     "t_live_failover_sub": "Khi một kênh vẫn lỗi sau các lần thử lại",
     "t_tshift": "Tua lại TV trực tiếp",
-    "t_tshift_sub": "Kênh đang phát được giữ trên thiết bị này, tối đa dung lượng này, để bạn có thể tạm dừng và tua lại. Bị xóa khi đổi kênh. Áp dụng từ kênh tiếp theo."
+    "t_tshift_sub": "Kênh đang phát được giữ trên thiết bị này, tối đa dung lượng này, để bạn có thể tạm dừng và tua lại. Bị xóa khi đổi kênh. Áp dụng từ kênh tiếp theo.",
+    "zap_quick": "Chuyển kênh nhanh",
+    "zap_quick_sub": "Kênh bắt đầu khi đã tải nửa giây. Nhà cung cấp bị khựng sau đó sẽ được tải trước đầy đủ trở lại."
   },
   "settings.remote": {
     "t_move_options": "Tuỳ chọn tua",
@@ -900,7 +902,7 @@
     "a_report": "Báo cáo sự cố",
     "a_report_note": "Một tệp văn bản ghi lại những gì ứng dụng đã ghi nhận gần đây. Địa chỉ, tên đăng nhập, mật khẩu và tên danh sách phát đều được ẩn. Không có gì tự động gửi đi: bạn chọn nơi gửi tệp.",
     "a_report_failed": "Không thể tạo báo cáo",
-    "a_license":"Giấy phép",
+    "a_license": "Giấy phép",
     "a_author": "Tác giả"
   },
   "wizard": {
@@ -1380,7 +1382,9 @@
     "link_party_invited": "%1$s mời bạn xem cùng nhau",
     "link_right_ask_yield": "Cho %1$s tiếp quản?",
     "link_prio_theirs": "%1$s được ưu tiên: sẽ hỏi thiết bị đó trước",
-    "link_prio_yield_sub": "Ưu tiên thấp hơn thiết bị này: nội dung đang phát ở đây chỉ dừng khi bạn cho phép"
+    "link_prio_yield_sub": "Ưu tiên thấp hơn thiết bị này: nội dung đang phát ở đây chỉ dừng khi bạn cho phép",
+    "remote_touch": "Bề mặt cảm ứng",
+    "remote_touch_hint": "Vuốt để di chuyển, chạm để chọn OK"
   },
   "updater": {
     "upd_check": "Kiểm tra cập nhật",

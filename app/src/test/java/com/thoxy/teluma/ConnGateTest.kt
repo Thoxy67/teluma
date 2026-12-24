@@ -35,6 +35,28 @@ class ConnGateTest {
         assertTrue("an overlap allowed was cut", !wrong.get())
     }
 
+    @Test fun aLiveConnectionIsCutWellBeforeAnother() {
+        val gate = ConnGate()
+        val g1 = gate.next()
+        val at = java.util.concurrent.ConcurrentHashMap<String, Long>()
+        val both = CountDownLatch(2)
+        fun stuck(host: String) = object : ConnGate.Abortable {
+            override fun abort() { at[host] = System.nanoTime() / 1_000_000; gate.closed(host, g1); gate.untrack(this); both.countDown() }
+        }
+        gate.opening("live", g1); gate.track(stuck("live"), g1, live = true)
+        gate.opening("film", g1); gate.track(stuck("film"), g1)
+        assertTrue(!gate.left(g1))
+        val t0 = System.nanoTime() / 1_000_000
+        val g2 = gate.next()
+        // what still reads the stream left stops by itself; the new one does not
+        assertTrue(gate.left(g1) && !gate.left(g2))
+        // never beside the old connection: it is closed first
+        assertTrue(gate.opening("live", g2) in 10..200)
+        assertTrue(both.await(2, TimeUnit.SECONDS))
+        assertTrue("live ${at["live"]!! - t0} ms", at["live"]!! - t0 < ConnGate.ABORT_GRACE_MS / 2)
+        assertTrue("film ${at["film"]!! - t0} ms", at["film"]!! - t0 >= ConnGate.ABORT_GRACE_MS - 20)
+    }
+
     @Test fun newStreamWaitsForTheOldConnection() {
         val gate = ConnGate(waitMs = 3_000)
         val old = gate.next()

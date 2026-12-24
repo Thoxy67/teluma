@@ -449,7 +449,7 @@
     "rec_series_on": "Seriál sa bude nahrávať. Naplánované nahrávania: %1$d",
     "rec_series_off_q": "Prestať nahrávať tento seriál? Jeho naplánované nahrávania sa zrušia.",
     "rec_watch_file": "Tento kanál sa nahráva: zobrazuje sa z nahrávky",
-    "rec_stop":"Zastaviť nahrávanie",
+    "rec_stop": "Zastaviť nahrávanie",
     "v_no_recordings": "Žiadne nahrávky",
     "v_recordings": "Nahrávky",
     "v_rec_folder": "Priečinok nahrávok",
@@ -745,7 +745,9 @@
     "t_live_failover": "Ten istý kanál z iného playlistu",
     "t_live_failover_sub": "Keď kanál nefunguje ani po opakovaných pokusoch",
     "t_tshift": "Pretáčanie živého vysielania",
-    "t_tshift_sub": "Prehrávaný kanál sa uchováva v tomto zariadení až do tejto veľkosti, aby ste ho mohli pozastaviť a vrátiť sa späť. Pri zmene kanála sa vymaže. Platí od ďalšieho kanála."
+    "t_tshift_sub": "Prehrávaný kanál sa uchováva v tomto zariadení až do tejto veľkosti, aby ste ho mohli pozastaviť a vrátiť sa späť. Pri zmene kanála sa vymaže. Platí od ďalšieho kanála.",
+    "zap_quick": "Rýchle prepínanie kanálov",
+    "zap_quick_sub": "Kanály začínajú s načítanou polsekundou. Poskytovateľ, ktorý sa potom zasekne, dostane opäť plné prednačítanie."
   },
   "settings.remote": {
     "t_move_options": "Možnosti vyhľadávania",
@@ -906,7 +908,7 @@
     "a_report": "Nahlásiť problém",
     "a_report_note": "Textový súbor s tým, čo si aplikácia v poslednom čase zaznamenala. Adresy, prihlasovacie mená, heslá a názvy playlistov sú skryté. Nič sa neodosiela samo: vy vyberiete, kam súbor pôjde.",
     "a_report_failed": "Hlásenie sa nepodarilo vytvoriť",
-    "a_license":"Licencia",
+    "a_license": "Licencia",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1389,7 +1391,9 @@
     "link_party_invited": "%1$s vás pozýva na spoločné sledovanie",
     "link_right_ask_yield": "Nechať %1$s prevziať?",
     "link_prio_theirs": "%1$s má prednosť: najprv sa opýta",
-    "link_prio_yield_sub": "Nižšia priorita ako toto zariadenie: čo tu hrá, sa zastaví len s vaším súhlasom"
+    "link_prio_yield_sub": "Nižšia priorita ako toto zariadenie: čo tu hrá, sa zastaví len s vaším súhlasom",
+    "remote_touch": "Dotyková plocha",
+    "remote_touch_hint": "Posúvajte potiahnutím, OK ťuknutím"
   },
   "updater": {
     "upd_check": "Skontrolovať aktualizácie",

@@ -449,7 +449,7 @@
     "rec_series_on": "Serialas bus įrašomas. Suplanuoti įrašai: %1$d",
     "rec_series_off_q": "Nebeįrašyti šio serialo? Suplanuoti jo įrašai atšaukiami.",
     "rec_watch_file": "Šis kanalas įrašomas: jis rodomas iš įrašo",
-    "rec_stop":"Sustabdyti įrašymą",
+    "rec_stop": "Sustabdyti įrašymą",
     "v_no_recordings": "Nėra įrašų",
     "v_recordings": "Įrašai",
     "v_rec_folder": "Įrašų aplankas",
@@ -745,7 +745,9 @@
     "t_live_failover": "Tas pats kanalas iš kito grojaraščio",
     "t_live_failover_sub": "Kai kanalas vis dar neveikia po pakartotinių bandymų",
     "t_tshift": "Tiesioginės TV atsukimas atgal",
-    "t_tshift_sub": "Rodomas kanalas saugomas šiame įrenginyje iki šio dydžio, kad galėtumėte jį pristabdyti ir atsukti atgal. Ištrinamas pakeitus kanalą. Taikoma nuo kito kanalo."
+    "t_tshift_sub": "Rodomas kanalas saugomas šiame įrenginyje iki šio dydžio, kad galėtumėte jį pristabdyti ir atsukti atgal. Ištrinamas pakeitus kanalą. Taikoma nuo kito kanalo.",
+    "zap_quick": "Greitas kanalų perjungimas",
+    "zap_quick_sub": "Kanalai paleidžiami įkėlus pusę sekundės. Teikėjui, kuris po to stringa, vėl taikomas visas išankstinis įkėlimas."
   },
   "settings.remote": {
     "t_move_options": "Persukimo parinktys",
@@ -906,7 +908,7 @@
     "a_report": "Pranešti apie problemą",
     "a_report_note": "Tekstinis failas su tuo, ką programa pastaruoju metu užsirašė. Adresai, naudotojų vardai, slaptažodžiai ir grojaraščių pavadinimai paslėpti. Niekas nesiunčiama savaime: jūs pasirenkate, kur keliaus failas.",
     "a_report_failed": "Nepavyko sukurti ataskaitos",
-    "a_license":"Licencija",
+    "a_license": "Licencija",
     "a_author": "Autorius"
   },
   "wizard": {
@@ -1389,7 +1391,9 @@
     "link_party_invited": "%1$s kviečia jus į bendrą žiūrėjimą",
     "link_right_ask_yield": "Leisti %1$s perimti?",
     "link_prio_theirs": "%1$s turi pirmenybę: pirmiausia klausiama jo",
-    "link_prio_yield_sub": "Žemesnis prioritetas nei šio įrenginio: tai, kas groja čia, sustos tik jums leidus"
+    "link_prio_yield_sub": "Žemesnis prioritetas nei šio įrenginio: tai, kas groja čia, sustos tik jums leidus",
+    "remote_touch": "Jutiklinis paviršius",
+    "remote_touch_hint": "Braukite, kad judėtumėte, palieskite, kad pasirinktumėte OK"
   },
   "updater": {
     "upd_check": "Tikrinti, ar yra atnaujinimų",

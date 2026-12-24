@@ -518,6 +518,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         root.removeCallbacks(hideRun); root.removeCallbacks(digitJump)
         seekFocus = false; seekShift = 0; controls.shift = ""
         digits = ""
+        zapTo = null; root.removeCallbacks(zapRun)
         bannerCh = null
         setMode(NONE)
         if (!list.isOpen && !popup.isOpen && !desc.isOpen) root.requestFocus()
@@ -861,15 +862,46 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         // a recording: the channel keys bring the panel on its playback controls, no other channel (reference)
         if (isRecording) { showBar(); return }
         // a channel played from another playlist (Playback.otherSource): zapping goes on from the one chosen
-        val n = neighbour(playing?.let { it.fallbackOf ?: it.channel }, dir) ?: return
-        act.playChannel(n, playing?.group)
+        val n = neighbour(zapTo ?: playing?.let { it.fallbackOf ?: it.channel }, dir) ?: return
+        val now = android.os.SystemClock.uptimeMillis()
+        val quick = zapTo != null || now - zapAt < ZAP_BURST_MS
+        zapAt = now
+        if (!quick) { act.playChannel(n, playing?.group); showBar(); return }
+        // several presses in a row, or the key held: the panel follows each one, the channel where they stop is opened.
+        // Each channel passed would cost the account a connection, and the last one the time to close them
+        zapTo = n
+        preview(n)
+        root.removeCallbacks(zapRun); root.postDelayed(zapRun, ZAP_SETTLE_MS)
+    }
+
+    /** the channel presses in a row have come to, opened once they stop ([zap]) */
+    private var zapTo: Channel? = null
+    private var zapAt = 0L
+    private val zapRun = Runnable {
+        val n = zapTo ?: return@Runnable
+        zapTo = null
+        if (n.key != playing?.channel?.key) act.playChannel(n, playing?.group)
         showBar()
+    }
+
+    /**
+     * CH+ / CH- of a phone used as this TV's remote: the channel changes at once, as the phone has no panel to confirm
+     * on. False when that key was given another action, or when something is open over the picture.
+     */
+    fun remoteZap(dir: Int): Boolean {
+        val (key, act) = if (dir > 0) Keymap.Key.CH_UP to Keymap.Act.INFO_NEXT else Keymap.Key.CH_DOWN to Keymap.Act.INFO_PREV
+        if (Keymap.player[key] != act || !isLive || popup.isOpen || desc.isOpen || list.isOpen || mode != NONE && mode != BANNER) return false
+        zap(dir); return true
     }
 
     /** CH+ / CH-: the info panel of the next / previous channel; OK switches to it, the picture stays meanwhile. */
     private fun peek(dir: Int) {
         if (isRecording) { showBar(); return }
-        val n = neighbour(bannerCh ?: playing?.let { it.fallbackOf ?: it.channel }, dir) ?: return
+        preview(neighbour(bannerCh ?: playing?.let { it.fallbackOf ?: it.channel }, dir) ?: return)
+    }
+
+    /** the info panel of [n], the picture stays */
+    private fun preview(n: Channel) {
         if (popup.isOpen) popup.close()
         setMode(BANNER)
         bannerCh = n.takeIf { it.key != playing?.channel?.key }
@@ -882,10 +914,13 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
 
     private var digits = ""
     private val digitJump = Runnable { cards.items.getOrNull(cards.focus)?.action?.invoke() ?: hidePanel() }
-    private fun restartDigits() { root.removeCallbacks(digitJump); root.postDelayed(digitJump, 2500) }
+    private fun restartDigits() { root.removeCallbacks(digitJump); root.postDelayed(digitJump, DIGITS_MS) }
+    /** until when digits are left out: the end of a number whose channel was opened before it was all typed */
+    private var digitsOff = 0L
 
     /** A digit: the channels whose number starts with what was typed; the first one is taken after a moment, or OK. */
     private fun digit(d: Int) {
+        if (android.os.SystemClock.uptimeMillis() < digitsOff) return
         val more = mode == DIGITS
         if (!more) { if (popup.isOpen) popup.close(); digits = "" }
         digits = (digits + d).takeLast(5).trimStart('0').ifEmpty { if (d == 0) "0" else "" }
@@ -895,6 +930,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         setMode(DIGITS)
         cards.requestFocus()
         restartDigits()
+        // no other channel's number starts like this: nothing to wait for
+        if (cards.items.size == 1) {
+            digitsOff = android.os.SystemClock.uptimeMillis() + DIGITS_OFF_MS
+            root.removeCallbacks(digitJump); root.postDelayed(digitJump, 250)
+        }
         // the first digit moves the focus to the cards, which says the first one; the next ones only change it
         if (more) DrawnNodes.announce(root, cards.items.firstOrNull()?.name ?: digits)
     }
@@ -1350,7 +1390,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         Recorder.listeners -= recListener
         Epg.listeners -= epgListener
         list.close()
-        for (r in arrayOf(digitJump, seekApply, wallApply, hideRun, ticker)) root.removeCallbacks(r)
+        for (r in arrayOf(digitJump, zapRun, seekApply, wallApply, hideRun, ticker)) root.removeCallbacks(r)
     }
 
     private fun toggleTouchControls() {
@@ -1753,6 +1793,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     companion object {
         /** a picture that froze shows the loading ring this long after (reference, measured) */
         private const val RING_DELAY_MS = 2_000L
+        /** two presses closer than this are presses in a row; the channel opens once none came for [ZAP_SETTLE_MS] */
+        private const val ZAP_BURST_MS = 300L
+        private const val ZAP_SETTLE_MS = 200L
+        /** digits typed: the first channel offered opens after this long without another one */
+        private const val DIGITS_MS = 1_800L
+        private const val DIGITS_OFF_MS = 1_200L
         /** menu bar buttons the reference leaves out for a movie */
         private val FILM_HIDDEN = setOf("search", "channels", "recordings", "multiview", "fav", "ch_opts", "history")
         private const val NONE = 0

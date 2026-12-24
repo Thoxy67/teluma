@@ -732,6 +732,8 @@
     <string name="t_live_failover_sub">Gdy kanał nadal nie działa po ponownych próbach</string>
     <string name="t_tshift">Przewijanie telewizji na żywo</string>
     <string name="t_tshift_sub">Odtwarzany kanał jest przechowywany na tym urządzeniu, do tego rozmiaru, aby można go było wstrzymać i cofnąć. Usuwany przy zmianie kanału. Działa od następnego kanału.</string>
+    <string name="zap_quick">Szybkie przełączanie kanałów</string>
+    <string name="zap_quick_sub">Kanały startują po wczytaniu pół sekundy. Dostawca, który potem się zacina, znów dostaje pełne wstępne ładowanie.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Opcje przewijania w odtwarzaczu</string>
     <string name="t_rc_rwff">Użyj RW/FF/Pauza do przewijania/pauzowania podczas oglądania materiału catch-up</string>
@@ -1366,6 +1368,8 @@
     <string name="link_right_ask_yield">Pozwolić %1$s przejąć?</string>
     <string name="link_prio_theirs">%1$s ma pierwszeństwo: najpierw zostanie zapytane</string>
     <string name="link_prio_yield_sub">Niższy priorytet niż to urządzenie: to, co tu gra, zatrzyma się tylko za Twoją zgodą</string>
+    <string name="remote_touch">Powierzchnia dotykowa</string>
+    <string name="remote_touch_hint">Przesuń, aby się poruszać, dotknij, aby wybrać OK</string>
     <!-- updater -->
     <string name="upd_check">Sprawdź aktualizacje</string>
     <string name="upd_none">Brak dostępnych aktualizacji</string>

@@ -124,7 +124,13 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
      * does. The start gets the prebuffer amount, and the rebuffer amount comes back once the stream plays.
      */
     private val rebufferWait get() = "%.2f".format(Locale.US, ((App.prefs.rebufferMs - 250).coerceAtLeast(500) + relayExtra) / 1000.0)
-    private val startWait get() = "%.2f".format(Locale.US, (App.prefs.prebufferMs.coerceIn(250, 30_000) + relayExtra) / 1000.0)
+    private val startWait get() = "%.2f".format(Locale.US, (startMs + relayExtra) / 1000.0)
+    @Volatile override var live = false
+    @Volatile override var archive = false
+    /** the stream wanted before this one starts ([QuickStart] for a channel) */
+    private var startMs = 1_000
+    private var quickUrl: String? = null
+    @Volatile private var playsSince = 0L
     /** a relayed stream waits for this much more ([Engine.relayed]; mpv: fixed, no raise after a stall) */
     @Volatile private var relayExtra = 0L
     override var relayed: Boolean
@@ -139,6 +145,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     private fun started() {
         if (!starting) return
         starting = false
+        playsSince = android.os.SystemClock.elapsedRealtime()
         try { mpv.setPropertyString("cache-pause-wait", rebufferWait) } catch (_: Throwable) {}
     }
 
@@ -186,7 +193,10 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         mpv.setPropertyString("start", if (startMs > 0) "%.1f".format(Locale.US, startMs / 1000.0) else "none")
         pendingStart = startMs
         pos = 0.0; dur = 0.0
-        starting = true; restarted = false
+        starting = true; restarted = false; playsSince = 0L
+        val preload = App.prefs.prebufferMs.coerceIn(250, 30_000)
+        this.startMs = QuickStart.startMs(url, live && !archive, preload)
+        quickUrl = if (this.startMs < preload) url else null
         mpv.setPropertyString("cache-pause-wait", startWait)
         listener?.onBuffering(true)
         val host = if (url.startsWith("http", true)) try { java.net.URL(url).host } catch (_: Throwable) { null } else null
@@ -442,6 +452,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "paused-for-cache" -> {
                 ZapTrace.mark("mpv.pausedForCache $value")
                 cachePaused = value
+                val since = playsSince
+                if (value && since > 0) quickUrl?.let { QuickStart.stalled(it, android.os.SystemClock.elapsedRealtime() - since) }
                 if (!value && restarted) started()
                 App.main.post { listener?.onBuffering(value) }
             }

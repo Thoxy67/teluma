@@ -447,7 +447,7 @@
     "rec_series_on": "Serien blir tatt opp. Planlagte opptak: %1$d",
     "rec_series_off_q": "Slutte å ta opp denne serien? De planlagte opptakene avlyses.",
     "rec_watch_file": "Denne kanalen tas opp: den vises fra opptaket",
-    "rec_stop":"Stopp opptak",
+    "rec_stop": "Stopp opptak",
     "v_no_recordings": "Ingen opptak",
     "v_recordings": "Opptak",
     "v_rec_folder": "Opptak mappe",
@@ -741,7 +741,9 @@
     "t_live_failover": "Samme kanal fra en annen spilleliste",
     "t_live_failover_sub": "Når en kanal fortsatt feiler etter de nye forsøkene",
     "t_tshift": "Spol tilbake i direktesendt TV",
-    "t_tshift_sub": "Kanalen som spilles, lagres på denne enheten opptil denne størrelsen, så du kan sette på pause og spole tilbake. Slettes ved kanalbytte. Gjelder fra neste kanal."
+    "t_tshift_sub": "Kanalen som spilles, lagres på denne enheten opptil denne størrelsen, så du kan sette på pause og spole tilbake. Slettes ved kanalbytte. Gjelder fra neste kanal.",
+    "zap_quick": "Raskt kanalbytte",
+    "zap_quick_sub": "Kanaler starter med et halvt sekund lastet. En leverandør som stopper etterpå, får full forhåndslasting igjen."
   },
   "settings.remote": {
     "t_move_options": "Søkeinnstillinger",
@@ -902,7 +904,7 @@
     "a_report": "Rapporter et problem",
     "a_report_note": "En tekstfil med det appen har notert i det siste. Adresser, brukernavn, passord og navn på spillelister er skjult. Ingenting sendes av seg selv: du velger hvor filen skal.",
     "a_report_failed": "Rapporten kunne ikke lages",
-    "a_license":"Lisens",
+    "a_license": "Lisens",
     "a_author": "Utvikler"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s inviterer deg til en watch party",
     "link_right_ask_yield": "La %1$s ta over?",
     "link_prio_theirs": "%1$s har prioritet: den blir spurt først",
-    "link_prio_yield_sub": "Lavere prioritet enn denne enheten: det som spilles her stopper bare hvis du tillater det"
+    "link_prio_yield_sub": "Lavere prioritet enn denne enheten: det som spilles her stopper bare hvis du tillater det",
+    "remote_touch": "Berøringsflate",
+    "remote_touch_hint": "Sveip for å flytte, trykk for OK"
   },
   "updater": {
     "upd_check": "Se etter oppdateringer",

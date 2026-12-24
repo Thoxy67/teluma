@@ -57,26 +57,39 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
 
     /** what each connection open through this gate is, and its generation (to cut one that does not close) */
     private val sources = HashMap<Abortable, Int>()
+    /** those of a stream without end (live TV): nothing of it is worth waiting for once it was left */
+    private val endless = HashSet<Abortable>()
 
     /** a connection that can be cut from another thread ([GatedDataSource]) */
     interface Abortable { fun abort() }
 
-    fun track(s: Abortable, gen: Int) = synchronized(lock) { sources[s] = gen }
-    fun untrack(s: Abortable) = synchronized(lock) { sources.remove(s) }
+    fun track(s: Abortable, gen: Int, live: Boolean = false) { synchronized(lock) { sources[s] = gen; if (live) endless += s else endless -= s } }
+    fun untrack(s: Abortable) { synchronized(lock) { sources.remove(s); endless.remove(s) } }
+
+    /** the stream of generation [gen] was left: what still reads it stops by itself, without waiting to be cut */
+    fun left(gen: Int): Boolean = synchronized(lock) { abortStalled && gen < floor && gen !in free }
 
     /**
      * The connections of generations below [f] are left: those still open after [ABORT_GRACE_MS] (a stalled provider
      * keeps a blocked read for up to the read timeout, 20 s) are cut, so that the account's place is free when the
-     * next stream opens. Generations that may overlap ([free]) are left alone.
+     * next stream opens. Those of live TV after [LIVE_GRACE_MS] already: a reader that has bytes stops by itself
+     * ([left]), so one still there is blocked, waiting for the provider's next bytes, and the next channel with it.
+     * Generations that may overlap ([free]) are left alone.
      */
     private fun abortLater(f: Int) {
         if (!abortStalled) return
         val left = sources.filter { it.value < f && it.value !in free }.keys.toList()
         if (left.isEmpty()) return
         Thread({
-            try { Thread.sleep(ABORT_GRACE_MS) } catch (_: InterruptedException) { return@Thread }
-            val still = synchronized(lock) { left.filter { it in sources } }
-            for (s in still) { ZapTrace.mark("gate cut a connection still open"); try { s.abort() } catch (_: Throwable) {} }
+            fun cut(which: () -> List<Abortable>) {
+                for (s in synchronized(lock) { which() }) { ZapTrace.mark("gate cut a connection still open"); try { s.abort() } catch (_: Throwable) {} }
+            }
+            try {
+                Thread.sleep(LIVE_GRACE_MS)
+                cut { left.filter { it in endless } }
+                Thread.sleep(ABORT_GRACE_MS - LIVE_GRACE_MS)
+            } catch (_: InterruptedException) { return@Thread }
+            cut { left.filter { it in sources } }
         }, "gate-abort").apply { isDaemon = true }.start()
     }
 
@@ -120,6 +133,7 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
         /** cut the connections of a stream left that do not close by themselves ([abortLater]); a hidden setting can turn it off */
         @Volatile var abortStalled = true
         const val ABORT_GRACE_MS = 300L
+        const val LIVE_GRACE_MS = 20L
         /** how long a new stream waits for the old one's connections when the account allows one or two ([waitMs]) */
         const val SCARCE_WAIT_MS = 5_000L
         /** one lock for every gate: a connection closed by one wakes what waits in another */
@@ -197,6 +211,9 @@ class ShortEnd {
     private companion object { /** a few bytes missing at the end change nothing to the film */ const val SLACK = 65_536L }
 }
 
+/** the end of a connection whose stream was left ([ConnGate]) */
+class GateCut : java.io.InterruptedIOException("cut by the gate")
+
 /** [upstream] behind a [ConnGate]: the generation is the one of the stream the data source was made for. */
 @OptIn(UnstableApi::class)
 class GatedDataSource(private val upstream: DataSource, private val gate: ConnGate, private val gen: Int,
@@ -213,6 +230,8 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
 
     /** cut by the gate ([abort]): its stream was left, it opens nothing any more */
     @Volatile private var cut = false
+    /** the connection of a stream without end ([endless]) */
+    @Volatile private var live = false
 
     private var host: String? = null
     /** this connection in the debug build's request log ([netLog]) */
@@ -225,22 +244,22 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
-        if (cut) throw java.io.InterruptedIOException("cut by the gate")
+        if (cut) throw GateCut()
         val scheme = dataSpec.uri.scheme?.lowercase()
         val h = dataSpec.uri.host?.takeIf { scheme == "http" || scheme == "https" }
         if (h != null) { val w = gate.opening(h, gen); host = h; if (w > 0) ZapTrace.mark("gate waited $w ms gen=$gen ${dataSpec.uri.lastPathSegment}") }
         val t = android.os.SystemClock.elapsedRealtime()
-        if (h != null) { gate.track(this, gen); logged = netLog.begin(dataSpec.uri.toString(), "exo g$gen") }
+        if (h != null) { live = endless(dataSpec); gate.track(this, gen, live); logged = netLog.begin(dataSpec.uri.toString(), "exo g$gen") }
         return try {
             val length = upstream.open(dataSpec)
             // cut while it was opening: the gate counts it closed already, so it must not stay open
-            if (cut) { try { upstream.close() } catch (_: Exception) {}; throw java.io.InterruptedIOException("cut by the gate") }
+            if (cut) { try { upstream.close() } catch (_: Exception) {}; throw GateCut() }
             ZapTrace.mark("http open ${android.os.SystemClock.elapsedRealtime() - t} ms gen=$gen ${dataSpec.uri.lastPathSegment}")
             netLog.answered(logged, 200, (upstream.uri ?: dataSpec.uri).toString(), -1)
             if (h != null) answered?.invoke((upstream.uri ?: dataSpec.uri).toString(), upstream.responseHeaders)
             short = if (h != null && length > 0) whole?.invoke(dataSpec) else null
             at = dataSpec.position; until = at + length
-            if (h != null && endless(dataSpec)) androidx.media3.common.C.LENGTH_UNSET.toLong() else length
+            if (h != null && live) androidx.media3.common.C.LENGTH_UNSET.toLong() else length
         } catch (e: Exception) {
             (e as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.let { netLog.answered(logged, it.responseCode, dataSpec.uri.toString(), -1) }
             netLog.end(logged, e); logged = null
@@ -249,6 +268,8 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        // the channel was left: this thread closes the connection itself, before the next bytes
+        if (live && gate.left(gen)) throw GateCut()
         val n = upstream.read(buffer, offset, length)
         if (n > 0) { at += n; netLog.read(logged, n) }
         // fewer bytes than the server announced: a connection cut, not the end of the film. The loader asks for the rest
@@ -266,7 +287,7 @@ class GatedDataSource(private val upstream: DataSource, private val gate: ConnGa
     override fun abort() {
         cut = true
         try { upstream.close() } catch (_: Throwable) {}
-        netLog.end(logged, java.io.InterruptedIOException("cut by the gate"))
+        netLog.end(logged, GateCut())
         release()
     }
 

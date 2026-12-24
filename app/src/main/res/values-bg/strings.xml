@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Когато каналът още не работи след повторните опити</string>
     <string name="t_tshift">Връщане назад в телевизията на живо</string>
     <string name="t_tshift_sub">Каналът, който се възпроизвежда, се пази на това устройство до този размер, за да можете да го спирате на пауза и да се връщате назад. Изтрива се при смяна на канала. Важи от следващия канал.</string>
+    <string name="zap_quick">Бърза смяна на каналите</string>
+    <string name="zap_quick_sub">Каналите тръгват с половин секунда заредено. Доставчик, който след това прекъсва, отново получава пълното предварително зареждане.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Опции за превъртане</string>
     <string name="t_rc_rwff">Използвай RW/FF/Пауза за превъртане/пауза по време на гледане с Таймшифт</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">Да поеме ли %1$s?</string>
     <string name="link_prio_theirs">%1$s има приоритет: първо се пита</string>
     <string name="link_prio_yield_sub">По-нисък приоритет от това устройство: това, което върви тук, спира само с ваше разрешение</string>
+    <string name="remote_touch">Сензорна повърхност</string>
+    <string name="remote_touch_hint">Плъзнете за движение, докоснете за OK</string>
     <!-- updater -->
     <string name="upd_check">Проверка за актуализации</string>
     <string name="upd_none">Няма налична актуализация</string>

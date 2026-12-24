@@ -14,6 +14,7 @@ import com.thoxy.teluma.feature.PrivateDns
 import com.thoxy.teluma.feature.Recorder
 import com.thoxy.teluma.feature.Reminders
 import com.thoxy.teluma.player.Engine
+import com.thoxy.teluma.player.QuickStart
 import com.thoxy.teluma.player.SoundFx
 import com.thoxy.teluma.util.Time
 
@@ -1000,6 +1001,7 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun bufferDetails() = panel(s(R.string.st_buffer)) {
         listOf(
+            sw(R.string.zap_quick, { QuickStart.on }, { QuickStart.on = it; QuickStart.forget() }, sub = s(R.string.zap_quick_sub)),
             choice(R.string.prebuffer, listOf(250, 500, 1000, 1500, 2500, 5000, 10000, 20000), p.prebufferMs, { "%.1f s".format(it / 1000f) }) { p.prebufferMs = it; act.resetEngine() },
             choice(R.string.rebuffer, listOf(1000, 2000, 2500, 3000, 5000, 10000, 20000), p.rebufferMs, { "%.1f s".format(it / 1000f) }) { p.rebufferMs = it; act.resetEngine() },
             choice(R.string.buffer, listOf(10, 20, 30, 40, 60, 90, 120, 180, 300), p.buffer, { s(R.string.seconds, it) }) { p.buffer = it; act.resetEngine() },

@@ -448,7 +448,7 @@
     "rec_series_on": "La serie se grabará. Grabaciones programadas: %1$d",
     "rec_series_off_q": "¿Dejar de grabar esta serie? Se cancelan sus grabaciones programadas.",
     "rec_watch_file": "Este canal se está grabando: se muestra desde su grabación",
-    "rec_stop":"Parar de grabar",
+    "rec_stop": "Parar de grabar",
     "v_no_recordings": "Sin grabaciones",
     "v_recordings": "Grabaciones",
     "v_rec_folder": "Carpeta de grabaciones",
@@ -743,7 +743,9 @@
     "t_live_failover": "El mismo canal de otra lista de reproducción",
     "t_live_failover_sub": "Cuando un canal sigue fallando tras los reintentos",
     "t_tshift": "Retroceder en la TV en directo",
-    "t_tshift_sub": "El canal en reproducción se guarda en este dispositivo, hasta este tamaño, para poder pausarlo y retroceder. Se borra al cambiar de canal. Se aplica a partir del próximo canal."
+    "t_tshift_sub": "El canal en reproducción se guarda en este dispositivo, hasta este tamaño, para poder pausarlo y retroceder. Se borra al cambiar de canal. Se aplica a partir del próximo canal.",
+    "zap_quick": "Cambio de canal rápido",
+    "zap_quick_sub": "Los canales empiezan con medio segundo cargado. Si un proveedor se corta después, vuelve a la precarga completa."
   },
   "settings.remote": {
     "t_move_options": "Opciones de búsqueda",
@@ -904,7 +906,7 @@
     "a_report": "Informar de un problema",
     "a_report_note": "Un archivo de texto con lo que la aplicación ha anotado últimamente. Las direcciones, los usuarios, las contraseñas y los nombres de las listas están ocultos. No se envía nada por sí solo: tú eliges adónde va el archivo.",
     "a_report_failed": "No se pudo crear el informe",
-    "a_license":"Licencia",
+    "a_license": "Licencia",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s te invita a una watch party",
     "link_right_ask_yield": "¿Dejar que %1$s tome el control?",
     "link_prio_theirs": "%1$s tiene prioridad: se le pregunta primero",
-    "link_prio_yield_sub": "Menos prioridad que este dispositivo: lo que se reproduce aquí solo se detiene si lo permites"
+    "link_prio_yield_sub": "Menos prioridad que este dispositivo: lo que se reproduce aquí solo se detiene si lo permites",
+    "remote_touch": "Superficie táctil",
+    "remote_touch_hint": "Desliza para moverte, toca para OK"
   },
   "updater": {
     "upd_check": "Buscar actualizaciones",

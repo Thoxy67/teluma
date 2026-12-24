@@ -447,7 +447,7 @@
     "rec_series_on": "Dizi kaydedilecek. Planlanan kayıtlar: %1$d",
     "rec_series_off_q": "Bu dizinin kaydı bırakılsın mı? Planlanan kayıtları iptal edilir.",
     "rec_watch_file": "Bu kanal kaydediliyor: kaydından gösteriliyor",
-    "rec_stop":"Kaydı durdur",
+    "rec_stop": "Kaydı durdur",
     "v_no_recordings": "Kayıt yok",
     "v_recordings": "Kayıtlar",
     "v_rec_folder": "Kayıtlar klasörü",
@@ -741,7 +741,9 @@
     "t_live_failover": "Başka bir oynatma listesinden aynı kanal",
     "t_live_failover_sub": "Bir kanal yeniden denemelerden sonra da çalışmazsa",
     "t_tshift": "Canlı TV'yi geri sar",
-    "t_tshift_sub": "Oynatılan kanal, duraklatıp geri sarabilmeniz için bu boyuta kadar bu cihazda tutulur. Kanal değişince silinir. Bir sonraki kanaldan itibaren geçerlidir."
+    "t_tshift_sub": "Oynatılan kanal, duraklatıp geri sarabilmeniz için bu boyuta kadar bu cihazda tutulur. Kanal değişince silinir. Bir sonraki kanaldan itibaren geçerlidir.",
+    "zap_quick": "Hızlı kanal değiştirme",
+    "zap_quick_sub": "Kanallar yarım saniyelik yüklemeyle başlar. Ardından takılan bir sağlayıcı yeniden tam ön yükleme alır."
   },
   "settings.remote": {
     "t_move_options": "Sarma seçenekleri",
@@ -902,7 +904,7 @@
     "a_report": "Sorun bildir",
     "a_report_note": "Uygulamanın son zamanlarda not ettiklerini içeren bir metin dosyası. Adresler, kullanıcı adları, parolalar ve oynatma listesi adları gizlidir. Hiçbir şey kendiliğinden gönderilmez: dosyanın nereye gideceğini siz seçersiniz.",
     "a_report_failed": "Rapor oluşturulamadı",
-    "a_license":"Lisans",
+    "a_license": "Lisans",
     "a_author": "Geliştirici"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s sizi birlikte izlemeye davet ediyor",
     "link_right_ask_yield": "%1$s devralsın mı?",
     "link_prio_theirs": "%1$s önceliğe sahip: önce ona sorulur",
-    "link_prio_yield_sub": "Bu cihazdan düşük öncelik: burada oynatılan yalnızca izin verirseniz durur"
+    "link_prio_yield_sub": "Bu cihazdan düşük öncelik: burada oynatılan yalnızca izin verirseniz durur",
+    "remote_touch": "Dokunmatik yüzey",
+    "remote_touch_hint": "Hareket için kaydırın, OK için dokunun"
   },
   "updater": {
     "upd_check": "Güncellemeleri denetle",

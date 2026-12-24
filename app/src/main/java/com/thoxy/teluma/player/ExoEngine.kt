@@ -339,6 +339,9 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         ConnGate.abortStalled = com.thoxy.teluma.App.prefs.b("gate_abort", true)
         gate.next(wait = !overlapOk)
         this.startMs = startMs.coerceAtLeast(0)
+        playsSince = 0L
+        val preload = App.prefs.prebufferMs.coerceIn(250, 30_000)
+        loads.quickUs = QuickStart.startMs(url, live && !archive, preload).let { if (it < preload) it * 1000L else 0L }
         val lower = url.lowercase().substringBefore('?')
         val mime = when {
             opts?.isDash(url) == true -> MimeTypes.APPLICATION_MPD
@@ -573,6 +576,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         set(v) { val was = extraMs > 0; extraMs = if (!v) 0 else if (was) extraMs else RELAY_START_EXTRA_MS; loads.extraUs = extraMs * 1000 }
     private lateinit var loads: RelayLoadControl
     private var playedOnce = false
+    /** when this stream first played ([QuickStart]; 0: not yet) */
+    private var playsSince = 0L
     @Volatile override var scarce = false
     private var httpCode = 0
     override val lastHttpCode get() = httpCode
@@ -605,6 +610,9 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             loads.extraUs = extraMs * 1000
         }
         if (state == Player.STATE_READY) playedOnce = true
+        if (state == Player.STATE_READY && playsSince == 0L) playsSince = android.os.SystemClock.elapsedRealtime()
+        if (state == Player.STATE_BUFFERING && playsSince > 0 && loads.quickUs > 0 && player.playWhenReady)
+            lastUrl?.let { if (QuickStart.stalled(it, android.os.SystemClock.elapsedRealtime() - playsSince)) loads.quickUs = 0 }
         if (state == Player.STATE_READY) {
             picturesDue()
             retries = 0; audioRetries = 0
@@ -886,6 +894,8 @@ internal class RelayLoadControl(private val d: androidx.media3.exoplayer.LoadCon
     private fun capped(p: androidx.media3.exoplayer.LoadControl.Parameters) = capBytes != Long.MAX_VALUE &&
         loadCapped(d.getAllocator(p.playerId).totalBytesAllocated.toLong(), capBytes, p.bufferedDurationUs)
     @Volatile var extraUs = 0L
+    /** a channel that starts with less than the settings' amount ([QuickStart]); 0: the settings' */
+    @Volatile var quickUs = 0L
     override fun onPrepared(playerId: androidx.media3.exoplayer.analytics.PlayerId) = d.onPrepared(playerId)
     override fun onTracksSelected(parameters: androidx.media3.exoplayer.LoadControl.Parameters, trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
                                   trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>) = d.onTracksSelected(parameters, trackGroups, trackSelections)
@@ -903,6 +913,8 @@ internal class RelayLoadControl(private val d: androidx.media3.exoplayer.LoadCon
         if (capped(parameters)) return true
         val extra = extraUs
         if (extra > 0 && parameters.bufferedDurationUs < relayWantUs(if (parameters.rebuffering) rebufMs else startMs, extra, loadsMs)) return false
+        val quick = quickUs
+        if (quick > 0 && extra <= 0 && !parameters.rebuffering && parameters.bufferedDurationUs >= quick) return true
         return d.shouldStartPlayback(parameters)
     }
 }

@@ -448,7 +448,7 @@
     "rec_series_on": "Seriāls tiks ierakstīts. Ieplānotie ieraksti: %1$d",
     "rec_series_off_q": "Vairs neierakstīt šo seriālu? Tā ieplānotie ieraksti tiek atcelti.",
     "rec_watch_file": "Šis kanāls tiek ierakstīts: tas tiek rādīts no ieraksta",
-    "rec_stop":"Apturēt ierakstīšanu",
+    "rec_stop": "Apturēt ierakstīšanu",
     "v_no_recordings": "Nav ierakstu",
     "v_recordings": "Ieraksti",
     "v_rec_folder": "Mape ierakstiem",
@@ -743,7 +743,9 @@
     "t_live_failover": "Tas pats kanāls no cita atskaņošanas saraksta",
     "t_live_failover_sub": "Ja kanāls joprojām nedarbojas pēc atkārtotiem mēģinājumiem",
     "t_tshift": "Tiešraides TV attīšana atpakaļ",
-    "t_tshift_sub": "Atskaņotais kanāls tiek glabāts šajā ierīcē līdz šim izmēram, lai to varētu apturēt un attīt atpakaļ. Tiek dzēsts, mainot kanālu. Attiecas no nākamā kanāla."
+    "t_tshift_sub": "Atskaņotais kanāls tiek glabāts šajā ierīcē līdz šim izmēram, lai to varētu apturēt un attīt atpakaļ. Tiek dzēsts, mainot kanālu. Attiecas no nākamā kanāla.",
+    "zap_quick": "Ātra kanālu pārslēgšana",
+    "zap_quick_sub": "Kanāli sākas ar pussekundi ielādētu. Pakalpojums, kas pēc tam apstājas, atkal saņem pilnu priekšielādi."
   },
   "settings.remote": {
     "t_move_options": "Pārtīšanas iespējas",
@@ -904,7 +906,7 @@
     "a_report": "Ziņot par problēmu",
     "a_report_note": "Teksta fails ar to, ko lietotne pēdējā laikā pierakstījusi. Adreses, lietotājvārdi, paroles un atskaņošanas sarakstu nosaukumi ir paslēpti. Nekas netiek nosūtīts pats: jūs izvēlaties, kur fails nonāk.",
     "a_report_failed": "Ziņojumu neizdevās izveidot",
-    "a_license":"Licence",
+    "a_license": "Licence",
     "a_author": "Autors"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s aicina jūs uz kopīgu skatīšanos",
     "link_right_ask_yield": "Ļaut %1$s pārņemt?",
     "link_prio_theirs": "%1$s ir prioritāte: vispirms jautā tai",
-    "link_prio_yield_sub": "Zemāka prioritāte nekā šai ierīcei: tas, kas šeit atskaņojas, apstāsies tikai ar jūsu atļauju"
+    "link_prio_yield_sub": "Zemāka prioritāte nekā šai ierīcei: tas, kas šeit atskaņojas, apstāsies tikai ar jūsu atļauju",
+    "remote_touch": "Skārienvirsma",
+    "remote_touch_hint": "Velciet, lai pārvietotos, pieskarieties, lai izvēlētos OK"
   },
   "updater": {
     "upd_check": "Pārbaudīt atjauninājumus",

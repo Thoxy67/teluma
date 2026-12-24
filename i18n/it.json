@@ -448,7 +448,7 @@
     "rec_series_on": "La serie verrà registrata. Registrazioni programmate: %1$d",
     "rec_series_off_q": "Non registrare più questa serie? Le sue registrazioni programmate vengono annullate.",
     "rec_watch_file": "Questo canale è in registrazione: viene mostrato dalla registrazione",
-    "rec_stop":"Ferma la registrazione",
+    "rec_stop": "Ferma la registrazione",
     "v_no_recordings": "Nessuna registrazione",
     "v_recordings": "Registrazioni",
     "v_rec_folder": "Cartella delle registrazioni",
@@ -743,7 +743,9 @@
     "t_live_failover": "Lo stesso canale da un'altra playlist",
     "t_live_failover_sub": "Quando un canale non funziona ancora dopo i tentativi",
     "t_tshift": "Riavvolgi la TV in diretta",
-    "t_tshift_sub": "Il canale in riproduzione viene conservato su questo dispositivo, fino a questa dimensione, per metterlo in pausa e tornare indietro. Cancellato al cambio di canale. Vale dal prossimo canale."
+    "t_tshift_sub": "Il canale in riproduzione viene conservato su questo dispositivo, fino a questa dimensione, per metterlo in pausa e tornare indietro. Cancellato al cambio di canale. Vale dal prossimo canale.",
+    "zap_quick": "Cambio canale rapido",
+    "zap_quick_sub": "I canali partono con mezzo secondo caricato. Se un fornitore poi si blocca, torna al precaricamento completo."
   },
   "settings.remote": {
     "t_move_options": "Opzioni di ricerca",
@@ -904,7 +906,7 @@
     "a_report": "Segnala un problema",
     "a_report_note": "Un file di testo con ciò che l'app ha annotato di recente. Indirizzi, nomi utente, password e nomi delle playlist sono nascosti. Nulla viene inviato da solo: scegli tu dove va il file.",
     "a_report_failed": "Impossibile creare il rapporto",
-    "a_license":"Licenza",
+    "a_license": "Licenza",
     "a_author": "Autore"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s ti invita a una watch party",
     "link_right_ask_yield": "Lasciare il controllo a %1$s?",
     "link_prio_theirs": "%1$s ha la priorità: viene chiesto prima",
-    "link_prio_yield_sub": "Priorità inferiore a questo dispositivo: ciò che è in riproduzione qui si ferma solo se lo consenti"
+    "link_prio_yield_sub": "Priorità inferiore a questo dispositivo: ciò che è in riproduzione qui si ferma solo se lo consenti",
+    "remote_touch": "Superficie tattile",
+    "remote_touch_hint": "Scorri per spostarti, tocca per OK"
   },
   "updater": {
     "upd_check": "Controlla aggiornamenti",

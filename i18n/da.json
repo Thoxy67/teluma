@@ -447,7 +447,7 @@
     "rec_series_on": "Serien bliver optaget. Planlagte optagelser: %1$d",
     "rec_series_off_q": "Stop med at optage denne serie? Dens planlagte optagelser annulleres.",
     "rec_watch_file": "Denne kanal optages: den vises fra optagelsen",
-    "rec_stop":"Stop optagelse",
+    "rec_stop": "Stop optagelse",
     "v_no_recordings": "Ingen optagelser",
     "v_recordings": "Optagelser",
     "v_rec_folder": "Optagelsesmappe",
@@ -741,7 +741,9 @@
     "t_live_failover": "Samme kanal fra en anden playliste",
     "t_live_failover_sub": "Når en kanal stadig fejler efter de nye forsøg",
     "t_tshift": "Spol tilbage i live-tv",
-    "t_tshift_sub": "Kanalen, der afspilles, gemmes på denne enhed op til denne størrelse, så du kan sætte den på pause og spole tilbage. Slettes ved kanalskift. Gælder fra næste kanal."
+    "t_tshift_sub": "Kanalen, der afspilles, gemmes på denne enhed op til denne størrelse, så du kan sætte den på pause og spole tilbage. Slettes ved kanalskift. Gælder fra næste kanal.",
+    "zap_quick": "Hurtigt kanalskift",
+    "zap_quick_sub": "Kanaler starter med et halvt sekund indlæst. En udbyder, der går i stå derefter, får den fulde forindlæsning igen."
   },
   "settings.remote": {
     "t_move_options": "søge indstillinger",
@@ -902,7 +904,7 @@
     "a_report": "Rapportér et problem",
     "a_report_note": "En tekstfil med det, appen har noteret for nylig. Adresser, brugernavne, adgangskoder og navne på playlister er skjult. Intet sendes af sig selv: du vælger, hvor filen skal hen.",
     "a_report_failed": "Rapporten kunne ikke laves",
-    "a_license":"Licens",
+    "a_license": "Licens",
     "a_author": "Udvikler"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s inviterer dig til en watch party",
     "link_right_ask_yield": "Lad %1$s overtage?",
     "link_prio_theirs": "%1$s har forrang: den bliver spurgt først",
-    "link_prio_yield_sub": "Lavere prioritet end denne enhed: det, der afspilles her, stopper kun, hvis du tillader det"
+    "link_prio_yield_sub": "Lavere prioritet end denne enhed: det, der afspilles her, stopper kun, hvis du tillader det",
+    "remote_touch": "Berøringsflade",
+    "remote_touch_hint": "Stryg for at flytte, tryk for OK"
   },
   "updater": {
     "upd_check": "Søg efter opdateringer",

@@ -726,6 +726,8 @@
     <string name="t_live_failover_sub">Khi một kênh vẫn lỗi sau các lần thử lại</string>
     <string name="t_tshift">Tua lại TV trực tiếp</string>
     <string name="t_tshift_sub">Kênh đang phát được giữ trên thiết bị này, tối đa dung lượng này, để bạn có thể tạm dừng và tua lại. Bị xóa khi đổi kênh. Áp dụng từ kênh tiếp theo.</string>
+    <string name="zap_quick">Chuyển kênh nhanh</string>
+    <string name="zap_quick_sub">Kênh bắt đầu khi đã tải nửa giây. Nhà cung cấp bị khựng sau đó sẽ được tải trước đầy đủ trở lại.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Tuỳ chọn tua</string>
     <string name="t_rc_rwff">Sử dụng phím tua nhanh/tạm dừng để tua/tạm dừng trong khi xem lại</string>
@@ -1357,6 +1359,8 @@
     <string name="link_right_ask_yield">Cho %1$s tiếp quản?</string>
     <string name="link_prio_theirs">%1$s được ưu tiên: sẽ hỏi thiết bị đó trước</string>
     <string name="link_prio_yield_sub">Ưu tiên thấp hơn thiết bị này: nội dung đang phát ở đây chỉ dừng khi bạn cho phép</string>
+    <string name="remote_touch">Bề mặt cảm ứng</string>
+    <string name="remote_touch_hint">Vuốt để di chuyển, chạm để chọn OK</string>
     <!-- updater -->
     <string name="upd_check">Kiểm tra cập nhật</string>
     <string name="upd_none">Không có bản cập nhật nào</string>

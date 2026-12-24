@@ -449,7 +449,7 @@
     "rec_series_on": "Serija se bo snemala. Načrtovana snemanja: %1$d",
     "rec_series_off_q": "Želite nehati snemati to serijo? Njena načrtovana snemanja bodo preklicana.",
     "rec_watch_file": "Ta kanal se snema: prikazan je iz posnetka",
-    "rec_stop":"Ustavi snemanje",
+    "rec_stop": "Ustavi snemanje",
     "v_no_recordings": "Ni posnetkov",
     "v_recordings": "Posnetki",
     "v_rec_folder": "Snemalna mapa",
@@ -745,7 +745,9 @@
     "t_live_failover": "Isti kanal z drugega seznama predvajanja",
     "t_live_failover_sub": "Ko kanal po ponovnih poskusih še vedno ne deluje",
     "t_tshift": "Previjanje TV v živo",
-    "t_tshift_sub": "Predvajani kanal se hrani v tej napravi do te velikosti, da ga lahko začasno ustavite in previjete nazaj. Ob menjavi kanala se izbriše. Velja od naslednjega kanala."
+    "t_tshift_sub": "Predvajani kanal se hrani v tej napravi do te velikosti, da ga lahko začasno ustavite in previjete nazaj. Ob menjavi kanala se izbriše. Velja od naslednjega kanala.",
+    "zap_quick": "Hitro menjavanje kanalov",
+    "zap_quick_sub": "Kanali se začnejo s pol sekunde naloženega. Ponudnik, ki se nato ustavi, spet dobi polno prednalaganje."
   },
   "settings.remote": {
     "t_move_options": "Možnosti pomikanja",
@@ -906,7 +908,7 @@
     "a_report": "Prijavi težavo",
     "a_report_note": "Besedilna datoteka s tem, kar si je aplikacija nedavno zabeležila. Naslovi, uporabniška imena, gesla in imena seznamov so skriti. Nič se ne pošlje samo: vi izberete, kam gre datoteka.",
     "a_report_failed": "Poročila ni bilo mogoče ustvariti",
-    "a_license":"Licenca",
+    "a_license": "Licenca",
     "a_author": "Avtor"
   },
   "wizard": {
@@ -1389,7 +1391,9 @@
     "link_party_invited": "%1$s vas vabi na skupno gledanje",
     "link_right_ask_yield": "Naj %1$s prevzame?",
     "link_prio_theirs": "%1$s ima prednost: najprej se ga vpraša",
-    "link_prio_yield_sub": "Nižja prioriteta od te naprave: kar se predvaja tukaj, se ustavi le z vašim dovoljenjem"
+    "link_prio_yield_sub": "Nižja prioriteta od te naprave: kar se predvaja tukaj, se ustavi le z vašim dovoljenjem",
+    "remote_touch": "Površina na dotik",
+    "remote_touch_hint": "Podrsajte za premik, tapnite za OK"
   },
   "updater": {
     "upd_check": "Preveri za posodobitve",

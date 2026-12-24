@@ -446,7 +446,7 @@
     "rec_series_on": "将录制该剧集。已计划的录制：%1$d",
     "rec_series_off_q": "停止录制该剧集？其已计划的录制将被取消。",
     "rec_watch_file": "该频道正在录制：画面来自录制文件",
-    "rec_stop":"停止录制",
+    "rec_stop": "停止录制",
     "v_no_recordings": "没有录像",
     "v_recordings": "录像",
     "v_rec_folder": "录像目录",
@@ -739,7 +739,9 @@
     "t_live_failover": "来自其他播放列表的同一频道",
     "t_live_failover_sub": "频道重试后仍无法播放时",
     "t_tshift": "回看直播电视",
-    "t_tshift_sub": "正在播放的频道会保存在此设备上（不超过此大小），以便暂停和回看。切换频道时删除。从下一个频道开始生效。"
+    "t_tshift_sub": "正在播放的频道会保存在此设备上（不超过此大小），以便暂停和回看。切换频道时删除。从下一个频道开始生效。",
+    "zap_quick": "快速换台",
+    "zap_quick_sub": "频道加载半秒后即开始播放。若某服务商随后卡顿，将恢复完整预加载。"
   },
   "settings.remote": {
     "t_move_options": "时移选项",
@@ -900,7 +902,7 @@
     "a_report": "报告问题",
     "a_report_note": "一个文本文件，包含应用最近记录的内容。地址、用户名、密码和播放列表名称均已隐藏。不会自动发送任何内容：由您决定文件的去向。",
     "a_report_failed": "无法生成报告",
-    "a_license":"许可证",
+    "a_license": "许可证",
     "a_author": "作者"
   },
   "wizard": {
@@ -1380,7 +1382,9 @@
     "link_party_invited": "%1$s 邀请你一起看",
     "link_right_ask_yield": "让 %1$s 接管吗？",
     "link_prio_theirs": "%1$s 优先：将先征求其同意",
-    "link_prio_yield_sub": "优先级低于本设备：只有在你允许时，这里正在播放的内容才会停止"
+    "link_prio_yield_sub": "优先级低于本设备：只有在你允许时，这里正在播放的内容才会停止",
+    "remote_touch": "触控板",
+    "remote_touch_hint": "滑动移动，轻点确定"
   },
   "updater": {
     "upd_check": "检查更新",

@@ -732,6 +732,8 @@
     <string name="t_live_failover_sub">כשערוץ עדיין נכשל אחרי הניסיונות החוזרים</string>
     <string name="t_tshift">חזרה אחורה בשידור חי</string>
     <string name="t_tshift_sub">הערוץ המתנגן נשמר במכשיר הזה, עד לגודל הזה, כדי שאפשר יהיה להשהות אותו ולחזור אחורה. נמחק בהחלפת ערוץ. חל מהערוץ הבא.</string>
+    <string name="zap_quick">החלפת ערוץ מהירה</string>
+    <string name="zap_quick_sub">ערוצים מתחילים אחרי טעינה של חצי שנייה. ספק שנתקע לאחר מכן חוזר לטעינה המוקדמת המלאה.</string>
     <!-- settings.remote -->
     <string name="t_move_options">אופציות חיפוש</string>
     <string name="t_rc_rwff">השתמש ב- RW/FF/Pause עבור חיפוש/השהיה בזמן צפייה בארכיון</string>
@@ -1366,6 +1368,8 @@
     <string name="link_right_ask_yield">לאפשר ל-%1$s להשתלט?</string>
     <string name="link_prio_theirs">ל-%1$s יש עדיפות: שואלים אותו קודם</string>
     <string name="link_prio_yield_sub">עדיפות נמוכה מהמכשיר הזה: מה שמתנגן כאן ייעצר רק באישורך</string>
+    <string name="remote_touch">משטח מגע</string>
+    <string name="remote_touch_hint">החליקו כדי לזוז, הקישו ל-OK</string>
     <!-- updater -->
     <string name="upd_check">בדיקת עדכונים</string>
     <string name="upd_none">אין עדכון זמין</string>

@@ -447,7 +447,7 @@
     "rec_series_on": "Serien spelas in. Planerade inspelningar: %1$d",
     "rec_series_off_q": "Sluta spela in den här serien? Dess planerade inspelningar avbryts.",
     "rec_watch_file": "Den här kanalen spelas in: den visas från inspelningen",
-    "rec_stop":"Stoppa inspelning",
+    "rec_stop": "Stoppa inspelning",
     "v_no_recordings": "Inga inspelningar",
     "v_recordings": "Inspelningar",
     "v_rec_folder": "Inspelningskatalog",
@@ -741,7 +741,9 @@
     "t_live_failover": "Samma kanal från en annan spellista",
     "t_live_failover_sub": "När en kanal fortfarande inte fungerar efter de nya försöken",
     "t_tshift": "Spola tillbaka direktsänd tv",
-    "t_tshift_sub": "Kanalen som spelas sparas på den här enheten, upp till den här storleken, så att du kan pausa och spola tillbaka. Raderas vid kanalbyte. Gäller från nästa kanal."
+    "t_tshift_sub": "Kanalen som spelas sparas på den här enheten, upp till den här storleken, så att du kan pausa och spola tillbaka. Raderas vid kanalbyte. Gäller från nästa kanal.",
+    "zap_quick": "Snabbt kanalbyte",
+    "zap_quick_sub": "Kanaler startar med en halv sekund inläst. En leverantör som hackar därefter får full förladdning igen."
   },
   "settings.remote": {
     "t_move_options": "Sökningsalternativ",
@@ -902,7 +904,7 @@
     "a_report": "Rapportera ett problem",
     "a_report_note": "En textfil med det som appen har noterat på sistone. Adresser, användarnamn, lösenord och namn på spellistor är dolda. Inget skickas av sig självt: du väljer vart filen ska.",
     "a_report_failed": "Rapporten kunde inte skapas",
-    "a_license":"Licens",
+    "a_license": "Licens",
     "a_author": "Upphovsperson"
   },
   "wizard": {
@@ -1383,7 +1385,9 @@
     "link_party_invited": "%1$s bjuder in dig till en watch party",
     "link_right_ask_yield": "Låta %1$s ta över?",
     "link_prio_theirs": "%1$s har företräde: den tillfrågas först",
-    "link_prio_yield_sub": "Lägre prioritet än den här enheten: det som spelas här stoppas bara om du tillåter det"
+    "link_prio_yield_sub": "Lägre prioritet än den här enheten: det som spelas här stoppas bara om du tillåter det",
+    "remote_touch": "Pekyta",
+    "remote_touch_hint": "Svep för att flytta, tryck för OK"
   },
   "updater": {
     "upd_check": "Sök efter uppdateringar",

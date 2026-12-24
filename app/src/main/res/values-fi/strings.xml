@@ -728,6 +728,8 @@
     <string name="t_live_failover_sub">Kun kanava ei toimi uusintayritystenkään jälkeen</string>
     <string name="t_tshift">Kelaa suoraa TV-lähetystä taaksepäin</string>
     <string name="t_tshift_sub">Toistettava kanava tallennetaan tälle laitteelle enintään tämän kokoisena, jotta voit keskeyttää ja kelata taaksepäin. Poistetaan, kun kanava vaihtuu. Voimassa seuraavasta kanavasta alkaen.</string>
+    <string name="zap_quick">Nopea kanavanvaihto</string>
+    <string name="zap_quick_sub">Kanavat alkavat, kun puoli sekuntia on ladattu. Jos palvelu sen jälkeen pätkii, se saa taas täyden esilatauksen.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Hakuasetukset</string>
     <string name="t_rc_rwff">Käytä kelausta ja taukoa etsimiseen ja tauon käyttöön ajansiirtotilassa</string>
@@ -1360,6 +1362,8 @@
     <string name="link_right_ask_yield">Annetaanko %1$s ottaa ohjauksen?</string>
     <string name="link_prio_theirs">%1$s on etusijalla: siltä kysytään ensin</string>
     <string name="link_prio_yield_sub">Alempi prioriteetti kuin tällä laitteella: täällä toistuva pysähtyy vain luvallasi</string>
+    <string name="remote_touch">Kosketuspinta</string>
+    <string name="remote_touch_hint">Liikuta pyyhkäisemällä, OK napauttamalla</string>
     <!-- updater -->
     <string name="upd_check">Tarkista päivitykset</string>
     <string name="upd_none">Ei päivityksiä saatavilla</string>

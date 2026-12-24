@@ -732,6 +732,8 @@
     <string name="t_live_failover_sub">Якщо канал не працює і після повторних спроб</string>
     <string name="t_tshift">Перемотування прямого ефіру</string>
     <string name="t_tshift_sub">Канал, що відтворюється, зберігається на цьому пристрої до цього розміру, щоб його можна було призупинити й перемотати назад. Видаляється в разі зміни каналу. Діє з наступного каналу.</string>
+    <string name="zap_quick">Швидке перемикання каналів</string>
+    <string name="zap_quick_sub">Канали запускаються, коли завантажено пів секунди. Провайдер, у якого потім стається зупинка, знову отримує повне попереднє завантаження.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Опції перемотування</string>
     <string name="t_rc_rwff">Використовувати RW/FF/Пауза для перемотування/паузи в архівах</string>
@@ -1366,6 +1368,8 @@
     <string name="link_right_ask_yield">Дозволити %1$s перехопити?</string>
     <string name="link_prio_theirs">%1$s має пріоритет: спершу запитаємо його</string>
     <string name="link_prio_yield_sub">Пріоритет нижчий, ніж у цього пристрою: те, що тут грає, зупиниться лише з вашого дозволу</string>
+    <string name="remote_touch">Сенсорна поверхня</string>
+    <string name="remote_touch_hint">Проведіть, щоб переміщатися, торкніться для OK</string>
     <!-- updater -->
     <string name="upd_check">Перевірити оновлення</string>
     <string name="upd_none">Немає доступних оновлень</string>

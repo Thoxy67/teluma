@@ -448,7 +448,7 @@
     "rec_series_on": "A série será gravada. Gravações agendadas: %1$d",
     "rec_series_off_q": "Deixar de gravar esta série? As suas gravações agendadas são canceladas.",
     "rec_watch_file": "Este canal está a ser gravado: é mostrado a partir da gravação",
-    "rec_stop":"Parar gravação",
+    "rec_stop": "Parar gravação",
     "v_no_recordings": "Sem gravações",
     "v_recordings": "Gravações",
     "v_rec_folder": "Pasta de gravações",
@@ -743,7 +743,9 @@
     "t_live_failover": "O mesmo canal de outra lista de reprodução",
     "t_live_failover_sub": "Quando um canal continua a falhar após as novas tentativas",
     "t_tshift": "Recuar na TV em direto",
-    "t_tshift_sub": "O canal em reprodução é guardado neste dispositivo, até este tamanho, para o poder pausar e recuar. Apagado ao mudar de canal. Aplica-se a partir do próximo canal."
+    "t_tshift_sub": "O canal em reprodução é guardado neste dispositivo, até este tamanho, para o poder pausar e recuar. Apagado ao mudar de canal. Aplica-se a partir do próximo canal.",
+    "zap_quick": "Mudança de canal rápida",
+    "zap_quick_sub": "Os canais começam com meio segundo carregado. Se um fornecedor parar a seguir, volta ao pré-carregamento completo."
   },
   "settings.remote": {
     "t_move_options": "Opções de navegação",
@@ -904,7 +906,7 @@
     "a_report": "Comunicar um problema",
     "a_report_note": "Um ficheiro de texto com o que a aplicação anotou recentemente. Endereços, utilizadores, palavras-passe e nomes das listas estão ocultos. Nada é enviado sozinho: é você que escolhe para onde vai o ficheiro.",
     "a_report_failed": "Não foi possível criar o relatório",
-    "a_license":"Licença",
+    "a_license": "Licença",
     "a_author": "Autor"
   },
   "wizard": {
@@ -1386,7 +1388,9 @@
     "link_party_invited": "%1$s convida-o para uma watch party",
     "link_right_ask_yield": "Deixar %1$s assumir?",
     "link_prio_theirs": "%1$s tem prioridade: é perguntado primeiro",
-    "link_prio_yield_sub": "Prioridade inferior a este dispositivo: o que está a tocar aqui só para se o permitir"
+    "link_prio_yield_sub": "Prioridade inferior a este dispositivo: o que está a tocar aqui só para se o permitir",
+    "remote_touch": "Superfície tátil",
+    "remote_touch_hint": "Deslize para mover, toque para OK"
   },
   "updater": {
     "upd_check": "Procurar atualizações",
