@@ -467,7 +467,8 @@ object Repo {
                 setStatus(null)
                 val again = err != null || !reloaded || guideChanged
                 App.main.post {
-                    if (again && (shown(pl.id) || reload && playlist == null)) load(playlist?.id ?: pl.id)
+                    // a job in the background, with no list loaded, loads none: it would make its playlist the primary one
+                    if (again && (if (playlist == null) reload else shown(pl.id))) load(playlist?.id ?: pl.id)
                     onDone(err)
                 }
             }

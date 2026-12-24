@@ -15,6 +15,7 @@ import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Connections
 import com.thoxy.teluma.data.Db
+import com.thoxy.teluma.data.Playlist
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.feature.link.Link
@@ -68,25 +69,26 @@ object Recorder {
 
     /** Starts now and stops at the end of [p] (+ margin), or after one hour without EPG; [done] runs on the UI thread once started. */
     fun recordNow(ctx: Context, c: Channel, p: Program?, done: () -> Unit) {
-        val pl = Repo.playlist ?: return
+        // the channel's own playlist, not the primary one: the recording takes its place among that account's streams
+        val own = (Repo.playlistOf(c) ?: return).id
         // the account's streams are all taken by other recordings, multiview screens or the linked devices
         Repo.playlistOf(c)?.let { cp -> if (!Link.room(cp)) { message(Connections.refusal(Link.limitOf(Link.acct(cp), cp))); return } }
         val app = ctx.applicationContext
         val now = System.currentTimeMillis()
         val stop = (p?.stop ?: (now + 3_600_000L)) + App.prefs.recordAfter * 60_000L
         App.io.execute {
-            val id = App.db.addRecording(pl.id, c.key, c.name, p?.title ?: c.name, now, stop, Repo.liveUrl(c))
+            val id = App.db.addRecording(own, c.key, c.name, p?.title ?: c.name, now, stop, Repo.liveUrl(c))
             App.main.post { start(app, id); done() }
         }
     }
 
     /** Records [p] when it airs (one minute early); [done] runs on the UI thread once the alarm is set. */
     fun schedule(ctx: Context, c: Channel, p: Program, done: () -> Unit) {
-        val pl = Repo.playlist ?: return
+        val own = (Repo.playlistOf(c) ?: return).id
         val app = ctx.applicationContext
         val before = App.prefs.recordBefore * 60_000L
         App.io.execute {
-            val id = App.db.addRecording(pl.id, c.key, c.name, p.title, p.start - before, p.stop + App.prefs.recordAfter * 60_000L, Repo.liveUrl(c))
+            val id = App.db.addRecording(own, c.key, c.name, p.title, p.start - before, p.stop + App.prefs.recordAfter * 60_000L, Repo.liveUrl(c))
             AlarmReceiver.set(app, AlarmReceiver.ACTION_RECORD, id, p.start - before)
             App.main.post(done)
             notifyChanged()
@@ -151,16 +153,25 @@ object Recorder {
         // them all leave this one undone, with a message; the channel playing in this app gives its own place
         val hold = "rec:$id"
         val pl = App.db.playlists().firstOrNull { it.id == r.pl }
-        val g = Link.acquireBlocking(hold, pl, r.ch, r.title, lost = { stop(id) }, yielded = { message(ctx.getString(R.string.conn_rec_warn)) })
+        // its playlist was deleted since: its stream would open with no place among the account's
+        if (pl == null) { failed(ctx, id); return }
+        // stopped or deleted while it waited for its place: nothing to say
+        val g = try { Link.acquireBlocking(hold, pl, r.ch, r.title, lost = { stop(id) }, yielded = { message(ctx.getString(R.string.conn_rec_warn)) }) }
+            catch (_: InterruptedException) { failed(ctx, id); return }
         if (g != Link.Grant.OK) {
-            App.db.updateRecording(id, Db.Recording.FAILED)
-            synchronized(running) { running.remove(id) }
-            notifyChanged()
-            message(if (g == Link.Grant.FULL) Connections.refusal(pl?.let { Link.limitOf(Link.acct(it), it) } ?: 0) else ctx.getString(R.string.link_unreachable))
-            if (activeCount == 0) ctx.stopService(Intent(ctx, RecordService::class.java))
+            failed(ctx, id)
+            message(if (g == Link.Grant.FULL) Connections.refusal(Link.limitOf(Link.acct(pl), pl)) else ctx.getString(R.string.link_unreachable))
             return
         }
-        try { record(ctx, id, r) } finally { App.main.post { Link.release(hold) } }
+        try { record(ctx, id, r, pl) } finally { App.main.post { Link.release(hold) } }
+    }
+
+    /** The recording [id] did not open its stream. */
+    private fun failed(ctx: Context, id: Long) {
+        App.db.updateRecording(id, Db.Recording.FAILED)
+        synchronized(running) { running.remove(id) }
+        notifyChanged()
+        if (activeCount == 0) ctx.stopService(Intent(ctx, RecordService::class.java))
     }
 
     /** Short notice on screen (from any thread; nothing when the app has no window) */
@@ -172,7 +183,7 @@ object Recorder {
         override fun write(b: Int) { out.write(b); size++ }
     }
 
-    private fun record(ctx: Context, id: Long, r: Db.Recording) {
+    private fun record(ctx: Context, id: Long, r: Db.Recording, rpl: Playlist) {
         val safe = (r.chName + " " + r.title).replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(80)
         val name = "%tY%<tm%<td-%<tH%<tM %s.ts".format(r.start.coerceAtLeast(System.currentTimeMillis() - 60_000), safe)
         // a recording started again after the process stopped goes on in its file; else a new file in the folder,
@@ -198,14 +209,17 @@ object Recorder {
         if (o != null) try {
             o.use {
                 val until = r.stop
+                // the channel as its playlist has it now, read from the database: the alarm may have started the app with no
+                // list loaded. Gone from the list: the address kept when the recording was planned
+                val c = App.db.channel(r.pl, r.ch)
+                val live = c?.let { Repo.liveUrl(it) } ?: r.url
                 // a Stalker channel gets its address now, not when the recording was planned
-                val rpl = App.db.playlists().firstOrNull { it.id == r.pl }
-                val url = Repo.resolveNow(r.url, rpl)
-                // the headers the playlist gives the channel (user agent, Referer, Cookie...)
-                val h = Repo.channel(r.ch)?.takeIf { Repo.playlist?.id == r.pl }?.opts?.headers?.takeIf { it.isNotEmpty() }
+                val url = Repo.resolveNow(live, rpl)
+                // what the player sends: the channel's headers (Referer, Cookie...), and its playlist's user agent when it has none
+                val h = com.thoxy.teluma.player.Playback.optsFor(c?.opts ?: com.thoxy.teluma.data.StreamOpts(), Http.uaFor(rpl))?.headers?.takeIf { it.isNotEmpty() }
                 // the portal's keep-alive while the recording runs, whatever the player does
-                if (rpl != null) Repo.playing("rec:$id", r.url, rpl)
-                if (url.substringBefore('?').endsWith(".m3u8", true)) hls(url, o, until, id, h) else plain(url, o, until, id, h)
+                Repo.playing("rec:$id", live, rpl)
+                if (url.substringBefore('?').endsWith(".m3u8", true) || plain(url, o, until, id, h)) hls(url, o, until, id, h)
             }
         } catch (_: Throwable) {} finally { Repo.playing("rec:$id", null, null) }
         val size = if (NetStorage.isNet(p)) o?.size ?: 0 else File(p).length()
@@ -230,14 +244,26 @@ object Recorder {
         else -> minOf(60_000L, 2_000L shl (attempt - 1).coerceIn(0, 5))
     }
 
+    /** a connection that brought this much was a real stream: the next failure starts the count again */
+    const val GOOD_BYTES = 4L shl 20
+
+    /**
+     * How long to wait after the server ended the stream by itself, having sent [got] bytes ([attempt]: the short
+     * connections in a row, this one included). A real stream cut is opened again soon; an empty answer or the short
+     * clip of a panel at its limit is asked for less and less often.
+     */
+    fun endDelay(got: Long, attempt: Int): Long = if (got >= GOOD_BYTES) 500L else nextDelay(null, attempt) ?: 60_000L
+
     private fun hostOf(url: String) = try { URL(url).host } catch (_: Throwable) { "" }
 
-    private fun plain(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?) {
+    /** Copies the stream until the end of the recording. True, with nothing written, when [url] is an HLS playlist without its name. */
+    private fun plain(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?): Boolean {
         val buf = ByteArray(188 * 512)
         var written = 0L
         var attempt = 0
         val host = hostOf(url)
         while (alive(id, until)) {
+            var got = 0L
             try {
                 // never beside a connection this device is closing to that server (the player that gave its place to
                 // this recording, or this recording's own last one)
@@ -247,19 +273,23 @@ object Recorder {
                     Http.body(c).use { i ->
                         while (alive(id, until)) {
                             val n = i.read(buf); if (n < 0) break
-                            out.write(buf, 0, n); written += n; attempt = 0
+                            if (got == 0L && n >= 7 && String(buf, 0, 7, Charsets.ISO_8859_1) == "#EXTM3U") return true
+                            out.write(buf, 0, n); written += n; got += n
+                            if (got >= GOOD_BYTES) attempt = 0
                             if (written > 8 shl 20) { App.db.updateRecording(id, Db.Recording.RUNNING, size = out.size); written = 0 }
                         }
                     }
                 } finally {
                     com.thoxy.teluma.player.ConnGate.leaving(host); Http.close(c); com.thoxy.teluma.player.ConnGate.left(host)
                 }
+                if (alive(id, until)) Thread.sleep(endDelay(got, ++attempt))
             } catch (e: Throwable) {
                 if (!alive(id, until)) break
                 val d = nextDelay((e as? Http.Status)?.code, ++attempt) ?: break
                 Thread.sleep(d)
             }
         }
+        return false
     }
 
     private fun hls(url: String, out: Counting, until: Long, id: Long, headers: Map<String, String>?) {

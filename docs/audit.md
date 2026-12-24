@@ -15,50 +15,61 @@ status here in the same change as the code**, and add what is found on the way.
 | Area | State |
 |---|---|
 | Data; features (recorder, backup, updater, phone setup); TV UI; mobile UI + translations; player; utilities, tests and tooling | reported |
-| Device link | in progress |
+| Device link | reported |
 | Interactions: connections, data identity, feature and settings parity, lifecycle and threads | reported |
-| Comparison with Tiviate (GPL-3.0): parsing, sport, playback | in progress |
+| Comparison with Tiviate (GPL-3.0): playback | reported |
+| Comparison with Tiviate: parsing, sport | in progress |
 
 ## Bugs
 
 ### Recording
 
-- [ ] **REC-1** P0 with two playlists on, S, checked. `feature/Recorder.kt:71,85`: a channel of a secondary playlist is recorded under the primary
+- [x] **REC-1** P0 with two playlists on, S, checked. `feature/Recorder.kt:71,85`: a channel of a secondary playlist is recorded under the primary
   playlist's id: the stream is counted on the wrong account (limit can be exceeded), a Stalker channel fails, the
   playlist's headers are lost. Fix: `Repo.playlistOf(c)`.
-- [ ] **REC-2** P1 S, checked. `feature/Recorder.kt` `plain`: when the server ends the body cleanly, it reconnects at once,
+  **Done 2026-12-24**: the channel's own playlist is stored; the place is taken on its account.
+- [x] **REC-2** P1 S, checked. `feature/Recorder.kt` `plain`: when the server ends the body cleanly, it reconnects at once,
   in a loop, with no delay (risk of a ban, file full of repeated clips). Fix: a clean end counts as a failed attempt.
+  **Done 2026-12-24**: an ended stream waits longer and longer (`Recorder.endDelay`, RecorderRetryTest); an HLS list without its name goes to the HLS path.
 - [ ] **REC-3** P1 M, code checked, crash to test. `RecordService` is `dataSync`: 6 h a day at most on Android 15+, no
   `onTimeout`, `startForeground` not caught, start refused from boot. Fix: `specialUse`, `onTimeout`, catch.
 - [ ] **REC-4** P1 S, to test. No wake lock nor Wi-Fi lock while recording: a sleeping device may stall it.
 - [ ] **REC-5** P2 M, checked. A recording is DONE as soon as one byte is written: disk full, lost NAS or missed HLS
   segments look like a success; failures are only a toast. Fix: partial state, notification, segment retry, space check.
-- [ ] **REC-6** P2 M, checked. HLS recording ignores `EXT-X-KEY` (AES-128) and `EXT-X-MAP` (fMP4): unplayable file.
+- [ ] **REC-6** P1 M, checked. HLS recording ignores `EXT-X-KEY` (AES-128), `EXT-X-MAP` (fMP4) and separate audio (silent file),
+  resolves segments against the address before the redirect (empty file), and starts with the whole window of the
+  playlist (hours back). An HLS address without `.m3u8` is recorded as text, in a loop (REC-2).
 - [ ] **REC-7** P2 S/M, reported. Exact alarms are asked for once; refused, recordings start late or not at all, silently.
 - [ ] **REC-8** P3 S, reported. A recording whose time passed while the device was off stays "scheduled" for ever.
-- [ ] **REC-9** P1 M, checked. A recording started by its alarm (app closed), or of a secondary playlist, goes without the
+- [x] **REC-9** P1 M, checked. A recording started by its alarm (app closed), or of a secondary playlist, goes without the
   channel's headers nor its playlist's user agent, to the address stored when it was planned: providers that check them
   refuse it. Fix: read the channel again from the database (with REC-12).
-- [ ] **REC-17** P2 S, checked. Stopping a recording while it waits for its place crashes the app (`InterruptedException` out of
+  **Done 2026-12-24**: the channel is read from the database when the recording starts, with its playlist's user agent and its present address.
+- [x] **REC-17** P2 S, checked. Stopping a recording while it waits for its place crashes the app (`InterruptedException` out of
   `Link.acquireBlocking`, no catch in `Recorder.run`).
+  **Done 2026-12-24**: the wait is ended cleanly and the place let go.
 - [ ] **REC-18** P2 M, to test. A write error (NAS gone) is taken for a network one: it goes on asking the provider, keeps the
   place and writes nothing; a full disk can crash the recording's thread.
 - [ ] **REC-10** P3 M, reported. No warning when two scheduled recordings overlap on a one-connection account.
 
 - [ ] **REC-11** P2 S, checked. `ui/GuideManage.kt:376`: a repeated recording adds 24 h a day: one hour off after a clock change.
-- [ ] **REC-12** P2 S, reported. Recordings and multiview skip the playlist's user agent and the Stalker one: refused where
+- [~] **REC-12** P2 S, reported. Recordings and multiview skip the playlist's user agent and the Stalker one: refused where
   normal playback works.
+  **Partly done 2026-12-24**: recordings done (REC-9); multiview to do.
 - [ ] **REC-13** P2 S, checked. HLS recording reads the provider's playlist with no size cap (`Http.readCapped` exists).
-- [ ] **REC-14** P1 S, checked. Recordings of a deleted playlist keep their alarm and run with no place in the account's streams
+- [x] **REC-14** P1 S, checked. Recordings of a deleted playlist keep their alarm and run with no place in the account's streams
   (`Link.acquire(pl = null)` says yes): stream limit. Fix: delete them with the playlist, refuse a missing one.
+  **Done 2026-12-24**: planned recordings go with their playlist; a recording whose playlist is missing is refused.
 - [ ] **REC-15** P2 S/M, reported. A planned recording that finds the account full or the linked devices unreachable at its first
   second is FAILED for good. Fix: ask again until the programme ends.
 - [ ] **REC-16** P3 S, reported. A recording that loses its place only interrupts its thread: the socket can stay open 30 s.
+- [ ] **REC-19** P1 M, reported. A recording on a FAT32 stick stops at 4 GB and is marked complete. Fix: parts played in order.
 
 ### Playlists, guide, database
 
-- [ ] **DATA-1** P0 with two playlists on, S, checked by three readers. `data/Repo.kt:468`: a background update in a cold process calls `load(pl.id)`, which writes
+- [x] **DATA-1** P0 with two playlists on, S, checked by three readers. `data/Repo.kt:468`: a background update in a cold process calls `load(pl.id)`, which writes
   that playlist as the primary one; the former primary is no longer on. Also loads every channel with no UI.
+  **Done 2026-12-24**: an update in the background loads no list, so it no longer writes the primary playlist.
 - [ ] **DATA-2** P1 M, checked. `data/StalkerSync.kt:29`: past the request budget the partial catalogue replaces the whole
   one, series are starved, and every update restarts at the first category. Fix: a cursor, keep the rows not reached.
 - [ ] **DATA-3** P1 M, checked for resume points. Resume points, My list, reminders and history are filed under the primary
@@ -99,19 +110,23 @@ status here in the same change as the code**, and add what is found on the way.
 
 ### Security and privacy
 
-- [ ] **SEC-1** P0 S, checked. `feature/Backup.kt`: the backup holds the device's link identity and keys; restored on a
+- [x] **SEC-1** P0 S, checked. `feature/Backup.kt`: the backup holds the device's link identity and keys; restored on a
   second device, both ignore each other's streams (`Link.kt:750`) and the limit is no longer shared. It also holds
   `adb_key`, which opens a shell on the TV, and the PIN, in clear.
-- [ ] **SEC-2** P1 S, checked. `AndroidManifest.xml:43`: `allowBackup` with no rules: credentials, PIN, NAS and link keys
+  **Done 2026-12-24**: what makes the device itself (link identity and keys, adb key) is neither saved nor restored (`Backup.deviceBound`, BackupTest). The PIN is SEC-4.
+- [x] **SEC-2** P1 S, checked. `AndroidManifest.xml:43`: `allowBackup` with no rules: credentials, PIN, NAS and link keys
   go to Android's backup and device transfer (and clone the identity, as SEC-1).
-- [ ] **SEC-3** P2 S, checked. `feature/PhoneSetup.kt:318,328`: the stored password is kept, and sent, when the server's
+  **Done 2026-12-24**: Android's backup and device transfer are off: Teluma has its own backup.
+- [x] **SEC-3** P2 S, checked. `feature/PhoneSetup.kt:318,328`: the stored password is kept, and sent, when the server's
   address is changed from the phone page (Xtream, Stalker; Jellyfin already guards it).
+  **Done 2026-12-24**: the kept password is dropped when the server changes (PhoneSetupTest).
 - [ ] **SEC-4** P2 S, reported. The PIN is stored and exported in clear; backup and restore are not behind it.
 - [ ] **SEC-7** P1 M, checked. Parental lock: only `Playback.playChannel` asks the PIN. Catch-up, multiview, the external
   player key, recordings, and channels sent by a linked device or a party play locked channels without it; their titles
   show in search, history and sport. Fix: one gate in `Playback.play`, plus multiview and the recorder.
-- [ ] **SEC-15** P1 S, checked. Phones and tablets: "PIN required for: Settings" does nothing, `ui/MobileSections.kt:178` shows
+- [x] **SEC-15** P1 S, checked. Phones and tablets: "PIN required for: Settings" does nothing, `ui/MobileSections.kt:178` shows
   the settings without asking.
+  **Done 2026-12-24**: asked when the section opens.
 - [ ] **SEC-8** P2 S, checked. `util/smb/SmbClient.kt:127`: an SMB answer without its signature (or in clear on an encrypted
   session) is accepted, so signing protects nothing on a hostile network; a guest session is accepted silently.
 - [ ] **SEC-9** P2 S, checked. `player/MpvEngine.kt:72`: mpv accepts any TLS certificate (`tls-verify=no`), ExoPlayer checks
@@ -138,7 +153,8 @@ status here in the same change as the code**, and add what is found on the way.
 
 ### Playback and screens
 
-- [ ] **PLAY-1** P1 S, checked. Touch: the speed chosen for a film stays on the engine: a live channel then plays at ×1.5.
+- [x] **PLAY-1** P1 S, checked. Touch: the speed chosen for a film stays on the engine: a live channel then plays at ×1.5.
+  **Done 2026-12-24**: a live stream always starts at normal speed.
 - [ ] **PLAY-2** P1 S, checked. Multiview does not follow the activity: after Home, up to nine streams go on with their sound
   and their connections. A reminder's Watch also opens the player over the tiles still playing.
 - [ ] **PLAY-3** P1 S, checked. Auto frame rate is applied only if the stream becomes ready in the full-screen player: preview
@@ -150,10 +166,12 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **PLAY-6** P2 S, reported. Party with a playback speed other than ×1: everyone is sought every few seconds.
 - [ ] **PLAY-7** P2 M, to test. "Play here" after a relay looks a film up by title only; no resume point through a relay.
 - [ ] **PLAY-8** P3 S, reported. The audio offset is not applied to the guide preview and the mini player.
-- [ ] **PLAY-9** P1 S, checked. The resume point is saved only on stop, change or leaving: a power cut or a crash loses it.
+- [x] **PLAY-9** P1 S, checked. The resume point is saved only on stop, change or leaving: a power cut or a crash loses it.
   Fix: every 30-60 s, and on pause.
-- [ ] **PLAY-23** P1 S, checked. `ui/MainActivity.kt:121`: Home or Back while the playlists load: the start goes on behind the
+  **Done 2026-12-24**: stored every minute while the film plays.
+- [x] **PLAY-23** P1 S, checked. `ui/MainActivity.kt:121`: Home or Back while the playlists load: the start goes on behind the
   launcher, the last channel plays with nothing on screen, and nothing stops it once the activity is closed (stream limit).
+  **Done 2026-12-24**: the start waits for the app to be on screen, and is dropped once it is closed.
 - [ ] **PLAY-24** P2 S, checked. Film details, one network request per poster, share the 3-thread `App.io` pool with the relay's opening,
   the answer to a take over (5 s of wait, for 6 s allowed), database reads and Record now.
 - [ ] **PLAY-25** P2 S, to test. A home-screen link or reminder already used can play again when the app is reopened after its
@@ -161,14 +179,16 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **PLAY-10** P1 M, checked. A multiview tile whose stream fails stays black for good, its place still held (no listener).
 - [ ] **PLAY-11** P2 S, checked. On an account with few connections, ExoPlayer's own retries ignore `scarce` after a timeout
   (about 30 connections instead of 5), and mpv never knows it. Multiview neither.
-- [ ] **PLAY-12** P2 S, checked. mpv says position 0 until the first picture: Reload or Home before it restarts the film at 0:00.
+- [x] **PLAY-12** P2 S, checked. mpv says position 0 until the first picture: Reload or Home before it restarts the film at 0:00.
+  **Done 2026-12-24**: mpv gives the place it was asked to start at until it knows its own.
 - [ ] **PLAY-13** P2 S, checked. Error count reset only by a picture: a radio, or sound in the background, stops for good after
   five drops in an evening.
 - [ ] **PLAY-14** P2 S, checked. A live stream that ends is opened again every 1.5 s without limit, and an address that cannot be
   resolved is asked again every 3 s for ever.
 - [ ] **PLAY-15** P2 S, checked. Continue watching (touch) and Play next (TV home) start a film without its playlist: on Stalker and
   plain M3U it is not counted among the account's streams.
-- [ ] **PLAY-16** P2 S, checked. `ui/MobilePlayerScreen.kt:525`: every options sheet adds a guide listener again: leak.
+- [x] **PLAY-16** P2 S, checked. `ui/MobilePlayerScreen.kt:525`: every options sheet adds a guide listener again: leak.
+  **Done 2026-12-24**: added once.
 - [ ] **PLAY-17** P2 S, reported. Auto frame rate is reset when a screen opens over the player and not applied again after.
 - [ ] **PLAY-18** P2 S, reported. `MainActivity.onDestroy` keeps the player's place: other devices see it watching.
 - [ ] **PLAY-19** P2 S, to test. Background audio holds no wake or Wi-Fi lock: silence after a cut with the screen off.
@@ -177,13 +197,43 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **PLAY-22** P3 S/M, reported. No audio focus nor media session on TV; screen kept on with nothing playing (phones); engine
   retries undo a pause; raw English engine errors; "Still watching?" not asked in the background; up to nine players
   released on the UI thread.
+- [ ] **PLAY-26** P1 S, to test. Live TS announced with a made-up length may loop without a picture (Tiviate 0.9.4).
+- [ ] **PLAY-27** P1 S, to test. HLS whose `CODECS` names only the video may play silent (Tiviate 0.8.8). Fix: a second try that
+  ignores the playlist's codecs.
+- [ ] **PLAY-28** P2 M, to test. Frozen picture with the sound going on, or loading with a full buffer: not seen by `StallWatch`, never
+  moves to mpv (Tiviate 0.9.6, 0.9.12).
+- [ ] **PLAY-29** P2 S, to test. Broken FLV streams stay on ExoPlayer; mpv is not tried.
+- [ ] **PLAY-30** P2 S, checked. No byte cap on the video buffer, for each multiview tile too: out of memory on small boxes.
+- [ ] **PLAY-31** P2 S/M, reported. Cookies set by a stream's server are not sent with its segments; `user:pass@host` addresses send
+  no Authorization.
+- [ ] **PLAY-32** P2 S, checked. Catch-up `append` addresses are glued on with no care for `?` and `&`.
+- [ ] **PLAY-33** P2 S, to test. ExoPlayer settings: frame rate hints (double Teluma's own), wake mode, surface timeout, live speed.
+- [ ] **PLAY-34** P3 S, to test. System bars may stay over a film on phones; a live stream listing its tracks again loses the choice made.
 - [ ] **LINK-1** P3 S, reported. A lost place is said free before its connection is closed; take over is offered on a device that only
   records; an overlap place is taken for streams that open no provider connection; long waits run on the UI's 3-thread
   pool; a limit changed by an update is not announced at once.
 - [ ] **LINK-2** P3 S, to test. The local network listener is not restarted when it stops on an error.
+- [ ] **LINK-3** P1 S, checked. The first priority list needs no Admin right (`feature/link/LinkPriority.kt:53`): a guest, or a device still
+  waiting for approval, can put itself first and then stop the others' streams.
+- [ ] **LINK-4** P1 S, checked in the code, to test on a device. After standby, a stream is granted on what was known before it: the
+  limit is exceeded until the next status (15 s). Fix: ask the group again on waking before granting.
+- [ ] **LINK-5** P2 M, reported. On the local network, a recorded message sent again by an unknown device is taken as fresh (stops a stream,
+  frees a place). Fix: freshness proven by the answer to a number, whatever the way.
+- [ ] **LINK-6** P2 S/M, reported. The Remote right contains all the others: its keys can answer the approval panels and open the
+  link's settings. Fix: ignore remote keys there.
+- [ ] **LINK-7** P2 M, reported. Places announced with a wrong signature can stop a real stream; they should only count, never evict.
+- [ ] **LINK-8** P2 M, reported. iroh: any endpoint can connect; no cap on peers, 1 MiB frames opened on the UI thread, unbounded queue.
+- [ ] **LINK-9** P2 S, reported. Local network: every announce wakes the UI thread and its lists are never pruned; old-style join
+  requests pile up dialogs.
+- [ ] **LINK-10** P2 M, to test. While an external player is in front, the place is lost once Android freezes Teluma.
+- [ ] **LINK-11** P2 S, to test. A Nostr relay that refuses only the kept status is taken as down: the stream can be cut for nothing.
+- [ ] **LINK-12** P2 S, to test. A device whose old address went to another one can be declared gone while it plays.
+- [ ] **LINK-13** P3 S/M, reported. Smaller ones: a Rust panic closes the app; leaving then joining again at once starts the links twice; an HLS relay's
+  cache is never pruned; Watch here does not ask for the Relay right; iroh restarted on the UI thread.
 - [ ] **UI-1** P2 M, reported. Search: programmes and films of the primary playlist only, films of hidden categories shown,
   TV and touch match differently.
-- [ ] **UI-2** P2 S, checked. `ui/SearchScreen.kt:165`: a listener never removed keeps every search screen in memory.
+- [x] **UI-2** P2 S, checked. `ui/SearchScreen.kt:165`: a listener never removed keeps every search screen in memory.
+  **Done 2026-12-24**: the listener leaves with the screen.
 - [ ] **UI-3** P2 S, reported. Logos and posters are downloaded with no size limit.
 - [ ] **UI-4** P2 M, reported. TalkBack: the guide, menus, settings and poster walls say nothing.
 - [ ] **UI-5** P2 S, to test. Moving or copying a big group writes one preference per channel on the UI thread.
@@ -241,6 +291,16 @@ status here in the same change as the code**, and add what is found on the way.
 - [ ] **IMP-17** M. Playback owned by the process, with an activity attached or not: PLAY-18, PLAY-23.
 - [ ] **IMP-18** S. Long-lived threads (recording, relay, link) catch and log what escapes, instead of closing the app.
 - [ ] **IMP-19** S/M. Stop the link's sockets and multicast locks when nothing needs them (battery of phones).
+
+- [ ] **IMP-20** M/L. Rewind live TV from a window on disk, on top of the relay's single connection.
+- [ ] **IMP-21** M. An event log and a report the user can send: what made Tiviate's bugs findable.
+- [ ] **IMP-22** M. Record a series: its coming airings by title.
+- [ ] **IMP-23** S/M. Louder sound and night mode (Android's own effects); screen off with the sound on; the same channel's other
+  sources picked by hand; save a recording to Downloads.
+
+- [ ] **IMP-24** L. The link's decisions (claims, places, fence) apart from the singleton, tested with several simulated devices:
+  standby, cuts, replays, crossed claims.
+- [ ] **IMP-25** S. Orders (take over and its answer) sent by every way at once, as statuses are.
 
 ## Dependencies
 

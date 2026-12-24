@@ -252,7 +252,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun resume() = mpv.setPropertyBoolean("pause", false)
     override val isPlaying get() = !paused
     override fun seekTo(ms: Long) = mpv.command(arrayOf("seek", "%.2f".format(Locale.US, ms / 1000.0), "absolute"))
-    override val position get() = (pos * 1000).toLong()
+    /** until mpv says where it is, the place it was asked to start at (0 would be kept as the resume point) */
+    override val position get() = if (starting && pos == 0.0) pendingStart else (pos * 1000).toLong()
     override val duration get() = (dur * 1000).toLong()
 
     override fun tracks(type: Int): List<Track> {

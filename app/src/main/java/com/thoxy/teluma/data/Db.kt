@@ -180,6 +180,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
      * an update that started before a rename never writes the old name back.
      */
     companion object {
+        private const val CHANNEL_COLS = "id,num,name,logo,grp,url,epg,cu,cu_days,cu_src,sid,k,ua,tvg_name"
         val USER_COLUMNS = setOf("name", "epg")
         val SYNC_COLUMNS = setOf("updated", "info", "epg_auto")
         val GUIDE_COLUMNS = setOf("epg_updated")
@@ -274,6 +275,8 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
             // what an update that was cut off left aside
             val st = arrayOf(stage(id).toString())
             for (t in listOf("channel", "vod", "prog", "chlogo", "epgch")) w.delete(t, "pl=?", st)
+            // its planned recordings (their alarm finds nothing); those made stay
+            w.delete("recording", "pl=? AND state=${Recording.SCHEDULED}", a)
             w.delete("playlist", "id=?", a)
             w.setTransactionSuccessful()
         } finally { w.endTransaction() }
@@ -517,13 +520,21 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, 11) {
         }
     }
 
+    /** One channel by its key, without its favourite state nor its guide match (a recording needs its address and options). */
+    fun channel(pl: Long, key: String): Channel? =
+        r.rawQuery("SELECT $CHANNEL_COLS FROM channel WHERE pl=? AND k=? LIMIT 1", arrayOf(pl.toString(), key)).use { c ->
+            if (c.moveToNext()) channelOf(c).also { it.pl = pl } else null
+        }
+
+    private fun channelOf(c: Cursor) = Channel(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5),
+        c.getString(6), c.getString(7), c.getInt(8), c.getString(9), c.getString(10), c.getString(11), c.getString(12), c.getString(13))
+
     fun channels(pl: Long): List<Channel> {
         val favs = keys("fav", pl)
         val matched = guideMatches(pl)
-        return r.rawQuery("SELECT id,num,name,logo,grp,url,epg,cu,cu_days,cu_src,sid,k,ua,tvg_name FROM channel WHERE pl=? ORDER BY num, id", arrayOf(pl.toString())).use { c ->
+        return r.rawQuery("SELECT $CHANNEL_COLS FROM channel WHERE pl=? ORDER BY num, id", arrayOf(pl.toString())).use { c ->
             ArrayList<Channel>(c.count).apply {
-                while (c.moveToNext()) add(Channel(c.getLong(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5),
-                    c.getString(6), c.getString(7), c.getInt(8), c.getString(9), c.getString(10), c.getString(11), c.getString(12), c.getString(13)).also {
+                while (c.moveToNext()) add(channelOf(c).also {
                     it.fav = it.key in favs; it.pl = pl
                     matched[it.key]?.let { e -> it.epg = e }
                 })

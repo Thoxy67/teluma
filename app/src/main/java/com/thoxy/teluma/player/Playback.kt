@@ -316,6 +316,10 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         stall.reset()
         App.main.removeCallbacks(watch)
         if (p.kind == Playing.LIVE) App.main.postDelayed(watch, 1000)
+        // the speed chosen for a film stays in the engine: a live stream would run out of data
+        if (p.kind == Playing.LIVE) e.setSpeed(1f)
+        App.main.removeCallbacks(saver)
+        if (p.kind == Playing.VOD) App.main.postDelayed(saver, SAVE_MS)
         // the whole guide of the channel playing: its programme list, descriptions and catch-up chaining read it
         p.channel?.let { Epg.full(it) }
         // linked devices: what this device plays (the account it holds a stream of, or the device it watches through),
@@ -404,6 +408,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         App.main.removeCallbacks(liveRetry)
         App.main.removeCallbacks(watch)
         App.main.removeCallbacks(vodRetry)
+        App.main.removeCallbacks(saver)
         network.off()
         Repo.playing(null)
         engine?.stop()
@@ -421,6 +426,22 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val e = engine ?: return
         if (p.kind != Playing.VOD || p.resumeKey == null) return
         com.thoxy.teluma.data.JellyfinSync.onLeave(p.url, e.position, e.duration)
+        storeProgress(p, e)
+    }
+
+    /** the resume point is kept while the film plays too: a power cut or a killed app loses a minute, not the evening */
+    private val saver = object : Runnable {
+        override fun run() {
+            val p = playing ?: return
+            val e = engine ?: return
+            if (p.kind != Playing.VOD) return
+            App.main.postDelayed(this, SAVE_MS)
+            if (p.resumeKey != null && e.isPlaying && !buffering && e.duration > 0) storeProgress(p, e)
+        }
+    }
+
+    private fun storeProgress(p: Playing, e: Engine) {
+        if (p.resumeKey == null) return
         val pl = Repo.playlist ?: return
         val pr = Progress(p.resumeKey, e.position, e.duration, p.title, p.img, p.url)
         App.io.execute { App.db.saveProgress(pl.id, pr) }
@@ -854,6 +875,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         /** looks for the frame rate ExoPlayer measures, after the pictures came: every half second, for 5 s */
         private const val RATE_TRIES = 10
         private const val RATE_WAIT_MS = 500L
+        /** how often the resume point of the film playing is stored */
+        private const val SAVE_MS = 60_000L
         /** ExoPlayer's name for the error (ERROR_CODE_DRM_SCHEME_UNSUPPORTED), as its errors are shown */
     }
 }

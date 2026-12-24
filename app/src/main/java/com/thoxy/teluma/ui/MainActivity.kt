@@ -206,6 +206,11 @@ class MainActivity : Activity(), Playback.Host {
     fun openSection(id: Int) {
         if (top?.navSection == id && stack.size <= 2) { (top as? MobileSection)?.reselected(); return }
         if (id == Section.TV) { popToRoot(); return }
+        // "PIN required for: Settings" (the TV's menu asks it in SettingsMenu.open)
+        if (id == Section.SETTINGS) withPin(App.prefs.pinSettings) { showSection(id) } else showSection(id)
+    }
+
+    private fun showSection(id: Int) {
         val s = Section.screen(this, id) ?: return
         // the screens above the home screen leave without it showing (and its preview starting) in between
         while (stack.size > 1) {
@@ -241,7 +246,13 @@ class MainActivity : Activity(), Playback.Host {
         T.applyTheme(App.prefs.bgColor, App.prefs.accent, App.prefs.i("sel_color", 0))
     }
 
+    /** the lists were loaded while the app was not on screen: [start] waits for it to come back */
+    private var startWaits = false
+
     private fun start() {
+        // left before the lists were read: the last channel must not start behind the launcher, where nothing stops it
+        if (isDestroyed || isFinishing) return
+        if (!isStartedNow) { startWaits = true; return }
         if (stack.isNotEmpty()) return
         if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
         if (Repo.playlist == null) { push(WelcomeScreen(this)); return }
@@ -777,6 +788,7 @@ class MainActivity : Activity(), Playback.Host {
         isStartedNow = true
         // back from an external player: the stream it was handed is over, its place is free again
         com.thoxy.teluma.feature.link.Link.backFromExternal()
+        if (startWaits) { startWaits = false; start(); return }
         // back from the background with the sound still playing: the same stream gets its pictures again
         if (background.onStart()) { placeVideo(); return }
         val p = suspendedOnStop

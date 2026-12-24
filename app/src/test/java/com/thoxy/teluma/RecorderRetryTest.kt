@@ -17,6 +17,16 @@ class RecorderRetryTest {
         assertNull(Recorder.nextDelay(403, 3))
         assertNull(Recorder.nextDelay(401, 5))
     }
+
+    /** A server that ends the stream by itself, at once or after a short clip, is not asked again in a loop. */
+    @Test fun aStreamThatEndsIsNotOpenedAgainAtOnce() {
+        val empty = (1..8).map { Recorder.endDelay(0, it) }
+        assertTrue(empty.first() >= 2_000 && empty.last() == 60_000L)
+        assertTrue(empty.zipWithNext().all { (a, b) -> b >= a })
+        assertTrue(Recorder.endDelay(Recorder.GOOD_BYTES - 1, 3) > Recorder.endDelay(0, 1))
+        // a real stream that was cut goes on soon
+        assertTrue(Recorder.endDelay(Recorder.GOOD_BYTES, 1) in 1..1_000)
+    }
 }
 
 /** Credentials stay on their server across redirects (PROTO-13); a playlist's base keeps its name (PROTO-01). */

@@ -162,7 +162,12 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
         results.programs.onFocusChange = { showProgram() }
         // the focus moving between the pieces of the screen changes the bar and the history
         // listening stops once the focus leaves the microphone (reference)
-        root.viewTreeObserver.addOnGlobalFocusChangeListener { _, _ -> if (!orb.isFocused && orb.listening) stopListening(); paint() }
+        // (taken off with the screen: the window would keep it, and every search screen opened, for the whole session)
+        val onFocus = android.view.ViewTreeObserver.OnGlobalFocusChangeListener { _, _ -> if (!orb.isFocused && orb.listening) stopListening(); paint() }
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnGlobalFocusChangeListener(onFocus)
+            override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnGlobalFocusChangeListener(onFocus)
+        })
         hint()
         showHistory()
         paint()

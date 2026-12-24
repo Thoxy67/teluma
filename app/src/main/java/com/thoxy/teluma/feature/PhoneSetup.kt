@@ -237,6 +237,8 @@ class PhoneParsed(val sources: List<PhoneSource>, val errors: List<Pair<String, 
 
 /** Reads and checks the list the page sends (pure: unit-tested). */
 object PhoneSources {
+    private fun sameServer(a: String, b: String) = a.trim().trimEnd('/').equals(b.trim().trimEnd('/'), true)
+
     const val MAX_SOURCES = 100
     const val MAX_FIELD = 2048
     const val MAX_NAME = 200
@@ -315,7 +317,8 @@ object PhoneSources {
                     val u = field("url"); need(u, R.string.wz_server)
                     if (u.isNotEmpty()) url = httpUrl(u) ?: "".also { problems += t(R.string.ps_err_url).format(t(R.string.wz_server)) }
                     user = field("user"); need(user, R.string.username)
-                    pass = f("pass")?.trim()?.takeIf { it.isNotEmpty() } ?: old?.pass.orEmpty()
+                    // the password kept on the TV goes to the server it was given for, never to another address
+                    pass = f("pass")?.trim()?.takeIf { it.isNotEmpty() } ?: old?.takeIf { sameServer(it.url, url) }?.pass.orEmpty()
                     need(pass, R.string.password)
                 }
                 Playlist.TYPE_STALKER -> {
@@ -325,7 +328,7 @@ object PhoneSources {
                     user = Stalker.normalizeMac(mac)
                     if (mac.isNotEmpty() && !isMac(user)) problems += t(R.string.ps_err_mac)
                     val o = old?.let { Stalker.Options.unpack(it.pass) }
-                    pass = Stalker.Options(field("login"), f("password")?.trim()?.takeIf { it.isNotEmpty() } ?: o?.password.orEmpty(),
+                    pass = Stalker.Options(field("login"), f("password")?.trim()?.takeIf { it.isNotEmpty() } ?: o?.password?.takeIf { sameServer(old.url, url) }.orEmpty(),
                         field("device_id"), field("device_id2"), field("serial")).pack()
                 }
                 Playlist.TYPE_JELLYFIN -> {

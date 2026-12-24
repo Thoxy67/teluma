@@ -225,6 +225,11 @@ class PhoneSetupTest {
         assertFalse(PhoneSources.loginChanged(all[2], r.sources[2]))
         val c = parse("""{"sources":[{"ref":"id:1","id":1,"type":"xtream","url":"http://h","user":"u2","pass":""}]}""", all)
         assertTrue(PhoneSources.loginChanged(all[0], c.sources[0]))
+        // the password kept on the TV is never sent to another server than its own
+        for (s in listOf("""{"sources":[{"ref":"id:1","id":1,"type":"xtream","url":"http://other","user":"u","pass":""}]}"""))
+            assertTrue(parse(s, all).errors.isNotEmpty())
+        val moved = parse("""{"sources":[{"ref":"id:3","id":3,"type":"stalker","url":"http://other/c/","mac":"00:1a:79:00:00:01","login":"l"}]}""", all)
+        assertEquals("", Stalker.Options.unpack(moved.sources[0].pass).password)
         // unknown id (deleted on the TV meanwhile), the same id twice, another type
         assertEquals("s${R.string.ps_err_stale}", err("""{"sources":[{"ref":"x","id":99,"type":"m3u","url":"http://h"}]}""", all))
         assertEquals("s${R.string.ps_err_stale}", parse("""{"sources":[{"ref":"a","id":1,"type":"xtream","url":"http://h","user":"u"},

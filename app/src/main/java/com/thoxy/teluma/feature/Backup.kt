@@ -23,6 +23,17 @@ object Backup {
     private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "flag")
     private val PREFS = listOf("teluma", "teluma_custom")
 
+    /** settings of the link that are the user's, not the device's */
+    private val LINK_SETTINGS = setOf("link_nostr", "link_iroh_way", "link_relays", "link_allow_zap")
+
+    /**
+     * What belongs to this device and never travels in a backup: who it is in its group (its id, its keys, the group's
+     * code, the rights it gave) and the key the TV's debugging trusts. Two devices restored with one id would each
+     * take the other's streams for its own, and the account's limit would not hold between them.
+     */
+    fun deviceBound(key: String) = key.startsWith("adb_") || key == "remote_target" || key == "cache_hk_day" ||
+        key.startsWith("link_") && key !in LINK_SETTINGS
+
     /** e.g. Teluma_backup_20261202_204224_v12.json */
     fun fileName(ctx: Context): String {
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
@@ -59,8 +70,10 @@ object Backup {
         val prefs = o.optJSONObject("prefs") ?: JSONObject()
         for (name in PREFS) {
             val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
-            val ed = p.edit().clear()
-            prefs.optJSONArray(name)?.let { a -> for (i in 0 until a.length()) put(ed, a.getJSONArray(i)) }
+            val ed = p.edit()
+            // this device stays who it is; what an older backup says of another one is left out
+            for (k in p.all.keys) if (!deviceBound(k)) ed.remove(k)
+            prefs.optJSONArray(name)?.let { a -> for (i in 0 until a.length()) a.getJSONArray(i).let { e -> if (!deviceBound(e.getString(0))) put(ed, e) } }
             ed.commit()
         }
         // the terms were accepted on this device
@@ -69,7 +82,7 @@ object Backup {
 
     /** [key, type, value] for each setting (b boolean, i int, l long, f float, s string, set string set) */
     private fun prefsJson(p: SharedPreferences) = JSONArray().apply {
-        for ((k, v) in p.all) when (v) {
+        for ((k, v) in p.all) if (!deviceBound(k)) when (v) {
             is Boolean -> put(JSONArray().put(k).put("b").put(v))
             is Int -> put(JSONArray().put(k).put("i").put(v))
             is Long -> put(JSONArray().put(k).put("l").put(v))

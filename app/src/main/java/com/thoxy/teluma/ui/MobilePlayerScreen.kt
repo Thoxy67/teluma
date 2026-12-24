@@ -522,7 +522,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     }
 
     override fun onShow() {
-        Epg.listeners += epgListener
+        if (epgListener !in Epg.listeners) Epg.listeners += epgListener
         subs.refreshStyle()
         lastItem = null
         onPlayback()

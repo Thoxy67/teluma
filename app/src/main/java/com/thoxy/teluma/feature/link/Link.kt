@@ -1269,7 +1269,13 @@ object Link {
             }
             go(true)
         }
-        if (!latch.await(READY_MS + ACK_MS + 5_000, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+        val answered = try { latch.await(READY_MS + ACK_MS + 5_000, java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: InterruptedException) {
+            // not wanted any more: the place asked for, or just given, is let go
+            abandoned.set(true)
+            App.main.post { release(id) }
+            throw e
+        }
+        if (!answered) {
             abandoned.set(true)
             App.main.post { release(id) }
             return Grant.UNREACHABLE
