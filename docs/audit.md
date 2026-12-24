@@ -604,3 +604,16 @@ alerts, event channels, series rules, films and series (the mock has none), SMB 
 - [x] **ZAP-4** Digits: the channel opens at once when no other number starts like that, after 1.8 s otherwise (2.5 before).
 - [x] **REM-1** Remote: what the TV plays (logo, programme, progress, next), favourite and last channels, a surface to slide on, keys
   sent as the finger lands and repeated while held, the phone's volume keys. CH+ / CH- change the channel without OK.
+
+## Ideas for films and series, 2026-12-24
+
+What other players have, or would be a real plus, and Teluma lacks. Nothing started.
+
+- [ ] **VOD-1** Download films and episodes to watch offline (seen in IPTV One, AnyTV, KIPTV).
+- [ ] **VOD-2** Richer pages: similar titles, sagas, an actor's page (similar titles seen in Nuvio).
+- [ ] **VOD-3** Filters by genre, year and rating, and sorting by date added (own idea).
+- [ ] **VOD-4** The versions of a film (4K, HD, dubbed, subtitled) grouped in one page (own idea).
+- [ ] **VOD-5** Trakt sync: watched, resume, watchlist (seen in Snappier, PlayOnTV, Nuvio).
+- [ ] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
+- [ ] **VOD-7** Subtitle delay (the sound has one already) (own idea).
+- [ ] **VOD-8** Thumbnails while seeking in a film (own idea).
