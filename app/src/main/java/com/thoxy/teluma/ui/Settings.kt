@@ -93,6 +93,9 @@ class SettingsMenu(private val act: MainActivity) {
         return known[key] as V?
     }
 
+    /** the space between two cards of a page */
+    private val GAP = MenuItem("", header = true)
+
     // ------------------------------------------------------------------ root
 
     fun open() = guarded(p.pinSettings) {
@@ -135,17 +138,19 @@ class SettingsMenu(private val act: MainActivity) {
             else listOf(sw(R.string.t_bg_audio, { BackgroundPlayback.enabled }, { BackgroundPlayback.set(act, it) }, sub = s(R.string.t_bg_audio_sub)))
         ) + listOf(
             sw(R.string.t_exit_confirm, { p.exitConfirm }, { p.exitConfirm = it }),
+            GAP,
             MenuItem(s(R.string.user_agent), p.userAgent.ifBlank { s(R.string.t_not_set) }, keepOpen = true) {
                 act.editText(s(R.string.user_agent), p.userAgent) { v -> p.userAgent = v; act.refreshPanels() }
             },
             MenuItem(s(R.string.t_udp_proxy), p.udpProxy.ifBlank { s(R.string.t_not_set) }, keepOpen = true) {
                 act.editText(s(R.string.t_udp_proxy), p.udpProxy, hint = "192.168.1.10:4022") { v -> p.udpProxy = v; act.refreshPanels() }
             },
+            GAP,
             MenuItem(s(R.string.t_backup), keepOpen = true) { act.exportBackup() },
             MenuItem(s(R.string.restore), keepOpen = true) { act.restoreBackup() },
         ) + (
             // Teluma addition, after the reference's rows: only where the system has home screen rows (Android TV 8+)
-            if (com.thoxy.teluma.feature.HomeRows.supported(act)) listOf(sw(R.string.t_home_rows, { com.thoxy.teluma.feature.HomeRows.enabled },
+            if (com.thoxy.teluma.feature.HomeRows.supported(act)) listOf(GAP, sw(R.string.t_home_rows, { com.thoxy.teluma.feature.HomeRows.enabled },
                 { com.thoxy.teluma.feature.HomeRows.enabled = it }, sub = s(R.string.t_home_rows_sub)))
             else emptyList())
     }
@@ -164,6 +169,7 @@ class SettingsMenu(private val act: MainActivity) {
         all.map { pl ->
             MenuItem(pl.name, counts(pl), icon = if (pl.id in on) R.drawable.ic_check_circle else 0, keepOpen = true) { playlist(pl) }
         } + listOfNotNull(
+            if (all.isEmpty()) null else GAP,
             MenuItem(s(R.string.add_playlist), keepOpen = true) {
                 // the reference comes back to this list with the new playlist focused
                 act.push(WizardScreen(act, first = false, onAdded = { pl -> act.refreshPanels(); act.focusPanelRow(Repo.sortPlaylists(Repo.playlists()).indexOfFirst { it.id == pl.id }) }))
@@ -694,6 +700,7 @@ class SettingsMenu(private val act: MainActivity) {
             sw(R.string.t_update_on_start, { p.epgOnStart }, { p.epgOnStart = it }),
             sw(R.string.t_epg_on_playlist, { p.epgOnPlaylist }, { p.epgOnPlaylist = it }),
             MenuItem(s(R.string.update_epg), keepOpen = true) { syncAll(pls) },
+            GAP,
             MenuItem(s(R.string.t_clear_epg), keepOpen = true) {
                 App.io.execute { pls.forEach { App.db.clearEpg(it.id) }; App.main.post { Repo.playlist?.let { Repo.load(it.id) }; act.refreshPanels() } }
             },

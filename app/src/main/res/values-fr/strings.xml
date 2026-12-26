@@ -571,7 +571,7 @@
     <string name="t_epg_on_playlist">Mise à jour sur le changement des listes de lecture</string>
     <string name="t_clear_epg">Effacer l\'EPG</string>
     <string name="t_last_update">Statut de la dernière mise à jour</string>
-    <string name="t_epg_status">L\\\'EPG est mis à jour pour %1$d canaux le %2$s</string>
+    <string name="t_epg_status">L\'EPG est mis à jour pour %1$d canaux le %2$s</string>
     <string name="t_no_guide">Chaînes sans guide</string>
     <string name="t_no_guide_none">Toutes les chaînes ont un guide</string>
     <!-- settings.appearance -->

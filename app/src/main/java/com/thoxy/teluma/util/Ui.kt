@@ -68,6 +68,19 @@ object T {
     var SURFACE_DARK = 0xFF131619.toInt()
     var SURFACE_LIGHT = 0xFF333639.toInt()
 
+    /** floating panels, menus and dialogs (#1D2023 on the default theme), and the cards that group their rows (#2B2E31) */
+    var FLOAT = 0xFF1D2023.toInt()
+    var GROUP = 0xFF2B2E31.toInt()
+    /** corners of the floating panels, and of the cards and rows inside them (dp) */
+    const val R_FLOAT = 12f
+    const val R_ROW = 8f
+
+    /** [a] and [b] mixed, [t] of the second */
+    private fun mix(a: Int, b: Int, t: Float): Int {
+        fun ch(sh: Int) = (((a shr sh) and 0xFF) * (1 - t) + ((b shr sh) and 0xFF) * t + 0.5f).toInt()
+        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+
     /** disc shown for colour [i] in the colour lists (the three dark backgrounds have their own grey) */
     fun swatch(i: Int) = when (i) { 15 -> 0xFF505050.toInt(); 16 -> 0xFF404046.toInt(); else -> PALETTE[i.coerceIn(0, PALETTE.size - 1)][0] }
 
@@ -88,6 +101,7 @@ object T {
         SEL_ACCENT = sel == 1
         val b = PALETTE[bg.coerceIn(0, PALETTE.size - 1)]
         SURFACE = b[2]; SURFACE_DARK = b[3]; SURFACE_LIGHT = b[4]
+        FLOAT = mix(SURFACE_DARK, SURFACE, 0.65f); GROUP = mix(SURFACE, SURFACE_LIGHT, 0.5f)
         val a = PALETTE[if (hl in HIGHLIGHTS) hl else HL_DEFAULT]
         ACCENT = a[0]; ACCENT_LIGHT = a[1]
     }

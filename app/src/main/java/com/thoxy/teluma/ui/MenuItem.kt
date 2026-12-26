@@ -9,7 +9,7 @@ class MenuItem(
     val keepOpen: Boolean = false,
     /** on/off switch drawn on the right (null = no switch) */
     val switch: Boolean? = null,
-    /** blue section header (not focusable) */
+    /** blue section header (not focusable); without a label, only the space between two cards */
     val header: Boolean = false,
     /** value kept on one line (ellipsized) instead of wrapping */
     val oneLine: Boolean = false,

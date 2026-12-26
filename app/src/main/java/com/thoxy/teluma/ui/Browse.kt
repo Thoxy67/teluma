@@ -63,7 +63,7 @@ fun MainActivity.confirm2(title: String, message: String?, yes: String, no: Stri
     val d = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
     val card = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.VERTICAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(Tm.CARD); cornerRadius = rpf(24f) }
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(com.thoxy.teluma.util.T.FLOAT); cornerRadius = rpf(24f) }
         setPaddingRelative(rp(48), rp(36), rp(24), rp(25))
     }
     // an empty title: the reference's message-only dialog (grey text at the top, no title line)
@@ -78,7 +78,7 @@ fun MainActivity.confirm2(title: String, message: String?, yes: String, no: Stri
         setPadding(rp(32), 0, rp(32), 0)
         isFocusable = true; isFocusableInTouchMode = true; defaultFocusHighlightEnabled = false
         // focused: a light pill with black text (reference)
-        val pill = android.graphics.drawable.GradientDrawable().apply { setColor(0xFFE0E2E4.toInt()); cornerRadius = rpf(12f) }
+        val pill = android.graphics.drawable.GradientDrawable().apply { setColor(0xFFE0E2E4.toInt()); cornerRadius = rpf(16f) }
         setOnFocusChangeListener { _, f -> background = if (f) pill else null; setTextColor(if (f) Tm.BLACK else Tm.WHITE) }
         setOnClickListener { d.dismiss(); click() }
     }
@@ -121,7 +121,8 @@ fun <V> choiceItem(act: MainActivity, label: String, values: List<V>, current: V
 
 /** Round 40 dp button with an icon (settings wheel, search, sorting, bin): light disc with a black icon when focused. */
 @SuppressLint("ViewConstructor")
-class IconButton(private val act: MainActivity, icon: Int, private val click: () -> Unit) : DrawnView(act) {
+class IconButton(private val act: MainActivity, icon: Int, private val scale: Float = 0.6f, /** disc behind the icon off the focus; 0 = none */ private val rest: Int = 0,
+                 private val click: () -> Unit) : DrawnView(act) {
     private var d = act.getDrawable(icon)!!.mutate()
     fun setIcon(icon: Int) { d = act.getDrawable(icon)!!.mutate(); describe(icon); invalidate() }
     /** the words of the icon, for a screen reader */
@@ -135,6 +136,7 @@ class IconButton(private val act: MainActivity, icon: Int, private val click: ()
         }
     }
     private val disc = fill(Tm.FOCUS)
+    private val restDisc = fill(rest)
     var tint = Tm.ICON
         set(v) { field = v; invalidate() }
     /** Return true when the key is handled (the focus went somewhere); unhandled keys do nothing. */
@@ -144,9 +146,9 @@ class IconButton(private val act: MainActivity, icon: Int, private val click: ()
 
     override fun onDraw(c: Canvas) {
         val f = isFocused
-        if (f) c.drawCircle(width / 2f, height / 2f, width / 2f, disc)
+        if (f || rest != 0) c.drawCircle(width / 2f, height / 2f, width / 2f, if (f) disc else restDisc)
         // a 24 dp icon in the 40 dp disc (measured on the reference: bin 28 x 36 px, search 34 px)
-        val s = width * 0.6f
+        val s = width * scale
         c.drawIcon(d, (width - s) / 2f, (height - s) / 2f, s, if (f) Tm.BLACK else tint)
     }
 
@@ -169,6 +171,44 @@ fun sectionTitle(act: MainActivity) = TextView(act).apply {
 fun emptyText(act: MainActivity) = TextView(act).apply { style(16f, Tm.GREY); maxLines = 1; gravity = Gravity.CENTER; visibility = View.GONE }
 
 /**
+ * The open main menu, measured on the reference 6.0: a card 240 dp wide, 16 dp from the start of the screen and in the
+ * middle of its height, corners 12 dp; the logo in 64 dp, then the entries, 40 dp high and 4 dp apart (dp everywhere).
+ */
+object MenuCard {
+    const val W = 240
+    const val M = 16
+    const val PAD = 8
+    const val HEAD = 64
+    const val ROW = 40
+    const val GAP = 4
+    /** from the start of the screen to the icons (20 dp) and to the labels */
+    const val ICON = 36f
+    const val LABEL = 68f
+
+    private fun dp(v: Int) = com.thoxy.teluma.util.dp(v)
+    fun height(n: Int) = dp(HEAD + n * (ROW + GAP) - GAP + PAD)
+    fun top(h: Int, n: Int) = ((h - height(n)) / 2).coerceAtLeast(0)
+
+    fun draw(c: Canvas, w: Int, h: Int, n: Int, p: android.graphics.Paint) {
+        val t = top(h, n).toFloat()
+        c.round(dp(M).toFloat(), t, (w - dp(M)).toFloat(), t + height(n), dp(1) * com.thoxy.teluma.util.T.R_FLOAT, p)
+    }
+
+    /** background of the menu: [closed] over the whole strip, or the card for [entries] of them once it is open (0 = closed) */
+    class Back(closed: Int, private val entries: () -> Int) : android.graphics.drawable.Drawable() {
+        private val strip = fill(closed)
+        private val card = fill(com.thoxy.teluma.util.T.FLOAT)
+        override fun draw(c: Canvas) {
+            val n = entries()
+            if (n == 0) c.drawRect(bounds, strip) else draw(c, bounds.width(), bounds.height(), n, card)
+        }
+        override fun setAlpha(a: Int) {}
+        override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+}
+
+/**
  * Main menu: a strip of icons next to the categories of a section, the entries with their names once it has the focus.
  * Up / Down move without wrapping, OK opens, Right goes back to the section, Back leaves the app.
  */
@@ -182,7 +222,8 @@ class MenuRail(private val act: MainActivity, private val current: Int) : DrawnV
     var onClose: (() -> Unit)? = null
     private var focusIdx = currentIdx
     private val icons = order.map { act.getDrawable(ICONS[it])!!.mutate() }
-    private val bg = fill(Tm.RAIL)
+    private val bg = fill(Tm.BG)
+    private val card = fill(com.thoxy.teluma.util.T.FLOAT)
     private val pill = fill(0xFFE0E2E4.toInt())
     private val currentPill = fill(0x16FFFFFF)
     private val t = tp(16f, Tm.WHITE)
@@ -198,28 +239,29 @@ class MenuRail(private val act: MainActivity, private val current: Int) : DrawnV
         if (isVisible) motion.play() else motion.stop()
     }
 
-    /** the entries centred between the logo (bottom at 104) and Settings (top at height - 112): the same space above and below */
-    private fun top(i: Int): Int {
-        if (order[i] == SETTINGS) return height - rp(112)
-        val n = order.count { it != SETTINGS }
-        val t0 = ((height - rp(96 * n - 8)) / 2).coerceAtLeast(rp(140))
-        return t0 + rp(96 * i)
-    }
+    /** the entries under the logo, the whole in the middle of the screen, open or closed ([MenuCard]) */
+    private fun top(i: Int): Int = MenuCard.top(height, order.size) + rp(2 * (MenuCard.HEAD + i * (MenuCard.ROW + MenuCard.GAP)))
 
     override fun onDraw(c: Canvas) {
-        c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bg)
         // same heading as the main menu of the TV guide: the app icon on the axis of the entries' icons, the name with their labels
-        if (expanded) logo.draw(c, rpf(76f), rpf(72f), rpf(64f), rpf(120f), width - rpf(160f), motion)
-        else logo.draw(c, rpf(56f), rpf(72f), rpf(64f), motion = motion)
+        val ly = MenuCard.top(height, order.size) + rpf(68f)
+        if (expanded) {
+            MenuCard.draw(c, width, height, order.size, card)
+            logo.draw(c, rpf(2 * MenuCard.ICON + 20f), ly, rpf(64f), rpf(2 * MenuCard.LABEL), width - rpf(2 * MenuCard.LABEL + 64f), motion)
+        } else {
+            c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bg)
+            logo.draw(c, rpf(56f), ly, rpf(64f), motion = motion)
+        }
+        val l = rpf(2f * (MenuCard.M + MenuCard.PAD)); val rad = rpf(2 * com.thoxy.teluma.util.T.R_ROW)
         for (i in order.indices) {
             val y = top(i).toFloat()
             val f = expanded && isFocused && i == focusIdx
-            if (f) c.round(rpf(32f), y, width - rpf(32f), y + rpf(80f), rpf(8f), pill)
+            if (f) c.round(l, y, width - l, y + rpf(80f), rad, pill)
             // the open menu marks the current section with a faint pill while the focus is elsewhere (the reference)
-            else if (expanded && i == currentIdx) c.round(rpf(32f), y, width - rpf(32f), y + rpf(80f), rpf(8f), currentPill)
-            c.drawIcon(icons[i], rpf(if (expanded) 56f else 36f), y + rpf(20f), rpf(40f),
+            else if (expanded && i == currentIdx) c.round(l, y, width - l, y + rpf(80f), rad, currentPill)
+            c.drawIcon(icons[i], rpf(if (expanded) 2 * MenuCard.ICON else 36f), y + rpf(20f), rpf(40f),
                 if (f) Tm.BLACK else if (expanded || i == currentIdx) Tm.WHITE else 0xFF76787A.toInt())
-            if (expanded) c.textAt(act.getString(LABELS[order[i]]), rpf(120f), y + rpf(40f), if (f) tF else t, width - rpf(160f))
+            if (expanded) c.textAt(act.getString(LABELS[order[i]]), rpf(2 * MenuCard.LABEL), y + rpf(40f), if (f) tF else t, width - l - rpf(2 * MenuCard.LABEL + 16f))
         }
         nodes.drawn()
     }
@@ -290,7 +332,7 @@ class MenuRail(private val act: MainActivity, private val current: Int) : DrawnV
  * A section of the main menu, laid out like the reference: the strip of the main menu (56 dp), the categories of the
  * section (252 dp, the focused row never moves) and the content, which is as wide as the screen and starts 308 dp from
  * the left while the categories show. Right or OK on a category gives the whole screen to the content. The open main
- * menu leaves the content as it is (the reference does not dim it).
+ * menu is a card over the section, which stays where it is under a shade.
  * Back: content -> categories -> main menu -> out of the app.
  */
 abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
@@ -298,6 +340,7 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
     protected val pane = FrameLayout(act)
     protected val cats = ListPane(act)
     private val rail = MenuRail(act, section)
+    private val shade = View(act).apply { setBackgroundColor(0x99000000.toInt()); visibility = View.GONE }
     protected var state = CATS
         private set
     /** distance of a category name from the left of its row (reference px) */
@@ -312,16 +355,16 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
             setMeasuredDimension(w, h)
             fun ex(v: Int) = MeasureSpec.makeMeasureSpec(v, MeasureSpec.EXACTLY)
             pane.measure(ex(w), ex(h)); cats.measure(ex(rp(504)), ex(h))
-            rail.measure(ex(rp(if (state == MENU) 440 else 112)), ex(h))
+            rail.measure(ex(rp(if (state == MENU) 2 * (MenuCard.W + 2 * MenuCard.M) else 112)), ex(h)); shade.measure(ex(w), ex(h))
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val w = r - l; val h = b - t
-            // the main menu, once open, pushes the categories and the content to the right, as on the TV guide
-            val rw = rail.measuredWidth
+            val rw = rp(112)
             val shift = if (state == CONTENT) 0 else rw + rp(504)
             pane.place(w, shift, 0, shift + w, h)
             cats.place(w, rw, 0, rw + rp(504), h)
-            rail.place(w, 0, 0, rw, h)
+            shade.place(w, 0, 0, w, h)
+            rail.place(w, 0, 0, rail.measuredWidth, h)
         }
     }
     override val view: View get() = layout
@@ -329,7 +372,7 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
     init {
         layout.setBackgroundColor(Tm.BG)
         layout.clipChildren = true
-        layout.addView(pane); layout.addView(cats); layout.addView(rail)
+        layout.addView(pane); layout.addView(cats); layout.addView(shade); layout.addView(rail)
         val tC = tp(16f, Tm.WHITE); val tCF = tp(16f, Tm.BLACK)
         cats.rowH = rp(77); cats.gap = 0; cats.padH = rp(32); cats.padV = 0; cats.radius = rpf(12f)
         cats.anchor = rp(502); cats.wrap = true; cats.pageKeys = false
@@ -351,6 +394,7 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
         cats.isFocusable = s == CATS
         val side = if (s == CONTENT) View.GONE else View.VISIBLE
         cats.visibility = side; rail.visibility = side
+        shade.visibility = if (s == MENU) View.VISIBLE else View.GONE
         layout.requestLayout()
         onState()
         focusNow()

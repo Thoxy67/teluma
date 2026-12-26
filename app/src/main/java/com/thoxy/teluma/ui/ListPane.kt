@@ -43,6 +43,18 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
      * and are drawn unfocused; 0 = the usual drawing.
      */
     var outlineOf: ((Int, Boolean) -> Int)? = null
+    /** Rows drawn on a card, one card for each run of them (the menus and settings); null = no cards. */
+    var inCard: ((Int) -> Boolean)? = null
+    var cardColor = 0
+        set(v) { field = v; cardPaint.color = v; invalidate() }
+    private val cardPaint = fill(0)
+    /** The rows fade out at the edge they scroll under, into this colour (the panel's own); 0 = cut off. */
+    var fadeInto = 0
+        set(v) { field = v; isVerticalFadingEdgeEnabled = v != 0; setFadingEdgeLength(dp(24)); invalidate() }
+    override fun getSolidColor() = fadeInto
+    override fun getTopFadingEdgeStrength() = if (fadeInto == 0) 0f else (scrollPos / dpf(24f)).coerceIn(0f, 1f)
+    override fun getBottomFadingEdgeStrength() = if (fadeInto == 0) 0f else ((maxScroll() - scrollPos) / dpf(24f)).coerceIn(0f, 1f)
+
     private val outlinePaint by lazy { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = dpf(1.5f) } }
 
     fun relayoutRows() { offs = null; if (anchor >= 0) ensureVisible(); clampScroll(); invalidate() }
@@ -166,6 +178,7 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
         val active = hasFocus() || showFocusAlways
         focusPillColor?.let { focusPaint.color = it }
         checkedPillColor?.let { dimPaint.color = it }
+        inCard?.let { cards(c, o, first, it) }
         var i = first
         while (i < count) {
             val top = padV + o[i] - scrollPos
@@ -192,6 +205,18 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
         nodes.drawn()
     }
 
+    /** The cards behind the rows on screen; one that goes on above or below is drawn past the edge, its corners out of sight. */
+    private fun cards(c: Canvas, o: IntArray, first: Int, inCard: (Int) -> Boolean) {
+        var i = first
+        while (i < count && padV + o[i] - scrollPos <= height) {
+            if (!inCard(i)) { i++; continue }
+            var top = padV + o[i] - scrollPos
+            if (i == first && i > 0 && inCard(i - 1)) top -= radius * 2
+            while (i < count && inCard(i) && padV + o[i] - scrollPos <= height + radius * 2) i++
+            c.round(padH.toFloat(), top, (width - padH).toFloat(), padV + o[i] - gap - scrollPos, radius, cardPaint)
+        }
+    }
+
     /** What a screen reader says of a row; null = the words its [binder] draws. */
     var labelOf: ((Int) -> String?)? = null
     /** Rows with a switch or a choice: whether it is on, null for the others. */
@@ -210,7 +235,7 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
     private val nodes = DrawnNodes(this, object : DrawnItems {
         override fun ids(): List<Int> {
             val o = offsets()
-            return (0 until count).filter { padV + o[it + 1] - gap - scrollPos > 0 && padV + o[it] - scrollPos < height }
+            return (0 until count).filter { labelOf?.invoke(it) != "" && padV + o[it + 1] - gap - scrollPos > 0 && padV + o[it] - scrollPos < height }
         }
         override fun box(id: Int, out: RectF): Boolean {
             if (id !in 0 until count) return false

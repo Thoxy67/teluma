@@ -59,6 +59,8 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
     private val icons = HashMap<Int, Drawable?>()
     private val layouts = HashMap<String, StaticLayout>()
     private val white = fill(T.pill(PILL))
+    /** the disc of the other buttons (the reference 6.0) */
+    private val rest = fill(0x1FFFFFFF)
     private val tF = tp(12f, WHITE)
     private val t = tp(12f, GREY)
     private val tOff = tp(12f, DIM_OFF)
@@ -85,8 +87,8 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
             val cx = dpf(69f) + i * pitch - sx
             if (cx < -pitch || cx > width + pitch) continue
             val f = i == focus && hasFocus()
-            if (f) c.drawCircle(cx, cy, dpf(20f), white)
-            c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon) }, cx - dpf(12f), cy - dpf(12f), dpf(24f),
+            c.drawCircle(cx, cy, dpf(18f), if (f) white else rest)
+            c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon) }, cx - dpf(10f), cy - dpf(10f), dpf(20f),
                 if (!b.enabled) DIM_OFF else if (f) T.onPill(0xFF000000.toInt()) else GREY)
             c.save(); c.translate(cx - dpf(48f), height - dpf(44f)); label(b.label, f, b.enabled).drawUpright(c); c.restore()
         }
@@ -431,16 +433,19 @@ class PlayControls(ctx: Context) : View(ctx) {
 }
 
 /**
- * Cards of the player at the top right (tracks, audio offset, subtitles, display mode, sleep timer):
- * 320 dp wide, 24 dp from the edges and as tall as the screen allows; a title, then rows 45 dp high.
+ * Cards of the player at the bottom right (tracks, audio offset, subtitles, display mode, sleep timer):
+ * 320 dp wide, at the bottom right, 16 dp from the edges and as tall as its rows (the reference 6.0): a title in 64 dp, then
+ * rows of 40 dp on cards, a note or a space between two cards.
  */
 class PlayerPopup(private val act: MainActivity) {
-    class Row(val kind: Int, val label: String = "", val checked: Boolean = false, val h: Int = 45,
+    class Row(val kind: Int, val label: String = "", val checked: Boolean = false, val h: Int = 40,
               val value: (() -> String)? = null, val on: (() -> Boolean)? = null, val step: ((Int) -> Unit)? = null, val action: (() -> Unit)? = null)
 
     companion object {
         const val RADIO = 0; const val TEXT = 1; const val NOTE = 2; const val SWITCH = 3; const val STEPPER = 4; const val SPACE = 5
-        val CARD get() = T.ui((T.SURFACE and 0xFFFFFF) or 0xE0000000.toInt())
+        val CARD get() = T.ui((T.FLOAT and 0xFFFFFF) or 0xE0000000.toInt())
+        const val W = 320
+        private const val HEAD = 64f
     }
 
     private var rows: List<Row> = emptyList()
@@ -458,7 +463,8 @@ class PlayerPopup(private val act: MainActivity) {
         private val pill = fill(T.pill(PILL))
         private val tTitle = tp(20f, WHITE).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         private val t = tp(14f, WHITE); private val tF = tp(14f, T.onPill(0xFF000000.toInt()))
-        private val tNote = tp(12f, GREY).apply { typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL) }
+        private val tNote = tp(11f, GREY)
+        private val card = fill(0x10FFFFFF)
         private val tValue = tp(20f, WHITE)
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2f) }
         private val dot = fill(WHITE)
@@ -472,14 +478,23 @@ class PlayerPopup(private val act: MainActivity) {
 
         private fun focusable(r: Row) = r.kind != NOTE && r.kind != SPACE
         private fun topOf(i: Int): Float { var y = 0f; for (j in 0 until i) y += heightOf(rows[j]); return y }
-        private fun wrapped(text: String, p: TextPaint, w: Int) = layouts.getOrPut("${System.identityHashCode(p)}|$w|$text") { StaticLayout.Builder.obtain(text, 0, text.length, p, w).build() }
+        private fun wrapped(text: String, p: TextPaint, w: Int) = layouts.getOrPut("${System.identityHashCode(p)}|$w|$text") { StaticLayout.Builder.obtain(text, 0, text.length, p, w).setIncludePad(false).build() }
         /** a choice too long for one line goes on to the next ones and its row grows (the reference's long track names) */
-        private fun radioText(r: Row, p: TextPaint) = wrapped(r.label, p, (width - dp(88)).coerceAtLeast(1))
-        private fun heightOf(r: Row): Float {
-            val h = dpf(r.h.toFloat())
-            if (r.kind != RADIO || width <= 0) return h
-            val l = radioText(r, t)
-            return h + (l.lineCount - 1).coerceAtLeast(0) * (l.height.toFloat() / l.lineCount.coerceAtLeast(1))
+        private fun radioText(r: Row, p: TextPaint) = wrapped(r.label, p, dp(W - 88))
+        private fun switchText(r: Row, p: TextPaint) = wrapped(r.label, p, dp(W - 100))
+        private fun noteText(r: Row) = wrapped(r.label, tNote, dp(W - 48))
+        private fun inCard(r: Row) = r.kind != NOTE && r.kind != SPACE
+        private fun heightOf(r: Row): Float = when (r.kind) {
+            RADIO -> maxOf(dpf(40f), dpf(23.5f) + radioText(r, t).height)
+            SWITCH -> maxOf(dpf(40f), dpf(23.5f) + switchText(r, t).height)
+            NOTE -> dpf(24f) + noteText(r).height
+            else -> dpf(r.h.toFloat())
+        }
+
+        /** as tall as the rows, within the room there is */
+        override fun onMeasure(ws: Int, hs: Int) {
+            val h = (dpf(HEAD) + topOf(rows.size) + dpf(8f)).toInt()
+            setMeasuredDimension(MeasureSpec.getSize(ws), if (MeasureSpec.getMode(hs) == MeasureSpec.UNSPECIFIED) h else h.coerceAtMost(MeasureSpec.getSize(hs)))
         }
 
         fun reset() {
@@ -491,8 +506,8 @@ class PlayerPopup(private val act: MainActivity) {
         fun keepFocus() { focus = focus.coerceIn(0, (rows.size - 1).coerceAtLeast(0)); layouts.clear(); invalidate() }
 
         override fun onDraw(c: Canvas) {
-            c.textAt(title, dpf(24f), dpf(29f), tTitle, width - dpf(48f))
-            val top0 = dpf(64f)
+            c.textAt(title, dpf(24f), dpf(33f), tTitle, width - dpf(48f))
+            val top0 = dpf(HEAD)
             // keep the focused row in view (long lists of tracks)
             val ft = topOf(focus); val fh = rows.getOrNull(focus)?.let { heightOf(it) } ?: 0f
             val room = height - top0 - dpf(8f)
@@ -500,6 +515,14 @@ class PlayerPopup(private val act: MainActivity) {
             if (ft + fh - scroll > room) scroll = ft + fh - room
             c.save(); c.clipRect(0f, top0, width.toFloat(), height.toFloat())
             var y = top0 - scroll
+            // a card behind each run of rows
+            var j = 0
+            while (j < rows.size) {
+                if (!inCard(rows[j])) { j++; continue }
+                val a = j
+                while (j < rows.size && inCard(rows[j])) j++
+                c.round(dpf(8f), y + topOf(a), width - dpf(8f), y + topOf(j), dpf(T.R_ROW), card)
+            }
             for ((i, r) in rows.withIndex()) {
                 val h = heightOf(r)
                 val f = i == focus && hasFocus()
@@ -507,33 +530,32 @@ class PlayerPopup(private val act: MainActivity) {
                 val cy = y + h / 2
                 if (y + h > top0 && y < height) when (r.kind) {
                     RADIO -> {
-                        if (f) c.round(l, y, right, y + h, dpf(4f), pill)
+                        if (f) c.round(l, y, right, y + h, dpf(T.R_ROW), pill)
                         ring.color = if (f) T.onPill(0xFF000000.toInt()) else 0xFFCFD0D1.toInt(); dot.color = ring.color
                         c.drawCircle(dpf(36f), cy, dpf(9f), ring)
                         if (r.checked) c.drawCircle(dpf(36f), cy, dpf(5f), dot)
                         radioText(r, if (f) tF else t).let { sl -> c.save(); c.translate(dpf(64f), cy - dpf(0.5f) - sl.height / 2f); sl.drawUpright(c); c.restore() }
                     }
                     TEXT -> {
-                        if (f) c.round(l, y, right, y + h, dpf(4f), pill)
+                        if (f) c.round(l, y, right, y + h, dpf(T.R_ROW), pill)
                         c.textAt(r.label, dpf(24f), cy - dpf(0.5f), if (f) tF else t, right - dpf(32f))
                     }
-                    NOTE -> wrapped(r.label, tNote, width - dp(48)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
+                    NOTE -> noteText(r).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
                     SWITCH -> {
-                        if (f) c.round(l, y, right, y + h, dpf(4f), pill)
-                        wrapped(r.label, if (f) tF else t, width - dp(120)).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
+                        if (f) c.round(l, y, right, y + h, dpf(T.R_ROW), pill)
+                        switchText(r, if (f) tF else t).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
                         val on = r.on?.invoke() == true
-                        val sx = width - dpf(67.5f)
-                        // the reference's switch, measured: on the focus pill a faint dark track and a black thumb when on,
-                        // grey when off; elsewhere the highlight colour when on, light grey when off, the track barely seen
-                        track.color = if (f) 0x0E000000 else if (on) (T.ACCENT and 0xFFFFFF) or 0x17000000 else 0x18FFFFFF
-                        thumb.color = if (f) (if (on) T.onPill(0xFF000000.toInt()) else 0xFF8D8D8D.toInt()) else if (on) T.ACCENT else 0xFFBCBCBC.toInt()
-                        c.round(sx, cy - dpf(7f), sx + dpf(34f), cy + dpf(7f), dpf(7f), track)
-                        c.drawCircle(if (on) sx + dpf(24f) else sx + dpf(10f), cy, dpf(10f), thumb)
+                        // the switch of the settings panels
+                        val sx = width - dpf(60f); val light = f && !T.SEL_ACCENT
+                        track.color = if (on) T.ACCENT else if (light) 0xFFB7B8BA.toInt() else 0x52FFFFFF
+                        thumb.color = if (on) WHITE else if (light) 0xFF707070.toInt() else 0xFFC0C0C0.toInt()
+                        c.round(sx, cy - dpf(11f), sx + dpf(36f), cy + dpf(11f), dpf(11f), track)
+                        if (on) c.drawCircle(sx + dpf(25f), cy, dpf(8f), thumb) else c.drawCircle(sx + dpf(11f), cy, dpf(6f), thumb)
                     }
                     STEPPER -> {
                         // the two buttons are 64 dp wide, 24 dp from the edges of the card
                         val bw = dpf(64f); val bl = dpf(24f); val br = width - dpf(24f)
-                        if (f) { if (side == 0) c.round(bl, y, bl + bw, y + h, dpf(4f), pill) else c.round(br - bw, y, br, y + h, dpf(4f), pill) }
+                        if (f) { if (side == 0) c.round(bl, y, bl + bw, y + h, dpf(T.R_ROW), pill) else c.round(br - bw, y, br, y + h, dpf(T.R_ROW), pill) }
                         c.drawIcon(icL, bl + bw / 2 - dpf(12f), cy - dpf(12f), dpf(24f), if (f && side == 0) T.onPill(0xFF000000.toInt()) else WHITE)
                         c.drawIcon(icR, br - bw / 2 - dpf(12f), cy - dpf(12f), dpf(24f), if (f && side == 1) T.onPill(0xFF000000.toInt()) else WHITE)
                         val v = r.value?.invoke() ?: ""
@@ -550,9 +572,9 @@ class PlayerPopup(private val act: MainActivity) {
             override fun ids() = rows.indices.filter { rows[it].kind != SPACE && box(it, spokenBox) }
             override fun box(id: Int, out: RectF): Boolean {
                 val r = rows.getOrNull(id) ?: return false
-                val y = dpf(64f) - scroll + topOf(id)
-                out.set(dpf(8f), y.coerceAtLeast(dpf(64f)), width - dpf(8f), y + heightOf(r))
-                return out.bottom > dpf(64f) && out.top < height
+                val y = dpf(HEAD) - scroll + topOf(id)
+                out.set(dpf(8f), y.coerceAtLeast(dpf(HEAD)), width - dpf(8f), y + heightOf(r))
+                return out.bottom > dpf(HEAD) && out.top < height
             }
             // the steps have no words of their own: what they change is the title of the card
             override fun label(id: Int) = rows.getOrNull(id)?.let { if (it.kind == STEPPER) title else it.label } ?: ""
@@ -572,7 +594,7 @@ class PlayerPopup(private val act: MainActivity) {
 
         private fun pick(r: Row) {
             r.action?.invoke()
-            builder?.let { b -> rows = b(); keepFocus() }
+            builder?.let { b -> rows = b(); keepFocus(); requestLayout() }
         }
 
         private fun move(d: Int): Boolean {
@@ -612,10 +634,10 @@ class PlayerPopup(private val act: MainActivity) {
     }
 
     val view: FrameLayout = FrameLayout(act).apply {
-        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dpf(8f) }
+        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dpf(T.R_FLOAT) }
         clipToOutline = true
         visibility = View.GONE
-        addView(list, FrameLayout.LayoutParams(-1, -1))
+        addView(list, FrameLayout.LayoutParams(-1, -2))
     }
 
     /** [build] gives the rows; it runs again after each choice. */
@@ -623,7 +645,7 @@ class PlayerPopup(private val act: MainActivity) {
         this.title = title; builder = build; rows = build()
         // a screen reader says the title as the card opens
         if (android.os.Build.VERSION.SDK_INT >= 28) view.accessibilityPaneTitle = title
-        list.reset()
+        list.reset(); list.requestLayout()
         view.visibility = View.VISIBLE
         list.requestFocus()
     }
@@ -631,5 +653,5 @@ class PlayerPopup(private val act: MainActivity) {
     fun close() { if (!isOpen) return; view.visibility = View.GONE; builder = null; onClose?.invoke() }
     fun focus() { list.requestFocus() }
     /** The state behind the rows changed (the engine took the track that was picked): drawn again. */
-    fun refresh() { builder?.let { b -> rows = b(); list.keepFocus() } }
+    fun refresh() { builder?.let { b -> rows = b(); list.keepFocus(); list.requestLayout() } }
 }

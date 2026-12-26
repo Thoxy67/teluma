@@ -71,14 +71,14 @@ fun MainActivity.confirm(title: String, message: String?, positive: String? = nu
         setPadding(dp(12), 0, dp(12), 0)
         setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(T.onPill(0xFF000000.toInt()), 0xFFFFFFFF.toInt())))
         background = android.graphics.drawable.StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), android.graphics.drawable.GradientDrawable().apply { setColor(T.pill(SidePanel.PILL)); cornerRadius = dpf(4f) })
+            addState(intArrayOf(android.R.attr.state_focused), android.graphics.drawable.GradientDrawable().apply { setColor(T.pill(SidePanel.PILL)); cornerRadius = dpf(8f) })
         }
         setOnClickListener { d.dismiss(); run() }
     }
     val cancel = button(negative ?: getString(android.R.string.cancel)) { onCancel?.invoke() }
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(8f) }
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(12f) }
         setPaddingRelative(dp(24), dp(18), dpf(15.5f).toInt(), dp(12))
         // a card without a title (the reference's "allow access to all files") shows the message alone
         if (title.isNotEmpty()) addView(text(title, 20f, 0xFFFFFFFF.toInt()).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) })
@@ -122,7 +122,7 @@ fun MainActivity.progress(message: String): android.app.Dialog {
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(8f) }
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(12f) }
         addView(android.widget.ProgressBar(this@progress).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFF2196F3.toInt()) },
             LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart =dp(22) })
         addView(android.widget.TextView(this@progress).apply {

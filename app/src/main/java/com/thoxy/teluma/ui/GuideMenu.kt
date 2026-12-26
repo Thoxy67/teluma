@@ -25,20 +25,26 @@ import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
 /**
- * The menu of the TV guide (long OK / Menu): a card at the top right, measured on the reference at 1920x1080:
- * 248 dp wide, 16 dp from the edges, rows 232x40 dp, the two first ones with an icon and a 16 dp label,
- * the others 14 dp; sections open with a rule and a blue title (49 dp, not focusable). The list wraps.
+ * The menu of the TV guide (long OK / Menu): a floating card at the top right, measured on the reference 6.0 at 1920x1080:
+ * 248 dp wide, 16 dp from the edges, corners 12 dp. The entries with an icon that open it are round 40 dp buttons on one
+ * line (53 dp apart), which stays while the rest scrolls; under them each section is a card of 40 dp rows under its light
+ * blue title. Up and Down go round, through the buttons.
  */
 /** [selection]: the card of the selection options of the copy mode (4 dp around its entries) */
 class GuidePopup(private val act: MainActivity, private val compact: Boolean = false, private val selection: Boolean = false) {
     class Entry(val label: String, val icon: Int = 0, val header: Boolean = false, val action: (() -> Unit)? = null)
 
     private val list = ListPane(act)
+    private val strip = FrameLayout(act)
+    /** the round buttons of [strip], and the one that had the focus last */
+    private val buttons = ArrayList<IconButton>()
+    private var button = 0
     val view: FrameLayout = FrameLayout(act).apply {
-        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dpf(8f) }
+        background = GradientDrawable().apply { setColor(if (compact || selection) T.GROUP else CARD); cornerRadius = dpf(T.R_FLOAT) }
         clipToOutline = true
         visibility = View.GONE
         addView(list, FrameLayout.LayoutParams(-1, -1))
+        addView(strip, FrameLayout.LayoutParams(-1, dp(STRIP)))
     }
     private var entries: List<Entry> = emptyList()
     val isOpen get() = view.visibility == View.VISIBLE
@@ -46,41 +52,47 @@ class GuidePopup(private val act: MainActivity, private val compact: Boolean = f
     var onClose: (() -> Unit)? = null
 
     companion object {
-        val CARD get() = com.thoxy.teluma.util.T.SURFACE
+        val CARD get() = T.FLOAT
+        /** height of the line of round buttons */
+        private const val STRIP = 64
         const val W = 248
         /** the selection options of the copy mode */
         const val W_SELECTION = 188
         /** the small menu of OK on a coming programme */
-        const val W_COMPACT = 191
+        const val W_COMPACT = 224
     }
 
     init {
-        val tBig = tp(16f, 0xFFFFFFFF.toInt()); val tBigF = tp(16f, T.onPill(0xFF000000.toInt()))
-        val t = tp(14f, 0xFFFFFFFF.toInt()); val tF = tp(14f, T.onPill(0xFF000000.toInt()))
-        val tHead = tp(12f, 0xFF2196F3.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
-        val rule = fill(0xFF313436.toInt())
+        val t = tp(14f, 0xFFF0F0F1.toInt()); val tF = tp(14f, T.onPill(0xFF000000.toInt()))
+        val tHead = tp(12f, T.ACCENT_LIGHT).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         val icons = HashMap<Int, Drawable?>()
+        val small = compact || selection
         list.rowH = dp(40); list.gap = 0
-        list.padH = dp(if (compact || selection) 4 else 8); list.padV = if (compact) 0 else if (selection) dp(4) else dp(8)
-        list.radius = dpf(4f)
-        list.focusPillColor = T.pill(0xFFE0E2E4.toInt())
+        list.padH = dp(if (small) 4 else 8); list.padV = if (small) dp(4) else 0; list.padBottom = dp(if (small) 4 else 8)
+        list.radius = dpf(T.R_ROW)
+        list.focusPillColor = T.pill(SidePanel.PILL)
+        if (!small) { list.cardColor = T.GROUP; list.inCard = { i -> entries.getOrNull(i)?.header == false }; list.fadeInto = CARD }
         list.wrap = true
         list.pageKeys = false
         // like the reference's lists, the focused entry stays in the middle once the menu scrolls
         list.centerFocus = true
-        list.heightOf = { i -> if (entries.getOrNull(i)?.header == true) dp(49) else dp(40) }
+        list.heightOf = { i -> entries.getOrNull(i)?.let { rowH(i, it) } ?: dp(40) }
         list.focusable = { i -> entries.getOrNull(i)?.header != true }
         list.headingOf = { i -> entries.getOrNull(i)?.header == true }
         list.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val e = entries[i]
-            val x = r.left + dpf(12f)
-            if (e.header) {
-                c.drawRect(x, r.top + dpf(8f), r.right - dpf(12f), r.top + dpf(9f), rule)
-                c.textAt(e.label, x, r.top + dpf(29f), tHead, r.width() - dpf(24f))
-            } else if (e.icon != 0) {
+            val x = r.left + dpf(if (small) 12f else 16f)
+            val right = r.right - dpf(if (small) 12f else 16f)
+            if (e.header) c.textAt(e.label, x, r.bottom - dpf(19.5f), tHead, right - x)
+            else if (e.icon != 0) {
                 c.drawIcon(icons.getOrPut(e.icon) { act.getDrawable(e.icon) }, x, r.centerY() - dpf(10f), dpf(20f), if (f) T.onPill(0xFF000000.toInt()) else 0xFFFFFFFF.toInt())
-                c.textAt(e.label, r.left + dpf(44f), r.centerY() - dpf(0.5f), if (f) tBigF else tBig, r.width() - dpf(56f))
-            } else c.textAt(e.label, x, r.centerY() - dpf(0.5f), if (f) tF else t, r.width() - dpf(24f))
+                c.textAt(e.label, x + dpf(32f), r.centerY(), if (f) tF else t, right - x - dpf(32f))
+            } else c.textAt(e.label, x, r.centerY(), if (f) tF else t, right - x)
+        }
+        // Up from the first entry and Down from the last go through the round buttons
+        list.keyFilter = { e ->
+            val up = e.keyCode == KeyEvent.KEYCODE_DPAD_UP; val down = e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+            if (buttons.isNotEmpty() && (up && list.focus <= entries.indexOfFirst { !it.header } || down && list.focus == entries.indexOfLast { !it.header })) { buttons[button].requestFocus(); true } else false
         }
         // the focus stays in the card
         list.onLeft = { true }
@@ -89,19 +101,51 @@ class GuidePopup(private val act: MainActivity, private val compact: Boolean = f
         list.onClick = { i -> val e = entries.getOrNull(i); onClose?.invoke(); e?.action?.invoke() }
     }
 
+    /** a section title is 40 dp, 8 dp under the card above it */
+    private fun rowH(i: Int, e: Entry) = dp(if (e.header && i > 0) 48 else 40)
+
+    /** the buttons for [items], all on one line */
+    private fun fillStrip(items: List<Entry>, first: Entry?) {
+        strip.removeAllViews(); buttons.clear(); button = 0
+        for ((i, e) in items.withIndex()) {
+            val b = IconButton(act, e.icon, 0.5f, T.GROUP) { onClose?.invoke(); e.action?.invoke() }
+            b.tint = 0xFFF0F0F1.toInt()
+            b.contentDescription = e.label
+            b.onDir = { k ->
+                when (k) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> { button = (i - 1).coerceAtLeast(0); buttons[button].requestFocus() }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> { button = (i + 1).coerceAtMost(buttons.size - 1); buttons[button].requestFocus() }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (entries.isNotEmpty()) { list.setFocus(0); list.requestFocus() }
+                    KeyEvent.KEYCODE_DPAD_UP -> if (entries.isNotEmpty()) { list.setFocus(entries.size - 1); list.requestFocus() }
+                }
+            }
+            b.setOnKeyListener { _, k, ev -> if (k == KeyEvent.KEYCODE_MENU) { if (ev.action == KeyEvent.ACTION_DOWN && ev.repeatCount == 0) onClose?.invoke(); true } else false }
+            buttons += b
+            strip.addView(b, FrameLayout.LayoutParams(dp(40), dp(40)).apply { marginStart = dp(24 + 53 * i); topMargin = dp(16) })
+        }
+        if (!compact && !selection) list.padV = if (buttons.isEmpty() && first?.header == false) dp(8) else 0
+        strip.visibility = if (buttons.isEmpty()) View.GONE else View.VISIBLE
+        (list.layoutParams as FrameLayout.LayoutParams).topMargin = if (buttons.isEmpty()) 0 else dp(STRIP)
+        list.requestLayout()
+    }
+
     fun open(items: List<Entry>) {
-        entries = items
-        list.count = items.size
+        // the round buttons: the entries with an icon at the head of the menu, as many as the line holds
+        val n = if (compact || selection) 0 else items.takeWhile { it.icon != 0 && !it.header }.size.takeIf { it <= 4 } ?: 0
+        fillStrip(items.take(n), items.getOrNull(n))
+        entries = items.drop(n)
+        list.count = entries.size
         list.relayoutRows()
         list.setFocus(0)
         view.visibility = View.VISIBLE
-        list.requestFocus()
+        focus()
     }
 
     fun close() { view.visibility = View.GONE }
-    fun focus() { list.requestFocus() }
+    fun focus() { (buttons.getOrNull(button) ?: list).requestFocus() }
     /** height of the entries, for the menus that are as tall as their content */
-    val contentHeight get() = entries.sumOf { if (it.header) dp(49) else dp(40) } + (if (compact) 0 else if (selection) dp(8) else dp(16))
+    val contentHeight get() = (if (buttons.isEmpty()) 0 else dp(STRIP)) + entries.withIndex().sumOf { (i, e) -> rowH(i, e) } +
+        (if (compact || selection) dp(8) else if (entries.firstOrNull()?.header == false && buttons.isEmpty()) dp(16) else dp(8))
 }
 
 /**
@@ -170,7 +214,7 @@ class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight
     }
 
     override fun onDraw(c: Canvas) {
-        c.round(0f, 0f, width.toFloat(), height.toFloat(), dpf(8f), card)
+        c.round(0f, 0f, width.toFloat(), height.toFloat(), dpf(T.R_FLOAT), card)
         val x = pad.toFloat()
         var y = pad.toFloat() - dpf(if (tight || rows) 4f else 2f)
         titleLayout?.let { c.save(); c.translate(x, y); it.drawUpright(c); c.restore(); y += it.height }
@@ -186,7 +230,7 @@ class GuideDescCard(act: MainActivity, var widthDp: Int = 360, private val tight
         // reference: a 16 dp mark 11 dp after the times, in their grey
         if (archive && progress < 0f) c.drawIcon(icArchive, tx - dpf(1f), y - dpf(8f), dpf(16f), EpgGrid.GREY)
         desc?.let { c.save(); c.translate(x, y + dpf(9.5f) + dpf(if (tight) 5.5f else if (rows) 6f else 12f)); it.drawUpright(c); c.restore() }
-        if (outline && isFocused) c.drawRoundRect(dpf(0.5f), dpf(0.5f), width - dpf(0.5f), height - dpf(0.5f), dpf(8f), dpf(8f), ring)
+        if (outline && isFocused) c.drawRoundRect(dpf(0.5f), dpf(0.5f), width - dpf(0.5f), height - dpf(0.5f), dpf(T.R_FLOAT), dpf(T.R_FLOAT), ring)
     }
 
     /** The card keeps the keys while it is shown (Back closes it, handled by the screen). */

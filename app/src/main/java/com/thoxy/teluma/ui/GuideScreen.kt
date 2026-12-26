@@ -72,10 +72,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     private var desc: String? = null
 
     private class Section(val label: Int, val icon: Int)
-    /** null = spacing (the entries start 130 dp from the top, "Settings" sits at the bottom) */
+    /** null = the space above the entries, down to the logo and the first of them (see [MenuCard]) */
     private val allSections = listOf(null, Section(R.string.g_search, R.drawable.ic_search), Section(R.string.tv, R.drawable.ic_tv),
         Section(R.string.sport, R.drawable.ic_sport_outline), Section(R.string.movies, R.drawable.ic_movie_outline),
-        Section(R.string.series, R.drawable.ic_series_outline), Section(R.string.recordings, R.drawable.ic_dvr_outline), Section(R.string.mylist, R.drawable.ic_bookmark), null,
+        Section(R.string.series, R.drawable.ic_series_outline), Section(R.string.recordings, R.drawable.ic_dvr_outline), Section(R.string.mylist, R.drawable.ic_bookmark),
         Section(R.string.settings, R.drawable.ic_settings))
     /** Settings > Sport may leave Sport out of the menu */
     private val sections get() = if (com.thoxy.teluma.feature.SportPrefs.hidden) allSections.filter { it?.label != R.string.sport } else allSections
@@ -86,7 +86,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
     /** 0 closed, 1 groups shown, 2 groups + expanded menu */
     private var state = 0
     private val railSmall = dp(56)
-    private val railBig = dp(220)
+    private val railBig = dp(MenuCard.W + 2 * MenuCard.M)
     private val groupsW = dp(252)
     /** the bar that marks the section and the group on screen */
     private val markP = fill(T.ACCENT)
@@ -98,20 +98,32 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         visibility = View.GONE
     }
 
+    /** darkens the guide and the groups under the open main menu; what shows of the preview stays bright (the reference) */
+    @SuppressLint("ViewConstructor")
+    private val shade = object : View(act) {
+        private val hole = Rect()
+        override fun onDraw(c: Canvas) {
+            previewRect(hole)
+            if (act.playing != null) c.clipOutRect(hole)
+            c.drawColor(0x99000000.toInt())
+        }
+    }.apply { visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+
     @SuppressLint("ViewConstructor")
     private val layout = object : ViewGroup(act) {
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val w = r - l; val h = b - t
             val hh = headerHeight(h)
             // everything placed from the start of the screen: its left, or its right (Arabic, Hebrew: util/Rtl.kt)
-            header.place(w, 0, 0, w, hh)
-            val rw = if (onVideo) 0 else if (state == 2) railBig else railSmall
-            // over the video the groups column pushes the grid; on the guide screen it is laid over it
-            val gl = if (onVideo && state != 0) groupsW else 0
-            grid.place(w, gl, hh, w, h)
+            val gl = shift
+            header.place(w, gl, 0, gl + w, hh)
+            // the open main menu is a card over the groups, which stay where they are
+            val rw = if (onVideo) 0 else railSmall
+            grid.place(w, gl, hh, gl + grid.measuredWidth, h)
             // where the grid is: it moves it over the focused name itself
             grid.nameTicker.place(w, gl, grid.top, gl + grid.nameTicker.measuredWidth, grid.top + grid.nameTicker.measuredHeight)
-            rail.place(w, 0, 0, if (state == 0) 0 else rw, h)
+            rail.place(w, 0, 0, if (state == 0) 0 else if (state == 2) railBig else rw, h)
+            shade.place(w, 0, 0, w, h)
             if (state == 0) groups.place(w, -groupsW, 0, 0, h) else groups.place(w, rw, 0, rw + groupsW, h)
             popup.view.place(w, w - dp(16) - dp(GuidePopup.W), dp(16), w - dp(16), h - dp(16))
             val cm = cellMenu.view
@@ -122,7 +134,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 cm.place(w, x, y, x + cm.measuredWidth, y + cm.measuredHeight)
             }
             selMenu.view.place(w, dp(440), dpf(352.5f).toInt(), dp(440) + dp(GuidePopup.W_SELECTION), dpf(352.5f).toInt() + selMenu.contentHeight)
-            epgPanel.place(w, w - dp(360), 0, w, h)
+            epgPanel.place(w, w - dp(376), dp(16), w - dp(16), h - dp(16))
             descCard.place(w, w - dp(24) - descCard.measuredWidth, dp(24), w - dp(24), dp(24) + descCard.measuredHeight)
             hint.place(w, w - dp(16) - hint.measuredWidth, h - dp(16) - hint.measuredHeight, w - dp(16), h - dp(16))
             if (changed) rail.relayoutRows()
@@ -137,12 +149,13 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             header.measure(ex(w), ex(hh))
             grid.measure(ex(if (onVideo && state != 0) w - groupsW else w), ex(h - hh))
             grid.nameTicker.measure(ex(if (onVideo && state != 0) w - groupsW else w), most(h))
+            shade.measure(ex(w), ex(h))
             rail.measure(ex(if (state == 2) railBig else railSmall), ex(h))
             groups.measure(ex(groupsW), ex(h))
             popup.view.measure(ex(dp(GuidePopup.W)), ex((h - dp(32)).coerceAtLeast(0)))
             selMenu.view.measure(ex(dp(GuidePopup.W_SELECTION)), ex(selMenu.contentHeight.coerceAtMost(h)))
             cellMenu.view.measure(ex(dp(GuidePopup.W_COMPACT)), ex(cellMenu.contentHeight.coerceAtMost(h)))
-            epgPanel.measure(ex(dp(360)), ex(h))
+            epgPanel.measure(ex(dp(360)), ex((h - dp(32)).coerceAtLeast(0)))
             descCard.measure(most(w), most(h))
             hint.measure(most(w - dp(32)), most(h))
         }
@@ -153,16 +166,19 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
 
     private fun headerHeight(h: Int) = if (onVideo) 0 else dp(204).coerceAtMost(h / 2)
 
-    override fun previewRect(out: Rect) { hole(out); Rtl.rect(out, layout.width) }
+    override fun previewRect(out: Rect) { hole(out); out.offset(shift, 0); Rtl.rect(out, layout.width) }
 
-    /** the preview, from the start of the screen (where [header] draws it) */
+    /**
+     * The groups push the guide aside (the reference 6.0): on the guide screen it keeps its width and goes past the edge,
+     * over the video the grid gets narrower.
+     */
+    private val shift get() = if (state == 0) 0 else if (onVideo) groupsW else railSmall + groupsW
+
+    /** the preview in [header] */
     private fun hole(out: Rect) {
         if (layout.width == 0) return
         out.set(dp(16), dp(12), dp(16) + dp(320), dp(12) + dp(180))
     }
-
-    /** with the main menu or the groups open the reference dims the preview with the rest (it stays bright on the guide alone) */
-    override fun scrimHole(out: Rect) { if (state == 0 || onVideo) previewRect(out) else out.setEmpty() }
 
     private val repoListener: () -> Unit = { if (!manage.active) bindGroups(keepGroup = true) }
     private val marksListener: () -> Unit = { grid.invalidate(); header.invalidate() }
@@ -173,6 +189,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         // the focused channel's scrolling name, right over the grid and under everything else
         layout.addView(grid.nameTicker)
         layout.addView(groups)
+        layout.addView(shade)
         layout.addView(rail)
         layout.addView(hint)
         layout.addView(descCard)
@@ -384,6 +401,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         fun e(id: Int, a: () -> Unit) = GuidePopup.Entry(s(id), action = a)
         val items = ArrayList<GuidePopup.Entry>()
         items += GuidePopup.Entry(s(R.string.g_search), R.drawable.ic_search) { act.push(SearchScreen(act)) }
+        items += GuidePopup.Entry(s(R.string.recordings), R.drawable.ic_dvr_outline) { act.push(RecordingsScreen(act)) }
+        items += GuidePopup.Entry(s(R.string.mylist), R.drawable.ic_bookmark) { act.push(MyListScreen(act)) }
         items += GuidePopup.Entry(s(R.string.settings), R.drawable.ic_settings) { SettingsMenu(act).open() }
         if (c != null) {
             items += GuidePopup.Entry(p?.title ?: s(R.string.g_no_info), header = true)
@@ -575,6 +594,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         if (s == 2) { if (was != 2) rail.setFocus(tvIndex); rail.requestFocus() }
         if (s == 0) grid.requestFocus()
         grid.focusShown = s == 0
+        rail.padH = if (s == 2) dp(MenuCard.M + MenuCard.PAD) else dp(16)
+        shade.visibility = if (s == 2) View.VISIBLE else View.GONE
         rail.invalidate()
         header.invalidate(); grid.invalidate()
         layout.requestLayout()
@@ -584,21 +605,15 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         val icons = allSections.filterNotNull().associate { it.label to act.getDrawable(it.icon) }
         val tS = tp(16f, 0xFFFFFFFF.toInt()); val tSF = tp(16f, T.onPill(0xFF000000.toInt()))
         val logo = LogoTile(act)
-        rail.setBackgroundColor(T.SURFACE)
-        rail.rowH = dp(40); rail.gap = dp(8)
+        rail.background = MenuCard.Back(EpgGrid.BG) { if (state == 2) sections.size - 1 else 0 }
+        rail.rowH = dp(MenuCard.ROW); rail.gap = dp(MenuCard.GAP)
         rail.padV = 0
         rail.padH = dp(16)
-        rail.radius = dpf(10f)
+        rail.radius = dpf(T.R_ROW)
         rail.focusPillColor = T.pill(0xFFE0E2E4.toInt())
         rail.checkedPillColor = 0x16FFFFFF
-        // the entries centred between the logo (bottom at 52 dp) and Settings: the same space above and below them
-        fun railSpace(): Pair<Int, Int> {
-            val n = sections.size - 3
-            val rest = rail.height - dp(48 * n + 72)
-            val top = ((rest + dp(60)) / 2).coerceAtLeast(dp(60))
-            return top to (rest - top).coerceAtLeast(0)
-        }
-        rail.heightOf = { i -> val l = sections; when { i == 0 -> railSpace().first; l.getOrNull(i) == null -> railSpace().second; else -> dp(40) } }
+        // the entries under the logo, the whole in the middle of the screen; the closed menu has its icons at the same heights
+        rail.heightOf = { i -> if (i == 0) MenuCard.top(rail.height, sections.size - 1) + dp(MenuCard.HEAD - MenuCard.GAP) else dp(MenuCard.ROW) }
         rail.focusable = { i -> sections[i] != null }
         rail.count = sections.size
         rail.pageKeys = false
@@ -608,12 +623,12 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             if (sec != null) {
                 val expanded = state == 2
                 // collapsed: the icons alone, the current section (TV) in white
-                val ix = if (expanded) dpf(28f) else dpf(18f)
+                val ix = if (expanded) dpf(MenuCard.ICON) else dpf(18f)
                 // where we are: the section on screen (TV) has a bar of the theme colour at its left and its icon in that colour
                 val here = i == tvIndex && !f
-                if (here) { markP.color = T.ACCENT; c.round(dpf(4f), r.centerY() - dpf(9f), dpf(7f), r.centerY() + dpf(9f), dpf(1.5f), markP) }
+                if (here && !expanded) { markP.color = T.ACCENT; c.round(dpf(4f), r.centerY() - dpf(9f), dpf(7f), r.centerY() + dpf(9f), dpf(1.5f), markP) }
                 c.drawIcon(icons[sec.label], ix, r.centerY() - dpf(10f), dpf(20f), if (f) T.onPill(0xFF000000.toInt()) else if (here) T.ACCENT_LIGHT else if (expanded) 0xFFFFFFFF.toInt() else 0xFF76787A.toInt())
-                if (expanded) c.textAt(act.getString(sec.label), dpf(60f), r.centerY() - dpf(0.5f), if (f) tSF else tS, r.right - dpf(68f))
+                if (expanded) c.textAt(act.getString(sec.label), dpf(MenuCard.LABEL), r.centerY(), if (f) tSF else tS, r.right - dpf(MenuCard.LABEL + 8f))
             }
         }
         // Left does nothing on the main menu
@@ -633,16 +648,11 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             }
         }
         // the app's icon above the entries, on the axis of their icons, and its name with their labels once open (both this app's own)
-        // the reference darkens the last 4 dp of the menu towards its edge (to 17 % black)
-        val edge = android.graphics.Paint()
-        var edgeW = -1
         rail.overlay.add(object : android.graphics.drawable.Drawable() {
             override fun draw(c: Canvas) {
-                val rw = rail.width
-                if (rw != edgeW) { edgeW = rw; edge.shader = android.graphics.LinearGradient(rw - dpf(4f), 0f, rw.toFloat(), 0f, 0x00000000, 0x2B000000, android.graphics.Shader.TileMode.CLAMP) }
-                c.drawRect(rw - dpf(4f), 0f, rw.toFloat(), rail.height.toFloat(), edge)
-                if (this@GuideScreen.state == 2) logo.draw(c, dpf(38f), dpf(36f), dpf(32f), dpf(60f), rail.width - dpf(80f), logoMotion)
-                else logo.draw(c, dpf(28f), dpf(36f), dpf(32f), motion = logoMotion)
+                val y = MenuCard.top(rail.height, sections.size - 1) + dpf(34f)
+                if (this@GuideScreen.state == 2) logo.draw(c, dpf(MenuCard.ICON + 10f), y, dpf(32f), dpf(MenuCard.LABEL), rail.width - dpf(MenuCard.LABEL + 32f), logoMotion)
+                else logo.draw(c, dpf(28f), y, dpf(32f), motion = logoMotion)
             }
             override fun setAlpha(a: Int) {}
             override fun setColorFilter(f: android.graphics.ColorFilter?) {}

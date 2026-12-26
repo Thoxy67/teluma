@@ -18,16 +18,17 @@ import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
 
 /** Base row height of side panels (dp); rows with a value / two lines / section headers derive from the reference layout. */
-const val ROW_H = 45
+const val ROW_H = 40
 /** touch interface: added to the rows of the panels so that every row is at least 48 dp high */
 private const val TOUCH_EXTRA = 8f
 
 /**
- * Right-hand settings panel, measured on the reference app at 1920x1080 (density 2):
- * 360 dp wide, 72 dp header #333639 with a 20 dp medium title, body #232629, rows 45 dp (63 with a value,
- * 62 when the label wraps, 38 for a blue section header), label 13.5 dp #F0F0F1, value 10.5 dp grey,
- * focus = #E0E2E4 rounded pill inset 8 dp with black text, switches 40x24 dp on the right,
- * choices with a radio button on the left (20 dp ring, 2 dp stroke, 10 dp dot) in the 40 dp icon slot.
+ * Right-hand panel of the settings and options, measured on the reference app 6.0 at 1920x1080 (density 2):
+ * a floating card 360 dp wide, 16 dp from the edges of the screen, corners 12 dp, #1D2023, with a 20 dp medium title in
+ * 64 dp. The rows sit on cards (#2B2E31, corners 8 dp, inset 8 dp), one card for each section; a section title is light
+ * blue, 12 dp, between two cards. Rows 40 dp (56 when the label wraps), label 14 dp #F0F0F1, the value at the end of the
+ * line in 12 dp grey, or under the label when there is no room beside it; focus = #E1E3E5 with black text, corners 8 dp;
+ * switches 36x22 dp; choices with a radio button on the left (20 dp ring, 2 dp stroke, 10 dp dot) in the 40 dp slot.
  */
 class SidePanel(private val act: MainActivity, title: String, private var items: List<MenuItem>, private val wide: Boolean = false, private val initial: Int = -1,
                 private val builder: (() -> List<MenuItem>)? = null, private val topView: View? = null,
@@ -61,11 +62,11 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
     internal var reading: (() -> Unit)? = null
 
     companion object {
-        val BODY get() = T.SURFACE
-        val HEAD get() = T.SURFACE_LIGHT
-        const val PILL = 0xFFE0E2E4.toInt()
+        val BODY get() = T.FLOAT
+        val HEAD get() = T.FLOAT
+        const val PILL = 0xFFE1E3E5.toInt()
         const val LABEL = 0xFFF0F0F1.toInt()
-        const val VALUE = 0xFFA4A7AA.toInt()
+        const val VALUE = 0xFFAAABAD.toInt()
         const val DIM = 0xFF76787A.toInt()
         const val INFO = 0xFFADAEAF.toInt()
         val BLUE get() = T.ACCENT
@@ -114,33 +115,40 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                     ins
                 }
             } else panel.addView(bar, LinearLayout.LayoutParams(-1, dp(60)))
-        } else panel.addView(head, LinearLayout.LayoutParams(-1, dp(72)))
-        topView?.let { panel.addView(it, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(20), dp(26), dp(20), dp(2)) }) }
-        val tv = tp(13.5f, LABEL); val tvF = tp(13.5f, T.onPill(0xFF000000.toInt()))
-        // values: Roboto Condensed 12 dp (measured on the reference: same width as Roboto 10.5 dp, 2 px taller)
-        val condensed = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)
-        val tvv = tp(12f, VALUE).apply { typeface = condensed }; val tvvF = tp(12f, T.onPill2(0xFF1E1F20.toInt())).apply { typeface = condensed }
-        val tDis = tp(13.5f, DIM); val tHead = tp(12f, BLUE)
-        val tvvDis = tp(12f, DIM).apply { typeface = condensed }
-        val tInfo = tp(13.5f, INFO); val tvvInfo = tp(12f, INFO).apply { typeface = condensed }
+        } else panel.addView(head, LinearLayout.LayoutParams(-1, dp(64)))
+        topView?.let { panel.addView(it, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(20), dp(14), dp(20), dp(2)) }) }
+        val tv = tp(14f, LABEL); val tvF = tp(14f, T.onPill(0xFF000000.toInt()))
+        val tvv = tp(12f, VALUE); val tvvF = tp(12f, T.onPill2(0xFF3A3C3E.toInt()))
+        val tDis = tp(14f, DIM); val tHead = tp(12f, T.ACCENT_LIGHT).apply { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+        val tvvDis = tp(12f, DIM)
+        val tInfo = tp(14f, INFO); val tvvInfo = tp(12f, INFO)
         val icons = HashMap<Int, android.graphics.drawable.Drawable?>()
         val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = dpf(2f) }
         val dot = com.thoxy.teluma.util.fill(0)
         val swTrack = com.thoxy.teluma.util.fill(0); val swKnob = com.thoxy.teluma.util.fill(0)
         val wraps = HashMap<String, android.text.StaticLayout>()
-        fun wrapped(text: String, p: android.text.TextPaint, w: Int) = wraps.getOrPut(text + w + p.color) {
+        fun wrapped(text: String, p: android.text.TextPaint, w: Int) = wraps.getOrPut(text + w + p.color + p.textSize) {
             android.text.StaticLayout.Builder.obtain(text, 0, text.length, p, w.coerceAtLeast(1)).setMaxLines(3)
-                .setEllipsize(android.text.TextUtils.TruncateAt.END).setLineSpacing(0f, 1f).build()
+                .setEllipsize(android.text.TextUtils.TruncateAt.END).setIncludePad(false).build()
         }
         // text column: row inset 8 dp + text inset 16 dp each side, minus the switch / check / icon slots
         fun textW(it: MenuItem): Float {
             val rowW = (if (mobile) mobileW() else if (act.isPhone) act.resources.displayMetrics.widthPixels else dp(if (wide) 440 else 360)) - dp(16)
-            return rowW - dpf(32f) - (if (it.icon != 0) dpf(40f) else 0f) - (if (it.switch != null) dpf(64f) else if (it.checked != null || it.swatch != null) dpf(40f) else 0f)
+            return rowW - dpf(32f) - (if (it.icon != 0) dpf(40f) else 0f) - (if (it.switch != null) dpf(52f) else if (it.checked != null || it.swatch != null) dpf(40f) else 0f)
         }
-        fun wraps(it: MenuItem) = !isHeader(it) && tv.measureText(it.label) > textW(it)
-        /** lines of the label (1..3) */
-        fun lines(it: MenuItem) = if (isHeader(it) || tv.measureText(it.label) <= textW(it)) 1 else wrapped(it.label, tv, textW(it).toInt()).lineCount
-        fun valueWraps(it: MenuItem) = it.value != null && !it.oneLine && tvv.measureText(it.value) > textW(it)
+        /** the value at the end of the line: it fits there with the label, or is short enough for the label to wrap beside it */
+        fun beside(it: MenuItem): Boolean {
+            val v = it.value ?: return false
+            if (it.switch != null || it.checked != null || it.swatch != null) return false
+            val vw = tvv.measureText(v); val w = textW(it)
+            return vw + dpf(16f) + tv.measureText(it.label) <= w || vw <= w * 0.3f
+        }
+        fun labelW(it: MenuItem) = if (beside(it)) textW(it) - tvv.measureText(it.value) - dpf(16f) else textW(it)
+        val lineH = tv.fontSpacing; val subH = tvv.fontSpacing
+        fun labelH(it: MenuItem) = labelW(it).let { w -> if (tv.measureText(it.label) <= w) lineH else wrapped(it.label, tv, w.toInt()).height.toFloat() }
+        /** height of the value under the label */
+        fun under(it: MenuItem) = if (it.value == null || beside(it)) 0f
+            else dpf(2.5f) + (if (it.oneLine || tvv.measureText(it.value) <= textW(it)) subH else wrapped(it.value, tvv, textW(it).toInt()).height.toFloat())
         val tNote = tp(11f, 0xFFB4B6B9.toInt())
         fun isNote(it: MenuItem) = !it.enabled && !it.header && it.value == null && it.switch == null && !it.row && !it.info
         // notes wrap on as many lines as needed (up to 12)
@@ -152,24 +160,26 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         fun noteHeight(it: MenuItem) = ((noteLayout(it).height + dpf(24f)) / com.thoxy.teluma.util.density).toInt()
         list.rowH = dp(ROW_H)
         list.gap = 0
-        // the reference leaves 16.5 dp under the last row of a scrolled panel (8 dp above the first)
-        list.padH = dp(8); list.padV = dp(8); list.padBottom = dpf(16.5f).toInt()
+        list.padH = dp(8); list.padV = 0; list.padBottom = dp(8)
         // like the reference, the focused row stays in the middle of the panel once the list scrolls
         list.centerFocus = true
-        list.radius = dpf(6f)
+        list.radius = dpf(T.R_ROW)
         list.focusPillColor = T.pill(PILL)
+        list.cardColor = T.GROUP
+        list.inCard = { i -> items.getOrNull(i)?.let { !isHeader(it) && !isNote(it) && !it.info } == true }
+        list.fadeInto = BODY
         list.pageKeys = false // CH+/- and Page up/down do nothing in the reference panels
-        // reference heights: 90 px one line, 123 two lines or label + value, 156 three lines or two-line label + value
-        list.heightOf = { i -> val it = items[i]; val n = lines(it); dpf(when {
-            isHeader(it) -> 38f; isNote(it) -> noteHeight(it).toFloat()
-            it.value != null && n >= 3 -> 95f; it.value != null && n == 2 -> 79f
-            it.value != null && valueWraps(it) -> 75.5f; it.value != null -> 61.5f
-            n >= 3 -> 78f; n == 2 -> 62f; else -> ROW_H.toFloat() } + (if (mobile && !isHeader(it) && !isNote(it)) TOUCH_EXTRA else 0f)).toInt() }
+        // 80 px one line, 111 two lines; a section title 80 px, 16 px under the card above it
+        list.heightOf = { i -> val it = items[i]; when {
+            isHeader(it) -> dp(if (it.label.isEmpty()) 8 else if (i == 0) 40 else 48)
+            isNote(it) -> dp(noteHeight(it))
+            else -> maxOf(dpf(ROW_H.toFloat()), dpf(23.5f) + labelH(it) + under(it)).toInt() + (if (mobile) dpf(TOUCH_EXTRA).toInt() else 0)
+        } }
         list.focusable = { i -> items[i].enabled && !items[i].header && !items[i].info }
         list.count = items.size
         list.labelOf = { i -> items.getOrNull(i)?.let { listOfNotNull(it.label, it.value).joinToString(", ") } }
         list.checkedOf = { i -> items.getOrNull(i)?.let { it.switch ?: it.checked } }
-        list.headingOf = { i -> items.getOrNull(i)?.header == true }
+        list.headingOf = { i -> items.getOrNull(i)?.let { it.header && it.label.isNotEmpty() } == true }
         list.enabledOf = { i -> items.getOrNull(i)?.let { it.enabled || it.header || it.info || isNote(it) } != false }
         // a screen reader says the title as the panel opens
         if (android.os.Build.VERSION.SDK_INT >= 28) { panel.accessibilityPaneTitle = title; head.isAccessibilityHeading = true }
@@ -178,7 +188,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             var x = r.left + dpf(16f)
             val right = r.right - dpf(16f)
             if (isHeader(it)) {
-                c.textAt(it.label, x, r.centerY() + dpf(2f), tHead, right - x)
+                c.textAt(it.label, x, r.bottom - dpf(19.5f), tHead, right - x)
             } else if (isNote(it)) {
                 // small grey note (e.g. under the EPG sources)
                 val l = noteLayout(it)
@@ -195,7 +205,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                     dot.color = it.swatch
                     c.drawCircle(x + dpf(12f), r.centerY(), dpf(10f), dot)
                     if (it.checked == true) c.drawIcon(icons.getOrPut(R.drawable.ic_check) { act.getDrawable(R.drawable.ic_check) },
-                        x + dpf(4f), r.centerY() - dpf(8f), dpf(16f), if (f) (if (T.SEL_ACCENT) BODY blend T.pill(PILL) else PILL) else BODY)
+                        x + dpf(4f), r.centerY() - dpf(8f), dpf(16f), if (f) (if (T.SEL_ACCENT) T.GROUP blend T.pill(PILL) else PILL) else T.GROUP)
                     x += dpf(40f)
                 } else it.checked?.let { on ->
                     // radio button: the current choice has the dot
@@ -206,49 +216,32 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                     x += dpf(40f)
                 }
                 it.switch?.let { on ->
-                    // the reference's switch, measured at 1920x1080: 24.5 x 14 dp track ending 11.5 dp before the text edge,
-                    // 20 dp thumb overhanging it (centre 33.5 dp from that edge when off, 14 dp when on); on the focus pill
-                    // the track turns light grey and the thumb black (on) or mid grey (off)
+                    // the reference's switch, measured: a 36 x 22 dp track ending with the text column; off, a 12 dp thumb 11 dp
+                    // from its start; on, a 16 dp white one 11 dp from its end, on the highlight colour
                     val sy = r.centerY()
+                    val light = f && !T.SEL_ACCENT
                     swTrack.color = when {
-                        !it.enabled -> (BODY and 0xFFFFFF) or 0xFF000000.toInt() blend 0x0AFFFFFF
-                        f && !T.SEL_ACCENT -> 0xFFD4D6D7.toInt()
-                        on -> (BODY and 0xFFFFFF) or 0xFF000000.toInt() blend ((BLUE and 0xFFFFFF) or 0x18000000)
-                        else -> (BODY and 0xFFFFFF) or 0xFF000000.toInt() blend 0x18FFFFFF
+                        !it.enabled -> T.GROUP blend 0x14FFFFFF
+                        on -> BLUE
+                        light -> 0xFFB7B8BA.toInt()
+                        else -> T.GROUP blend 0x52FFFFFF
                     }
-                    c.drawRoundRect(right - dpf(36f), sy - dpf(7f), right - dpf(11.5f), sy + dpf(7f), dpf(7f), dpf(7f), swTrack)
-                    swKnob.color = when {
-                        !it.enabled -> 0xFF5E5E5E.toInt()
-                        on -> if (f) T.onPill(0xFF000000.toInt()) else BLUE
-                        else -> if (f && !T.SEL_ACCENT) 0xFF8D8D8D.toInt() else 0xFFBCBCBC.toInt()
-                    }
-                    c.drawCircle(if (on) right - dpf(14f) else right - dpf(33.5f), sy, dpf(10f), swKnob)
+                    c.drawRoundRect(right - dpf(36f), sy - dpf(11f), right, sy + dpf(11f), dpf(11f), dpf(11f), swTrack)
+                    swKnob.color = when { !it.enabled -> 0xFF707274.toInt(); on -> 0xFFFFFFFF.toInt(); light -> 0xFF707070.toInt(); else -> 0xFFC0C0C0.toInt() }
+                    if (on) c.drawCircle(right - dpf(11f), sy, dpf(8f), swKnob) else c.drawCircle(right - dpf(25f), sy, dpf(6f), swKnob)
                 }
                 val w = textW(it)
                 val p = if (it.info) tInfo else if (!it.enabled) tDis else if (f) tvF else tv
                 // value paint: greyed with its row (parental options while the control is off), light grey on information rows
                 val pv = if (it.info) tvvInfo else if (!it.enabled && it.row) tvvDis else if (f) tvvF else tvv
-                if (it.value != null && p.measureText(it.label) > w) {
-                    // two-line label with its value underneath
-                    val l = wrapped(it.label, p, w.toInt())
-                    val vh = dpf(18f)
-                    val top = r.centerY() - (l.height + vh) / 2f
-                    c.save(); c.translate(x, top); l.drawUpright(c); c.restore()
-                    c.textAt(it.value, x, top + l.height + vh / 2f + dpf(2f), pv, w)
-                } else if (it.value != null && !it.oneLine && tvv.measureText(it.value) > w) {
-                    // value on two lines (long URLs)
-                    val vl = wrapped(it.value, pv, w.toInt())
-                    val lh = dpf(22f)
-                    val top = r.centerY() - (lh + vl.height) / 2f
-                    c.textAt(it.label, x, top + lh / 2f, p, w)
-                    c.save(); c.translate(x, top + lh - dpf(0.5f)); vl.drawUpright(c); c.restore()
-                } else if (it.value != null) {
-                    c.textAt(it.label, x, r.top + r.height() * 0.361f, p, w)
-                    c.textAt(it.value, x, r.top + r.height() * 0.681f, pv, w)
-                } else if (p.measureText(it.label) <= w) c.textAt(it.label, x, r.centerY(), p, w)
-                else {
-                    val l = wrapped(it.label, p, w.toInt())
-                    c.save(); c.translate(x, r.centerY() - l.height / 2f); l.drawUpright(c); c.restore()
+                val lw = labelW(it); val lh = labelH(it); val u = under(it)
+                val top = r.centerY() - (lh + u) / 2f
+                if (tv.measureText(it.label) <= lw) c.textAt(it.label, x, top + lh / 2f, p, lw)
+                else { c.save(); c.translate(x, top); wrapped(it.label, p, lw.toInt()).drawUpright(c); c.restore() }
+                if (it.value != null) {
+                    if (u == 0f) c.textAt(it.value, right - tvv.measureText(it.value), r.centerY(), pv, w)
+                    else if (it.oneLine || tvv.measureText(it.value) <= w) c.textAt(it.value, x, top + lh + u - subH / 2f, pv, w)
+                    else { c.save(); c.translate(x, top + lh + dpf(2.5f)); wrapped(it.value, pv, w.toInt()).drawUpright(c); c.restore() }
                 }
             }
         }
@@ -263,7 +256,11 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         }
         panel.addView(content ?: list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (mobile) { root.addView(panel); relayout() }
-        else root.addView(panel, FrameLayout.LayoutParams(panelW, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END))
+        else {
+            panel.background = android.graphics.drawable.GradientDrawable().apply { setColor(BODY); cornerRadius = dpf(T.R_FLOAT) }
+            panel.clipToOutline = true
+            root.addView(panel, FrameLayout.LayoutParams(panelW, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { setMargins(dp(16), dp(16), dp(16), dp(16)) })
+        }
         val first = items.indexOfFirst { it.enabled && !it.header && !it.info }.coerceAtLeast(0)
         if (initial >= 0) list.post { list.setFocus(initial, center = true) }
         else items.indexOfFirst { it.checked == true }.takeIf { it >= 0 }?.let { list.post { list.setFocus(it, center = true) } }
@@ -308,7 +305,7 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
 
     /** height of the rows of the sheet (and its header), for sheets as high as their content */
     private fun contentH(): Int {
-        var h = dp(60) + list.padV + dpf(16.5f).toInt()
+        var h = dp(60) + list.padV + list.padBottom
         for (i in items.indices) h += list.heightOf?.invoke(i) ?: list.rowH
         return h + (topView?.let { dp(80) } ?: 0)
     }

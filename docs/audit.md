@@ -617,3 +617,14 @@ What other players have, or would be a real plus, and Teluma lacks. Nothing star
 - [ ] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
 - [ ] **VOD-7** Subtitle delay (the sound has one already) (own idea).
 - [ ] **VOD-8** Thumbnails while seeking in a film (own idea).
+
+## Following the reference's 6.0 interface, 2026-12-26
+
+- [x] **UI6-1** Settings and option panels, the guide's menu, the main menu, the player's menus and the dialogs drawn as floating
+  cards with grouped rows (measures in `docs/reference.md`). Checked on the TV box, Arabic and the largest text included; the
+  touch layout only seen forced on the box (settings page), not on a phone or a tablet.
+- [x] **UI6-2** The groups push the guide aside instead of covering it.
+- [x] **UI6-3** French: `L\'EPG` shown with its backslash in the last update status.
+- [ ] **UI6-4** Appearance > screen margins, % (TVs that cut the edges off).
+- [ ] **UI6-5** Hold Left / Right in the guide to jump a day.
+- [ ] **UI6-6** Automatic backup.

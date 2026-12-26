@@ -47,19 +47,19 @@ class AssignEpgPanel(private val act: MainActivity) : FrameLayout(act) {
     var onClose: (() -> Unit)? = null
     val isOpen get() = visibility == VISIBLE
 
-    private val edge = fill(0xFF191C1F.toInt())
     private val divider = fill(0xFF313436.toInt())
 
     init {
         visibility = GONE
-        setBackgroundColor(SidePanel.BODY)
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(T.R_FLOAT) }
+        clipToOutline = true
         setWillNotDraw(false)
         addView(list); addView(buttons); addView(search)
         val tName = tp(14f, SidePanel.LABEL); val tNameF = tp(14f, T.onPill(0xFF000000.toInt()))
         val tSrc = tp(12f, SidePanel.VALUE); val tSrcF = tp(12f, T.onPill2(0xFF1E1F20.toInt()))
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2f) }
         val dot = Paint(Paint.ANTI_ALIAS_FLAG)
-        list.rowH = dp(48); list.gap = 0; list.padH = dp(8); list.padV = dp(6); list.radius = dpf(4f)
+        list.rowH = dp(48); list.gap = 0; list.padH = dp(8); list.padV = dp(6); list.radius = dpf(T.R_ROW)
         list.focusPillColor = T.pill(SidePanel.PILL)
         list.pageKeys = true
         list.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
@@ -153,7 +153,6 @@ class AssignEpgPanel(private val act: MainActivity) : FrameLayout(act) {
     override fun dispatchDraw(c: Canvas) {
         super.dispatchDraw(c)
         c.fromStart(width.toFloat()) {
-            c.drawRect(0f, 0f, dpf(0.5f), height.toFloat(), edge)
             c.drawRect(dp(288) - dpf(0.5f), 0f, dp(288).toFloat(), height.toFloat(), divider)
             if (empty) c.textAt(emptyText, dp(144) - tEmpty.measureText(emptyText) / 2, height / 2f, tEmpty, dp(280).toFloat())
         }

@@ -24,6 +24,20 @@ listed in `docs/audit.md`.
 - Paramètres avancés: Search · Reminders · Recording · VOD (pages)
 - À propos: anonymous stats · terms · privacy · version
 
-Layout: right panel 720 px of 1920 (360 dp), 72 dp header band lighter than the body, title 22 sp; sub-pages
+Layout (5.4): right panel 720 px of 1920 (360 dp), 72 dp header band lighter than the body, title 22 sp; sub-pages
 replace the panel content; values under the label in grey; switches right-aligned (blue when on); section headers
 small blue text; focused row = light rounded rectangle with dark text.
+
+## 6.0.0 (Play Store, 2026-12-23; measured on the TV box at 1920x1080, density 2, on 2026-12-26)
+
+- Panels float: 360 dp wide, 16 dp from the edges, corners 12 dp, #1D2023, title 20 dp in 64 dp, 60 % black behind. Rows sit on
+  cards (#2B2E31, corners 8 dp, inset 8 dp), one per section; section titles light blue (#90CAF9), 12 dp, 8 dp under the
+  card above. Rows 40 dp, 55.5 when the label wraps; value at the end of the line, 12 dp grey. Rows fade at the edges.
+- Switch 36x22 dp: off, grey track and 12 dp thumb; on, highlight colour and a larger white thumb.
+- Guide menu (long OK): 248 dp card; Search, Recordings, My list and Settings are round 40 dp buttons on top, 53 dp apart.
+- Main menu: 240 dp card in the middle of the height over the darkened screen; entries 40 dp, 4 dp apart, logo in 64 dp.
+  The groups push the guide to the right; the preview stays bright.
+- Player menus: 320 dp card at the bottom right, as tall as its rows. Menu bar: every icon on a 36 dp disc.
+- New in the settings: Recording page; General > automatic backup; Appearance > screen margins, %.
+- Announced and not checked here: hold Left / Right in the guide to change day, Trakt, Google Drive.
+- Not taken over: the typeface (Inter; Teluma keeps the system's) and the icons.

@@ -189,7 +189,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         cards.onFocusChange = { if (mode == DIGITS) { restartDigits(); bar.invalidate() } }
         root.addView(touch.root, FrameLayout.LayoutParams(-1, -1))
         root.addView(list, FrameLayout.LayoutParams(-1, -1))
-        root.addView(popup.view, FrameLayout.LayoutParams(dp(320), -1, Gravity.END).apply { margins(0, dp(24), dp(24), dp(24)) })
+        root.addView(popup.view, FrameLayout.LayoutParams(dp(PlayerPopup.W), -2, Gravity.END or Gravity.BOTTOM).apply { margins(0, dp(16), dp(16), dp(16)) })
         root.addView(desc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { margins(0, dp(24), dp(24), 0) })
         popup.onClose = { root.requestFocus() }
         // the corner chosen by its name, left or right, in every language
@@ -421,7 +421,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_clear)) { marks.clear(series); userIntro = null; popup.refresh() },
             ) + (if (m?.complete == true && com.thoxy.teluma.feature.ApiKeys.introDb.isNotEmpty())
                 listOf(PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_intro_share)) { popup.close(); act.shareIntroMark(m) }) else emptyList()) + listOf(
-                PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_intro_note), h = 57),
+                PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_intro_note)),
             )
         }
     }
@@ -691,21 +691,21 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             if (type == Engine.TRACK_AUDIO) {
                 val fx = com.thoxy.teluma.player.SoundFx
                 val steps = fx.BOOSTS
-                rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_snd_louder), h = 32)
+                rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_snd_louder))
                 rows += PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.boostLabel(fx.boost) },
                     step = { d -> fx.boost = steps[(steps.indexOf(fx.boost).coerceAtLeast(0) + d).coerceIn(0, steps.size - 1)]; act.refreshRates() })
-                if (act.nightModeHere) rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_snd_night), h = 56, on = { fx.nightMode }) { fx.nightMode = !fx.nightMode; act.refreshRates() }
+                if (act.nightModeHere) rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_snd_night), on = { fx.nightMode }) { fx.nightMode = !fx.nightMode; act.refreshRates() }
             }
             if (type == Engine.TRACK_TEXT) {
-                rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_cc_note), h = 57)
-                rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_cc_all), h = 56, on = { App.prefs.b("cc_all", false) }) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
-                rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_cc_system), h = 50) {
+                rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_cc_note))
+                rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_cc_all), on = { App.prefs.b("cc_all", false) }) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
+                rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_cc_system)) {
                     try { act.startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS)) } catch (_: Throwable) { act.toast(s(R.string.p_cc_system_fail)) }
                 }
                 // Teluma addition: with the viewer's OpenSubtitles key, subtitles of this movie / episode from there
                 val ref = playing?.vod
                 if (ref != null && com.thoxy.teluma.feature.ApiKeys.openSubtitles.isNotEmpty())
-                    rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_subs_online), h = 50) { onlineSubs(ref) }
+                    rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_subs_online)) { onlineSubs(ref) }
             }
             rows
         }
@@ -715,7 +715,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun onlineSubs(ref: com.thoxy.teluma.player.VodRef) {
         popup.close()
         act.searchSubtitles(ref) { hits ->
-            openPopup(s(R.string.p_subs_online)) { hits.map { h -> PlayerPopup.Row(PlayerPopup.TEXT, subtitleLabel(h), h = 50) { popup.close(); act.loadSubtitle(h) } } }
+            openPopup(s(R.string.p_subs_online)) { hits.map { h -> PlayerPopup.Row(PlayerPopup.TEXT, subtitleLabel(h)) { popup.close(); act.loadSubtitle(h) } } }
         }
     }
 
@@ -766,11 +766,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun delayMenu() {
         openPopup(s(R.string.km_a_audio_offset)) {
             listOf(
-                PlayerPopup.Row(PlayerPopup.SPACE, h = 126),
+                PlayerPopup.Row(PlayerPopup.SPACE, h = 1),
                 PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.getString(R.string.ms, audioDelay) }, step = { d -> setDelay((audioDelay + d * 50).coerceIn(-5000, 5000)) }),
-                PlayerPopup.Row(PlayerPopup.SPACE, h = 25),
-                PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.g_reset), h = 48) { setDelay(0) },
-                PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_apply_all), h = 48) { App.prefs.setI("ao_all", audioDelay) },
+                PlayerPopup.Row(PlayerPopup.SPACE, h = 8),
+                PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.g_reset)) { setDelay(0) },
+                PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_apply_all)) { App.prefs.setI("ao_all", audioDelay) },
             )
         }
     }

@@ -51,7 +51,7 @@ fun MainActivity.recordWarning(go: () -> Unit) {
         text = t; setTextColor(color); setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, com.thoxy.teluma.util.dpf(size) * scale)
     }
     val focusBg = { android.graphics.drawable.StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_focused), android.graphics.drawable.GradientDrawable().apply { setColor(T.pill(SidePanel.PILL)); cornerRadius = com.thoxy.teluma.util.dpf(4f) })
+        addState(intArrayOf(android.R.attr.state_focused), android.graphics.drawable.GradientDrawable().apply { setColor(T.pill(SidePanel.PILL)); cornerRadius = com.thoxy.teluma.util.dpf(8f) })
     } }
     // the reference's dialog buttons: 14 sp, 16 dp on each side (its 5.4 style states both)
     fun button(t: String, run: () -> Unit) = text(t, 14f, 0xFFFFFFFF.toInt()).apply {
@@ -71,7 +71,7 @@ fun MainActivity.recordWarning(go: () -> Unit) {
     fun remember() { if (box.isChecked) App.prefs.setB("rec_warned", true) }
     val card = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.VERTICAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = com.thoxy.teluma.util.dpf(8f) }
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = com.thoxy.teluma.util.dpf(12f) }
         setPaddingRelative(com.thoxy.teluma.util.dp(24),com.thoxy.teluma.util.dp(20), com.thoxy.teluma.util.dp(12), com.thoxy.teluma.util.dp(12))
         addView(text(getString(R.string.rec_warning), 16f, 0xFFA7A8A9.toInt()), android.widget.LinearLayout.LayoutParams(-1, -2).apply { marginEnd = com.thoxy.teluma.util.dp(12) })
         addView(box, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(32)).apply { topMargin = com.thoxy.teluma.util.dp(16) })
