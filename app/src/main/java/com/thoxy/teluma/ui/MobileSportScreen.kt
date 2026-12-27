@@ -54,6 +54,7 @@ class MobileSportScreen(act: MainActivity) : MobilePage(act, act.getString(R.str
         action(R.drawable.ic_settings, act.getString(R.string.settings)) { SportSettings(act).open() }
         addChips(catButton)
         val body = FrameLayout(act)
+        scrollers = listOf(list)
         body.addView(list, FrameLayout.LayoutParams(-1, -1))
         body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
         val split = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }

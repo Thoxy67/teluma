@@ -223,7 +223,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             // is read: the text renderer decodes them itself, so they are a subtitle track like in the reference
             override fun buildTextRenderers(context: android.content.Context, output: androidx.media3.exoplayer.text.TextOutput,
                 outputLooper: android.os.Looper, extensionRendererMode: Int, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
-                @Suppress("DEPRECATION") // still the only way to decode CEA-608/708 in the text renderer
+                // still the only way to decode CEA-608/708 in the text renderer
+                @Suppress("DEPRECATION")
                 out += androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }
             }
         }.setEnableDecoderFallback(true).setMediaCodecSelector(codecSelector)
@@ -712,7 +713,6 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             return d.createExtractor(uri, if (pictureOnly && allCodecs) format.buildUpon().setCodecs(null).build() else format, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
         }
         override fun setSubtitleParserFactory(f: androidx.media3.extractor.text.SubtitleParser.Factory): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.setSubtitleParserFactory(f); return this }
-        @Suppress("DEPRECATION")
         @Deprecated("as in Media3")
         override fun experimentalParseSubtitlesDuringExtraction(on: Boolean): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalParseSubtitlesDuringExtraction(on); return this }
         override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecs: Int): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalSetCodecsToParseWithinGopSampleDependencies(codecs); return this }

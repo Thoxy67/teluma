@@ -1504,6 +1504,10 @@
     "m_next": "À suivre",
     "m_episodes": "Épisodes",
     "m_categories": "Catégories",
-    "m_find_category": "Chercher une catégorie"
+    "m_find_category": "Chercher une catégorie",
+    "m_colors": "Couleurs",
+    "m_colors_device": "Les couleurs de cet appareil, tirées de son fond d'écran",
+    "m_colors_accent": "Des nuances de la couleur de surbrillance",
+    "m_colors_theme": "Les couleurs d'arrière-plan et de surbrillance choisies dans l'application"
   }
 }

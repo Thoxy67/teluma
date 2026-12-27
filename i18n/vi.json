@@ -1498,6 +1498,10 @@
     "m_next": "Tiếp theo",
     "m_episodes": "Các tập",
     "m_categories": "Danh mục",
-    "m_find_category": "Tìm danh mục"
+    "m_find_category": "Tìm danh mục",
+    "m_colors": "Màu sắc",
+    "m_colors_device": "Màu của thiết bị này, lấy từ hình nền",
+    "m_colors_accent": "Các sắc độ của màu nhấn",
+    "m_colors_theme": "Màu nền và màu nhấn đã chọn trong ứng dụng"
   }
 }

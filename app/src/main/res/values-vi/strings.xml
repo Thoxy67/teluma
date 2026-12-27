@@ -1470,4 +1470,8 @@
     <string name="m_episodes">Các tập</string>
     <string name="m_categories">Danh mục</string>
     <string name="m_find_category">Tìm danh mục</string>
+    <string name="m_colors">Màu sắc</string>
+    <string name="m_colors_device">Màu của thiết bị này, lấy từ hình nền</string>
+    <string name="m_colors_accent">Các sắc độ của màu nhấn</string>
+    <string name="m_colors_theme">Màu nền và màu nhấn đã chọn trong ứng dụng</string>
 </resources>

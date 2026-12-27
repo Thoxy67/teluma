@@ -1,0 +1,64 @@
+# Pushes to main and pull requests that change the app: lint, unit tests and the release APKs (R8, no debug bridge in them).
+# By hand (Actions > Checks > Run workflow): only what is asked for. Nothing is published here: release.yml does it.
+#
+# One job, not several side by side: the runner takes one at a time, and each would unpack the caches again.
+# Runner label: repository variable FORGEJO_RUNNER (default "docker").
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    # what changes nothing in the app; native/iroh has its own workflow
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'native/iroh/**', 'tools/demo_provider.py', '.forgejo/workflows/iroh.yml', '.forgejo/workflows/release.yml', '.forgejo/actions/rust/**']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'native/iroh/**', 'tools/demo_provider.py', '.forgejo/workflows/iroh.yml', '.forgejo/workflows/release.yml', '.forgejo/actions/rust/**']
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to run
+        type: choice
+        options: [everything, tests, lint, apk]
+        default: everything
+
+# a newer push makes the older check pointless
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
+    container:
+      image: node:24-bookworm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.forgejo/actions/android
+        with:
+          ndk: ${{ vars.TELUMA_IROH == 'true' }}
+      - uses: ./.forgejo/actions/rust
+        if: vars.TELUMA_IROH == 'true'
+        with:
+          cargo-ndk: 'true'
+      - name: Version and translations
+        run: python3 scripts/version.py check "" && python3 -I tools/i18n.py check
+
+      # libmpv + ffmpeg make each APK 25-32 MB: R8 and packaging fit in the 4 GB heap of gradle.properties
+      - name: Gradle
+        env:
+          WHAT: ${{ inputs.what || 'everything' }}
+          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
+        run: |
+          case "$WHAT" in
+            tests) TASKS=":app:testDebugUnitTest" ;;
+            lint) TASKS=":app:lintRelease" ;;
+            apk) TASKS=":app:assembleRelease" ;;
+            # lintVital, which assembleRelease brings, only looks again for a part of what lintRelease finds
+            *) TASKS=":app:lintRelease :app:testDebugUnitTest :app:assembleRelease -x :app:lintVitalRelease" ;;
+          esac
+          # --continue: a failed test does not hide what lint has to say
+          ./gradlew --no-daemon --stacktrace --continue --profile -Pteluma.iroh="$TELUMA_IROH" $TASKS
+
+      - name: Slowest steps
+        if: always()
+        run: python3 -I scripts/ci-slowest.py

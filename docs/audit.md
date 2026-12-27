@@ -616,12 +616,13 @@ What other players have, or would be a real plus, and Teluma lacks. Nothing star
 - [ ] **VOD-5** Trakt sync: watched, resume, watchlist (seen in Snappier, PlayOnTV, Nuvio).
 - [ ] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
 - [ ] **VOD-7** Subtitle delay (the sound has one already) (own idea).
-- [~] **VOD-8** Thumbnails while seeking in a film (own idea).
-  **Written 2026-12-27** for Jellyfin 10.9 and later (its "trickplay" pictures); other sources give none. To see on a device.
+- [x] **VOD-8** Thumbnails while seeking in a film (own idea).
+  **Written 2026-12-27** for Jellyfin 10.9 and later (its "trickplay" pictures); other sources give none. Seen on the TV box.
 
 ## Jellyfin, 2026-12-27
 
-Checked against a real server (12.4, `tools/jellyfin_test_server.sh`) by `JellyfinTest.live`; the screens are not seen on a device yet.
+Checked against a real server (12.4, `tools/jellyfin_test_server.sh`) by `JellyfinTest.live`;
+the screens (quick connect, rows, series, preview pictures, seen marks) on the TV box.
 
 - [x] **JF-1** P1. Servers of 12 refuse the "api_key" parameter: the token is now named "ApiKey"; an external subtitle no longer gets it twice.
 - [x] **JF-2** "Continue watching" (with the next episode of the series followed) and "Recently added" of the server, asked again at most
@@ -662,8 +663,8 @@ Second look at the reference 6.0 on the box, and what looked wrong in Teluma nex
 - [x] **UI6-12** Sport: the name of the sport was written over the channel's logo; Right pressed before the cards were loaded left the
   focus on the wheel.
 - [x] **UI6-13** Search: rounded field in the colours of the other screens.
-- [~] **UI6-14** "Mark as seen" on the page of a film or a series, as the reference 6.0 has.
-  **Written 2026-12-27**: films, episodes and whole seasons, both ways (`feature/Seen.kt`, SeenTest); a Jellyfin server is told. To see on a device.
+- [x] **UI6-14** "Mark as seen" on the page of a film or a series, as the reference 6.0 has.
+  **Written 2026-12-27**: films, episodes and whole seasons, both ways (`feature/Seen.kt`, SeenTest); a Jellyfin server is told. Seen on the TV box, the server's answer too.
 
 ### Player on TV, 2026-12-27
 
@@ -679,3 +680,18 @@ Second look at the reference 6.0 on the box, and what looked wrong in Teluma nex
 - [x] **UI6-20** A film whose server gives neither its length nor a part of it started again from 0 when sought in (ExoPlayer). Both
   engines now refuse (`Engine.canSeek`), the player says so and greys its buttons; "from the start" still works. mpv's length of such
   a stream, only what it has read, is left out. Checked on the box with both engines, and that an mp4 and a .ts with a length still seek.
+
+### Touch interface, libraries and warnings, 2026-12-27
+
+- [x] **UI6-21** Touch interface after Material 3 (colours of the system, bottom bar, rail, sheets, grouped rows, mini player): seen on a
+  phone and a tablet (emulator). In the player, a film that cannot be sought in greys its two buttons and says why.
+- [x] **UI6-22** Terms of use and privacy policy: one card per subject instead of one long text, buttons always in sight. TV and phone.
+- [x] **DEP-2** mpv 0.42.0 and FFmpeg 9.1 (the AAR of libmpv-android's own CI, `app/libs/README.md`: no published version has them), Rust
+  1.101.0. Everything else was at its latest stable version. mpv played and sought on the TV box.
+- [x] **DEP-3** No compiler warning left. Calls replaced since Android 8 are in `util/Compat.kt`, with the present one wherever there is one;
+  wireless debugging finds its port the Android 14 way (not tried on a device).
+- [ ] **DEP-4** Go back to a published libmpv-android once one holds mpv 0.42.
+- [~] **CI-1** One workflow did everything on every push, and unpacked 2.9 GB of caches for it. Now `checks.yml`, `iroh.yml` and `release.yml`
+  with a shared setup: no NDK or Rust unless the APKs carry iroh, caches packed with zstd, what is compiled kept from one commit to the
+  next. To see on the runner, and why `compileReleaseJavaWithJavac` waits two minutes there (under a second here): the log of `checks.yml`
+  ends with its slowest steps.

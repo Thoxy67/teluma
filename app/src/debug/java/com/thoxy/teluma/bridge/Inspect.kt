@@ -185,4 +185,5 @@ object Inspect {
     }
 }
 
-private fun idOf(t: Thread): Long = if (android.os.Build.VERSION.SDK_INT >= 36) t.threadId() else @Suppress("DEPRECATION") t.id
+@Suppress("DEPRECATION") // before Android 16
+private fun idOf(t: Thread): Long = if (android.os.Build.VERSION.SDK_INT >= 36) t.threadId() else t.id

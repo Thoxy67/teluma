@@ -1501,6 +1501,10 @@
     "m_next": "Seuraavaksi",
     "m_episodes": "Jaksot",
     "m_categories": "Kategoriat",
-    "m_find_category": "Etsi kategoria"
+    "m_find_category": "Etsi kategoria",
+    "m_colors": "Värit",
+    "m_colors_device": "Tämän laitteen värit sen taustakuvan mukaan",
+    "m_colors_accent": "Korostusvärin sävyjä",
+    "m_colors_theme": "Sovelluksessa valitut tausta- ja korostusväri"
   }
 }

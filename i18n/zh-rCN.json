@@ -1498,6 +1498,10 @@
     "m_next": "接下来",
     "m_episodes": "剧集",
     "m_categories": "分类",
-    "m_find_category": "查找分类"
+    "m_find_category": "查找分类",
+    "m_colors": "颜色",
+    "m_colors_device": "此设备的颜色，取自其壁纸",
+    "m_colors_accent": "强调色的各种色调",
+    "m_colors_theme": "在应用中选择的背景色和强调色"
   }
 }

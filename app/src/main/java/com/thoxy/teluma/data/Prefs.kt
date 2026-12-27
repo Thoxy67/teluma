@@ -204,6 +204,11 @@ class Prefs(ctx: Context) {
     var textSize get() = int("text_size", 1); set(v) = put("text_size", v)
     /** Appearance > Theme colours: indices of the reference colour list (util.T), defaults Dark and Blue */
     var accent get() = int("hl_color", com.thoxy.teluma.util.T.HL_DEFAULT); set(v) = put("hl_color", v)
+    /**
+     * Phones and tablets, Appearance > Colours: 0 Material You, 1 the theme colours. Not chosen yet: Material You, unless
+     * theme colours were picked before the choice existed (they keep their look).
+     */
+    var touchColors get() = int("touch_colors", if (bgColor != com.thoxy.teluma.util.T.BG_DEFAULT || accent != com.thoxy.teluma.util.T.HL_DEFAULT || i("sel_color", 0) != 0) 1 else 0); set(v) = put("touch_colors", v)
     var bgColor get() = int("bg_theme", com.thoxy.teluma.util.T.BG_DEFAULT); set(v) = put("bg_theme", v)
     /** Appearance > Screen margins, % of each side left empty, for a TV that cuts the edges off */
     var uiMargin get() = int("ui_margin", 0).coerceIn(0, 10); set(v) = put("ui_margin", v)

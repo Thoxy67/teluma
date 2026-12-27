@@ -86,8 +86,7 @@ object Lang {
         val app = ctx.applicationContext
         val conf = Configuration(app.resources.configuration)
         apply(conf, if (tag.isEmpty()) systemLocales() else LocaleList.forLanguageTags(tag))
-        @Suppress("DEPRECATION")
-        app.resources.updateConfiguration(conf, app.resources.displayMetrics)
+        Compat.setConfiguration(app.resources, conf)
         return true
     }
 

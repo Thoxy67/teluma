@@ -1473,4 +1473,8 @@
     <string name="m_episodes">Jaksot</string>
     <string name="m_categories">Kategoriat</string>
     <string name="m_find_category">Etsi kategoria</string>
+    <string name="m_colors">Värit</string>
+    <string name="m_colors_device">Tämän laitteen värit sen taustakuvan mukaan</string>
+    <string name="m_colors_accent">Korostusvärin sävyjä</string>
+    <string name="m_colors_theme">Sovelluksessa valitut tausta- ja korostusväri</string>
 </resources>

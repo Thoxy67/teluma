@@ -1485,4 +1485,8 @@
     <string name="m_episodes">الحلقات</string>
     <string name="m_categories">الفئات</string>
     <string name="m_find_category">ابحث عن فئة</string>
+    <string name="m_colors">الألوان</string>
+    <string name="m_colors_device">ألوان هذا الجهاز، من خلفية شاشته</string>
+    <string name="m_colors_accent">درجات من اللون المميز</string>
+    <string name="m_colors_theme">لون الخلفية واللون المميز المختاران في التطبيق</string>
 </resources>

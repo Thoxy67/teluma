@@ -20,8 +20,7 @@ class App : Application() {
         super.onCreate()
         app = this
         density = resources.displayMetrics.density
-        @Suppress("DEPRECATION")
-        scaledDensity = resources.displayMetrics.scaledDensity
+        scaledDensity = density * resources.configuration.fontScale
         // before anything that could fail: what ends the app is written down
         runCatching { com.thoxy.teluma.feature.Journal.start(this) }
         prefs = Prefs(this)
@@ -56,7 +55,6 @@ class App : Application() {
 
     @Deprecated("Deprecated in Java")
     override fun onLowMemory() {
-        @Suppress("DEPRECATION")
         super.onLowMemory()
         images.clearMemory()
     }

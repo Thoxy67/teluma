@@ -46,7 +46,7 @@ object Backup {
     /** e.g. Teluma_backup_20261202_204224_v12.json */
     fun fileName(ctx: Context): String {
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-        @Suppress("DEPRECATION") val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+        val code = com.thoxy.teluma.util.Compat.versionCode(info)
         return "Teluma_backup_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date()) + "_v" + code + EXT
     }
 

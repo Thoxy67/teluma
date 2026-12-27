@@ -1476,4 +1476,8 @@
     <string name="m_episodes">Episodios</string>
     <string name="m_categories">Categorías</string>
     <string name="m_find_category">Buscar una categoría</string>
+    <string name="m_colors">Colores</string>
+    <string name="m_colors_device">Los colores de este dispositivo, según su fondo de pantalla</string>
+    <string name="m_colors_accent">Tonos del color del realce</string>
+    <string name="m_colors_theme">Los colores de fondo y del realce elegidos en la aplicación</string>
 </resources>

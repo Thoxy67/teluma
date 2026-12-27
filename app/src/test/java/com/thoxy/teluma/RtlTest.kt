@@ -74,7 +74,8 @@ class RtlTest {
      * and Hebrew, which nobody testing in another language would see. Listed: the files whose views are not mirrored.
      */
     @Test fun nothingIsDrawnReversed() {
-        val plain = setOf("SubtitleLayer.kt", "LogoAnim.kt", "Logo.kt", "Parental.kt", "Dialogs.kt", "RemoteScreen.kt")
+        // TouchFeel.kt: the glow at the end of a list, the same both ways
+        val plain = setOf("SubtitleLayer.kt", "LogoAnim.kt", "Logo.kt", "Parental.kt", "Dialogs.kt", "RemoteScreen.kt", "TouchFeel.kt")
         val raw = Regex("\\.draw(Text|Bitmap)\\(|\\.draw\\((c|canvas)\\)")
         val found = File(main, "java/com/thoxy/teluma/ui").walkTopDown().filter { it.extension == "kt" && it.name !in plain }
             .flatMap { f -> f.readLines().withIndex().filter { raw.containsMatchIn(it.value) }.map { "${f.name}:${it.index + 1}" } }.toList()

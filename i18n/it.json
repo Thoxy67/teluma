@@ -1504,6 +1504,10 @@
     "m_next": "A seguire",
     "m_episodes": "Episodi",
     "m_categories": "Categorie",
-    "m_find_category": "Cerca una categoria"
+    "m_find_category": "Cerca una categoria",
+    "m_colors": "Colori",
+    "m_colors_device": "I colori di questo dispositivo, dal suo sfondo",
+    "m_colors_accent": "Sfumature del colore accento",
+    "m_colors_theme": "I colori di sfondo e accento scelti nell'app"
   }
 }

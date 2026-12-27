@@ -23,10 +23,10 @@ way. No account, no ads, no paid tier.
 | ![A wall of film posters](docs/screens/films.webp) | ![A series with its seasons and episodes](docs/screens/series.webp) |
 | **Films**, with their rating and story | **Series**, season by season |
 
-<p align="center"><img src="docs/screens/phone.webp" width="560" alt="On a phone: the channels on the left, the guide on the right"></p>
-<p align="center"><b>On a phone</b>: channels and guide under the picture</p>
+<p align="center"><img src="docs/screens/phone.webp" width="900" alt="On a phone: the channels, the guide, the films and a series"></p>
+<p align="center"><b>On a phone</b>: channels, guide, films and series</p>
 
-<sub>The channels, films and series in these pictures are made up; <code>tools/demo_provider.py</code> draws those of the TV.</sub>
+<sub>The channels, films and series in these pictures are made up, drawn by <code>tools/demo_provider.py</code>.</sub>
 
 ## What it does
 
@@ -102,9 +102,10 @@ To release, raise `appVersion` in `app/build.gradle.kts`, commit, then push a ta
 git tag v1.3.0 && git push origin main v1.3.0
 ```
 
-The Forgejo workflow (`.forgejo/workflows/build.yml`) builds and tests every push, and publishes a release
-for a version tag. Releases are signed with a key kept outside the repository; `scripts/ci-secrets.sh` gives
-it to the workflow. Keep a backup of that key: an APK signed with another one does not install over Teluma.
+Three Forgejo workflows (`.forgejo/workflows/`) run only what a change needs: `checks.yml` tests and builds the app on each
+push that touches it (by hand: everything, or just the tests, lint or the APKs), `iroh.yml` tests the Rust layer when it
+changes, `release.yml` publishes a version tag. Releases are signed with a key kept outside the repository;
+`scripts/ci-secrets.sh` gives it to the workflow. Keep a backup of that key: an APK signed with another one does not install over Teluma.
 
 <details>
 <summary>How the code is laid out</summary>

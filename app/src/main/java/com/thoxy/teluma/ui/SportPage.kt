@@ -291,7 +291,5 @@ object SportBanner {
 /** the height the status bar takes at the top of [act]'s window */
 private fun statusBar(act: MainActivity): Int {
     val ins = act.root.rootWindowInsets ?: return 0
-    if (android.os.Build.VERSION.SDK_INT >= 30) return ins.getInsets(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.displayCutout()).top
-    @Suppress("DEPRECATION") // the only way before Android 11
-    return ins.systemWindowInsetTop
+    return com.thoxy.teluma.util.Compat.statusBar(ins)
 }

@@ -1504,6 +1504,10 @@
     "m_next": "Tālāk",
     "m_episodes": "Sērijas",
     "m_categories": "Kategorijas",
-    "m_find_category": "Meklēt kategoriju"
+    "m_find_category": "Meklēt kategoriju",
+    "m_colors": "Krāsas",
+    "m_colors_device": "Šīs ierīces krāsas pēc tās fona attēla",
+    "m_colors_accent": "Akcenta krāsas toņi",
+    "m_colors_theme": "Lietotnē izvēlētā fona un akcenta krāsa"
   }
 }

@@ -59,6 +59,7 @@ fun MainActivity.ask(title: String, fields: List<Pair<String, String>>, password
  */
 fun MainActivity.confirm(title: String, message: String?, positive: String? = null, onCancel: (() -> Unit)? = null, negative: String? = null,
                          /** a notice: OK alone */ noCancel: Boolean = false, ok: () -> Unit): android.app.Dialog {
+    if (!isTv) return touchDialog(title, message, positive ?: getString(android.R.string.ok), if (noCancel) null else negative ?: getString(android.R.string.cancel), { onCancel?.invoke() }, ok)
     val d = android.app.Dialog(this)
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val scale = com.thoxy.teluma.util.textScale
@@ -122,8 +123,8 @@ fun MainActivity.progress(message: String): android.app.Dialog {
     d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
     val box = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(12f) }
-        addView(android.widget.ProgressBar(this@progress).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFF2196F3.toInt()) },
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(SidePanel.BODY); cornerRadius = dpf(if (isTv) 12f else 28f) }
+        addView(android.widget.ProgressBar(this@progress).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(if (isTv) 0xFF2196F3.toInt() else T.ACCENT) },
             LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart =dp(22) })
         addView(android.widget.TextView(this@progress).apply {
             text = message; setTextColor(0xFFBDBEBF.toInt()); setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(16f) * com.thoxy.teluma.util.textScale)

@@ -269,13 +269,13 @@ class JellyfinTest {
 
     @Test fun externalSubtitles() {
         @Suppress("UNCHECKED_CAST")
-        val src = Json.parse("""{"Id":"src1","MediaStreams":[
+        val src = obj(Json.parse("""{"Id":"src1","MediaStreams":[
             {"Type":"Video","Index":0,"Codec":"h264"},
             {"Type":"Subtitle","Index":2,"Codec":"subrip","Language":"fre","DisplayTitle":"Français","IsExternal":true,"DeliveryMethod":"External",
              "DeliveryUrl":"/Videos/it1/src1/Subtitles/2/0/Stream.srt?api_key=tok"},
             {"Type":"Subtitle","Index":3,"Codec":"ass","Language":"eng","IsExternal":true,"DeliveryMethod":"External"},
             {"Type":"Subtitle","Index":4,"Codec":"subrip","Language":"ger","DeliveryMethod":"Embed"},
-            {"Type":"Subtitle","Index":5,"Codec":"pgssub","IsExternal":true,"DeliveryMethod":"External"}]}""") as Map<String, Any?>
+            {"Type":"Subtitle","Index":5,"Codec":"pgssub","IsExternal":true,"DeliveryMethod":"External"}]}"""))
         val l = Jellyfin.externalSubtitles(src, "http://jf:8096", "it1", "src1", "tok")
         assertEquals(listOf("http://jf:8096/Videos/it1/src1/Subtitles/2/0/Stream.srt?api_key=tok",
             "http://jf:8096/Videos/it1/src1/Subtitles/3/0/Stream.ass?ApiKey=tok"), l.map { it.url })
@@ -373,9 +373,11 @@ class JellyfinTest {
         assertFalse(log[1].second.keys.any { it.equals("Authorization", true) || it.equals("X-Emby-Authorization", true) })
     }
 
+    @Suppress("UNCHECKED_CAST") private fun obj(v: Any?) = v as Map<String, Any?>
+
     @Test fun subtitleAddressKeepsItsOwnToken() {
         // servers of 12 write "ApiKey": no second token after it
-        val src = Json.parse("""{"MediaStreams":[{"Type":"Subtitle","Codec":"subrip","Index":2,"DeliveryMethod":"External","DeliveryUrl":"/s/2.srt?ApiKey=tok"}]}""") as Map<String, Any?>
+        val src = obj(Json.parse("""{"MediaStreams":[{"Type":"Subtitle","Codec":"subrip","Index":2,"DeliveryMethod":"External","DeliveryUrl":"/s/2.srt?ApiKey=tok"}]}"""))
         assertEquals(listOf("http://jf:8096/s/2.srt?ApiKey=tok"), Jellyfin.externalSubtitles(src, "http://jf:8096", "i", "s", "tok").map { it.url })
     }
 
@@ -387,8 +389,8 @@ class JellyfinTest {
     }
 
     @Test fun seekPictures() {
-        val m = Json.parse("""{"Trickplay":{"AB-CD":{"160":{"Width":160,"Height":90,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000},
-            "320":{"Width":320,"Height":180,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000}}}}""") as Map<String, Any?>
+        val m = obj(Json.parse("""{"Trickplay":{"AB-CD":{"160":{"Width":160,"Height":90,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000},
+            "320":{"Width":320,"Height":180,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000}}}}"""))
         val t = Jellyfin.parseTrickplay(m, "http://jf/T", "abcd", "k=1")!!
         fun at(ms: Long) = t.at(ms).let { listOf(it.url, it.x, it.y, it.w, it.h) }
         assertEquals(listOf("http://jf/T/320/0.jpg?k=1", 0, 0, 320, 180), at(0))
@@ -396,8 +398,8 @@ class JellyfinTest {
         assertEquals(listOf("http://jf/T/320/1.jpg?k=1", 0, 0, 320, 180), at(1_000_000))
         // past the last picture: the last one
         assertEquals(listOf("http://jf/T/320/2.jpg?k=1", 9 * 320, 4 * 180, 320, 180), at(99_000_000))
-        assertNull(Jellyfin.parseTrickplay(Json.parse("{}") as Map<String, Any?>, "b", "s", ""))
-        assertNull(Jellyfin.parseTrickplay(Json.parse("""{"Trickplay":{"s":{"320":{"Width":320,"Height":180,"TileWidth":0,"TileHeight":10,"ThumbnailCount":5,"Interval":10}}}}""") as Map<String, Any?>, "b", "s", ""))
+        assertNull(Jellyfin.parseTrickplay(obj(Json.parse("{}")), "b", "s", ""))
+        assertNull(Jellyfin.parseTrickplay(obj(Json.parse("""{"Trickplay":{"s":{"320":{"Width":320,"Height":180,"TileWidth":0,"TileHeight":10,"ThumbnailCount":5,"Interval":10}}}}""")), "b", "s", ""))
     }
 
     @Test fun statesAskedByTheHundred() {

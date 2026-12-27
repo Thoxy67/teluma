@@ -49,8 +49,12 @@ object AdbWireless {
     /** Wireless debugging works on Wi-Fi only */
     private fun onWifi(): Boolean = runCatching {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        @Suppress("DEPRECATION")
-        cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+        // a Wi-Fi already there is told at once
+        val seen = java.util.concurrent.CountDownLatch(1)
+        val cb = object : ConnectivityManager.NetworkCallback() { override fun onAvailable(network: android.net.Network) = seen.countDown() }
+        cm.registerNetworkCallback(android.net.NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), cb)
+        try { seen.await(500, java.util.concurrent.TimeUnit.MILLISECONDS) } finally { cm.unregisterNetworkCallback(cb) }
     }.getOrDefault(true)
 
     /** Wireless debugging is off (no TLS port answers) */

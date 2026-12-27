@@ -1473,4 +1473,8 @@
     <string name="m_episodes">Afsnit</string>
     <string name="m_categories">Kategorier</string>
     <string name="m_find_category">Find en kategori</string>
+    <string name="m_colors">Farver</string>
+    <string name="m_colors_device">Enhedens farver, fra dens baggrund</string>
+    <string name="m_colors_accent">Nuancer af accentfarven</string>
+    <string name="m_colors_theme">Baggrunds- og accentfarven valgt i appen</string>
 </resources>

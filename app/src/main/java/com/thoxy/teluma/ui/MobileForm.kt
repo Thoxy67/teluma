@@ -42,10 +42,10 @@ class FormColumn(ctx: android.content.Context, private val maxDp: Int = 600, pri
     }
 }
 
-/** The main button of a page, across the column: the light pill, dimmed while it cannot be used. */
+/** The main button of a page, across the column: filled, dimmed while it cannot be used. */
 fun MainActivity.wideButton(label: String, click: () -> Unit): TextView = pillButton(label, primary = true, click = click).apply {
     minHeight = dp(52)
-    background = M.ripple(M.round(M.SEL, 26f), 26f)
+    background = M.ripple(M.round(M.PRIMARY, 26f), 26f)
 }
 
 /** A text button (a second, smaller choice under the main one). */
@@ -66,12 +66,12 @@ fun MainActivity.choiceCard(icon: Int, title: String, desc: String, click: () ->
     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
     minimumHeight = dp(64)
     setPaddingRelative(dp(14),dp(10), dp(8), dp(10))
-    background = M.ripple(M.round(M.SURFACE, 14f), 14f)
+    background = M.ripple(M.round(M.SURFACE, 20f), 20f)
     isClickable = true; isFocusable = true
     if (icon != 0) addView(ImageView(this@choiceCard).apply {
-        setImageDrawable(getDrawable(icon)?.mutate()?.apply { setTint(T.ACCENT_LIGHT) })
+        setImageDrawable(getDrawable(icon)?.mutate()?.apply { setTint(M.ON_TINT) })
         scaleType = ImageView.ScaleType.CENTER
-        background = M.round(M.RAISED, 12f)
+        background = M.round(M.TINT, 22f)
     }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(14) })
     val texts = LinearLayout(this@choiceCard).apply { orientation = LinearLayout.VERTICAL }
     texts.addView(text(title, 16f, M.TEXT, lines = 2).apply { typeface = M.medium; tag = "title" })
@@ -121,7 +121,7 @@ class FormField(private val act: MainActivity, label: String, hint: String, kind
     private var shown = false
     private val normal = StateListDrawable().apply {
         addState(intArrayOf(android.R.attr.state_focused), outline(T.ACCENT_LIGHT, 2))
-        addState(intArrayOf(), outline(0x47FFFFFF, 1))
+        addState(intArrayOf(), outline(M.OUTLINE, 1))
     }
     private val wrong = outline(T.RED, 2)
 
@@ -167,7 +167,7 @@ class FormField(private val act: MainActivity, label: String, hint: String, kind
     private fun syncEnd() { if (!password) end.visibility = if (edit.hasFocus() && edit.text.isNotEmpty() && edit.isEnabled) View.VISIBLE else View.INVISIBLE }
 
     private fun outline(color: Int, width: Int) = GradientDrawable().apply {
-        setColor(M.BG); cornerRadius = dpf(8f); setStroke(dp(width), color)
+        setColor(M.BG); cornerRadius = dpf(12f); setStroke(dp(width), color)
     }
 
     /** the password shows in clear or as dots (the cursor stays where it was) */

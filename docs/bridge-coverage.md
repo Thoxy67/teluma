@@ -125,6 +125,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | pillButton | ui/MobileKit.kt |
 | text | ui/MobileKit.kt |
 | topBar | ui/MobileKit.kt |
+| touchDialog | ui/MobilePanel.kt |
 | channelSheet | ui/MobileSheets.kt |
 | programSheet | ui/MobileSheets.kt |
 | watchChannel | ui/MobileSheets.kt |
@@ -181,7 +182,7 @@ Settings pages and option menus are `SidePanel`s: `act {go:'settings', params:{p
 | ui/PlayerExtras.kt | 1 |
 | ui/ReorderPanel.kt | 1 |
 | ui/SearchScreen.kt | 1 |
-| ui/Settings.kt | 7 |
+| ui/Settings.kt | 8 |
 | ui/SidePanel.kt | 1 |
 | ui/SportSettings.kt | 1 |
 | ui/TvNow.kt | 1 |

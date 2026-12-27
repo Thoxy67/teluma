@@ -2,6 +2,7 @@ package com.thoxy.teluma.ui
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.os.Build
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -30,8 +31,8 @@ import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.util.style
 
-// The building blocks of the phone and tablet interface (see docs/mobile.md): the TV look (dark surfaces of the
-// theme, highlight colour, light pill for what is selected) at touch sizes (48 dp targets).
+// The building blocks of the phone and tablet interface (see docs/mobile.md): Material 3 roles (util/Scheme.kt), drawn by
+// the app itself, at touch sizes (48 dp targets).
 
 /** phones and tablets: every screen of the touch interface */
 val MainActivity.isMobile get() = !isTv
@@ -45,19 +46,44 @@ val MainActivity.railNav get() = isTablet || landscape
 object M {
     /** the smallest touch target */
     const val TOUCH = 48
+    /** null only while a touch screen is made before the theme: never in practice */
+    private val s get() = T.touch
+    /** the page */
     val BG get() = T.SURFACE_DARK
+    /** bars, cards and rows on the page */
     val SURFACE get() = T.SURFACE
-    val RAISED get() = T.SURFACE_LIGHT
-    /** selected chip, tab, navigation item: the focus pill of the TV interface */
+    /** what lies on a card or a sheet: groups of rows, buttons, fields */
+    val RAISED get() = s?.high ?: T.SURFACE_LIGHT
+    val HIGHEST get() = T.SURFACE_LIGHT
+    /** selected chip, tab, navigation item */
     val SEL get() = T.pill(T.FOCUS)
     val ON_SEL get() = T.onPill(T.FOCUS_TEXT)
     val ON_SEL2 get() = T.onPill2(T.FOCUS_TEXT2)
-    const val TEXT = T.TEXT
-    const val TEXT2 = T.TEXT2
-    const val TEXT3 = T.TEXT3
+    /** the one main action of a page */
+    val PRIMARY get() = s?.primary ?: T.ACCENT
+    val ON_PRIMARY get() = s?.onPrimary ?: T.FOCUS_TEXT
+    /** what plays, the pictograms of the menus */
+    val TINT get() = s?.primaryContainer ?: T.SURFACE_LIGHT
+    val ON_TINT get() = s?.onPrimaryContainer ?: T.TEXT
+    val TERTIARY get() = s?.tertiary ?: T.SURFACE_LIGHT
+    val ON_TERTIARY get() = s?.onTertiary ?: T.TEXT
+    /** the other buttons: quieter than the main one (the light selection of the theme colours would shout) */
+    val TONAL get() = s?.tonal ?: T.SURFACE_LIGHT
+    val ON_TONAL get() = s?.onTonal ?: T.TEXT
+    val OUTLINE get() = s?.outline ?: T.TEXT3
+    val TEXT get() = T.TEXT
+    val TEXT2 get() = T.TEXT2
+    val TEXT3 get() = T.TEXT3
     val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     fun round(color: Int, radiusDp: Float) = GradientDrawable().apply { setColor(color); cornerRadius = dpf(radiusDp) }
+
+    /** one of a column of cards close together: large corners at its ends, small ones between two ([SegmentShape] for views) */
+    fun segment(color: Int, first: Boolean, last: Boolean) = GradientDrawable().apply {
+        setColor(color)
+        val a = dpf(if (first) 20f else 4f); val b = dpf(if (last) 20f else 4f)
+        cornerRadii = floatArrayOf(a, a, a, a, b, b, b, b)
+    }
 
     /** a touch ripple over [base] (null: borderless, for icon buttons) */
     fun ripple(base: Drawable?, radiusDp: Float = 8f): Drawable =
@@ -69,11 +95,21 @@ object M {
      */
     fun chip(color: Int, inset: Int = 6): Drawable = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), Pill(color, inset), Pill(0xFFFFFFFF.toInt(), inset))
 
+    /** the button that leads a row of filter chips: their shape, filled */
+    fun assist(): Drawable = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), Pill(TONAL, 6, 10f), Pill(0xFFFFFFFF.toInt(), 6, 10f))
+
+    /** a filter chip (Material 3): outlined, filled once selected; corners 10 dp */
+    fun filter(on: Boolean): Drawable = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), Pill(if (on) SEL else 0, 6, 10f, if (on) 0 else OUTLINE), Pill(0xFFFFFFFF.toInt(), 6, 10f))
+
     /** as a background it leaves the view its own padding (an inset drawable would replace it with its insets) */
-    private class Pill(color: Int, inset: Int) : android.graphics.drawable.InsetDrawable(round(color, 24f - inset), 0, dp(inset), 0, dp(inset)) {
+    private class Pill(color: Int, inset: Int, radius: Float = 24f - inset, line: Int = 0) :
+        android.graphics.drawable.InsetDrawable(round(color, radius).apply { if (line != 0) setStroke(dp(1), line) }, 0, dp(inset), 0, dp(inset)) {
         override fun getPadding(padding: Rect): Boolean { padding.set(0, 0, 0, 0); return false }
     }
 }
+
+/** the height of a row of two or three lines, [h] dp at the usual text size, higher with larger text */
+fun touchRow(h: Int) = (dp(h) * maxOf(1f, (1 + com.thoxy.teluma.util.textScale) / 2)).toInt()
 
 fun MainActivity.text(t: CharSequence? = null, size: Float = 14f, color: Int = M.TEXT, bold: Boolean = false, lines: Int = 1): TextView =
     TextView(this).apply {
@@ -96,22 +132,19 @@ fun MainActivity.iconButton(icon: Int, description: String, tint: Int = M.TEXT, 
         setOnClickListener { Haptics.tap(this); click() }
     }
 
-/**
- * A rounded button 48 dp high: [primary] is the light pill of the TV interface (Watch, Resume...), the others the
- * raised surface.
- */
+/** A rounded button 48 dp high: [primary] the filled button (Watch, Resume...), the others tonal. */
 fun MainActivity.pillButton(label: String, icon: Int = 0, primary: Boolean = false, click: () -> Unit): TextView =
     TextView(this).apply {
-        text = label; style(15f, if (primary) M.ON_SEL else M.TEXT); typeface = M.medium
+        text = label; style(15f, if (primary) M.ON_PRIMARY else M.ON_TONAL); typeface = M.medium
         maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
         minHeight = dp(M.TOUCH)
         setPaddingRelative(dp(if (icon != 0) 14 else 20), 0, dp(20), 0)
         if (icon != 0) {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(icon)?.mutate()?.apply { setTint(if (primary) M.ON_SEL else M.TEXT) }, null, null, null)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(getDrawable(icon)?.mutate()?.apply { setTint(if (primary) M.ON_PRIMARY else M.ON_TONAL) }, null, null, null)
             compoundDrawablePadding = dp(8)
         }
-        background = M.ripple(M.round(if (primary) M.SEL else M.RAISED, 24f), 24f)
+        background = M.ripple(M.round(if (primary) M.PRIMARY else M.TONAL, 24f), 24f)
         isClickable = true; isFocusable = true
         contentDescription = label
         tooltipText = label
@@ -198,10 +231,10 @@ class ActionRow(private val act: MainActivity) : LinearLayout(act) {
 fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg actions: View, remote: Boolean = true): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(56)
+        minimumHeight = dp(64)
         setPaddingRelative(dp(if (back != null) 4 else 16), 0, dp(4), 0)
         if (back != null) addView(iconButton(com.thoxy.teluma.R.drawable.ic_back, getString(com.thoxy.teluma.R.string.km_k_back)) { back() })
-        addView(text(title, 22f, M.TEXT, bold = true).apply { setPaddingRelative(dp(if (back != null) 8 else 0), 0, dp(8), 0) },
+        addView(text(title, if (back != null) 22f else 26f, M.TEXT).apply { typeface = M.medium; if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true; setPaddingRelative(dp(if (back != null) 8 else 0), 0, dp(8), 0) },
             LinearLayout.LayoutParams(0, -2, 1f))
         // remote mode (what is picked plays on a TV): said in every page's bar, a tap away from the remote
         if (remote) addView(RemoteChip(this@topBar), LinearLayout.LayoutParams(-2, dp(32)).apply { marginEnd = dp(4) })
@@ -209,7 +242,7 @@ fun MainActivity.topBar(title: String, back: (() -> Unit)? = null, vararg action
     }
 
 /**
- * A row of chips that scrolls sideways (groups, categories, seasons). The selected chip is the light pill; headers
+ * A row of chips that scrolls sideways (groups, categories, seasons). The selected chip is filled and has a check; headers
  * (multi-playlist sections) are plain coloured words between the chips. When they do not all fit, the row fades out
  * at its ends (it scrolls) and a button at the right lists them all in a sheet: no chip is left cut by the screen edge
  * without a way to reach it.
@@ -270,7 +303,7 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
                     setPaddingRelative(dp(10), 0, dp(6), 0)
                 } else {
                     style(14f, M.TEXT)
-                    setPadding(dp(16), 0, dp(16), 0)
+                    setPadding(dp(14), 0, dp(14), 0)
                     isClickable = true; isFocusable = true
                     setOnClickListener { if (selected != i) Haptics.pick(this); select(i, true) }
                     setOnLongClickListener { onLongPick?.let { l -> l(i); true } ?: false }
@@ -292,7 +325,8 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
             val on = j == i
             v.setTextColor(if (on) M.ON_SEL else M.TEXT)
             v.typeface = if (on) M.medium else Typeface.DEFAULT
-            v.background = M.chip(if (on) M.SEL else M.RAISED)
+            v.background = M.filter(on)
+            v.check(act, on)
             v.isSelected = on
         }
         post { row.getChildAt(i)?.let { c -> if (c.left < scroll.scrollX || c.right > scroll.scrollX + scroll.width) 
@@ -300,6 +334,14 @@ class Chips(private val act: MainActivity) : LinearLayout(act) {
             scroll.smoothScrollTo((if (Rtl.on) c.right + dp(24) - scroll.width else c.left - dp(24)).coerceAtLeast(0), 0) } }
         if (user) onPick?.invoke(i)
     }
+}
+
+/** the check of a selected filter chip: the colour is not the only sign */
+fun TextView.check(act: MainActivity, on: Boolean) {
+    val d = if (on) act.getDrawable(com.thoxy.teluma.R.drawable.ic_check)?.mutate()?.apply { setBounds(0, 0, dp(18), dp(18)); setTint(M.ON_SEL) } else null
+    setCompoundDrawablesRelative(d, null, null, null)
+    compoundDrawablePadding = if (on) dp(6) else 0
+    setPaddingRelative(dp(if (on) 10 else 14), 0, dp(14), 0)
 }
 
 /**
@@ -344,9 +386,9 @@ class Segmented(private val act: MainActivity, choices: List<Pair<String, Int>>,
             v.isSelected = j == i
         }
         anim?.cancel()
-        if (!animate || !isLaidOut || !App.prefs.b("anim_scroll", true)) { at = i.toFloat(); invalidate(); return }
+        if (!animate || !isLaidOut || !Motion.on) { at = i.toFloat(); invalidate(); return }
         anim = android.animation.ValueAnimator.ofFloat(at, i.toFloat()).apply {
-            duration = 180; interpolator = android.view.animation.DecelerateInterpolator()
+            duration = Motion.MEDIUM; interpolator = Motion.enter
             addUpdateListener { at = it.animatedValue as Float; invalidate() }
             start()
         }
@@ -451,17 +493,85 @@ class SwipeFrame(ctx: android.content.Context) : FrameLayout(ctx) {
     }
 }
 
+/** What a page says when it has nothing to show: a pictogram on a tonal disc, a few words, sometimes what to do about it. */
+@SuppressLint("ViewConstructor")
+class EmptyState(private val act: MainActivity, icon: Int) : LinearLayout(act) {
+    private val image = ImageView(act).apply {
+        scaleType = ImageView.ScaleType.CENTER; background = M.round(M.TINT, 44f)
+        setImageDrawable(act.getDrawable(icon)?.mutate()?.apply { setTint(M.ON_TINT) })
+    }
+    private val words = act.text(null, 16f, M.TEXT2, lines = 4).apply { gravity = Gravity.CENTER }
+    private var button: View? = null
+    var text: CharSequence
+        get() = words.text
+        set(v) { words.text = v }
+
+    init {
+        orientation = VERTICAL; gravity = Gravity.CENTER
+        setPadding(dp(32), dp(16), dp(32), dp(16))
+        visibility = GONE
+        addView(image, LayoutParams(dp(88), dp(88)))
+        addView(words, LayoutParams(-2, -2).apply { topMargin = dp(20) })
+    }
+
+    fun action(label: String, icon: Int, go: () -> Unit) {
+        button?.let { removeView(it) }
+        button = act.pillButton(label, icon, click = go).also { addView(it, LayoutParams(-2, -2).apply { topMargin = dp(20) }) }
+    }
+
+    // a low page (a phone held sideways, the keyboard up): the words alone
+    override fun onMeasure(ws: Int, hs: Int) {
+        val low = MeasureSpec.getMode(hs) != MeasureSpec.UNSPECIFIED && MeasureSpec.getSize(hs) < dp(220)
+        image.visibility = if (low) GONE else VISIBLE
+        super.onMeasure(ws, hs)
+    }
+}
+
 /** A thin progress line (programme on now, resume point). */
 class ProgressLine(ctx: android.content.Context) : DrawnView(ctx) {
     var value = 0f
         set(v) { field = v; invalidate() }
     private val bg = fill(0x33FFFFFF)
     private val fg = fill(T.ACCENT)
-    override fun onDraw(c: Canvas) {
-        val r = height / 2f
-        c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, bg)
-        if (value > 0f) c.drawRoundRect(0f, 0f, width * value.coerceIn(0f, 1f), height.toFloat(), r, r, fg)
+    override fun onDraw(c: Canvas) = c.progressBar(0f, width.toFloat(), height / 2f, value, bg, fg, height.toFloat())
+}
+
+/**
+ * How far something is ([value] 0..1), 4 dp high unless told: the part done, a small gap, what is left (Material 3).
+ * Drawn from the start, in a [DrawnView] as in a row.
+ */
+fun Canvas.progressBar(l: Float, r: Float, cy: Float, value: Float, bg: Paint, fg: Paint, h: Float = dpf(4f)) {
+    val w = r - l; if (w <= 0) return
+    val x = l + w * value.coerceIn(0f, 1f)
+    val k = h / 2
+    val from = if (value > 0f) x + dpf(3f) else l
+    if (r - from > h) drawRoundRect(from, cy - k, r, cy + k, k, k, bg)
+    if (value > 0f) drawRoundRect(l, cy - k, maxOf(x, l + h), cy + k, k, k, fg)
+}
+
+/** The background of a page's bar follows its list: flat at the top, a raised surface once something goes under it. */
+class BarLift(private val act: MainActivity, private val bars: () -> List<View>) {
+    var up = false; private set
+    private var anim: android.animation.ValueAnimator? = null
+    private var color = M.BG
+    fun at(scroll: Int) {
+        val u = scroll > dp(4)
+        if (u == up) return
+        up = u
+        anim?.cancel()
+        anim = android.animation.ValueAnimator.ofArgb(color, if (u) M.SURFACE else M.BG).apply {
+            duration = Motion.SHORT
+            addUpdateListener {
+                color = it.animatedValue as Int
+                for (b in bars()) b.setBackgroundColor(color)
+                // another page may have come over this one meanwhile
+                if (bars().firstOrNull()?.isShown == true) act.barColor(color)
+            }
+            start()
+        }
     }
+    /** shown again: the status bar's strip takes the colour of this page's bar */
+    fun show() = act.barColor(color)
 }
 
 /** The box where the video of a screen is shown (the video itself lives under the screens, see MainActivity.placeVideo). */
@@ -503,14 +613,15 @@ interface MobileSection { fun reselected() }
  * The background of a screen that shows the video in a box: the video lies under the screens (MainActivity), so the
  * background leaves the box of [hole] uncovered.
  */
-class HoleBackground(private val color: Int, private val hole: (Rect) -> Unit) : Drawable() {
+class HoleBackground(color: Int, private val radius: Float = 0f, private val hole: (Rect) -> Unit) : Drawable() {
     private val p = fill(color)
     private val r = Rect()
+    private val path = android.graphics.Path()
     override fun draw(c: Canvas) {
         r.setEmpty(); hole(r)
         if (r.isEmpty) { c.drawRect(bounds, p); return }
         c.save()
-        c.clipOutRect(r)
+        if (radius > 0f) { path.rewind(); path.addRoundRect(RectF(r), radius, radius, android.graphics.Path.Direction.CW); c.clipOutPath(path) } else c.clipOutRect(r)
         c.drawRect(bounds, p)
         c.restore()
     }

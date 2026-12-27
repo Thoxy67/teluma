@@ -1470,4 +1470,8 @@
     <string name="m_episodes">剧集</string>
     <string name="m_categories">分类</string>
     <string name="m_find_category">查找分类</string>
+    <string name="m_colors">颜色</string>
+    <string name="m_colors_device">此设备的颜色，取自其壁纸</string>
+    <string name="m_colors_accent">强调色的各种色调</string>
+    <string name="m_colors_theme">在应用中选择的背景色和强调色</string>
 </resources>

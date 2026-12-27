@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stores the release key as secrets of the Forgejo repository, for .forgejo/workflows/build.yml.
+# Stores the release key as secrets of the Forgejo repository, for .forgejo/workflows/release.yml.
 #
 #   FORGEJO_TOKEN=<token with write:repository> scripts/ci-secrets.sh
 #

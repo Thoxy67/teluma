@@ -1501,6 +1501,10 @@
     "m_next": "Danach",
     "m_episodes": "Folgen",
     "m_categories": "Kategorien",
-    "m_find_category": "Kategorie suchen"
+    "m_find_category": "Kategorie suchen",
+    "m_colors": "Farben",
+    "m_colors_device": "Die Farben dieses Geräts, aus seinem Hintergrundbild",
+    "m_colors_accent": "Abstufungen der Akzentfarbe",
+    "m_colors_theme": "Die in der App gewählte Hintergrund- und Akzentfarbe"
   }
 }

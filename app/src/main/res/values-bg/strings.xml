@@ -1473,4 +1473,8 @@
     <string name="m_episodes">Епизоди</string>
     <string name="m_categories">Категории</string>
     <string name="m_find_category">Търсене на категория</string>
+    <string name="m_colors">Цветове</string>
+    <string name="m_colors_device">Цветовете на това устройство, от тапета му</string>
+    <string name="m_colors_accent">Нюанси на акцентния цвят</string>
+    <string name="m_colors_theme">Цветът на фона и акцентът, избрани в приложението</string>
 </resources>

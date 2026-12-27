@@ -1501,6 +1501,10 @@
     "m_next": "Deretter",
     "m_episodes": "Episoder",
     "m_categories": "Kategorier",
-    "m_find_category": "Finn en kategori"
+    "m_find_category": "Finn en kategori",
+    "m_colors": "Farger",
+    "m_colors_device": "Fargene til denne enheten, fra bakgrunnsbildet",
+    "m_colors_accent": "Nyanser av aksentfargen",
+    "m_colors_theme": "Bakgrunns- og aksentfargen valgt i appen"
   }
 }

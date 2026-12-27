@@ -1,0 +1,100 @@
+# A version tag publishes a release: set appVersion (major.minor.fixes; versionCode follows) in app/build.gradle.kts,
+# commit, then `git tag v<appVersion> && git push origin main v<appVersion>`.
+# It holds Teluma-<versionName>-<abi>.apk for arm64, armv7, x86_64, x86 and universal (every ABI), and SHA256SUMS.txt:
+# what Teluma's self-updater installs from. versionCode (from appVersion) must be higher than at the previous v* tag.
+# Lint and the unit tests run here too; what checks.yml did on the same commit comes from the cache.
+#
+# Secrets (scripts/ci-secrets.sh sets them): SIGNING_KEYSTORE_B64 (base64 -w0 of the release keystore, alias
+# teluma) and SIGNING_STORE_PASSWORD; optional RELEASE_TOKEN. The APK's certificate must be the one of
+# scripts/release-cert.sha256, or nothing is published: an APK signed with another key does not install
+# over the copies already installed.
+#
+# iroh (docs/iroh.md): the release APKs carry libteluma_iroh.so only when the repository variable TELUMA_IROH is "true"
+# (default "debug": not in them, and then no Rust here at all).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  # to publish again a tag whose run failed: choose the tag, not a branch
+  workflow_dispatch:
+
+# never two at once, never cut short while it publishes
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
+    container:
+      image: node:24-bookworm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the previous v* tag, to compare versionCode
+      - uses: ./.forgejo/actions/android
+        with:
+          ndk: ${{ vars.TELUMA_IROH == 'true' }}
+      - uses: ./.forgejo/actions/rust
+        if: vars.TELUMA_IROH == 'true'
+        with:
+          cargo-ndk: 'true'
+      - name: Version check (the tag matches versionName)
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/version.py check "${{ github.ref_name }}"
+
+      - name: iroh layer tests (host)
+        if: vars.TELUMA_IROH == 'true'
+        run: cd native/iroh && cargo test --locked
+
+      # the tests run before the signing key is there: nothing they run can read it
+      - name: Lint and tests
+        env:
+          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
+        run: ./gradlew --no-daemon --stacktrace --continue -Pteluma.iroh="$TELUMA_IROH" :app:lintRelease :app:testDebugUnitTest
+
+      - name: Signing key (publishing only)
+        if: steps.version.outputs.new == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ]; then
+            (umask 077; echo "$KEYSTORE_B64" | base64 -d > "$HOME/release.jks")
+            echo "SIGNING_STORE_FILE=$HOME/release.jks" >> "$GITHUB_ENV"; echo "release key installed"
+          else echo "::warning::secrets SIGNING_KEYSTORE_B64 / SIGNING_STORE_PASSWORD not set: the APK is built but no release is published"; fi
+
+      - name: Release APKs
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
+        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:assembleRelease -x :app:lintVitalRelease # lintRelease has just run
+
+      - name: Publish the release (new version tag)
+        if: steps.version.outputs.new == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          DIR=app/build/outputs/apk/release
+          # not a failure: the build is fine, there is just no key to sign a release with yet
+          if [ ! -f "$HOME/release.jks" ]; then
+            echo "::warning::not published: the secrets SIGNING_KEYSTORE_B64 and SIGNING_STORE_PASSWORD are missing. Run scripts/ci-secrets.sh, then run this workflow again (Actions > Release > Run workflow, on the tag)."
+            exit 0
+          fi
+          rm -f "$HOME/release.jks"
+          # every APK must be signed with the release key, whatever the secrets held
+          WANT=$(tr -d ' \n' < scripts/release-cert.sha256)
+          for ABI in arm64-v8a armeabi-v7a x86_64 x86 universal; do
+            APK="$DIR/app-$ABI-release.apk"
+            GOT=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            if [ "$GOT" != "$WANT" ]; then
+              echo "::error::$APK is signed with $GOT, not the release key ($WANT): not published. Run scripts/ci-secrets.sh again."; exit 1
+            fi
+          done
+          python3 scripts/version.py release "$DIR" "${{ github.ref_name }}"

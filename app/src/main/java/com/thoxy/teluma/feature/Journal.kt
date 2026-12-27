@@ -158,7 +158,6 @@ object Journal {
 
     private fun toDownloads(ctx: Context, f: File, name: String) {
         if (Build.VERSION.SDK_INT < 29) {
-            @Suppress("DEPRECATION")
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Teluma")
             dir.mkdirs()
             f.copyTo(File(dir, name), overwrite = true)

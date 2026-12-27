@@ -1504,6 +1504,10 @@
     "m_next": "Urmează",
     "m_episodes": "Episoade",
     "m_categories": "Categorii",
-    "m_find_category": "Caută o categorie"
+    "m_find_category": "Caută o categorie",
+    "m_colors": "Culori",
+    "m_colors_device": "Culorile acestui dispozitiv, după imaginea lui de fundal",
+    "m_colors_accent": "Nuanțe ale culorii de accent",
+    "m_colors_theme": "Culoarea de fundal și culoarea de accent alese în aplicație"
   }
 }

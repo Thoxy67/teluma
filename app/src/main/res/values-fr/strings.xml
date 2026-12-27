@@ -1476,4 +1476,8 @@
     <string name="m_episodes">Épisodes</string>
     <string name="m_categories">Catégories</string>
     <string name="m_find_category">Chercher une catégorie</string>
+    <string name="m_colors">Couleurs</string>
+    <string name="m_colors_device">Les couleurs de cet appareil, tirées de son fond d\'écran</string>
+    <string name="m_colors_accent">Des nuances de la couleur de surbrillance</string>
+    <string name="m_colors_theme">Les couleurs d\'arrière-plan et de surbrillance choisies dans l\'application</string>
 </resources>

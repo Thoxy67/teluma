@@ -16,6 +16,7 @@ import com.thoxy.teluma.data.Group
 import com.thoxy.teluma.data.Program
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.player.Playing
+import com.thoxy.teluma.util.Scheme
 import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
@@ -54,7 +55,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private val videoRow = LinearLayout(act)
     private val info = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
     private val infoCh = act.text(null, 12.5f, T.ACCENT_LIGHT)
-    private val infoTitle = act.text(null, 17f, M.TEXT, bold = true, lines = 2)
+    private val infoTitle = act.text(null, 19f, M.TEXT, lines = 2).apply { typeface = M.medium }
     private val infoTime = act.text(null, 12.5f, M.TEXT2)
     private val infoBar = ProgressLine(act)
     /** the minutes left of what is on, at the end of its bar (as the channel rows and the TV guide's header) */
@@ -94,7 +95,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     /** above the grid: back to now, then the days */
     private val timeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     private val nowChip = act.text(act.getString(R.string.m_now), 14f, M.TEXT).apply {
-        gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0)
+        gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0)
         isClickable = true; isFocusable = true
         setOnClickListener { grid.resetTime() }
     }
@@ -119,7 +120,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
     init {
         // the video lies under the screen: the background leaves its box uncovered while a channel plays
-        root.background = HoleBackground(M.BG) { r -> if (act.playing != null && hasPreview) hole.rectIn(root, r) }
+        root.background = HoleBackground(M.BG, HOLE_R) { r -> if (act.playing != null && hasPreview) hole.rectIn(root, r) }
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
         content.addView(bar, LinearLayout.LayoutParams(-1, -2))
         content.addView(split, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -141,10 +142,13 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
         hole.addView(holeHint, FrameLayout.LayoutParams(-1, -1))
         hole.isClickable = true
+        hole.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, HOLE_R) }
+        hole.clipToOutline = true
         hole.contentDescription = act.getString(R.string.mv_fullscreen)
         hole.setOnClickListener { if (act.playing != null) act.push(act.player()) }
         hole.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { if (act.top === this) act.placeVideo() } }
-        info.setPadding(dp(16), dp(10), dp(16), dp(10))
+        info.setPadding(dp(16), dp(12), dp(16), dp(10))
+        info.background = M.ripple(null, 20f)
         info.addView(infoCh)
         info.addView(infoTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
         val timeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -198,19 +202,19 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         if (tablet) {
             videoRow.orientation = LinearLayout.HORIZONTAL
             videoRow.gravity = Gravity.CENTER_VERTICAL
-            videoRow.setPaddingRelative(dp(16),dp(4), dp(8), dp(8))
+            videoRow.setPaddingRelative(dp(16), dp(4), dp(8), dp(12))
             val share = if (act.landscape) 0.42f else 0.56f
             videoRow.addView(hole, LinearLayout.LayoutParams(0, -2, share))
             videoRow.addView(info, LinearLayout.LayoutParams(0, -2, 1f - share))
         } else {
             videoRow.orientation = LinearLayout.VERTICAL
-            videoRow.setPadding(0, 0, 0, 0)
+            videoRow.setPadding(dp(12), 0, dp(12), 0)
             videoRow.addView(hole, LinearLayout.LayoutParams(-1, -2))
             videoRow.addView(info, LinearLayout.LayoutParams(-1, -2))
         }
         root.invalidate()
         // phones: a third line for what comes next (tablets have their column for it)
-        list.rowH = dp(if (tablet) 76 else 88)
+        list.rowH = touchRow(if (tablet) 80 else 92)
         syncPreview()
         setMode(mode)
     }
@@ -225,7 +229,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
 
     private fun syncPreview() {
         videoRow.visible(hasPreview)
-        hole.setBackgroundColor(if (act.playing == null) 0xFF000000.toInt() else 0)
+        hole.setBackgroundColor(if (act.playing == null) M.SURFACE else 0)
         root.invalidate()
         // nothing plays (tablets): a TV mark in the box, the list says the rest
         holeHint.setCompoundDrawablesRelativeWithIntrinsicBounds(null, if (act.playing == null) act.getDrawable(R.drawable.ic_tv)?.mutate()?.apply { setTint(M.TEXT3) } else null, null, null)
@@ -264,11 +268,18 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     private fun syncTime() {
         if (mode != GUIDE) return
         val on = grid.showsNow
-        nowChip.setTextColor(if (on) M.ON_SEL else M.TEXT)
-        nowChip.typeface = if (on) M.medium else android.graphics.Typeface.DEFAULT
-        nowChip.background = M.chip(if (on) M.SEL else M.RAISED)
+        if (on != nowLit) lightNow(on)
         val i = dayList.indexOf(Time.startOfDay(grid.viewMiddle))
         if (i >= 0 && i != days.selected) days.select(i, false)
+    }
+
+    private var nowLit: Boolean? = null
+    private fun lightNow(on: Boolean) {
+        nowLit = on
+        nowChip.setTextColor(if (on) M.ON_SEL else M.TEXT)
+        nowChip.typeface = if (on) M.medium else android.graphics.Typeface.DEFAULT
+        nowChip.background = M.filter(on)
+        nowChip.check(act, on)
     }
 
     // ---- groups
@@ -324,24 +335,26 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     // ---- the channel list
 
     private fun setupList() {
-        val tNum = tp(13f, M.TEXT3); val tName = tp(16f, M.TEXT, true); val tNameA = tp(16f, T.ACCENT_LIGHT, true)
+        val tNum = tp(13f, M.TEXT3); val tName = tp(16f, M.TEXT).apply { typeface = M.medium }; val tNameA = tp(16f, M.ON_TINT).apply { typeface = M.medium }
+        // the row of what plays has its own surface: its words in the colour made for it
+        val on2 = Scheme.blend(M.TINT, M.ON_TINT, 0.85f); val tProgA = tp(13.5f, on2); val tSmallA = tp(12.5f, on2)
         val tProg = tp(13.5f, M.TEXT2); val tNext = tp(12.5f, M.TEXT3); val tNextT = tp(12.5f, M.TEXT3).apply { typeface = M.medium }
         val tLeft = tp(11.5f, M.TEXT3)
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val logoBg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
-        val star = act.getDrawable(R.drawable.ic_star)?.mutate(); val lock = act.getDrawable(R.drawable.ic_lock)?.mutate()
+        val plays = act.getDrawable(R.drawable.ic_play_arrow)?.mutate(); val star = act.getDrawable(R.drawable.ic_star)?.mutate(); val lock = act.getDrawable(R.drawable.ic_lock)?.mutate()
         val nextLabel = act.getString(R.string.m_next)
-        list.gap = dp(2)
-        list.padH = dp(8)
-        list.radius = dpf(12f)
-        list.checkedPillColor = M.SURFACE
+        list.gap = 0; list.padH = dp(12); list.padV = dp(4); list.padBottom = dp(16)
+        list.radius = dpf(16f)
+        list.segments = true; list.inCard = { true }; list.cardColor = M.SURFACE
+        list.checkedPillColor = M.TINT
         list.stateOf = { i -> shown.getOrNull(i)?.let { channelState(act, it) } }
         list.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val ch = shown[i]
             val playing = i == list.checked
-            var x = r.left + dpf(8f)
-            if (App.prefs.showNumbers) { c.textAt(ch.num.toString(), x, r.centerY(), tNum, dpf(34f)); x += dpf(36f) }
-            val lh = minOf(r.height() - dpf(18f), dpf(54f)); val lw = lh * 1.45f
+            var x = r.left + dpf(12f)
+            if (App.prefs.showNumbers) { c.textAt(ch.num.toString(), x, r.centerY(), if (playing) tSmallA else tNum, dpf(34f)); x += dpf(36f) }
+            val lh = minOf(r.height() - dpf(24f), dpf(54f)); val lw = lh * 1.45f
             c.channelLogo(ch.logo, x, r.centerY() - lh / 2, lw, lh, list, logoBg, bmp, dst, rr)
             x += lw + dpf(12f)
             val now = Time.now()
@@ -356,33 +369,33 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             val yName = r.top + r.height() * (if (three) 0.21f else 0.27f)
             val yProg = r.top + r.height() * (if (three) 0.45f else 0.55f)
             val yBar = r.top + r.height() * (if (three) 0.64f else 0.8f)
+            if (playing) { c.drawIcon(plays, nx - dpf(4f), yName - dpf(10f), dpf(20f), M.ON_TINT); nx += dpf(18f) }
             c.textAt(ch.name, nx, yName, if (playing) tNameA else tName, nameW - dpf(40f))
             nx += minOf(tName.measureText(ch.name), nameW - dpf(40f)) + dpf(6f)
-            if (ch.fav) { c.drawIcon(star, nx, yName - dpf(8f), dpf(16f), T.ACCENT_LIGHT); nx += dpf(18f) }
-            if (Repo.lockedRaw(ch)) c.drawIcon(lock, nx, yName - dpf(8f), dpf(16f), M.TEXT3)
-            c.textAt(p?.title ?: "", x, yProg, tProg, right - x)
+            if (ch.fav) { c.drawIcon(star, nx, yName - dpf(8f), dpf(16f), if (playing) M.ON_TINT else M.PRIMARY); nx += dpf(18f) }
+            if (Repo.lockedRaw(ch)) c.drawIcon(lock, nx, yName - dpf(8f), dpf(16f), if (playing) on2 else M.TEXT3)
+            c.textAt(p?.title ?: "", x, yProg, if (playing) tProgA else tProg, right - x)
             if (three) Epg.next(ch, now)?.let { n ->
                 val lbl = nextLabel + "  " + Time.hm(n.start) + "  "
                 val lw = tNextT.measureText(lbl)
                 val yn = r.top + r.height() * 0.83f
-                c.textAt(lbl, x, yn, tNextT, right - x)
-                c.textAt(n.title, x + lw, yn, tNext, right - x - lw)
+                c.textAt(lbl, x, yn, if (playing) tSmallA else tNextT, right - x)
+                c.textAt(n.title, x + lw, yn, if (playing) tSmallA else tNext, right - x - lw)
             }
             if (p != null) {
                 val by = yBar
                 // the minutes left at the end of the bar, as the TV guide's header says them: how long is left, read at once
                 val left = act.getString(R.string.minutes, Time.minutes(p.stop - now))
                 val br = right - tLeft.measureText(left) - dpf(10f)
-                c.textAt(left, br + dpf(10f), by, tLeft, right - br)
-                c.drawRoundRect(x, by - dpf(1.5f), br, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                c.drawRoundRect(x, by - dpf(1.5f), x + (br - x) * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+                c.textAt(left, br + dpf(10f), by, if (playing) tSmallA else tLeft, right - br)
+                c.progressBar(x, br, by, p.progress(now), barBg, barFg)
             }
             if (wide) {
                 val n = Epg.next(ch, now)
                 if (n != null) {
                     val nxl = r.right - dpf(12f) - nextW + dpf(16f)
-                    c.textAt(nextLabel + " " + Time.hm(n.start), nxl, r.top + r.height() * 0.36f, tNextT, nextW - dpf(16f))
-                    c.textAt(n.title, nxl, r.top + r.height() * 0.64f, tNext, nextW - dpf(16f))
+                    c.textAt(nextLabel + " " + Time.hm(n.start), nxl, r.top + r.height() * 0.36f, if (playing) tSmallA else tNextT, nextW - dpf(16f))
+                    c.textAt(n.title, nxl, r.top + r.height() * 0.64f, if (playing) tSmallA else tNext, nextW - dpf(16f))
                 }
             }
         }
@@ -518,6 +531,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
     }
 
     companion object {
+        private val HOLE_R get() = dpf(20f)
         const val LIST = 0
         const val GUIDE = 1
     }
@@ -540,6 +554,8 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
     private var items: List<Program> = emptyList()
     /** the list from the guide (instance) that [all] was made from */
     private var listShown: List<Program>? = null
+    /** the page opens on what is on now, also when the whole guide of the channel comes a moment later; until a finger moves it */
+    private var follow = true
     /** the guide loaded something while the page was hidden */
     private var stale = false
     // the guide fires for every batch it loads: the same list again changes nothing; hidden, the page waits
@@ -551,15 +567,15 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
             act.iconButton(R.drawable.ic_more, act.getString(R.string.g_ch_options)) { act.channelSheet(channel, group) }), LinearLayout.LayoutParams(-1, -2))
         root.addView(days, LinearLayout.LayoutParams(-1, -2))
         root.addView(progs, LinearLayout.LayoutParams(-1, 0, 1f))
-        days.onPick = { i -> dayList.getOrNull(i)?.let { day = it; fill(scrollNow = false) } }
-        val tTime = tp(14f, M.TEXT2).apply { typeface = M.medium }; val tTimeNow = tp(14f, T.ACCENT_LIGHT).apply { typeface = M.medium }
-        val tTitle = tp(15.5f, M.TEXT); val tPast = tp(15.5f, M.TEXT3); val tNow = tp(15.5f, M.TEXT, true)
+        progs.touchFilter = { follow = false; false }
+        days.onPick = { i -> dayList.getOrNull(i)?.let { follow = false; day = it; fill(scrollNow = false) } }
+        val tTime = tp(14f, M.TEXT2).apply { typeface = M.medium }; val tTimeNow = tp(14f, M.ON_TINT).apply { typeface = M.medium }
+        val tTitle = tp(15.5f, M.TEXT); val tPast = tp(15.5f, M.TEXT3); val tNow = tp(16f, M.ON_TINT).apply { typeface = M.medium }
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val icArchive = act.getDrawable(R.drawable.ic_history)?.mutate()
-        progs.rowH = dp(56)
-        progs.gap = dp(2)
-        progs.radius = dpf(10f)
-        progs.checkedPillColor = M.SURFACE
+        progs.rowH = dp(62); progs.gap = 0; progs.padH = dp(12); progs.padBottom = dp(16); progs.radius = dpf(16f)
+        progs.segments = true; progs.inCard = { true }; progs.cardColor = M.SURFACE
+        progs.checkedPillColor = M.TINT
         progs.stateOf = { i -> items.getOrNull(i)?.let { programState(act, channel, it) } }
         progs.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val p = items[i]
@@ -575,8 +591,7 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
             if (archive) c.drawIcon(icArchive, r.right - dpf(36f), r.centerY() - dpf(11f), dpf(22f), T.ACCENT_LIGHT)
             if (on) {
                 val by = r.top + r.height() * 0.74f
-                c.drawRoundRect(tx, by - dpf(1.5f), tx + tw, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                c.drawRoundRect(tx, by - dpf(1.5f), tx + tw * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+                c.progressBar(tx, tx + tw, by, p.progress(now), barBg, barFg)
             }
         }
         progs.onClick = { i -> items.getOrNull(i)?.let { p -> if (p.isNow(Time.now())) act.watchChannel(channel, group) else act.programSheet(channel, p, group) } }
@@ -596,7 +611,7 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
         dayList = all.map { Time.startOfDay(it.start) }.distinct().sorted().ifEmpty { listOf(today) }
         if (day !in dayList) day = if (today in dayList) today else dayList.first()
         days.set(dayList.map { Chips.Chip(Time.day(it)) }, dayList.indexOf(day))
-        fill(scrollNow)
+        fill(scrollNow || follow)
     }
 
     private fun fill(scrollNow: Boolean) {

@@ -2,7 +2,6 @@ package com.thoxy.teluma.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import com.thoxy.teluma.App
 import com.thoxy.teluma.data.Jellyfin
@@ -43,8 +42,7 @@ class SeekPictures(private val changed: () -> Unit) {
         if (t.url in missing) return
         val b = try {
             val sheet = sheets[t.url] ?: read(t.url).also { sheets[t.url] = it }
-            @Suppress("DEPRECATION")
-            val d = BitmapRegionDecoder.newInstance(sheet, 0, sheet.size, false) ?: return
+            val d = com.thoxy.teluma.util.Compat.regionDecoder(sheet) ?: return
             try {
                 val r = Rect(t.x, t.y, minOf(t.x + t.w, d.width), minOf(t.y + t.h, d.height))
                 if (r.isEmpty) null else d.decodeRegion(r, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 })

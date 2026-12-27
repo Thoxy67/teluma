@@ -19,5 +19,8 @@ class MenuItem(
     val info: Boolean = false,
     /** colour disc drawn in the radio slot instead of the ring (colour lists), a check on it for the current choice */
     val swatch: Int? = null,
+    /** touch sheets: one of the large buttons above the rows ([QuickActions]), [short] the word under it */
+    val quick: Boolean = false,
+    val short: String? = null,
     val action: (() -> Unit)? = null,
 )

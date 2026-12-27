@@ -1501,6 +1501,10 @@
     "m_next": "Sonraki",
     "m_episodes": "Bölümler",
     "m_categories": "Kategoriler",
-    "m_find_category": "Kategori bul"
+    "m_find_category": "Kategori bul",
+    "m_colors": "Renkler",
+    "m_colors_device": "Bu cihazın duvar kağıdından alınan renkleri",
+    "m_colors_accent": "Vurgu renginin tonları",
+    "m_colors_theme": "Uygulamada seçilen arka plan ve vurgu renkleri"
   }
 }

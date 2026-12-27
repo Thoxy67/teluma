@@ -1479,4 +1479,8 @@
     <string name="m_episodes">Epizode</string>
     <string name="m_categories">Kategorije</string>
     <string name="m_find_category">Poišči kategorijo</string>
+    <string name="m_colors">Barve</string>
+    <string name="m_colors_device">Barve te naprave glede na njeno ozadje</string>
+    <string name="m_colors_accent">Odtenki barve poudarka</string>
+    <string name="m_colors_theme">Barva ozadja in barva poudarka, izbrani v aplikaciji</string>
 </resources>

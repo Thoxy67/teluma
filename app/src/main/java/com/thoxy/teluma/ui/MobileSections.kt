@@ -40,16 +40,37 @@ abstract class MobilePage(act: MainActivity, title: String, private val section:
     protected val root = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(M.BG) }
     override val view: View get() = root
     protected val bar: LinearLayout = act.topBar(title, if (section == Section.NONE) ({ act.goBack() }) else null)
-    protected val empty = act.text(null, 15f, M.TEXT3, lines = 3).apply { gravity = Gravity.CENTER; setPadding(dp(32), dp(32), dp(32), dp(32)); visibility = View.GONE }
+    protected val empty = EmptyState(act, if (section == Section.NONE) R.drawable.ic_search else Section.icon(section))
+    private var barChips: View? = null
+    /** the bar (and the chips under it) over what scrolls */
+    val lift = BarLift(act) { listOfNotNull(bar, barChips) }
 
     init { root.addView(bar, LinearLayout.LayoutParams(-1, -2)) }
+
+    /** room kept under the last row for what floats over the page (the mini player of tablets and of phones held sideways) */
+    var footer = 0
+        set(v) {
+            if (field == v) return
+            field = v
+            for (x in scrollers) { (x as? ListPane)?.let { it.padBottom = dp(16) + v; it.relayoutRows() }; (x as? PosterGrid)?.footer = v }
+        }
+    /** the lists and poster walls of the page that [footer] is for */
+    protected var scrollers: List<View> = emptyList()
+
+    /** the rest of the page: [v] one over the other, the words of an empty page in the middle */
+    protected fun body(vararg v: View) = FrameLayout(act).also { b ->
+        scrollers = v.toList()
+        for (x in v) b.addView(x, FrameLayout.LayoutParams(-1, -1))
+        b.addView(empty, FrameLayout.LayoutParams(-1, -1))
+        for (x in v) { (x as? ListPane)?.onScrolled = { y -> lift.at(y) }; (x as? PosterGrid)?.onScrolled = { y -> lift.at(y) } }
+        root.addView(b, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
 
     /** adds an icon button at the right of the top bar */
     protected fun action(icon: Int, desc: String, go: () -> Unit) { bar.addView(act.iconButton(icon, desc) { go() }) }
 
     override fun reselected() {}
 
-    private var barChips: View? = null
     private val hasBack = section == Section.NONE
 
     /** The chips of the page: under the top bar, or in it in place of the title on a phone held sideways (short). */
@@ -80,39 +101,51 @@ class MobileRows(private val act: MainActivity) : ListPane(act) {
     var onRowLong: ((Row) -> Unit)? = null
 
     init {
-        val tT = tp(15.5f, M.TEXT, true); val tTd = tp(15.5f, M.TEXT3, true); val tS = tp(13f, M.TEXT2)
-        val tH = tp(13f, T.ACCENT_LIGHT).apply { typeface = M.medium }
+        val tT = tp(16f, M.TEXT).apply { typeface = M.medium }; val tTd = tp(16f, M.TEXT3).apply { typeface = M.medium }; val tS = tp(13.5f, M.TEXT2)
+        val tTon = tp(16f, M.ON_SEL).apply { typeface = M.medium }; val tSon = tp(13.5f, M.ON_SEL2)
+        val tH = tp(14f, M.PRIMARY).apply { typeface = M.medium }
+        val disc = fill(M.TINT)
         val bg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val icons = HashMap<Int, android.graphics.drawable.Drawable?>()
-        rowH = dp(68); gap = dp(2); radius = dpf(12f)
-        heightOf = { i -> if (rows.getOrNull(i)?.header == true) dp(40) else rowH }
+        rowH = touchRow(74); gap = 0; radius = dpf(16f); padH = dp(12); padBottom = dp(16)
+        segments = true; cardColor = M.SURFACE; checkedPillColor = M.SEL
+        inCard = { i -> rows.getOrNull(i)?.header == false }
+        heightOf = { i -> rows.getOrNull(i)?.let { if (!it.header) rowH else dp(if (it.title.isEmpty()) 14 else 48) } ?: rowH }
         focusable = { i -> rows.getOrNull(i)?.header != true }
         headingOf = { i -> rows.getOrNull(i)?.header == true }
         binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val row = rows[i]
-            if (row.header) c.textAt(row.title, r.left + dpf(12f), r.bottom - dpf(14f), tH, r.width() - dpf(24f))
+            if (row.header) c.textAt(row.title, r.left + dpf(12f), r.bottom - dpf(16f), tH, r.width() - dpf(24f))
             else {
-                var x = r.left + dpf(10f)
-                val ih = r.height() - dpf(16f)
+                val on = i == checked
+                var x = r.left + dpf(12f)
+                val ih = minOf(r.height() - dpf(18f), dpf(56f))
                 if (row.img != null || row.icon != 0) {
                     val iw = if (row.wideImg) ih * 1.45f else ih * 0.7f
                     val w = if (row.img != null || row.wideImg) iw else ih
+                    val ic = icons.getOrPut(row.icon) { if (row.icon == 0) null else act.getDrawable(row.icon)?.mutate() }
                     if (row.img != null) c.channelLogo(row.img, x, r.centerY() - ih / 2, w, ih, this, bg, bmp, dst, rr)
-                    else c.drawIcon(icons.getOrPut(row.icon) { act.getDrawable(row.icon)?.mutate() }, x + w / 2 - dpf(12f), r.centerY() - dpf(12f), dpf(24f), M.TEXT2)
-                    x += w + dpf(12f)
+                    else if (row.wideImg) {
+                        // no picture: a tile of the same size with the pictogram of its kind
+                        rr.set(x, r.centerY() - ih / 2, x + w, r.centerY() + ih / 2); c.drawRoundRect(rr, dpf(8f), dpf(8f), bg)
+                        c.drawIcon(ic, x + w / 2 - dpf(12f), r.centerY() - dpf(12f), dpf(24f), M.TEXT2)
+                    } else {
+                        if (!on) c.drawCircle(x + ih / 2, r.centerY(), dpf(21f), disc)
+                        c.drawIcon(ic, x + ih / 2 - dpf(11f), r.centerY() - dpf(11f), dpf(22f), if (on) M.ON_SEL else M.ON_TINT)
+                    }
+                    x += w + dpf(14f)
                 }
                 val markW = if (row.mark != 0) dpf(40f) else 0f
                 val w = r.right - x - dpf(12f) - markW
                 val two = !row.sub.isNullOrEmpty()
-                c.textAt(row.title, x, if (two) r.top + r.height() * 0.36f else r.centerY(), if (row.dim) tTd else tT, w)
-                if (two) c.textAt(row.sub, x, r.top + r.height() * 0.64f, tS, w)
+                c.textAt(row.title, x, if (two) r.top + r.height() * 0.36f else r.centerY(), if (on) tTon else if (row.dim) tTd else tT, w)
+                if (two) c.textAt(row.sub, x, r.top + r.height() * 0.64f, if (on) tSon else tS, w)
                 if (row.progress >= 0f) {
                     val by = r.bottom - dpf(8f)
-                    c.drawRoundRect(x, by - dpf(1.5f), x + w, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                    c.drawRoundRect(x, by - dpf(1.5f), x + w * row.progress, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+                    c.progressBar(x, x + w, by, row.progress, barBg, barFg)
                 }
-                if (row.mark != 0) c.drawIcon(icons.getOrPut(row.mark) { act.getDrawable(row.mark)?.mutate() }, r.right - dpf(36f), r.centerY() - dpf(11f), dpf(22f), T.ACCENT_LIGHT)
+                if (row.mark != 0) c.drawIcon(icons.getOrPut(row.mark) { act.getDrawable(row.mark)?.mutate() }, r.right - dpf(36f), r.centerY() - dpf(11f), dpf(22f), if (on) M.ON_SEL else if (row.mark == R.drawable.ic_chevron_right) M.TEXT3 else M.PRIMARY)
             }
         }
         onClick = { i -> rows.getOrNull(i)?.let { onRow?.invoke(it) } }
@@ -132,7 +165,6 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
     private val split = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
     /** tablets: where the pages show (empty: a dim Settings mark) */
     override val dock: View = FrameLayout(act).apply {
-        setBackgroundColor(SidePanel.BODY)
         addView(android.widget.ImageView(act).apply {
             setImageDrawable(act.getDrawable(R.drawable.ic_settings)?.mutate()?.apply { setTint(M.TEXT3) })
             alpha = 0.35f; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
@@ -142,10 +174,12 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
 
     init {
         root.addView(split, LinearLayout.LayoutParams(-1, 0, 1f))
+        scrollers = listOf(list)
+        list.onScrolled = { y -> lift.at(y) }
         list.onRow = { r ->
             (r.tag as? MenuItem)?.let { m ->
                 // tablets: one page at a time in the pane
-                if (act.isTablet) { val i = items.indexOf(m); act.closeAllPanels(); list.checked = i; list.invalidate() }
+                if (act.isTablet) { val i = list.rows.indexOf(r); act.closeAllPanels(); list.checked = i; list.invalidate() }
                 m.action?.invoke()
             }
         }
@@ -156,8 +190,8 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
     private fun layoutSplit() {
         split.removeAllViews()
         split.addView(list, LinearLayout.LayoutParams(if (act.isTablet) dp(if (act.landscape) 360 else 300) else 0, -1, if (act.isTablet) 0f else 1f))
-        if (act.isTablet) split.addView(dock, LinearLayout.LayoutParams(0, -1, 1f).apply { margins(dp(8), 0, dp(12), dp(12)) })
-        dock.background = M.round(SidePanel.BODY, 16f)
+        if (act.isTablet) split.addView(dock, LinearLayout.LayoutParams(0, -1, 1f).apply { margins(dp(4), dp(8), dp(16), dp(16)) })
+        dock.background = M.round(SidePanel.BODY, 28f)
         dock.clipToOutline = true
     }
 
@@ -168,17 +202,32 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
         act.getString(R.string.playlists_menu) -> R.drawable.ic_playlist_check
         act.getString(R.string.st_epg) -> R.drawable.ic_calendar
         act.getString(R.string.sport) -> R.drawable.ic_sport_outline
-        act.getString(R.string.st_appearance) -> R.drawable.ic_visibility
+        act.getString(R.string.st_appearance) -> R.drawable.ic_palette
         act.getString(R.string.st_playback) -> R.drawable.ic_play_arrow
         act.getString(R.string.st_remote) -> R.drawable.ic_tv
         act.getString(R.string.st_parental) -> R.drawable.ic_lock
-        act.getString(R.string.st_advanced) -> R.drawable.ic_filter_alt
+        act.getString(R.string.st_advanced) -> R.drawable.ic_more
+        act.getString(R.string.link_title) -> R.drawable.ic_cast
         else -> R.drawable.ic_logo_mono
     }
 
+    /** a few of the things found in a part, in the words they have there */
+    private fun about(label: String): String? = when (label) {
+        act.getString(R.string.st_appearance) -> listOf(R.string.t_theme_colors, R.string.t_text_size, R.string.t_language)
+        act.getString(R.string.st_playback) -> listOf(R.string.km_a_audio_tracks, R.string.km_a_subtitles, R.string.st_buffer)
+        else -> null
+    }?.joinToString(", ") { act.getString(it) }
+
     private fun bind() {
         items = SettingsMenu(act).rootItems()
-        list.rows = items.map { MobileRows.Row(it.label, it.value, icon = icon(it.label), mark = R.drawable.ic_chevron_right, tag = it) }
+        // in groups, as the system's settings: what is watched, how it looks and plays, the rest
+        val ends = setOf(R.string.sport, R.string.st_playback).map { act.getString(it) }
+        val rows = ArrayList<MobileRows.Row>()
+        for (it in items) {
+            rows += MobileRows.Row(it.label, it.value ?: about(it.label), icon = icon(it.label), mark = R.drawable.ic_chevron_right, tag = it)
+            if (it.label in ends) rows += MobileRows.Row("", header = true)
+        }
+        list.rows = rows
     }
 
     override fun onShow() {
@@ -195,8 +244,7 @@ class MobileHistoryScreen(act: MainActivity) : MobilePage(act, act.getString(R.s
     private val list = MobileRows(act)
 
     init {
-        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(empty, LinearLayout.LayoutParams(-1, -2))
+        body(list)
         empty.text = act.getString(R.string.nothing_here)
         list.onRow = { r -> open(r.tag as History.Entry) }
         list.onRowLong = { r ->
@@ -252,13 +300,9 @@ class MobileMyListScreen(act: MainActivity, start: Int = PROGRAMS) :
 
     init {
         addChips(chips)
-        val body = FrameLayout(act)
-        body.addView(list, FrameLayout.LayoutParams(-1, -1))
-        body.addView(grid, FrameLayout.LayoutParams(-1, -1))
-        body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
-        root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+        body(list, grid)
         chips.set(listOf(R.string.v_my_tv, R.string.v_my_reminders, R.string.v_my_movies, R.string.v_my_series).map { Chips.Chip(act.getString(it)) }, current)
-        chips.onPick = { i -> current = i; load() }
+        chips.onPick = { i -> current = i; lift.at(0); load() }
         list.onRow = { r -> open(r.tag) }
         list.onRowLong = { r -> remove(r.tag) }
         grid.onClick = { i -> (grid.items.getOrNull(i)?.tag as? Vod)?.let { v -> act.push(if (v.kind == Vod.MOVIE) MovieScreen(act, v) else SeriesScreen(act, v)) } }
@@ -338,8 +382,7 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
 
     init {
         action(R.drawable.ic_settings, act.getString(R.string.settings)) { SettingsMenu(act).recordings() }
-        root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(empty, LinearLayout.LayoutParams(-1, -2))
+        body(list)
         empty.text = act.getString(R.string.nothing_here)
         list.onRow = { r -> open(r.tag as Db.Recording) }
         list.onRowLong = { r -> menu(r.tag as Db.Recording) }
@@ -374,11 +417,11 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
 
     private fun menu(r: Db.Recording) {
         SidePanel(act, r.title, listOfNotNull(
-            if (r.playable) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(r) } else null,
-            if (r.playable) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external) { act.openExternalRecording(r.id, r.title) } else null,
-            if (r.playable) MenuItem(act.getString(R.string.r_save_dl), icon = R.drawable.ic_download) { com.thoxy.teluma.feature.RecordingExport.save(act, r) } else null,
-            if (r.state == Db.Recording.RUNNING) MenuItem(act.getString(R.string.rec_stop), icon = R.drawable.ic_cancel) { Recorder.stop(r.id) } else null,
-            MenuItem(act.getString(R.string.delete), icon = R.drawable.ic_delete) { Recorder.delete(act, r) { load() } },
+            if (r.playable) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow, quick = true) { open(r) } else null,
+            if (r.playable) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external, quick = true) { act.openExternalRecording(r.id, r.title) } else null,
+            if (r.playable) MenuItem(act.getString(R.string.r_save_dl), icon = R.drawable.ic_download, quick = true) { com.thoxy.teluma.feature.RecordingExport.save(act, r) } else null,
+            if (r.state == Db.Recording.RUNNING) MenuItem(act.getString(R.string.rec_stop), icon = R.drawable.ic_cancel, quick = true) { Recorder.stop(r.id) } else null,
+            MenuItem(act.getString(R.string.delete), icon = R.drawable.ic_delete, quick = true) { Recorder.delete(act, r) { load() } },
         )).show()
     }
 

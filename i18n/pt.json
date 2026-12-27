@@ -1504,6 +1504,10 @@
     "m_next": "A seguir",
     "m_episodes": "Episódios",
     "m_categories": "Categorias",
-    "m_find_category": "Procurar uma categoria"
+    "m_find_category": "Procurar uma categoria",
+    "m_colors": "Cores",
+    "m_colors_device": "As cores deste dispositivo, a partir do fundo de ecrã",
+    "m_colors_accent": "Tons da cor de destaque",
+    "m_colors_theme": "As cores de fundo e de destaque escolhidas na aplicação"
   }
 }

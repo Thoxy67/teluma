@@ -1504,6 +1504,10 @@
     "m_next": "A continuación",
     "m_episodes": "Episodios",
     "m_categories": "Categorías",
-    "m_find_category": "Buscar una categoría"
+    "m_find_category": "Buscar una categoría",
+    "m_colors": "Colores",
+    "m_colors_device": "Los colores de este dispositivo, según su fondo de pantalla",
+    "m_colors_accent": "Tonos del color del realce",
+    "m_colors_theme": "Los colores de fondo y del realce elegidos en la aplicación"
   }
 }

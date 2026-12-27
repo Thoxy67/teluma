@@ -1501,6 +1501,10 @@
     "m_next": "Hierna",
     "m_episodes": "Afleveringen",
     "m_categories": "Categorieën",
-    "m_find_category": "Categorie zoeken"
+    "m_find_category": "Categorie zoeken",
+    "m_colors": "Kleuren",
+    "m_colors_device": "De kleuren van dit apparaat, op basis van de achtergrond",
+    "m_colors_accent": "Tinten van de accentkleur",
+    "m_colors_theme": "De achtergrond- en accentkleur die in de app zijn gekozen"
   }
 }

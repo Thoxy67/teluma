@@ -1501,6 +1501,10 @@
     "m_next": "Következik",
     "m_episodes": "Epizódok",
     "m_categories": "Kategóriák",
-    "m_find_category": "Kategória keresése"
+    "m_find_category": "Kategória keresése",
+    "m_colors": "Színek",
+    "m_colors_device": "Az eszköz színei a háttérképe alapján",
+    "m_colors_accent": "A kiemelési szín árnyalatai",
+    "m_colors_theme": "Az alkalmazásban kiválasztott háttér- és kiemelési szín"
   }
 }

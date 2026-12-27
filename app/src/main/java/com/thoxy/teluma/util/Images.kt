@@ -204,10 +204,9 @@ class Images(ctx: Context) {
     fun trim() { disk.trim(diskLimit) }
 
     /** ComponentCallbacks2 levels: the memory cache is halved while the app runs short, emptied once it is in the background. */
-    @Suppress("DEPRECATION") // the "running low" level is only deprecated for apps in the background, still sent in front
     fun trimMemory(level: Int) {
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) mem.evictAll()
-        else if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) mem.trimToSize(mem.size() / 2)
+        else if (level >= Compat.TRIM_RUNNING_LOW) mem.trimToSize(mem.size() / 2)
     }
 
     /** bytes of the memory cache now */

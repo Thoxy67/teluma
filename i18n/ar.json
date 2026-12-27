@@ -1513,6 +1513,10 @@
     "m_next": "التالي",
     "m_episodes": "الحلقات",
     "m_categories": "الفئات",
-    "m_find_category": "ابحث عن فئة"
+    "m_find_category": "ابحث عن فئة",
+    "m_colors": "الألوان",
+    "m_colors_device": "ألوان هذا الجهاز، من خلفية شاشته",
+    "m_colors_accent": "درجات من اللون المميز",
+    "m_colors_theme": "لون الخلفية واللون المميز المختاران في التطبيق"
   }
 }

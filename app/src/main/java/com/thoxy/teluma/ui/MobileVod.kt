@@ -52,7 +52,7 @@ class ArtView(act: MainActivity, private val fade: Boolean = false, private val 
     private val dst = RectF()
     private val ph = fill(T.CELL)
     private val shadeV = Paint()
-    private val barBg = fill(0x66000000); private val bar = fill(T.ACCENT)
+    private val barBg = fill(0xB3000000.toInt()); private val bar = fill(T.ACCENT)
     private val clip = android.graphics.Path()
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -74,8 +74,7 @@ class ArtView(act: MainActivity, private val fade: Boolean = false, private val 
             c.picture(b, src, dst, p)
         }
         if (progress >= 0f) {
-            c.drawRect(0f, height - dpf(4f), width.toFloat(), height.toFloat(), barBg)
-            c.drawRect(0f, height - dpf(4f), width * progress.coerceIn(0f, 1f), height.toFloat(), bar)
+            c.progressBar(dpf(8f), width - dpf(8f), height - dpf(9f), progress, barBg, bar)
         }
         if (!fade) c.restore()
         if (fade) c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), shadeV)
@@ -127,7 +126,9 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         body.addView(swipe, FrameLayout.LayoutParams(-1, -1))
         swipe.canSwipe = { d -> groupBar.isShown && groupBar.neighbour(d) != null }
         swipe.onSwipe = { d -> groupBar.neighbour(d)?.let { catSource.pick(it) } }
-        body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        body.addView(empty, FrameLayout.LayoutParams(-1, -1))
+        scrollers = listOf(grid)
+        grid.onScrolled = { y -> if (!twoPane) lift.at(y) }
         split.addView(catList, LinearLayout.LayoutParams(dp(260), -1).apply { bottomMargin = dp(8) })
         split.addView(body, LinearLayout.LayoutParams(0, -1, 1f))
         root.addView(split, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -135,8 +136,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         layoutPanes()
         grid.onClick = { i -> open(grid.items.getOrNull(i)?.tag) }
         grid.onLongClick = { i -> sheet(grid.items.getOrNull(i)?.tag) }
-        empty.text = act.getString(R.string.loading)
-        empty.visible(true)
+        grid.loading = true
         loadCategories()
     }
 
@@ -174,7 +174,8 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 groupBar.refresh()
                 sheet?.takeIf { it.open }?.refresh(center = false)
                 l.getOrNull(i)?.let { select(it) }
-                if (withVod.isEmpty() && c.isEmpty()) { empty.text = act.getString(if (kind == Vod.MOVIE) R.string.v_no_movies else R.string.v_no_series); empty.visible(true) }
+                if (withVod.isEmpty() && c.isEmpty()) {
+                    grid.loading = false; empty.text = act.getString(if (kind == Vod.MOVIE) R.string.v_no_movies else R.string.v_no_series); empty.visible(true) }
             }
         }
     }
@@ -201,6 +202,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         if (cat.id == CW) {
             // the only category shown without App.io: the playlists are read here (once, on a tap) for the same "none" case
             if (Repo.activePlaylists().ifEmpty { listOfNotNull(Repo.playlist) }.isEmpty()) return
+            grid.loading = false
             grid.items = cw.map { p -> PosterGrid.Item(p.title, p.img, Time.clock(p.pos) + " / " + Time.clock(p.dur), p.fraction.coerceAtLeast(0f), p) }
             empty.visible(cw.isEmpty())
             return
@@ -231,6 +233,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
             val prog = if (kind == Vod.MOVIE) pls.fold(HashMap<String, Progress>()) { m, p -> m.putAll(App.db.progressMap(p.id)); m } else emptyMap()
             App.main.post {
                 if (g != gen) return@post
+                grid.loading = false
                 grid.items = LazyCards(l.size) { card(l[it], prog) }
                 grid.setFocus(0)
                 empty.text = act.getString(R.string.nothing_here)
@@ -281,9 +284,9 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         val v = tag as? Vod ?: return
         val name = if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name
         SidePanel(act, name, listOfNotNull(
-            MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow) { open(v) },
-            MenuItem(act.getString(R.string.mylist_toggle), icon = R.drawable.ic_bookmark) { act.toggleMyList(MyList.entryOf(v)) { if (current?.id == TvVodScreen.ML) current?.let { select(it) } } },
-            if (VodHistory.has(kind, v)) MenuItem(act.getString(R.string.v_remove_history), icon = R.drawable.ic_delete) { VodHistory.remove(kind, v); current?.let { select(it) } } else null,
+            MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow, quick = true) { open(v) },
+            MenuItem(act.getString(R.string.mylist_toggle), icon = R.drawable.ic_bookmark, quick = true) { act.toggleMyList(MyList.entryOf(v)) { if (current?.id == TvVodScreen.ML) current?.let { select(it) } } },
+            if (VodHistory.has(kind, v)) MenuItem(act.getString(R.string.v_remove_history), icon = R.drawable.ic_delete, quick = true) { VodHistory.remove(kind, v); current?.let { select(it) } } else null,
         )).show()
     }
 
@@ -347,9 +350,9 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
         }
     }
     protected val backdrop = ArtView(act, fade = true)
-    private val poster = ArtView(act)
+    private val poster = ArtView(act, radius = 16f)
     private val head = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-    protected val titleView = act.text(null, 26f, M.TEXT, bold = true, lines = 3)
+    protected val titleView = act.text(null, 28f, M.TEXT, lines = 3).apply { typeface = M.medium }
     protected val meta = act.text(null, 13.5f, M.TEXT2, lines = 3)
     protected val buttons = ActionRow(act)
     protected val plot = act.text(null, 15f, M.TEXT, lines = 0).apply { setLineSpacing(0f, 1.2f) }
@@ -520,7 +523,7 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
 
     init {
         seasons.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
-        episodes.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(8), dp(4), dp(8), dp(24)) }
+        episodes.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(12), dp(4), dp(12), dp(24)) }
         placeSide(seasons, episodes)
         seasons.onPick = { i -> season = data.keys.toList().getOrElse(i) { -1 }; showSeason() }
         plot.text = act.getString(R.string.loading)
@@ -559,19 +562,19 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
     private fun showSeason() {
         episodes.removeAllViews()
         val l = data[season].orEmpty()
-        for (e in l) episodes.addView(episodeRow(e), LinearLayout.LayoutParams(-1, -2))
+        l.forEachIndexed { i, e -> episodes.addView(episodeRow(e, i == 0, i == l.size - 1), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(2) }) }
     }
 
-    private fun episodeRow(e: Episode): View {
+    private fun episodeRow(e: Episode, first: Boolean, last: Boolean): View {
         val row = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(8), dp(8), dp(8)); minimumHeight = dp(M.TOUCH)
-            background = M.ripple(null, 12f); isClickable = true
+            setPadding(dp(10), dp(10), dp(12), dp(10)); minimumHeight = dp(M.TOUCH)
+            background = M.ripple(M.segment(M.SURFACE, first, last), 20f); isClickable = true
             setOnClickListener { play(e, ask = false) }
             setOnLongClickListener { epSheet(e); true }
         }
-        val thumb = ArtView(act, radius = 8f).apply { url = e.img ?: vod.img; progress = this@MobileSeriesScreen.progress[e.key]?.fraction ?: -1f }
-        row.addView(thumb, LinearLayout.LayoutParams(dp(128), dp(72)))
+        val thumb = ArtView(act, radius = 12f).apply { url = e.img ?: vod.img; progress = this@MobileSeriesScreen.progress[e.key]?.fraction ?: -1f }
+        row.addView(thumb, LinearLayout.LayoutParams(dp(136), dp(77)))
         val t = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         t.addView(act.text("${e.num}. ${e.title}", 15f, M.TEXT, bold = true, lines = 2))
         val sub = listOfNotNull(if (e.durationSec > 0) act.getString(R.string.minutes, (e.durationSec + 59) / 60) else null).joinToString("  •  ")

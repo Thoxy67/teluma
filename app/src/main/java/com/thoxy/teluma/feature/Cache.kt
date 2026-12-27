@@ -105,10 +105,8 @@ object Cache {
     fun removeObsoleteUpdates() {
         val installed = Updater.installedCode(App.app)
         updateDir.listFiles()?.forEach { f ->
-            @Suppress("DEPRECATION")
             val info = runCatching { App.app.packageManager.getPackageArchiveInfo(f.path, 0) }.getOrNull()
-            @Suppress("DEPRECATION")
-            val code = info?.let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong() } ?: 0L
+            val code = info?.let { com.thoxy.teluma.util.Compat.versionCode(it) } ?: 0L
             if (code <= installed || System.currentTimeMillis() - f.lastModified() > 7 * DAY) f.delete()
         }
     }

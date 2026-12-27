@@ -1473,4 +1473,8 @@
     <string name="m_episodes">Επεισόδια</string>
     <string name="m_categories">Κατηγορίες</string>
     <string name="m_find_category">Εύρεση κατηγορίας</string>
+    <string name="m_colors">Χρώματα</string>
+    <string name="m_colors_device">Τα χρώματα αυτής της συσκευής, από την ταπετσαρία της</string>
+    <string name="m_colors_accent">Αποχρώσεις του χρώματος έμφασης</string>
+    <string name="m_colors_theme">Το χρώμα φόντου και το χρώμα έμφασης που επιλέχθηκαν στην εφαρμογή</string>
 </resources>

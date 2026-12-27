@@ -1479,4 +1479,8 @@
     <string name="m_episodes">Epizody</string>
     <string name="m_categories">Kategorie</string>
     <string name="m_find_category">Najít kategorii</string>
+    <string name="m_colors">Barvy</string>
+    <string name="m_colors_device">Barvy tohoto zařízení podle jeho tapety</string>
+    <string name="m_colors_accent">Odstíny barvy zvýraznění</string>
+    <string name="m_colors_theme">Barva pozadí a zvýraznění vybrané v aplikaci</string>
 </resources>

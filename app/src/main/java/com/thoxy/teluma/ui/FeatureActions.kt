@@ -76,16 +76,16 @@ fun MainActivity.recordWarning(go: () -> Unit) {
         addView(text(getString(R.string.rec_warning), 16f, 0xFFA7A8A9.toInt()), android.widget.LinearLayout.LayoutParams(-1, -2).apply { marginEnd = com.thoxy.teluma.util.dp(12) })
         addView(box, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(32)).apply { topMargin = com.thoxy.teluma.util.dp(16) })
         addView(android.widget.LinearLayout(this@recordWarning).apply {
-            addView(button(getString(R.string.settings)) { remember(); SettingsMenu(this@recordWarning).recordings() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
+            addView(button(getString(R.string.settings)) { remember(); SettingsMenu(this@recordWarning).recordings() }, android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(com.thoxy.teluma.util.dp(36))))
             addView(android.view.View(this@recordWarning), android.widget.LinearLayout.LayoutParams(0, 1, 1f))
-            addView(button(getString(android.R.string.cancel)) { remember() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
-            addView(button(getString(R.string.rec_warning_ok)) { remember(); go() }, android.widget.LinearLayout.LayoutParams(-2, com.thoxy.teluma.util.dp(36)))
+            addView(button(getString(android.R.string.cancel)) { remember() }, android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(com.thoxy.teluma.util.dp(36))))
+            addView(button(getString(R.string.rec_warning_ok)) { remember(); go() }, android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(com.thoxy.teluma.util.dp(36))))
         }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = com.thoxy.teluma.util.dp(4); marginStart = -com.thoxy.teluma.util.dp(12) })
     }
     d.setContentView(card)
     d.window?.apply {
         setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
-        setLayout(com.thoxy.teluma.util.dp(528), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+        setLayout(dialogW(com.thoxy.teluma.util.dp(528)), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
         setDimAmount(0.6f)
     }
     d.show()

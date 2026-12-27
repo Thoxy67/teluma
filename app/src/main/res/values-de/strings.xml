@@ -1473,4 +1473,8 @@
     <string name="m_episodes">Folgen</string>
     <string name="m_categories">Kategorien</string>
     <string name="m_find_category">Kategorie suchen</string>
+    <string name="m_colors">Farben</string>
+    <string name="m_colors_device">Die Farben dieses Geräts, aus seinem Hintergrundbild</string>
+    <string name="m_colors_accent">Abstufungen der Akzentfarbe</string>
+    <string name="m_colors_theme">Die in der App gewählte Hintergrund- und Akzentfarbe</string>
 </resources>
