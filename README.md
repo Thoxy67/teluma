@@ -99,7 +99,7 @@ Android Studio: open this folder and press Run. Or, with JDK 17 or newer and SDK
 To release, raise `appVersion` in `app/build.gradle.kts`, commit, then push a tag:
 
 ```bash
-git tag v1.3.0 && git push origin main v1.3.0
+git tag v1.3.1 && git push origin main v1.3.1
 ```
 
 Three Forgejo workflows (`.forgejo/workflows/`) run only what a change needs: `checks.yml` tests and builds the app on each
