@@ -112,15 +112,19 @@ object T {
         TEXT = 0xFFE6E8EB.toInt(); TEXT2 = 0xFF9AA1AB.toInt(); TEXT3 = 0xFF666D78.toInt()
     }
 
+    private fun seed(hl: Int) = PALETTE[if (hl in HIGHLIGHTS) hl else HL_DEFAULT][0]
+    /** Material You without the system's colours: shades of the highlight colour */
+    fun shades(hl: Int) = Scheme.tonal(seed(hl))
+    /** the theme colours of the settings as a touch scheme */
+    fun themed(bg: Int, hl: Int, sel: Int) = PALETTE[bg.coerceIn(0, PALETTE.size - 1)].let { b -> Scheme.themed(b[3], b[2], b[4], seed(hl), if (sel == 1) null else FOCUS to FOCUS_TEXT) }
+
     /**
      * Phones and tablets, after [applyTheme] with the same three choices: the Material colours of [style] (0: the
      * system's, or tones of the highlight colour before Android 12; 1: the theme colours chosen), under the names the
      * screens shared with the TV know.
      */
     fun applyTouch(ctx: Context, style: Int, bg: Int, hl: Int, sel: Int) {
-        val seed = PALETTE[if (hl in HIGHLIGHTS) hl else HL_DEFAULT][0]
-        val s = if (style == 0) Scheme.system(ctx) ?: Scheme.tonal(seed)
-            else PALETTE[bg.coerceIn(0, PALETTE.size - 1)].let { b -> Scheme.themed(b[3], b[2], b[4], seed, if (sel == 1) null else FOCUS to FOCUS_TEXT) }
+        val s = if (style == 0) Scheme.system(ctx) ?: shades(hl) else themed(bg, hl, sel)
         touch = s
         SEL_ACCENT = false
         BG = s.surface; PANEL_SOLID = s.high; CELL = s.container; SELECTED = s.highest

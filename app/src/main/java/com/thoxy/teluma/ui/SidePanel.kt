@@ -48,13 +48,15 @@ class SidePanel(private val act: MainActivity, title: String, all: List<MenuItem
     }
     private var leaving = false
     /** touch interface: the first actions are buttons above the rows ([MenuItem.quick]) */
-    private var items: List<MenuItem> = if (act.isTv) all else all.filterNot { it.quick }
+    private var items: List<MenuItem> = rowsOf(all)
+    private fun aboutOf(l: List<MenuItem>) = l.firstOrNull()?.takeIf { a -> !act.isTv && a.info && l.any { it.quick } }
+    private fun rowsOf(l: List<MenuItem>) = if (act.isTv) l else aboutOf(l).let { a -> l.filterNot { it.quick || it === a } }
     private val list = ListPane(act)
     /** touch interface: a sheet with a back arrow and taller rows */
     private val mobile = !act.isTv
     private val panel = LinearLayout(act)
     private val rows by lazy { TouchRows(act, list, page, { items }) { mobileW() } }
-    private val quick by lazy { QuickActions(act) { pick(it) }.also { q -> q.set(all.filter { it.quick }) } }
+    private val quick by lazy { QuickActions(act) { pick(it) }.also { q -> q.set(all.filter { it.quick }, aboutOf(all)) } }
     private val headH get() = dp(if (page) 64 else if (dialog) 72 else 60 + if (sheetBottom) 24 else 0)
     /** touch interface: the handle at the top of the sheet of a [content] view from the bottom */
     private var cross: View? = null
@@ -107,6 +109,8 @@ class SidePanel(private val act: MainActivity, title: String, all: List<MenuItem
             head.background = null
             head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(if (page) 22f else 20f) * com.thoxy.teluma.util.textScale); head.setTextColor(M.TEXT)
             head.setPaddingRelative(dp(if (page) 8 else 24), 0, dp(16), 0)
+            // at the start of the page, also a name in another script
+            head.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             if (page) bar.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back), M.TEXT) { close() }.apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(4) })
             bar.addView(head, LinearLayout.LayoutParams(0, -1, 1f))
@@ -297,8 +301,8 @@ class SidePanel(private val act: MainActivity, title: String, all: List<MenuItem
     fun rebuild() {
         val b = builder ?: return
         val all = b()
-        items = if (mobile) all.filterNot { it.quick } else all
-        if (mobile) { quick.set(all.filter { it.quick }); rows.mark() }
+        items = rowsOf(all)
+        if (mobile) { quick.set(all.filter { it.quick }, aboutOf(all)); rows.mark() }
         list.count = items.size
         list.relayoutRows()
         if (mobile) relayout()
@@ -524,11 +528,13 @@ private infix fun Int.blend(over: Int): Int {
  * reference (the video sits under its hole).
  */
 private class Scrim(private val act: MainActivity) : android.graphics.drawable.Drawable() {
-    private val p = android.graphics.Paint().apply { color = 0x99000000.toInt() }
+    /** touch screens: lighter, over the video too */
+    private val depth = if (act.isTv) 0x99 else 0x80
+    private val p = android.graphics.Paint().apply { color = depth shl 24 }
     private val hole = android.graphics.Rect()
     private val path = android.graphics.Path()
     override fun draw(c: android.graphics.Canvas) {
-        hole.setEmpty(); act.top?.takeIf { it.video == Screen.VIDEO_PREVIEW }?.scrimHole(hole)
+        hole.setEmpty(); if (act.isTv) act.top?.takeIf { it.video == Screen.VIDEO_PREVIEW }?.scrimHole(hole)
         if (hole.isEmpty || act.playing == null) { c.drawRect(bounds, p); return }
         val r = com.thoxy.teluma.util.dpf(8f)
         path.rewind(); path.fillType = android.graphics.Path.FillType.EVEN_ODD
@@ -537,7 +543,7 @@ private class Scrim(private val act: MainActivity) : android.graphics.drawable.D
         c.drawPath(path, p)
     }
     private var level = 255
-    override fun setAlpha(a: Int) { level = a; p.alpha = 0x99 * a / 255; invalidateSelf() }
+    override fun setAlpha(a: Int) { level = a; p.alpha = depth * a / 255; invalidateSelf() }
     override fun getAlpha() = level
     override fun setColorFilter(f: android.graphics.ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT

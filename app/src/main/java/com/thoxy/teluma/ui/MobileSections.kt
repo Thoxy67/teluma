@@ -100,7 +100,7 @@ class MobileRows(private val act: MainActivity) : ListPane(act) {
         rowH = dp(74); gap = 0; radius = dpf(16f); padH = dp(12); padBottom = dp(16)
         segments = true; cardColor = M.SURFACE; checkedPillColor = M.SEL
         inCard = { i -> rows.getOrNull(i)?.header == false }
-        heightOf = { i -> if (rows.getOrNull(i)?.header == true) dp(48) else rowH }
+        heightOf = { i -> rows.getOrNull(i)?.let { if (!it.header) rowH else dp(if (it.title.isEmpty()) 14 else 48) } ?: rowH }
         focusable = { i -> rows.getOrNull(i)?.header != true }
         headingOf = { i -> rows.getOrNull(i)?.header == true }
         binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->

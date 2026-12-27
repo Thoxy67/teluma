@@ -285,6 +285,8 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     }
 
     private fun buildBelow() {
+        // at the start of the page, also a name in another script
+        for (t in arrayOf(title, subtitle, infoName, infoTitle)) t.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         val info = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(6)) }
         info.addView(infoName)
         info.addView(infoTitle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })

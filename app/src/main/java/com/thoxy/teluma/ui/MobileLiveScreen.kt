@@ -554,6 +554,8 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
     private var items: List<Program> = emptyList()
     /** the list from the guide (instance) that [all] was made from */
     private var listShown: List<Program>? = null
+    /** the page opens on what is on now, also when the whole guide of the channel comes a moment later; until a finger moves it */
+    private var follow = true
     /** the guide loaded something while the page was hidden */
     private var stale = false
     // the guide fires for every batch it loads: the same list again changes nothing; hidden, the page waits
@@ -565,7 +567,8 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
             act.iconButton(R.drawable.ic_more, act.getString(R.string.g_ch_options)) { act.channelSheet(channel, group) }), LinearLayout.LayoutParams(-1, -2))
         root.addView(days, LinearLayout.LayoutParams(-1, -2))
         root.addView(progs, LinearLayout.LayoutParams(-1, 0, 1f))
-        days.onPick = { i -> dayList.getOrNull(i)?.let { day = it; fill(scrollNow = false) } }
+        progs.touchFilter = { follow = false; false }
+        days.onPick = { i -> dayList.getOrNull(i)?.let { follow = false; day = it; fill(scrollNow = false) } }
         val tTime = tp(14f, M.TEXT2).apply { typeface = M.medium }; val tTimeNow = tp(14f, M.ON_TINT).apply { typeface = M.medium }
         val tTitle = tp(15.5f, M.TEXT); val tPast = tp(15.5f, M.TEXT3); val tNow = tp(16f, M.ON_TINT).apply { typeface = M.medium }
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
@@ -608,7 +611,7 @@ class ChannelSchedule(act: MainActivity, private val channel: Channel, private v
         dayList = all.map { Time.startOfDay(it.start) }.distinct().sorted().ifEmpty { listOf(today) }
         if (day !in dayList) day = if (today in dayList) today else dayList.first()
         days.set(dayList.map { Chips.Chip(Time.day(it)) }, dayList.indexOf(day))
-        fill(scrollNow)
+        fill(scrollNow || follow)
     }
 
     private fun fill(scrollNow: Boolean) {

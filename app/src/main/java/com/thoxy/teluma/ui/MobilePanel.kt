@@ -145,13 +145,19 @@ internal class TouchRows(private val act: MainActivity, private val list: ListPa
  */
 @SuppressLint("ViewConstructor")
 internal class QuickActions(private val act: MainActivity, private val pick: (MenuItem) -> Unit) : LinearLayout(act) {
-    init { orientation = HORIZONTAL; gravity = Gravity.TOP; setPadding(dp(8), dp(4), dp(8), dp(8)) }
+    private val row = LinearLayout(act).apply { orientation = HORIZONTAL; gravity = Gravity.TOP }
+    /** what the sheet is about (the programme on now), between the title and the buttons */
+    private val about = act.text(null, 14f, M.TEXT2, lines = 2).apply { setPadding(dp(16), 0, dp(16), dp(12)) }
 
-    fun set(items: List<MenuItem>) {
-        removeAllViews()
+    init { orientation = VERTICAL; setPadding(dp(8), 0, dp(8), dp(8)); addView(about); addView(row, LayoutParams(-1, -2)) }
+
+    fun set(items: List<MenuItem>, info: MenuItem?) {
+        row.removeAllViews()
+        about.text = info?.let { listOfNotNull(it.label, it.value).joinToString("  ·  ") }
+        about.visibility = if (info == null) GONE else VISIBLE
         visibility = if (items.isEmpty()) GONE else VISIBLE
         items.forEachIndexed { i, it ->
-            val on = it.checked == true || i == 0 && it.checked == null
+            val on = it.checked == true || i == 0 && it.icon == R.drawable.ic_play_arrow
             val box = LinearLayout(act).apply {
                 orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 isClickable = true; isFocusable = true
@@ -169,7 +175,7 @@ internal class QuickActions(private val act: MainActivity, private val pick: (Me
             }, LayoutParams(-1, dp(56)).apply { marginStart = dp(4); marginEnd = dp(4) })
             box.addView(act.text(it.short ?: it.label, 12.5f, M.TEXT, lines = 2).apply { gravity = Gravity.CENTER_HORIZONTAL; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LayoutParams(-1, -2).apply { topMargin = dp(6); marginStart = dp(2); marginEnd = dp(2) })
-            addView(box, LayoutParams(0, -2, 1f))
+            row.addView(box, LayoutParams(0, -2, 1f))
         }
     }
 
