@@ -175,6 +175,7 @@ class MainActivity : Activity(), Playback.Host {
         if (isTv) {
             mini?.let { it.hide(); root.removeView(it.view) }; mini = null
             screens.setOnApplyWindowInsetsListener(insetsPad)
+            overlay.setOnApplyWindowInsetsListener(insetsPad); overlay.requestApplyInsets()
             root.addView(screens, 1, FrameLayout.LayoutParams(-1, -1))
             (status.layoutParams as FrameLayout.LayoutParams).bottomMargin = dp(20)
             screens.requestApplyInsets()
@@ -184,8 +185,12 @@ class MainActivity : Activity(), Playback.Host {
         screens.setPadding(0, 0, 0, 0)
         if (mini == null) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
         val n = MobileNav(this).also { it.build() }
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // the panels reach the edges of the screen and keep clear of the system bars themselves ([sysBars])
+        overlay.setOnApplyWindowInsetsListener(null); overlay.setPadding(0, 0, 0, 0)
+        val col = BarsColumn(this)
         col.addView(screens, LinearLayout.LayoutParams(-1, 0, 1f))
+        // a channel that goes on playing, on a phone held upright: its bar over the navigation
+        mini?.let { m -> (m.bar.parent as? android.view.ViewGroup)?.removeView(m.bar); col.addView(m.bar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(8), dp(4), dp(8), dp(8)) }) }
         // what a TV of the group plays, and its remote (above the navigation, on the sections only)
         val tv = TvNowBar(this).also { tvBar = it }
         col.addView(tv, LinearLayout.LayoutParams(-1, -2).apply { val m = dp(8); setMargins(m, m / 2, m, m / 2) })
@@ -194,14 +199,16 @@ class MainActivity : Activity(), Playback.Host {
         b.addView(n.rail, LinearLayout.LayoutParams(-2, -1))
         b.addView(col, LinearLayout.LayoutParams(0, -1, 1f))
         // the keyboard takes its room from the bottom: forms keep their buttons above it
-        b.setOnApplyWindowInsetsListener { v, ins ->
+        b.setOnApplyWindowInsetsListener { _, ins ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val bars = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                val ime = ins.getInsets(WindowInsets.Type.ime())
-                v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+                val i = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                sysBars.set(i.left, i.top, i.right, i.bottom)
+                keyboard = ins.getInsets(WindowInsets.Type.ime()).bottom
+                padBars(); relayoutPanels()
             }
             ins
         }
+        frame = col
         root.addView(b, 1, FrameLayout.LayoutParams(-1, -1))
         (status.layoutParams as FrameLayout.LayoutParams).bottomMargin = dp(88)
         body = b; nav = n
@@ -209,11 +216,36 @@ class MainActivity : Activity(), Playback.Host {
         b.requestApplyInsets()
     }
 
+    /** the room of the system bars and of a cut-out, and the height of the keyboard (touch interface) */
+    val sysBars = Rect()
+    private var keyboard = 0
+    private var frame: BarsColumn? = null
+
+    /**
+     * Edge to edge: the navigation (and the bar of a page, [barColor]) goes on under the system bars, what is read or
+     * touched stays clear of them. The bottom bar leaves its place to the keyboard.
+     */
+    private fun padBars() {
+        val n = nav ?: return; val c = frame ?: return
+        val b = sysBars
+        n.typing = keyboard > b.bottom
+        val rail = n.rail.visibility == View.VISIBLE; val bar = n.bar.visibility == View.VISIBLE
+        // the rail is at the start: on the right in a right-to-left interface
+        n.rail.setPadding(if (Rtl.on) 0 else b.left, b.top, if (Rtl.on) b.right else 0, b.bottom)
+        n.bar.setPadding(0, 0, 0, b.bottom)
+        c.setPadding(if (rail && !Rtl.on) 0 else b.left, b.top, if (rail && Rtl.on) 0 else b.right, if (bar) 0 else maxOf(b.bottom, keyboard))
+    }
+
+    /** the colour behind the status bar: that of the page's own bar under it */
+    fun barColor(c: Int) { frame?.strip = c }
+
     /** The navigation follows the screen on top (shown on the sections, hidden on pages and the player). */
     private fun syncNav() {
         val n = nav ?: return
         val s = top?.navSection ?: Section.NONE
         n.show(s != Section.NONE && !isInPictureInPictureMode)
+        padBars()
+        (top as? MobilePage)?.lift?.show() ?: barColor(T.BG)
         tvBar?.allowed = s != Section.NONE && !isInPictureInPictureMode
         if (s != Section.NONE) n.select(s)
     }
@@ -265,6 +297,8 @@ class MainActivity : Activity(), Playback.Host {
         val system = if (isTv) 1f else resources.configuration.fontScale
         com.thoxy.teluma.util.textScale = (floatArrayOf(0.88f, 1f, 1.15f, 1.3f)[App.prefs.textSize.coerceIn(0, 3)] * system).coerceIn(0.8f, 1.3f)
         T.applyTheme(App.prefs.bgColor, App.prefs.accent, App.prefs.i("sel_color", 0))
+        // phones and tablets: Material colours, the system's own or made from the theme colours
+        if (!isTv) T.applyTouch(this, App.prefs.touchColors, App.prefs.bgColor, App.prefs.accent, App.prefs.i("sel_color", 0))
     }
 
     /** the lists were loaded while the app was not on screen: [start] waits for it to come back */
@@ -375,6 +409,8 @@ class MainActivity : Activity(), Playback.Host {
         while (stack.isNotEmpty()) { val s = stack.removeAt(stack.size - 1); s.onHide(); s.onDestroy(); screens.removeView(s.view) }
         val wasTv = isTv
         detectMode(); keepAwake()
+        root.setBackgroundColor(T.BG)
+        if (!isTv) { barColor(T.BG); tvBar?.paint(); mini?.paint() }
         if (wasTv != isTv) { requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; immersive(false); arrange() }
         else nav?.build()
         if (isTv) immersive(true)
@@ -395,6 +431,14 @@ class MainActivity : Activity(), Playback.Host {
         s.onShow()
         syncPanels()
         videoForScreen()
+        if (!isTv && prev != null) comeIn(s, dp(16).toFloat())
+    }
+
+    /** Touch interface: a page appears with a short movement (one that shows the video does not: the video would stay behind). */
+    private fun comeIn(s: Screen, from: Float) {
+        if (s.video != Screen.VIDEO_NONE || !Motion.on) return
+        s.view.alpha = 0f; s.view.translationY = from
+        s.view.animate().alpha(1f).translationY(0f).setInterpolator(Motion.enter).setDuration(Motion.MEDIUM).start()
     }
 
     fun pop() {
@@ -408,6 +452,7 @@ class MainActivity : Activity(), Playback.Host {
         syncPanels()
         s.reading?.invoke()
         videoForScreen()
+        if (!isTv) top?.let { comeIn(it, 0f) }
     }
 
     /** Another section of the main menu takes the place of the screen on top (the home screen stays underneath). */
@@ -558,7 +603,8 @@ class MainActivity : Activity(), Playback.Host {
 
     fun closePanel(p: SidePanel) {
         if (!panels.remove(p)) return
-        overlay.removeView(p.root)
+        // touch interface: it slides away, already closed for everything else
+        if (isTv || !p.root.isAttachedToWindow || p.owner !== top) overlay.removeView(p.root) else p.slide(out = true) { overlay.removeView(p.root) }
         p.onClose?.invoke()
         val last = activePanel()
         if (last != null) last.focus() else top?.onShow()
@@ -799,6 +845,7 @@ class MainActivity : Activity(), Playback.Host {
     override fun playbackChanged(item: Boolean) {
         if (playing == null) dark.off() else if (item && dark.on) root.post { dark.hold() }
         if (item || mini != null) placeVideo()
+        mini?.bind()
         for (s in stack.toList()) s.onPlayback()
         controls.sync(item)
     }

@@ -1491,6 +1491,10 @@
     "m_next": "Sledi",
     "m_episodes": "Epizode",
     "m_categories": "Kategorije",
-    "m_find_category": "Pronađi kategoriju"
+    "m_find_category": "Pronađi kategoriju",
+    "m_colors": "Boje",
+    "m_colors_device": "Boje ovog uređaja, prema njegovoj pozadini",
+    "m_colors_accent": "Nijanse boje akcenta",
+    "m_colors_theme": "Boja pozadine i boja akcenta izabrane u aplikaciji"
   }
 }

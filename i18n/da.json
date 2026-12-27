@@ -1488,6 +1488,10 @@
     "m_next": "Derefter",
     "m_episodes": "Afsnit",
     "m_categories": "Kategorier",
-    "m_find_category": "Find en kategori"
+    "m_find_category": "Find en kategori",
+    "m_colors": "Farver",
+    "m_colors_device": "Enhedens farver, fra dens baggrund",
+    "m_colors_accent": "Nuancer af accentfarven",
+    "m_colors_theme": "Baggrunds- og accentfarven valgt i appen"
   }
 }

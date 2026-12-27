@@ -1494,6 +1494,10 @@
     "m_next": "Toliau",
     "m_episodes": "Serijos",
     "m_categories": "Kategorijos",
-    "m_find_category": "Ieškoti kategorijos"
+    "m_find_category": "Ieškoti kategorijos",
+    "m_colors": "Spalvos",
+    "m_colors_device": "Šio įrenginio spalvos pagal jo ekrano foną",
+    "m_colors_accent": "Akcento spalvos atspalviai",
+    "m_colors_theme": "Programoje pasirinktos fono ir akcento spalvos"
   }
 }

@@ -35,8 +35,18 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
     var onFocusChange: ((Int) -> Unit)? = null
     var emptyText = ""
 
-    private val pad = dp(12)
-    private val gapX = dp(14)
+    private val pad = dp(16)
+    private val gapX = dp(12)
+    private val radius = dpf(12f)
+    private val ink = PressInk(this)
+    private val over = Overscroll(this)
+    private val clip = android.graphics.Path()
+    /** pixels scrolled, told after the frame that shows them */
+    var onScrolled: ((Int) -> Unit)? = null
+    private var told = 0
+    /** the titles are being read: posters without a picture yet, in place of an empty page */
+    var loading = false
+        set(v) { if (field != v) { field = v; invalidate() } }
     private val gapY = dp(16)
     private val textH = dp(44)
     /** as many columns as the width holds: about 110 dp a poster on phones, 140 dp on wider screens */
@@ -50,8 +60,8 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
     private val ph = fill(T.CELL)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = T.FOCUS; style = Paint.Style.STROKE; strokeWidth = dpf(3f) }
     private val bar = fill(T.ACCENT)
-    private val barBg = fill(0x66000000)
-    private val tTitle = tp(13f, T.TEXT)
+    private val barBg = fill(0xA6000000.toInt())
+    private val tTitle = tp(13f, T.TEXT).apply { typeface = M.medium }
     private val tTitleF = tp(13f, T.FOCUS, true)
     private val tSub = tp(11f, T.TEXT3)
     private val tPh = tp(13f, T.TEXT3)
@@ -86,7 +96,25 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { setFocus(focus) }
 
+    /** The place of the posters to come. */
+    private fun skeleton(c: Canvas) {
+        // a slow breath, still with "Remove animations"
+        val a = if (Motion.on) 0.55f + 0.45f * kotlin.math.abs(((android.os.SystemClock.uptimeMillis() % 1600) / 800f) - 1f) else 0.8f
+        ph.alpha = (255 * a).toInt()
+        var i = 0
+        while (true) {
+            val top = pad + (i / cols) * stepY.toFloat(); if (top > height) break
+            val left = (pad + (i % cols) * (itemW + gapX)).toFloat()
+            c.round(left, top, left + itemW, top + posterH, radius, ph)
+            c.round(left, top + posterH + dpf(10f), left + itemW * (0.55f + 0.1f * (i % 4)), top + posterH + dpf(20f), dpf(5f), ph)
+            i++
+        }
+        ph.alpha = 255
+        if (Motion.on) postInvalidateDelayed(50)
+    }
+
     override fun onDraw(c: Canvas) {
+        if (items.isEmpty() && loading) { skeleton(c); return }
         if (items.isEmpty()) {
             c.textAt(emptyText, pad * 2f, height / 3f, tEmpty, width - pad * 4f); return
         }
@@ -100,7 +128,7 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
             if (top > height) break
             val left = (pad + col * (iw + gapX)).toFloat()
             val it = items[i]
-            c.round(left, top, left + iw, top + pH, dpf(8f), ph)
+            c.round(left, top, left + iw, top + pH, radius, ph)
             val b = App.images.get(it.img, iw, pH, this, opaque = true)
             if (b != null) {
                 // center-crop into the poster box
@@ -109,7 +137,8 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
                 val sx = (b.width - sw) / 2; val sy0 = (b.height - sh) / 2
                 dst.set(sx, sy0, sx + sw, sy0 + sh)
                 r.set(left, top, left + iw, top + pH)
-                c.save(); c.clipRect(r)
+                clip.rewind(); clip.addRoundRect(r, radius, radius, android.graphics.Path.Direction.CW)
+                c.save(); c.clipPath(clip)
                 c.picture(b, dst, r, bmp)
                 c.restore()
             } else {
@@ -122,15 +151,20 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
                 c.textAt(b, r.left + dpf(6f), r.centerY(), tBadge, r.width() - dpf(12f))
             }
             if (it.progress > 0f) {
-                c.drawRect(left, top + pH - dpf(4f), left + iw, top + pH, barBg)
-                c.drawRect(left, top + pH - dpf(4f), left + iw * it.progress, top + pH, bar)
+                // a bar of its own, clear of the rounded corners
+                val l = left + dpf(8f); val w = iw - dpf(16f); val y = top + pH - dpf(12f)
+                c.round(l - dpf(2f), y - dpf(2f), l + w + dpf(2f), y + dpf(6f), dpf(4f), barBg)
+                c.round(l, y, l + maxOf(dpf(4f), w * it.progress.coerceAtMost(1f)), y + dpf(4f), dpf(2f), bar)
             }
+            ink.over(i)?.let { p -> c.round(left, top, left + iw, top + pH, radius, p) }
             val focused = i == focus && f
-            if (focused) c.drawRoundRect(left - dpf(3f), top - dpf(3f), left + iw + dpf(3f), top + pH + dpf(3f), dpf(10f), dpf(10f), ring)
+            if (focused) c.drawRoundRect(left - dpf(3f), top - dpf(3f), left + iw + dpf(3f), top + pH + dpf(3f), radius + dpf(2f), radius + dpf(2f), ring)
             c.textAt(it.title, left, top + pH + dpf(14f), if (focused) tTitleF else tTitle, iw.toFloat())
             c.textAt(it.sub, left, top + pH + dpf(32f), tSub, iw.toFloat())
             i++
         }
+        over.draw(c)
+        onScrolled?.let { l -> val s = scrollPos.toInt(); if (told != s) { told = s; post { l(s) } } }
         nodes.drawn()
     }
 
@@ -197,11 +231,18 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
 
     private val gestures = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean { scroller.forceFinished(true); return true }
-        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean { scrollPos += dy; clamp(); invalidate(); return true }
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
+            ink.release()
+            scrollPos += dy
+            val m = maxScroll()
+            if (m > 0f) if (scrollPos < 0) over.pull(scrollPos, e2) else if (scrollPos > m) over.pull(scrollPos - m, e2)
+            clamp(); invalidate(); return true
+        }
+        override fun onShowPress(e: MotionEvent) { val i = at(e); if (i >= 0) ink.press(i) }
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
             scroller.fling(0, scrollPos.toInt(), 0, -vy.toInt(), 0, 0, 0, maxScroll().toInt()); postInvalidateOnAnimation(); return true
         }
-        override fun onSingleTapUp(e: MotionEvent): Boolean { val i = at(e); if (i >= 0) { focus = i; invalidate(); onClick?.invoke(i) }; return true }
+        override fun onSingleTapUp(e: MotionEvent): Boolean { val i = at(e); if (i >= 0) { focus = i; ink.release(i); onClick?.invoke(i) }; return true }
         override fun onLongPress(e: MotionEvent) {
             val i = at(e); if (i < 0) return
             focus = i; invalidate()
@@ -218,9 +259,16 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
         return if (i in items.indices) i else -1
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean = gestures.onTouchEvent(e) || super.onTouchEvent(e)
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val done = gestures.onTouchEvent(e) || super.onTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { ink.release(); over.release() }
+        return done
+    }
 
     override fun computeScroll() {
-        if (scroller.computeScrollOffset()) { scrollPos = scroller.currY.toFloat(); clamp(); postInvalidateOnAnimation() }
+        if (scroller.computeScrollOffset()) { scrollPos = scroller.currY.toFloat()
+            val m = maxScroll()
+            if (m > 0f && (scroller.finalY <= 0 && scrollPos <= 0f || scroller.finalY >= m && scrollPos >= m)) { over.hit(scroller.currVelocity, scrollPos <= 0f) }
+            clamp(); postInvalidateOnAnimation() }
     }
 }

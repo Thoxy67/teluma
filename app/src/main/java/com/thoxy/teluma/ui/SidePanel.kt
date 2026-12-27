@@ -30,7 +30,7 @@ private const val TOUCH_EXTRA = 8f
  * line in 12 dp grey, or under the label when there is no room beside it; focus = #E1E3E5 with black text, corners 8 dp;
  * switches 36x22 dp; choices with a radio button on the left (20 dp ring, 2 dp stroke, 10 dp dot) in the 40 dp slot.
  */
-class SidePanel(private val act: MainActivity, title: String, private var items: List<MenuItem>, private val wide: Boolean = false, private val initial: Int = -1,
+class SidePanel(private val act: MainActivity, title: String, all: List<MenuItem>, private val wide: Boolean = false, private val initial: Int = -1,
                 private val builder: (() -> List<MenuItem>)? = null, private val topView: View? = null,
                 /** touch interface: a page of the settings, the whole height of a phone held upright */
                 private val page: Boolean = false,
@@ -43,17 +43,30 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
     val root: FrameLayout = object : FrameLayout(act) {
         override fun focusSearch(focused: View?, direction: Int): View? =
             android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction) ?: focused
+        // touch interface: closed, it is still sliding out
+        override fun dispatchTouchEvent(e: android.view.MotionEvent) = !leaving && super.dispatchTouchEvent(e)
     }
+    private var leaving = false
+    /** touch interface: the first actions are buttons above the rows ([MenuItem.quick]) */
+    private var items: List<MenuItem> = if (act.isTv) all else all.filterNot { it.quick }
     private val list = ListPane(act)
     /** touch interface: a sheet with a back arrow and taller rows */
     private val mobile = !act.isTv
     private val panel = LinearLayout(act)
+    private val rows by lazy { TouchRows(act, list, page, { items }) { mobileW() } }
+    private val quick by lazy { QuickActions(act) { pick(it) }.also { q -> q.set(all.filter { it.quick }) } }
+    private val headH get() = dp(if (page) 64 else if (dialog) 72 else 60 + if (sheetBottom) 24 else 0)
     /** touch interface: the handle at the top of the sheet of a [content] view from the bottom */
+    private var cross: View? = null
     private val grip by lazy {
         object : View(act) {
             private val p = com.thoxy.teluma.util.fill(M.TEXT3)
-            override fun onDraw(c: Canvas) { val w = dpf(36f); c.drawRoundRect((width - w) / 2, height / 2f - dpf(2f), (width + w) / 2, height / 2f + dpf(2f), dpf(2f), dpf(2f), p) }
-        }.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+            override fun onDraw(c: Canvas) { val w = dpf(32f); c.drawRoundRect((width - w) / 2, height / 2f - dpf(2f), (width + w) / 2, height / 2f + dpf(2f), dpf(2f), dpf(2f), p) }
+        }.apply {
+            // dragged or tapped, the sheet closes; a screen reader finds it as "Back"
+            contentDescription = act.getString(R.string.km_k_back)
+            setOnClickListener { close() }
+        }
     }
 
     /** screen this panel was opened over (set by the activity) */
@@ -90,31 +103,35 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(HEAD); setPadding(dp(24), 0, dp(24), 0)
         }
         if (mobile) {
-            // touch: a back arrow before the title (the whole header is the size of a touch target)
-            head.setPaddingRelative(dp(4), 0, dp(16), 0)
+            // touch: a page has a back arrow, a sheet its handle, a dialog a cross
             head.background = null
-            val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(HEAD) }
-            bar.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back), LABEL) { close() }.apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(4) })
+            head.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(if (page) 22f else 20f) * com.thoxy.teluma.util.textScale); head.setTextColor(M.TEXT)
+            head.setPaddingRelative(dp(if (page) 8 else 24), 0, dp(16), 0)
+            val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            if (page) bar.addView(act.iconButton(R.drawable.ic_back, act.getString(R.string.km_k_back), M.TEXT) { close() }.apply { (layoutParams as LinearLayout.LayoutParams).marginStart = dp(4) })
             bar.addView(head, LinearLayout.LayoutParams(0, -1, 1f))
-            if (content != null) {
-                // the handle and the title drag the sheet down; the back arrow still closes it with a tap
-                val top = SheetTop(act) { dy, end -> drag(dy, end) }.apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(HEAD) }
-                top.addView(grip, LinearLayout.LayoutParams(-1, dp(20)))
-                top.addView(bar, LinearLayout.LayoutParams(-1, dp(52)))
+            if (!page) bar.addView(act.iconButton(R.drawable.ic_cancel, act.getString(R.string.km_k_back), M.TEXT2) { close() }.apply { (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(8); cross = this })
+            if (!page) {
+                // the handle and the title drag the sheet down
+                val top = SheetTop(act) { dy, end -> drag(dy, end) }.apply { orientation = LinearLayout.VERTICAL }
+                top.addView(grip, LinearLayout.LayoutParams(-1, dp(24)))
+                top.addView(bar, LinearLayout.LayoutParams(-1, dp(60)))
+                list.onPullDown = { dy, end -> drag(dy, end) }
                 panel.addView(top, LinearLayout.LayoutParams(-1, -2))
                 // the keyboard takes its room from the bottom: the search field and its matches stay above it; where
                 // that leaves little room (a phone held sideways) the title goes while the keyboard is up
                 root.setOnApplyWindowInsetsListener { v, ins ->
                     if (android.os.Build.VERSION.SDK_INT >= 30) {
                         val ime = ins.getInsets(android.view.WindowInsets.Type.ime()).bottom
-                        val bars = ins.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
-                        val pad = (ime - bars).coerceAtLeast(0)
+                        // the panel's own room for the navigation bar is of no use over the keyboard
+                        val pad = (ime - act.sysBars.bottom).coerceAtLeast(0)
                         v.setPadding(0, 0, 0, pad)
                         top.visibility = if (pad > 0 && screenH() - pad < dp(320)) View.GONE else View.VISIBLE
                     }
                     ins
                 }
-            } else panel.addView(bar, LinearLayout.LayoutParams(-1, dp(60)))
+            } else panel.addView(bar, LinearLayout.LayoutParams(-1, dp(64)))
+            panel.addView(quick, LinearLayout.LayoutParams(-1, -2))
         } else panel.addView(head, LinearLayout.LayoutParams(-1, dp(64)))
         topView?.let { panel.addView(it, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(20), dp(14), dp(20), dp(2)) }) }
         val tv = tp(14f, LABEL); val tvF = tp(14f, T.onPill(0xFF000000.toInt()))
@@ -245,15 +262,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
                 }
             }
         }
-        list.onClick = { i ->
-            val it = items[i]
-            if (it.enabled && !it.info) {
-                if (it.checked != null) Haptics.toggle(list, it.checked != true) else Haptics.tap(list)
-                if (!it.keepOpen) close()
-                it.action?.invoke()
-                act.refreshPanels()
-            }
-        }
+        list.onClick = { i -> pick(items[i]) }
+        if (mobile) rows.install()
         panel.addView(content ?: list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (mobile) { root.addView(panel); relayout() }
         else {
@@ -267,6 +277,14 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             ?: list.post { list.setFocus(first) }
     }
 
+    private fun pick(it: MenuItem) {
+        if (!it.enabled || it.info) return
+        if (it.checked != null) Haptics.toggle(list, it.checked != true) else Haptics.tap(list)
+        if (!it.keepOpen) close()
+        it.action?.invoke()
+        act.refreshPanels()
+    }
+
     val focusedIndex get() = list.focus
     /** the list itself, for panels with their own keys and drawing (reorder lists) */
     internal val pane: ListPane get() = list
@@ -278,7 +296,9 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
     /** Rebuilds the rows from [builder] (values changed), keeping the focus. */
     fun rebuild() {
         val b = builder ?: return
-        items = b()
+        val all = b()
+        items = if (mobile) all.filterNot { it.quick } else all
+        if (mobile) { quick.set(all.filter { it.quick }); rows.mark() }
         list.count = items.size
         list.relayoutRows()
         if (mobile) relayout()
@@ -305,9 +325,9 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
 
     /** height of the rows of the sheet (and its header), for sheets as high as their content */
     private fun contentH(): Int {
-        var h = dp(60) + list.padV + list.padBottom
+        var h = headH + list.padV + list.padBottom + quick.heightIn(mobileW())
         for (i in items.indices) h += list.heightOf?.invoke(i) ?: list.rowH
-        return h + (topView?.let { dp(80) } ?: 0)
+        return h + (topView?.let { dp(16) + maxOf(dp(64), it.minimumHeight) } ?: 0)
     }
 
     /** Lays the sheet out for the way the device is held (also after a rotation). */
@@ -317,6 +337,16 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
         val rlp = root.layoutParams as? FrameLayout.LayoutParams
         val dv = dockView()
         val host = root.parent as? View
+        val bars = act.sysBars
+        fun back(vararg radii: Float) {
+            panel.background = android.graphics.drawable.GradientDrawable().apply { setColor(if (page && dv == null) M.BG else BODY); cornerRadii = radii }
+            panel.clipToOutline = true
+        }
+        fun all(r: Float) = back(r, r, r, r, r, r, r, r)
+        list.fadeInto = if (page && dv == null) M.BG else BODY
+        grip.visibility = if (sheetBottom) View.VISIBLE else View.GONE
+        cross?.visibility = if (sheetBottom) View.GONE else View.VISIBLE
+        lp.topMargin = 0; lp.bottomMargin = 0; lp.marginStart = 0; lp.marginEnd = 0
         if (dv != null && host != null && rlp != null) {
             dv.getLocationInWindow(loc); host.getLocationInWindow(loc2)
             // measured on the screen, where the pane already is on its side
@@ -326,8 +356,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             rlp.leftMargin = loc[0] - loc2[0] - host.paddingLeft; rlp.topMargin = loc[1] - loc2[1] - host.paddingTop
             root.layoutParams = rlp
             lp.width = -1; lp.height = -1; lp.gravity = Gravity.TOP
-            panel.background = android.graphics.drawable.GradientDrawable().apply { setColor(BODY); cornerRadius = dpf(16f) }
-            panel.clipToOutline = true
+            panel.setPadding(0, 0, 0, 0)
+            all(dpf(28f))
             panel.layoutParams = lp
             list.relayoutRows()
             return
@@ -335,52 +365,67 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             rlp.width = -1; rlp.height = -1; rlp.leftMargin = 0; rlp.topMargin = 0
             root.layoutParams = rlp
         }
-        if (content != null) {
-            panel.translationY = 0f
-            grip.visibility = if (sheetBottom) View.VISIBLE else View.GONE
-            val r = dpf(16f)
-            if (sheetBottom) {
-                // most of the height, the screen still showing above it
-                lp.width = -1; lp.height = -1; lp.topMargin = (screenH() * 0.08f).toInt(); lp.gravity = Gravity.BOTTOM
-                panel.background = android.graphics.drawable.GradientDrawable().apply { setColor(BODY); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
-            } else {
-                // from the left (the side of the groups pane of a tablet held sideways), rounded on its open side
-                lp.width = minOf(dp(400), (screenW() * 0.85f).toInt()); lp.height = -1; lp.topMargin = 0; lp.gravity = Gravity.START
-                val rtl = act.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-                panel.background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(BODY); cornerRadii = if (rtl) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r) else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
-                }
-            }
-            panel.clipToOutline = true
-        } else if (dialog) {
+        val r = dpf(28f)
+        val rtl = act.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        when {
             // tablets: as high as its rows, at most 85 % of the screen, in the middle
-            lp.width = mobileW(); lp.height = contentH().coerceAtMost((screenH() * 0.85f).toInt()); lp.gravity = Gravity.CENTER
-            panel.background = android.graphics.drawable.GradientDrawable().apply { setColor(BODY); cornerRadius = dpf(16f) }
-            panel.clipToOutline = true
-        } else if (sheetBottom && page) {
-            lp.width = -1; lp.height = -1; lp.gravity = Gravity.BOTTOM
-            panel.setBackgroundColor(BODY); panel.clipToOutline = false
-        } else if (sheetBottom) {
-            // as high as its rows, at most 88 % of the screen
-            lp.width = -1; lp.height = contentH().coerceAtMost((screenH() * 0.88f).toInt()); lp.gravity = Gravity.BOTTOM
-            panel.background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(BODY); val r = dpf(16f); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+            dialog -> {
+                lp.width = mobileW(); lp.height = contentH().coerceAtMost((screenH() * 0.85f).toInt()); lp.gravity = Gravity.CENTER
+                panel.setPadding(0, 0, 0, 0); all(r)
             }
-            panel.clipToOutline = true
-        } else {
-            lp.width = mobileW(); lp.height = -1; lp.gravity = Gravity.END
-            panel.setBackgroundColor(BODY); panel.clipToOutline = false
+            page && sheetBottom || page && act.isPhone -> {
+                lp.width = -1; lp.height = -1; lp.gravity = Gravity.BOTTOM
+                panel.setPadding(bars.left, bars.top, bars.right, bars.bottom); all(0f)
+            }
+            // as high as its rows, at most 88 % of the screen; a list of its own takes most of it
+            sheetBottom -> {
+                panel.setPadding(0, 0, 0, bars.bottom)
+                lp.width = -1; lp.gravity = Gravity.BOTTOM
+                val most = minOf((screenH() * 0.9f).toInt(), screenH() - bars.top - dp(24))
+                lp.height = if (content != null) most else (contentH() + bars.bottom).coerceAtMost(most)
+                panel.translationY = 0f
+                back(r, r, r, r, 0f, 0f, 0f, 0f)
+            }
+            // a list of its own from the side of the groups pane, the menus from the other, both clear of the edges
+            else -> {
+                lp.width = if (content != null) minOf(dp(400), (screenW() * 0.85f).toInt()) else mobileW()
+                lp.height = -1; lp.gravity = if (content != null) Gravity.START else Gravity.END
+                lp.topMargin = bars.top + dp(8); lp.bottomMargin = bars.bottom + dp(8)
+                val start = if (rtl) bars.right else bars.left; val end = if (rtl) bars.left else bars.right
+                if (content != null) lp.marginStart = start + dp(8) else lp.marginEnd = end + dp(8)
+                panel.setPadding(0, 0, 0, 0); all(r)
+            }
         }
         panel.layoutParams = lp
         list.relayoutRows()
+    }
+
+    /** touch interface: the panel comes in from where it is attached; [done] once it has gone when [out] */
+    internal fun slide(out: Boolean, done: () -> Unit = {}) {
+        leaving = out
+        val far = when { dialog || docked -> 0f; sheetBottom && !page -> panel.height.takeIf { it > 0 }?.toFloat() ?: dpf(400f); else -> dpf(56f) }
+        val up = sheetBottom && !page
+        val side = if ((content != null) == (act.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)) far else -far
+        val a = if (up) 1f else 0f
+        fun away() { panel.alpha = a; if (up) panel.translationY = far else if (page || !dialog) panel.translationX = side; if (dialog) { panel.scaleX = 0.94f; panel.scaleY = 0.94f } }
+        if (out) {
+            root.background?.let { b -> android.animation.ObjectAnimator.ofInt(b, "alpha", 0).setDuration(Motion.SHORT).start() }
+            // dragged most of the way already: it only goes on from there
+            panel.animate().alpha(a).translationY(if (up) far else 0f).translationX(if (up || dialog) 0f else side).scaleX(if (dialog) 0.94f else 1f).scaleY(if (dialog) 0.94f else 1f)
+                .setInterpolator(Motion.exit).setDuration(Motion.SHORT).withEndAction(done).start()
+        } else {
+            away()
+            root.background?.let { b -> b.alpha = 0; android.animation.ObjectAnimator.ofInt(b, "alpha", 255).setDuration(Motion.MEDIUM).start() }
+            panel.animate().alpha(1f).translationY(0f).translationX(0f).scaleX(1f).scaleY(1f).setInterpolator(Motion.enter).setDuration(Motion.MEDIUM).withEndAction(done).start()
+        }
     }
 
     fun show() {
         act.showPanel(this)
         // the scrim goes under the first panel that covers the screen (a docked page does not)
         root.background = if (!docked && act.panelsDockedOnly(this)) Scrim(act) else null
-        if (mobile) relayout()
-        if (content != null) root.requestApplyInsets()
+        if (mobile) { relayout(); slide(false) }
+        if (mobile && !page) root.requestApplyInsets()
         if (topView != null) {
             topView.requestFocus()
             // the keyboard is for text fields only: over the wheel picker it would swallow the D-pad and Back
@@ -412,8 +457,8 @@ class SidePanel(private val act: MainActivity, title: String, private var items:
             return
         }
         dragFar = false
-        if (dy > panel.height * 0.25f || end > dp(1000) && dy > dp(8)) panel.animate().translationY(panel.height.toFloat()).setDuration(160).withEndAction { close() }.start()
-        else panel.animate().translationY(0f).setDuration(160).start()
+        if (dy > panel.height * 0.25f || end > dp(1000) && dy > dp(8)) close()
+        else panel.animate().translationY(0f).setInterpolator(Motion.enter).setDuration(Motion.MEDIUM).start()
     }
 }
 
@@ -491,7 +536,9 @@ private class Scrim(private val act: MainActivity) : android.graphics.drawable.D
         path.addRoundRect(android.graphics.RectF(hole), r, r, android.graphics.Path.Direction.CW)
         c.drawPath(path, p)
     }
-    override fun setAlpha(a: Int) {}
+    private var level = 255
+    override fun setAlpha(a: Int) { level = a; p.alpha = 0x99 * a / 255; invalidateSelf() }
+    override fun getAlpha() = level
     override fun setColorFilter(f: android.graphics.ColorFilter?) {}
     @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }

@@ -1460,4 +1460,8 @@
     <string name="m_episodes">Epizódok</string>
     <string name="m_categories">Kategóriák</string>
     <string name="m_find_category">Kategória keresése</string>
+    <string name="m_colors">Színek</string>
+    <string name="m_colors_device">Az eszköz színei a háttérképe alapján</string>
+    <string name="m_colors_accent">A kiemelési szín árnyalatai</string>
+    <string name="m_colors_theme">Az alkalmazásban kiválasztott háttér- és kiemelési szín</string>
 </resources>

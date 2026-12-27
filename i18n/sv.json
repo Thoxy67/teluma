@@ -1488,6 +1488,10 @@
     "m_next": "Härnäst",
     "m_episodes": "Avsnitt",
     "m_categories": "Kategorier",
-    "m_find_category": "Hitta en kategori"
+    "m_find_category": "Hitta en kategori",
+    "m_colors": "Färger",
+    "m_colors_device": "Enhetens färger, från dess bakgrundsbild",
+    "m_colors_accent": "Nyanser av accentfärgen",
+    "m_colors_theme": "Bakgrunds- och accentfärgen som valts i appen"
   }
 }

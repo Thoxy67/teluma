@@ -7,7 +7,6 @@ import android.view.Gravity
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
@@ -39,37 +38,39 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
     private var gen = 0
     /** the search running on App.io: cancelled by the next one and when the screen goes, so its scan of the guide stops */
     private var signal: android.os.CancellationSignal? = null
+    private val clear = act.iconButton(R.drawable.ic_cancel, act.getString(R.string.wz_clear), M.TEXT2) { reselected() }.apply { visibility = android.view.View.GONE }
     private val run = Runnable { search(input.text.toString().trim()) }
 
     init {
         val field = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(M.RAISED); cornerRadius = dpf(24f) }
+            background = GradientDrawable().apply { setColor(M.RAISED); cornerRadius = dpf(28f) }
             setPaddingRelative(dp(16), 0, dp(4), 0)
+            addView(android.widget.ImageView(act).apply { setImageDrawable(act.getDrawable(R.drawable.ic_search)?.mutate()?.apply { setTint(M.TEXT2) }) }, LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(12) })
         }
         input.apply {
-            hint = act.getString(R.string.search_hint); setSingleLine(); style(16f, M.TEXT); setHintTextColor(M.TEXT3)
+            hint = act.getString(R.string.search_hint); setSingleLine(); style(16f, M.TEXT); setHintTextColor(M.TEXT2)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             background = null; setPadding(0, dp(12), 0, dp(12))
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) { App.main.removeCallbacks(run); App.main.postDelayed(run, 350) }
+                override fun afterTextChanged(s: Editable?) { clear.visible(!s.isNullOrEmpty()); App.main.removeCallbacks(run); App.main.postDelayed(run, 350) }
             })
             setOnEditorActionListener { _, _, _ -> hideKeyboard(); true }
         }
         field.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        field.addView(clear)
         field.addView(act.iconButton(R.drawable.ic_mic, act.getString(R.string.v_search_speak)) {
             if (!act.voiceSearch(act.getString(R.string.v_search_speak)) { said -> input.setText(said); input.setSelection(said.length) }) act.toast(act.getString(R.string.v_no_results))
         })
-        root.addView(field, LinearLayout.LayoutParams(-1, dp(M.TOUCH + 4)).apply { setMargins(dp(12), 0, dp(12), dp(6)) })
+        root.addView(field, LinearLayout.LayoutParams(-1, dp(56)).apply { setMargins(dp(12), 0, dp(12), dp(6)) })
         addChips(chips, 2)
         chips.set(listOf(R.string.all, R.string.v_channels, R.string.v_programs, R.string.v_movies, R.string.v_series).map { Chips.Chip(act.getString(it)) }, kind)
         chips.onPick = { i -> kind = i; show() }
-        val body = FrameLayout(act)
-        body.addView(results, FrameLayout.LayoutParams(-1, -1))
-        body.addView(empty, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
-        root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+        body(results)
+        // the field between the bar and the chips has the page's colour: they do not lift one without the other
+        results.onScrolled = null
         results.onRow = { r -> hideKeyboard(); (r.tag as? Hit)?.go?.invoke() }
         empty.text = act.getString(R.string.search_hint)
         empty.visible(true)

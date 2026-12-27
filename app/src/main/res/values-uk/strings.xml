@@ -1466,4 +1466,8 @@
     <string name="m_episodes">Серії</string>
     <string name="m_categories">Категорії</string>
     <string name="m_find_category">Знайти категорію</string>
+    <string name="m_colors">Кольори</string>
+    <string name="m_colors_device">Кольори цього пристрою, за його шпалерами</string>
+    <string name="m_colors_accent">Відтінки акцентного кольору</string>
+    <string name="m_colors_theme">Колір фону й акцентний колір, вибрані в застосунку</string>
 </resources>

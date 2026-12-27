@@ -48,7 +48,8 @@ class SettingsMenu(private val act: MainActivity) {
         val m = SettingsMenu(act)
         // touch interface: the settings are a section of their own
         if (act.isTv) { m.nextFocus = 3; m.open() } else act.openSection(Section.SETTINGS)
-        m.nextFocus = 6; m.appearance()
+        // the row of the theme colours, one lower on touch screens (Colours before it)
+        m.nextFocus = if (act.isTv) 6 else 7; m.appearance()
         m.nextFocus = row; m.themeColors()
     }
 
@@ -747,19 +748,32 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun appearance() = panel(s(R.string.st_appearance)) {
         val sizes = arr(R.array.text_sizes)
-        listOf(
+        listOfNotNull(
             page(R.string.tv_guide) { appearanceGuide() },
             page(R.string.player) { appearancePlayer() },
             page(R.string.groups) { appearanceGroups() },
             page(R.string.t_logos) { appearanceLogos() },
             choice(R.string.t_language, listOf("") + Lang.ALL.map { it.first }, Lang.current(act), { lang(it) }) { applyLanguage(it) },
             choice(R.string.t_text_size, sizes.indices.toList(), p.textSize, { sizes[it] }) { p.textSize = it; act.restartUi(update = false) },
+            if (act.isTv) null else touchColors(),
             page(R.string.t_theme_colors, arr(R.array.theme_colors).let { it[p.bgColor.coerceIn(0, it.size - 1)] + "  •  " + it[p.accent.coerceIn(0, it.size - 1)] }) { themeColors() },
             // see-through backgrounds over the video: player lists, info panel, menus, cards, the guide over the video (T.ui)
             num(R.string.t_ui_alpha, "ui_alpha", 50, (0..10).map { it * 10 }),
             choice(R.string.layout, listOf(0, 1, 2), p.layout, { arr(R.array.layouts)[it] }) { p.layout = it; act.restartUi(update = false) },
         )
     }
+
+    /** Phones and tablets: Material You (the device's own colours, before Android 12 shades of the highlight colour) or the theme colours. */
+    private fun touchColors(): MenuItem = MenuItem(s(R.string.m_colors), if (p.touchColors == 0) "Material You" else s(R.string.t_theme_colors), keepOpen = true) {
+        fun pick(v: Int) { if (p.touchColors != v) { p.touchColors = v; act.restartUi(update = false); act.openSection(Section.SETTINGS); SettingsMenu(act).run { nextFocus = 6; appearance() } } }
+        SidePanel(act, s(R.string.m_colors), listOf(
+            MenuItem("Material You", s(if (Build.VERSION.SDK_INT >= 31) R.string.m_colors_device else R.string.m_colors_accent), checked = p.touchColors == 0) { pick(0) },
+            MenuItem(s(R.string.t_theme_colors), s(R.string.m_colors_theme), checked = p.touchColors == 1) { pick(1) },
+        )).show()
+    }
+
+    /** a theme colour picked on a phone or a tablet is wanted on screen: no longer the device's own colours */
+    private fun ownColors(seed: Boolean = false) { if (!act.isTv && !(seed && Build.VERSION.SDK_INT < 31)) p.touchColors = 1 }
 
     /** each language in its own name, as the reference lists them */
     private fun lang(code: String) = if (code.isEmpty()) s(R.string.t_system) else Lang.name(code) ?: code
@@ -774,15 +788,15 @@ class SettingsMenu(private val act: MainActivity) {
     private fun themeColors() = panel(s(R.string.t_theme_colors)) {
         val names = arr(R.array.theme_colors)
         listOf(
-            choice(R.string.t_bg_color, names.indices.toList(), p.bgColor, { names[it] }, swatch = { com.thoxy.teluma.util.T.swatch(it) }) { p.bgColor = it; themeChanged(0) },
-            choice(R.string.t_highlight_color, com.thoxy.teluma.util.T.HIGHLIGHTS, p.accent, { names[it] }, swatch = { com.thoxy.teluma.util.T.swatch(it) }) { p.accent = it; themeChanged(1) },
+            choice(R.string.t_bg_color, names.indices.toList(), p.bgColor, { names[it] }, swatch = { com.thoxy.teluma.util.T.swatch(it) }) { p.bgColor = it; ownColors(); themeChanged(0) },
+            choice(R.string.t_highlight_color, com.thoxy.teluma.util.T.HIGHLIGHTS, p.accent, { names[it] }, swatch = { com.thoxy.teluma.util.T.swatch(it) }) { p.accent = it; ownColors(seed = true); themeChanged(1) },
             // the focus pill everywhere and what is written on it (T.pill / T.onPill; deduced from the reference's resources)
             // the value names the colour itself ("Blue") when the highlight colour is chosen, as on the reference
             MenuItem(s(R.string.t_selected_text_color), if (p.i("sel_color", 0) == 0) s(R.string.t_white) else names[p.accent.coerceIn(0, names.size - 1)], keepOpen = true) {
                 val cur = p.i("sel_color", 0)
                 SidePanel(act, s(R.string.t_selected_text_color), listOf(
-                    MenuItem(s(R.string.t_white), checked = cur == 0) { p.setI("sel_color", 0); if (cur != 0) themeChanged(2) },
-                    MenuItem(s(R.string.t_highlight_color), names[p.accent.coerceIn(0, names.size - 1)], checked = cur == 1) { p.setI("sel_color", 1); if (cur != 1) themeChanged(2) },
+                    MenuItem(s(R.string.t_white), checked = cur == 0) { p.setI("sel_color", 0); ownColors(); if (cur != 0) themeChanged(2) },
+                    MenuItem(s(R.string.t_highlight_color), names[p.accent.coerceIn(0, names.size - 1)], checked = cur == 1) { p.setI("sel_color", 1); ownColors(); if (cur != 1) themeChanged(2) },
                 )).show()
             },
         )

@@ -1466,4 +1466,8 @@
     <string name="m_episodes">Odcinki</string>
     <string name="m_categories">Kategorie</string>
     <string name="m_find_category">Znajdź kategorię</string>
+    <string name="m_colors">Kolory</string>
+    <string name="m_colors_device">Kolory tego urządzenia, na podstawie jego tapety</string>
+    <string name="m_colors_accent">Odcienie koloru akcentu</string>
+    <string name="m_colors_theme">Kolor tła i kolor akcentu wybrane w aplikacji</string>
 </resources>

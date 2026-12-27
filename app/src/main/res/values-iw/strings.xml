@@ -1466,4 +1466,8 @@
     <string name="m_episodes">פרקים</string>
     <string name="m_categories">קטגוריות</string>
     <string name="m_find_category">חיפוש קטגוריה</string>
+    <string name="m_colors">צבעים</string>
+    <string name="m_colors_device">הצבעים של המכשיר הזה, לפי הטפט שלו</string>
+    <string name="m_colors_accent">גוונים של צבע ההדגשה</string>
+    <string name="m_colors_theme">צבע הרקע וצבע ההדגשה שנבחרו באפליקציה</string>
 </resources>

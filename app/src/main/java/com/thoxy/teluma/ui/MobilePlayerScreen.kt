@@ -32,6 +32,7 @@ import com.thoxy.teluma.util.T
 import com.thoxy.teluma.util.Time
 import com.thoxy.teluma.util.dp
 import com.thoxy.teluma.util.dpf
+import com.thoxy.teluma.util.drawIcon
 import com.thoxy.teluma.util.fill
 import com.thoxy.teluma.util.textAt
 import com.thoxy.teluma.util.tp
@@ -104,12 +105,17 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private val ctrl = FrameLayout(act)
     private val title = act.text(null, 16f, M.TEXT, bold = true)
     private val subtitle = act.text(null, 13f, M.TEXT2)
-    private val playBtn = roundButton(R.drawable.ic_pause, 64, R.string.ctl_pause) { togglePause() }
-    private val prevBtn = roundButton(R.drawable.ic_replay10, 52, R.string.km_a_prev_ch) { prev() }
-    private val nextBtn = roundButton(R.drawable.ic_forward10, 52, R.string.km_a_next_ch) { next() }
+    private val playBtn = roundButton(R.drawable.ic_pause, 76, R.string.ctl_pause) { togglePause() }
+    private val prevBtn = roundButton(R.drawable.ic_replay10, 56, R.string.km_a_prev_ch) { prev() }
+    private val nextBtn = roundButton(R.drawable.ic_forward10, 56, R.string.km_a_next_ch) { next() }
     private val seek = SeekBar(act).apply {
-        progressTintList = ColorStateList.valueOf(T.ACCENT); thumbTintList = ColorStateList.valueOf(M.TEXT)
-        progressBackgroundTintList = ColorStateList.valueOf(0x66FFFFFF)
+        // a thick bar and an upright handle (Material 3)
+        progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(M.round(0x59FFFFFF, 4f),
+            android.graphics.drawable.ClipDrawable(M.round(T.ACCENT, 4f), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).apply {
+            setId(0, android.R.id.background); setId(1, android.R.id.progress)
+            for (i in 0..1) { setLayerHeight(i, dp(8)); setLayerGravity(i, Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL) }
+        }
+        thumb = M.round(T.ACCENT, 3f).apply { setSize(dp(5), dp(26)) }
         max = 1000; minimumHeight = dp(M.TOUCH)
         // no gap in the track where the (hidden on live) thumb is
         splitTrack = false
@@ -127,7 +133,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     // under the video (held upright)
     private val below = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
     private val infoName = act.text(null, 12.5f, T.ACCENT_LIGHT)
-    private val infoTitle = act.text(null, 18f, M.TEXT, bold = true, lines = 2)
+    private val infoTitle = act.text(null, 20f, M.TEXT, lines = 2).apply { typeface = M.medium }
     private val infoTime = act.text(null, 12.5f, M.TEXT2)
     private val infoBar = ProgressLine(act)
     private val timeRow = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -141,7 +147,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private val aboutScroll = android.widget.ScrollView(act).apply { addView(about) }
     private var episodes: List<Playing> = emptyList()
     /** the channel list at the right of the full-screen video */
-    private val side = FrameLayout(act).apply { visibility = View.GONE; background = M.round(T.ui(0xE6131619.toInt()), 0f) }
+    private val side = FrameLayout(act).apply { visibility = View.GONE; background = M.round(T.ui((M.BG and 0xFFFFFF) or 0xE6000000.toInt()), 0f) }
     private var listHome: ViewGroupRef = ViewGroupRef.BELOW
 
     private val playing get() = act.playing
@@ -168,12 +174,16 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             root.postDelayed(this, 500)
         }
     }
+    /** the brightness or the volume while a finger sets it, on the side the finger is not */
+    private val level = LevelBar(act)
+    /** where a double tap has gone forward or back */
+    private val wave = TapWave(act)
     private val epgListener: () -> Unit = { bindInfo(); chList.invalidate() }
 
     private enum class ViewGroupRef { BELOW, SIDE }
 
     init {
-        root.background = HoleBackground(M.BG) { r -> if (!full) hole.rectIn(root, r) }
+        root.background = holeBack()
         root.addView(column, FrameLayout.LayoutParams(-1, -1))
         root.addView(side, FrameLayout.LayoutParams(dp(360), -1, Gravity.END))
         hole.setBackgroundColor(0)
@@ -181,7 +191,9 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         hole.addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         // under the play button, which shows with it
         hole.addView(errorText, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(24), dp(116), dp(24), 0) })
+        hole.addView(wave, FrameLayout.LayoutParams(-1, -1))
         hole.addView(ctrl, FrameLayout.LayoutParams(-1, -1))
+        hole.addView(level, FrameLayout.LayoutParams(dp(56), -1, Gravity.CENTER))
         hole.addView(bubble, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         hole.addView(skip, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { marginEnd = dp(16); bottomMargin = dp(16) })
         spinner.visibility = View.GONE
@@ -189,7 +201,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         hole.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { if (act.top === this) act.placeVideo() } }
 
         // a tap reaches the video through its gestures; this is the one of a screen reader
-        hole.setOnClickListener { showControls(!ctrl.isShown) }
+        hole.setOnClickListener { showControls(!ctrlOn) }
         buildControls()
         buildBelow()
         setupList()
@@ -199,18 +211,23 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         layout()
     }
 
+    /** beside the list (a tablet held sideways) the video has round corners, as the cards around it */
+    private fun holeBack() = HoleBackground(M.BG, if (split) dpf(20f) else 0f) { r -> if (!full) hole.rectIn(root, r) }
+
     private fun roundButton(icon: Int, size: Int, desc: Int, click: () -> Unit) = ImageView(act).apply {
         setImageDrawable(act.getDrawable(icon)?.mutate()?.apply { setTint(M.TEXT) })
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = act.getString(desc)
         background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66000000) }, null)
         isClickable = true
-        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)).apply { setMargins(dp(14), 0, dp(14), 0) }
+        layoutParams = LinearLayout.LayoutParams(dp(size), dp(size)).apply { setMargins(dp(12), 0, dp(12), 0) }
         setOnClickListener { Haptics.tap(this); click(); restartHide() }
     }
 
     private fun buildControls() {
         ctrl.visibility = View.GONE
+        // the one button that matters most: larger, filled
+        playBtn.background = M.ripple(M.round(M.TINT, 28f), 28f)
         ctrl.background = object : android.graphics.drawable.Drawable() {
             private val p = Paint()
             private var shadeH = -1
@@ -340,7 +357,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                 if (pane != null) column.addView(pane, LinearLayout.LayoutParams(-1, 0, 1f))
             }
             listHome = ViewGroupRef.BELOW
-            root.background = HoleBackground(M.BG) { r -> if (!full) hole.rectIn(root, r) }
+            root.background = holeBack()
             fullBtn.setImageDrawable(act.getDrawable(R.drawable.ic_fullscreen)?.mutate()?.apply { setTint(M.TEXT) })
             fullBtn.contentDescription = act.getString(R.string.mv_fullscreen)
         }
@@ -387,30 +404,32 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     // ---- the channel list (held upright: under the video; sideways: at the right)
 
     private fun setupList() {
-        val tNum = tp(13f, M.TEXT3); val tName = tp(15.5f, M.TEXT, true); val tNameA = tp(15.5f, T.ACCENT_LIGHT, true)
-        val tProg = tp(13f, M.TEXT2)
+        val tNum = tp(13f, M.TEXT3); val tName = tp(15.5f, M.TEXT).apply { typeface = M.medium }; val tNameA = tp(15.5f, M.ON_TINT).apply { typeface = M.medium }
+        val on2 = com.thoxy.teluma.util.Scheme.blend(M.TINT, M.ON_TINT, 0.85f); val tProg = tp(13f, M.TEXT2); val tProgA = tp(13f, on2)
+        val plays = act.getDrawable(R.drawable.ic_play_arrow)?.mutate()
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val logoBg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
-        chList.rowH = dp(64)
-        chList.radius = dpf(12f)
-        chList.checkedPillColor = M.RAISED
+        chList.rowH = dp(74); chList.gap = 0; chList.padH = dp(12); chList.padBottom = dp(16); chList.radius = dpf(16f)
+        chList.segments = true; chList.inCard = { true }; chList.cardColor = M.SURFACE
+        chList.checkedPillColor = M.TINT
         chList.stateOf = { i -> channels.getOrNull(i)?.let { channelState(act, it) } }
         chList.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val ch = channels[i]
-            var x = r.left + dpf(8f)
-            if (App.prefs.showNumbers) { c.textAt(ch.num.toString(), x, r.centerY(), tNum, dpf(34f)); x += dpf(36f) }
+            val on = i == chList.checked
+            var x = r.left + dpf(12f)
+            if (App.prefs.showNumbers) { c.textAt(ch.num.toString(), x, r.centerY(), if (on) tProgA else tNum, dpf(34f)); x += dpf(36f) }
             val lh = r.height() - dpf(18f); val lw = lh * 1.45f
             c.channelLogo(ch.logo, x, r.centerY() - lh / 2, lw, lh, chList, logoBg, bmp, dst, rr)
             x += lw + dpf(12f)
             val w = r.right - x - dpf(12f)
             val now = Time.now()
             val p = Epg.now(ch, now)
-            c.textAt(ch.name, x, r.top + r.height() * 0.3f, if (i == chList.checked) tNameA else tName, w)
-            c.textAt(p?.title ?: "", x, r.top + r.height() * 0.6f, tProg, w)
+            val nx = if (on) { c.drawIcon(plays, x - dpf(4f), r.top + r.height() * 0.3f - dpf(10f), dpf(20f), M.ON_TINT); dpf(18f) } else 0f
+            c.textAt(ch.name, x + nx, r.top + r.height() * 0.3f, if (on) tNameA else tName, w - nx)
+            c.textAt(p?.title ?: "", x, r.top + r.height() * 0.58f, if (on) tProgA else tProg, w)
             if (p != null) {
-                val by = r.top + r.height() * 0.84f
-                c.drawRoundRect(x, by - dpf(1.5f), x + w, by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barBg)
-                c.drawRoundRect(x, by - dpf(1.5f), x + w * p.progress(now), by + dpf(1.5f), dpf(1.5f), dpf(1.5f), barFg)
+                val by = r.top + r.height() * 0.82f
+                c.progressBar(x, x + w, by, p.progress(now), barBg, barFg)
             }
         }
         chList.onClick = { i -> channels.getOrNull(i)?.let { c -> act.playChannel(c, playing?.group); if (full) hideSideList() } }
@@ -482,7 +501,6 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         epList.rows = episodes.map { e -> MobileRows.Row(e.title, e.vod?.let { v -> act.getString(R.string.season_episode, v.season, v.episode) } ?: e.subtitle, e.img, wideImg = true, tag = e) }
         val i = episodes.indexOfFirst { it.resumeKey == k }
         epList.checked = i
-        epList.checkedPillColor = M.RAISED
         if (i >= 0) epList.post { epList.setFocus(i, center = true) }
         aboutPoster.url = p?.img
         aboutPoster.visible(p?.img != null)
@@ -517,7 +535,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val e = act.engine
         if (late != act.shifted) { late = act.shifted; bindActions() }
         val paused = e?.isPlaying == false
-        playBtn.setImageDrawable(act.getDrawable(if (paused) R.drawable.ic_play else R.drawable.ic_pause)?.mutate()?.apply { setTint(M.TEXT) })
+        playBtn.setImageDrawable(act.getDrawable(if (paused) R.drawable.ic_play else R.drawable.ic_pause)?.mutate()?.apply { setTint(M.ON_TINT) })
         playBtn.contentDescription = act.getString(if (paused) R.string.ctl_play else R.string.ctl_pause)
         val live = playing?.channel != null && isLive
         prevBtn.setImageDrawable(act.getDrawable(if (live) R.drawable.ic_prev else R.drawable.ic_replay10)?.mutate()?.apply { setTint(M.TEXT) })
@@ -586,8 +604,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
 
     // ---- controls and gestures
 
+    private var ctrlOn = false
     private fun showControls(on: Boolean) {
-        ctrl.visible(on)
+        if (on != ctrlOn) {
+            ctrlOn = on
+            ctrl.animate().cancel()
+            if (on) { ctrl.alpha = if (ctrl.isShown) ctrl.alpha else 0f; ctrl.visible(true); ctrl.animate().alpha(1f).setDuration(Motion.SHORT).withEndAction(null).start() }
+            else ctrl.animate().alpha(0f).setDuration(Motion.SHORT).withEndAction { if (!ctrlOn) ctrl.visible(false) }.start()
+        }
         if (on) { update(); restartHide() } else root.removeCallbacks(hideRun)
         updateSkip()
     }
@@ -650,14 +674,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         override fun onDown(e: MotionEvent): Boolean { dragKind = 0; return true }
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
             if (side.isShown) { hideSideList(); return true }
-            showControls(!ctrl.isShown); return true
+            showControls(!ctrlOn); return true
         }
         override fun onDoubleTap(e: MotionEvent): Boolean {
             Haptics.tap(hole)
             val third = hole.width / 3f
             when {
-                e.x < third -> prev()
-                e.x > hole.width - third -> next()
+                e.x < third -> { wave.show(e.x, e.y, false); prev() }
+                e.x > hole.width - third -> { wave.show(e.x, e.y, true); next() }
                 else -> togglePause()
             }
             return true
@@ -683,8 +707,10 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                     audio.setStreamVolume(AudioManager.STREAM_MUSIC, (v * max + 0.5f).toInt(), 0)
                 }
-                flash(if (dragKind == 1) R.drawable.ic_brightness else R.drawable.ic_volume,
-                    act.getString(if (dragKind == 1) R.string.m_brightness else R.string.m_volume) + "  " + (v * 100).toInt() + " %")
+                // the finger is on the screen's own side, left or right in every language
+                //noinspection RtlHardcoded
+                (level.layoutParams as FrameLayout.LayoutParams).let { lp -> val g = Gravity.CENTER_VERTICAL or if (dragKind == 1) Gravity.RIGHT else Gravity.LEFT; if (lp.gravity != g) { lp.gravity = g; lp.setMargins(dp(20), 0, dp(20), 0); level.layoutParams = lp } }
+                level.show(if (dragKind == 1) R.drawable.ic_brightness else R.drawable.ic_volume, act.getString(if (dragKind == 1) R.string.m_brightness else R.string.m_volume), v)
             }
             return true
         }
@@ -696,6 +722,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
 
     private fun touch(e: MotionEvent) {
         gestures.onTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) level.leave()
         if ((e.action == MotionEvent.ACTION_UP || e.action == MotionEvent.ACTION_CANCEL) && dragKind == 3) {
             // a slow drag sideways: zap when it went far enough
             dragKind = 0
@@ -724,14 +751,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val textT = e?.tracks(Engine.TRACK_TEXT).orEmpty()
         val labels = TrackLabels.of(act)
         val items = ArrayList<MenuItem>()
-        items += MenuItem(act.getString(R.string.km_a_audio_tracks), audioT.withIndex().firstOrNull { it.value.selected }?.let { labels.menuLabel(it.value, it.index) } ?: off, icon = R.drawable.ic_volume) { trackSheet(Engine.TRACK_AUDIO) }
-        items += MenuItem(act.getString(R.string.km_a_subtitles), textT.withIndex().firstOrNull { it.value.selected }?.let { labels.label(it.value, it.index) } ?: off, icon = R.drawable.ic_cc) { trackSheet(Engine.TRACK_TEXT) }
+        items += MenuItem(act.getString(R.string.km_a_audio_tracks), audioT.withIndex().firstOrNull { it.value.selected }?.let { labels.menuLabel(it.value, it.index) } ?: off, icon = R.drawable.ic_volume, quick = true) { trackSheet(Engine.TRACK_AUDIO) }
+        items += MenuItem(act.getString(R.string.km_a_subtitles), textT.withIndex().firstOrNull { it.value.selected }?.let { labels.label(it.value, it.index) } ?: off, icon = R.drawable.ic_cc, quick = true) { trackSheet(Engine.TRACK_TEXT) }
         items += MenuItem(act.getString(R.string.km_a_video_tracks), act.video.let { v -> if (v.videoW > 0) "${v.videoW} × ${v.videoH}" else null }, icon = R.drawable.ic_videocam) { trackSheet(Engine.TRACK_VIDEO) }
-        items += MenuItem(act.getString(R.string.km_a_display), act.resources.getStringArray(R.array.display_modes)[PlayerScreen.DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], icon = R.drawable.ic_aspect) { displaySheet() }
+        items += MenuItem(act.getString(R.string.km_a_display), act.resources.getStringArray(R.array.display_modes)[PlayerScreen.DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], icon = R.drawable.ic_aspect, quick = true) { displaySheet() }
         items += MenuItem(act.getString(R.string.km_a_audio_offset), act.getString(R.string.ms, audioDelay), icon = R.drawable.ic_offset) { delaySheet() }
         // (in a watch party everyone plays at the normal speed)
         if (speedable(p)) items += MenuItem(act.getString(R.string.m_speed), act.speedLabel(com.thoxy.teluma.player.Playback.speed), icon = R.drawable.ic_speed) { speedSheet() }
-        items += MenuItem(act.getString(R.string.km_a_sleep), sleepLabel(), icon = if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer) { sleepSheet() }
+        items += MenuItem(act.getString(R.string.km_a_sleep), sleepLabel(), icon = if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer, quick = true) { sleepSheet() }
         val c = p.channel
         if (isLive && act.shifted) items += MenuItem(act.getString(R.string.ctl_live), icon = R.drawable.ic_live) { act.toLive() }
         if (isLive && c != null) {
@@ -937,5 +964,68 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         private var sleepAt = 0L
         private var sleepMin = 0
         private val sleepRun = Runnable { sleepAt = 0; MainActivity.current?.let { it.stopPlayback(); it.finish() } }
+    }
+}
+
+/** A tall narrow bar with its pictogram (brightness, volume): how full it is, said in percent under it; gone soon after the finger. */
+@SuppressLint("ViewConstructor")
+private class LevelBar(private val act: MainActivity) : com.thoxy.teluma.util.DrawnView(act) {
+    private var value = 0f
+    private var icon = 0
+    private var image: android.graphics.drawable.Drawable? = null
+    private val back = fill(0xB3000000.toInt()); private val track = fill(0x40FFFFFF); private val bar = fill(T.ACCENT)
+    private val words = tp(13f, 0xFFFFFFFF.toInt()).apply { typeface = M.medium }
+    private val gone = Runnable { animate().alpha(0f).setDuration(Motion.SHORT).withEndAction { visibility = GONE }.start() }
+
+    init { visibility = GONE; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+
+    fun show(icon: Int, name: String, v: Float) {
+        if (icon != this.icon) { this.icon = icon; image = act.getDrawable(icon)?.mutate() }
+        contentDescription = name
+        value = v
+        removeCallbacks(gone); animate().cancel(); alpha = 1f; visibility = VISIBLE
+        invalidate()
+    }
+    fun leave() { if (visibility == VISIBLE) { removeCallbacks(gone); postDelayed(gone, 500) } }
+
+    override fun onDraw(c: Canvas) {
+        val w = width.toFloat()
+        val h = minOf(height * 0.8f, dpf(230f)); val t = (height - h) / 2f
+        c.drawRoundRect(0f, t, w, t + h, w / 2, w / 2, back)
+        c.drawIcon(image, w / 2 - dpf(11f), t + dpf(14f), dpf(22f), 0xFFFFFFFF.toInt())
+        val say = (value * 100 + 0.5f).toInt().toString()
+        c.textAt(say, w / 2 - words.measureText(say) / 2, t + h - dpf(22f), words, w)
+        val top = t + dpf(46f); val bottom = t + h - dpf(40f); val k = dpf(6f)
+        if (bottom <= top) return
+        c.drawRoundRect(w / 2 - k, top, w / 2 + k, bottom, k, k, track)
+        val y = bottom - (bottom - top) * value
+        if (value > 0f) c.drawRoundRect(w / 2 - k, minOf(y, bottom - 2 * k), w / 2 + k, bottom, k, k, bar)
+    }
+}
+
+/** A double tap on a side of the video: a light half-moon spreads from the finger over that side. */
+@SuppressLint("ViewConstructor")
+private class TapWave(ctx: android.content.Context) : View(ctx) {
+    private val p = fill(0); private val path = android.graphics.Path()
+    private var x0 = 0f; private var y0 = 0f; private var right = false; private var at = 1f
+    private var anim: android.animation.ValueAnimator? = null
+
+    fun show(x: Float, y: Float, right: Boolean) {
+        x0 = x; y0 = y; this.right = right
+        anim?.cancel()
+        if (!Motion.on) return
+        anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply { duration = 450; addUpdateListener { at = it.animatedValue as Float; invalidate() }; start() }
+    }
+
+    override fun onDraw(c: Canvas) {
+        if (at >= 1f) return
+        val w = width.toFloat(); val h = height.toFloat(); val r = h * 1.1f
+        // the side of the video, bounded by a wide arc
+        path.rewind(); path.addCircle(if (right) w * 0.66f + r else w * 0.34f - r, h / 2, r, android.graphics.Path.Direction.CW)
+        c.save(); c.clipPath(path)
+        p.color = ((0x40 * (1 - at)).toInt() shl 24) or 0xFFFFFF
+        c.drawCircle(x0, y0, w * 0.45f * (0.3f + 0.7f * at), p)
+        c.drawRect(0f, 0f, w, h, p.apply { color = ((0x20 * (1 - at)).toInt() shl 24) or 0xFFFFFF })
+        c.restore()
     }
 }

@@ -1463,4 +1463,8 @@
     <string name="m_episodes">Sērijas</string>
     <string name="m_categories">Kategorijas</string>
     <string name="m_find_category">Meklēt kategoriju</string>
+    <string name="m_colors">Krāsas</string>
+    <string name="m_colors_device">Šīs ierīces krāsas pēc tās fona attēla</string>
+    <string name="m_colors_accent">Akcenta krāsas toņi</string>
+    <string name="m_colors_theme">Lietotnē izvēlētā fona un akcenta krāsa</string>
 </resources>

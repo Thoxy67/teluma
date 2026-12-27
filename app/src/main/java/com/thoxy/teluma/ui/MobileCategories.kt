@@ -83,11 +83,12 @@ class CategoryList(private val act: MainActivity, private val src: CategorySourc
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) { query = s?.toString()?.trim()?.lowercase().orEmpty(); filter(); list.setFocus(0) }
         })
-        val tName = tp(15.5f, M.TEXT); val tSel = tp(15.5f, M.TEXT, true); val tCount = tp(13f, M.TEXT3)
+        val tName = tp(15.5f, M.TEXT); val tSel = tp(15.5f, M.ON_SEL).apply { typeface = M.medium }; val tCount = tp(13f, M.TEXT3); val tCountSel = tp(13f, M.ON_SEL2)
         val tHead = tp(13.5f, T.ACCENT_LIGHT, true)
+        val check = act.getDrawable(R.drawable.ic_check)?.mutate()
         val chevDown = act.getDrawable(R.drawable.ic_expand_more)?.mutate(); val chevRight = act.getDrawable(R.drawable.ic_chevron_right)?.mutate()
-        list.rowH = dp(52); list.gap = dp(2); list.radius = dpf(10f)
-        list.checkedPillColor = M.RAISED
+        list.rowH = dp(52); list.gap = dp(2); list.radius = dpf(26f); list.padH = dp(12)
+        list.checkedPillColor = M.SEL
         list.heightOf = { i -> if (rows.getOrNull(i)?.header == true) dp(M.TOUCH) else list.rowH }
         list.binder = { c: Canvas, i: Int, r: RectF, _: Boolean ->
             val row = rows[i]
@@ -96,10 +97,13 @@ class CategoryList(private val act: MainActivity, private val src: CategorySourc
                 if (query.isEmpty()) c.drawIcon(if (row.pl in App.prefs.foldedPlaylists) chevRight else chevDown, r.right - dpf(36f), r.centerY() - dpf(12f), dpf(24f), T.ACCENT_LIGHT)
             } else {
                 val countW = if (row.count >= 0) dpf(56f) else 0f
-                c.textAt(row.label, r.left + dpf(14f), r.centerY(), if (i == list.checked) tSel else tName, r.width() - dpf(28f) - countW)
+                val on = i == list.checked
+                val x = r.left + dpf(if (on) 46f else 18f)
+                if (on) c.drawIcon(check, r.left + dpf(16f), r.centerY() - dpf(10f), dpf(20f), M.ON_SEL)
+                c.textAt(row.label, x, r.centerY(), if (on) tSel else tName, r.right - x - dpf(18f) - countW)
                 if (row.count >= 0) {
                     val t = row.count.toString()
-                    c.textAt(t, r.right - dpf(14f) - tCount.measureText(t), r.centerY(), tCount, countW)
+                    c.textAt(t, r.right - dpf(18f) - tCount.measureText(t), r.centerY(), if (on) tCountSel else tCount, countW)
                 }
             }
         }
@@ -189,12 +193,12 @@ object RecentGroups {
 @SuppressLint("ViewConstructor")
 class GroupBar(private val act: MainActivity, private val src: CategorySource, private val section: Int, openAll: () -> Unit) : LinearLayout(act) {
     private val all = TextView(act).apply {
-        style(14f, M.TEXT); typeface = M.medium
+        style(14f, M.ON_TONAL); typeface = M.medium
         maxLines = 1; gravity = Gravity.CENTER
-        setCompoundDrawablesRelativeWithIntrinsicBounds(act.getDrawable(R.drawable.ic_list)?.mutate()?.apply { setTint(M.TEXT) }, null, null, null)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(act.getDrawable(R.drawable.ic_list)?.mutate()?.apply { setTint(M.ON_TONAL) }, null, null, null)
         setPadding(dp(12), 0, dp(12), 0)
         minWidth = dp(M.TOUCH)
-        background = M.chip(M.RAISED)
+        background = M.assist()
         contentDescription = act.getString(R.string.m_categories)
         tooltipText = contentDescription
         isClickable = true; isFocusable = true
@@ -265,7 +269,7 @@ class GroupBar(private val act: MainActivity, private val src: CategorySource, p
             setPadding(dp(14), 0, dp(14), 0)
             tooltipText = c.label
         } else {
-            setPadding(dp(16), 0, dp(16), 0)
+            setPadding(dp(14), 0, dp(14), 0)
             text = label(c.label, from, false)
         }
         contentDescription = if (from != null) "${c.label}, $from" else c.label
@@ -299,8 +303,10 @@ class GroupBar(private val act: MainActivity, private val src: CategorySource, p
             if (on) at = i
             v.setTextColor(if (on) M.ON_SEL else M.TEXT)
             v.typeface = if (on) M.medium else android.graphics.Typeface.DEFAULT
-            v.background = M.chip(if (on) M.SEL else M.RAISED)
-            v.compoundDrawablesRelative[0]?.setTint(if (on) M.ON_SEL else M.TEXT)
+            v.background = M.filter(on)
+            v.isSelected = on
+            // a chip that is a glyph alone keeps it
+            if (src.icon(c) != 0) v.compoundDrawablesRelative[0]?.setTint(if (on) M.ON_SEL else M.TEXT) else v.check(act, on)
             (v.tag as? String)?.let { v.text = label(c.label, it, on) }
         }
         // the chip in use scrolled into view, clear of the faded ends
@@ -348,7 +354,7 @@ class CategoryButton(private val act: MainActivity, open: () -> Unit) : FrameLay
         setPaddingRelative(dp(16), 0, dp(10), 0)
         setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, act.getDrawable(R.drawable.ic_expand_more)?.mutate()?.apply { setTint(M.TEXT) }, null)
         compoundDrawablePadding = dp(6)
-        background = M.ripple(M.round(M.RAISED, 20f), 20f)
+        background = M.ripple(M.round(M.RAISED, 12f), 12f)
         isClickable = true; isFocusable = true
         setOnClickListener { open() }
     }

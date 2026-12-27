@@ -60,6 +60,7 @@ fun at(x: Int, y: Int, w: Int = -2, h: Int = -2, gravity: Int = Gravity.TOP or G
  * the harmless one (reference). Back answers no.
  */
 fun MainActivity.confirm2(title: String, message: String?, yes: String, no: String, onNo: (() -> Unit)? = null, ok: () -> Unit): android.app.Dialog {
+    if (!isTv) return touchDialog(title, message, yes, no, { onNo?.invoke() }, ok).apply { setOnCancelListener { onNo?.invoke() } }
     val d = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
     val card = android.widget.LinearLayout(this).apply {
         orientation = android.widget.LinearLayout.VERTICAL

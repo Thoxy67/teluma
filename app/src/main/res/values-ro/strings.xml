@@ -1463,4 +1463,8 @@
     <string name="m_episodes">Episoade</string>
     <string name="m_categories">Categorii</string>
     <string name="m_find_category">Caută o categorie</string>
+    <string name="m_colors">Culori</string>
+    <string name="m_colors_device">Culorile acestui dispozitiv, după imaginea lui de fundal</string>
+    <string name="m_colors_accent">Nuanțe ale culorii de accent</string>
+    <string name="m_colors_theme">Culoarea de fundal și culoarea de accent alese în aplicație</string>
 </resources>

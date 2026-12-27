@@ -1494,6 +1494,10 @@
     "m_next": "Následuje",
     "m_episodes": "Epizody",
     "m_categories": "Kategorie",
-    "m_find_category": "Najít kategorii"
+    "m_find_category": "Najít kategorii",
+    "m_colors": "Barvy",
+    "m_colors_device": "Barvy tohoto zařízení podle jeho tapety",
+    "m_colors_accent": "Odstíny barvy zvýraznění",
+    "m_colors_theme": "Barva pozadí a zvýraznění vybrané v aplikaci"
   }
 }

@@ -1460,4 +1460,8 @@
     <string name="m_episodes">Bölümler</string>
     <string name="m_categories">Kategoriler</string>
     <string name="m_find_category">Kategori bul</string>
+    <string name="m_colors">Renkler</string>
+    <string name="m_colors_device">Bu cihazın duvar kağıdından alınan renkleri</string>
+    <string name="m_colors_accent">Vurgu renginin tonları</string>
+    <string name="m_colors_theme">Uygulamada seçilen arka plan ve vurgu renkleri</string>
 </resources>

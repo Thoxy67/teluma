@@ -1460,4 +1460,8 @@
     <string name="m_episodes">ეპიზოდები</string>
     <string name="m_categories">კატეგორიები</string>
     <string name="m_find_category">კატეგორიის ძებნა</string>
+    <string name="m_colors">ფერები</string>
+    <string name="m_colors_device">ამ მოწყობილობის ფერები, მისი ფონური სურათიდან</string>
+    <string name="m_colors_accent">აქცენტის ფერის ელფერები</string>
+    <string name="m_colors_theme">აპში არჩეული ფონის და აქცენტის ფერები</string>
 </resources>

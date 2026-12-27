@@ -1494,6 +1494,10 @@
     "m_next": "Następnie",
     "m_episodes": "Odcinki",
     "m_categories": "Kategorie",
-    "m_find_category": "Znajdź kategorię"
+    "m_find_category": "Znajdź kategorię",
+    "m_colors": "Kolory",
+    "m_colors_device": "Kolory tego urządzenia, na podstawie jego tapety",
+    "m_colors_accent": "Odcienie koloru akcentu",
+    "m_colors_theme": "Kolor tła i kolor akcentu wybrane w aplikacji"
   }
 }

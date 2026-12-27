@@ -1460,4 +1460,8 @@
     <string name="m_episodes">Episoder</string>
     <string name="m_categories">Kategorier</string>
     <string name="m_find_category">Finn en kategori</string>
+    <string name="m_colors">Farger</string>
+    <string name="m_colors_device">Fargene til denne enheten, fra bakgrunnsbildet</string>
+    <string name="m_colors_accent">Nyanser av aksentfargen</string>
+    <string name="m_colors_theme">Bakgrunns- og aksentfargen valgt i appen</string>
 </resources>

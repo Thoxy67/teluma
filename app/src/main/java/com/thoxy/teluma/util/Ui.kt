@@ -15,20 +15,20 @@ import java.util.Calendar
 
 /** Colors of the whole app: dark guide, light focus pill (TV-guide look). */
 object T {
-    const val BG = 0xFF0E1013.toInt()
+    var BG = 0xFF0E1013.toInt(); private set
     const val PANEL = 0xF2141820.toInt()
-    const val PANEL_SOLID = 0xFF161A20.toInt()
+    var PANEL_SOLID = 0xFF161A20.toInt(); private set
     const val PANEL2 = 0xFF1D2229.toInt()
-    const val CELL = 0xFF1A1E24.toInt()
+    var CELL = 0xFF1A1E24.toInt(); private set
     const val CELL_PAST = 0xFF14171B.toInt()
     const val CELL_NOW = 0xFF20252D.toInt()
     const val FOCUS = 0xFFE9ECF1.toInt()
     const val FOCUS_TEXT = 0xFF0E1013.toInt()
     const val FOCUS_TEXT2 = 0xFF4A5260.toInt()
-    const val SELECTED = 0xFF2A3039.toInt()
-    const val TEXT = 0xFFE6E8EB.toInt()
-    const val TEXT2 = 0xFF9AA1AB.toInt()
-    const val TEXT3 = 0xFF666D78.toInt()
+    var SELECTED = 0xFF2A3039.toInt(); private set
+    var TEXT = 0xFFE6E8EB.toInt(); private set
+    var TEXT2 = 0xFF9AA1AB.toInt(); private set
+    var TEXT3 = 0xFF666D78.toInt(); private set
     /**
      * Appearance > Theme colours, in the reference order (names: R.array.theme_colors). Each colour has its accent pair
      * (main, light) and its background triple (surface, dark, light), taken from the reference app's colour resources.
@@ -90,12 +90,14 @@ object T {
      * with white text (opaque, values #A0FFFFFF), as measured on the reference's settings panel.
      */
     var SEL_ACCENT = false
+    /** phones and tablets: the Material colours everything here was set from ([applyTouch]); null on TV */
+    var touch: Scheme? = null; private set
     /** focus pill: [white] (the measured light grey of the place) or the highlight colour */
-    fun pill(white: Int) = if (SEL_ACCENT) (ACCENT and 0xFFFFFF) or 0x60000000 else white
+    fun pill(white: Int) = touch?.selected ?: if (SEL_ACCENT) (ACCENT and 0xFFFFFF) or 0x60000000 else white
     /** text and icons on the focus pill */
-    fun onPill(dark: Int) = if (SEL_ACCENT) 0xFFFFFFFF.toInt() else dark
+    fun onPill(dark: Int) = touch?.onSelected ?: if (SEL_ACCENT) 0xFFFFFFFF.toInt() else dark
     /** second line (values) on the focus pill */
-    fun onPill2(dark: Int) = if (SEL_ACCENT) 0xA0FFFFFF.toInt() else dark
+    fun onPill2(dark: Int) = touch?.let { (it.onSelected and 0xFFFFFF) or 0xC8000000.toInt() } ?: if (SEL_ACCENT) 0xA0FFFFFF.toInt() else dark
 
     fun applyTheme(bg: Int, hl: Int, sel: Int = 0) {
         SEL_ACCENT = sel == 1
@@ -104,6 +106,28 @@ object T {
         FLOAT = mix(SURFACE_DARK, SURFACE, 0.65f); GROUP = mix(SURFACE, SURFACE_LIGHT, 0.5f)
         val a = PALETTE[if (hl in HIGHLIGHTS) hl else HL_DEFAULT]
         ACCENT = a[0]; ACCENT_LIGHT = a[1]
+        // the TV's own, also after the layout was changed from a touch one
+        touch = null
+        BG = 0xFF0E1013.toInt(); PANEL_SOLID = 0xFF161A20.toInt(); CELL = 0xFF1A1E24.toInt(); SELECTED = 0xFF2A3039.toInt()
+        TEXT = 0xFFE6E8EB.toInt(); TEXT2 = 0xFF9AA1AB.toInt(); TEXT3 = 0xFF666D78.toInt()
+    }
+
+    /**
+     * Phones and tablets, after [applyTheme] with the same three choices: the Material colours of [style] (0: the
+     * system's, or tones of the highlight colour before Android 12; 1: the theme colours chosen), under the names the
+     * screens shared with the TV know.
+     */
+    fun applyTouch(ctx: Context, style: Int, bg: Int, hl: Int, sel: Int) {
+        val seed = PALETTE[if (hl in HIGHLIGHTS) hl else HL_DEFAULT][0]
+        val s = if (style == 0) Scheme.system(ctx) ?: Scheme.tonal(seed)
+            else PALETTE[bg.coerceIn(0, PALETTE.size - 1)].let { b -> Scheme.themed(b[3], b[2], b[4], seed, if (sel == 1) null else FOCUS to FOCUS_TEXT) }
+        touch = s
+        SEL_ACCENT = false
+        BG = s.surface; PANEL_SOLID = s.high; CELL = s.container; SELECTED = s.highest
+        SURFACE_DARK = s.surface; SURFACE = s.container; SURFACE_LIGHT = s.highest
+        FLOAT = s.low; GROUP = s.high
+        ACCENT = s.primary; ACCENT_LIGHT = s.primary
+        TEXT = s.text; TEXT2 = s.text2; TEXT3 = s.text3
     }
     /**
      * Appearance > UI transparency, %: the see-through backgrounds laid over the video (player lists, info panel, menus,

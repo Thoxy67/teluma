@@ -1488,6 +1488,10 @@
     "m_next": "Next",
     "m_episodes": "Episodes",
     "m_categories": "Categories",
-    "m_find_category": "Find a category"
+    "m_find_category": "Find a category",
+    "m_colors": "Colors",
+    "m_colors_device": "The colors of this device, from its wallpaper",
+    "m_colors_accent": "Shades of the accent color",
+    "m_colors_theme": "The background and accent colors chosen in the app"
   }
 }

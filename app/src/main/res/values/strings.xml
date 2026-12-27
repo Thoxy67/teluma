@@ -1465,4 +1465,8 @@
     <string name="m_episodes">Episodes</string>
     <string name="m_categories">Categories</string>
     <string name="m_find_category">Find a category</string>
+    <string name="m_colors">Colors</string>
+    <string name="m_colors_device">The colors of this device, from its wallpaper</string>
+    <string name="m_colors_accent">Shades of the accent color</string>
+    <string name="m_colors_theme">The background and accent colors chosen in the app</string>
 </resources>

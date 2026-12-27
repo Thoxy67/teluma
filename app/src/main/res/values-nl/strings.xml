@@ -1460,4 +1460,8 @@
     <string name="m_episodes">Afleveringen</string>
     <string name="m_categories">Categorieën</string>
     <string name="m_find_category">Categorie zoeken</string>
+    <string name="m_colors">Kleuren</string>
+    <string name="m_colors_device">De kleuren van dit apparaat, op basis van de achtergrond</string>
+    <string name="m_colors_accent">Tinten van de accentkleur</string>
+    <string name="m_colors_theme">De achtergrond- en accentkleur die in de app zijn gekozen</string>
 </resources>

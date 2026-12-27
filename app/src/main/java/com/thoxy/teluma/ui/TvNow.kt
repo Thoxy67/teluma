@@ -36,29 +36,32 @@ class TvNowBar(private val act: MainActivity) : LinearLayout(act) {
     init {
         orientation = HORIZONTAL
         gravity = android.view.Gravity.CENTER_VERTICAL
-        background = M.round(M.RAISED, 16f)
+        background = M.round(M.RAISED, 20f)
         setPaddingRelative(dp(14),dp(6), dp(6), dp(6))
         addView(ImageView(act).apply { setImageResource(R.drawable.ic_tv); setColorFilter(M.TEXT) }, LayoutParams(dp(22), dp(22)))
         val texts = LinearLayout(act).apply { orientation = VERTICAL; setPaddingRelative(dp(12),0, dp(8), 0); addView(title); addView(sub) }
         addView(texts, LayoutParams(0, -2, 1f))
         watch.apply {
-            setImageResource(R.drawable.ic_live); setColorFilter(M.TEXT); setPadding(dp(10), dp(10), dp(10), dp(10))
+            setImageResource(R.drawable.ic_live); setColorFilter(M.TEXT); setPadding(dp(12), dp(12), dp(12), dp(12))
             contentDescription = act.getString(R.string.watch_what)
             background = M.ripple(M.round(0, 20f), 20f)
             setOnClickListener { tvsPlaying().singleOrNull()?.let { (p, h) -> act.watchThrough(p, h) } }
         }
-        addView(watch, LayoutParams(dp(44), dp(44)))
-        addView(act.pillButton(act.getString(R.string.remote_title), primary = true) { act.openRemote() }, LayoutParams(-2, dp(40)))
+        addView(watch, LayoutParams(dp(48), dp(48)))
+        addView(act.pillButton(act.getString(R.string.remote_title), primary = true) { act.openRemote() }, LayoutParams(-2, dp(48)))
         addView(ImageView(act).apply {
-            setImageResource(R.drawable.ic_cancel); setColorFilter(M.TEXT2); setPadding(dp(10), dp(10), dp(10), dp(10))
+            setImageResource(R.drawable.ic_cancel); setColorFilter(M.TEXT2); setPadding(dp(12), dp(12), dp(12), dp(12))
             contentDescription = act.getString(android.R.string.cancel)
             background = M.ripple(M.round(0, 20f), 20f)
             setOnClickListener { dismissed = key(); refresh() }
-        }, LayoutParams(dp(40), dp(40)))
+        }, LayoutParams(dp(48), dp(48)))
         isClickable = true
         setOnClickListener { act.openRemote() }
         refresh()
     }
+
+    /** the colours changed */
+    fun paint() { background = M.round(M.RAISED, 20f); title.setTextColor(M.TEXT); sub.setTextColor(M.TEXT2) }
 
     private fun key() = tvsPlaying().joinToString(",") { "${it.first.id}/${it.second.ts}" }
 

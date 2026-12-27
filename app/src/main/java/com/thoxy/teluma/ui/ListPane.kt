@@ -55,6 +55,46 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
     override fun getTopFadingEdgeStrength() = if (fadeInto == 0) 0f else (scrollPos / dpf(24f)).coerceIn(0f, 1f)
     override fun getBottomFadingEdgeStrength() = if (fadeInto == 0) 0f else ((maxScroll() - scrollPos) / dpf(24f)).coerceIn(0f, 1f)
 
+    // ---- touch interface only (docs/mobile.md): the press, the ends of the list, a card for each row
+    private val ink = if (T.touch != null) PressInk(this) else null
+    private val over = if (T.touch != null) Overscroll(this) else null
+    private val segment = if (T.touch != null) SegmentShape() else null
+    /** each row of [inCard] on a card of its own, close to the next, instead of one card for the run */
+    var segments = false
+    /** the corners at the ends of a run of [segments] */
+    var segmentRadius = dpf(20f)
+    /** pixels scrolled, told after the frame that shows them */
+    var onScrolled: ((Int) -> Unit)? = null
+    private var told = 0
+
+    /** a sheet: the list at its top is pulled down (the distance, NaN while it moves, then the speed in pixels a second) */
+    var onPullDown: ((Float, Float) -> Unit)? = null
+    private var pullFrom = Float.NaN
+    private var pullAt = 0f; private var pullTime = 0L; private var pullSpeed = 0f
+
+    /** measured on the screen: the list moves with its sheet under the finger */
+    private fun pulled(e: MotionEvent, dy: Float): Boolean {
+        val l = onPullDown ?: return false
+        if (pullFrom.isNaN()) { if (scrollPos > 0f || dy >= 0f) return false; pullFrom = e.rawY; pullAt = e.rawY; pullTime = e.eventTime; pullSpeed = 0f }
+        if (e.eventTime > pullTime) { pullSpeed = (e.rawY - pullAt) * 1000f / (e.eventTime - pullTime); pullAt = e.rawY; pullTime = e.eventTime }
+        l((e.rawY - pullFrom).coerceAtLeast(0f), Float.NaN)
+        return true
+    }
+    private fun pullEnd(e: MotionEvent) {
+        if (pullFrom.isNaN()) return
+        val d = (e.rawY - pullFrom).coerceAtLeast(0f); pullFrom = Float.NaN
+        onPullDown?.invoke(d, if (e.actionMasked == MotionEvent.ACTION_UP) pullSpeed else 0f)
+    }
+
+    private fun first(i: Int) = i == 0 || inCard?.invoke(i - 1) != true
+    private fun last(i: Int) = i == count - 1 || inCard?.invoke(i + 1) != true
+    /** what lies behind row [i] ([rect]) in its own shape */
+    private fun back(c: Canvas, i: Int, p: android.graphics.Paint) {
+        val s = segment
+        if (s != null && segments && inCard?.invoke(i) == true) s.draw(c, rect, first(i), last(i), segmentRadius, p)
+        else c.round(rect.left, rect.top, rect.right, rect.bottom, radius, p)
+    }
+
     private val outlinePaint by lazy { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = dpf(1.5f) } }
 
     fun relayoutRows() { offs = null; if (anchor >= 0) ensureVisible(); clampScroll(); invalidate() }
@@ -178,7 +218,7 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
         val active = hasFocus() || showFocusAlways
         focusPillColor?.let { focusPaint.color = it }
         checkedPillColor?.let { dimPaint.color = it }
-        inCard?.let { cards(c, o, first, it) }
+        if (!segments) inCard?.let { cards(c, o, first, it) }
         var i = first
         while (i < count) {
             val top = padV + o[i] - scrollPos
@@ -197,11 +237,15 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
                     i++; continue
                 }
             }
-            if (f) c.round(rect.left, rect.top, rect.right, rect.bottom, radius, if (hasFocus()) focusPaint else dimPaint)
-            else if (i == checked) c.round(rect.left, rect.top, rect.right, rect.bottom, radius, dimPaint)
+            if (f) back(c, i, if (hasFocus()) focusPaint else dimPaint)
+            else if (i == checked) back(c, i, dimPaint)
+            else if (segments && inCard?.invoke(i) == true) back(c, i, cardPaint)
+            ink?.over(i)?.let { p -> back(c, i, p) }
             binder(c, i, rect, f && hasFocus())
             i++
         }
+        over?.draw(c)
+        onScrolled?.let { l -> if (told != scrolled) { told = scrolled; post { l(told) } } }
         nodes.drawn()
     }
 
@@ -331,14 +375,20 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
     private val gestures = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean { scroller.forceFinished(true); return true }
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
-            scrollPos += dy; clampScroll(); invalidate(); parent?.requestDisallowInterceptTouchEvent(true); return true
+            ink?.release()
+            if (pulled(e2, dy)) return true
+            scrollPos += dy
+            over?.let { o -> val m = maxScroll(); if (m > 0f) if (scrollPos < 0) o.pull(scrollPos, e2) else if (scrollPos > m) o.pull(scrollPos - m, e2) }
+            clampScroll(); invalidate(); parent?.requestDisallowInterceptTouchEvent(true); return true
         }
+        override fun onShowPress(e: MotionEvent) { val i = rowAt(e.y); if (i >= 0 && onClick != null) ink?.press(i) }
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+            if (!pullFrom.isNaN()) return true
             scroller.fling(0, scrollPos.toInt(), 0, -vy.toInt(), 0, 0, 0, maxScroll().toInt()); postInvalidateOnAnimation(); return true
         }
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             val i = rowAt(e.y); if (i < 0) return false
-            pick(i, false); return true
+            ink?.release(i); pick(i, false); return true
         }
         override fun onLongPress(e: MotionEvent) {
             val i = rowAt(e.y); if (i < 0) return
@@ -370,12 +420,18 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
     /** Touches seen before the list's own handling (true = consumed): the reorder lists drag rows with them. */
     var touchFilter: ((MotionEvent) -> Boolean)? = null
 
-    override fun onTouchEvent(e: MotionEvent): Boolean = touchFilter?.invoke(e) == true || gestures.onTouchEvent(e) || super.onTouchEvent(e)
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val done = touchFilter?.invoke(e) == true || gestures.onTouchEvent(e) || super.onTouchEvent(e)
+        if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) { ink?.release(); over?.release(); pullEnd(e) }
+        return done
+    }
 
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {
             scrollPos = scroller.currY.toFloat()
             if (anchor >= 0 && scroller.isFinished && count > 0) scrollPos = anchorScroll()
+            // a fling that ends against the edge
+            over?.let { o -> val m = maxScroll(); if (m > 0f && (scroller.finalY <= 0 && scrollPos <= 0f || scroller.finalY >= m && scrollPos >= m)) o.hit(scroller.currVelocity, scrollPos <= 0f) }
             clampScroll(); postInvalidateOnAnimation()
         }
     }

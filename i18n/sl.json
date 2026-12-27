@@ -1494,6 +1494,10 @@
     "m_next": "Sledi",
     "m_episodes": "Epizode",
     "m_categories": "Kategorije",
-    "m_find_category": "Poišči kategorijo"
+    "m_find_category": "Poišči kategorijo",
+    "m_colors": "Barve",
+    "m_colors_device": "Barve te naprave glede na njeno ozadje",
+    "m_colors_accent": "Odtenki barve poudarka",
+    "m_colors_theme": "Barva ozadja in barva poudarka, izbrani v aplikaciji"
   }
 }

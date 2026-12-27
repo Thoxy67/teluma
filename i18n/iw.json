@@ -1494,6 +1494,10 @@
     "m_next": "הבא",
     "m_episodes": "פרקים",
     "m_categories": "קטגוריות",
-    "m_find_category": "חיפוש קטגוריה"
+    "m_find_category": "חיפוש קטגוריה",
+    "m_colors": "צבעים",
+    "m_colors_device": "הצבעים של המכשיר הזה, לפי הטפט שלו",
+    "m_colors_accent": "גוונים של צבע ההדגשה",
+    "m_colors_theme": "צבע הרקע וצבע ההדגשה שנבחרו באפליקציה"
   }
 }
