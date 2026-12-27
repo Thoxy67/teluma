@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Scenele zgomotoase mai încet, vocile mai clare</string>
     <string name="p_screen_off">Ecran oprit, sunet pornit</string>
     <string name="p_screen_off_hint">Apăsați orice tastă sau atingeți ecranul pentru a reporni imaginea</string>
+    <string name="p_ends_at">Se termină la %s</string>
+    <string name="p_no_seek">Acest flux nu poate fi derulat</string>
     <string name="p_sources">Alte surse</string>
     <string name="p_sources_none">Nicio altă sursă pentru acest canal</string>
     <string name="p_subs_searching">Se caută subtitrări…</string>
@@ -369,6 +371,13 @@
         <item quantity="other">%d sezoane</item>
     </plurals>
     <string name="v_new_episodes">Episoade noi</string>
+    <string name="v_mark_seen">Marchează ca vizionat</string>
+    <string name="v_mark_unseen">Marchează ca nevizionat</string>
+    <string name="v_season_seen">Marchează sezonul ca vizionat</string>
+    <string name="v_season_unseen">Marchează sezonul ca nevizionat</string>
+    <string name="v_next_up">Urmează</string>
+    <string name="v_recently_added">Adăugate recent</string>
+    <string name="v_similar">Titluri similare</string>
     <!-- search -->
     <string name="search_hint">Canale, programe, filme, seriale…</string>
     <string name="v_search">Căutare</string>
@@ -672,6 +681,7 @@
     <string name="t_logos_cache_cleared">Cache-ul logo-urilor a fost șters</string>
     <string name="t_clean_names">Curăță numele canalelor</string>
     <string name="t_clean_names_sub">Fără prefixe de țară și etichete de calitate: „FR| TF1 FHD” apare ca „TF1”</string>
+    <string name="t_screen_margins">Marginile ecranului, %</string>
     <!-- settings.player -->
     <string name="buffer">Buffer maxim</string>
     <string name="exo_fallback">Comutați la mpv când ExoPlayer nu poate decoda</string>
@@ -879,6 +889,7 @@
     <string name="t_api_keys">Chei API</string>
     <string name="t_api_keys_note">Opțional și dezactivat cât timp este gol. Cu propria cheie TMDB, OMDb sau OpenSubtitles, titlurile pe care le deschideți sunt căutate acolo pentru detalii lipsă și subtitrări.</string>
     <string name="t_auto_skip">Sari automat peste intro-uri, rezumate și previzualizări</string>
+    <string name="t_auto_skip_credits">Omite automat genericul de final</string>
     <string name="t_online_segments">Caută online segmentele de sărit (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versiune</string>
@@ -1127,6 +1138,8 @@
     <string name="jf_transcode_sub">serverul convertește fiecare video (pentru un dispozitiv care nu poate reda unele fișiere)</string>
     <string name="jf_favs">Lista mea și Preferatele Jellyfin</string>
     <string name="jf_favs_sub">sincronizate</string>
+    <string name="jf_genres">Categorii după gen</string>
+    <string name="jf_genres_sub">pe lângă biblioteci</string>
     <string name="jf_max_bitrate">Rată de biți maximă</string>
     <string name="jf_no_limit">Fără limită</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

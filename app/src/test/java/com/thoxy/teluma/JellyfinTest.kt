@@ -1,6 +1,7 @@
 package com.thoxy.teluma
 
 import com.thoxy.teluma.data.Jellyfin
+import com.thoxy.teluma.data.JellyfinSync
 import com.thoxy.teluma.data.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -185,7 +186,7 @@ class JellyfinTest {
         val c = client(s)
         val d = c.stream("m1", 90_000)
         assertFalse(d.transcoded); assertEquals("DirectPlay", d.method)
-        assertEquals("http://jf:8096/Videos/m1/stream?static=true&MediaSourceId=src1&PlaySessionId=ps1&DeviceId=dev1&api_key=tok1", d.url)
+        assertEquals("http://jf:8096/Videos/m1/stream?static=true&MediaSourceId=src1&PlaySessionId=ps1&DeviceId=dev1&ApiKey=tok1", d.url)
         val b = s.body(0)
         assertEquals(900_000_000L, b["StartTimeTicks"]); assertEquals(true, b["EnableDirectPlay"]); assertEquals(-1L, b["SubtitleStreamIndex"])
         assertTrue(s.log[0].url.endsWith("?UserId=u1"))
@@ -277,7 +278,7 @@ class JellyfinTest {
             {"Type":"Subtitle","Index":5,"Codec":"pgssub","IsExternal":true,"DeliveryMethod":"External"}]}""") as Map<String, Any?>
         val l = Jellyfin.externalSubtitles(src, "http://jf:8096", "it1", "src1", "tok")
         assertEquals(listOf("http://jf:8096/Videos/it1/src1/Subtitles/2/0/Stream.srt?api_key=tok",
-            "http://jf:8096/Videos/it1/src1/Subtitles/3/0/Stream.ass?api_key=tok"), l.map { it.url })
+            "http://jf:8096/Videos/it1/src1/Subtitles/3/0/Stream.ass?ApiKey=tok"), l.map { it.url })
         assertEquals(listOf("srt", "ass"), l.map { it.format })
         assertEquals("fre", l[0].lang); assertEquals("Français", l[0].title)
         // the profile offers the external method, so the server lists them as such
@@ -370,5 +371,95 @@ class JellyfinTest {
         Jellyfin("http://a", Jellyfin.Account("u", "tok", "n", "d"), "Box", other).info()
         assertTrue(log[0].second.containsKey("Authorization"))
         assertFalse(log[1].second.keys.any { it.equals("Authorization", true) || it.equals("X-Emby-Authorization", true) })
+    }
+
+    @Test fun subtitleAddressKeepsItsOwnToken() {
+        // servers of 12 write "ApiKey": no second token after it
+        val src = Json.parse("""{"MediaStreams":[{"Type":"Subtitle","Codec":"subrip","Index":2,"DeliveryMethod":"External","DeliveryUrl":"/s/2.srt?ApiKey=tok"}]}""") as Map<String, Any?>
+        assertEquals(listOf("http://jf:8096/s/2.srt?ApiKey=tok"), Jellyfin.externalSubtitles(src, "http://jf:8096", "i", "s", "tok").map { it.url })
+    }
+
+    @Test fun mixedLibrariesHoldBoth() {
+        val s = Server()
+        s.on("GET /Users/u1/Views", body = """{"Items":[{"Id":"a","Name":"Films","CollectionType":"movies"},{"Id":"b","Name":"Mix"},
+            {"Id":"c","Name":"Music","CollectionType":"music"},{"Id":"d","Name":"Sets","CollectionType":"boxsets"},{"Id":"e","Name":"Shows","CollectionType":"tvshows"}]}""")
+        assertEquals(listOf("Films" to listOf("Movie"), "Mix" to listOf("Movie", "Series"), "Shows" to listOf("Series")), client(s).libraries().map { it.name to it.kinds })
+    }
+
+    @Test fun seekPictures() {
+        val m = Json.parse("""{"Trickplay":{"AB-CD":{"160":{"Width":160,"Height":90,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000},
+            "320":{"Width":320,"Height":180,"TileWidth":10,"TileHeight":10,"ThumbnailCount":250,"Interval":10000}}}}""") as Map<String, Any?>
+        val t = Jellyfin.parseTrickplay(m, "http://jf/T", "abcd", "k=1")!!
+        fun at(ms: Long) = t.at(ms).let { listOf(it.url, it.x, it.y, it.w, it.h) }
+        assertEquals(listOf("http://jf/T/320/0.jpg?k=1", 0, 0, 320, 180), at(0))
+        assertEquals(listOf("http://jf/T/320/0.jpg?k=1", 640, 180, 320, 180), at(125_000))
+        assertEquals(listOf("http://jf/T/320/1.jpg?k=1", 0, 0, 320, 180), at(1_000_000))
+        // past the last picture: the last one
+        assertEquals(listOf("http://jf/T/320/2.jpg?k=1", 9 * 320, 4 * 180, 320, 180), at(99_000_000))
+        assertNull(Jellyfin.parseTrickplay(Json.parse("{}") as Map<String, Any?>, "b", "s", ""))
+        assertNull(Jellyfin.parseTrickplay(Json.parse("""{"Trickplay":{"s":{"320":{"Width":320,"Height":180,"TileWidth":0,"TileHeight":10,"ThumbnailCount":5,"Interval":10}}}}""") as Map<String, Any?>, "b", "s", ""))
+    }
+
+    @Test fun statesAskedByTheHundred() {
+        val s = Server()
+        s.on("GET /Users/u1/Items", body = """{"Items":[],"TotalRecordCount":0}""")
+        assertTrue(client(s).states(emptyList()).isEmpty())
+        assertEquals(0, s.log.size)
+        client(s).states((1..150).map { "i$it" } + "i1")
+        assertEquals(2, s.log.size)
+    }
+
+    @Test fun convertAsksForATranscodedStream() {
+        val s = Server()
+        s.on("POST /Items/m1/PlaybackInfo", body = """{"PlaySessionId":"p","MediaSources":[{"Id":"m1","SupportsDirectPlay":true,"TranscodingUrl":"/v/master.m3u8?a=1"}]}""")
+        assertFalse(client(s).stream("m1").transcoded)
+        assertTrue(client(s).stream("m1", convert = true).transcoded)
+        assertEquals(false, s.body(1)["EnableDirectPlay"])
+    }
+
+    @Test fun lateWordsAreKept() {
+        val l = JellyfinSync.Late("m1", 61_000, 5)
+        assertEquals("m1,61000,5", l.encode())
+        assertEquals(l.encode(), JellyfinSync.Late.decode(l.encode())!!.encode())
+        assertNull(JellyfinSync.Late.decode("garbage"))
+    }
+
+    /** Against a real server (tools/jellyfin_test_server.sh): JF_LIVE=http://127.0.0.1:8096; skipped without it. */
+    @Test fun live() {
+        val url = System.getenv("JF_LIVE").orEmpty()
+        org.junit.Assume.assumeTrue(url.isNotEmpty())
+        val c = Jellyfin(url, Jellyfin.Account())
+        c.account = c.signIn("alice", "alice-pw")
+        val libs = c.libraries()
+        println("libraries " + libs.map { it.name to it.kinds })
+        val films = ArrayList<Jellyfin.Item>().also { l -> c.all(libs.first { it.movies }.id, "Movie") { i -> l += i } }
+        assertTrue(films.isNotEmpty() && films.all { it.genres.isNotEmpty() })
+        val f = films.first()
+        c.setPlayed(f.id, false); c.setPosition(f.id, 90_000)
+        assertEquals(90_000L, c.resume().first { it.id == f.id }.positionMs)
+        assertEquals(90_000L, c.states(listOf(f.id)).single().positionMs)
+        assertTrue(c.states(listOf(f.id)).single().lastPlayed > 0)
+        c.setPlayed(f.id, true); assertTrue(c.item(f.id).played); assertTrue(c.resume().none { it.id == f.id })
+        c.setPlayed(f.id, false)
+        val show = c.latest("Series").first(); val eps = c.episodes(show.id)
+        eps.forEach { c.setPlayed(it.id, false) }
+        c.setPlayed(eps[0].id, true)
+        assertEquals(eps[1].id, c.nextUp().first { it.seriesId == show.id }.id)
+        assertEquals(films.map { it.id }.toSet(), c.latest("Movie").map { it.id }.toSet())
+        fun code(u: String) = (java.net.URL(u).openConnection() as java.net.HttpURLConnection).run { setRequestProperty("Range", "bytes=0-9"); responseCode.also { disconnect() } }
+        val direct = c.stream(f.id); assertTrue(code(direct.url) in 200..206)
+        val made = c.stream(f.id, convert = true); assertTrue(made.transcoded); assertEquals(200, code(made.url)); c.stopEncoding(made)
+        assertTrue(code(c.trickplay(f.id, direct.mediaSourceId)!!.at(60_000).url) in 200..206)
+        // Intro Skipper installed there: what it found comes to an ordinary user too, by the server's MediaSegments
+        val b = Jellyfin(url, Jellyfin.Account()); b.account = b.signIn("bob", "bob-pw")
+        b.latest("Series").firstOrNull { it.name == "Skip Show" }?.let { skip ->
+            val (src, segs) = b.segments(b.episodes(skip.id).first().id)
+            println("segments $src $segs")
+            assertEquals(Jellyfin.SEG_MEDIA, src)
+            val intro = segs.first { it.type == com.thoxy.teluma.data.MediaSegment.INTRO }; val end = segs.first { it.type == com.thoxy.teluma.data.MediaSegment.CREDITS }
+            assertTrue(intro.offers(25_000) && !intro.offers(60_000) && end.offers(310_000))
+            // 30 s of story follow the ending of this episode
+            assertFalse(com.thoxy.teluma.feature.Skips.last(end, 360_000))
+        }
     }
 }

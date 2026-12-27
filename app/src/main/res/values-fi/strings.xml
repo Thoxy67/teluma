@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Kovat kohtaukset hiljaisempia, puhe selkeämpää</string>
     <string name="p_screen_off">Näyttö pois, ääni päällä</string>
     <string name="p_screen_off_hint">Paina mitä tahansa näppäintä tai kosketa näyttöä, niin kuva palaa</string>
+    <string name="p_ends_at">Päättyy klo %s</string>
+    <string name="p_no_seek">Tätä lähetystä ei voi kelata</string>
     <string name="p_sources">Muut lähteet</string>
     <string name="p_sources_none">Tälle kanavalle ei ole muuta lähdettä</string>
     <string name="p_subs_searching">Haetaan tekstityksiä…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d kautta</item>
     </plurals>
     <string name="v_new_episodes">Uusia jaksoja</string>
+    <string name="v_mark_seen">Merkitse katsotuksi</string>
+    <string name="v_mark_unseen">Merkitse katsomattomaksi</string>
+    <string name="v_season_seen">Merkitse kausi katsotuksi</string>
+    <string name="v_season_unseen">Merkitse kausi katsomattomaksi</string>
+    <string name="v_next_up">Seuraavaksi</string>
+    <string name="v_recently_added">Viimeksi lisätyt</string>
+    <string name="v_similar">Samankaltaisia</string>
     <!-- search -->
     <string name="search_hint">Kanavat, ohjelmat, elokuvat, sarjat…</string>
     <string name="v_search">Etsi</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">Logojen välimuisti tyhjennetty</string>
     <string name="t_clean_names">Siisti kanavien nimet</string>
     <string name="t_clean_names_sub">Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”</string>
+    <string name="t_screen_margins">Näytön reunukset, %</string>
     <!-- settings.player -->
     <string name="buffer">Puskurin enimmäiskoko</string>
     <string name="exo_fallback">Vaihda mpv:hen, kun ExoPlayer ei pysty dekoodaamaan</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API-avaimet</string>
     <string name="t_api_keys_note">Valinnainen ja pois päältä, kun kentät ovat tyhjiä. Omalla TMDB-, OMDb- tai OpenSubtitles-avaimellasi avaamasi nimikkeet haetaan sieltä puuttuvien tietojen ja tekstitysten löytämiseksi.</string>
     <string name="t_auto_skip">Ohita introt, kertaukset ja ennakot automaattisesti</string>
+    <string name="t_auto_skip_credits">Ohita lopputekstit automaattisesti</string>
     <string name="t_online_segments">Hae ohitettavat osat verkosta (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versio</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">palvelin muuntaa jokaisen videon (laitteelle, joka ei pysty toistamaan kaikkia tiedostoja)</string>
     <string name="jf_favs">Oma lista ja Jellyfin-suosikit</string>
     <string name="jf_favs_sub">pidetään synkronoituina</string>
+    <string name="jf_genres">Luokat lajityypin mukaan</string>
+    <string name="jf_genres_sub">kirjastojen lisäksi</string>
     <string name="jf_max_bitrate">Suurin bittinopeus</string>
     <string name="jf_no_limit">Ei rajaa</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

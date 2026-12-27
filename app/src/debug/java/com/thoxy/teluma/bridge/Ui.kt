@@ -354,14 +354,14 @@ object Ui {
         else try { inst.sendKeySync(ev) } catch (_: SecurityException) { throw Bridge.Fail("not_front", "cannot reach that window") }
     }
 
-    /** One press, down and up (and the repeats of a held key, [long]); the caller waits for the interface to settle. */
-    fun press(code: Int, long: Boolean = false) {
+    /** One press, down and up (and the repeats of a held key, [long], for [ms] or just over a long press); the caller waits for the interface to settle. */
+    fun press(code: Int, long: Boolean = false, ms: Long = 0) {
         val down = SystemClock.uptimeMillis()
         deliver(KeyEvent(down, down, KeyEvent.ACTION_DOWN, code, 0))
         if (long) {
             val timeout = android.view.ViewConfiguration.getLongPressTimeout().toLong()
             var n = 1
-            while (SystemClock.uptimeMillis() - down < timeout + 100) {
+            while (SystemClock.uptimeMillis() - down < maxOf(ms, timeout + 100)) {
                 Thread.sleep(50)
                 val now = SystemClock.uptimeMillis()
                 deliver(KeyEvent(down, now, KeyEvent.ACTION_DOWN, code, n++, 0, -1, 0, if (now - down >= timeout) KeyEvent.FLAG_LONG_PRESS else 0))

@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Scènes bruyantes atténuées, voix plus claires</string>
     <string name="p_screen_off">Écran éteint, son actif</string>
     <string name="p_screen_off_hint">Appuyez sur une touche ou touchez l\'écran pour rallumer l\'image</string>
+    <string name="p_ends_at">Fin à %s</string>
+    <string name="p_no_seek">Impossible d\'avancer ou de reculer dans ce flux</string>
     <string name="p_sources">Autres sources</string>
     <string name="p_sources_none">Aucune autre source pour cette chaîne</string>
     <string name="p_subs_searching">Recherche de sous-titres…</string>
@@ -369,6 +371,13 @@
         <item quantity="other">%d saisons</item>
     </plurals>
     <string name="v_new_episodes">Nouveaux épisodes</string>
+    <string name="v_mark_seen">Marquer comme vu</string>
+    <string name="v_mark_unseen">Marquer comme non vu</string>
+    <string name="v_season_seen">Marquer la saison comme vue</string>
+    <string name="v_season_unseen">Marquer la saison comme non vue</string>
+    <string name="v_next_up">À suivre</string>
+    <string name="v_recently_added">Ajouts récents</string>
+    <string name="v_similar">Titres similaires</string>
     <!-- search -->
     <string name="search_hint">Chaînes, programmes, films, séries…</string>
     <string name="v_search">Rechercher</string>
@@ -672,6 +681,7 @@
     <string name="t_logos_cache_cleared">Le cache des logos est effacé</string>
     <string name="t_clean_names">Nettoyer les noms des chaînes</string>
     <string name="t_clean_names_sub">Sans préfixe de pays ni mention de qualité : « FR| TF1 FHD » s\'affiche « TF1 »</string>
+    <string name="t_screen_margins">Marges de l\'écran, %</string>
     <!-- settings.player -->
     <string name="buffer">Tampon maximum</string>
     <string name="exo_fallback">Passer à mpv si ExoPlayer ne sait pas décoder</string>
@@ -879,6 +889,7 @@
     <string name="t_api_keys">Clés API</string>
     <string name="t_api_keys_note">Facultatif, désactivé tant que vide. Avec votre propre clé TMDB, OMDb ou OpenSubtitles, les titres que vous ouvrez y sont recherchés pour compléter les informations manquantes et trouver des sous-titres.</string>
     <string name="t_auto_skip">Passer automatiquement intros, récapitulatifs et aperçus</string>
+    <string name="t_auto_skip_credits">Passer automatiquement le générique de fin</string>
     <string name="t_online_segments">Rechercher les segments en ligne (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Version</string>
@@ -1127,6 +1138,8 @@
     <string name="jf_transcode_sub">le serveur convertit chaque vidéo (pour un boîtier qui ne lit pas certains fichiers)</string>
     <string name="jf_favs">Ma liste et favoris Jellyfin</string>
     <string name="jf_favs_sub">synchronisés</string>
+    <string name="jf_genres">Catégories par genre</string>
+    <string name="jf_genres_sub">en plus des médiathèques</string>
     <string name="jf_max_bitrate">Débit maximal</string>
     <string name="jf_no_limit">Aucune limite</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

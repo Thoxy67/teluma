@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Scenele zgomotoase mai încet, vocile mai clare",
     "p_screen_off": "Ecran oprit, sunet pornit",
     "p_screen_off_hint": "Apăsați orice tastă sau atingeți ecranul pentru a reporni imaginea",
+    "p_ends_at": "Se termină la %s",
+    "p_no_seek": "Acest flux nu poate fi derulat",
     "p_sources": "Alte surse",
     "p_sources_none": "Nicio altă sursă pentru acest canal",
     "p_subs_searching": "Se caută subtitrări…",
@@ -374,7 +376,14 @@
       "few": "%d sezoane",
       "other": "%d sezoane"
     },
-    "v_new_episodes": "Episoade noi"
+    "v_new_episodes": "Episoade noi",
+    "v_mark_seen": "Marchează ca vizionat",
+    "v_mark_unseen": "Marchează ca nevizionat",
+    "v_season_seen": "Marchează sezonul ca vizionat",
+    "v_season_unseen": "Marchează sezonul ca nevizionat",
+    "v_next_up": "Urmează",
+    "v_recently_added": "Adăugate recent",
+    "v_similar": "Titluri similare"
   },
   "search": {
     "search_hint": "Canale, programe, filme, seriale…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Selectati preferinta: logo-urile specificate in listele de redare, logo-urile din dosarul local sau logo-urile specificate in EPG. Puteti rescrie preferinta logo-urilor individual pt listele de redare in setarile listelor de redare.",
     "t_logos_cache_cleared": "Cache-ul logo-urilor a fost șters",
     "t_clean_names": "Curăță numele canalelor",
-    "t_clean_names_sub": "Fără prefixe de țară și etichete de calitate: „FR| TF1 FHD” apare ca „TF1”"
+    "t_clean_names_sub": "Fără prefixe de țară și etichete de calitate: „FR| TF1 FHD” apare ca „TF1”",
+    "t_screen_margins": "Marginile ecranului, %"
   },
   "settings.player": {
     "buffer": "Buffer maxim",
@@ -896,6 +906,7 @@
     "t_api_keys": "Chei API",
     "t_api_keys_note": "Opțional și dezactivat cât timp este gol. Cu propria cheie TMDB, OMDb sau OpenSubtitles, titlurile pe care le deschideți sunt căutate acolo pentru detalii lipsă și subtitrări.",
     "t_auto_skip": "Sari automat peste intro-uri, rezumate și previzualizări",
+    "t_auto_skip_credits": "Omite automat genericul de final",
     "t_online_segments": "Caută online segmentele de sărit (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "serverul convertește fiecare video (pentru un dispozitiv care nu poate reda unele fișiere)",
     "jf_favs": "Lista mea și Preferatele Jellyfin",
     "jf_favs_sub": "sincronizate",
+    "jf_genres": "Categorii după gen",
+    "jf_genres_sub": "pe lângă biblioteci",
     "jf_max_bitrate": "Rată de biți maximă",
     "jf_no_limit": "Fără limită",
     "jf_mbps": "%1$d Mbit/s",

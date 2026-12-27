@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Cenas ruidosas mais baixas, vozes mais claras",
     "p_screen_off": "Ecrã desligado, som ligado",
     "p_screen_off_hint": "Prima qualquer tecla ou toque no ecrã para voltar a ver a imagem",
+    "p_ends_at": "Termina às %s",
+    "p_no_seek": "Não é possível avançar nem recuar nesta transmissão",
     "p_sources": "Outras fontes",
     "p_sources_none": "Nenhuma outra fonte deste canal",
     "p_subs_searching": "A procurar legendas…",
@@ -374,7 +376,14 @@
       "other": "%d temporadas",
       "many": "%d temporadas"
     },
-    "v_new_episodes": "Novos episódios"
+    "v_new_episodes": "Novos episódios",
+    "v_mark_seen": "Marcar como visto",
+    "v_mark_unseen": "Marcar como não visto",
+    "v_season_seen": "Marcar temporada como vista",
+    "v_season_unseen": "Marcar temporada como não vista",
+    "v_next_up": "A seguir",
+    "v_recently_added": "Adicionados recentemente",
+    "v_similar": "Títulos semelhantes"
   },
   "search": {
     "search_hint": "Canais, programas, filmes, séries…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Escolha se prefere os logótipos indicados nas listas de reprodução, os logótipos da pasta local ou os logótipos indicados no EPG. Pode substituir a prioridade dos logótipos para cada lista de reprodução nas definições da lista de reprodução.",
     "t_logos_cache_cleared": "Cache de logótipos limpa",
     "t_clean_names": "Limpar os nomes dos canais",
-    "t_clean_names_sub": "Sem prefixos de país nem indicações de qualidade: «FR| TF1 FHD» aparece como «TF1»"
+    "t_clean_names_sub": "Sem prefixos de país nem indicações de qualidade: «FR| TF1 FHD» aparece como «TF1»",
+    "t_screen_margins": "Margens do ecrã, %"
   },
   "settings.player": {
     "buffer": "Buffer máximo",
@@ -896,6 +906,7 @@
     "t_api_keys": "Chaves de API",
     "t_api_keys_note": "Opcional e desligado enquanto vazio. Com a sua própria chave TMDB, OMDb ou OpenSubtitles, os títulos que abrir são pesquisados aí para completar detalhes em falta e encontrar legendas.",
     "t_auto_skip": "Saltar automaticamente intros, resumos e antevisões",
+    "t_auto_skip_credits": "Saltar automaticamente os créditos finais",
     "t_online_segments": "Procurar segmentos a saltar online (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "o servidor converte todos os vídeos (para uma box que não consegue reproduzir alguns ficheiros)",
     "jf_favs": "A minha lista e favoritos do Jellyfin",
     "jf_favs_sub": "mantidos sincronizados",
+    "jf_genres": "Categorias por género",
+    "jf_genres_sub": "além das bibliotecas",
     "jf_max_bitrate": "Débito máximo",
     "jf_no_limit": "Sem limite",
     "jf_mbps": "%1$d Mbit/s",

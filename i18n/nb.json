@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Høye scener dempes, stemmer blir tydeligere",
     "p_screen_off": "Skjerm av, lyd på",
     "p_screen_off_hint": "Trykk på en tast eller berør skjermen for å få tilbake bildet",
+    "p_ends_at": "Slutter kl. %s",
+    "p_no_seek": "Det går ikke an å spole i denne strømmen",
     "p_sources": "Andre kilder",
     "p_sources_none": "Ingen annen kilde for denne kanalen",
     "p_subs_searching": "Søker etter undertekster…",
@@ -373,7 +375,14 @@
       "one": "%d sesong",
       "other": "%d sesonger"
     },
-    "v_new_episodes": "Nye episoder"
+    "v_new_episodes": "Nye episoder",
+    "v_mark_seen": "Merk som sett",
+    "v_mark_unseen": "Merk som ikke sett",
+    "v_season_seen": "Merk sesongen som sett",
+    "v_season_unseen": "Merk sesongen som ikke sett",
+    "v_next_up": "Neste",
+    "v_recently_added": "Nylig lagt til",
+    "v_similar": "Lignende titler"
   },
   "search": {
     "search_hint": "Kanaler, programmer, filmer, serier…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Velg om du vil foretrekke logoer spesifisert i spillelistene, logoer fra den lokale mappen eller logoene som er spesifisert i EPG. Du kan overstyre logoprioritet for individuelle spillelister i spilleliste innstillingene.",
     "t_logos_cache_cleared": "Logo buffer er tømt",
     "t_clean_names": "Rydd opp i kanalnavn",
-    "t_clean_names_sub": "Uten landsprefikser og kvalitetsmerker: «FR| TF1 FHD» vises som «TF1»"
+    "t_clean_names_sub": "Uten landsprefikser og kvalitetsmerker: «FR| TF1 FHD» vises som «TF1»",
+    "t_screen_margins": "Skjermmarger, %"
   },
   "settings.player": {
     "buffer": "Maksimal buffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-nøkler",
     "t_api_keys_note": "Valgfritt og av så lenge feltene er tomme. Med din egen TMDB-, OMDb- eller OpenSubtitles-nøkkel slås titlene du åpner opp der for manglende detaljer og undertekster.",
     "t_auto_skip": "Hopp automatisk over intro, sammendrag og forhåndsvisninger",
+    "t_auto_skip_credits": "Hopp over rulletekst automatisk",
     "t_online_segments": "Søk etter deler å hoppe over på nettet (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "serveren konverterer alle videoer (for en boks som ikke kan spille av enkelte filer)",
     "jf_favs": "Min liste og Jellyfin-favoritter",
     "jf_favs_sub": "holdes synkronisert",
+    "jf_genres": "Kategorier etter sjanger",
+    "jf_genres_sub": "i tillegg til bibliotekene",
     "jf_max_bitrate": "Maksimal bithastighet",
     "jf_no_limit": "Ingen grense",
     "jf_mbps": "%1$d Mbit/s",

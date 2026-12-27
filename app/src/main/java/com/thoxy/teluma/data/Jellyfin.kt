@@ -216,12 +216,14 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
 
     class Library(val id: String, val name: String, val type: String) {
         val movies get() = type == MOVIES
+        /** what it holds, as the server names it (IncludeItemTypes); a library of mixed content holds both */
+        val kinds: List<String> get() = when (type) { MOVIES -> listOf("Movie"); SHOWS -> listOf("Series"); else -> listOf("Movie", "Series") }
     }
 
-    /** The movie and series libraries of the user, in the server's order. */
+    /** The movie, series and mixed libraries (no CollectionType) of the user, in the server's order. */
     fun libraries(): List<Library> {
         val l = call("GET", "/Users/${account.userId}/Views").obj()?.get("Items").list() ?: throw Failure(Failure.RESPONSE)
-        return l.mapNotNull { it.obj() }.map { Library(it.str("Id"), it.str("Name"), it.str("CollectionType")) }.filter { it.type == MOVIES || it.type == SHOWS }
+        return l.mapNotNull { it.obj() }.map { Library(it.str("Id"), it.str("Name"), it.str("CollectionType")) }.filter { it.type == MOVIES || it.type == SHOWS || it.type.isEmpty() || it.type == MIXED }
     }
 
     class Item(
@@ -252,7 +254,7 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
     fun items(parentId: String, type: String, start: Int, limit: Int): Page {
         val m = call("GET", "/Users/${account.userId}/Items?ParentId=${enc(parentId)}&Recursive=true&IncludeItemTypes=$type" +
             "&SortBy=SortName&SortOrder=Ascending&StartIndex=$start&Limit=$limit&EnableUserData=true&EnableImageTypes=Primary,Backdrop" +
-            "&ImageTypeLimit=1&Fields=ProductionYear,CommunityRating,RunTimeTicks").obj() ?: throw Failure(Failure.RESPONSE)
+            "&ImageTypeLimit=1&Fields=ProductionYear,CommunityRating,RunTimeTicks,Genres").obj() ?: throw Failure(Failure.RESPONSE)
         return parsePage(m)
     }
 
@@ -265,6 +267,25 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
             start += p.items.size
             if (p.items.isEmpty() || start >= p.total) break
         }
+    }
+
+    /** What the user has begun, movies and episodes, the latest first ("Continue watching" of the server). */
+    fun resume(limit: Int = 50): List<Item> = parsePage(call("GET", "/Users/${account.userId}/Items/Resume?Limit=$limit&MediaTypes=Video&IncludeItemTypes=Movie,Episode" +
+        "&EnableUserData=true&EnableImageTypes=Primary&ImageTypeLimit=1&Fields=RunTimeTicks").obj() ?: throw Failure(Failure.RESPONSE)).items
+
+    /** The next episode of each series the user follows, the series watched last first. */
+    fun nextUp(limit: Int = 50): List<Item> = parsePage(call("GET", "/Shows/NextUp?UserId=${account.userId}&Limit=$limit&EnableUserData=true" +
+        "&EnableImages=false").obj() ?: throw Failure(Failure.RESPONSE)).items
+
+    /** The movies or series ([type]) added last (a series by its latest episode), the newest first. */
+    fun latest(type: String, limit: Int = 100): List<Item> = parsePage(call("GET", "/Users/${account.userId}/Items?Recursive=true&IncludeItemTypes=$type" +
+        "&SortBy=${if (type == "Series") "DateLastContentAdded,DateCreated" else "DateCreated"},SortName&SortOrder=Descending&Limit=$limit&EnableImages=false&EnableUserData=false")
+        .obj() ?: throw Failure(Failure.RESPONSE)).items
+
+    /** The user's state of the items [ids], by a request for every hundred of them; those that are gone are left out. */
+    fun states(ids: List<String>): List<Item> = ids.distinct().chunked(100).flatMap { part ->
+        parsePage(call("GET", "/Users/${account.userId}/Items?Ids=${enc(part.joinToString(","))}&EnableUserData=true&EnableImageTypes=Primary&ImageTypeLimit=1&Fields=RunTimeTicks")
+            .obj() ?: throw Failure(Failure.RESPONSE)).items
     }
 
     /** One item with its details (overview, genres, people, trailer) and the user's state. */
@@ -308,8 +329,9 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
      * behind it, read every common container and codec, so the profile accepts them all), else the server's HLS
      * transcoding (an ISO, a bitrate above the limit, or [Account.transcode]).
      */
-    fun stream(itemId: String, startMs: Long = 0, videoCodecs: Set<String>? = null, caps: VideoCaps? = null): Stream {
-        val tc = account.transcode
+    fun stream(itemId: String, startMs: Long = 0, videoCodecs: Set<String>? = null, caps: VideoCaps? = null,
+               /** this film is asked converted, whatever the account says: the box could not play its file */ convert: Boolean = false): Stream {
+        val tc = account.transcode || convert
         val body = playbackBody(account.userId, startMs, tc, bitrate(account.maxMbps), videoCodecs, caps)
         val m = call("POST", "/Items/${enc(itemId)}/PlaybackInfo?UserId=${account.userId}", body).obj()
             ?: throw Failure(Failure.RESPONSE)
@@ -334,14 +356,32 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         call("DELETE", "/Videos/ActiveEncodings?DeviceId=${enc(account.deviceId)}&PlaySessionId=${enc(s.playSessionId)}")
     }
 
-    /** The file as it is, the token in the address (the players send no Jellyfin header). */
+    /**
+     * The file as it is, the token in the address (the players send no Jellyfin header). It is named ApiKey: every server
+     * since 10.7 takes it, those of 12 no longer take "api_key" (nor the X-Emby-Authorization header).
+     */
     fun staticUrl(itemId: String, sourceId: String, session: String): String =
         "$server/Videos/$itemId/stream?static=true&MediaSourceId=${enc(sourceId)}&PlaySessionId=${enc(session)}" +
-            "&DeviceId=${enc(account.deviceId)}&api_key=${enc(account.token)}"
+            "&DeviceId=${enc(account.deviceId)}&ApiKey=${enc(account.token)}"
 
     fun started(s: Stream, posMs: Long) { call("POST", "/Sessions/Playing", report(s, posMs, false)) }
     fun progress(s: Stream, posMs: Long, paused: Boolean) { call("POST", "/Sessions/Playing/Progress", report(s, posMs, paused) + ("EventName" to "timeupdate")) }
     fun stopped(s: Stream, posMs: Long) { call("POST", "/Sessions/Playing/Stopped", report(s, posMs, false)) }
+
+    /** A resume point the server missed (it was out of reach when the film was left): told as a playback that stops there. */
+    fun setPosition(itemId: String, posMs: Long) {
+        val s = Stream("", itemId, itemId, "teluma-" + itemId, false)
+        started(s, posMs); stopped(s, posMs)
+    }
+
+    /**
+     * The pictures shown while seeking in an item (Jellyfin 10.9 and later, "trickplay"): sheets of small pictures
+     * taken every [intervalMs]. Null when the server made none.
+     */
+    fun trickplay(itemId: String, sourceId: String): Trickplay? {
+        val m = call("GET", "/Users/${account.userId}/Items/${enc(itemId)}?Fields=Trickplay").obj() ?: return null
+        return parseTrickplay(m, "$server/Videos/${enc(itemId)}/Trickplay", sourceId, "MediaSourceId=${enc(sourceId)}&ApiKey=${enc(account.token)}")
+    }
 
     /**
      * The segments of [itemId] to offer a "Skip" for (Teluma addition), from the first source of the server that has
@@ -379,6 +419,7 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
     companion object {
         const val MOVIES = "movies"
         const val SHOWS = "tvshows"
+        const val MIXED = "mixed"
         const val VERSION = "1.0"
         const val POSTER_W = 320
         const val BACKDROP_W = 1280
@@ -435,9 +476,36 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
                 val index = s.num("Index")
                 var u = s.str("DeliveryUrl").ifEmpty { "/Videos/${enc(itemId)}/${enc(sourceId)}/Subtitles/$index/0/Stream.$codec" }
                 if (!u.startsWith("http")) u = server + (if (u.startsWith("/")) u else "/$u")
-                if ("api_key=" !in u) u += (if ('?' in u) "&" else "?") + "api_key=" + enc(token)
+                if (!u.contains("api_key=", true) && !u.contains("ApiKey=", true)) u += (if ('?' in u) "&" else "?") + "ApiKey=" + enc(token)
                 com.thoxy.teluma.player.SideSub(u, s.str("Language").ifEmpty { null }, s.str("DisplayTitle").ifEmpty { s.str("Title").ifEmpty { null } }, codec)
             }
+
+        /** where the picture of a moment is: the address of its sheet and its place on it, in pixels */
+        class Tile(val url: String, val x: Int, val y: Int, val w: Int, val h: Int)
+
+        class Trickplay(private val base: String, private val query: String, val width: Int, val height: Int, private val cols: Int, private val rows: Int,
+                        val count: Int, val intervalMs: Long) {
+            fun at(posMs: Long): Tile {
+                val i = (posMs.coerceAtLeast(0) / intervalMs).coerceAtMost(count - 1L).toInt()
+                val n = i % (cols * rows)
+                return Tile("$base/$width/${i / (cols * rows)}.jpg?$query", n % cols * width, n / cols * height, width, height)
+            }
+        }
+
+        /**
+         * The Trickplay field of an item: {"<source id>": {"320": {Width, Height, TileWidth, TileHeight, ThumbnailCount,
+         * Interval}}}. Of the sizes made, the smallest of at least 300 pixels, else the largest.
+         */
+        fun parseTrickplay(m: Map<String, Any?>, base: String, sourceId: String, query: String): Trickplay? {
+            val all = m["Trickplay"].obj() ?: return null
+            // ids are written with or without dashes from one release to another
+            fun plain(s: String) = s.replace("-", "").lowercase()
+            val of = (all.entries.firstOrNull { plain(it.key) == plain(sourceId) } ?: all.entries.singleOrNull())?.value.obj() ?: return null
+            val sizes = of.values.mapNotNull { it.obj() }.map { Trickplay(base, query, it.num("Width").toInt(), it.num("Height").toInt(),
+                it.num("TileWidth").toInt(), it.num("TileHeight").toInt(), it.num("ThumbnailCount").toInt(), it.num("Interval")) to (it.num("TileWidth") * it.num("TileHeight")) }
+                .filter { (t, n) -> t.width > 0 && t.height > 0 && n > 0 && t.count > 0 && t.intervalMs > 0 }.map { it.first }.sortedBy { it.width }
+            return sizes.firstOrNull { it.width >= 300 } ?: sizes.lastOrNull()
+        }
 
         fun ticks(ms: Long) = ms * TICKS_PER_MS
         fun ms(ticks: Long) = ticks / TICKS_PER_MS

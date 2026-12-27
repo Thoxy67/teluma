@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Hlasné scény tichšie, hlasy zreteľnejšie</string>
     <string name="p_screen_off">Obrazovka vypnutá, zvuk zapnutý</string>
     <string name="p_screen_off_hint">Stlačte ľubovoľné tlačidlo alebo sa dotknite obrazovky, obraz sa vráti</string>
+    <string name="p_ends_at">Koniec o %s</string>
+    <string name="p_no_seek">V tomto streame sa nedá pretáčať</string>
     <string name="p_sources">Iné zdroje</string>
     <string name="p_sources_none">Žiadny iný zdroj tohto kanála</string>
     <string name="p_subs_searching">Hľadajú sa titulky…</string>
@@ -370,6 +372,13 @@
         <item quantity="other">%d sezón</item>
     </plurals>
     <string name="v_new_episodes">Nové časti</string>
+    <string name="v_mark_seen">Označiť ako videné</string>
+    <string name="v_mark_unseen">Označiť ako nevidené</string>
+    <string name="v_season_seen">Označiť sériu ako videnú</string>
+    <string name="v_season_unseen">Označiť sériu ako nevidenú</string>
+    <string name="v_next_up">Nasleduje</string>
+    <string name="v_recently_added">Nedávno pridané</string>
+    <string name="v_similar">Podobné tituly</string>
     <!-- search -->
     <string name="search_hint">Kanály, relácie, filmy, seriály…</string>
     <string name="v_search">Vyhľadávanie</string>
@@ -674,6 +683,7 @@
     <string name="t_logos_cache_cleared">Vyrovnávacia pamäť pre loga je vymazaná</string>
     <string name="t_clean_names">Vyčistiť názvy kanálov</string>
     <string name="t_clean_names_sub">Bez predpôn krajiny a označení kvality: „FR| TF1 FHD“ sa zobrazí ako „TF1“</string>
+    <string name="t_screen_margins">Okraje obrazovky, %</string>
     <!-- settings.player -->
     <string name="buffer">Maximálna vyrovnávacia pamäť</string>
     <string name="exo_fallback">Prepnúť na mpv, keď ExoPlayer nedokáže dekódovať</string>
@@ -881,6 +891,7 @@
     <string name="t_api_keys">Kľúče API</string>
     <string name="t_api_keys_note">Voliteľné a vypnuté, kým je prázdne. S vlastným kľúčom TMDB, OMDb alebo OpenSubtitles sa otvorené tituly vyhľadávajú tam kvôli chýbajúcim údajom a titulkom.</string>
     <string name="t_auto_skip">Automaticky preskakovať úvody, zhrnutia a upútavky</string>
+    <string name="t_auto_skip_credits">Automaticky preskakovať záverečné titulky</string>
     <string name="t_online_segments">Hľadať časti na preskočenie online (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Verzia</string>
@@ -1129,6 +1140,8 @@
     <string name="jf_transcode_sub">server prevádza každé video (pre zariadenie, ktoré niektoré súbory neprehrá)</string>
     <string name="jf_favs">Môj zoznam a obľúbené Jellyfin</string>
     <string name="jf_favs_sub">synchronizované</string>
+    <string name="jf_genres">Kategórie podľa žánru</string>
+    <string name="jf_genres_sub">navyše ku knižniciam</string>
     <string name="jf_max_bitrate">Maximálny dátový tok</string>
     <string name="jf_no_limit">Bez obmedzenia</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

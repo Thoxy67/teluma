@@ -41,7 +41,7 @@ class SearchChips(act: MainActivity) : DrawnView(act) {
         set(v) { field = v; invalidate() }
     var onClick: ((Int) -> Unit)? = null
     var onUp: (() -> Unit)? = null
-    private val chip = fill(0xFF232629.toInt()); private val chipDim = fill(0xFF191C1F.toInt()); private val chipF = fill(Tm.FOCUS)
+    private val chip = fill(com.thoxy.teluma.util.T.GROUP); private val chipDim = fill(REST_DISC); private val chipF = fill(Tm.FOCUS)
     private val t = tp(16f, Tm.WHITE); private val tDim = tp(16f, Tm.FAINT); private val tF = tp(16f, Tm.BLACK)
     private var scroll = 0f
     private var pressed = false

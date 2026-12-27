@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">A hangos jelenetek halkabbak, a beszéd tisztább</string>
     <string name="p_screen_off">Képernyő ki, hang be</string>
     <string name="p_screen_off_hint">Nyomjon meg egy gombot, vagy érintse meg a képernyőt a kép visszakapcsolásához</string>
+    <string name="p_ends_at">Vége: %s</string>
+    <string name="p_no_seek">Ebben a streamben nem lehet tekerni</string>
     <string name="p_sources">Más források</string>
     <string name="p_sources_none">Ennek a csatornának nincs más forrása</string>
     <string name="p_subs_searching">Feliratok keresése…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d évad</item>
     </plurals>
     <string name="v_new_episodes">Új epizódok</string>
+    <string name="v_mark_seen">Megjelölés megnézettként</string>
+    <string name="v_mark_unseen">Megjelölés nem megnézettként</string>
+    <string name="v_season_seen">Évad megjelölése megnézettként</string>
+    <string name="v_season_unseen">Évad megjelölése nem megnézettként</string>
+    <string name="v_next_up">Következő</string>
+    <string name="v_recently_added">Nemrég hozzáadva</string>
+    <string name="v_similar">Hasonló címek</string>
     <!-- search -->
     <string name="search_hint">Csatornák, műsorok, filmek, sorozatok…</string>
     <string name="v_search">Keresés</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">A logók gyorsítótára törölve lett</string>
     <string name="t_clean_names">Csatornanevek tisztítása</string>
     <string name="t_clean_names_sub">Országelőtagok és minőségjelölések nélkül: „FR| TF1 FHD” helyett „TF1” látszik</string>
+    <string name="t_screen_margins">Képernyőmargók, %</string>
     <!-- settings.player -->
     <string name="buffer">Maximális puffer</string>
     <string name="exo_fallback">Váltás mpv-re, ha az ExoPlayer nem tudja dekódolni</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API-kulcsok</string>
     <string name="t_api_keys_note">Nem kötelező, és kikapcsolva marad, amíg üres. Saját TMDB-, OMDb- vagy OpenSubtitles-kulccsal a megnyitott címeket a Teluma ott keresi meg a hiányzó adatokért és feliratokért.</string>
     <string name="t_auto_skip">Bevezetők, összefoglalók és előzetesek automatikus átugrása</string>
+    <string name="t_auto_skip_credits">Stáblista automatikus átugrása</string>
     <string name="t_online_segments">Átugorható részek keresése online (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Verzió</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">a szerver minden videót átalakít (olyan eszközhöz, amely egyes fájlokat nem tud lejátszani)</string>
     <string name="jf_favs">A listám és a Jellyfin kedvencek</string>
     <string name="jf_favs_sub">szinkronban tartva</string>
+    <string name="jf_genres">Kategóriák műfaj szerint</string>
+    <string name="jf_genres_sub">a könyvtárak mellett</string>
     <string name="jf_max_bitrate">Maximális bitráta</string>
     <string name="jf_no_limit">Nincs korlát</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

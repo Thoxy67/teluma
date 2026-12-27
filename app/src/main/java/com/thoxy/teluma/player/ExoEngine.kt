@@ -453,7 +453,15 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     override fun pause() { player.playWhenReady = false }
     override fun resume() { picturesDue(); player.playWhenReady = true }
     override val isPlaying get() = player.playWhenReady
-    override fun seekTo(ms: Long) = player.seekTo(ms.coerceAtLeast(0))
+    // ExoPlayer starts such a stream again from 0 wherever it is asked to go
+    override fun seekTo(ms: Long) { if (ms <= 0 || canSeek) player.seekTo(ms.coerceAtLeast(0)) }
+    private val seekWindow = androidx.media3.common.Timeline.Window()
+    override val canSeek: Boolean get() {
+        val t = player.currentTimeline
+        if (t.isEmpty) return true
+        t.getWindow(player.currentMediaItemIndex, seekWindow)
+        return seekWindow.isPlaceholder || seekWindow.isSeekable
+    }
     override val position get() = player.currentPosition
     override val duration get() = player.duration.let { if (it == C.TIME_UNSET || player.isCurrentMediaItemLive) 0 else it }
 

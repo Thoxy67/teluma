@@ -37,8 +37,9 @@ import com.thoxy.teluma.util.visible
 /** [fit]: the picture is a logo, shown whole in the middle instead of filling the card. */
 /** [progress]: how far an episode was watched (bar at the bottom of the picture), -1 for none. */
 /** [corner]: a light tag at the top left of the picture ("New episodes" on a series, Teluma addition), null for none. */
+/** [seen]: watched to the end, a tick at the top left of the picture. */
 class Card(val title: String, val img: String?, val badge: String? = null, val tag: Any? = null, val fit: Boolean = false, val progress: Float = -1f,
-           val corner: String? = null) {
+           val corner: String? = null, val seen: Boolean = false) {
     /** what a screen reader says of it */
     val spoken get() = listOfNotNull(title, badge, corner).joinToString(", ")
 }
@@ -62,23 +63,23 @@ class LazyCards<T : Any>(override val size: Int, private val make: (Int) -> T) :
 }
 
 /**
- * Draws the cards of the grids and rows, measured on the reference: picture, then a 26 dp strip #232629 with the
- * name (the rating in a blue box at the bottom left of the picture); the focused card gets a 2 dp light frame and a
- * light strip with black text.
+ * Draws the cards of the grids and rows, as the reference 6.0: picture, then its name in 26 dp; the focused card gets a
+ * 2 dp light frame and a light strip with black text. The rating is a dark chip at the top right of the picture (the
+ * reference has it at the bottom left, over the title most posters carry there).
  */
 class CardPainter(private val host: View) {
     /** the name of the focused card scrolls when it is too long (reference) */
     val marquee = com.thoxy.teluma.util.Marquee(host)
     /** no picture, or what shows through one that is not opaque */
     private val ph = fill(0xFF333539.toInt())
-    private val strip = fill(Tm.CARD)
     private val light = fill(Tm.FOCUS)
-    private val badge = fill(Tm.BADGE)
+    private val badge = fill(0xD9101417.toInt())
+    private val icSeen = host.context.getDrawable(com.thoxy.teluma.R.drawable.ic_check)?.mutate()
     private val track = fill(0xFFB8B8B8.toInt())
     private val done = fill(0xFF2196F3.toInt())
     private val tT = tp(13f, Tm.WHITE)
     private val tTF = tp(13f, Tm.BLACK)
-    private val tB = tp(12f, Tm.WHITE)
+    private val tB = tp(12f, 0xFF90CAF9.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
     private val tC = tp(10.5f, Tm.BLACK, true)
     private val bmp = Paint(Paint.FILTER_BITMAP_FLAG)
     private val src = Rect()
@@ -122,14 +123,16 @@ class CardPainter(private val host: View) {
         val rad = rpf(16f)
         if (focused) { dst.set(left - rpf(4f), top - rpf(4f), left + w + rpf(4f), bottom + rpf(4f)); c.drawRoundRect(dst, rpf(24f), rpf(24f), light) }
         c.save()
-        clip.rewind(); dst.set(left, top, left + w, bottom); clip.addRoundRect(dst, rad, rad, Path.Direction.CW)
+        clip.rewind(); dst.set(left, top, left + w, if (focused) bottom else top + imgH); clip.addRoundRect(dst, rad, rad, Path.Direction.CW)
         c.clipPath(clip)
         c.drawRect(left, top, left + w, top + imgH, ph)
         val b = App.images.get(card.img, w.toInt(), imgH.toInt(), host)
         if (b != null) {
             if (card.fit) {
-                val s = minOf((w - rpf(96f)) / b.width, (imgH - rpf(64f)) / b.height)
-                dst.set(left + (w - b.width * s) / 2, top + (imgH - b.height * s) / 2, left + (w + b.width * s) / 2, top + (imgH + b.height * s) / 2)
+                // a logo keeps clear of the line written above it and of the bar under it
+                val y0 = top + rpf(58f); val h = imgH - rpf(58f + 38f)
+                val s = minOf((w - rpf(96f)) / b.width, h / b.height)
+                dst.set(left + (w - b.width * s) / 2, y0 + (h - b.height * s) / 2, left + (w + b.width * s) / 2, y0 + (h + b.height * s) / 2)
                 c.picture(b, null, dst, bmp)
             } else {
                 val s = maxOf(w / b.width, imgH / b.height)
@@ -139,7 +142,7 @@ class CardPainter(private val host: View) {
                 c.picture(b, src, dst, bmp)
             }
         }
-        c.drawRect(left, top + imgH, left + w, bottom, if (focused) light else strip)
+        if (focused) c.drawRect(left, top + imgH, left + w, bottom, light)
         c.restore()
         if (card.progress >= 0f) {
             // reference: 3 dp bar, 10 dp from the sides, 8.5 dp above the name strip
@@ -149,8 +152,8 @@ class CardPainter(private val host: View) {
         }
         if (card.badge != null) {
             val bw = tB.measureText(card.badge) + rpf(16f)
-            dst.set(left + rpf(12f), top + imgH - rpf(47f), left + rpf(12f) + bw, top + imgH - rpf(12f))
-            c.drawRoundRect(dst, rpf(6f), rpf(6f), badge)
+            dst.set(left + w - rpf(12f) - bw, top + rpf(12f), left + w - rpf(12f), top + rpf(47f))
+            c.drawRoundRect(dst, rpf(8f), rpf(8f), badge)
             c.textAt(card.badge, dst.left + rpf(8f), dst.centerY(), tB, bw)
         }
         if (card.corner != null) {
@@ -158,6 +161,10 @@ class CardPainter(private val host: View) {
             dst.set(left + rpf(12f), top + rpf(12f), left + rpf(12f) + cw, top + rpf(44f))
             c.drawRoundRect(dst, rpf(6f), rpf(6f), light)
             c.textAt(card.corner, dst.left + rpf(8f), dst.centerY(), tC, cw - rpf(16f))
+        }
+        if (card.seen) {
+            c.drawCircle(left + rpf(34f), top + rpf(34f), rpf(22f), done)
+            c.drawIcon(icSeen, left + rpf(20f), top + rpf(20f), rpf(28f), Tm.WHITE)
         }
         marquee.draw(c, card.title, left + rpf(12f), top + imgH + rpf(27f), if (focused) tTF else tT, w - rpf(24f), if (focused) card else null)
     }
@@ -288,7 +295,11 @@ class CardRows(ctx: Context) : DrawnView(ctx) {
     var onLongClick: ((Row, Int) -> Unit)? = null
     var onUp: (() -> Unit)? = null
     var onLeft: (() -> Unit)? = null
+    /** Down on the last row */
+    var onDown: (() -> Unit)? = null
     var onFocusChange: (() -> Unit)? = null
+    /** false: the names of the rows are not written (the season is on its chip, over the row) */
+    var headings = true
     /** from the top of a row to its cards (reference px): 55 on the page of a series, 82.5 in the search results */
     var cardsTop = 55f
     /** false: the rows keep their colours while the focus is elsewhere (movies of a playlist heading) */
@@ -344,7 +355,7 @@ class CardRows(ctx: Context) : DrawnView(ctx) {
             if (y > height) break
             val r = rows[i]
             val cur = i == row
-            c.textAt(r.label, rpf(56f), y + rpf(22.5f), if (cur && (f || !dimWhenAway)) tH else tHD, width - rpf(300f))
+            if (headings) c.textAt(r.label, rpf(56f), y + rpf(22.5f), if (cur && (f || !dimWhenAway)) tH else tHD, width - rpf(300f))
             if (cur && counter && r.cards.isNotEmpty()) {
                 // a mirrored view reads "3 / 12" from the right: the slash stays between the two numbers
                 val of = (if (mirrored) "\u200F" else "") + " / " + r.cards.size
@@ -432,7 +443,7 @@ class CardRows(ctx: Context) : DrawnView(ctx) {
                 return true
             }
             KeyEvent.KEYCODE_DPAD_UP -> { if (row == 0) onUp?.invoke() else focusRow(row - 1); return true }
-            KeyEvent.KEYCODE_DPAD_DOWN -> { if (row < rows.size - 1) focusRow(row + 1); return true }
+            KeyEvent.KEYCODE_DPAD_DOWN -> { if (row < rows.size - 1) focusRow(row + 1) else onDown?.invoke(); return true }
             KeyEvent.KEYCODE_MENU -> if (onMenu != null && r != null && r.cards.isNotEmpty()) { if (e.repeatCount == 0) onMenu?.invoke(r, r.focus); return true }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 if (e.repeatCount == 0) { pressed = true; longFired = false }
@@ -458,12 +469,13 @@ class CardRows(ctx: Context) : DrawnView(ctx) {
 }
 
 /**
- * Row of buttons of a movie or series page: 36 dp high, 12 dp apart, icon then label; the focused one is light with
- * black text. Right on the last one goes back to the first.
+ * Row of buttons of a movie or series page, as the reference 6.0: 36 dp high, 12 dp apart; what plays has its label
+ * beside its icon, the others are round and say what they do under them while focused. The focused one is light with a
+ * black icon. Right on the last one goes back to the first.
  */
 class ButtonBar(ctx: Context) : DrawnView(ctx) {
-    /** [long]: what a long press does (the button then acts when it is let go) */
-    class Btn(val icon: Int, val label: String, val long: (() -> Unit)? = null, val action: () -> Unit)
+    /** [long]: what a long press does (the button then acts when it is let go); [round]: the icon alone, its label under it */
+    class Btn(val icon: Int, val label: String, val long: (() -> Unit)? = null, val round: Boolean = false, val action: () -> Unit)
 
     var buttons: List<Btn> = emptyList()
         set(v) { field = v; icons.clear(); setFocus(focus) }
@@ -474,14 +486,17 @@ class ButtonBar(ctx: Context) : DrawnView(ctx) {
     private val light = fill(Tm.FOCUS)
     private val t = tp(14f, Tm.WHITE)
     private val tF = tp(14f, Tm.BLACK)
+    private val tUnder = tp(13f, Tm.WHITE)
     private val r = RectF()
+    /** from the top of the view to the buttons (reference px); their labels are written in what is left under them */
+    private val top get() = rpf(12f)
 
     init { isFocusable = true; defaultFocusHighlightEnabled = false }
 
     /** how far the row is pushed left: the reference scrolls it to its end when the focus would pass 56 dp from the edge */
     private var scroll = 0f
 
-    private fun widthOf(b: Btn) = rpf(76f) + t.measureText(b.label) + rpf(32f)
+    private fun widthOf(b: Btn) = if (b.round) rpf(72f) else rpf(76f) + t.measureText(b.label) + rpf(32f)
 
     fun setFocus(i: Int) {
         focus = i.coerceIn(0, (buttons.size - 1).coerceAtLeast(0))
@@ -500,14 +515,17 @@ class ButtonBar(ctx: Context) : DrawnView(ctx) {
 
     override fun onDraw(c: Canvas) {
         var x = rpf(48f) - scroll
-        val top = (height - rpf(72f)) / 2f
         for ((i, b) in buttons.withIndex()) {
             val w = widthOf(b)
             val f = isFocused && i == focus
             r.set(x, top, x + w, top + rpf(72f))
             c.drawRoundRect(r, rpf(36f), rpf(36f), if (f) light else bg)
-            c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon)?.mutate() }, x + rpf(24f), top + rpf(16f), rpf(40f), if (f) Tm.BLACK else Tm.WHITE)
-            c.textAt(b.label, x + rpf(76f), r.centerY(), if (f) tF else t, w)
+            c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon)?.mutate() }, x + rpf(if (b.round) 16f else 24f), top + rpf(16f), rpf(40f), if (f) Tm.BLACK else Tm.WHITE)
+            if (!b.round) c.textAt(b.label, x + rpf(76f), r.centerY(), if (f) tF else t, w)
+            else if (f) {
+                val lw = tUnder.measureText(b.label)
+                c.textAt(b.label, (x + (w - lw) / 2).coerceIn(rpf(56f), maxOf(rpf(56f), width - rpf(56f) - lw)), top + rpf(96f), tUnder, lw + 1f)
+            }
             x += w + rpf(24f)
         }
         nodes.drawn()
@@ -519,7 +537,6 @@ class ButtonBar(ctx: Context) : DrawnView(ctx) {
             if (id !in buttons.indices) return false
             var x = rpf(48f) - scroll
             for (i in 0 until id) x += widthOf(buttons[i]) + rpf(24f)
-            val top = (height - rpf(72f)) / 2f
             out.set(x, top, x + widthOf(buttons[id]), top + rpf(72f))
             return true
         }
@@ -567,12 +584,78 @@ class ButtonBar(ctx: Context) : DrawnView(ctx) {
     }
 }
 
-/** Backdrop of the focused title: at the right, 672 x 378 dp from the top, very dim and faded into the background. */
+/**
+ * The seasons of a series, as the reference 6.0: chips 32 dp high over the row of episodes; Left and Right show another
+ * season at once. The chip of the season shown stays marked while the focus is elsewhere.
+ */
+class SeasonChips(ctx: Context) : DrawnView(ctx) {
+    var labels: List<String> = emptyList()
+        set(v) { field = v; current = current.coerceIn(0, (v.size - 1).coerceAtLeast(0)); invalidate() }
+    var current = 0
+        set(v) { field = v; invalidate() }
+    var onPick: ((Int) -> Unit)? = null
+    var onUp: (() -> Unit)? = null
+    var onDown: (() -> Unit)? = null
+    private val light = fill(Tm.FOCUS); private val on = fill(0x33FFFFFF); private val off = fill(0x12FFFFFF)
+    private val t = tp(15f, Tm.WHITE); private val tOff = tp(15f, Tm.GREY); private val tF = tp(15f, Tm.BLACK)
+
+    init { isFocusable = true; defaultFocusHighlightEnabled = false }
+
+    private fun widthOf(s: String) = t.measureText(s) + rpf(48f)
+    /** where chip [i] starts, the row pushed left just enough to show the chip of the season */
+    private fun left(i: Int): Float {
+        fun x(n: Int): Float { var x = rpf(52f); for (k in 0 until n) x += widthOf(labels[k]) + rpf(20f); return x }
+        val end = labels.getOrNull(current)?.let { x(current) + widthOf(it) } ?: 0f
+        return x(i) - (end + rpf(120f) - width).coerceAtLeast(0f)
+    }
+
+    override fun onDraw(c: Canvas) {
+        for ((i, s) in labels.withIndex()) {
+            val x = left(i); val w = widthOf(s)
+            if (x + w < 0 || x > width) continue
+            val f = isFocused && i == current
+            c.drawRoundRect(x, 0f, x + w, height.toFloat(), height / 2f, height / 2f, if (f) light else if (i == current) on else off)
+            c.textAt(s, x + rpf(24f), height / 2f, if (f) tF else if (i == current) t else tOff, w)
+        }
+        nodes.drawn()
+    }
+
+    private val nodes = DrawnNodes(this, object : DrawnItems {
+        override fun ids() = labels.indices.toList()
+        override fun box(id: Int, out: RectF): Boolean {
+            val s = labels.getOrNull(id) ?: return false
+            val x = left(id)
+            out.set(x, 0f, x + widthOf(s), height.toFloat())
+            return out.right > 0 && out.left < width
+        }
+        override fun label(id: Int) = labels.getOrNull(id) ?: ""
+        override val current get() = if (labels.isEmpty()) -1 else this@SeasonChips.current
+        override fun click(id: Int, long: Boolean) = go(id)
+    })
+
+    private fun go(i: Int) { if (i in labels.indices && i != current) { current = i; onPick?.invoke(i) } }
+
+    override fun onFocusChanged(gain: Boolean, direction: Int, r: Rect?) { super.onFocusChanged(gain, direction, r); invalidate() }
+
+    override fun onKeyDown(k: Int, e: KeyEvent): Boolean {
+        when (k) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> go(current - 1)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> go(current + 1)
+            KeyEvent.KEYCODE_DPAD_UP -> onUp?.invoke()
+            KeyEvent.KEYCODE_DPAD_DOWN -> onDown?.invoke()
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (e.repeatCount == 0) onDown?.invoke()
+            else -> return super.onKeyDown(k, e)
+        }
+        return true
+    }
+}
+
+/** Backdrop of the focused title: at the right, 672 x 378 dp from the top, dim and faded into the background. */
 @SuppressLint("ViewConstructor")
 class Backdrop(act: MainActivity) : DrawnView(act) {
     var url: String? = null
         set(v) { if (field != v) { field = v; invalidate() } }
-    private val p = Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = 107 }
+    private val p = Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = 150 }
     private val src = Rect()
     private val dst = RectF()
     private val fadeH = Paint()
@@ -663,9 +746,15 @@ class VodHeader(private val act: MainActivity, plotBottom: Int) : LinearLayout(a
         // the first of the label rows follows the meta line at the usual distance
         (audRow.layoutParams as LayoutParams).topMargin = if (actors.isNullOrBlank() && director.isNullOrBlank()) rp(16) else 0
         (subRow.layoutParams as LayoutParams).topMargin = if (actors.isNullOrBlank() && director.isNullOrBlank() && audio.isNullOrBlank()) rp(16) else 0
+        story = text
         plot.text = text ?: ""
         fitPlot()
     }
+
+    private var story: String? = null
+
+    /** What happens in the focused episode in place of the story of the series; null: the story again. */
+    fun episode(text: String?) { plot.text = text?.takeIf { it.isNotBlank() } ?: story ?: "" }
 
     private fun fitPlot() {
         var top = 40 + 76

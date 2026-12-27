@@ -318,6 +318,8 @@
     "p_snd_night_sub": "A hangos jelenetek halkabbak, a beszéd tisztább",
     "p_screen_off": "Képernyő ki, hang be",
     "p_screen_off_hint": "Nyomjon meg egy gombot, vagy érintse meg a képernyőt a kép visszakapcsolásához",
+    "p_ends_at": "Vége: %s",
+    "p_no_seek": "Ebben a streamben nem lehet tekerni",
     "p_sources": "Más források",
     "p_sources_none": "Ennek a csatornának nincs más forrása",
     "p_subs_searching": "Feliratok keresése…",
@@ -373,7 +375,14 @@
       "one": "%d évad",
       "other": "%d évad"
     },
-    "v_new_episodes": "Új epizódok"
+    "v_new_episodes": "Új epizódok",
+    "v_mark_seen": "Megjelölés megnézettként",
+    "v_mark_unseen": "Megjelölés nem megnézettként",
+    "v_season_seen": "Évad megjelölése megnézettként",
+    "v_season_unseen": "Évad megjelölése nem megnézettként",
+    "v_next_up": "Következő",
+    "v_recently_added": "Nemrég hozzáadva",
+    "v_similar": "Hasonló címek"
   },
   "search": {
     "search_hint": "Csatornák, műsorok, filmek, sorozatok…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Válassza ki, hogy a lejátszási listákban megadott logókat szeretné-e előnyben részesíteni, vagy az EPG-hez megadott helyi mappából származó logókat innen: az EPG-ben megadott helyi mappát vagy logókat felülírhatja a logók prioritását az egyes lejátszási listákhoz beállításaiban.",
     "t_logos_cache_cleared": "A logók gyorsítótára törölve lett",
     "t_clean_names": "Csatornanevek tisztítása",
-    "t_clean_names_sub": "Országelőtagok és minőségjelölések nélkül: „FR| TF1 FHD” helyett „TF1” látszik"
+    "t_clean_names_sub": "Országelőtagok és minőségjelölések nélkül: „FR| TF1 FHD” helyett „TF1” látszik",
+    "t_screen_margins": "Képernyőmargók, %"
   },
   "settings.player": {
     "buffer": "Maximális puffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-kulcsok",
     "t_api_keys_note": "Nem kötelező, és kikapcsolva marad, amíg üres. Saját TMDB-, OMDb- vagy OpenSubtitles-kulccsal a megnyitott címeket a Teluma ott keresi meg a hiányzó adatokért és feliratokért.",
     "t_auto_skip": "Bevezetők, összefoglalók és előzetesek automatikus átugrása",
+    "t_auto_skip_credits": "Stáblista automatikus átugrása",
     "t_online_segments": "Átugorható részek keresése online (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "a szerver minden videót átalakít (olyan eszközhöz, amely egyes fájlokat nem tud lejátszani)",
     "jf_favs": "A listám és a Jellyfin kedvencek",
     "jf_favs_sub": "szinkronban tartva",
+    "jf_genres": "Kategóriák műfaj szerint",
+    "jf_genres_sub": "a könyvtárak mellett",
     "jf_max_bitrate": "Maximális bitráta",
     "jf_no_limit": "Nincs korlát",
     "jf_mbps": "%1$d Mbit/s",

@@ -616,7 +616,23 @@ What other players have, or would be a real plus, and Teluma lacks. Nothing star
 - [ ] **VOD-5** Trakt sync: watched, resume, watchlist (seen in Snappier, PlayOnTV, Nuvio).
 - [ ] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
 - [ ] **VOD-7** Subtitle delay (the sound has one already) (own idea).
-- [ ] **VOD-8** Thumbnails while seeking in a film (own idea).
+- [~] **VOD-8** Thumbnails while seeking in a film (own idea).
+  **Written 2026-12-27** for Jellyfin 10.9 and later (its "trickplay" pictures); other sources give none. To see on a device.
+
+## Jellyfin, 2026-12-27
+
+Checked against a real server (12.4, `tools/jellyfin_test_server.sh`) by `JellyfinTest.live`; the screens are not seen on a device yet.
+
+- [x] **JF-1** P1. Servers of 12 refuse the "api_key" parameter: the token is now named "ApiKey"; an external subtitle no longer gets it twice.
+- [x] **JF-2** "Continue watching" (with the next episode of the series followed) and "Recently added" of the server, asked again at most
+  every minute and after each film; what was begun or finished elsewhere moves here too, episodes included.
+- [x] **JF-3** Genres as categories (a setting of the account); libraries of mixed content.
+- [x] **JF-4** A film neither engine plays is asked converted by the server, from where it was.
+- [x] **JF-5** A resume point or a "seen" the server missed (out of reach) is told later, unless it was played elsewhere since.
+- [x] **JF-8** Intro Skipper: checked with the plugin itself (12.0.8), for an ordinary user too. Skipping an ending no longer jumps over the
+  scene after it; a setting skips the endings by themselves.
+- [ ] **JF-6** The versions of a film, the collections, and the live TV of the server.
+- [ ] **JF-7** "Not seen" set on another device does not take the mark off here (the server then gives no date to compare).
 
 ## Following the reference's 6.0 interface, 2026-12-26
 
@@ -625,6 +641,41 @@ What other players have, or would be a real plus, and Teluma lacks. Nothing star
   touch layout only seen forced on the box (settings page), not on a phone or a tablet.
 - [x] **UI6-2** The groups push the guide aside instead of covering it.
 - [x] **UI6-3** French: `L\'EPG` shown with its backslash in the last update status.
-- [ ] **UI6-4** Appearance > screen margins, % (TVs that cut the edges off).
-- [ ] **UI6-5** Hold Left / Right in the guide to jump a day.
+- [x] **UI6-4** Appearance > screen margins, 0 to 10 % (TVs that cut the edges off): the screens and panels are drawn smaller, the
+  full-screen picture is not. Checked at 5 % on the box, the guide's preview in its hole and the long-OK menu.
+- [x] **UI6-5** Left / Right held in the guide: programme after programme, then after 1.2 s a day every half second (`EpgGrid.holdDay`).
 - [ ] **UI6-6** Automatic backup.
+
+### Films, series and sections, 2026-12-27
+
+Second look at the reference 6.0 on the box, and what looked wrong in Teluma next to it.
+
+- [x] **UI6-7** Pages of a title: what plays keeps its label, the other buttons are round and named under them; seasons as chips over
+  the episodes of one season, the name, length, place and story of the focused episode; the page opens on the episode to go on with.
+- [x] **UI6-8** "Similar titles" under films and series (part of VOD-2): the same categories of the same playlist, the best rated first
+  (`feature/Similar.kt`, SimilarTest); at most 600 titles read around this one, never the whole category.
+- [x] **UI6-9** Posters: the rating covered the title at the bottom left, now a dark chip at the top right; no year at the end of the
+  names, which cut them; films seen have a tick and those begun their progress, episodes too.
+- [x] **UI6-10** Categories of films and series with their number of titles; search and sorting on one bar.
+- [x] **UI6-11** Recordings and My list: their title and buttons were cut at the right edge while the categories showed; rows on cards,
+  a "TV" tile for a channel without logo; empty sections have a large icon.
+- [x] **UI6-12** Sport: the name of the sport was written over the channel's logo; Right pressed before the cards were loaded left the
+  focus on the wheel.
+- [x] **UI6-13** Search: rounded field in the colours of the other screens.
+- [~] **UI6-14** "Mark as seen" on the page of a film or a series, as the reference 6.0 has.
+  **Written 2026-12-27**: films, episodes and whole seasons, both ways (`feature/Seen.kt`, SeenTest); a Jellyfin server is told. To see on a device.
+
+### Player on TV, 2026-12-27
+
+- [x] **UI6-15** Panels of a channel: darker under the text (unreadable on a bright picture), the knob of the seek bar only with the
+  focus, and the moment aimed at in a bubble over it.
+- [x] **UI6-16** Playback buttons on discs, a ring for those that cannot be used, play / pause larger, the right ones on one bar, LIVE
+  lit at the live edge.
+- [x] **UI6-17** Menu bar: up to 22 buttons in a row that scrolled, now those that fit, in the order of the settings, the others under
+  "More" with their names; the focused one says what its value is about ("Off" of what?). No picture-in-picture where there is none.
+- [x] **UI6-18** Episodes: the season under the controls (Down), the series and the number at the top; a film says when it ends; the
+  last 20 s offer the next episode with a countdown when no source knows the credits, and no longer on the last episode.
+- [x] **UI6-19** Channel list: one shade that fades into the picture instead of flat blocks, rounded rows, the time at the top right.
+- [x] **UI6-20** A film whose server gives neither its length nor a part of it started again from 0 when sought in (ExoPlayer). Both
+  engines now refuse (`Engine.canSeek`), the player says so and greys its buttons; "from the start" still works. mpv's length of such
+  a stream, only what it has read, is left out. Checked on the box with both engines, and that an mp4 and a .ts with a length still seek.

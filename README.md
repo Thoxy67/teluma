@@ -7,40 +7,85 @@
 It reads your playlists and TV guides, plays them with the decoders of your device, and stays out of the
 way. No account, no ads, no paid tier.
 
-![The TV guide: a channel playing in the preview above the programme grid](docs/guide.png)
+[Download](https://git.thoxy.xyz/thoxy/teluma/releases) · [What it does](#what-it-does) · [Install](#install) ·
+[First steps](#first-steps) · [Build](#build)
+
+![The TV guide: the channel playing in the preview, above the programmes of every channel](docs/screens/guide.webp)
+
+## A look around
+
+| | |
+|:---:|:---:|
+| ![Programme and channel over the picture](docs/screens/player.webp) | ![Channels of the group with the day's programmes](docs/screens/channels.webp) |
+| **What is on**, and what comes next | **The channel list** over the picture, with the day's programmes |
+| ![A row of round buttons at the bottom of the picture](docs/screens/player-menu.webp) | ![A card of actions beside the guide](docs/screens/menu.webp) |
+| **The player's menu**: tracks, sound delay, format, sleep timer | **The guide's menu**: record, replay, favourites |
+| ![A wall of film posters](docs/screens/films.webp) | ![A series with its seasons and episodes](docs/screens/series.webp) |
+| **Films**, with their rating and story | **Series**, season by season |
+
+<p align="center"><img src="docs/screens/phone.webp" width="560" alt="On a phone: the channels on the left, the guide on the right"></p>
+<p align="center"><b>On a phone</b>: channels and guide under the picture</p>
+
+<sub>The channels, films and series in these pictures are made up; <code>tools/demo_provider.py</code> draws those of the TV.</sub>
 
 ## What it does
 
-| | |
-|---|---|
-| 📺 **Live TV** | A TV-guide grid with preview, groups, favourites, recents, search, reminders and several channels on one screen. Fast channel change: the old stream is cut at once, the next one starts with half a second loaded. |
-| ⏪ **Replay** | Catch-up on the channels that have an archive, live TV rewound from the disk on the others, recordings to a folder or a network share (a channel being recorded can be watched from what is recorded). |
-| 🎬 **Films and series** | Posters, details, resume where you stopped, next episode, subtitles. |
-| 🔌 **Sources** | M3U / M3U8, Xtream Codes, Stalker portals, Jellyfin servers, and XMLTV guides (plain, gzip, xz, zstd, zip). |
-| ▶️ **Player** | ExoPlayer by default, mpv when a stream needs it. HDR10, HLG, Dolby Vision, audio passthrough, frame-rate matching. |
-| ⚽ **Sport** | The games found in the guide, by sport and by day, with the channels that show them; scores, a page per game, tables and goal alerts if you turn the online scores on. |
-| 📱 **Phones and tablets** | A touch layout with haptic feedback, picture-in-picture, sound in the background. |
-| 🔗 **Linked devices** | Your TVs, phones and tablets share the account's connection limit (never one stream too many), watch a channel or a film through the device that plays it, cast to a TV, share playlists, and hold watch parties with friends. |
-| 🎮 **Phone as a remote** | What the TV plays with its programme, your favourite channels one tap away, arrows or a surface to slide on, keys that repeat while held, the phone's volume keys, a keyboard for the TV's search. |
-| 🌍 **33 languages** | Right-to-left ones included. And a parental lock, backups, and updates from this repository's releases. |
+### Watch
 
-![Films on a TV; live TV and the guide on a phone](docs/screens.png)
+- 📺 **Live TV**: a guide with preview, groups, favourites, recents, search and reminders, and several channels on one
+  screen. Changing channel is fast: the old stream is cut at once, the next one starts with half a second loaded.
+- ⏪ **Replay**: catch-up on the channels that have an archive; on the others, live TV is rewound from the disk.
+- ⏺️ **Recordings**: to a folder or a network share. A channel being recorded can be watched from what is recorded.
+- 🎬 **Films and series**: posters, stories, similar titles, subtitles; resume where you stopped, and the next episode follows.
+- ⚽ **Sport**: the games found in the guide, by sport and by day, with the channels that show them. Scores, tables and
+  goal alerts if you turn the online scores on.
+
+### Sources and playback
+
+- 🔌 **Sources**: M3U / M3U8, Xtream Codes, Stalker portals, Jellyfin servers, and XMLTV guides (plain, gzip, xz,
+  zstd, zip).
+- ▶️ **Two engines**: ExoPlayer by default, mpv when a stream needs it. HDR10, HLG, Dolby Vision, audio passthrough,
+  frame-rate matching.
+
+### Across your devices
+
+- 📱 **Phones and tablets**: a layout made for touch, picture-in-picture, sound in the background.
+- 🔗 **Linked devices**: your devices share the account's connection limit, so there is never one stream too many. Watch a
+  channel through the device that plays it, cast to a TV, share playlists, and hold watch parties with friends.
+- 🎮 **Phone as a remote**: what the TV plays, your favourite channels one tap away, arrows or a surface to slide
+  on, and a keyboard for the TV's search.
+
+And **33 languages**, right-to-left ones included, a parental lock, backups, and updates from this repository's releases.
 
 ## Install
 
 Download the APK from **[Releases](https://git.thoxy.xyz/thoxy/teluma/releases)** and open it.
-Take `armv7` for a 32-bit TV box, `arm64` for a recent phone or box, `universal` if you are not sure.
-Afterwards the app updates itself (Settings > About).
 
-It runs on Android 8 and newer.
+| File | For |
+|---|---|
+| `arm64` | a recent phone, tablet or box |
+| `armv7` | a 32-bit TV box or stick |
+| `universal` | everything, if you are not sure |
 
-## Use
+It runs on Android 8 and newer. Afterwards the app updates itself (Settings > About).
+
+## First steps
 
 1. Open Teluma and add a playlist: an M3U address or file, an Xtream Codes or Stalker account, or a Jellyfin
    server.
 2. Add a TV guide if the playlist does not name one (Settings > EPG).
-3. On a TV: **OK** previews a channel, **OK** again goes full screen, **Left** opens the groups, then the menu.
-   In the player, **OK** shows the info panel and a long **OK** the options.
+
+Then, with a TV remote:
+
+| Key | In the guide | In the player |
+|---|---|---|
+| **OK** | preview the channel, then full screen | what is on, and the controls |
+| **Long OK** | menu of the programme and the channel | the player's menu |
+| **Left** | groups, then the main menu | channel list |
+| **Right** | next programmes | back to the channel before |
+| **Up / Down** | previous / next channel in the list | change channel |
+
+Most keys can be given another action in Settings.
 
 ## Build
 
@@ -79,7 +124,8 @@ docs/       reference.md (the settings tree), mobile.md (the touch layout), link
             found and fixed, what is left)
 ```
 
-Only two libraries: Media3 ExoPlayer and libmpv, and iroh for linked devices. Everything else uses what Android ships.
+Three libraries: Media3 ExoPlayer, libmpv, and iroh for linked devices over the Internet (in test builds only unless
+`teluma.iroh=true`). Everything else uses what Android ships.
 </details>
 
 <details>
@@ -87,6 +133,8 @@ Only two libraries: Media3 ExoPlayer and libmpv, and iroh for linked devices. Ev
 
 `tools/make_media.sh` and `tools/mock_iptv.py` run a fake Xtream Codes server with M3U and XMLTV: 300 channels,
 catch-up, films, series, a dead stream, missing logos.
+
+`tools/demo_provider.py` is the made-up provider of the pictures above: 16 channels with a guide, films and series.
 
 `tools/smb_test_server.sh start` runs three Samba servers in podman for `SmbServerTest`; `SftpIntegrationTest`
 runs against any OpenSSH server (the comments of both tests list the variables).

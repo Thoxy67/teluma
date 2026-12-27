@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Hlasité scény tišší, hlasy zřetelnější",
     "p_screen_off": "Obrazovka vypnutá, zvuk zapnutý",
     "p_screen_off_hint": "Stiskněte libovolné tlačítko nebo se dotkněte obrazovky, obraz se vrátí",
+    "p_ends_at": "Konec v %s",
+    "p_no_seek": "V tomto streamu nelze přetáčet",
     "p_sources": "Jiné zdroje",
     "p_sources_none": "Žádný jiný zdroj tohoto kanálu",
     "p_subs_searching": "Hledání titulků…",
@@ -375,7 +377,14 @@
       "many": "%d sezón",
       "other": "%d sezóna"
     },
-    "v_new_episodes": "Nové díly"
+    "v_new_episodes": "Nové díly",
+    "v_mark_seen": "Označit jako zhlédnuté",
+    "v_mark_unseen": "Označit jako nezhlédnuté",
+    "v_season_seen": "Označit sezónu jako zhlédnutou",
+    "v_season_unseen": "Označit sezónu jako nezhlédnutou",
+    "v_next_up": "Další v pořadí",
+    "v_recently_added": "Nedávno přidané",
+    "v_similar": "Podobné tituly"
   },
   "search": {
     "search_hint": "Kanály, pořady, filmy, seriály…",
@@ -686,7 +695,8 @@
     "t_logos_priority_note": "Vyberte, zda chcete preferovat loga uvedená v playlistech, loga z místní složky nebo loga specifikovaná v EPG. Prioritu log pro jednotlivé seznamy skladeb můžete přepsat v nastavení playlistu.",
     "t_logos_cache_cleared": "Mezipaměť log je vymazána",
     "t_clean_names": "Vyčistit názvy kanálů",
-    "t_clean_names_sub": "Bez předpon země a označení kvality: „FR| TF1 FHD“ se zobrazí jako „TF1“"
+    "t_clean_names_sub": "Bez předpon země a označení kvality: „FR| TF1 FHD“ se zobrazí jako „TF1“",
+    "t_screen_margins": "Okraje obrazovky, %"
   },
   "settings.player": {
     "buffer": "Maximální vyrovnávací paměť",
@@ -898,6 +908,7 @@
     "t_api_keys": "Klíče API",
     "t_api_keys_note": "Volitelné a vypnuté, dokud je prázdné. S vlastním klíčem TMDB, OMDb nebo OpenSubtitles se otevřené tituly vyhledávají tam kvůli chybějícím údajům a titulkům.",
     "t_auto_skip": "Automaticky přeskakovat úvody, shrnutí a upoutávky",
+    "t_auto_skip_credits": "Automaticky přeskakovat závěrečné titulky",
     "t_online_segments": "Hledat přeskočitelné části online (IntroDB)"
   },
   "settings.about": {
@@ -1151,6 +1162,8 @@
     "jf_transcode_sub": "server převádí každé video (pro zařízení, které některé soubory nepřehraje)",
     "jf_favs": "Můj seznam a oblíbené Jellyfin",
     "jf_favs_sub": "synchronizováno",
+    "jf_genres": "Kategorie podle žánru",
+    "jf_genres_sub": "navíc ke knihovnám",
     "jf_max_bitrate": "Maximální datový tok",
     "jf_no_limit": "Bez omezení",
     "jf_mbps": "%1$d Mbit/s",

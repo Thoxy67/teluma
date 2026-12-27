@@ -113,6 +113,7 @@ class MainActivity : Activity(), Playback.Host {
         if (!isTv) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
         root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { margins(0, 0, dp(24), dp(20)) })
         setContentView(root)
+        applyMargins()
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { placeVideo() } }
         if (Build.VERSION.SDK_INT >= 30) {
             // edge-to-edge (target 35+): keep phone screens clear of the status and navigation bars
@@ -467,6 +468,15 @@ class MainActivity : Activity(), Playback.Host {
     /** The cross of the mini player: playback stops, the channel does not come back with TV. */
     fun stopMini() { suspendedLive = null; stopPlayback(); placeVideo() }
 
+    /** Appearance > Screen margins: everything but the full-screen picture is drawn smaller, clear of the edges. */
+    fun applyMargins() {
+        val k = if (isTv) 1f - 2f * App.prefs.uiMargin / 100f else 1f
+        for (v in listOf(screens, overlay)) { v.scaleX = k; v.scaleY = k }
+        // the margins in the colour of the screens they surround
+        root.setBackgroundColor(if (k == 1f) T.BG else T.SURFACE_DARK)
+        placeVideo()
+    }
+
     fun placeVideo() {
         val s = top
         val lp = video.layoutParams as FrameLayout.LayoutParams
@@ -494,6 +504,13 @@ class MainActivity : Activity(), Playback.Host {
         } else {
             tmp.setEmpty(); s.previewRect(tmp)
             if (tmp.isEmpty) { video.visible(false); return }
+            // the screens are drawn smaller (Appearance > Screen margins): the picture goes where its hole is
+            val k = screens.scaleX
+            if (k != 1f) {
+                fun x(v: Int) = ((v - screens.width / 2f) * k + screens.width / 2f).toInt()
+                fun y(v: Int) = ((v - screens.height / 2f) * k + screens.height / 2f).toInt()
+                tmp.set(x(tmp.left), y(tmp.top), x(tmp.right), y(tmp.bottom))
+            }
             // touch screens give the rect in their own view: the video lies in the root, under the frame of the navigation
             if (!isTv && s.view.parent != null) root.offsetDescendantRectToMyCoords(s.view, tmp)
             if (lp.width != tmp.width() || lp.height != tmp.height() || lp.leftMargin != tmp.left || lp.topMargin != tmp.top) {

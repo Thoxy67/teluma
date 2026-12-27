@@ -175,6 +175,9 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
         val ACCENT get() = T.ACCENT
         val ACCENT_LIGHT get() = T.ACCENT_LIGHT
         private const val HOUR = 3_600_000L
+        /** how long Left or Right is held before the guide goes by days, and the time between two days (ms) */
+        private const val DAY_HOLD = 1200L
+        private const val DAY_EVERY = 500L
         const val OUTLINE_MENU = 0xFFDDDFE1.toInt()
         const val OUTLINE_IDLE = 0xFF8D8F92.toInt()
         /** width of the [narrow] channel column (dp) */
@@ -370,7 +373,7 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
             KeyEvent.KEYCODE_DPAD_DOWN -> { if (focusRow < channels.size - 1) moveRow(focusRow + 1) else moveRow(0); return true }
             KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { page(-1); return true }
             KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { page(1); return true }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> return moveTime(true)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> return holdDay(event, 1) || moveTime(true)
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 // short Left: groups (handled on key up); long Left: earlier programmes (catch-up)
                 if (event.repeatCount == 0) {
@@ -378,7 +381,7 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
                     return moveTime(false)
                 }
                 leftPending = false
-                return moveTime(false, allowPast = true)
+                return holdDay(event, -1) || moveTime(false, allowPast = true)
             }
             KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { moveDay(1); return true }
             KeyEvent.KEYCODE_MEDIA_REWIND -> { moveDay(-1); return true }
@@ -392,6 +395,16 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
             }
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    private var dayAt = 0L
+
+    /** Left or Right held (the reference 6.0): programme after programme at first, then a day at a time. */
+    private fun holdDay(e: KeyEvent, dir: Int): Boolean {
+        if (e.repeatCount == 0) { dayAt = 0L; return false }
+        if (e.eventTime - e.downTime < DAY_HOLD) return false
+        if (dayAt == 0L || e.eventTime - dayAt >= DAY_EVERY) { dayAt = e.eventTime; moveDay(dir) }
+        return true
     }
 
     /** Fast-forward / Rewind: a day on or back, no further than the guide goes; the focus moves by as much as the grid. */

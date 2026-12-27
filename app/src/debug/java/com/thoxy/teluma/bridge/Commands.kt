@@ -130,7 +130,7 @@ object Commands {
             arg("swipe", "point", "a swipe from there to 'to' or in 'dir' (up down left right) by 'dist' (px or fraction, default 0.4), over ms (default 300)"),
             arg("fling", "point", "a fast swipe (ms default 80): lists keep moving"), arg("drag", "point", "held 'hold' ms (default 600), then moved to 'to'/'dir' over ms (default 700)"),
             arg("to", "point", "where a swipe/fling/drag ends"), arg("dir", "string", "up down left right"), arg("dist", "number", "px, or a fraction of the screen"),
-            arg("ms", "ms", "the gesture's duration"), arg("hold", "ms", "a drag's hold before it moves"),
+            arg("ms", "ms", "the gesture's duration, or how long a [long] key is held"), arg("hold", "ms", "a drag's hold before it moves"),
             arg("settle", "bool", "false: return at once"), arg("maxMs", "ms", "settle at most (default 2000)")) { r ->
             action(r) { runSteps(r) }
         }
@@ -264,7 +264,7 @@ object Commands {
         keys?.forEach { k ->
             val n = k.substringAfter('*', "1").toIntOrNull() ?: 1
             val code = Ui.keyCode(k.substringBefore('*'))
-            repeat(n) { Ui.press(code, r.bool("long") == true && r.str("click") == null) }
+            repeat(n) { Ui.press(code, r.bool("long") == true && r.str("click") == null, (r.int("ms") ?: 0).toLong()) }
         }
         if (r.bool("back") == true) Ui.press(android.view.KeyEvent.KEYCODE_BACK)
     }

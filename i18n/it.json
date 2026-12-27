@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Scene rumorose attenuate, voci più chiare",
     "p_screen_off": "Schermo spento, audio attivo",
     "p_screen_off_hint": "Premi un tasto o tocca lo schermo per riaccendere l'immagine",
+    "p_ends_at": "Finisce alle %s",
+    "p_no_seek": "Impossibile andare avanti o indietro in questo flusso",
     "p_sources": "Altre sorgenti",
     "p_sources_none": "Nessun'altra sorgente per questo canale",
     "p_subs_searching": "Ricerca sottotitoli…",
@@ -374,7 +376,14 @@
       "other": "%d stagioni",
       "many": "%d stagioni"
     },
-    "v_new_episodes": "Nuovi episodi"
+    "v_new_episodes": "Nuovi episodi",
+    "v_mark_seen": "Segna come visto",
+    "v_mark_unseen": "Segna come non visto",
+    "v_season_seen": "Segna la stagione come vista",
+    "v_season_unseen": "Segna la stagione come non vista",
+    "v_next_up": "Prossimi episodi",
+    "v_recently_added": "Aggiunti di recente",
+    "v_similar": "Titoli simili"
   },
   "search": {
     "search_hint": "Canali, programmi, film, serie…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Seleziona se preferisci i loghi specificati nelle playlist, i loghi dalla cartella o i loghi locali specificati nella Guida Tv. Puoi cambiare la priorità dei loghi per le singole playlist nelle impostazioni della playlist.",
     "t_logos_cache_cleared": "La cache dei loghi è stata pulita",
     "t_clean_names": "Pulisci i nomi dei canali",
-    "t_clean_names_sub": "Senza prefissi di paese né indicazioni di qualità: «FR| TF1 FHD» appare come «TF1»"
+    "t_clean_names_sub": "Senza prefissi di paese né indicazioni di qualità: «FR| TF1 FHD» appare come «TF1»",
+    "t_screen_margins": "Margini dello schermo, %"
   },
   "settings.player": {
     "buffer": "Buffer massimo",
@@ -896,6 +906,7 @@
     "t_api_keys": "Chiavi API",
     "t_api_keys_note": "Facoltativo e disattivato finché vuoto. Con la tua chiave TMDB, OMDb o OpenSubtitles, i titoli che apri vengono cercati lì per completare i dettagli mancanti e trovare sottotitoli.",
     "t_auto_skip": "Salta automaticamente intro, riassunti e anteprime",
+    "t_auto_skip_credits": "Salta automaticamente i titoli di coda",
     "t_online_segments": "Cerca online i segmenti da saltare (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "il server converte ogni video (per un box che non riesce a riprodurre alcuni file)",
     "jf_favs": "La mia lista e preferiti di Jellyfin",
     "jf_favs_sub": "sincronizzati",
+    "jf_genres": "Categorie per genere",
+    "jf_genres_sub": "oltre alle librerie",
     "jf_max_bitrate": "Bitrate massimo",
     "jf_no_limit": "Nessun limite",
     "jf_mbps": "%1$d Mbit/s",

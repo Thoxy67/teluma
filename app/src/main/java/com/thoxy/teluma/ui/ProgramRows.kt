@@ -56,7 +56,11 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
         val channel get() = Repo.channel(pl, ch)
     }
 
-    companion object { const val NONE = 0; const val CATCHUP = 1; const val REC_RUNNING = 2; const val REC_SCHEDULED = 3; const val DOT = -1 }
+    companion object {
+        /** the card of each row, light enough for the plain background and for the video (History) */
+        const val ROW = 0x0FFFFFFF
+        const val NONE = 0; const val CATCHUP = 1; const val REC_RUNNING = 2; const val REC_SCHEDULED = 3; const val DOT = -1
+    }
 
     private class Line(val day: String? = null, val item: Item? = null)
 
@@ -95,6 +99,7 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
     val focusedBottom get() = pin + dpf(55.5f)
 
     private val pill = fill(Tm.FOCUS)
+    private val card = fill(ROW)
     private val tTitle = tp(16f, 0xFFFFFFFF.toInt()); private val tTitleNow = tp(16f, 0xFF90CAF9.toInt()); private val tTitleF = tp(16f, 0xFF000000.toInt())
     private val tTime = tp(13f, EpgGrid.GREY); private val tTimeF = tp(13f, 0xFF3A3D40.toInt())
     private val tName = tp(14f, 0xFFFFFFFF.toInt(), true); private val tNameF = tp(14f, 0xFF000000.toInt(), true)
@@ -149,7 +154,7 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
                     // reference: with the focus on the row's button the row loses its light pill, the button gets it
                     val sel = lit && i == focus
                     val f = sel && part != 1
-                    if (f) c.round(dpf(24f), y, dpf(572f), y + dpf(55.5f), dpf(6f), pill)
+                    c.round(dpf(24f), y, dpf(572f), y + dpf(55.5f), dpf(8f), if (f) pill else card)
                     titleMq.draw(c, e.title, dpf(36f), y + dpf(18.75f), if (f) tTitleF else if (e.airing) tTitleNow else tTitle, dpf(304f), if (f) e.key else null)
                     val tt = if (f) tTimeF else tTime
                     c.textAt(e.line, dpf(36f), y + dpf(38.5f), tt, dpf(200f))
@@ -167,7 +172,8 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
                     }
                     val ch = e.channel
                     val logo = ch?.logo
-                    App.images.get(logo, dp(50), dp(33), this)?.let { b ->
+                    if (logo == null) LogoPlaceholder.draw(c, dpf(364f), y + dpf(11.5f), dpf(49.5f), dpf(33f))
+                    else App.images.get(logo, dp(50), dp(33), this)?.let { b ->
                         val lw = dpf(49.5f); val lh = dpf(33f)
                         val s = minOf(lw / b.width, lh / b.height)
                         val bw = b.width * s; val bh = b.height * s

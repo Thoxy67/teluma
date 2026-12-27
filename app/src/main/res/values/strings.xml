@@ -318,6 +318,8 @@
     <string name="p_snd_night_sub">Loud scenes quieter, voices clearer</string>
     <string name="p_screen_off">Screen off, sound on</string>
     <string name="p_screen_off_hint">Press any key or touch the screen to turn the picture back on</string>
+    <string name="p_ends_at">Ends at %s</string>
+    <string name="p_no_seek">This stream cannot be fast-forwarded or rewound</string>
     <string name="p_sources">Other sources</string>
     <string name="p_sources_none">No other source of this channel</string>
     <string name="p_subs_searching">Searching for subtitles…</string>
@@ -373,6 +375,13 @@
         <item quantity="other">%d seasons</item>
     </plurals>
     <string name="v_new_episodes">New episodes</string>
+    <string name="v_mark_seen">Mark as seen</string>
+    <string name="v_mark_unseen">Mark as not seen</string>
+    <string name="v_season_seen">Mark season as seen</string>
+    <string name="v_season_unseen">Mark season as not seen</string>
+    <string name="v_next_up">Next up</string>
+    <string name="v_recently_added">Recently added</string>
+    <string name="v_similar">Similar titles</string>
     <!-- search -->
     <string name="search_hint">Channels, programmes, movies, series…</string>
     <string name="v_search">Search</string>
@@ -675,6 +684,7 @@
     <string name="t_logos_cache_cleared">Logos cache cleared</string>
     <string name="t_clean_names">Clean channel names</string>
     <string name="t_clean_names_sub">Without country prefixes and quality tags: “FR| TF1 FHD” shows as “TF1”</string>
+    <string name="t_screen_margins">Screen margins, %</string>
     <!-- settings.player -->
     <string name="buffer">Maximum buffer</string>
     <string name="exo_fallback">Switch to mpv when ExoPlayer cannot decode</string>
@@ -882,6 +892,7 @@
     <string name="t_api_keys">API keys</string>
     <string name="t_api_keys_note">Optional and off while empty. With your own TMDB, OMDb or OpenSubtitles key, the titles you open are looked up there for missing details and subtitles.</string>
     <string name="t_auto_skip">Skip intros, recaps and previews automatically</string>
+    <string name="t_auto_skip_credits">Skip credits automatically</string>
     <string name="t_online_segments">Search skippable segments online (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Version</string>
@@ -1130,6 +1141,8 @@
     <string name="jf_transcode_sub">the server converts every video (for a box that cannot play some files)</string>
     <string name="jf_favs">My list and Jellyfin favourites</string>
     <string name="jf_favs_sub">kept in step</string>
+    <string name="jf_genres">Categories by genre</string>
+    <string name="jf_genres_sub">in addition to the libraries</string>
     <string name="jf_max_bitrate">Maximum bitrate</string>
     <string name="jf_no_limit">No limit</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

@@ -65,8 +65,17 @@ object Skips {
         return MediaSegment(MediaSegment.INTRO, user.startMs, user.endMs).takeIf { it.offers(pos) }
     }
 
-    /** "Skip automatically" leaves the credits alone: they end the episode, the viewer chooses. */
-    fun auto(s: MediaSegment) = s.type != MediaSegment.CREDITS
+    /** Skipped without asking: intros, recaps, previews and ads when [others]; the credits by a choice of their own. */
+    fun auto(s: MediaSegment, others: Boolean, credits: Boolean) = if (s.type == MediaSegment.CREDITS) credits else others
+
+    /** The credits run to the end of a film of [durMs]: the next episode follows. Else a scene or a preview comes after them. */
+    fun last(s: MediaSegment, durMs: Long) = durMs <= 0 || durMs - s.endMs < AFTER_MS
+
+    /** Where skipping [s] by itself goes: its end, or the film's when nothing is left after the credits (it then ends as usual). */
+    fun target(s: MediaSegment, durMs: Long) = if (s.type == MediaSegment.CREDITS && durMs > 0 && last(s, durMs)) maxOf(s.startMs, durMs - 500) else s.endMs
+
+    /** less than this after the credits is no scene (black, a logo) */
+    private const val AFTER_MS = 10_000L
 }
 
 /** The intro marked by the viewer, once per series ([seriesId]), offered on every episode. */
@@ -186,6 +195,10 @@ object VodComfort {
     var autoSkip: Boolean
         get() = App.prefs.b("vod_autoskip", false)
         set(v) = App.prefs.setB("vod_autoskip", v)
+    /** Settings > Other > VOD: the credits (endings) too, up to the scene after them or the next episode (off by default) */
+    var autoSkipCredits: Boolean
+        get() = App.prefs.b("vod_autoskip_credits", false)
+        set(v) = App.prefs.setB("vod_autoskip_credits", v)
     /** Settings > Other > VOD > "Still watching?" */
     var askStillWatching: Boolean
         get() = App.prefs.b("vod_still", true)

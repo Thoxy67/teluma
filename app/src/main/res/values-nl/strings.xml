@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Luide scènes zachter, stemmen duidelijker</string>
     <string name="p_screen_off">Scherm uit, geluid aan</string>
     <string name="p_screen_off_hint">Druk op een toets of raak het scherm aan om het beeld weer aan te zetten</string>
+    <string name="p_ends_at">Eindigt om %s</string>
+    <string name="p_no_seek">In deze stream kan niet worden gespoeld</string>
     <string name="p_sources">Andere bronnen</string>
     <string name="p_sources_none">Geen andere bron voor deze zender</string>
     <string name="p_subs_searching">Ondertitels zoeken…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d seizoenen</item>
     </plurals>
     <string name="v_new_episodes">Nieuwe afleveringen</string>
+    <string name="v_mark_seen">Markeren als gezien</string>
+    <string name="v_mark_unseen">Markeren als niet gezien</string>
+    <string name="v_season_seen">Seizoen markeren als gezien</string>
+    <string name="v_season_unseen">Seizoen markeren als niet gezien</string>
+    <string name="v_next_up">Volgende</string>
+    <string name="v_recently_added">Onlangs toegevoegd</string>
+    <string name="v_similar">Vergelijkbare titels</string>
     <!-- search -->
     <string name="search_hint">Kanalen, programma\'s, films, series…</string>
     <string name="v_search">Zoeken</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">De logo cache is opgeschoond</string>
     <string name="t_clean_names">Zendernamen opschonen</string>
     <string name="t_clean_names_sub">Zonder landvoorvoegsels en kwaliteitslabels: ‘FR| TF1 FHD’ wordt ‘TF1’</string>
+    <string name="t_screen_margins">Schermmarges, %</string>
     <!-- settings.player -->
     <string name="buffer">Maximale buffer</string>
     <string name="exo_fallback">Overschakelen naar mpv als ExoPlayer niet kan decoderen</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API-sleutels</string>
     <string name="t_api_keys_note">Optioneel en uit zolang leeg. Met uw eigen TMDB-, OMDb- of OpenSubtitles-sleutel worden de titels die u opent daar opgezocht voor ontbrekende gegevens en ondertitels.</string>
     <string name="t_auto_skip">Intro\'s, terugblikken en vooruitblikken automatisch overslaan</string>
+    <string name="t_auto_skip_credits">Aftiteling automatisch overslaan</string>
     <string name="t_online_segments">Online zoeken naar over te slaan delen (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versie</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">de server converteert elke video (voor een box die sommige bestanden niet kan afspelen)</string>
     <string name="jf_favs">Mijn lijst en Jellyfin-favorieten</string>
     <string name="jf_favs_sub">worden gesynchroniseerd</string>
+    <string name="jf_genres">Categorieën per genre</string>
+    <string name="jf_genres_sub">naast de bibliotheken</string>
     <string name="jf_max_bitrate">Maximale bitrate</string>
     <string name="jf_no_limit">Geen limiet</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

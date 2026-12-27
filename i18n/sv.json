@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Högljudda scener dämpas, röster blir tydligare",
     "p_screen_off": "Skärm av, ljud på",
     "p_screen_off_hint": "Tryck på valfri knapp eller rör vid skärmen för att få tillbaka bilden",
+    "p_ends_at": "Slutar kl. %s",
+    "p_no_seek": "Det går inte att spola i den här strömmen",
     "p_sources": "Andra källor",
     "p_sources_none": "Ingen annan källa för den här kanalen",
     "p_subs_searching": "Söker undertexter…",
@@ -373,7 +375,14 @@
       "one": "säsong %d",
       "other": "%d säsonger"
     },
-    "v_new_episodes": "Nya avsnitt"
+    "v_new_episodes": "Nya avsnitt",
+    "v_mark_seen": "Markera som sedd",
+    "v_mark_unseen": "Markera som osedd",
+    "v_season_seen": "Markera säsongen som sedd",
+    "v_season_unseen": "Markera säsongen som osedd",
+    "v_next_up": "Nästa",
+    "v_recently_added": "Nyligen tillagda",
+    "v_similar": "Liknande titlar"
   },
   "search": {
     "search_hint": "Kanaler, program, filmer, serier…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Välj om du vill föredra logotyper som anges i spellistor, logotyper från den lokala mappen eller de logotyper som anges i EPG. Du kan åsidosätta logotyper prioritet för enskilda spellistor under spellistans inställningar.",
     "t_logos_cache_cleared": "Logotyper cache är rensad",
     "t_clean_names": "Rensa kanalnamn",
-    "t_clean_names_sub": "Utan landsprefix och kvalitetsmärkningar: ”FR| TF1 FHD” visas som ”TF1”"
+    "t_clean_names_sub": "Utan landsprefix och kvalitetsmärkningar: ”FR| TF1 FHD” visas som ”TF1”",
+    "t_screen_margins": "Skärmmarginaler, %"
   },
   "settings.player": {
     "buffer": "Maximal buffert",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-nycklar",
     "t_api_keys_note": "Valfritt och av så länge fälten är tomma. Med din egen TMDB-, OMDb- eller OpenSubtitles-nyckel slås titlarna du öppnar upp där för saknade uppgifter och undertexter.",
     "t_auto_skip": "Hoppa över intron, sammanfattningar och förhandstittar automatiskt",
+    "t_auto_skip_credits": "Hoppa över eftertexter automatiskt",
     "t_online_segments": "Sök efter delar att hoppa över online (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "servern konverterar varje video (för en box som inte kan spela vissa filer)",
     "jf_favs": "Min lista och Jellyfin-favoriter",
     "jf_favs_sub": "hålls synkroniserade",
+    "jf_genres": "Kategorier efter genre",
+    "jf_genres_sub": "utöver biblioteken",
     "jf_max_bitrate": "Maximal bithastighet",
     "jf_no_limit": "Ingen gräns",
     "jf_mbps": "%1$d Mbit/s",

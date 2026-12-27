@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Πιο χαμηλές οι δυνατές σκηνές, πιο καθαρές οι φωνές</string>
     <string name="p_screen_off">Οθόνη κλειστή, ήχος ενεργός</string>
     <string name="p_screen_off_hint">Πατήστε οποιοδήποτε πλήκτρο ή αγγίξτε την οθόνη για να επανέλθει η εικόνα</string>
+    <string name="p_ends_at">Τελειώνει στις %s</string>
+    <string name="p_no_seek">Δεν είναι δυνατή η μετακίνηση σε αυτή τη ροή</string>
     <string name="p_sources">Άλλες πηγές</string>
     <string name="p_sources_none">Καμία άλλη πηγή για αυτό το κανάλι</string>
     <string name="p_subs_searching">Αναζήτηση υποτίτλων…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d κύκλοι</item>
     </plurals>
     <string name="v_new_episodes">Νέα επεισόδια</string>
+    <string name="v_mark_seen">Σήμανση ως προβλημένο</string>
+    <string name="v_mark_unseen">Σήμανση ως μη προβλημένο</string>
+    <string name="v_season_seen">Σήμανση σεζόν ως προβλημένης</string>
+    <string name="v_season_unseen">Σήμανση σεζόν ως μη προβλημένης</string>
+    <string name="v_next_up">Επόμενο</string>
+    <string name="v_recently_added">Προστέθηκαν πρόσφατα</string>
+    <string name="v_similar">Παρόμοιοι τίτλοι</string>
     <!-- search -->
     <string name="search_hint">Κανάλια, προγράμματα, ταινίες, σειρές…</string>
     <string name="v_search">Αναζήτηση</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">Η κρυφή μνήμη εικονιδίων καθαρίστηκε</string>
     <string name="t_clean_names">Καθαρισμός ονομάτων καναλιών</string>
     <string name="t_clean_names_sub">Χωρίς προθέματα χώρας και ενδείξεις ποιότητας: το «FR| TF1 FHD» εμφανίζεται ως «TF1»</string>
+    <string name="t_screen_margins">Περιθώρια οθόνης, %</string>
     <!-- settings.player -->
     <string name="buffer">Μέγιστο buffer</string>
     <string name="exo_fallback">Μετάβαση στο mpv όταν το ExoPlayer δεν μπορεί να αποκωδικοποιήσει</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">Κλειδιά API</string>
     <string name="t_api_keys_note">Προαιρετικό και ανενεργό όσο είναι κενό. Με το δικό σας κλειδί TMDB, OMDb ή OpenSubtitles, οι τίτλοι που ανοίγετε αναζητούνται εκεί για στοιχεία που λείπουν και υπότιτλους.</string>
     <string name="t_auto_skip">Αυτόματη παράλειψη εισαγωγών, ανακεφαλαιώσεων και προεπισκοπήσεων</string>
+    <string name="t_auto_skip_credits">Αυτόματη παράλειψη τίτλων τέλους</string>
     <string name="t_online_segments">Online αναζήτηση τμημάτων για παράλειψη (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Έκδοση</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">ο διακομιστής μετατρέπει κάθε βίντεο (για συσκευή που δεν αναπαράγει ορισμένα αρχεία)</string>
     <string name="jf_favs">Η Λίστα μου και αγαπημένα Jellyfin</string>
     <string name="jf_favs_sub">συγχρονισμένα</string>
+    <string name="jf_genres">Κατηγορίες ανά είδος</string>
+    <string name="jf_genres_sub">επιπλέον των βιβλιοθηκών</string>
     <string name="jf_max_bitrate">Μέγιστος ρυθμός bit</string>
     <string name="jf_no_limit">Χωρίς όριο</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

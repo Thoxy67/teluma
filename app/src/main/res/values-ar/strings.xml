@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">المشاهد الصاخبة أهدأ والأصوات أوضح</string>
     <string name="p_screen_off">الشاشة مطفأة والصوت يعمل</string>
     <string name="p_screen_off_hint">اضغط على أي زر أو المس الشاشة لإعادة الصورة</string>
+    <string name="p_ends_at">ينتهي في %s</string>
+    <string name="p_no_seek">لا يمكن التقديم أو الترجيع في هذا البث</string>
     <string name="p_sources">مصادر أخرى</string>
     <string name="p_sources_none">لا يوجد مصدر آخر لهذه القناة</string>
     <string name="p_subs_searching">جارٍ البحث عن ترجمات…</string>
@@ -372,6 +374,13 @@
         <item quantity="other">%d موسم</item>
     </plurals>
     <string name="v_new_episodes">حلقات جديدة</string>
+    <string name="v_mark_seen">وضع علامة كمُشاهَد</string>
+    <string name="v_mark_unseen">وضع علامة كغير مُشاهَد</string>
+    <string name="v_season_seen">وضع علامة على الموسم كمُشاهَد</string>
+    <string name="v_season_unseen">وضع علامة على الموسم كغير مُشاهَد</string>
+    <string name="v_next_up">التالي</string>
+    <string name="v_recently_added">أُضيف مؤخرًا</string>
+    <string name="v_similar">عناوين مشابهة</string>
     <!-- search -->
     <string name="search_hint">قنوات، برامج، أفلام، مسلسلات…</string>
     <string name="v_search">بحث</string>
@@ -678,6 +687,7 @@
     <string name="t_logos_cache_cleared">تم مسح ذاكرة التخزين المؤقت للشعارات</string>
     <string name="t_clean_names">تنظيف أسماء القنوات</string>
     <string name="t_clean_names_sub">بدون بادئات البلد وعلامات الجودة: يظهر “FR| TF1 FHD” باسم “TF1”</string>
+    <string name="t_screen_margins">هوامش الشاشة، %</string>
     <!-- settings.player -->
     <string name="buffer">الحد الأقصى للتخزين المؤقت</string>
     <string name="exo_fallback">التبديل إلى mpv عندما يتعذر على ExoPlayer فك الترميز</string>
@@ -885,6 +895,7 @@
     <string name="t_api_keys">مفاتيح API</string>
     <string name="t_api_keys_note">اختياري ومعطّل ما دام فارغًا. باستخدام مفتاحك الخاص لـ TMDB أو OMDb أو OpenSubtitles، يتم البحث هناك عن العناوين التي تفتحها لاستكمال التفاصيل الناقصة والعثور على ترجمات.</string>
     <string name="t_auto_skip">تخطي المقدمات والملخصات والمعاينات تلقائيًا</string>
+    <string name="t_auto_skip_credits">تخطي شارة النهاية تلقائيًا</string>
     <string name="t_online_segments">البحث عن المقاطع القابلة للتخطي عبر الإنترنت (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">الإصدار</string>
@@ -1133,6 +1144,8 @@
     <string name="jf_transcode_sub">يحوّل الخادم كل فيديو (لجهاز لا يستطيع تشغيل بعض الملفات)</string>
     <string name="jf_favs">قائمتي ومفضلة Jellyfin</string>
     <string name="jf_favs_sub">متزامنتان</string>
+    <string name="jf_genres">الفئات حسب النوع</string>
+    <string name="jf_genres_sub">بالإضافة إلى المكتبات</string>
     <string name="jf_max_bitrate">الحد الأقصى لمعدل البت</string>
     <string name="jf_no_limit">بلا حد</string>
     <string name="jf_mbps">%1$d ميغابت/ث</string>

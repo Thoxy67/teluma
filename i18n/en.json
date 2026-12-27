@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Loud scenes quieter, voices clearer",
     "p_screen_off": "Screen off, sound on",
     "p_screen_off_hint": "Press any key or touch the screen to turn the picture back on",
+    "p_ends_at": "Ends at %s",
+    "p_no_seek": "This stream cannot be fast-forwarded or rewound",
     "p_sources": "Other sources",
     "p_sources_none": "No other source of this channel",
     "p_subs_searching": "Searching for subtitles…",
@@ -373,7 +375,14 @@
       "one": "%d season",
       "other": "%d seasons"
     },
-    "v_new_episodes": "New episodes"
+    "v_new_episodes": "New episodes",
+    "v_mark_seen": "Mark as seen",
+    "v_mark_unseen": "Mark as not seen",
+    "v_season_seen": "Mark season as seen",
+    "v_season_unseen": "Mark season as not seen",
+    "v_next_up": "Next up",
+    "v_recently_added": "Recently added",
+    "v_similar": "Similar titles"
   },
   "search": {
     "search_hint": "Channels, programmes, movies, series…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Select whether you want to prefer logos specified in the playlists, logos from the local folder or logos specified in EPG. You can override logos priority for individual playlists in the playlist settings.",
     "t_logos_cache_cleared": "Logos cache cleared",
     "t_clean_names": "Clean channel names",
-    "t_clean_names_sub": "Without country prefixes and quality tags: “FR| TF1 FHD” shows as “TF1”"
+    "t_clean_names_sub": "Without country prefixes and quality tags: “FR| TF1 FHD” shows as “TF1”",
+    "t_screen_margins": "Screen margins, %"
   },
   "settings.player": {
     "buffer": "Maximum buffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API keys",
     "t_api_keys_note": "Optional and off while empty. With your own TMDB, OMDb or OpenSubtitles key, the titles you open are looked up there for missing details and subtitles.",
     "t_auto_skip": "Skip intros, recaps and previews automatically",
+    "t_auto_skip_credits": "Skip credits automatically",
     "t_online_segments": "Search skippable segments online (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "the server converts every video (for a box that cannot play some files)",
     "jf_favs": "My list and Jellyfin favourites",
     "jf_favs_sub": "kept in step",
+    "jf_genres": "Categories by genre",
+    "jf_genres_sub": "in addition to the libraries",
     "jf_max_bitrate": "Maximum bitrate",
     "jf_no_limit": "No limit",
     "jf_mbps": "%1$d Mbit/s",

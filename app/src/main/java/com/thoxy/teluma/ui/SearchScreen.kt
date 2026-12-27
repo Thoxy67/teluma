@@ -82,15 +82,15 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     /** the keyboard of the system is up over the screen */
     private fun keyboardShown() = android.os.Build.VERSION.SDK_INT >= 30 && input.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true
     private val field = FrameLayout(act)
-    private val fieldBg = GradientDrawable().apply { cornerRadius = rpf(12f) }
-    private val gear = IconButton(act, R.drawable.ic_settings) { settings() }
+    private val fieldBg = GradientDrawable().apply { cornerRadius = rpf(48f) }
+    private val gear = IconButton(act, R.drawable.ic_settings, rest = REST_DISC) { settings() }
     private val histTitle = TextView(act).apply { style(14f, Tm.DIM); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); maxLines = 1; gravity = Gravity.CENTER_VERTICAL }
-    private val bin = IconButton(act, R.drawable.ic_delete) { clearHistory() }
+    private val bin = IconButton(act, R.drawable.ic_delete, rest = REST_DISC) { clearHistory() }
     private var past: List<String> = emptyList()
     private val chips = SearchChips(act)
-    private val histEmpty = emptyText(act)
+    private val histEmpty = EmptyView(act, R.drawable.ic_history)
     private val results = SearchResults(act)
-    private val none = emptyText(act)
+    private val none = EmptyView(act, R.drawable.ic_search)
     private var gen = 0
     /** the search running on App.io: cancelled by the next one and when the screen goes, so its scan of the guide stops */
     private var signal: android.os.CancellationSignal? = null
@@ -141,16 +141,16 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
             quietFocus = false
         }
         field.addView(input, FrameLayout.LayoutParams(-1, -1))
-        root.addView(field, at(356, 52, 1200, 112))
+        root.addView(field, at(356, 60, 1200, 96))
         root.addView(gear, at(1792, 64, 80, 80))
         root.addView(histTitle, at(384, 248, -2, 38))
         root.addView(bin, at(1472, 227, 80, 80))
         root.addView(chips, at(0, 302, -1, 778))
-        root.addView(histEmpty, at(0, 662, -1, 43))
+        root.addView(histEmpty, EmptyView.place())
         root.addView(results, FrameLayout.LayoutParams(-1, -1).apply { topMargin = rp(164) })
-        root.addView(none, at(0, 519, -1, 43))
+        root.addView(none, EmptyView.place())
         histTitle.text = act.getString(R.string.v_search_history)
-        histEmpty.text = act.getString(R.string.v_no_history); histEmpty.setTextColor(Tm.FAINT)
+        histEmpty.text = act.getString(R.string.v_no_history); histEmpty.setTextColor(Tm.GREY)
         none.text = act.getString(R.string.v_no_results)
 
         chips.onClick = { i -> past.getOrNull(i)?.let { q -> input.setText(q); input.setSelection(q.length); App.main.removeCallbacks(run); search(q, focus = true) } }
@@ -188,7 +188,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     /** Light bar while the microphone or the field has the focus; the history lit while it has it. */
     private fun paint() {
         val bar = orb.isFocused || input.isFocused
-        fieldBg.setColor(if (bar) 0xFFB9BABA.toInt() else 0xFF414446.toInt())
+        fieldBg.setColor(if (bar) Tm.FOCUS else com.thoxy.teluma.util.T.GROUP)
         input.setTextColor(if (bar) Tm.BLACK else Tm.GREY)
         input.setHintTextColor(if (bar) 0xFF7D7E7E.toInt() else 0xFF8A8C8D.toInt())
         hint()
@@ -338,7 +338,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
             }
             val vods = s.vods()
             val byCard = java.util.IdentityHashMap<Card, Vod>()
-            fun cards(l: List<Vod>) = l.map { v -> Card(if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name, v.img, VodHeader.rating(v.rating),
+            fun cards(l: List<Vod>) = l.map { v -> Card(if (v.kind == Vod.EPISODE) v.series ?: v.name else Vod.shortName(v.name, v.year), v.img, VodHeader.rating(v.rating),
                 { act.push(if (v.kind == Vod.MOVIE) MovieScreen(act, v) else SeriesScreen(act, v)) }).also { byCard[it] = v } }
             val rows = ArrayList<CardRows.Row>()
             val movies = vods.filter { it.kind == Vod.MOVIE }; val series = vods.filter { it.kind != Vod.MOVIE }
@@ -388,7 +388,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
         val lp = chMenu.layoutParams as FrameLayout.LayoutParams
         lp.width = rp(396); lp.height = rp(176)
         lp.marginStart = (Rtl.start(results.channels, root) + results.channels.focusedLeft() + rpf(7f)).toInt()
-        lp.topMargin = (loc[1] - base[1] + dpf(8f) + dpf(45f) * (1f + 1.127f) - rpf(22f)).toInt()
+        lp.topMargin = (loc[1] - base[1] + dpf(8f) + dpf(45f) * (1f + 1.05f) - rpf(22f)).toInt()
         chMenu.layoutParams = lp
         results.channels.looksFocused = true
         chMenu.open()

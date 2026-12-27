@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Luide scènes zachter, stemmen duidelijker",
     "p_screen_off": "Scherm uit, geluid aan",
     "p_screen_off_hint": "Druk op een toets of raak het scherm aan om het beeld weer aan te zetten",
+    "p_ends_at": "Eindigt om %s",
+    "p_no_seek": "In deze stream kan niet worden gespoeld",
     "p_sources": "Andere bronnen",
     "p_sources_none": "Geen andere bron voor deze zender",
     "p_subs_searching": "Ondertitels zoeken…",
@@ -373,7 +375,14 @@
       "one": "%d seizoen",
       "other": "%d seizoenen"
     },
-    "v_new_episodes": "Nieuwe afleveringen"
+    "v_new_episodes": "Nieuwe afleveringen",
+    "v_mark_seen": "Markeren als gezien",
+    "v_mark_unseen": "Markeren als niet gezien",
+    "v_season_seen": "Seizoen markeren als gezien",
+    "v_season_unseen": "Seizoen markeren als niet gezien",
+    "v_next_up": "Volgende",
+    "v_recently_added": "Onlangs toegevoegd",
+    "v_similar": "Vergelijkbare titels"
   },
   "search": {
     "search_hint": "Kanalen, programma's, films, series…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Selecteer of u de voorkeur wilt geven aan logo's afkomstig uit de afspeellijsten, logo's uit een lokale map of logo's afkomstig uit de EPG. Je kunt de logo prioriteit, voor individuele afspeellijsten, in de instellingen van de afspeellijst overrulen.",
     "t_logos_cache_cleared": "De logo cache is opgeschoond",
     "t_clean_names": "Zendernamen opschonen",
-    "t_clean_names_sub": "Zonder landvoorvoegsels en kwaliteitslabels: ‘FR| TF1 FHD’ wordt ‘TF1’"
+    "t_clean_names_sub": "Zonder landvoorvoegsels en kwaliteitslabels: ‘FR| TF1 FHD’ wordt ‘TF1’",
+    "t_screen_margins": "Schermmarges, %"
   },
   "settings.player": {
     "buffer": "Maximale buffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-sleutels",
     "t_api_keys_note": "Optioneel en uit zolang leeg. Met uw eigen TMDB-, OMDb- of OpenSubtitles-sleutel worden de titels die u opent daar opgezocht voor ontbrekende gegevens en ondertitels.",
     "t_auto_skip": "Intro's, terugblikken en vooruitblikken automatisch overslaan",
+    "t_auto_skip_credits": "Aftiteling automatisch overslaan",
     "t_online_segments": "Online zoeken naar over te slaan delen (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "de server converteert elke video (voor een box die sommige bestanden niet kan afspelen)",
     "jf_favs": "Mijn lijst en Jellyfin-favorieten",
     "jf_favs_sub": "worden gesynchroniseerd",
+    "jf_genres": "Categorieën per genre",
+    "jf_genres_sub": "naast de bibliotheken",
     "jf_max_bitrate": "Maximale bitrate",
     "jf_no_limit": "Geen limiet",
     "jf_mbps": "%1$d Mbit/s",

@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Gürültülü sahneler daha kısık, sesler daha net</string>
     <string name="p_screen_off">Ekran kapalı, ses açık</string>
     <string name="p_screen_off_hint">Görüntüyü geri getirmek için bir tuşa basın veya ekrana dokunun</string>
+    <string name="p_ends_at">Bitiş: %s</string>
+    <string name="p_no_seek">Bu yayında ileri veya geri sarılamaz</string>
     <string name="p_sources">Diğer kaynaklar</string>
     <string name="p_sources_none">Bu kanalın başka kaynağı yok</string>
     <string name="p_subs_searching">Altyazılar aranıyor…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d sezon</item>
     </plurals>
     <string name="v_new_episodes">Yeni bölümler</string>
+    <string name="v_mark_seen">İzlendi olarak işaretle</string>
+    <string name="v_mark_unseen">İzlenmedi olarak işaretle</string>
+    <string name="v_season_seen">Sezonu izlendi olarak işaretle</string>
+    <string name="v_season_unseen">Sezonu izlenmedi olarak işaretle</string>
+    <string name="v_next_up">Sıradaki</string>
+    <string name="v_recently_added">Son eklenenler</string>
+    <string name="v_similar">Benzer içerikler</string>
     <!-- search -->
     <string name="search_hint">Kanallar, programlar, filmler, diziler…</string>
     <string name="v_search">Arama</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">Logo ön belleği temizlendi</string>
     <string name="t_clean_names">Kanal adlarını temizle</string>
     <string name="t_clean_names_sub">Ülke ön ekleri ve kalite etiketleri olmadan: “FR| TF1 FHD” “TF1” olarak görünür</string>
+    <string name="t_screen_margins">Ekran kenar boşlukları, %</string>
     <!-- settings.player -->
     <string name="buffer">Maksimum arabellek</string>
     <string name="exo_fallback">ExoPlayer çözemediğinde mpv\'ye geç</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API anahtarları</string>
     <string name="t_api_keys_note">İsteğe bağlıdır ve boş kaldıkça kapalıdır. Kendi TMDB, OMDb veya OpenSubtitles anahtarınızla, açtığınız başlıklar eksik bilgiler ve altyazılar için orada aranır.</string>
     <string name="t_auto_skip">Girişleri, özetleri ve fragmanları otomatik atla</string>
+    <string name="t_auto_skip_credits">Kapanış jeneriğini otomatik atla</string>
     <string name="t_online_segments">Atlanacak bölümleri çevrimiçi ara (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versiyon</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">sunucu her videoyu dönüştürür (bazı dosyaları oynatamayan bir cihaz için)</string>
     <string name="jf_favs">Listem ve Jellyfin favorileri</string>
     <string name="jf_favs_sub">eşitlenir</string>
+    <string name="jf_genres">Türe göre kategoriler</string>
+    <string name="jf_genres_sub">kitaplıklara ek olarak</string>
     <string name="jf_max_bitrate">En yüksek bit hızı</string>
     <string name="jf_no_limit">Sınır yok</string>
     <string name="jf_mbps">%1$d Mbit/sn</string>

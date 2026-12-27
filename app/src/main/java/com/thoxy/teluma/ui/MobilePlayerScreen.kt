@@ -258,7 +258,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 val (_, dur) = timeline()
-                if (dur > 0) { seekTarget = dur * v / 1000; posText.text = Time.clock(seekTarget); seekSteps.move(s, v / 1000f) }
+                if (dur > 0) { seekTarget = dur * v / 1000; posText.text = Time.clock(seekTarget); seekSteps.move(s, v / 1000f); showPicture() }
                 // moved by a screen reader or a keyboard: no finger to wait for
                 if (dur > 0 && !dragging) { root.removeCallbacks(seekApply); root.postDelayed(seekApply, 400); restartHide() }
             }
@@ -570,7 +570,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
 
     override fun onDestroy() {
         Epg.listeners -= epgListener
-        sensor.disable()
+        sensor.disable(); seekPictures.close()
         for (r in arrayOf(ticker, hideRun, seekApply)) root.removeCallbacks(r)
     }
 
@@ -631,6 +631,21 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     }
 
     private val hideBubble = Runnable { bubble.visible(false) }
+    private val seekPictures = SeekPictures { if (dragging && seekTarget >= 0) showPicture() }
+
+    /** The film at the moment under the finger, in the middle of the picture (when its server has it). */
+    private fun showPicture() {
+        val p = playing ?: return
+        val b = seekPictures.at(p.url, seekTarget) ?: return
+        val w = dp(208)
+        val d = android.graphics.drawable.BitmapDrawable(act.resources, b).apply { setBounds(0, 0, w, w * b.height / b.width) }
+        bubble.text = Time.clock(seekTarget)
+        bubble.gravity = Gravity.CENTER
+        bubble.setCompoundDrawables(null, d, null, null)
+        bubble.visible(true)
+        bubble.removeCallbacks(hideBubble); bubble.postDelayed(hideBubble, 900)
+    }
+
     private fun flash(icon: Int, text: String) {
         bubble.text = text
         bubble.setCompoundDrawablesRelativeWithIntrinsicBounds(act.getDrawable(icon)?.mutate()?.apply { setTint(M.TEXT) }, null, null, null)
@@ -912,12 +927,13 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val e = act.engine
         val seg = if (isFilm && e != null && !act.buffering && act.error == null && seekTarget < 0)
             com.thoxy.teluma.feature.Skips.at(e.position, serverSegs, userIntro, absentSegs) else null
-        if (seg != null && e!!.isPlaying && com.thoxy.teluma.feature.VodComfort.autoSkip && com.thoxy.teluma.feature.Skips.auto(seg) && autoSkipped.add(seg.startMs)) {
-            e.seekTo(seg.endMs); skip.visible(false); return
+        if (seg != null && e!!.isPlaying && (seg.type != com.thoxy.teluma.data.MediaSegment.CREDITS || seg in serverSegs) &&
+            com.thoxy.teluma.feature.Skips.auto(seg, com.thoxy.teluma.feature.VodComfort.autoSkip, com.thoxy.teluma.feature.VodComfort.autoSkipCredits) && autoSkipped.add(seg.startMs)) {
+            e.seekTo(com.thoxy.teluma.feature.Skips.target(seg, e.duration)); skip.visible(false); return
         }
         skipSeg = seg
         if (seg != null) skip.text = act.getString(when (seg.type) {
-            com.thoxy.teluma.data.MediaSegment.CREDITS -> if (playing?.next != null) R.string.ctl_next else R.string.p_skip_credits
+            com.thoxy.teluma.data.MediaSegment.CREDITS -> if (toNext(seg)) R.string.ctl_next else R.string.p_skip_credits
             com.thoxy.teluma.data.MediaSegment.RECAP -> R.string.p_skip_recap
             com.thoxy.teluma.data.MediaSegment.PREVIEW -> R.string.p_skip_preview
             com.thoxy.teluma.data.MediaSegment.COMMERCIAL -> R.string.p_skip_commercial
@@ -926,10 +942,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         skip.visible(seg != null)
     }
 
+    /** the credits that end an episode with another one after it: on to that one, but not over a scene that follows them */
+    private fun toNext(seg: com.thoxy.teluma.data.MediaSegment) = seg.type == com.thoxy.teluma.data.MediaSegment.CREDITS && playing?.next != null &&
+        com.thoxy.teluma.feature.Skips.last(seg, act.engine?.duration ?: 0)
+
     private fun skipSegment() {
         val seg = skipSeg ?: return
         skip.visible(false)
-        if (seg.type == com.thoxy.teluma.data.MediaSegment.CREDITS) playing?.next?.invoke()?.let { act.play(it); return }
+        if (toNext(seg)) playing?.next?.invoke()?.let { act.play(it); return }
         act.engine?.seekTo(seg.endMs)
     }
 
