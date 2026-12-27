@@ -108,6 +108,9 @@ object M {
     }
 }
 
+/** the height of a row of two or three lines, [h] dp at the usual text size, higher with larger text */
+fun touchRow(h: Int) = (dp(h) * maxOf(1f, (1 + com.thoxy.teluma.util.textScale) / 2)).toInt()
+
 fun MainActivity.text(t: CharSequence? = null, size: Float = 14f, color: Int = M.TEXT, bold: Boolean = false, lines: Int = 1): TextView =
     TextView(this).apply {
         text = t; style(size, color, bold)

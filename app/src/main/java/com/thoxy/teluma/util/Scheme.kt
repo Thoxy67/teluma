@@ -35,7 +35,7 @@ class Scheme(
             // a grey seed (grey, black) stays grey all through
             val n = min(chroma, 5.0); val s = min(chroma, 18.0); val t = min(chroma, 28.0); val th = hue + Math.PI / 3
             return Scheme(tone(hue, n, 6.0), tone(hue, n, 10.0), tone(hue, n, 12.5), tone(hue, n, 17.0), tone(hue, n, 22.0),
-                tone(hue, c, 80.0), tone(hue, c, 18.0), tone(hue, c, 30.0), tone(hue, min(c, 24.0), 90.0),
+                tone(hue, c, 80.0), tone(hue, c, 18.0), tone(hue, min(c, 32.0), 30.0), tone(hue, min(c, 24.0), 90.0),
                 tone(hue, s, 31.0), tone(hue, s, 91.0), tone(th, t, 32.0), tone(th, min(t, 20.0), 91.0),
                 tone(hue, n / 2, 91.0), tone(hue, n * 1.5, 79.0), tone(hue, n * 1.5, 67.0), tone(hue, n * 1.5, 45.0))
         }

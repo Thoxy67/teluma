@@ -171,6 +171,7 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
         if (act.isPhone && !act.landscape) {
             if (!screens.hole.isEmpty) { screens.hole.setEmpty(); screens.invalidate() }
             view.visible(false)
+            (act.top as? MobilePage)?.footer = 0
             // placed once it is laid out (the activity places the video again after each layout)
             if (bar.visibility != View.VISIBLE) { bar.visible(true); bind(); return }
             if (box.width == 0) return
@@ -179,11 +180,13 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
             return
         }
         bar.visible(false)
-        val w = minOf(dp(if (act.isTablet) 320 else 208), (screens.width * 0.55f).toInt())
-        val h = w * 9 / 16
         val m = dp(16)
         // tablet Settings show their pages on the right: the box goes to the left, over the list (mirrored right to left)
-        val left = (act.top as? DockHost)?.dock?.isShown == true
+        val dock = (act.top as? DockHost)?.dock?.takeIf { it.isShown }
+        val left = dock != null
+        val w = minOf(dp(if (act.isTablet) 320 else 208), (screens.width * 0.55f).toInt(), if (dock != null) screens.width - dock.width - 3 * m else Int.MAX_VALUE).coerceAtLeast(dp(160))
+        val h = w * 9 / 16
+        (act.top as? MobilePage)?.footer = h + m
         val x = if (left != com.thoxy.teluma.util.Rtl.on) m else screens.width - w - m
         rect.set(x, screens.height - h - m, x + w, screens.height - m)
         if (screens.hole != rect) { screens.hole.set(rect); screens.invalidate() }
@@ -201,6 +204,7 @@ class MiniPlayer(private val act: MainActivity, private val screens: ScreensFram
     }
 
     fun hide() {
+        (act.top as? MobilePage)?.footer = 0
         if (!screens.hole.isEmpty) { screens.hole.setEmpty(); screens.invalidate() }
         view.visible(false)
         bar.visible(false)

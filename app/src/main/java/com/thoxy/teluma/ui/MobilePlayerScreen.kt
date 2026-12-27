@@ -411,7 +411,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         val plays = act.getDrawable(R.drawable.ic_play_arrow)?.mutate()
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val logoBg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
-        chList.rowH = dp(74); chList.gap = 0; chList.padH = dp(12); chList.padBottom = dp(16); chList.radius = dpf(16f)
+        chList.rowH = touchRow(74); chList.gap = 0; chList.padH = dp(12); chList.padBottom = dp(16); chList.radius = dpf(16f)
         chList.segments = true; chList.inCard = { true }; chList.cardColor = M.SURFACE
         chList.checkedPillColor = M.TINT
         chList.stateOf = { i -> channels.getOrNull(i)?.let { channelState(act, it) } }

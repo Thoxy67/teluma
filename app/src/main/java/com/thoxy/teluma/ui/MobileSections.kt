@@ -47,8 +47,19 @@ abstract class MobilePage(act: MainActivity, title: String, private val section:
 
     init { root.addView(bar, LinearLayout.LayoutParams(-1, -2)) }
 
+    /** room kept under the last row for what floats over the page (the mini player of tablets and of phones held sideways) */
+    var footer = 0
+        set(v) {
+            if (field == v) return
+            field = v
+            for (x in scrollers) { (x as? ListPane)?.let { it.padBottom = dp(16) + v; it.relayoutRows() }; (x as? PosterGrid)?.footer = v }
+        }
+    /** the lists and poster walls of the page that [footer] is for */
+    protected var scrollers: List<View> = emptyList()
+
     /** the rest of the page: [v] one over the other, the words of an empty page in the middle */
     protected fun body(vararg v: View) = FrameLayout(act).also { b ->
+        scrollers = v.toList()
         for (x in v) b.addView(x, FrameLayout.LayoutParams(-1, -1))
         b.addView(empty, FrameLayout.LayoutParams(-1, -1))
         for (x in v) { (x as? ListPane)?.onScrolled = { y -> lift.at(y) }; (x as? PosterGrid)?.onScrolled = { y -> lift.at(y) } }
@@ -97,7 +108,7 @@ class MobileRows(private val act: MainActivity) : ListPane(act) {
         val bg = fill(M.RAISED); val bmp = Paint(Paint.FILTER_BITMAP_FLAG); val dst = Rect(); val rr = RectF()
         val barBg = fill(0x26FFFFFF); val barFg = fill(T.ACCENT)
         val icons = HashMap<Int, android.graphics.drawable.Drawable?>()
-        rowH = dp(74); gap = 0; radius = dpf(16f); padH = dp(12); padBottom = dp(16)
+        rowH = touchRow(74); gap = 0; radius = dpf(16f); padH = dp(12); padBottom = dp(16)
         segments = true; cardColor = M.SURFACE; checkedPillColor = M.SEL
         inCard = { i -> rows.getOrNull(i)?.header == false }
         heightOf = { i -> rows.getOrNull(i)?.let { if (!it.header) rowH else dp(if (it.title.isEmpty()) 14 else 48) } ?: rowH }
@@ -163,6 +174,7 @@ class MobileSettingsScreen(act: MainActivity) : MobilePage(act, act.getString(R.
 
     init {
         root.addView(split, LinearLayout.LayoutParams(-1, 0, 1f))
+        scrollers = listOf(list)
         list.onScrolled = { y -> lift.at(y) }
         list.onRow = { r ->
             (r.tag as? MenuItem)?.let { m ->

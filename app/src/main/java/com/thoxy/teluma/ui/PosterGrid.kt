@@ -47,6 +47,9 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
     /** the titles are being read: posters without a picture yet, in place of an empty page */
     var loading = false
         set(v) { if (field != v) { field = v; invalidate() } }
+    /** room kept under the last row (see MobilePage.footer) */
+    var footer = 0
+        set(v) { if (field != v) { field = v; clamp(); invalidate() } }
     private val gapY = dp(16)
     private val textH = dp(44)
     /** as many columns as the width holds: about 110 dp a poster on phones, 140 dp on wider screens */
@@ -89,12 +92,15 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
 
     private fun maxScroll(): Float {
         val rows = (items.size + cols - 1) / cols
-        return (pad * 2 + rows * stepY - height).toFloat().coerceAtLeast(0f)
+        return (pad * 2 + rows * stepY + footer - height).toFloat().coerceAtLeast(0f)
     }
 
     private fun clamp() { if (width > 0) scrollPos = scrollPos.coerceIn(0f, maxScroll()) }
 
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { setFocus(focus) }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        // only the height changed on a touch screen (the mini bar came or went): stay where the finger left the page
+        if (T.touch != null && w == ow) { clamp(); invalidate() } else setFocus(focus)
+    }
 
     /** The place of the posters to come. */
     private fun skeleton(c: Canvas) {

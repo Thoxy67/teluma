@@ -214,7 +214,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
         }
         root.invalidate()
         // phones: a third line for what comes next (tablets have their column for it)
-        list.rowH = dp(if (tablet) 80 else 92)
+        list.rowH = touchRow(if (tablet) 80 else 92)
         syncPreview()
         setMode(mode)
     }

@@ -125,6 +125,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         swipe.canSwipe = { d -> groupBar.isShown && groupBar.neighbour(d) != null }
         swipe.onSwipe = { d -> groupBar.neighbour(d)?.let { catSource.pick(it) } }
         body.addView(empty, FrameLayout.LayoutParams(-1, -1))
+        scrollers = listOf(grid)
         grid.onScrolled = { y -> if (!twoPane) lift.at(y) }
         split.addView(catList, LinearLayout.LayoutParams(dp(260), -1).apply { bottomMargin = dp(8) })
         split.addView(body, LinearLayout.LayoutParams(0, -1, 1f))
