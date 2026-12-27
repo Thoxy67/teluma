@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Debug builds only: the iroh measurement bench (docs/iroh.md) and the control and audit bridge (docs/bridge.md).
      Release APKs hold none of it. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- its own name, icon and TV banner (src/debug/res): the released app may be installed beside it -->
+    <application android:label="Teluma Dev" tools:replace="android:label">
         <!-- the lab: only senders holding DUMP (`adb shell am start`, the system), not any app of the device -->
         <activity
             android:name=".feature.link.iroh.IrohLabActivity"
