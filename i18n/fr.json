@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Scènes bruyantes atténuées, voix plus claires",
     "p_screen_off": "Écran éteint, son actif",
     "p_screen_off_hint": "Appuyez sur une touche ou touchez l'écran pour rallumer l'image",
+    "p_ends_at": "Fin à %s",
+    "p_no_seek": "Impossible d'avancer ou de reculer dans ce flux",
     "p_sources": "Autres sources",
     "p_sources_none": "Aucune autre source pour cette chaîne",
     "p_subs_searching": "Recherche de sous-titres…",
@@ -374,7 +376,14 @@
       "many": "%d saisons",
       "other": "%d saisons"
     },
-    "v_new_episodes": "Nouveaux épisodes"
+    "v_new_episodes": "Nouveaux épisodes",
+    "v_mark_seen": "Marquer comme vu",
+    "v_mark_unseen": "Marquer comme non vu",
+    "v_season_seen": "Marquer la saison comme vue",
+    "v_season_unseen": "Marquer la saison comme non vue",
+    "v_next_up": "À suivre",
+    "v_recently_added": "Ajouts récents",
+    "v_similar": "Titres similaires"
   },
   "search": {
     "search_hint": "Chaînes, programmes, films, séries…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Choisissez si vous préférez les logos spécifiés dans les listes de lecture, les logos du dossier local ou les logos spécifiés dans l EPG Le dossier local ou les logos spécifiés dans l'EPG. Vous pouvez remplacer priorité des logos pour les listes de lecture individuelles dans les paramètres de la liste de lecture.",
     "t_logos_cache_cleared": "Le cache des logos est effacé",
     "t_clean_names": "Nettoyer les noms des chaînes",
-    "t_clean_names_sub": "Sans préfixe de pays ni mention de qualité : « FR| TF1 FHD » s'affiche « TF1 »"
+    "t_clean_names_sub": "Sans préfixe de pays ni mention de qualité : « FR| TF1 FHD » s'affiche « TF1 »",
+    "t_screen_margins": "Marges de l'écran, %"
   },
   "settings.player": {
     "buffer": "Tampon maximum",
@@ -896,6 +906,7 @@
     "t_api_keys": "Clés API",
     "t_api_keys_note": "Facultatif, désactivé tant que vide. Avec votre propre clé TMDB, OMDb ou OpenSubtitles, les titres que vous ouvrez y sont recherchés pour compléter les informations manquantes et trouver des sous-titres.",
     "t_auto_skip": "Passer automatiquement intros, récapitulatifs et aperçus",
+    "t_auto_skip_credits": "Passer automatiquement le générique de fin",
     "t_online_segments": "Rechercher les segments en ligne (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "le serveur convertit chaque vidéo (pour un boîtier qui ne lit pas certains fichiers)",
     "jf_favs": "Ma liste et favoris Jellyfin",
     "jf_favs_sub": "synchronisés",
+    "jf_genres": "Catégories par genre",
+    "jf_genres_sub": "en plus des médiathèques",
     "jf_max_bitrate": "Débit maximal",
     "jf_no_limit": "Aucune limite",
     "jf_mbps": "%1$d\u00a0Mbit/s",

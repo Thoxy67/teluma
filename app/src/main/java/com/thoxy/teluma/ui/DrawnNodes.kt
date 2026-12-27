@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
+import com.thoxy.teluma.util.Compat
 import com.thoxy.teluma.util.DrawnView
 import com.thoxy.teluma.util.Rtl
 import com.thoxy.teluma.R
@@ -60,7 +61,6 @@ interface DrawnItems {
  * words, its place and its actions, read under the finger or as the D-pad moves. One line in the view creates it, one at
  * the end of its onDraw ([drawn]) says that something may have changed. Costs nothing while no such service runs.
  */
-@Suppress("DEPRECATION") // the constructors that replace obtain() need Android 11
 class DrawnNodes(private val host: View, private val items: DrawnItems) : View.AccessibilityDelegate() {
     private val am = host.context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     /** the item the screen reader is on, the one under the finger, the one of the D-pad last told */
@@ -94,7 +94,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
     override fun getAccessibilityNodeProvider(host: View): AccessibilityNodeProvider = provider
 
     private fun hostNode(): AccessibilityNodeInfo {
-        val n = AccessibilityNodeInfo.obtain(host)
+        val n = Compat.node(host)
         host.onInitializeAccessibilityNodeInfo(n)
         // the view is only the frame of its items: nothing to stop on or to press itself
         n.isClickable = false; n.isLongClickable = false; n.isFocusable = false
@@ -107,7 +107,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
 
     private fun node(id: Int): AccessibilityNodeInfo? {
         if (!items.box(id, box)) return null
-        val n = AccessibilityNodeInfo.obtain(host, id)
+        val n = Compat.node(host, id)
         n.packageName = host.context.packageName
         n.setParent(host)
         box.roundOut(rect)
@@ -115,7 +115,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
         val shows = rect.intersect(0, 0, host.width, host.height)
         // the boxes are counted from the start of the view, which a right-to-left interface mirrors (util/Rtl.kt)
         if ((host as? DrawnView)?.mirrored == true) Rtl.rect(rect, host.width)
-        n.setBoundsInParent(rect)
+        Compat.boundsInParent(n, rect)
         Rtl.onScreen(host, loc)
         rect.offset(loc[0], loc[1])
         n.setBoundsInScreen(rect)
@@ -128,10 +128,10 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
         if (Build.VERSION.SDK_INT >= 28) n.isHeading = items.heading(id)
         val click = items.canClick(id)
         n.className = if (click) "android.widget.Button" else "android.widget.TextView"
-        items.checked(id)?.let { n.isCheckable = true; n.isChecked = it; n.className = "android.widget.CompoundButton" }
+        items.checked(id)?.let { n.isCheckable = true; Compat.checked(n, it); n.className = "android.widget.CompoundButton" }
         items.range(id)?.let {
             n.className = "android.widget.SeekBar"
-            if (!it.isNaN()) n.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_PERCENT, 0f, 100f, it * 100)
+            if (!it.isNaN()) n.rangeInfo = Compat.percent(it * 100)
             if (on) {
                 n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
                 n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
@@ -206,7 +206,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
 
     private fun sayState(id: Int) {
         val words = items.state(id)
-        val e = AccessibilityEvent.obtain(if (words != null && Build.VERSION.SDK_INT < 30) AccessibilityEvent.TYPE_ANNOUNCEMENT else AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        val e = Compat.event(if (words != null && Build.VERSION.SDK_INT < 30) Compat.EVENT_ANNOUNCE else AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         if (Build.VERSION.SDK_INT >= 30) e.contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION
         e.packageName = host.context.packageName
         words?.let { e.text.add(it) }
@@ -273,7 +273,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
             state = s
             // the item being read went off the screen: the reading goes on from the one of the D-pad, told again below
             if (read != NONE && read !in ids) { val gone = read; read = NONE; told = NONE; send(gone, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) }
-            val e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+            val e = Compat.event(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
             e.contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
             e.packageName = host.context.packageName
             e.setSource(host)
@@ -297,7 +297,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
     private fun send(id: Int, type: Int) {
         if (!am.isEnabled) return
         val parent = host.parent ?: return
-        val e = AccessibilityEvent.obtain(type)
+        val e = Compat.event(type)
         e.packageName = host.context.packageName
         e.className = "android.widget.Button"
         e.isEnabled = true
@@ -344,7 +344,7 @@ class DrawnNodes(private val host: View, private val items: DrawnItems) : View.A
         fun announce(view: View, text: String) {
             val am = view.context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
             if (!am.isEnabled || text.isBlank() || !view.isAttachedToWindow) return
-            val e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_ANNOUNCEMENT)
+            val e = Compat.event(Compat.EVENT_ANNOUNCE)
             e.packageName = view.context.packageName
             e.className = view.javaClass.name
             e.text.add(text)

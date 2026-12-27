@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Гучні сцени тихіші, голоси чіткіші</string>
     <string name="p_screen_off">Екран вимкнено, звук увімкнено</string>
     <string name="p_screen_off_hint">Натисніть будь-яку кнопку або торкніться екрана, щоб повернути зображення</string>
+    <string name="p_ends_at">Закінчиться о %s</string>
+    <string name="p_no_seek">Цей потік не можна перемотувати</string>
     <string name="p_sources">Інші джерела</string>
     <string name="p_sources_none">Інших джерел цього каналу немає</string>
     <string name="p_subs_searching">Пошук субтитрів…</string>
@@ -370,6 +372,13 @@
         <item quantity="other">%d сезонів</item>
     </plurals>
     <string name="v_new_episodes">Нові серії</string>
+    <string name="v_mark_seen">Позначити як переглянуте</string>
+    <string name="v_mark_unseen">Позначити як непереглянуте</string>
+    <string name="v_season_seen">Позначити сезон як переглянутий</string>
+    <string name="v_season_unseen">Позначити сезон як непереглянутий</string>
+    <string name="v_next_up">Далі</string>
+    <string name="v_recently_added">Нещодавно додані</string>
+    <string name="v_similar">Схоже</string>
     <!-- search -->
     <string name="search_hint">Канали, передачі, фільми, серіали…</string>
     <string name="v_search">Пошук</string>
@@ -674,6 +683,7 @@
     <string name="t_logos_cache_cleared">Кеш логотипів очищений</string>
     <string name="t_clean_names">Очищати назви каналів</string>
     <string name="t_clean_names_sub">Без префіксів країни та позначок якості: «FR| TF1 FHD» показується як «TF1»</string>
+    <string name="t_screen_margins">Поля екрана, %</string>
     <!-- settings.player -->
     <string name="buffer">Максимальний буфер</string>
     <string name="exo_fallback">Перемикатися на mpv, якщо ExoPlayer не може декодувати</string>
@@ -881,6 +891,7 @@
     <string name="t_api_keys">Ключі API</string>
     <string name="t_api_keys_note">Необов’язково й вимкнено, поки поле порожнє. З вашим власним ключем TMDB, OMDb або OpenSubtitles відкриті назви шукаються там, щоб доповнити відомості та знайти субтитри.</string>
     <string name="t_auto_skip">Автоматично пропускати заставки, короткий зміст і анонси</string>
+    <string name="t_auto_skip_credits">Автоматично пропускати титри</string>
     <string name="t_online_segments">Шукати фрагменти для пропуску в інтернеті (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Версія</string>
@@ -1129,6 +1140,8 @@
     <string name="jf_transcode_sub">сервер перетворює кожне відео (для приставки, яка не може відтворити деякі файли)</string>
     <string name="jf_favs">Мій список і обране Jellyfin</string>
     <string name="jf_favs_sub">синхронізуються</string>
+    <string name="jf_genres">Категорії за жанрами</string>
+    <string name="jf_genres_sub">на додачу до бібліотек</string>
     <string name="jf_max_bitrate">Максимальний бітрейт</string>
     <string name="jf_no_limit">Без обмеження</string>
     <string name="jf_mbps">%1$d Мбіт/с</string>

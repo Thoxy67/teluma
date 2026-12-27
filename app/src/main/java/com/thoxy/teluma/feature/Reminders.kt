@@ -93,8 +93,7 @@ object Reminders {
     private fun wake(ctx: Context) {
         try {
             val pm = ctx.getSystemService(android.os.PowerManager::class.java)
-            @Suppress("DEPRECATION")
-            pm?.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "teluma:reminder")?.acquire(10_000)
+            pm?.newWakeLock(com.thoxy.teluma.util.Compat.WAKE_SCREEN, "teluma:reminder")?.acquire(10_000)
             ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         } catch (_: Throwable) {}
     }

@@ -156,6 +156,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
     @SuppressLint("ViewConstructor")
     private inner class Rows : DrawnView(act) {
         private val pill = fill(0xE6E0E2E4.toInt())
+        private val card = fill(ProgramRows.ROW)
         private val tTitle = tp(16f, 0xFFFFFFFF.toInt()); private val tTitleNow = tp(16f, 0xFF90CAF9.toInt()); private val tTitleF = tp(16f, 0xFF000000.toInt())
         private val tTime = tp(13f, EpgGrid.GREY); private val tTimeF = tp(13f, 0xFF3A3D40.toInt())
         private val tName = tp(14f, 0xFFFFFFFF.toInt(), true); private val tNameF = tp(14f, 0xFF000000.toInt(), true)
@@ -203,7 +204,7 @@ class HistoryScreen(act: MainActivity, private val recordings: Boolean = false) 
                     else l.e?.let { e ->
                         val f = i == focus
                         val t = y + dpf(0f)
-                        if (f) c.round(dpf(24f), t, dpf(572f), t + dpf(55.5f), dpf(4f), pill)
+                        c.round(dpf(24f), t, dpf(572f), t + dpf(55.5f), dpf(8f), if (f) pill else card)
                         val rec = l.r
                         val airing = if (rec != null) rec.state == com.thoxy.teluma.data.Db.Recording.RUNNING else e.start <= now && now < e.stop
                         val ch = e.channel

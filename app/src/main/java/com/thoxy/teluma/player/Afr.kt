@@ -13,8 +13,7 @@ object Afr {
      */
     fun apply(act: Activity, fps: Float, rate: Boolean = true, resolution: Boolean = false, videoH: Int = 0) {
         if (fps < 10f || !rate && !resolution) return
-        @Suppress("DEPRECATION")
-        val display = (if (Build.VERSION.SDK_INT >= 30) act.display else act.windowManager.defaultDisplay) ?: return
+        val display = com.thoxy.teluma.util.Compat.display(act) ?: return
         val cur = display.mode
         val all = display.supportedModes
         // smallest display size that still holds the picture, else the largest there is

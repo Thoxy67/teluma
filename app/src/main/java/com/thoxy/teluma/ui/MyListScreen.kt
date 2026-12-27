@@ -27,15 +27,16 @@ fun MyListScreen(act: MainActivity): Screen = if (act.isTv) TvMyListScreen(act) 
 class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
     override val catInset = 32
     private val title = sectionTitle(act)
-    private val gear = IconButton(act, R.drawable.ic_settings) { reminderSettings() }
-    private val bin = IconButton(act, R.drawable.ic_delete) { clearPrograms() }
-    private val empty = emptyText(act)
+    private val gear = IconButton(act, R.drawable.ic_settings, rest = REST_DISC) { reminderSettings() }
+    private val bin = IconButton(act, R.drawable.ic_delete, rest = REST_DISC) { clearPrograms() }
+    private val empty = EmptyView(act, R.drawable.ic_bookmark)
     private val wall = VodWall(act, Vod.MOVIE)
     private val rows = ProgramRows(act)
     private var entries: List<Db.ListEntry> = emptyList()
     private var current = 0
     private var gen = 0
     private var last: View? = null
+    override val fits get() = current < MOVIES || wall.blank
 
     init {
         pane.addView(rows, FrameLayout.LayoutParams(-1, -1))
@@ -43,11 +44,12 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
         pane.addView(title, at(176, 40, -2, 76, Gravity.TOP or Gravity.END))
         pane.addView(gear, at(48, 40, 80, 80, Gravity.TOP or Gravity.END))
         pane.addView(bin, at(48, 40, 80, 80, Gravity.TOP or Gravity.END))
-        pane.addView(empty, at(0, 519, -1, 43))
+        pane.addView(empty, EmptyView.place())
         wall.addTo(pane)
         catLabels = listOf(R.string.v_my_tv, R.string.v_my_reminders, R.string.v_my_movies, R.string.v_my_series).map { act.getString(it) }
         cats.onFocusChange = { i -> select(i) }
         rows.desc.outline = true
+        rows.desc.alpha = 0f
         rows.onLeft = { setState(CATS) }
         // an empty list keeps the focus without showing it (reference): Up or Right reach the button at the top right
         rows.onRight = { if (rows.focused() == null) { last = corner(); corner().requestFocus() } else { last = rows.desc; rows.desc.requestFocus() } }
@@ -78,7 +80,9 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
         wall.kind = if (i == MOVIES) Vod.MOVIE else Vod.SERIES
         wall.visible(i >= MOVIES)
         empty.text = act.getString(when (i) { 0 -> R.string.v_no_programs; REMINDERS -> R.string.v_no_reminders; MOVIES -> R.string.v_no_movies; else -> R.string.v_no_series })
+        empty.icon(if (i == REMINDERS) R.drawable.ic_bell else R.drawable.ic_bookmark)
         rows.items = emptyList()
+        relayout()
         load()
     }
 
@@ -91,9 +95,11 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
             val rem = if (i == REMINDERS) App.db.reminders().filter { it.pl == pl.id || it.pl in on } else emptyList()
             val want = when (i) { 0 -> MyList.PROGRAM; MOVIES -> MyList.MOVIE; else -> MyList.SERIES }
             val l = if (i == REMINDERS) emptyList() else App.db.myList(on + pl.id).filter { it.kind == want }
+            val prog = if (i == MOVIES) (on + pl.id).flatMap { App.db.progressMap(it).entries }.associate { it.key to it.value } else emptyMap()
             App.main.post {
                 if (g != gen) return@post
                 entries = l
+                wall.progress = prog
                 val now = Time.now()
                 when (i) {
                     0 -> rows.items = l.mapNotNull { e -> programTime(e)?.let { (a, b) -> programItem(e, a, b, now) } }.sortedBy { it.start }
@@ -106,7 +112,7 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
                 if (i < MOVIES && rows.focused() == null) rows.desc.visible(false)
                 val none = if (i < MOVIES) rows.focused() == null else l.isEmpty()
                 empty.visible(none && i < MOVIES)
-                if (i >= MOVIES) wall.empty.text = empty.text
+                if (i >= MOVIES) { wall.empty.text = empty.text; relayout() }
                 if (state == CONTENT && none && i < MOVIES && !corner().isFocused) { last = rows; rows.requestFocus() }
             }
         }
@@ -174,7 +180,8 @@ class TvMyListScreen(act: MainActivity) : BrowseScreen(act, MenuRail.MYLIST) {
         last = v; v.requestFocus()
     }
 
-    override fun onState() { if (state != CONTENT) { last = null; wall.last = wall.grid } }
+    /** the description has no room next to the categories */
+    override fun onState() { rows.desc.alpha = if (state == CONTENT) 1f else 0f; if (state != CONTENT) { last = null; wall.last = wall.grid } }
 
     override fun onShow() { super.onShow(); load(keep = true) }
 

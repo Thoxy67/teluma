@@ -537,8 +537,7 @@ object RelayHub {
         try {
             if (want && wifiLock == null) {
                 val wm = App.app.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) ?: return
-                @Suppress("DEPRECATION")
-                val mode = if (android.os.Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY else android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                val mode = if (android.os.Build.VERSION.SDK_INT >= 29) android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY else com.thoxy.teluma.util.Compat.WIFI_HIGH_PERF
                 wifiLock = wm.createWifiLock(mode, "teluma-relay").apply { setReferenceCounted(false); acquire() }
             } else if (!want) { wifiLock?.release(); wifiLock = null }
         } catch (_: Throwable) {}

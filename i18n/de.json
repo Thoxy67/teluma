@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Laute Szenen leiser, Stimmen klarer",
     "p_screen_off": "Bild aus, Ton an",
     "p_screen_off_hint": "Beliebige Taste drücken oder Bildschirm berühren, um das Bild wieder einzuschalten",
+    "p_ends_at": "Endet um %s",
+    "p_no_seek": "In diesem Stream kann nicht gespult werden",
     "p_sources": "Andere Quellen",
     "p_sources_none": "Keine andere Quelle für diesen Sender",
     "p_subs_searching": "Untertitel werden gesucht…",
@@ -373,7 +375,14 @@
       "one": "%d Staffel",
       "other": "%d Staffeln"
     },
-    "v_new_episodes": "Neue Folgen"
+    "v_new_episodes": "Neue Folgen",
+    "v_mark_seen": "Als gesehen markieren",
+    "v_mark_unseen": "Als ungesehen markieren",
+    "v_season_seen": "Staffel als gesehen markieren",
+    "v_season_unseen": "Staffel als ungesehen markieren",
+    "v_next_up": "Als Nächstes",
+    "v_recently_added": "Zuletzt hinzugefügt",
+    "v_similar": "Ähnliche Titel"
   },
   "search": {
     "search_hint": "Kanäle, Sendungen, Filme, Serien…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Wähle aus, ob du Logos bevorzugen möchtest, die in den Playlisten angegeben sind. Logos vom lokalen Ordner oder die Logos, die im EPG angegeben sind. Du kannst die Logo Priorität für einzelne Wiedergabelisten in den Wiedergabelisteneinstellungen überschreiben",
     "t_logos_cache_cleared": "Logo Cache wurde gelöscht",
     "t_clean_names": "Sendernamen bereinigen",
-    "t_clean_names_sub": "Ohne Länderpräfixe und Qualitätsangaben: „FR| TF1 FHD“ wird als „TF1“ angezeigt"
+    "t_clean_names_sub": "Ohne Länderpräfixe und Qualitätsangaben: „FR| TF1 FHD“ wird als „TF1“ angezeigt",
+    "t_screen_margins": "Bildschirmränder, %"
   },
   "settings.player": {
     "buffer": "Maximaler Puffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-Schlüssel",
     "t_api_keys_note": "Optional und aus, solange leer. Mit deinem eigenen TMDB-, OMDb- oder OpenSubtitles-Schlüssel werden die geöffneten Titel dort nachgeschlagen, um fehlende Angaben und Untertitel zu finden.",
     "t_auto_skip": "Intros, Rückblicke und Vorschauen automatisch überspringen",
+    "t_auto_skip_credits": "Abspann automatisch überspringen",
     "t_online_segments": "Überspringbare Abschnitte online suchen (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "der Server wandelt jedes Video um (für Boxen, die manche Dateien nicht abspielen können)",
     "jf_favs": "Meine Liste und Jellyfin-Favoriten",
     "jf_favs_sub": "werden synchronisiert",
+    "jf_genres": "Kategorien nach Genre",
+    "jf_genres_sub": "zusätzlich zu den Bibliotheken",
     "jf_max_bitrate": "Maximale Bitrate",
     "jf_no_limit": "Keine Begrenzung",
     "jf_mbps": "%1$d Mbit/s",

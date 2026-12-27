@@ -20,6 +20,7 @@ import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.picture
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Channel
 import com.thoxy.teluma.data.Epg
@@ -115,7 +116,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private val skipIntro = TextView(act).apply {
         style(16f, 0xFF000000.toInt()); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); gravity = Gravity.CENTER; maxLines = 1
         text = act.getString(R.string.p_skip_intro)
-        background = GradientDrawable().apply { setColor(0xFFDEE0E2.toInt()); cornerRadius = dpf(8f) }
+        background = GradientDrawable().apply { setColor(0xFFDEE0E2.toInt()); cornerRadius = dpf(22f) }
         setPadding(dp(24), 0, dp(24), 0)
     }
     /** Appearance > Player > Clock: always-visible clock */
@@ -216,10 +217,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val live = if (seekWall > 0) seekWall == SEEK_LIVE else isLive
             val replay = if (seekWall > 0) seekWall != SEEK_LIVE else isCatchup
             when (i) {
-                PlayControls.FF -> !live || seekWall == 0L && act.shifted
+                // a film its server cannot give a part of
+                PlayControls.RW, PlayControls.FF -> if (playing?.kind == Playing.VOD) barSeekable else if (i == PlayControls.RW) !live || rewindable else !live || seekWall == 0L && act.shifted
                 // catch-up of the programme on air: there is no next one yet
                 PlayControls.NEXT -> !live && !(replay && playing?.let { barProgram(it) }?.isNow(Time.now()) == true)
-                PlayControls.PREV, PlayControls.RW, PlayControls.RESTART -> !live || rewindable
+                PlayControls.PREV, PlayControls.RESTART -> !live || rewindable
                 // the reference keeps it usable on the live picture too (it shows the info panel then)
                 PlayControls.LIVE -> ch != null
                 // a catch-up programme is not recorded from the player
@@ -352,6 +354,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private var userIntro: com.thoxy.teluma.feature.IntroMark? = null
     private var serverSegs: List<com.thoxy.teluma.data.MediaSegment> = emptyList()
     private var absentSegs: Set<Int> = emptySet()
+    /** an episode comes after this one, and will be played */
+    private var hasNext = false
     /** the segment the button is for */
     private var skipSeg: com.thoxy.teluma.data.MediaSegment? = null
     /** the segment the button's words are for */
@@ -363,6 +367,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun loadSegments() {
         val p = playing
         if (p === segFor) return
+        hasNext = isFilm && p?.next?.invoke() != null
         segFor = p; serverSegs = emptyList(); absentSegs = emptySet(); autoSkipped.clear()
         userIntro = p?.vod?.series?.let { com.thoxy.teluma.feature.VodComfort.intros.of(it) }
         if (p != null && isFilm) App.net.execute {
@@ -374,23 +379,28 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun updateSkip() {
         loadSegments()
         val e = act.engine
-        val seg = if (isFilm && e != null && !act.buffering && act.error == null && seekTarget < 0)
-            com.thoxy.teluma.feature.Skips.at(e.position, serverSegs, userIntro, absentSegs) else null
+        val seg = if (isFilm && e != null && !act.buffering && act.error == null && seekTarget < 0 && e.canSeek)
+            com.thoxy.teluma.feature.Skips.at(e.position, serverSegs, userIntro, absentSegs)
+                // no source knows the credits: the last seconds offer the next episode all the same
+                ?: e.duration.takeIf { hasNext && it > UP_NEXT_MS * 4 && e.position >= it - UP_NEXT_MS }?.let { com.thoxy.teluma.data.MediaSegment(com.thoxy.teluma.data.MediaSegment.CREDITS, it - UP_NEXT_MS, it) } else null
         // Settings > Other > VOD > skip automatically: intros, recaps, previews and ads, once each
-        if (seg != null && e!!.isPlaying && com.thoxy.teluma.feature.VodComfort.autoSkip && com.thoxy.teluma.feature.Skips.auto(seg) && autoSkipped.add(seg.startMs)) {
-            e.seekTo(seg.endMs); skipIntro.visible(false); return
+        if (seg != null && e!!.isPlaying && (seg.type != com.thoxy.teluma.data.MediaSegment.CREDITS || seg in serverSegs) &&
+            com.thoxy.teluma.feature.Skips.auto(seg, com.thoxy.teluma.feature.VodComfort.autoSkip, com.thoxy.teluma.feature.VodComfort.autoSkipCredits) && autoSkipped.add(seg.startMs)) {
+            e.seekTo(com.thoxy.teluma.feature.Skips.target(seg, e.duration)); skipIntro.visible(false); return
         }
         val on = seg != null && mode == NONE && !list.isOpen && !popup.isOpen && !desc.isOpen && !touch.root.isShown
         skipSeg = seg
         if (on && seg != labelFor) { labelFor = seg; skipIntro.text = act.getString(skipLabel(seg!!)) }
+        // the next episode starts by itself at the end: in how long
+        if (on && nextAfterCredits(seg!!) && e!!.duration > 0) ((e.duration - e.position) / 1000).let { left -> if (left in 0..60) skipIntro.text = act.getString(R.string.ctl_next) + "  ·  " + left }
         if (skipIntro.isShown != on) {
             skipIntro.visible(on)
             if (on) DrawnNodes.announce(root, skipIntro.text.toString())
         }
     }
 
-    /** the credits with autoplay of the next episode on: the button goes to it */
-    private fun nextAfterCredits(seg: com.thoxy.teluma.data.MediaSegment) = seg.type == com.thoxy.teluma.data.MediaSegment.CREDITS && playing?.next != null
+    /** the credits that end an episode, with autoplay of the next one on: the button goes to it (not over a scene that follows them) */
+    private fun nextAfterCredits(seg: com.thoxy.teluma.data.MediaSegment) = seg.type == com.thoxy.teluma.data.MediaSegment.CREDITS && hasNext && com.thoxy.teluma.feature.Skips.last(seg, act.engine?.duration ?: 0)
 
     private fun skipLabel(seg: com.thoxy.teluma.data.MediaSegment): Int = when (seg.type) {
         com.thoxy.teluma.data.MediaSegment.CREDITS -> if (nextAfterCredits(seg)) R.string.ctl_next else R.string.p_skip_credits
@@ -453,7 +463,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val base = root.height - dpf(540f)
         // with the playback controls the cards only peek at the bottom; Down brings them up and the controls leave
         val row = mode == PANEL && playRow && !shifted
-        controls.translationY = base + dpf(if (isFilm) 450f else 442f)
+        controls.translationY = base + dpf(if (isFilm) 448f else 440f)
         controls.restartRight = isFilm
         cards.translationY = base + dpf(398f) + (if (row) dpf(104f) else 0f)
         if (mode == PANEL) controls.visible(row)
@@ -533,6 +543,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         if (!(controls.shown(controls.focus) && controls.enabled(controls.focus))) controls.focusDefault()
         val (pos, dur) = timeline(p)
         controls.position = Time.clock(pos); controls.total = if (dur > 0) Time.clock(dur) else ""
+        controls.live = isLive && lateAt == 0L && e?.isPlaying == true && (seekWall == 0L || seekWall == SEEK_LIVE)
+        controls.ends = if (isFilm && dur > pos && !act.isPhone) act.getString(R.string.p_ends_at, Time.hm(Time.now() + ((dur - pos) / com.thoxy.teluma.player.Playback.speed.coerceAtLeast(0.1f)).toLong())) else ""
         controls.invalidate()
     }
 
@@ -579,7 +591,26 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         }
     }
 
-    /** First row of the panel: TV guide, History, the channels watched last, Clear. */
+    /** the episodes under the controls, for the item they were listed for */
+    private var episodesFor: Playing? = null
+    private var episodeCards: List<CardStrip.Item> = emptyList()
+    private var episodeAt = 0
+
+    /** An episode: those of its season, each going on where it was left; the one playing first under the focus. */
+    private fun episodeCards(p: Playing): List<CardStrip.Item> {
+        if (episodesFor === p) return episodeCards
+        episodesFor = p
+        val l = p.episodes?.invoke().orEmpty()
+        episodeAt = l.indexOfFirst { it.resumeKey == p.resumeKey }.coerceAtLeast(0)
+        episodeCards = if (l.size < 2) emptyList() else l.map { e ->
+            CardStrip.Item(logo = e.img, name = e.title, sub = e.vod?.let { act.getString(R.string.season_episode, it.season, it.episode) } ?: "", tag = e, picture = true) {
+                if (e.resumeKey == playing?.resumeKey) hidePanel() else { hidePanel(); act.play(e) }
+            }
+        }
+        return episodeCards
+    }
+
+    /** First row of the panel: TV guide, History, the channels watched last, Clear; the season of an episode. */
     private fun buildCards() {
         val p = playing ?: return
         val l = ArrayList<CardStrip.Item>()
@@ -598,13 +629,13 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             }
             if (recent.isNotEmpty()) l += CardStrip.Item(R.drawable.ic_delete, s(R.string.p_clear)) { Repo.clearRecent(); buildCards(); restartHide() }
         }
-        cards.items = l
-        cards.focus = 0
+        cards.items = if (isFilm) episodeCards(p) else l
+        cards.focus = if (isFilm) episodeAt else 0
     }
 
     private fun trackLabel(type: Int, t: com.thoxy.teluma.player.Track, index: Int): String = labels.label(t, index)
 
-    /** The menu bar: the buttons switched on in Appearance > Player > Menu, in its order (MenuButtons), then this app's own (player, reload). */
+    /** The menu bar: the buttons switched on in Appearance > Player > Menu, in its order (MenuButtons), then this app's own (player, reload). Those the screen has no room for go under "More", each with its name (the reference 6.0). */
     private fun buildMenu() {
         val p = playing ?: return
         val e = act.engine
@@ -614,6 +645,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val text = e?.tracks(Engine.TRACK_TEXT).orEmpty()
         val ch = p.channel
         val b = ArrayList<MenuBar.Btn>()
+        val name = { k: String -> s(MenuButtons.label(k)) }
         fun go(sc: () -> Screen) = { hidePanel(); act.push(sc()) }
         // a movie: "TV" first (back to the TV guide); no channel buttons, search or recordings (reference)
         val film = isFilm
@@ -622,29 +654,28 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             if (!MenuButtons.visible(k)) continue
             if (film && k in FILM_HIDDEN) continue
             when (k) {
-                "search" -> b += MenuBar.Btn(R.drawable.ic_search, s(R.string.g_search), go { SearchScreen(act) })
+                "search" -> b += MenuBar.Btn(R.drawable.ic_search, s(R.string.g_search), action = go { SearchScreen(act) })
                 // the reference opens its list in preview mode from this button
                 "channels" -> if (ch != null) b += MenuBar.Btn(R.drawable.ic_list, s(R.string.t_channel_list)) { hidePanel(); openList(false, preview = true) }
                 // the reference lays the recordings over the video, like the history
-                "recordings" -> b += MenuBar.Btn(R.drawable.ic_dvr, s(R.string.recordings), go { HistoryScreen(act, recordings = true) })
+                "recordings" -> b += MenuBar.Btn(R.drawable.ic_dvr, s(R.string.recordings), action = go { HistoryScreen(act, recordings = true) })
                 "multiview" -> if (p.kind == Playing.LIVE && ch != null) b += MenuBar.Btn(R.drawable.ic_grid, s(R.string.km_a_multiview)) { hidePanel(); act.pop(); act.push(MultiviewScreen(act, ch)) }
-                // greyed where the device has no picture-in-picture
-                "pip" -> b += MenuBar.Btn(R.drawable.ic_pip, s(R.string.km_a_pip)) { hidePanel(); act.enterPip() }.apply { enabled = act.canPip }
+                "pip" -> if (act.canPip) b += MenuBar.Btn(R.drawable.ic_pip, s(R.string.km_a_pip)) { hidePanel(); act.enterPip() }
                 "video" -> b += MenuBar.Btn(R.drawable.ic_videocam, video.withIndex().firstOrNull { it.value.selected }?.let { labels.menuLabel(it.value, it.index) }
-                    ?: act.video.let { v -> if (v.videoW > 0) "${v.videoW} × ${v.videoH}" else "—" }) { trackMenu(Engine.TRACK_VIDEO) }
-                "audio" -> b += MenuBar.Btn(R.drawable.ic_volume, audio.withIndex().firstOrNull { it.value.selected }?.let { labels.menuLabel(it.value, it.index) } ?: off) { trackMenu(Engine.TRACK_AUDIO) }
-                "delay" -> b += MenuBar.Btn(R.drawable.ic_offset, act.getString(R.string.ms, audioDelay)) { delayMenu() }
-                "subs" -> b += MenuBar.Btn(R.drawable.ic_cc, text.withIndex().firstOrNull { it.value.selected }?.let { trackLabel(Engine.TRACK_TEXT, it.value, it.index) } ?: off) { trackMenu(Engine.TRACK_TEXT) }
-                "aspect" -> b += MenuBar.Btn(R.drawable.ic_aspect, act.resources.getStringArray(R.array.display_modes)[DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)]) { displayMenu() }
+                    ?: act.video.let { v -> if (v.videoW > 0) "${v.videoW} × ${v.videoH}" else "—" }, name(k)) { trackMenu(Engine.TRACK_VIDEO) }
+                "audio" -> b += MenuBar.Btn(R.drawable.ic_volume, audio.withIndex().firstOrNull { it.value.selected }?.let { labels.menuLabel(it.value, it.index) } ?: off, name(k)) { trackMenu(Engine.TRACK_AUDIO) }
+                "delay" -> b += MenuBar.Btn(R.drawable.ic_offset, act.getString(R.string.ms, audioDelay), name(k)) { delayMenu() }
+                "subs" -> b += MenuBar.Btn(R.drawable.ic_cc, text.withIndex().firstOrNull { it.value.selected }?.let { trackLabel(Engine.TRACK_TEXT, it.value, it.index) } ?: off, name(k)) { trackMenu(Engine.TRACK_TEXT) }
+                "aspect" -> b += MenuBar.Btn(R.drawable.ic_aspect, act.resources.getStringArray(R.array.display_modes)[DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], name(k)) { displayMenu() }
                 // the stopwatch is crossed out while the timer is off
-                "sleep" -> b += MenuBar.Btn(if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer, sleepLabel()) { sleepMenu() }
-                "fav" -> if (ch != null) b += MenuBar.Btn(if (ch.fav) R.drawable.ic_star else R.drawable.ic_star_border, s(if (ch.fav) R.string.g_fav_remove else R.string.g_fav_add)) { Repo.toggleFav(ch); val f = menu.focus; buildMenu(); menu.focus = f }
+                "sleep" -> b += MenuBar.Btn(if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer, sleepLabel(), name(k)) { sleepMenu() }
+                "fav" -> if (ch != null) b += MenuBar.Btn(if (ch.fav) R.drawable.ic_star else R.drawable.ic_star_border, s(if (ch.fav) R.string.g_fav_remove else R.string.g_fav_add)) { perform(Keymap.Act.FAV); val f = menu.focus; buildMenu(); menu.focus = f }
                 "ch_opts" -> if (ch != null) b += MenuBar.Btn(R.drawable.ic_ch_options, s(R.string.g_ch_options)) { hidePanel(); (act.rootScreen as? GuideScreen)?.channelOptions(ch) }
                 "settings" -> b += MenuBar.Btn(R.drawable.ic_settings, s(R.string.settings)) { hidePanel(); SettingsMenu(act).open() }
-                "history" -> if (ch != null) b += MenuBar.Btn(R.drawable.ic_history, s(R.string.history), go { HistoryScreen(act) })
-                "movies" -> b += MenuBar.Btn(R.drawable.ic_movie, s(R.string.movies), go { VodScreen(act, com.thoxy.teluma.data.Vod.MOVIE) })
-                "series" -> b += MenuBar.Btn(R.drawable.ic_series, s(R.string.series), go { VodScreen(act, com.thoxy.teluma.data.Vod.SERIES) })
-                "mylist" -> b += MenuBar.Btn(R.drawable.ic_bookmark, s(R.string.mylist), go { MyListScreen(act) })
+                "history" -> if (ch != null) b += MenuBar.Btn(R.drawable.ic_history, s(R.string.history), action = go { HistoryScreen(act) })
+                "movies" -> b += MenuBar.Btn(R.drawable.ic_movie, s(R.string.movies), action = go { VodScreen(act, com.thoxy.teluma.data.Vod.MOVIE) })
+                "series" -> b += MenuBar.Btn(R.drawable.ic_series, s(R.string.series), action = go { VodScreen(act, com.thoxy.teluma.data.Vod.SERIES) })
+                "mylist" -> b += MenuBar.Btn(R.drawable.ic_bookmark, s(R.string.mylist), action = go { MyListScreen(act) })
                 "exit" -> b += MenuBar.Btn(R.drawable.ic_back, s(R.string.t_exit)) { act.finish() }
             }
         }
@@ -655,9 +686,9 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         if (com.thoxy.teluma.feature.link.Link.anyToWatch) b += MenuBar.Btn(R.drawable.ic_cast, s(R.string.watch_device)) { hidePanel(); act.watchFromDevice() }
         // this app's own: the watch party (its code once in one)
         b += MenuBar.Btn(R.drawable.ic_party, com.thoxy.teluma.feature.link.Party.display() ?: s(R.string.party_title)) { hidePanel(); act.partyMenu() }
-        b += MenuBar.Btn(R.drawable.ic_tv, s(R.string.player) + " " + act.engineName) { act.switchEngine(); App.main.postDelayed({ if (mode == MENU) { val f = menu.focus; buildMenu(); menu.focus = f } }, 300) }
+        b += MenuBar.Btn(R.drawable.ic_tv, act.engineName, s(R.string.player)) { act.switchEngine(); App.main.postDelayed({ if (mode == MENU) { val f = menu.focus; buildMenu(); menu.focus = f } }, 300) }
         // this app's own: a film or a replay faster or slower, the channel's other sources, the sound alone
-        if (speedable(p)) b += MenuBar.Btn(R.drawable.ic_speed, act.speedLabel(com.thoxy.teluma.player.Playback.speed)) { speedMenu() }
+        if (speedable(p)) b += MenuBar.Btn(R.drawable.ic_speed, act.speedLabel(com.thoxy.teluma.player.Playback.speed), s(R.string.m_speed)) { speedMenu() }
         if (p.kind == Playing.LIVE && ch != null) b += MenuBar.Btn(R.drawable.ic_live, s(R.string.p_sources)) { hidePanel(); act.sourcesPanel() }
         b += MenuBar.Btn(R.drawable.ic_hide, s(R.string.p_screen_off)) { hidePanel(); act.dark.start() }
         // an episode: where its series' intro is (Teluma addition, for Skip intro)
@@ -667,7 +698,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             if (pl.kind == Playing.CATCHUP && cu != null && cc != null) act.playCatchup(cc, cu, pl.group, pl.base + (e?.position ?: 0))
             else { if (pl.kind != Playing.LIVE) pl.startMs = e?.position ?: 0; act.play(pl) }
         } }
-        menu.buttons = b
+        lateinit var rest: List<MenuBar.Btn>
+        val more = MenuBar.Btn(R.drawable.ic_more, s(R.string.m_more)) {
+            openPopup(s(R.string.m_more)) {
+                rest.map { x -> PlayerPopup.Row(PlayerPopup.TEXT, x.name.ifEmpty { x.label }, value = if (x.name.isEmpty()) null else ({ x.label }), icon = x.icon) { popup.close(); x.action() } }
+            }
+        }
+        val n = menu.fitting(b, more, root.width.toFloat())
+        rest = b.drop(n).filter { it.enabled }
+        menu.buttons = if (rest.isEmpty()) b.take(n) else b.take(n) + more
     }
 
     // ---- cards at the top right (tracks, audio offset, subtitles, display mode, sleep timer)
@@ -968,6 +1007,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
 
     // ---- keys
 
+    private val seekPictures = SeekPictures { bar.invalidate() }
     private var seekTarget = -1L
     private val seekApply = Runnable {
         val t = seekTarget
@@ -1010,7 +1050,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private fun kept(ch: Channel, wall: Long) = act.shiftOldest.let { it > 0 && (wall >= it || !ch.hasCatchup) }
 
     /** The seek bar of the panel can take the focus: a movie, a replay, a recording, a live channel with catch-up. */
-    private val barSeekable get() = playing?.let { it.channel == null || it.kind != Playing.LIVE || rewindable } == true
+    private val barSeekable get() = playing?.let { if (it.kind == Playing.VOD) act.engine?.canSeek != false else it.channel == null || it.kind != Playing.LIVE || rewindable } == true
 
     private val wallApply = Runnable {
         val t = seekWall
@@ -1068,6 +1108,14 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     /** The panel that shows a seek: the controls when they are open, else the info panel. */
     private fun showSeek() { if (mode == PANEL) { restartHide(); syncControls(); bar.invalidate() } else showInfo(); sayPosition() }
 
+    private var toldAt = 0L
+    /** Said once, not at each repeat of a held key. */
+    private fun cannotSeek() {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - toldAt > 4_000) act.toast(s(R.string.p_no_seek))
+        toldAt = now
+    }
+
     private fun seek(deltaMs: Long) {
         val p = playing
         val prog = p?.program
@@ -1080,12 +1128,14 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             }
         }
         val e = act.engine ?: return
+        if (p?.kind == Playing.VOD && !e.canSeek) { showInfo(); cannotSeek(); return }
         val dur = if (p?.kind == Playing.CATCHUP && prog != null) prog.stop - prog.start else e.duration
         val base = if (seekTarget >= 0) seekTarget else (p?.base ?: 0) + e.position
         seekTarget = (base + deltaMs).coerceIn(0, if (dur > 1000) dur - 1000 else Long.MAX_VALUE)
         root.removeCallbacks(seekApply); root.postDelayed(seekApply, 450)
         if (isFilm) {
-            seekShift += deltaMs
+            // what the seek really gains: it stops at both ends of the film
+            seekShift += seekTarget - base
             controls.shift = "[" + (if (seekShift < 0) "-" else "+") + Time.clock(kotlin.math.abs(seekShift)) + "]"
         }
         showSeek()
@@ -1153,8 +1203,18 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             if (mode == PANEL && isFilm) {
                 // the reference: seek bar above the buttons, the menu bar under them
                 when (k) {
-                    KeyEvent.KEYCODE_DPAD_UP -> { if (!seekFocus) focusSeek(true); return true }
-                    KeyEvent.KEYCODE_DPAD_DOWN -> { if (seekFocus) focusSeek(false) else showControls(); return true }
+                    KeyEvent.KEYCODE_DPAD_UP -> {
+                        if (shifted) { shifted = false; place(); controls.focusDefault(); controls.requestFocus(); bar.invalidate(); restartHide() }
+                        else if (!seekFocus && barSeekable) focusSeek(true) else restartHide()
+                        return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> {
+                        if (seekFocus) focusSeek(false)
+                        // an episode: those of its season first
+                        else if (!shifted && cards.items.isNotEmpty()) { shifted = true; cards.requestFocus(); place(); bar.invalidate(); restartHide() }
+                        else showControls()
+                        return true
+                    }
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (seekFocus) {
                         seek(if (Rtl.key(k) == KeyEvent.KEYCODE_DPAD_LEFT) -back * accel(e) else fwd * accel(e)); return true
                     }
@@ -1251,7 +1311,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     }
 
     /** A movie: the panel with the focus on its seek bar (seek keys on the bare picture). */
-    private fun filmSeekPanel() { if (!isFilm) return; if (mode != PANEL) showInfo(); focusSeek(true) }
+    private fun filmSeekPanel() { if (!isFilm) return; if (mode != PANEL) showInfo(); if (!barSeekable) { cannotSeek(); return }; if (shifted) { shifted = false; place() }; focusSeek(true) }
 
     /** Remote keys mapped in Settings > Remote control > Player. */
     private val keys = Keymap.Presser(Keymap.player) { a, _ -> perform(a) }
@@ -1389,7 +1449,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     override fun onDestroy() {
         Recorder.listeners -= recListener
         Epg.listeners -= epgListener
-        list.close()
+        list.close(); seekPictures.close()
         for (r in arrayOf(digitJump, zapRun, seekApply, wallApply, hideRun, ticker)) root.removeCallbacks(r)
     }
 
@@ -1404,6 +1464,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private inner class InfoPanel : DrawnView(act) {
         private val shadeTop = Paint()
         private val shadeBottom = Paint()
+        private val shadeText = Paint()
         private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         private val tGroup = tp(16f, 0xFFFFFFFF.toInt())
         private val tDate = tp(18f, 0xFFFFFFFF.toInt())
@@ -1441,6 +1502,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         private val plate = fill(0x1FFFFFFF)
         private val nextBg = fill(0x1AFFFFFF)
         private val tNextL = tp(15f, 0xFFFFFFFF.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        private val tBubble = tp(15f, 0xFF000000.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        private val bubbleBg = fill(0xFFE0E2E4.toInt())
         private val miniBg = fill(0x59FFFFFF)
         private val recDot = fill(REC_RED)
         private val badgeBg = fill(0xD9B8BBBE.toInt())
@@ -1457,6 +1520,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
             shadeTop.shader = android.graphics.LinearGradient(0f, 0f, 0f, dpf(110f), T.ui(0xB3000000.toInt()), 0, android.graphics.Shader.TileMode.CLAMP)
             shadeBottom.shader = android.graphics.LinearGradient(0f, h * 0.4f, 0f, h.toFloat(), 0, T.ui(0xF2000000.toInt()), android.graphics.Shader.TileMode.CLAMP)
+            // under the text of the panels: dark enough from its first line for a bright picture
+            shadeText.shader = android.graphics.LinearGradient(0f, h * 0.3f, 0f, h.toFloat(), intArrayOf(0, T.ui(0xB3000000.toInt()), T.ui(0xF2000000.toInt())), floatArrayOf(0f, 0.42f, 1f), android.graphics.Shader.TileMode.CLAMP)
             descLayout = null; descText = null
         }
 
@@ -1512,14 +1577,16 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val w = width.toFloat(); val h = height.toFloat()
             val base = h - dpf(540f)
             c.drawRect(0f, 0f, w, dpf(110f), shadeTop)
-            c.drawRect(0f, h * 0.4f, w, h, shadeBottom)
+            if (mode == PANEL && (shifted || !isFilm) || mode == BANNER && !isFilm) c.drawRect(0f, h * 0.3f, w, h, shadeText) else c.drawRect(0f, h * 0.4f, w, h, shadeBottom)
             val pad = dpf(if (act.isPhone) 16f else 40f)
             val now = Time.now()
             val prefs = App.prefs
             // Appearance > Player > Info panel: group name, time, date
             // the group of the channel itself (the reference shows it whatever list the channel was picked in)
-            if (prefs.b("ip_group", true) && !isFilm) c.textAt(p.channel?.let { ch -> Repo.groupOf(ch)?.let { Repo.groupLabel(it) } } ?: p.group?.let { Repo.groupLabel(it) } ?: p.subtitle ?: "", dpf(16f), dpf(21.25f), tGroup, w / 2)
-            if (prefs.b("ip_time", true)) c.textRight((if (prefs.b("ip_date", true)) dateFormat.format(java.util.Date(now)) + ", " else "") + Time.hm(now), w - dpf(16f), dpf(20.25f), tDate)
+            if (prefs.b("ip_group", true) && !isFilm) c.textAt(p.channel?.let { ch -> Repo.groupOf(ch)?.let { Repo.groupLabel(it) } } ?: p.group?.let { Repo.groupLabel(it) } ?: p.subtitle ?: "", pad, dpf(21.25f), tGroup, w / 2)
+            // an episode: its series, beside the time as the group of a channel
+            else if (isFilm) p.subtitle?.let { c.textAt(it, pad, dpf(21.25f), tGroup, w * 0.6f) }
+            if (prefs.b("ip_time", true)) c.textRight((if (prefs.b("ip_date", true)) dateFormat.format(java.util.Date(now)) + ", " else "") + Time.hm(now), w - pad, dpf(20.25f), tDate)
             if (isFilm && (mode == BANNER || mode == PANEL)) { film(c, base, pad); return }
             when (mode) {
                 BANNER -> {
@@ -1556,8 +1623,10 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                         barFg.color = EpgGrid.ACCENT
                         c.round(pad, y - th, fx(pos), y + th, th, barFg)
                         knob.color = if (liveEdge) EpgGrid.ACCENT_LIGHT else 0xFFFFFFFF.toInt()
-                        c.drawCircle(fx(pos), y, dpf(if (seekFocus) 8f else 4.5f), knob)
+                        // the knob comes with the focus (the reference 6.0)
+                        if (seekFocus) c.drawCircle(fx(pos), y, dpf(8f), knob)
                     }
+                    if (seekFocus && pg != null && p.channel != null) bubble(c, fx(pos), y, if (liveEdge) act.getString(R.string.ctl_live) else Time.hm(pg.start + pos))
                     if (cards.isShown && !row) c.drawIcon(icMore, w / 2 - dpf(14f), base + dpf(504f), dpf(28f), 0xFF9E9FA0.toInt())
                 }
                 DIGITS -> {
@@ -1578,23 +1647,55 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             val p = playing ?: return
             val w = width.toFloat()
             val panel = mode == PANEL
-            val cy = base + dpf(if (panel) 405.5f else 509f)
+            // the episodes have come up: the title and the bar make room for them
+            val up = if (panel && shifted) dpf(49.75f) else 0f
+            val cy = base + dpf(if (panel) 405.5f else 509f) - up
             val bw = badgesWidth()
             c.textAt(p.title, pad, cy, tTitle, w - pad * 2 - bw - dpf(16f))
-            badges(c, w - pad - bw, cy + dpf(1f), w - pad)
+            // the moment over the knob takes their place while the bar has the focus
+            if (!(panel && seekFocus)) badges(c, w - pad - bw, cy + dpf(1f), w - pad)
             if (!panel) return
             val (pos, dur) = timeline(p)
-            val y = base + dpf(437.75f)
+            val y = base + dpf(437.75f) - up
             seekY = y
             val f = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
-            val th = dpf(if (seekFocus) 2.5f else 1f)
+            val th = dpf(if (seekFocus) 3f else 1.5f)
             barFg.color = EpgGrid.ACCENT; knob.color = EpgGrid.ACCENT_LIGHT
             c.round(pad, y - th, w - pad, y + th, th, filmBg)
             c.upright(0f, w) {
                 c.round(pad, y - th, pad + (w - pad * 2) * f, y + th, th, barFg)
-                c.drawCircle(pad + (w - pad * 2) * f, y, dpf(if (seekFocus) 8f else 4.5f), knob)
+                if (seekFocus) c.drawCircle(pad + (w - pad * 2) * f, y, dpf(8f), knob)
             }
-            c.drawIcon(icMore, w / 2 - dpf(14f), base + dpf(504f), dpf(28f), 0xFF9E9FA0.toInt())
+            if (seekFocus && dur > 0) bubble(c, pad + (w - pad * 2) * f, y, Time.clock(pos))
+            if (seekTarget >= 0 || seekFocus && seekShift != 0L) seekPictures.at(p.url, pos)?.let { picture(c, it, pad + (w - pad * 2) * f, y - dpf(if (seekFocus) 52f else 56f)) }
+            if (!cards.isShown || shifted) c.drawIcon(icMore, w / 2 - dpf(14f), base + dpf(504f), dpf(28f), 0xFF9E9FA0.toInt())
+        }
+
+        /** The film at the moment aimed at, over the knob at [x] (from the left in every language), its foot at [bottom]. */
+        private fun picture(c: Canvas, b: android.graphics.Bitmap, x: Float, bottom: Float) {
+            val pw = dpf(224f); val ph = pw * b.height / b.width
+            val l = (x - pw / 2).coerceIn(dpf(16f), (width - dpf(16f) - pw).coerceAtLeast(dpf(16f)))
+            c.upright(0f, width.toFloat()) {
+                c.round(l - dpf(2f), bottom - ph - dpf(2f), l + pw + dpf(2f), bottom + dpf(2f), dpf(8f), pictureEdge)
+                val save = c.save()
+                pictureClip.rewind(); pictureClip.addRoundRect(l, bottom - ph, l + pw, bottom, dpf(6f), dpf(6f), android.graphics.Path.Direction.CW)
+                c.clipPath(pictureClip)
+                pictureBox.set(l, bottom - ph, l + pw, bottom)
+                c.picture(b, null, pictureBox, pictureSmooth)
+                c.restoreToCount(save)
+            }
+        }
+        private val pictureClip = android.graphics.Path()
+        private val pictureBox = RectF()
+        private val pictureEdge = fill(0xE6FFFFFF.toInt())
+        private val pictureSmooth = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+
+        /** The moment the seek bar is at, over its knob at [x] (from the left in every language). */
+        private fun bubble(c: Canvas, x: Float, y: Float, text: String) {
+            val bw = tBubble.measureText(text) + dpf(20f)
+            val l = (x - bw / 2).coerceIn(dpf(16f), (width - dpf(16f) - bw).coerceAtLeast(dpf(16f))).let { if (Rtl.flipped) width - it - bw else it }
+            c.round(l, y - dpf(44f), l + bw, y - dpf(16f), dpf(14f), bubbleBg)
+            c.textAt(text, l + dpf(10f), y - dpf(30f), tBubble, bw)
         }
 
         /** The block of a channel: logo, title of the programme, its times and the channel, the description, what comes next. */
@@ -1653,7 +1754,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 c.textAt(ch.name, lx, ly, tName, right - lx); lx += tName.measureText(ch.name) + dpf(20f)
             } else if (p.subtitle != null) { c.textAt(p.subtitle, lx, ly, tName, dpf(400f)); lx += tName.measureText(p.subtitle) + dpf(20f) }
             if (own) badges(c, lx, ly, right)
-            var ny = top + dpf(69f)
+            var ny = top + dpf(72.5f)
             if (d != null) {
                 val tw = (right - x).toInt().coerceAtLeast(1)
                 if (d != descText || descLayout?.width != tw) {
@@ -1670,7 +1771,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 val lw = tNextL.measureText(lbl); val tw = tLine.measureText(t)
                 val titleW = minOf(tNext.measureText(next.title), right - x - lw - tw - dpf(64f))
                 val nx0 = x - dpf(2f)
-                c.round(nx0, ny - dpf(12.5f), nx0 + dpf(14f) + lw + dpf(12f) + tw + dpf(12f) + titleW + dpf(14f), ny + dpf(12.5f), dpf(12.5f), nextBg)
+                c.round(nx0, ny - dpf(11.5f), nx0 + dpf(14f) + lw + dpf(12f) + tw + dpf(12f) + titleW + dpf(14f), ny + dpf(11.5f), dpf(11.5f), nextBg)
                 var nx = x + dpf(12f)
                 c.textAt(lbl, nx, ny, tNextL, lw + 1f); nx += lw + dpf(12f)
                 c.textAt(t, nx, ny + dpf(0.5f), tLine, tw + 1f); nx += tw + dpf(12f)
@@ -1793,6 +1894,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     companion object {
         /** a picture that froze shows the loading ring this long after (reference, measured) */
         private const val RING_DELAY_MS = 2_000L
+        /** the end of an episode that offers the next one, when nothing says where its credits start */
+        private const val UP_NEXT_MS = 20_000L
         /** two presses closer than this are presses in a row; the channel opens once none came for [ZAP_SETTLE_MS] */
         private const val ZAP_BURST_MS = 300L
         private const val ZAP_SETTLE_MS = 200L

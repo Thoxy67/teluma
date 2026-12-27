@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Høje scener dæmpes, stemmer bliver tydeligere",
     "p_screen_off": "Skærm slukket, lyd til",
     "p_screen_off_hint": "Tryk på en tast, eller rør ved skærmen for at få billedet igen",
+    "p_ends_at": "Slutter kl. %s",
+    "p_no_seek": "Der kan ikke spoles i denne stream",
     "p_sources": "Andre kilder",
     "p_sources_none": "Ingen anden kilde til denne kanal",
     "p_subs_searching": "Søger efter undertekster…",
@@ -373,7 +375,14 @@
       "one": "%d sæson",
       "other": "%d sæsoner"
     },
-    "v_new_episodes": "Nye afsnit"
+    "v_new_episodes": "Nye afsnit",
+    "v_mark_seen": "Markér som set",
+    "v_mark_unseen": "Markér som ikke set",
+    "v_season_seen": "Markér sæson som set",
+    "v_season_unseen": "Markér sæson som ikke set",
+    "v_next_up": "Næste",
+    "v_recently_added": "Senest tilføjet",
+    "v_similar": "Lignende titler"
   },
   "search": {
     "search_hint": "Kanaler, programmer, film, serier…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Vælg om du foretrækker logoer specificeret i afspilningslisterne, logoer fra en lokal mappe eller logoer specificeret i EPG'en. Du kan tilsidesætte prioriteringen af logoer for individuelle afspilningslister i afspilningslistens indstillinger",
     "t_logos_cache_cleared": "Logo cache blev ryddet",
     "t_clean_names": "Ryd op i kanalnavne",
-    "t_clean_names_sub": "Uden landepræfikser og kvalitetsmærker: “FR| TF1 FHD” vises som “TF1”"
+    "t_clean_names_sub": "Uden landepræfikser og kvalitetsmærker: “FR| TF1 FHD” vises som “TF1”",
+    "t_screen_margins": "Skærmmargener, %"
   },
   "settings.player": {
     "buffer": "Maksimal buffer",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-nøgler",
     "t_api_keys_note": "Valgfrit og slået fra, så længe felterne er tomme. Med din egen TMDB-, OMDb- eller OpenSubtitles-nøgle slås de titler, du åbner, op der for manglende oplysninger og undertekster.",
     "t_auto_skip": "Spring automatisk intro, resuméer og forsmag over",
+    "t_auto_skip_credits": "Spring rulletekster over automatisk",
     "t_online_segments": "Søg efter dele, der kan springes over, online (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "serveren konverterer hver video (til en boks, der ikke kan afspille visse filer)",
     "jf_favs": "Min liste og Jellyfin-favoritter",
     "jf_favs_sub": "holdes synkroniseret",
+    "jf_genres": "Kategorier efter genre",
+    "jf_genres_sub": "ud over bibliotekerne",
     "jf_max_bitrate": "Maksimal bithastighed",
     "jf_no_limit": "Ingen grænse",
     "jf_mbps": "%1$d Mbit/s",

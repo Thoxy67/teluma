@@ -89,7 +89,7 @@ nodes. Each room runs its own DHT node (distributed-topic-tracker's design): one
 | jni | 0.22.5 | |
 | tokio 1.55.0, bytes 1.12.2, n0-future 0.3.2, sha2 0.11.3, tracing 0.1.45, tracing-subscriber 0.3.24 | | minimal |
 
-Toolchain: Rust 1.100.1 (`native/iroh/rust-toolchain.toml`), cargo-ndk 4.1.2, NDK 30.0.16248370, minSdk 26.
+Toolchain: Rust 1.101.0 (`native/iroh/rust-toolchain.toml`), cargo-ndk 4.1.2, NDK 30.0.16248370, minSdk 26.
 Two DHT implementations are linked (n0's `n0_mainline` for address lookup, `mainline` 8 for rooms): a size cost
 to remove later by writing the room records with one of them.
 
@@ -102,9 +102,9 @@ to remove later by writing the room records with one of them.
   the NDK under `$ANDROID_HOME/ndk/` or `ANDROID_NDK_HOME`). Release profile: fat LTO, `opt-level = "z"`,
   one codegen unit, `panic = "unwind"` (a panic ends its task or its call, not the app), stripped.
 - Host tests: `cd native/iroh && cargo test` (loopback, no network); `cargo test -- --ignored` adds the real-DHT room.
-- CI (`.forgejo/workflows/build.yml`): installs rustup (pinned, sha256-checked), the toolchain and targets, cargo-ndk
-  and the NDK, caches them with the crates and `target/`, runs `cargo test`, and builds the release with
-  `-Pteluma.iroh=$TELUMA_IROH` (repository variable, default `debug`: release APKs without iroh).
+- CI: `.forgejo/workflows/iroh.yml` runs `cargo test` when `native/iroh` changes (rustup pinned and sha256-checked, cached with
+  the crates and `target/`: `.forgejo/actions/rust`). The app is built with `-Pteluma.iroh=$TELUMA_IROH` (repository variable,
+  default `debug`: release APKs without iroh, and then neither Rust nor the NDK is installed there; `true` brings both in).
 
 Sizes on 2026-12-24 (stripped .so; APK stores native libraries compressed, so the APK grows by about the compressed size):
 

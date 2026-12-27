@@ -1060,7 +1060,7 @@ class WizardScreen(act: MainActivity, private val first: Boolean, private val on
             val r = runCatching { Jellyfin(jfServer, a, JellyfinSync.device).libraries() }
             App.main.post {
                 if (g != jfGen) return@post
-                r.onSuccess { libs -> jfLibs = libs.map { it to Row(it.name, kind = Row.CHECK, checked = true) }; showJfLibs() }
+                r.onSuccess { libs -> jfLibs = libs.map { it to Row(it.name, desc = JellyfinSync.kindsOf(it), kind = Row.CHECK, checked = true) }; showJfLibs() }
                     .onFailure { e -> jfError(JellyfinSync.message(e)) { showJfMethod() } }
             }
         }

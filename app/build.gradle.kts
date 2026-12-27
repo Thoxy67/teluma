@@ -126,7 +126,7 @@ android {
         // UnusedQuantity: Hebrew "many" is still read by Android versions with CLDR before 42 (tools/i18n.py).
         // ViewConstructor: every view is built in code, none inflated from XML.
         // AppBundleLocaleChanges: released as APKs, never as a bundle. IconMissingDensityFolder: the TV banner is one size.
-        // AndroidGradlePluginVersion: Gradle is pinned with the CI cache (.forgejo/workflows/build.yml), raised by hand.
+        // AndroidGradlePluginVersion: the Android plugin and Gradle go together, raised by hand.
         disable += setOf("Typos", "PluralsCandidate", "UnusedQuantity", "ViewConstructor", "AppBundleLocaleChanges",
             "IconMissingDensityFolder", "AndroidGradlePluginVersion")
     }
@@ -138,7 +138,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     // DASH: protected (Widevine / PlayReady / ClearKey) MPEG-DASH streams, which mpv cannot decrypt
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
-    implementation("dev.jdtech.mpv:libmpv:1.1.0")
+    // mpv 0.42.0 + FFmpeg 9.1, which no published version holds yet: the AAR the project's own CI built from its commit
+    // 89ed62f (app/libs/README.md). Back to "dev.jdtech.mpv:libmpv:<version>" once one does.
+    implementation(files("libs/libmpv-89ed62f.aar"))
     testImplementation("junit:junit:4.13.2")
 }
 

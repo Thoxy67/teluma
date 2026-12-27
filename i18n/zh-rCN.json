@@ -318,6 +318,8 @@
     "p_snd_night_sub": "降低嘈杂场景的音量，人声更清晰",
     "p_screen_off": "关闭屏幕，保留声音",
     "p_screen_off_hint": "按任意键或触摸屏幕即可恢复画面",
+    "p_ends_at": "%s 结束",
+    "p_no_seek": "此视频流无法快进或快退",
     "p_sources": "其他来源",
     "p_sources_none": "此频道没有其他来源",
     "p_subs_searching": "正在搜索字幕…",
@@ -372,7 +374,14 @@
     "v_seasons": {
       "other": "%d 季"
     },
-    "v_new_episodes": "有新集"
+    "v_new_episodes": "有新集",
+    "v_mark_seen": "标记为已观看",
+    "v_mark_unseen": "标记为未观看",
+    "v_season_seen": "将本季标记为已观看",
+    "v_season_unseen": "将本季标记为未观看",
+    "v_next_up": "接下来",
+    "v_recently_added": "最近添加",
+    "v_similar": "相似影片"
   },
   "search": {
     "search_hint": "频道、节目、电影、剧集…",
@@ -680,7 +689,8 @@
     "t_logos_priority_note": "优先使用何种台标：播放源内置台标、EPG源内置台标、台标文件夹台标。单个播放源的台标优先顺序可在播放源设置中单独设置。",
     "t_logos_cache_cleared": "台标缓存已清除",
     "t_clean_names": "清理频道名称",
-    "t_clean_names_sub": "去掉国家前缀和画质标记：“FR| TF1 FHD”显示为“TF1”"
+    "t_clean_names_sub": "去掉国家前缀和画质标记：“FR| TF1 FHD”显示为“TF1”",
+    "t_screen_margins": "屏幕边距，%"
   },
   "settings.player": {
     "buffer": "最大缓冲",
@@ -892,6 +902,7 @@
     "t_api_keys": "API 密钥",
     "t_api_keys_note": "可选，留空即关闭。使用您自己的 TMDB、OMDb 或 OpenSubtitles 密钥时，会在这些服务中查找您打开的影片，以补充缺失的信息并查找字幕。",
     "t_auto_skip": "自动跳过片头、前情提要和预告",
+    "t_auto_skip_credits": "自动跳过片尾",
     "t_online_segments": "在线查找可跳过的片段 (IntroDB)"
   },
   "settings.about": {
@@ -1145,6 +1156,8 @@
     "jf_transcode_sub": "服务器转换所有视频（适用于无法播放某些文件的盒子）",
     "jf_favs": "我的列表与 Jellyfin 收藏夹",
     "jf_favs_sub": "保持同步",
+    "jf_genres": "按类型分类",
+    "jf_genres_sub": "在媒体库之外另行显示",
     "jf_max_bitrate": "最大码率",
     "jf_no_limit": "不限",
     "jf_mbps": "%1$d Mbit/s",

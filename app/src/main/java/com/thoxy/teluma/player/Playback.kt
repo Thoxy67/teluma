@@ -784,6 +784,14 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         ZapTrace.mark("error http=${engine?.lastHttpCode} $msg")
         com.thoxy.teluma.feature.Journal.add("player", "error kind=${p?.kind} engine=${engine?.name} http=${engine?.lastHttpCode} attempt=${rec.attempt} ${p?.url}: $msg")
         val step = rec.failed(p?.kind, msg, format, engine, canMpv = p != null && canFallBack() && !protectedDrm(curOpts), archives = p?.nextArchive() != null)
+        // a Jellyfin film neither engine here can play: its server converts it, from where it was
+        if (p != null && p.kind == Playing.VOD && (format && step != Recovery.Step.Mpv || step == Recovery.Step.GiveUp) && com.thoxy.teluma.data.JellyfinSync.convert(p.url)) {
+            (engine?.position ?: 0L).takeIf { it > 0 }?.let { p.startMs = it }
+            // opened as a new item: the attempts start again
+            rec.forget(); playing = null
+            play(p)
+            return
+        }
         when (step) {
             Recovery.Step.Mpv -> { fallBackToMpv(); return }
             Recovery.Step.NextArchive -> { p?.nextArchive()?.let { play(it) }; return }

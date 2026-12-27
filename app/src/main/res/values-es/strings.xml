@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Escenas ruidosas más suaves, voces más claras</string>
     <string name="p_screen_off">Pantalla apagada, sonido activo</string>
     <string name="p_screen_off_hint">Pulse cualquier tecla o toque la pantalla para volver a ver la imagen</string>
+    <string name="p_ends_at">Termina a las %s</string>
+    <string name="p_no_seek">No se puede avanzar ni retroceder en esta transmisión</string>
     <string name="p_sources">Otras fuentes</string>
     <string name="p_sources_none">No hay otra fuente de este canal</string>
     <string name="p_subs_searching">Buscando subtítulos…</string>
@@ -369,6 +371,13 @@
         <item quantity="many">%d Temporadas</item>
     </plurals>
     <string name="v_new_episodes">Nuevos episodios</string>
+    <string name="v_mark_seen">Marcar como visto</string>
+    <string name="v_mark_unseen">Marcar como no visto</string>
+    <string name="v_season_seen">Marcar temporada como vista</string>
+    <string name="v_season_unseen">Marcar temporada como no vista</string>
+    <string name="v_next_up">A continuación</string>
+    <string name="v_recently_added">Añadidos recientemente</string>
+    <string name="v_similar">Títulos similares</string>
     <!-- search -->
     <string name="search_hint">Canales, programas, películas, series…</string>
     <string name="v_search">Buscar</string>
@@ -672,6 +681,7 @@
     <string name="t_logos_cache_cleared">Se ha limpiado la caché de los logos</string>
     <string name="t_clean_names">Limpiar los nombres de los canales</string>
     <string name="t_clean_names_sub">Sin prefijos de país ni etiquetas de calidad: «FR| TF1 FHD» se muestra como «TF1»</string>
+    <string name="t_screen_margins">Márgenes de la pantalla, %</string>
     <!-- settings.player -->
     <string name="buffer">Búfer máximo</string>
     <string name="exo_fallback">Cambiar a mpv cuando ExoPlayer no pueda decodificar</string>
@@ -879,6 +889,7 @@
     <string name="t_api_keys">Claves de API</string>
     <string name="t_api_keys_note">Opcional y desactivado mientras esté vacío. Con tu propia clave de TMDB, OMDb u OpenSubtitles, los títulos que abras se buscan allí para completar datos y encontrar subtítulos.</string>
     <string name="t_auto_skip">Saltar intros, resúmenes y avances automáticamente</string>
+    <string name="t_auto_skip_credits">Saltar los créditos automáticamente</string>
     <string name="t_online_segments">Buscar segmentos para saltar en línea (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versión</string>
@@ -1127,6 +1138,8 @@
     <string name="jf_transcode_sub">el servidor convierte todos los vídeos (para un dispositivo que no puede reproducir algunos archivos)</string>
     <string name="jf_favs">Mi lista y favoritos de Jellyfin</string>
     <string name="jf_favs_sub">sincronizados</string>
+    <string name="jf_genres">Categorías por género</string>
+    <string name="jf_genres_sub">además de las bibliotecas</string>
     <string name="jf_max_bitrate">Tasa de bits máxima</string>
     <string name="jf_no_limit">Sin límite</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

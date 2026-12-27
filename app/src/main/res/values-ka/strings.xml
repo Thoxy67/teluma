@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">ხმაურიანი სცენები უფრო ჩუმად, ხმები უფრო მკაფიოდ</string>
     <string name="p_screen_off">ეკრანი გამორთულია, ხმა ჩართულია</string>
     <string name="p_screen_off_hint">სურათის დასაბრუნებლად დააჭირეთ ნებისმიერ ღილაკს ან შეეხეთ ეკრანს</string>
+    <string name="p_ends_at">დასრულდება %s-ზე</string>
+    <string name="p_no_seek">ამ ნაკადის გადახვევა შეუძლებელია</string>
     <string name="p_sources">სხვა წყაროები</string>
     <string name="p_sources_none">ამ არხს სხვა წყარო არ აქვს</string>
     <string name="p_subs_searching">სუბტიტრების ძიება…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d სეზონები</item>
     </plurals>
     <string name="v_new_episodes">ახალი ეპიზოდები</string>
+    <string name="v_mark_seen">ნანახად მონიშვნა</string>
+    <string name="v_mark_unseen">უნახავად მონიშვნა</string>
+    <string name="v_season_seen">სეზონის ნანახად მონიშვნა</string>
+    <string name="v_season_unseen">სეზონის უნახავად მონიშვნა</string>
+    <string name="v_next_up">შემდეგი</string>
+    <string name="v_recently_added">ახლახან დამატებული</string>
+    <string name="v_similar">მსგავსი სათაურები</string>
     <!-- search -->
     <string name="search_hint">არხები, პროგრამები, ფილმები, სერიალები…</string>
     <string name="v_search">ძებნა</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">ლოგოს ქეში გასუფთავებულია</string>
     <string name="t_clean_names">არხების სახელების გასუფთავება</string>
     <string name="t_clean_names_sub">ქვეყნის პრეფიქსებისა და ხარისხის ნიშნების გარეშე: „FR| TF1 FHD“ გამოჩნდება როგორც „TF1“</string>
+    <string name="t_screen_margins">ეკრანის მინდვრები, %</string>
     <!-- settings.player -->
     <string name="buffer">მაქსიმალური ბუფერი</string>
     <string name="exo_fallback">mpv-ზე გადართვა, როცა ExoPlayer ვერ ახერხებს დეკოდირებას</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API გასაღებები</string>
     <string name="t_api_keys_note">არასავალდებულოა და გამორთულია, სანამ ცარიელია. თქვენი საკუთარი TMDB, OMDb ან OpenSubtitles გასაღებით, თქვენ მიერ გახსნილი სათაურები იქ მოიძებნება დამატებითი ინფორმაციისა და სუბტიტრებისთვის.</string>
     <string name="t_auto_skip">ინტროების, შეჯამებებისა და ანონსების ავტომატური გამოტოვება</string>
+    <string name="t_auto_skip_credits">დასკვნითი ტიტრების ავტომატური გამოტოვება</string>
     <string name="t_online_segments">გამოსატოვებელი ნაწილების ონლაინ ძიება (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">ვერსია</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">სერვერი ყველა ვიდეოს გარდაქმნის (მოწყობილობისთვის, რომელიც ზოგიერთ ფაილს ვერ უკრავს)</string>
     <string name="jf_favs">ჩემი სია და Jellyfin-ის რჩეულები</string>
     <string name="jf_favs_sub">სინქრონიზებული</string>
+    <string name="jf_genres">კატეგორიები ჟანრის მიხედვით</string>
+    <string name="jf_genres_sub">ბიბლიოთეკების გარდა</string>
     <string name="jf_max_bitrate">მაქსიმალური ბიტრეიტი</string>
     <string name="jf_no_limit">ლიმიტის გარეშე</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

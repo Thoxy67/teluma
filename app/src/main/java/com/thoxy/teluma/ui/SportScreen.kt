@@ -272,7 +272,9 @@ class SportRows(private val act: MainActivity) : com.thoxy.teluma.util.DrawnView
             is SportProg -> {
                 val live = item.p.isNow(Time.now())
                 val what = item.league?.let { leagueName(act, it) } ?: sportName(act, item.sport)
-                c.textAt(if (live) what + " · " + act.getString(R.string.sp_live) else what, l, top + rpf(30f), if (live) tLive else tLeague, w)
+                c.textAt(if (live) what + " · " + act.getString(R.string.sp_live) else what, l, top + rpf(30f), if (live) tLive else tLeague,
+                    // clear of the start time or the score at the right
+                    if (card(item).badge != null) w - rpf(110f) else w)
                 if (item.channel.logo == null) c.textAt(item.channel.name, l, top + imgH / 2f, tLogoName, w)
             }
             is SportEvent -> {
@@ -363,7 +365,7 @@ class TvSportScreen(act: MainActivity) : BrowseScreen(act, MenuRail.SPORT) {
     private val header = VodHeader(act, 516)
     private val rows = SportRows(act)
     private val empty = emptyText(act)
-    private val gear = IconButton(act, R.drawable.ic_settings) { SportSettings(act).open() }
+    private val gear = IconButton(act, R.drawable.ic_settings, rest = REST_DISC) { SportSettings(act).open() }
     private val popup = GuidePopup(act)
     private val descCard = GuideDescCard(act)
     private var last: View = rows
@@ -518,7 +520,9 @@ class TvSportScreen(act: MainActivity) : BrowseScreen(act, MenuRail.SPORT) {
         empty.text = act.getString(emptyText)
         empty.visible(r.isEmpty())
         rows.visible(r.isNotEmpty())
-        if (r.isEmpty() && state == CONTENT && (rows.isFocused || last === rows)) { last = gear; gear.requestFocus() }
+        if (r.isEmpty() && state == CONTENT && (rows.isFocused || last === rows)) { last = gear; gear.requestFocus(); waiting = true }
+        // Right was pressed before the cards were there: they take the focus the wheel kept for them
+        else if (r.isNotEmpty() && waiting) { waiting = false; if (state == CONTENT && gear.isFocused) { last = rows; rows.requestFocus() } }
         details()
     }
 
@@ -718,7 +722,11 @@ class TvSportScreen(act: MainActivity) : BrowseScreen(act, MenuRail.SPORT) {
         return super.onBack()
     }
 
+    /** the wheel has the focus only because there are no cards yet */
+    private var waiting = false
+
     override fun focusContent() {
+        waiting = rows.rows.isEmpty()
         val v = if (rows.rows.isEmpty()) gear else last.takeIf { it.visibility == View.VISIBLE } ?: rows
         last = v; v.requestFocus()
     }

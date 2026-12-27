@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Högljudda scener dämpas, röster blir tydligare</string>
     <string name="p_screen_off">Skärm av, ljud på</string>
     <string name="p_screen_off_hint">Tryck på valfri knapp eller rör vid skärmen för att få tillbaka bilden</string>
+    <string name="p_ends_at">Slutar kl. %s</string>
+    <string name="p_no_seek">Det går inte att spola i den här strömmen</string>
     <string name="p_sources">Andra källor</string>
     <string name="p_sources_none">Ingen annan källa för den här kanalen</string>
     <string name="p_subs_searching">Söker undertexter…</string>
@@ -368,6 +370,13 @@
         <item quantity="other">%d säsonger</item>
     </plurals>
     <string name="v_new_episodes">Nya avsnitt</string>
+    <string name="v_mark_seen">Markera som sedd</string>
+    <string name="v_mark_unseen">Markera som osedd</string>
+    <string name="v_season_seen">Markera säsongen som sedd</string>
+    <string name="v_season_unseen">Markera säsongen som osedd</string>
+    <string name="v_next_up">Nästa</string>
+    <string name="v_recently_added">Nyligen tillagda</string>
+    <string name="v_similar">Liknande titlar</string>
     <!-- search -->
     <string name="search_hint">Kanaler, program, filmer, serier…</string>
     <string name="v_search">Sök</string>
@@ -670,6 +679,7 @@
     <string name="t_logos_cache_cleared">Logotyper cache är rensad</string>
     <string name="t_clean_names">Rensa kanalnamn</string>
     <string name="t_clean_names_sub">Utan landsprefix och kvalitetsmärkningar: ”FR| TF1 FHD” visas som ”TF1”</string>
+    <string name="t_screen_margins">Skärmmarginaler, %</string>
     <!-- settings.player -->
     <string name="buffer">Maximal buffert</string>
     <string name="exo_fallback">Byt till mpv när ExoPlayer inte kan avkoda</string>
@@ -877,6 +887,7 @@
     <string name="t_api_keys">API-nycklar</string>
     <string name="t_api_keys_note">Valfritt och av så länge fälten är tomma. Med din egen TMDB-, OMDb- eller OpenSubtitles-nyckel slås titlarna du öppnar upp där för saknade uppgifter och undertexter.</string>
     <string name="t_auto_skip">Hoppa över intron, sammanfattningar och förhandstittar automatiskt</string>
+    <string name="t_auto_skip_credits">Hoppa över eftertexter automatiskt</string>
     <string name="t_online_segments">Sök efter delar att hoppa över online (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Version</string>
@@ -1125,6 +1136,8 @@
     <string name="jf_transcode_sub">servern konverterar varje video (för en box som inte kan spela vissa filer)</string>
     <string name="jf_favs">Min lista och Jellyfin-favoriter</string>
     <string name="jf_favs_sub">hålls synkroniserade</string>
+    <string name="jf_genres">Kategorier efter genre</string>
+    <string name="jf_genres_sub">utöver biblioteken</string>
     <string name="jf_max_bitrate">Maximal bithastighet</string>
     <string name="jf_no_limit">Ingen gräns</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

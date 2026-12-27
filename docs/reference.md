@@ -38,6 +38,14 @@ small blue text; focused row = light rounded rectangle with dark text.
 - Main menu: 240 dp card in the middle of the height over the darkened screen; entries 40 dp, 4 dp apart, logo in 64 dp.
   The groups push the guide to the right; the preview stays bright.
 - Player menus: 320 dp card at the bottom right, as tall as its rows. Menu bar: every icon on a 36 dp disc.
+- Films and series (seen on 2026-12-27): counts beside the categories; search, sorting and settings on one bar at the top right;
+  the rating a dark chip with light blue figures; names without a strip under them except the focused one.
+- Page of a title: the play button with its label, the others round (external player, trailer, My list, seen) with their name
+  under the focused one. Series: seasons as 32 dp chips, one row of episodes, the focused one's name and length at the bottom.
+- Empty sections: a 60 dp icon, a title, a hint. Search: a rounded 48 dp field, the wheel and the bin on discs.
+- Player: buttons on 34 dp discs 48 dp apart, play 44 dp, unusable ones in a ring, watch from start / live / record on one bar; no
+  knob on the seek bar without the focus; cards 118 x 90 dp, the focused one outlined. Menu bar: 12 buttons in the middle, as far
+  apart as their labels need, the last one "More". Channel list: a shade over both columns that fades over about 150 dp.
 - New in the settings: Recording page; General > automatic backup; Appearance > screen margins, %.
 - Announced and not checked here: hold Left / Right in the guide to change day, Trakt, Google Drive.
 - Not taken over: the typeface (Inter; Teluma keeps the system's) and the icons.

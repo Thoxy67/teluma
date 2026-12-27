@@ -50,7 +50,13 @@ interface Engine {
     fun pause()
     fun resume()
     val isPlaying: Boolean
+    /** Does nothing, except back to the start, when the stream cannot be sought in ([canSeek]). */
     fun seekTo(ms: Long)
+    /**
+     * false: the server gives the file in one go, without its length nor any part asked for: only its start can be
+     * asked again. True while it is not known yet.
+     */
+    val canSeek: Boolean get() = true
     val position: Long
     val duration: Long
     /** type: TRACK_AUDIO / TRACK_TEXT / TRACK_VIDEO, in the order of the stream */

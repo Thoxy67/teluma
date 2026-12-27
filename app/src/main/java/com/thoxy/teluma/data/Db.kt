@@ -745,6 +745,21 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         return out
     }
 
+    /**
+     * Titles of category [group] filed around number [id], at most [n] on each side ([kind]: M3U series give one row each):
+     * what the page of a title picks its similar titles from, without reading a category of tens of thousands.
+     */
+    fun vodsNear(pl: Long, kind: Int, group: String, id: Long, n: Int): List<Vod> {
+        val out = ArrayList<Vod>()
+        if (kind == Vod.EPISODE) {
+            r.rawQuery("SELECT $vodCols, MIN(id) FROM vod WHERE pl=? AND kind=2 AND grp=? GROUP BY series LIMIT ${2 * n}", arrayOf(pl.toString(), group)).use { c -> while (c.moveToNext()) out += c.vod() }
+            return out
+        }
+        for (side in listOf("id>? ORDER BY id", "id<? ORDER BY id DESC"))
+            r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=$kind AND grp=? AND $side LIMIT $n", arrayOf(pl.toString(), group, id.toString())).use { c -> while (c.moveToNext()) out += c.vod() }
+        return out
+    }
+
     /** The rows of kind [k] in group [g], in id order, [VOD_PAGE] at a time from the last id read. */
     private fun vodPages(pl: Long, k: Int, g: String, out: MutableList<Vod>) {
         var last = Long.MIN_VALUE

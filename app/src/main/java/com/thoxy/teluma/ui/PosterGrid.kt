@@ -169,7 +169,7 @@ class PosterGrid(ctx: Context) : DrawnView(ctx) {
             c.textAt(it.sub, left, top + pH + dpf(32f), tSub, iw.toFloat())
             i++
         }
-        over.draw(c)
+        over.glow(c)
         onScrolled?.let { l -> val s = scrollPos.toInt(); if (told != s) { told = s; post { l(s) } } }
         nodes.drawn()
     }

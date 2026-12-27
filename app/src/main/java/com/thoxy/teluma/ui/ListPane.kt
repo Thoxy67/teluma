@@ -244,7 +244,7 @@ open class ListPane(ctx: Context) : com.thoxy.teluma.util.DrawnView(ctx) {
             binder(c, i, rect, f && hasFocus())
             i++
         }
-        over?.draw(c)
+        over?.glow(c)
         onScrolled?.let { l -> if (told != scrolled) { told = scrolled; post { l(told) } } }
         nodes.drawn()
     }

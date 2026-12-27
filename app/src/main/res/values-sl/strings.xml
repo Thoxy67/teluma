@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Glasni prizori tišji, glasovi razločnejši</string>
     <string name="p_screen_off">Zaslon izklopljen, zvok vklopljen</string>
     <string name="p_screen_off_hint">Pritisnite katero koli tipko ali se dotaknite zaslona, da se slika vrne</string>
+    <string name="p_ends_at">Konča se ob %s</string>
+    <string name="p_no_seek">Tega pretoka ni mogoče previjati</string>
     <string name="p_sources">Drugi viri</string>
     <string name="p_sources_none">Za ta kanal ni drugega vira</string>
     <string name="p_subs_searching">Iskanje podnapisov …</string>
@@ -370,6 +372,13 @@
         <item quantity="other">%d sezon</item>
     </plurals>
     <string name="v_new_episodes">Nove epizode</string>
+    <string name="v_mark_seen">Označi kot ogledano</string>
+    <string name="v_mark_unseen">Označi kot neogledano</string>
+    <string name="v_season_seen">Označi sezono kot ogledano</string>
+    <string name="v_season_unseen">Označi sezono kot neogledano</string>
+    <string name="v_next_up">Naslednje</string>
+    <string name="v_recently_added">Nedavno dodano</string>
+    <string name="v_similar">Podobni naslovi</string>
     <!-- search -->
     <string name="search_hint">Programi, oddaje, filmi, serije …</string>
     <string name="v_search">Iskanje</string>
@@ -674,6 +683,7 @@
     <string name="t_logos_cache_cleared">Predpomnilnik logotipov je počiščen</string>
     <string name="t_clean_names">Počisti imena kanalov</string>
     <string name="t_clean_names_sub">Brez predpon države in oznak kakovosti: »FR| TF1 FHD« je prikazano kot »TF1«</string>
+    <string name="t_screen_margins">Robovi zaslona, %</string>
     <!-- settings.player -->
     <string name="buffer">Največji medpomnilnik</string>
     <string name="exo_fallback">Preklopi na mpv, ko ExoPlayer ne more dekodirati</string>
@@ -881,6 +891,7 @@
     <string name="t_api_keys">Ključi API</string>
     <string name="t_api_keys_note">Izbirno in izklopljeno, dokler je prazno. Z lastnim ključem TMDB, OMDb ali OpenSubtitles se naslovi, ki jih odprete, poiščejo tam zaradi manjkajočih podatkov in podnapisov.</string>
     <string name="t_auto_skip">Samodejno preskoči uvode, povzetke in napovednike</string>
+    <string name="t_auto_skip_credits">Samodejno preskoči zaključno špico</string>
     <string name="t_online_segments">Poišči dele za preskok na spletu (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Različica</string>
@@ -1129,6 +1140,8 @@
     <string name="jf_transcode_sub">strežnik pretvori vsak video (za napravo, ki nekaterih datotek ne more predvajati)</string>
     <string name="jf_favs">Moj seznam in Priljubljeno v Jellyfinu</string>
     <string name="jf_favs_sub">sinhronizirano</string>
+    <string name="jf_genres">Kategorije po žanru</string>
+    <string name="jf_genres_sub">poleg knjižnic</string>
     <string name="jf_max_bitrate">Največja bitna hitrost</string>
     <string name="jf_no_limit">Brez omejitve</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

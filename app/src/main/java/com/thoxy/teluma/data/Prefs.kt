@@ -210,6 +210,8 @@ class Prefs(ctx: Context) {
      */
     var touchColors get() = int("touch_colors", if (bgColor != com.thoxy.teluma.util.T.BG_DEFAULT || accent != com.thoxy.teluma.util.T.HL_DEFAULT || i("sel_color", 0) != 0) 1 else 0); set(v) = put("touch_colors", v)
     var bgColor get() = int("bg_theme", com.thoxy.teluma.util.T.BG_DEFAULT); set(v) = put("bg_theme", v)
+    /** Appearance > Screen margins, % of each side left empty, for a TV that cuts the edges off */
+    var uiMargin get() = int("ui_margin", 0).coerceIn(0, 10); set(v) = put("ui_margin", v)
     var uiAlpha get() = int("ui_alpha", 50); set(v) = put("ui_alpha", v)
     var showLogos get() = bool("show_logos", true); set(v) = put("show_logos", v)
     var groupCounts get() = bool("group_counts", true); set(v) = put("group_counts", v)

@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Scene rumorose attenuate, voci più chiare</string>
     <string name="p_screen_off">Schermo spento, audio attivo</string>
     <string name="p_screen_off_hint">Premi un tasto o tocca lo schermo per riaccendere l\'immagine</string>
+    <string name="p_ends_at">Finisce alle %s</string>
+    <string name="p_no_seek">Impossibile andare avanti o indietro in questo flusso</string>
     <string name="p_sources">Altre sorgenti</string>
     <string name="p_sources_none">Nessun\'altra sorgente per questo canale</string>
     <string name="p_subs_searching">Ricerca sottotitoli…</string>
@@ -369,6 +371,13 @@
         <item quantity="many">%d stagioni</item>
     </plurals>
     <string name="v_new_episodes">Nuovi episodi</string>
+    <string name="v_mark_seen">Segna come visto</string>
+    <string name="v_mark_unseen">Segna come non visto</string>
+    <string name="v_season_seen">Segna la stagione come vista</string>
+    <string name="v_season_unseen">Segna la stagione come non vista</string>
+    <string name="v_next_up">Prossimi episodi</string>
+    <string name="v_recently_added">Aggiunti di recente</string>
+    <string name="v_similar">Titoli simili</string>
     <!-- search -->
     <string name="search_hint">Canali, programmi, film, serie…</string>
     <string name="v_search">Cerca</string>
@@ -672,6 +681,7 @@
     <string name="t_logos_cache_cleared">La cache dei loghi è stata pulita</string>
     <string name="t_clean_names">Pulisci i nomi dei canali</string>
     <string name="t_clean_names_sub">Senza prefissi di paese né indicazioni di qualità: «FR| TF1 FHD» appare come «TF1»</string>
+    <string name="t_screen_margins">Margini dello schermo, %</string>
     <!-- settings.player -->
     <string name="buffer">Buffer massimo</string>
     <string name="exo_fallback">Passa a mpv quando ExoPlayer non riesce a decodificare</string>
@@ -879,6 +889,7 @@
     <string name="t_api_keys">Chiavi API</string>
     <string name="t_api_keys_note">Facoltativo e disattivato finché vuoto. Con la tua chiave TMDB, OMDb o OpenSubtitles, i titoli che apri vengono cercati lì per completare i dettagli mancanti e trovare sottotitoli.</string>
     <string name="t_auto_skip">Salta automaticamente intro, riassunti e anteprime</string>
+    <string name="t_auto_skip_credits">Salta automaticamente i titoli di coda</string>
     <string name="t_online_segments">Cerca online i segmenti da saltare (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versione</string>
@@ -1127,6 +1138,8 @@
     <string name="jf_transcode_sub">il server converte ogni video (per un box che non riesce a riprodurre alcuni file)</string>
     <string name="jf_favs">La mia lista e preferiti di Jellyfin</string>
     <string name="jf_favs_sub">sincronizzati</string>
+    <string name="jf_genres">Categorie per genere</string>
+    <string name="jf_genres_sub">oltre alle librerie</string>
     <string name="jf_max_bitrate">Bitrate massimo</string>
     <string name="jf_no_limit">Nessun limite</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

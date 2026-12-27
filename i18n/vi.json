@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Cảnh ồn nhỏ hơn, giọng nói rõ hơn",
     "p_screen_off": "Tắt màn hình, vẫn có tiếng",
     "p_screen_off_hint": "Nhấn phím bất kỳ hoặc chạm vào màn hình để bật lại hình",
+    "p_ends_at": "Kết thúc lúc %s",
+    "p_no_seek": "Không thể tua luồng này",
     "p_sources": "Nguồn khác",
     "p_sources_none": "Kênh này không có nguồn nào khác",
     "p_subs_searching": "Đang tìm phụ đề…",
@@ -372,7 +374,14 @@
     "v_seasons": {
       "other": "%d mùa"
     },
-    "v_new_episodes": "Tập mới"
+    "v_new_episodes": "Tập mới",
+    "v_mark_seen": "Đánh dấu đã xem",
+    "v_mark_unseen": "Đánh dấu chưa xem",
+    "v_season_seen": "Đánh dấu mùa đã xem",
+    "v_season_unseen": "Đánh dấu mùa chưa xem",
+    "v_next_up": "Tiếp theo",
+    "v_recently_added": "Mới thêm gần đây",
+    "v_similar": "Nội dung tương tự"
   },
   "search": {
     "search_hint": "Kênh, chương trình, phim, phim bộ…",
@@ -680,7 +689,8 @@
     "t_logos_priority_note": "Hãy chọn xem bạn muốn ưu tiên logo được chỉ định trong danh sách phát, logo từ thư mục cục bộ hay logo được chỉ định trong EPG. Bạn có thể ghi đè cài đặt ưu tiên logo cho các danh sách phát riêng lẻ trong Cài đặt Danh sách phát.",
     "t_logos_cache_cleared": "Bộ nhớ đệm logo đã được xóa",
     "t_clean_names": "Làm gọn tên kênh",
-    "t_clean_names_sub": "Bỏ tiền tố quốc gia và nhãn chất lượng: “FR| TF1 FHD” hiển thị là “TF1”"
+    "t_clean_names_sub": "Bỏ tiền tố quốc gia và nhãn chất lượng: “FR| TF1 FHD” hiển thị là “TF1”",
+    "t_screen_margins": "Lề màn hình, %"
   },
   "settings.player": {
     "buffer": "Bộ đệm tối đa",
@@ -892,6 +902,7 @@
     "t_api_keys": "Khóa API",
     "t_api_keys_note": "Tùy chọn và tắt khi để trống. Với khóa TMDB, OMDb hoặc OpenSubtitles của riêng bạn, các tiêu đề bạn mở sẽ được tra cứu tại đó để bổ sung thông tin còn thiếu và tìm phụ đề.",
     "t_auto_skip": "Tự động bỏ qua đoạn mở đầu, tóm tắt và xem trước",
+    "t_auto_skip_credits": "Tự động bỏ qua phần giới thiệu cuối phim",
     "t_online_segments": "Tìm các đoạn có thể bỏ qua trực tuyến (IntroDB)"
   },
   "settings.about": {
@@ -1145,6 +1156,8 @@
     "jf_transcode_sub": "máy chủ chuyển đổi mọi video (cho thiết bị không phát được một số tệp)",
     "jf_favs": "Danh sách của tôi và mục yêu thích Jellyfin",
     "jf_favs_sub": "được đồng bộ với nhau",
+    "jf_genres": "Danh mục theo thể loại",
+    "jf_genres_sub": "ngoài các thư viện",
     "jf_max_bitrate": "Tốc độ bit tối đa",
     "jf_no_limit": "Không giới hạn",
     "jf_mbps": "%1$d Mbit/s",

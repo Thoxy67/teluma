@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import com.thoxy.teluma.util.Compat
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Json
@@ -120,10 +121,9 @@ object Updater {
 
     fun installedName(ctx: Context): String = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty()
 
-    @Suppress("DEPRECATION")
     fun installedCode(ctx: Context): Long {
         val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-        return if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
+        return Compat.versionCode(pi)
     }
 
     private fun get(url: String, read: Int): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -163,19 +163,11 @@ object Updater {
     // ------------------------------------------------------------------ download and install
 
     /** The signing certificates of an installed package or of an APK file. */
-    @Suppress("DEPRECATION")
     private fun signers(ctx: Context, file: File?): Set<String> {
         val pm = ctx.packageManager
-        val sigs = if (Build.VERSION.SDK_INT >= 28) {
-            // Android 9 reads no signingInfo from a file, only the older field
-            val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
-            val info = if (file != null) pm.getPackageArchiveInfo(file.path, flags) else pm.getPackageInfo(ctx.packageName, flags)
-            info?.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory } ?: info?.signatures
-        } else {
-            val flags = PackageManager.GET_SIGNATURES
-            (if (file != null) pm.getPackageArchiveInfo(file.path, flags) else pm.getPackageInfo(ctx.packageName, flags))?.signatures
-        }
-        return sigs.orEmpty().map { it.toCharsString() }.toSet()
+        val flags = Compat.signatureFlags
+        val sigs = Compat.signatures(if (file != null) pm.getPackageArchiveInfo(file.path, flags) else pm.getPackageInfo(ctx.packageName, flags))
+        return sigs.map { it.toCharsString() }.toSet()
     }
 
     private class Failed(val msg: Int) : Exception()
@@ -195,10 +187,8 @@ object Updater {
             f.delete(); throw Failed(R.string.upd_download_failed)
         }
         // this app, newer than what runs, signed by the same key (Android would refuse it anyway: fail before)
-        @Suppress("DEPRECATION")
         val info = ctx.packageManager.getPackageArchiveInfo(f.path, 0)
-        @Suppress("DEPRECATION")
-        val code = info?.let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else it.versionCode.toLong() } ?: 0
+        val code = info?.let { Compat.versionCode(it) } ?: 0
         val mine = signers(ctx, null)
         if (info?.packageName != ctx.packageName || code <= installedCode(ctx) || mine.isEmpty() || signers(ctx, f).none { it in mine }) {
             f.delete(); throw Failed(R.string.upd_install_failed)
@@ -218,8 +208,7 @@ object Updater {
                 override fun onReceive(c: Context, i: Intent) {
                     when (i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                         PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                            @Suppress("DEPRECATION")
-                            val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                            val confirm = Compat.intentExtra(i, Intent.EXTRA_INTENT)
                             if (confirm == null || runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) {
                                 runCatching { c.unregisterReceiver(this) }; failed()
                             }

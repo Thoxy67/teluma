@@ -1,0 +1,53 @@
+# Rust for native/iroh (docs/iroh.md): the toolchain of rust-toolchain.toml, the crates and the build directory.
+name: Rust
+description: The pinned Rust toolchain and its caches
+inputs:
+  cargo-ndk:
+    description: "'true' to install cargo-ndk too, which builds the library for Android"
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Tools and cache keys
+      id: keys
+      shell: bash
+      env:
+        PREFIX: ${{ github.event_name == 'pull_request' && 'pr-' || '' }}
+      run: |
+        command -v zstd >/dev/null || { apt-get update -qq && apt-get install -y -qq --no-install-recommends zstd ca-certificates curl >/dev/null; }
+        echo "prefix=$PREFIX" >> "$GITHUB_OUTPUT"
+        echo "lock=$(cat native/iroh/rust-toolchain.toml native/iroh/Cargo.lock | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        { echo "RUSTUP_HOME=/root/rustup"; echo "CARGO_HOME=/root/cargo"; } >> "$GITHUB_ENV"
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          /root/rustup
+          /root/cargo/bin
+          /root/cargo/registry
+          native/iroh/target
+        key: ${{ steps.keys.outputs.prefix }}rust-${{ inputs.cargo-ndk == 'true' && 'ndk' || 'host' }}-${{ steps.keys.outputs.lock }}-v2
+        restore-keys: ${{ steps.keys.outputs.prefix }}rust-${{ inputs.cargo-ndk == 'true' && 'ndk' || 'host' }}-
+
+    - name: Rust toolchain
+      shell: bash
+      env:
+        # rustup-init; the Rust version itself is native/iroh/rust-toolchain.toml
+        RUSTUP_URL: https://static.rust-lang.org/rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init
+        RUSTUP_SHA256: dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+        CARGO_NDK_VERSION: ${{ inputs.cargo-ndk == 'true' && '4.1.2' || '' }}
+      run: |
+        if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+          curl -sSfL -o /tmp/rustup-init "$RUSTUP_URL"
+          echo "$RUSTUP_SHA256  /tmp/rustup-init" | sha256sum -c -
+          chmod +x /tmp/rustup-init && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain none
+        fi
+        export PATH="$CARGO_HOME/bin:$PATH"
+        # rust-toolchain.toml: installs the pinned toolchain and the four Android targets
+        # (cargo runs from there too: no toolchain is chosen anywhere else)
+        cd native/iroh
+        rustup toolchain install
+        if [ -n "$CARGO_NDK_VERSION" ] && ! cargo ndk --version 2>/dev/null | grep -q "$CARGO_NDK_VERSION"; then
+          cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
+        fi
+        echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"

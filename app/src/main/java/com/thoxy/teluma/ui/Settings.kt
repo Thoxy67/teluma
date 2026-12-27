@@ -460,6 +460,11 @@ class SettingsMenu(private val act: MainActivity) {
                 App.io.execute { App.db.updatePlaylistLogin(pl.id, pl.url, pl.user, a.copy(transcode = !a.transcode).pack(), pl.opts); App.main.post { act.refreshPanels() } }
             },
             sw(R.string.jf_favs, { p.plBool(pl.id, "jf_favs", true) }, { p.plPut(pl.id, "jf_favs", it) }, sub = s(R.string.jf_favs_sub)),
+            // the categories come with the catalogue: it is read again at once
+            MenuItem(s(R.string.jf_genres), s(R.string.jf_genres_sub), keepOpen = true, switch = p.plBool(pl.id, "jf_genres", true)) {
+                p.plPut(pl.id, "jf_genres", !p.plBool(pl.id, "jf_genres", true)); act.refreshPanels()
+                Repo.sync(pl, epg = false) { e -> act.toast(e?.message ?: s(R.string.done)) }
+            },
             // a server reached over the internet or a weak Wi-Fi: above this the server converts the film to a lighter stream
             choice(R.string.jf_max_bitrate, JF_BITRATES, a.maxMbps.takeIf { it in JF_BITRATES } ?: 0,
                 { if (it == 0) s(R.string.jf_no_limit) else s(R.string.jf_mbps, it) }, note = R.string.jf_max_bitrate_sub) { v ->
@@ -485,7 +490,7 @@ class SettingsMenu(private val act: MainActivity) {
                 val skip = pendingSkip[pl.id] ?: a.skip
                 val changed = pendingSkip.containsKey(pl.id) && skip != a.skip
                 libs.map { l ->
-                    MenuItem(l.name, s(if (l.movies) R.string.movies else R.string.series), keepOpen = true, switch = l.id !in skip) {
+                    MenuItem(l.name, com.thoxy.teluma.data.JellyfinSync.kindsOf(l), keepOpen = true, switch = l.id !in skip) {
                         pendingSkip[pl.id] = if (l.id in skip) skip - l.id else skip + l.id; act.refreshPanels()
                     }
                 } + MenuItem(s(R.string.t_apply_changes), enabled = changed, keepOpen = true, action = if (!changed) null else ({
@@ -759,6 +764,8 @@ class SettingsMenu(private val act: MainActivity) {
             page(R.string.t_theme_colors, arr(R.array.theme_colors).let { it[p.bgColor.coerceIn(0, it.size - 1)] + "  •  " + it[p.accent.coerceIn(0, it.size - 1)] }) { themeColors() },
             // see-through backgrounds over the video: player lists, info panel, menus, cards, the guide over the video (T.ui)
             num(R.string.t_ui_alpha, "ui_alpha", 50, (0..10).map { it * 10 }),
+            // for a TV that cuts the edges of the picture off
+            if (act.isTv) choice(R.string.t_screen_margins, (0..10).toList(), p.uiMargin, { "$it" }) { p.uiMargin = it; act.applyMargins() } else null,
             choice(R.string.layout, listOf(0, 1, 2), p.layout, { arr(R.array.layouts)[it] }) { p.layout = it; act.restartUi(update = false) },
         )
     }
@@ -1169,6 +1176,7 @@ class SettingsMenu(private val act: MainActivity) {
             // Teluma additions
             sw(R.string.t_still_watching, { com.thoxy.teluma.feature.VodComfort.askStillWatching }, { com.thoxy.teluma.feature.VodComfort.askStillWatching = it }),
             sw(R.string.t_auto_skip, { com.thoxy.teluma.feature.VodComfort.autoSkip }, { com.thoxy.teluma.feature.VodComfort.autoSkip = it }),
+            sw(R.string.t_auto_skip_credits, { com.thoxy.teluma.feature.VodComfort.autoSkipCredits }, { com.thoxy.teluma.feature.VodComfort.autoSkipCredits = it }),
             sw(R.string.t_online_segments, { com.thoxy.teluma.feature.SkipSources.online }, { com.thoxy.teluma.feature.SkipSources.online = it }),
             page(R.string.t_api_keys) { apiKeys() },
         )

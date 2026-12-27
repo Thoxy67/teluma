@@ -110,7 +110,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "time-pos" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE, "duration" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "pause" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "paused-for-cache" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
             "video-out-params/dw" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "video-out-params/dh" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
-            "idle-active" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
+            "idle-active" to MPVLib.MpvFormat.MPV_FORMAT_FLAG, "seekable" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
             "frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "decoder-frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
             "container-fps" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "aid" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "sid" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
@@ -192,7 +192,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         applyOpts(opts, h)
         mpv.setPropertyString("start", if (startMs > 0) "%.1f".format(Locale.US, startMs / 1000.0) else "none")
         pendingStart = startMs
-        pos = 0.0; dur = 0.0
+        pos = 0.0; dur = 0.0; canSeek = true
         starting = true; restarted = false; playsSince = 0L
         val preload = App.prefs.prebufferMs.coerceIn(250, 30_000)
         this.startMs = QuickStart.startMs(url, live && !archive, preload)
@@ -281,10 +281,12 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun pause() { wantPause = true; mpv.setPropertyBoolean("pause", true) }
     override fun resume() { wantPause = false; mpv.setPropertyBoolean("pause", false) }
     override val isPlaying get() = !paused
-    override fun seekTo(ms: Long) = mpv.command(arrayOf("seek", "%.2f".format(Locale.US, ms / 1000.0), "absolute"))
+    override fun seekTo(ms: Long) { if (ms <= 0 || canSeek) mpv.command(arrayOf("seek", "%.2f".format(Locale.US, ms / 1000.0), "absolute")) }
+    @Volatile override var canSeek = true; private set
     /** until mpv says where it is, the place it was asked to start at (0 would be kept as the resume point) */
     override val position get() = if (starting && pos == 0.0) pendingStart else (pos * 1000).toLong()
-    override val duration get() = (dur * 1000).toLong()
+    /** of a stream without a length mpv gives what it has read so far, which would make any moment the end: not known then */
+    override val duration get() = if (canSeek) (dur * 1000).toLong() else 0L
 
     override fun tracks(type: Int): List<Track> {
         val want = when (type) { Engine.TRACK_AUDIO -> "audio"; Engine.TRACK_TEXT -> "sub"; else -> "video" }
@@ -447,6 +449,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun eventProperty(property: String, value: Boolean) {
         when (property) {
             "pause" -> paused = value
+            "seekable" -> canSeek = value
             // nothing is open any more, whatever ended it
             "idle-active" -> if (value) closedNow()
             "paused-for-cache" -> {

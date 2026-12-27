@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">סצנות רועשות שקטות יותר, קולות ברורים יותר</string>
     <string name="p_screen_off">מסך כבוי, קול פועל</string>
     <string name="p_screen_off_hint">לחצו על מקש כלשהו או געו במסך כדי להחזיר את התמונה</string>
+    <string name="p_ends_at">מסתיים ב-%s</string>
+    <string name="p_no_seek">לא ניתן להריץ קדימה או אחורה בשידור זה</string>
     <string name="p_sources">מקורות אחרים</string>
     <string name="p_sources_none">אין מקור אחר לערוץ הזה</string>
     <string name="p_subs_searching">מחפש כתוביות…</string>
@@ -370,6 +372,13 @@
         <item quantity="other">%d עונות</item>
     </plurals>
     <string name="v_new_episodes">פרקים חדשים</string>
+    <string name="v_mark_seen">סימון כנצפה</string>
+    <string name="v_mark_unseen">סימון כלא נצפה</string>
+    <string name="v_season_seen">סימון העונה כנצפתה</string>
+    <string name="v_season_unseen">סימון העונה כלא נצפתה</string>
+    <string name="v_next_up">הבא בתור</string>
+    <string name="v_recently_added">נוספו לאחרונה</string>
+    <string name="v_similar">כותרים דומים</string>
     <!-- search -->
     <string name="search_hint">ערוצים, תוכניות, סרטים, סדרות…</string>
     <string name="v_search">חפש</string>
@@ -674,6 +683,7 @@
     <string name="t_logos_cache_cleared">זכרון המטמון של לוגואים נוקה</string>
     <string name="t_clean_names">ניקוי שמות הערוצים</string>
     <string name="t_clean_names_sub">ללא קידומות מדינה ותגי איכות: ‏“FR| TF1 FHD” מוצג כ־“TF1”</string>
+    <string name="t_screen_margins">שולי המסך, %</string>
     <!-- settings.player -->
     <string name="buffer">מאגר מקסימלי</string>
     <string name="exo_fallback">עבור ל-mpv כאשר ExoPlayer לא מצליח לפענח</string>
@@ -881,6 +891,7 @@
     <string name="t_api_keys">מפתחות API</string>
     <string name="t_api_keys_note">אופציונלי וכבוי כל עוד ריק. עם מפתח TMDB, OMDb או OpenSubtitles משלך, הכותרים שאתה פותח ייבדקו שם כדי להשלים פרטים חסרים ולמצוא כתוביות.</string>
     <string name="t_auto_skip">דילוג אוטומטי על פתיחים, תקצירים וקדימונים</string>
+    <string name="t_auto_skip_credits">דילוג אוטומטי על כתוביות הסיום</string>
     <string name="t_online_segments">חיפוש מקטעים לדילוג ברשת (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">גרסה</string>
@@ -1129,6 +1140,8 @@
     <string name="jf_transcode_sub">השרת ממיר כל וידאו (למכשיר שלא מצליח לנגן חלק מהקבצים)</string>
     <string name="jf_favs">הרשימה שלי ומועדפי Jellyfin</string>
     <string name="jf_favs_sub">מסונכרנים</string>
+    <string name="jf_genres">קטגוריות לפי ז\'אנר</string>
+    <string name="jf_genres_sub">בנוסף לספריות</string>
     <string name="jf_max_bitrate">קצב סיביות מרבי</string>
     <string name="jf_no_limit">ללא הגבלה</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

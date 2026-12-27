@@ -78,7 +78,6 @@ object Recorder {
     val listeners = ArrayList<() -> Unit>()
 
     /** like the reference (Download/<app>/Recordings): Download/Teluma/Recordings, used until another one is chosen */
-    @Suppress("DEPRECATION")
     fun defaultDir(ctx: Context): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Teluma/Recordings")
 
     /** folder of the app, when neither the chosen folder nor the default one can be written to */
@@ -253,8 +252,7 @@ object Recorder {
         } catch (_: Exception) { null }
         val wifi = try {
             // the low latency mode of newer versions only holds while the app is on screen
-            @Suppress("DEPRECATION")
-            ctx.getSystemService(android.net.wifi.WifiManager::class.java)?.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "teluma:record")
+            ctx.getSystemService(android.net.wifi.WifiManager::class.java)?.createWifiLock(com.thoxy.teluma.util.Compat.WIFI_HIGH_PERF, "teluma:record")
                 ?.apply { setReferenceCounted(false); acquire() }
         } catch (_: Exception) { null }
         return {

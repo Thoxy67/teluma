@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import com.thoxy.teluma.App
 import com.thoxy.teluma.R
 import com.thoxy.teluma.data.Episode
+import com.thoxy.teluma.data.JellyfinSync
 import com.thoxy.teluma.data.Progress
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.SeriesInfo
@@ -25,6 +26,7 @@ import com.thoxy.teluma.data.VodInfo
 import com.thoxy.teluma.feature.MyList
 import com.thoxy.teluma.feature.NextUp
 import com.thoxy.teluma.feature.OnlineMeta
+import com.thoxy.teluma.feature.Seen
 import com.thoxy.teluma.feature.VodComfort
 import com.thoxy.teluma.player.Playing
 import com.thoxy.teluma.player.VodRef
@@ -143,6 +145,11 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         val pls = Repo.activePlaylists().ifEmpty { listOf(pl) }
         App.io.execute {
             val per = pls.map { it to Repo.vodCategories(it, kind) }
+            // the rows a Jellyfin server makes; the films begun are already in "Continue watching" above
+            val rows = pls.filter { it.isJellyfin }.flatMap { p -> TvVodScreen.SHELVES.mapNotNull { (id, row, label) ->
+                if (id == TvVodScreen.CONT && kind == Vod.MOVIE || JellyfinSync.shelfTitles(p.id, row, kind).isEmpty()) null
+                else Cat(id, p.id, act.getString(if (id == TvVodScreen.CONT) R.string.v_next_up else label))
+            } }
             val c = pls.flatMap { p -> App.db.continueWatching(p.id) }.filter { it.key.startsWith(if (kind == Vod.MOVIE) "v:" else "e:") && !it.watched }
             App.main.post {
                 cw = c
@@ -155,6 +162,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 for ((p, g) in withVod) {
                     if (withVod.size > 1) l += Cat(null, p.id, p.name, header = true)
                     l += Cat(null, p.id, all)
+                    l += rows.filter { it.pl == p.id }
                     g.forEach { l += Cat(it.first, p.id, it.first) }
                 }
                 cats = l
@@ -211,6 +219,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                     val keys = VodHistory.keys(p.id, kind)
                     if (keys.isEmpty()) emptyList<Vod>() else { val by = App.db.vodsByKeys(p.id, kind, keys).associateBy { it.key }; keys.mapNotNull { by[it] } }
                 }
+                TvVodScreen.CONT, TvVodScreen.NEW -> JellyfinSync.shelfTitles(cat.pl, TvVodScreen.SHELVES.first { it.first == cat.id }.second, kind)
                 null -> {
                     val p = pls.firstOrNull { it.id == cat.pl } ?: pls.first()
                     val order = Repo.vodCategories(p, kind).withIndex().associate { it.value.first to it.index }
@@ -220,7 +229,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 else -> App.db.vods(cat.pl.takeIf { it != 0L } ?: pls.first().id, kind, cat.id)
             }
             if (g != gen) return@execute
-            if (cat.id != TvVodScreen.HIST) l = sorted(l)
+            if (cat.id != TvVodScreen.HIST && cat.id != TvVodScreen.CONT && cat.id != TvVodScreen.NEW) l = sorted(l)
             val prog = if (kind == Vod.MOVIE) pls.fold(HashMap<String, Progress>()) { m, p -> m.putAll(App.db.progressMap(p.id)); m } else emptyMap()
             App.main.post {
                 if (g != gen) return@post
@@ -256,7 +265,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
 
     private fun hideCategory(cat: Cat) {
         val id = cat.id ?: return
-        if (id == CW || id == TvVodScreen.ML || id == TvVodScreen.HIST || cat.header) return
+        if (id == CW || id == TvVodScreen.ML || id == TvVodScreen.HIST || id == TvVodScreen.CONT || id == TvVodScreen.NEW || cat.header) return
         val pl = if (cat.pl != 0L) cat.pl else Repo.playlist?.id ?: return
         act.confirm2(act.getString(R.string.v_hide_group_q), act.getString(R.string.v_hide_group_sub), act.getString(R.string.v_hide_group), act.getString(R.string.v_cancel)) {
             App.io.execute { App.db.setFlag(pl, "hide", "vg$k:$id", true); App.main.post { current = null; loadCategories() } }
@@ -281,7 +290,12 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
         )).show()
     }
 
-    override fun onShow() {
+    /** a Jellyfin server's rows, or the resume points it keeps, moved */
+    private val shelvesChanged = Runnable { if (act.top === this@MobileVodScreen) refreshContinue() }
+
+    override fun onShow() { refreshContinue(); JellyfinSync.refresh(shelvesChanged) }
+
+    private fun refreshContinue() {
         // back from a title: My list, History and the progress may have changed
         val pl = Repo.playlist ?: return
         val pls = Repo.activePlaylists().ifEmpty { listOf(pl) }
@@ -291,7 +305,7 @@ class MobileVodScreen(act: MainActivity, private val kind: Int) :
                 val had = cw.isNotEmpty()
                 cw = c
                 if (had != c.isNotEmpty()) loadCategories()
-                else current?.let { if (it.id == CW || it.id == TvVodScreen.ML || it.id == TvVodScreen.HIST) select(it) }
+                else current?.let { if (it.id == CW || it.id == TvVodScreen.ML || it.id == TvVodScreen.HIST || it.id == TvVodScreen.CONT) select(it) }
             }
         }
     }
@@ -449,6 +463,7 @@ abstract class MobileDetailScreen(act: MainActivity, protected val vod: Vod) : S
 class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, vod) {
     private var info: VodInfo? = null
     private var resume: Progress? = null
+    private var seen = false
 
     init {
         buttons()
@@ -469,6 +484,9 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
         trailerButton(info?.trailer)
         externalButton(vod.url)
         listButton()
+        vod.url?.let { u -> button(act.getString(if (seen) R.string.v_mark_unseen else R.string.v_mark_seen), if (seen) R.drawable.ic_check_circle else R.drawable.ic_check) {
+            Seen.mark(Repo.plOf(vod), listOf(Seen.Title(vod.key, vod.name, vod.img, u, info?.durationSec ?: 0)), !seen) { loadProgress() }
+        } }
         historyButton(Vod.MOVIE)
     }
 
@@ -483,7 +501,13 @@ class MobileMovieScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, v
     }
 
     override fun onShow() {
-        App.io.execute { Repo.pullProgress(vod); val p = App.db.progress(Repo.plOf(vod), vod.key)?.takeIf { it.resumable }; App.main.post { resume = p; loadListState { buttons() } } }
+        loadProgress()
+        if (com.thoxy.teluma.data.Jellyfin.isUrl(vod.url)) App.net.execute { Repo.pullProgress(vod); App.main.post { loadProgress() } }
+    }
+
+    private fun loadProgress() = App.io.execute {
+        val p = App.db.progress(Repo.plOf(vod), vod.key)
+        App.main.post { resume = p?.takeIf { it.resumable }; seen = p?.watched == true; loadListState { buttons() } }
     }
 }
 
@@ -563,14 +587,22 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
 
     private fun epSheet(e: Episode) {
         val p = progress[e.key]?.takeIf { it.resumable }
+        val seen = progress[e.key]?.watched == true
+        val season = data[e.season].orEmpty()
+        val done = season.isNotEmpty() && season.all { progress[it.key]?.watched == true }
         SidePanel(act, e.title, listOfNotNull(
             p?.let { MenuItem(act.getString(R.string.v_resume) + "  " + Time.clock(it.pos), icon = R.drawable.ic_play_arrow) { go(e, it.pos) } },
             MenuItem(act.getString(R.string.v_watch_start), icon = R.drawable.ic_start) { go(e, 0) },
             // the player for this play only (the long press of Watch on the page)
             MenuItem(act.getString(R.string.player_engine), icon = R.drawable.ic_tv) { act.pickEngine { go(e, p?.pos ?: 0) } },
             MenuItem(act.getString(R.string.v_external), icon = R.drawable.ic_external) { act.openExternalGated(e.url, name, Repo.playlistOf(vod), vod = true) },
+            MenuItem(act.getString(if (seen) R.string.v_mark_unseen else R.string.v_mark_seen), icon = R.drawable.ic_check) { mark(listOf(e), !seen) },
+            MenuItem(act.getString(if (done) R.string.v_season_unseen else R.string.v_season_seen), icon = R.drawable.ic_playlist_check) { mark(season, !done) },
         )).show()
     }
+
+    private fun mark(l: List<Episode>, on: Boolean) =
+        Seen.mark(Repo.plOf(vod), l.map { Seen.Title(it.key, it.title, it.img ?: vod.img, it.url, it.durationSec) }, on) { loadProgress() }
 
     override fun buttons() {
         buttons.removeAllViews()
@@ -610,6 +642,8 @@ class MobileSeriesScreen(act: MainActivity, vod: Vod) : MobileDetailScreen(act, 
     }
 
     override fun onShow() {
-        App.io.execute { val prog = App.db.progressMap(Repo.plOf(vod)); App.main.post { progress = prog; if (data.isNotEmpty()) showSeason(); loadListState { buttons() } } }
+        loadProgress()
     }
+
+    private fun loadProgress() = App.io.execute { val prog = App.db.progressMap(Repo.plOf(vod)); App.main.post { progress = prog; if (data.isNotEmpty()) showSeason(); loadListState { buttons() } } }
 }

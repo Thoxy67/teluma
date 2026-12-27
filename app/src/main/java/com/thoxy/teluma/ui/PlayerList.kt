@@ -86,11 +86,11 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
     private val headH = dpf(36.5f).toInt()
     private val progTop = dp(57)
 
-    // over the video, measured on the reference: the list in the theme's panel colour (0.80 at 50 %, opaque at 0 %), the
-    // programmes column a black shade that the transparency setting leaves alone
-    private val bgA = fill(T.ui(0xCC000000.toInt() or (T.SURFACE and 0xFFFFFF)))
-    private val bgB = fill(0xA8000000.toInt())
-    private val headBg = fill(0x1FFFFFFF)
+    /** over the video: one shade under the columns, in the dark of the screens, that fades into the picture (the reference 6.0) */
+    private val shade = Paint()
+    private var shadeEnd = 0f
+    private val topShade = Paint()
+    private val tClock = tp(18f, 0xFFFFFFFF.toInt())
     private val tHead = tp(16f, 0xFFFFFFFF.toInt()).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
     private val tNum = tp(15f, 0xFFFFFFFF.toInt())
     private val tChName = tp(15f, 0xFFFFFFFF.toInt(), true)
@@ -118,7 +118,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
 
         // groups: the same column as the TV guide's (rows 38.5 dp, the focused one never moves, the list wraps)
         val tG = tp(16f, white); val tGF = tp(16f, T.onPill(black))
-        groups.rowH = dpf(38.5f).toInt(); groups.gap = 0; groups.padV = 0; groups.padH = dp(16); groups.radius = dpf(4f)
+        groups.rowH = dpf(38.5f).toInt(); groups.gap = 0; groups.padV = 0; groups.padH = dp(16); groups.radius = dpf(T.R_ROW)
         groups.focusPillColor = T.pill(0xFFDEE0E2.toInt()); groups.anchor = dp(251); groups.wrap = true; groups.pageKeys = false
         val rows = GroupRowPainter(act, white, T.onPill(black), 0xFFA7A8A9.toInt())
         groups.heightOf = { i -> shownGroups.getOrNull(i)?.let { rows.height(it, dpf(38.5f).toInt()) } ?: dpf(38.5f).toInt() }
@@ -152,7 +152,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         val tProgF = tp(15f, 0xFF3A3D40.toInt()).apply { typeface = condensed }
         val barBg = fill(0x40FFFFFF); val barBgF = fill(0x33000000); val barFg = fill(0xFFBFC1C3.toInt()); val barFgF = fill(0xFF55585B.toInt())
         val icPlay = act.getDrawable(R.drawable.ic_play); val icCu = act.getDrawable(R.drawable.ic_history)
-        chans.rowH = dpf(58.5f).toInt(); chans.gap = dp(4); chans.padV = dp(8); chans.padH = dp(8); chans.radius = dpf(4f)
+        chans.rowH = dpf(58.5f).toInt(); chans.gap = dp(4); chans.padV = dp(8); chans.padH = dp(8); chans.radius = dpf(T.R_ROW)
         chans.focusPillColor = T.pill(0xFFE0E2E4.toInt()); chans.wrap = true
         chans.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val ch = shown[i]
@@ -208,7 +208,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         val tT = tp(15f, 0xFFE0E0E0.toInt()); val tTF = tp(15f, T.onPill(black)); val tTNow = tp(15f, 0xFF64B5F6.toInt())
         val tLive = tp(9f, white, true)
         val liveStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(1.2f) }
-        progs.rowH = dpf(37.5f).toInt(); progs.gap = 0; progs.padV = 0; progs.padH = dp(8); progs.radius = dpf(4f)
+        progs.rowH = dpf(37.5f).toInt(); progs.gap = 0; progs.padV = 0; progs.padH = dp(8); progs.radius = dpf(T.R_ROW)
         progs.focusPillColor = T.pill(0xFFE0E2E4.toInt()); progs.anchor = dp(188); progs.pageKeys = true
         progs.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val p = progList[i]
@@ -246,7 +246,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
 
         // days: two lines, 68.5 dp apart, the selected one level with the selected programme
         val tD = tp(13f, white); val tDF = tp(13f, T.onPill(black)); val tDSel = tp(13f, 0xFF90CAF9.toInt())
-        days.rowH = dp(46); days.gap = dpf(22.5f).toInt(); days.padV = 0; days.padH = dp(4); days.radius = dpf(4f)
+        days.rowH = dp(46); days.gap = dpf(22.5f).toInt(); days.padV = 0; days.padH = dp(4); days.radius = dpf(T.R_ROW)
         days.focusPillColor = T.pill(0xFFE0E2E4.toInt()); days.checkedPillColor = 0x33FFFFFF; days.anchor = dp(240); days.pageKeys = false
         days.binder = { c: Canvas, i: Int, r: RectF, f: Boolean ->
             val d = java.util.Date(dayList[i])
@@ -304,7 +304,7 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         }
         if (desc.isOpen) {
             // preview mode: under the picture box (368 x 207 dp, 20 dp from the right, 36 dp from the top)
-            val right = w - dp(if (preview) 20 else 24); val top = dp(if (preview) 263 else 24)
+            val right = w - dp(if (preview) 20 else 24); val top = dp(if (preview) 263 else 44)
             desc.place(w, right - desc.measuredWidth, top, right, top + desc.measuredHeight)
         }
         val pv = popup.view
@@ -331,8 +331,33 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
             val s = nowFmt.format(java.util.Date(now)) + ", " + Time.hm(now)
             c.textAt(s, width - dpf(20f) - tDate.measureText(s), dpf(18f), tDate, dpf(300f))
         }
+        else {
+            val end = when (state) {
+                GROUPS -> (groupsW + colW).toFloat()
+                CH -> if (progList.isNotEmpty() && App.prefs.b("cl_programs", true)) dpf(560f) else colW.toFloat()
+                PR, DAYS -> (progW + daysW).toFloat()
+                else -> 0f
+            }
+            // the time, on the picture beside the columns, with a little dark behind it
+            topShade.shader ?: run { topShade.shader = android.graphics.LinearGradient(0f, 0f, 0f, dpf(110f), 0x99000000.toInt(), 0, android.graphics.Shader.TileMode.CLAMP) }
+            c.drawRect(0f, 0f, width.toFloat(), dpf(110f), topShade)
+            if (end > 0) {
+                if (shadeEnd != end) {
+                    shadeEnd = end
+                    val rgb = T.SURFACE_DARK and 0xFFFFFF
+                    val a = T.ui(0xE6000000.toInt()) and 0xFF000000.toInt(); val b = T.ui(0xD9000000.toInt()) and 0xFF000000.toInt()
+                    val far = end + dpf(150f)
+                    shade.shader = android.graphics.LinearGradient(0f, 0f, far, 0f, intArrayOf(a or rgb, b or rgb, rgb), floatArrayOf(0f, end * 0.94f / far, 1f), android.graphics.Shader.TileMode.CLAMP)
+                }
+                c.drawRect(0f, 0f, end + dpf(150f), h, shade)
+            }
+            if (pick == null && width > end + dpf(260f)) {
+                val now = Time.now()
+                val s = nowFmt.format(java.util.Date(now)) + ", " + Time.hm(now)
+                c.textAt(s, width - dpf(24f) - tClock.measureText(s), dpf(22f), tClock, dpf(300f))
+            }
+        }
         fun head(x: Float, w: Float, text: String) {
-            c.drawRect(x, 0f, x + w, headH.toFloat(), headBg)
             c.textAt(text, x + dpf(16f), dpf(18.25f), tHead, w - dpf(32f))
         }
         fun progHead(x0: Float, w: Float) {
@@ -345,19 +370,14 @@ class PlayerList(private val act: MainActivity, private val onPlay: (live: Boole
         }
         when (state) {
             GROUPS -> {
-                c.drawRect(0f, 0f, groupsW.toFloat(), h, bgA)
-                c.drawRect(groupsW.toFloat(), 0f, (groupsW + colW).toFloat(), h, bgB)
                 head(groupsW.toFloat(), colW.toFloat(), Repo.groupLabel(group))
                 if (shown.isEmpty()) { val s = act.getString(R.string.g_no_channels); c.textAt(s, groupsW + (colW - tEmpty.measureText(s)) / 2, h / 2 + dpf(18f), tEmpty, colW.toFloat()) }
             }
             CH -> {
-                c.drawRect(0f, 0f, colW.toFloat(), h, bgA)
                 head(0f, colW.toFloat(), Repo.groupLabel(group))
-                if (progList.isNotEmpty() && App.prefs.b("cl_programs", true)) { c.drawRect(colW.toFloat(), 0f, dpf(560f), h, bgB); progHead(dpf(296f), dpf(264f)) }
+                if (progList.isNotEmpty() && App.prefs.b("cl_programs", true)) progHead(dpf(296f), dpf(264f))
             }
             PR, DAYS -> {
-                c.drawRect(0f, 0f, progW.toFloat(), h, bgB)
-                c.drawRect(progW.toFloat(), 0f, (progW + daysW - dp(2)).toFloat(), h, bgA)
                 progHead(0f, progW.toFloat())
             }
         }

@@ -41,8 +41,8 @@ class PlaybackService : Service() {
 
     // the screen is off: without these the processor and the Wi-Fi go to sleep under the stream after a while
     private val cpu by lazy { getSystemService(android.os.PowerManager::class.java)?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "teluma:playback")?.apply { setReferenceCounted(false) } }
-    @Suppress("DEPRECATION") // its replacement only works with the screen on
-    private val wifi by lazy { applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)?.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "teluma:playback")?.apply { setReferenceCounted(false) } }
+    // its replacement only works with the screen on
+    private val wifi by lazy { applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)?.createWifiLock(com.thoxy.teluma.util.Compat.WIFI_HIGH_PERF, "teluma:playback")?.apply { setReferenceCounted(false) } }
     private var held = false
 
     /** the device stays awake for the sound: while it plays, not while it is paused */

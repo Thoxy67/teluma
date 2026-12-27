@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Skaļās ainas klusākas, balsis skaidrākas",
     "p_screen_off": "Ekrāns izslēgts, skaņa ieslēgta",
     "p_screen_off_hint": "Nospiediet jebkuru taustiņu vai pieskarieties ekrānam, lai atgrieztu attēlu",
+    "p_ends_at": "Beigsies %s",
+    "p_no_seek": "Šo straumi nevar pārtīt",
     "p_sources": "Citi avoti",
     "p_sources_none": "Šim kanālam nav cita avota",
     "p_subs_searching": "Meklē subtitrus…",
@@ -374,7 +376,14 @@
       "one": "%d sezona",
       "other": "%d sezonas"
     },
-    "v_new_episodes": "Jaunas sērijas"
+    "v_new_episodes": "Jaunas sērijas",
+    "v_mark_seen": "Atzīmēt kā noskatītu",
+    "v_mark_unseen": "Atzīmēt kā nenoskatītu",
+    "v_season_seen": "Atzīmēt sezonu kā noskatītu",
+    "v_season_unseen": "Atzīmēt sezonu kā nenoskatītu",
+    "v_next_up": "Nākamais",
+    "v_recently_added": "Nesen pievienots",
+    "v_similar": "Līdzīgi nosaukumi"
   },
   "search": {
     "search_hint": "Kanāli, pārraides, filmas, seriāli…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Izvēlieties, vai dodat priekšroku atskaņošanas sarakstos parādītajiem logotipiem, logotipi no vietējās mapes vai logotipi, kas norādīti TV programmā. Jūs varat mainīt atsevišķu atskaņošanas sarakstu logotipa preferences atskaņošanas saraksta iestatījumos.",
     "t_logos_cache_cleared": "Logotipu kešatmiņa ir iztīrīta",
     "t_clean_names": "Notīrīt kanālu nosaukumus",
-    "t_clean_names_sub": "Bez valsts prefiksiem un kvalitātes atzīmēm: “FR| TF1 FHD” tiek rādīts kā “TF1”"
+    "t_clean_names_sub": "Bez valsts prefiksiem un kvalitātes atzīmēm: “FR| TF1 FHD” tiek rādīts kā “TF1”",
+    "t_screen_margins": "Ekrāna malas, %"
   },
   "settings.player": {
     "buffer": "Maksimālais buferis",
@@ -896,6 +906,7 @@
     "t_api_keys": "API atslēgas",
     "t_api_keys_note": "Neobligāti un izslēgts, kamēr tukšs. Ar savu TMDB, OMDb vai OpenSubtitles atslēgu atvērtie nosaukumi tiek meklēti tur, lai atrastu trūkstošo informāciju un subtitrus.",
     "t_auto_skip": "Automātiski izlaist ievadus, kopsavilkumus un priekšskatījumus",
+    "t_auto_skip_credits": "Automātiski izlaist beigu titrus",
     "t_online_segments": "Meklēt izlaižamās daļas tiešsaistē (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "serveris konvertē katru video (ierīcei, kas nevar atskaņot dažus failus)",
     "jf_favs": "Mans saraksts un Jellyfin izlase",
     "jf_favs_sub": "tiek sinhronizēti",
+    "jf_genres": "Kategorijas pēc žanra",
+    "jf_genres_sub": "papildus bibliotēkām",
     "jf_max_bitrate": "Maksimālais bitu ātrums",
     "jf_no_limit": "Bez ierobežojuma",
     "jf_mbps": "%1$d Mbit/s",

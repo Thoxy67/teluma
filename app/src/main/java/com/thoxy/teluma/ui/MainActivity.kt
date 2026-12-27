@@ -113,6 +113,7 @@ class MainActivity : Activity(), Playback.Host {
         if (!isTv) mini = MiniPlayer(this, screens).also { root.addView(it.view, root.indexOfChild(overlay), FrameLayout.LayoutParams(0, 0)) }
         root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { margins(0, 0, dp(24), dp(20)) })
         setContentView(root)
+        applyMargins()
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> root.post { placeVideo() } }
         if (Build.VERSION.SDK_INT >= 30) {
             // edge-to-edge (target 35+): keep phone screens clear of the status and navigation bars
@@ -166,9 +167,7 @@ class MainActivity : Activity(), Playback.Host {
      */
     private fun arrange() {
         // Android 8-10 say nothing of the keyboard in the insets ([body] listens to them): there the window makes room for it
-        @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT < 30) window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or
-            if (isTv) WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING else WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        com.thoxy.teluma.util.Compat.keyboardRoom(window, resize = !isTv)
         (screens.parent as? android.view.ViewGroup)?.removeView(screens)
         body?.let { root.removeView(it) }
         body = null; nav = null
@@ -512,6 +511,15 @@ class MainActivity : Activity(), Playback.Host {
     /** The cross of the mini player: playback stops, the channel does not come back with TV. */
     fun stopMini() { suspendedLive = null; stopPlayback(); placeVideo() }
 
+    /** Appearance > Screen margins: everything but the full-screen picture is drawn smaller, clear of the edges. */
+    fun applyMargins() {
+        val k = if (isTv) 1f - 2f * App.prefs.uiMargin / 100f else 1f
+        for (v in listOf(screens, overlay)) { v.scaleX = k; v.scaleY = k }
+        // the margins in the colour of the screens they surround
+        root.setBackgroundColor(if (k == 1f) T.BG else T.SURFACE_DARK)
+        placeVideo()
+    }
+
     fun placeVideo() {
         val s = top
         val lp = video.layoutParams as FrameLayout.LayoutParams
@@ -539,6 +547,13 @@ class MainActivity : Activity(), Playback.Host {
         } else {
             tmp.setEmpty(); s.previewRect(tmp)
             if (tmp.isEmpty) { video.visible(false); return }
+            // the screens are drawn smaller (Appearance > Screen margins): the picture goes where its hole is
+            val k = screens.scaleX
+            if (k != 1f) {
+                fun x(v: Int) = ((v - screens.width / 2f) * k + screens.width / 2f).toInt()
+                fun y(v: Int) = ((v - screens.height / 2f) * k + screens.height / 2f).toInt()
+                tmp.set(x(tmp.left), y(tmp.top), x(tmp.right), y(tmp.bottom))
+            }
             // touch screens give the rect in their own view: the video lies in the root, under the frame of the navigation
             if (!isTv && s.view.parent != null) root.offsetDescendantRectToMyCoords(s.view, tmp)
             if (lp.width != tmp.width() || lp.height != tmp.height() || lp.leftMargin != tmp.left || lp.topMargin != tmp.top) {
@@ -1039,7 +1054,6 @@ class MainActivity : Activity(), Playback.Host {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_VOICE) {
             val said = data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -1097,7 +1111,6 @@ class MainActivity : Activity(), Playback.Host {
     fun voiceSearch(prompt: String, done: (String) -> Unit): Boolean {
         voiceCb = done
         return try {
-            @Suppress("DEPRECATION")
             startActivityForResult(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt), REQ_VOICE)
@@ -1109,7 +1122,6 @@ class MainActivity : Activity(), Playback.Host {
     fun pickFile(what: String, done: (String) -> Unit) {
         pendingFile = done; pickFor = what
         try {
-            @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_FILE)
         } catch (_: Throwable) { pendingFile = null; pickFor = null; toast(getString(R.string.no_file_picker)) }
     }
@@ -1122,17 +1134,9 @@ class MainActivity : Activity(), Playback.Host {
         if (hasFocus && immersiveOn) immersive(true)
     }
 
-    @Suppress("DEPRECATION")
     fun immersive(on: Boolean) {
         immersiveOn = on
-        if (Build.VERSION.SDK_INT >= 30) {
-            val c = window.insetsController ?: return
-            if (on) { c.hide(WindowInsets.Type.systemBars()); c.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
-            else c.show(WindowInsets.Type.systemBars())
-        } else {
-            window.decorView.systemUiVisibility = if (on) (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION) else 0
-        }
+        com.thoxy.teluma.util.Compat.systemBars(window, on)
     }
 
     private var createCb: ((android.net.Uri) -> Unit)? = null
@@ -1143,7 +1147,6 @@ class MainActivity : Activity(), Playback.Host {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         treeCb = done; pickFor = what
         return try {
-            @Suppress("DEPRECATION")
             startActivityForResult(i, REQ_TREE); true
         } catch (_: Throwable) { treeCb = null; pickFor = null; false }
     }
@@ -1152,7 +1155,6 @@ class MainActivity : Activity(), Playback.Host {
     fun createFile(name: String, what: String, done: (android.net.Uri) -> Unit): Boolean {
         createCb = done; pickFor = what
         return try {
-            @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), REQ_CREATE)
             true
         } catch (_: Throwable) { createCb = null; pickFor = null; false }

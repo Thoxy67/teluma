@@ -1,6 +1,6 @@
 {
  "generated_by": "tools/teluma-mcp/gen_options.py",
- "count": 258,
+ "count": 262,
  "options": [
   {
    "key": "cg_<hash>",
@@ -48,7 +48,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:869"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:886"
   },
   {
    "key": "ap_afr_delay",
@@ -56,7 +56,7 @@
    "scope": "global",
    "type": "int",
    "default": 0,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:857"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:874"
   },
   {
    "key": "ap_afr_live",
@@ -67,7 +67,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/player/ExoEngine.kt:329",
    "label": "Automatic frame rate (AFR)",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:968"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:975"
   },
   {
    "key": "ap_afr_refresh",
@@ -75,7 +75,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:865"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:882"
   },
   {
    "key": "ap_afr_res",
@@ -83,7 +83,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:865"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:882"
   },
   {
    "key": "ap_afr_vod",
@@ -94,7 +94,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/player/ExoEngine.kt:329",
    "label": "Automatic frame rate (AFR)",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:968"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:975"
   },
   {
    "key": "ap_anim_scroll",
@@ -102,14 +102,14 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:262"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:265"
   },
   {
    "key": "ap_ao_",
    "store": "teluma",
    "scope": "global",
    "type": "int",
-   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:1008"
+   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:1016"
   },
   {
    "key": "ap_ao_all",
@@ -117,9 +117,9 @@
    "scope": "global",
    "type": "int",
    "default": 0,
-   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:1008",
+   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:1016",
    "label": "Apply to all channels",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:888"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:905"
   },
   {
    "key": "ap_auto_update",
@@ -170,7 +170,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:230",
    "label": "Show the \"All channels\" category",
    "section": "Groups",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:936"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:943"
   },
   {
    "key": "ap_cat_all_pl",
@@ -181,7 +181,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:226",
    "label": "Show the \"All playlists\" category",
    "section": "Groups",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:933"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:940"
   },
   {
    "key": "ap_cat_fav",
@@ -192,7 +192,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:228",
    "label": "Show the \"Favorites\" category",
    "section": "Groups",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:935"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:942"
   },
   {
    "key": "ap_catchup_icon",
@@ -200,7 +200,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:606"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:619"
   },
   {
    "key": "ap_cc_all",
@@ -210,7 +210,7 @@
    "default": false,
    "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:661",
    "label": "Show closed captions for all channels if available",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:815"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:832"
   },
   {
    "key": "ap_ch_sort",
@@ -226,7 +226,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:494"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:495"
   },
   {
    "key": "ap_cl_desc",
@@ -234,7 +234,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:451"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:471"
   },
   {
    "key": "ap_cl_dim_past",
@@ -268,7 +268,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:398"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:418"
   },
   {
    "key": "ap_cl_stay_prev",
@@ -276,7 +276,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:398"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerList.kt:418"
   },
   {
    "key": "ap_clean_names",
@@ -287,7 +287,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:355",
    "label": "Clean channel names",
    "section": "TV guide",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:827"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:834"
   },
   {
    "key": "ap_clock",
@@ -295,10 +295,10 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:156",
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:157",
    "label": "Clock",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:839"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:846"
   },
   {
    "key": "ap_clock_alpha",
@@ -306,7 +306,7 @@
    "scope": "global",
    "type": "int",
    "default": 1,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:200"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:201"
   },
   {
    "key": "ap_clock_pos",
@@ -314,7 +314,7 @@
    "scope": "global",
    "type": "int",
    "default": 0,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:196"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:197"
   },
   {
    "key": "ap_clock_size",
@@ -322,14 +322,14 @@
    "scope": "global",
    "type": "int",
    "default": 1,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:199"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:200"
   },
   {
    "key": "ap_dm_",
    "store": "teluma",
    "scope": "global",
    "type": "int",
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:856"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:873"
   },
   {
    "key": "ap_dm_all",
@@ -337,7 +337,7 @@
    "scope": "global",
    "type": "int",
    "default": -1,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:558"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:575"
   },
   {
    "key": "ap_dns_custom",
@@ -363,7 +363,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:327",
    "label": "Use an external player",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:972",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:979",
    "values": [
     1,
     0,
@@ -394,7 +394,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:243"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:246"
   },
   {
    "key": "ap_hist_current",
@@ -434,7 +434,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:677"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:690"
   },
   {
    "key": "ap_hl_now",
@@ -442,7 +442,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:678"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:691"
   },
   {
    "key": "ap_hl_progress",
@@ -450,7 +450,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:679"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:692"
   },
   {
    "key": "ap_home_rows",
@@ -474,7 +474,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1522"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1589"
   },
   {
    "key": "ap_ip_desc",
@@ -482,7 +482,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:475"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:485"
   },
   {
    "key": "ap_ip_desc_zap",
@@ -490,7 +490,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:475"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:485"
   },
   {
    "key": "ap_ip_group",
@@ -498,7 +498,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1521"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1586"
   },
   {
    "key": "ap_ip_media",
@@ -506,7 +506,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1683"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1784"
   },
   {
    "key": "ap_ip_resolution",
@@ -514,7 +514,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1689"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1790"
   },
   {
    "key": "ap_ip_time",
@@ -522,7 +522,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1522"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:1589"
   },
   {
    "key": "ap_link_allow_zap",
@@ -540,10 +540,10 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:882",
+   "src": "app/src/main/java/com/thoxy/teluma/player/Playback.kt:890",
    "label": "Same channel from another playlist",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:978"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:985"
   },
   {
    "key": "ap_long_back_hint_shown",
@@ -604,7 +604,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:786"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:799"
   },
   {
    "key": "ap_panel_sec",
@@ -613,7 +613,7 @@
    "type": "int",
    "default": 5,
    "prop": "infoBarSec",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:216"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:218"
   },
   {
    "key": "ap_pin_block",
@@ -650,7 +650,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:231",
    "label": "Group channels by playlists in \"All playlists\" category",
    "section": "Groups",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:934"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:941"
   },
   {
    "key": "ap_preview",
@@ -661,7 +661,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/ui/MobileLiveScreen.kt:413",
    "label": "Preview",
    "section": "TV guide",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:809",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:816",
    "values": [
     true,
     false
@@ -697,7 +697,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:593"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/PlayerScreen.kt:624"
   },
   {
    "key": "ap_remote_on_launch",
@@ -728,10 +728,10 @@
    "scope": "global",
    "type": "int",
    "default": 0,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:299",
+   "src": "app/src/main/java/com/thoxy/teluma/ui/MainActivity.kt:300",
    "label": "Selection color",
    "section": "Color theme",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:795"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:802"
   },
   {
    "key": "ap_show_names",
@@ -739,7 +739,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:605"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:618"
   },
   {
    "key": "ap_snd_boost",
@@ -801,7 +801,7 @@
    "scope": "global",
    "type": "int",
    "default": 1,
-   "src": "app/src/main/java/com/thoxy/teluma/data/Db.kt:1066"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Db.kt:1081"
   },
   {
    "key": "ap_sport_scores",
@@ -855,7 +855,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:606"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:619"
   },
   {
    "key": "ap_two_line_titles",
@@ -863,7 +863,7 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:685"
+   "src": "app/src/main/java/com/thoxy/teluma/ui/EpgGrid.kt:698"
   },
   {
    "key": "ap_ui_alpha",
@@ -871,7 +871,7 @@
    "scope": "global",
    "type": "int",
    "default": 50,
-   "src": "app/src/main/java/com/thoxy/teluma/util/Ui.kt:139"
+   "src": "app/src/main/java/com/thoxy/teluma/util/Ui.kt:143"
   },
   {
    "key": "ap_vod_autoskip",
@@ -879,7 +879,15 @@
    "scope": "global",
    "type": "bool",
    "default": false,
-   "src": "app/src/main/java/com/thoxy/teluma/feature/VodComfort.kt:187"
+   "src": "app/src/main/java/com/thoxy/teluma/feature/VodComfort.kt:196"
+  },
+  {
+   "key": "ap_vod_autoskip_credits",
+   "store": "teluma",
+   "scope": "global",
+   "type": "bool",
+   "default": false,
+   "src": "app/src/main/java/com/thoxy/teluma/feature/VodComfort.kt:200"
   },
   {
    "key": "ap_vod_seg_online",
@@ -895,7 +903,7 @@
    "scope": "global",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/feature/VodComfort.kt:191"
+   "src": "app/src/main/java/com/thoxy/teluma/feature/VodComfort.kt:204"
   },
   {
    "key": "ap_zap_quick",
@@ -915,7 +923,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:147",
    "label": "Aspect ratio",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:985"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:992"
   },
   {
    "key": "autoplay",
@@ -939,7 +947,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:212",
    "label": "Color theme",
    "section": "Appearance",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:759"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:764"
   },
   {
    "key": "boot_start",
@@ -963,7 +971,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:149",
    "label": "Buffering",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:984"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:991"
   },
   {
    "key": "buffer_preset",
@@ -972,10 +980,10 @@
    "type": "int",
    "default": 1,
    "prop": "bufferPreset",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:219",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:221",
    "label": "Buffer",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:965"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:972"
   },
   {
    "key": "cgto_",
@@ -999,7 +1007,7 @@
    "type": "string",
    "default": "",
    "prop": "defaultSources",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:294"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:296"
   },
   {
    "key": "engine",
@@ -1011,7 +1019,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:143",
    "label": "Video player",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:976",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:983",
    "values": [
     "Engine.EXO",
     "Engine.MPV"
@@ -1036,7 +1044,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:199",
    "label": "Store programme descriptions",
    "section": "EPG (TV guide)",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:697"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:702"
   },
   {
    "key": "epg_hours",
@@ -1048,7 +1056,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:163",
    "label": "Update interval in hours",
    "section": "EPG (TV guide)",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:699"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:704"
   },
   {
    "key": "epg_offset",
@@ -1081,7 +1089,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:196",
    "label": "Update when the app starts",
    "section": "EPG (TV guide)",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:701"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:706"
   },
   {
    "key": "epg_past",
@@ -1093,7 +1101,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:198",
    "label": "Past days to keep the guide",
    "section": "EPG (TV guide)",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:696",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:701",
    "range": [
     1,
     30
@@ -1106,7 +1114,7 @@
    "type": "string",
    "default": "",
    "prop": "epgPool",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:290"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:292"
   },
   {
    "key": "exit_confirm",
@@ -1130,7 +1138,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:145",
    "label": "Switch to mpv when ExoPlayer cannot decode",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:977"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:984"
   },
   {
    "key": "external",
@@ -1139,7 +1147,7 @@
    "type": "bool",
    "default": false,
    "prop": "externalPlayer",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:225"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:227"
   },
   {
    "key": "group_counts",
@@ -1148,7 +1156,7 @@
    "type": "bool",
    "default": true,
    "prop": "groupCounts",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:215"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:217"
   },
   {
    "key": "hl_color",
@@ -1160,7 +1168,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:206",
    "label": "Color theme",
    "section": "Appearance",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:759"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:764"
   },
   {
    "key": "lang",
@@ -1178,10 +1186,10 @@
    "type": "int",
    "default": 0,
    "prop": "layout",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:388",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:390",
    "label": "Layout",
    "section": "Appearance",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:762",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:769",
    "values": [
     0,
     1,
@@ -1310,7 +1318,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:144",
    "label": "Video decoder",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:967",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:974",
    "values": [
     false,
     true
@@ -1326,7 +1334,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:158",
    "label": "Show channel numbers",
    "section": "TV guide",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:811"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:818"
   },
   {
    "key": "parental",
@@ -1335,7 +1343,7 @@
    "type": "bool",
    "default": false,
    "prop": "parental",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:236",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:238",
    "label": "Parental controls",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:119"
   },
@@ -1346,10 +1354,10 @@
    "type": "bool",
    "default": false,
    "prop": "passthrough",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:223",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:225",
    "label": "Audio passthrough",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:970"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:977"
   },
   {
    "key": "pin",
@@ -1369,10 +1377,10 @@
    "type": "bool",
    "default": false,
    "prop": "pinChannelOpts",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:245",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:247",
    "label": "Channel options",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1109"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1116"
   },
   {
    "key": "pin_epg",
@@ -1381,7 +1389,7 @@
    "type": "bool",
    "default": false,
    "prop": "pinEpg",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:244",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:246",
    "label": "EPG (TV guide)",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:112"
   },
@@ -1392,10 +1400,10 @@
    "type": "bool",
    "default": false,
    "prop": "pinGroupOpts",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:246",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:248",
    "label": "Group options",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1110"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1117"
   },
   {
    "key": "pin_keep2",
@@ -1404,10 +1412,10 @@
    "type": "int",
    "default": 0,
    "prop": "pinKeep",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:238",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:240",
    "label": "Don't require PIN after unlocking",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1103",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1110",
    "values": [
     0,
     1,
@@ -1421,10 +1429,10 @@
    "type": "int",
    "default": 0,
    "prop": "pinMethod",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:240",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:242",
    "label": "PIN entry method",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1102",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1109",
    "values": [
     0,
     1
@@ -1437,10 +1445,10 @@
    "type": "bool",
    "default": false,
    "prop": "pinOnlyChannels",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:241",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:243",
    "label": "Don't require for channels only",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1104"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1111"
   },
   {
    "key": "pin_playlists",
@@ -1449,7 +1457,7 @@
    "type": "bool",
    "default": false,
    "prop": "pinPlaylists",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:243",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:245",
    "label": "Playlists",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:109"
   },
@@ -1460,10 +1468,10 @@
    "type": "bool",
    "default": false,
    "prop": "pinSettings",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:242",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:244",
    "label": "Settings",
    "section": "Parental controls",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1106"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1113"
   },
   {
    "key": "pip_home",
@@ -1529,7 +1537,7 @@
    "type": "long",
    "default": 0,
    "prop": "plSeq",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:299"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:301"
   },
   {
    "key": "pl_sort",
@@ -1549,7 +1557,7 @@
    "scope": "global",
    "type": "string",
    "default": "",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:303"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:305"
   },
   {
    "key": "playlist",
@@ -1570,7 +1578,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:151",
    "label": "Buffering",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:984"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:991"
   },
   {
    "key": "rc_down_live",
@@ -1579,10 +1587,10 @@
    "type": "bool",
    "default": false,
    "prop": "downLive",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:234",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:236",
    "label": "Use Down to rewind live stream with catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1058"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1065"
   },
   {
    "key": "rc_left_live",
@@ -1591,10 +1599,10 @@
    "type": "bool",
    "default": false,
    "prop": "leftLive",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:232",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:234",
    "label": "Use Left to rewind live stream with catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1056"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1063"
   },
   {
    "key": "rc_lr",
@@ -1603,10 +1611,10 @@
    "type": "bool",
    "default": false,
    "prop": "leftRightCatchup",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:231",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:233",
    "label": "Use Left/Right for seeking while watching catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1054"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1061"
   },
   {
    "key": "rc_rw_live",
@@ -1615,10 +1623,10 @@
    "type": "bool",
    "default": false,
    "prop": "rwLive",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:230",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:232",
    "label": "Use RW to rewind live stream with catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1053"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1060"
   },
   {
    "key": "rc_rwff",
@@ -1627,10 +1635,10 @@
    "type": "bool",
    "default": true,
    "prop": "rwFfCatchup",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:229",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:231",
    "label": "Use RW/FF/Pause for seeking/pause while watching catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1052"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1059"
   },
   {
    "key": "rc_ud",
@@ -1639,10 +1647,10 @@
    "type": "bool",
    "default": false,
    "prop": "upDownCatchup",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:233",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:235",
    "label": "Use Down/Up for seeking while watching catch-up",
    "section": "Remote control",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1057"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1064"
   },
   {
    "key": "rebuffer",
@@ -1654,7 +1662,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:157",
    "label": "Buffering",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:984"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:991"
   },
   {
    "key": "rec_dir",
@@ -1663,7 +1671,7 @@
    "type": "string",
    "default": "",
    "prop": "recDir",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:263"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:265"
   },
   {
    "key": "record_after",
@@ -1675,7 +1683,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:175",
    "label": "Stop recording after program end, min",
    "section": "Recording",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1155"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1162"
   },
   {
    "key": "record_before",
@@ -1687,7 +1695,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:177",
    "label": "Start recording before program start, min",
    "section": "Recording",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1154"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1161"
   },
   {
    "key": "rem_action2",
@@ -1696,10 +1704,10 @@
    "type": "int",
    "default": 0,
    "prop": "reminderAction",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:258",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:260",
    "label": "Default action",
    "section": "Reminders",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1145",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1152",
    "values": [
     0,
     1,
@@ -1713,10 +1721,10 @@
    "type": "int",
    "default": 10,
    "prop": "reminderTimeout",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:260",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:262",
    "label": "Popup timeout, sec",
    "section": "Reminders",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1144",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1151",
    "values": [
     0,
     5,
@@ -1736,10 +1744,10 @@
    "type": "bool",
    "default": false,
    "prop": "reminderWake",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:261",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:263",
    "label": "Wake up from sleep mode",
    "section": "Reminders",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1146"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1153"
   },
   {
    "key": "remind_before",
@@ -1751,7 +1759,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:173",
    "label": "Remind before program start, min",
    "section": "Reminders",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1143"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1150"
   },
   {
    "key": "remote_target",
@@ -1767,7 +1775,7 @@
    "type": "bool",
    "default": true,
    "prop": "searchFavFirst",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:248",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:250",
    "label": "Show favorite channels first",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/SearchScreen.kt:290"
   },
@@ -1778,7 +1786,7 @@
    "type": "bool",
    "default": true,
    "prop": "searchHistory",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:249",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:251",
    "label": "Show search history",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/SearchScreen.kt:289"
   },
@@ -1789,7 +1797,7 @@
    "type": "string",
    "default": "",
    "prop": "searchPast",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:255"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:257"
   },
   {
    "key": "search_past",
@@ -1798,7 +1806,7 @@
    "type": "bool",
    "default": false,
    "prop": "searchPastNoCatchup",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:250",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:252",
    "label": "Show past programs without catch-up",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/SearchScreen.kt:291"
   },
@@ -1809,7 +1817,7 @@
    "type": "bool",
    "default": false,
    "prop": "searchStay",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:252",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:254",
    "label": "Stay on search screen when switching channels",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/SearchScreen.kt:292"
   },
@@ -1820,7 +1828,7 @@
    "type": "bool",
    "default": true,
    "prop": "searchVoice",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:251",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:253",
    "label": "Prefer voice search",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/SearchScreen.kt:288"
   },
@@ -1831,9 +1839,9 @@
    "type": "int",
    "default": 60,
    "prop": "seekBackSec",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:226",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:228",
    "label": "Turn on previous channel",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:543"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:545"
   },
   {
    "key": "seek_fwd",
@@ -1842,9 +1850,9 @@
    "type": "int",
    "default": 60,
    "prop": "seekFwdSec",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:227",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:229",
    "label": "Turn on next channel",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:544"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/MobilePlayerScreen.kt:546"
   },
   {
    "key": "show_logos",
@@ -1853,7 +1861,7 @@
    "type": "bool",
    "default": true,
    "prop": "showLogos",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:214"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:216"
   },
   {
    "key": "surround",
@@ -1862,10 +1870,10 @@
    "type": "bool",
    "default": false,
    "prop": "surround",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:222",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:224",
    "label": "Select the surround audio track by default",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:969"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:976"
   },
   {
    "key": "sw_audio",
@@ -1874,7 +1882,7 @@
    "type": "bool",
    "default": false,
    "prop": "swAudio",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:221",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:223",
    "label": "Audio decoder",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/GuideManage.kt:426",
    "values": [
@@ -1889,7 +1897,7 @@
    "type": "bool",
    "default": false,
    "prop": "swVideo",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:220",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:222",
    "label": "Video decoder",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/GuideManage.kt:429",
    "values": [
@@ -1916,7 +1924,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:204",
    "label": "Text size",
    "section": "Appearance",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:757"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:762"
   },
   {
    "key": "touch_colors",
@@ -1927,7 +1935,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:211",
    "label": "Colors",
    "section": "Appearance",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:767",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:774",
    "defaultExpr": "if (bgColor != com.thoxy.teluma.util.T.BG_DEFAULT || accent != com.thoxy.teluma.util.T.HL_DEFAULT || i(\"sel_color\", 0"
   },
   {
@@ -1937,10 +1945,10 @@
    "type": "bool",
    "default": false,
    "prop": "tunneling",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:224",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:226",
    "label": "Tunneled playback",
    "section": "Player",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:971"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:978"
   },
   {
    "key": "ua",
@@ -1973,7 +1981,23 @@
    "type": "int",
    "default": 50,
    "prop": "uiAlpha",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:213"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:215"
+  },
+  {
+   "key": "ui_margin",
+   "store": "teluma",
+   "scope": "global",
+   "type": "int",
+   "default": 0,
+   "prop": "uiMargin",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:214",
+   "label": "Screen margins, %",
+   "section": "Appearance",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:768",
+   "range": [
+    0,
+    10
+   ]
   },
   {
    "key": "vod_next",
@@ -1982,10 +2006,10 @@
    "type": "bool",
    "default": true,
    "prop": "vodNextEpisode",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:265",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:267",
    "label": "Autoplay next episode",
    "section": "VOD",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1168"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:1175"
   },
   {
    "key": "vod_resume",
@@ -1994,7 +2018,7 @@
    "type": "bool",
    "default": true,
    "prop": "vodResume",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:264"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:266"
   },
   {
    "key": "wake_start",
@@ -2095,7 +2119,7 @@
    "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:325",
    "label": "Group sorting",
    "section": "Groups",
-   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:932"
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:939"
   },
   {
    "key": "hours_<playlist>",
@@ -2114,10 +2138,28 @@
    "scope": "playlist",
    "type": "bool",
    "default": true,
-   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:69",
+   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:72",
    "label": "My list and Jellyfin favourites",
    "section": "Jellyfin parameters",
    "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:462"
+  },
+  {
+   "key": "jf_genres_<playlist>",
+   "store": "teluma",
+   "scope": "playlist",
+   "type": "bool",
+   "default": true,
+   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:76",
+   "label": "Categories by genre",
+   "section": "Jellyfin parameters",
+   "ui": "app/src/main/java/com/thoxy/teluma/ui/Settings.kt:464"
+  },
+  {
+   "key": "jf_late_<playlist>",
+   "store": "teluma",
+   "scope": "playlist",
+   "type": "string",
+   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:204"
   },
   {
    "key": "jf_segsrc_<playlist>",
@@ -2125,14 +2167,14 @@
    "scope": "playlist",
    "type": "int",
    "default": "Jellyfin.SEG_NONE",
-   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:307"
+   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:477"
   },
   {
    "key": "known_groups0_<playlist>",
    "store": "teluma",
    "scope": "playlist",
    "type": "string",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:349"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:351"
   },
   {
    "key": "max_conn_<playlist>",
@@ -2173,7 +2215,7 @@
    "store": "teluma",
    "scope": "playlist",
    "type": "string",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:347"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:657"
   },
   {
    "key": "st_vod_at_<playlist>",
@@ -2203,15 +2245,15 @@
    "key": "vcats0_<playlist>",
    "store": "teluma",
    "scope": "playlist",
-   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:98",
-   "type": "string"
+   "type": "string",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:710"
   },
   {
    "key": "vcats1_<playlist>",
    "store": "teluma",
    "scope": "playlist",
-   "src": "app/src/main/java/com/thoxy/teluma/data/JellyfinSync.kt:98",
-   "type": "string"
+   "type": "string",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:711"
   },
   {
    "key": "vhist0_<playlist>",
@@ -2224,8 +2266,8 @@
    "key": "xt_allowed_<playlist>",
    "store": "teluma",
    "scope": "playlist",
-   "type": "string",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:132"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:717",
+   "type": "string"
   },
   {
    "key": "xt_format_<playlist>",
@@ -2238,28 +2280,28 @@
    "key": "xt_tz_<playlist>",
    "store": "teluma",
    "scope": "playlist",
-   "type": "string",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:134"
+   "src": "app/src/main/java/com/thoxy/teluma/data/Repo.kt:716",
+   "type": "string"
   },
   {
    "key": "src_def_<hash>",
    "store": "teluma",
    "scope": "source",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:282",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:284",
    "type": "string"
   },
   {
    "key": "src_name_<hash>",
    "store": "teluma",
    "scope": "source",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:280",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:282",
    "type": "string"
   },
   {
    "key": "src_off_<hash>",
    "store": "teluma",
    "scope": "source",
-   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:278",
+   "src": "app/src/main/java/com/thoxy/teluma/data/Prefs.kt:280",
    "type": "string"
   },
   {

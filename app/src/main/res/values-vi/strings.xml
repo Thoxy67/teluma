@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Cảnh ồn nhỏ hơn, giọng nói rõ hơn</string>
     <string name="p_screen_off">Tắt màn hình, vẫn có tiếng</string>
     <string name="p_screen_off_hint">Nhấn phím bất kỳ hoặc chạm vào màn hình để bật lại hình</string>
+    <string name="p_ends_at">Kết thúc lúc %s</string>
+    <string name="p_no_seek">Không thể tua luồng này</string>
     <string name="p_sources">Nguồn khác</string>
     <string name="p_sources_none">Kênh này không có nguồn nào khác</string>
     <string name="p_subs_searching">Đang tìm phụ đề…</string>
@@ -367,6 +369,13 @@
         <item quantity="other">%d mùa</item>
     </plurals>
     <string name="v_new_episodes">Tập mới</string>
+    <string name="v_mark_seen">Đánh dấu đã xem</string>
+    <string name="v_mark_unseen">Đánh dấu chưa xem</string>
+    <string name="v_season_seen">Đánh dấu mùa đã xem</string>
+    <string name="v_season_unseen">Đánh dấu mùa chưa xem</string>
+    <string name="v_next_up">Tiếp theo</string>
+    <string name="v_recently_added">Mới thêm gần đây</string>
+    <string name="v_similar">Nội dung tương tự</string>
     <!-- search -->
     <string name="search_hint">Kênh, chương trình, phim, phim bộ…</string>
     <string name="v_search">Tìm kiếm</string>
@@ -668,6 +677,7 @@
     <string name="t_logos_cache_cleared">Bộ nhớ đệm logo đã được xóa</string>
     <string name="t_clean_names">Làm gọn tên kênh</string>
     <string name="t_clean_names_sub">Bỏ tiền tố quốc gia và nhãn chất lượng: “FR| TF1 FHD” hiển thị là “TF1”</string>
+    <string name="t_screen_margins">Lề màn hình, %</string>
     <!-- settings.player -->
     <string name="buffer">Bộ đệm tối đa</string>
     <string name="exo_fallback">Chuyển sang mpv khi ExoPlayer không giải mã được</string>
@@ -875,6 +885,7 @@
     <string name="t_api_keys">Khóa API</string>
     <string name="t_api_keys_note">Tùy chọn và tắt khi để trống. Với khóa TMDB, OMDb hoặc OpenSubtitles của riêng bạn, các tiêu đề bạn mở sẽ được tra cứu tại đó để bổ sung thông tin còn thiếu và tìm phụ đề.</string>
     <string name="t_auto_skip">Tự động bỏ qua đoạn mở đầu, tóm tắt và xem trước</string>
+    <string name="t_auto_skip_credits">Tự động bỏ qua phần giới thiệu cuối phim</string>
     <string name="t_online_segments">Tìm các đoạn có thể bỏ qua trực tuyến (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Phiên bản</string>
@@ -1123,6 +1134,8 @@
     <string name="jf_transcode_sub">máy chủ chuyển đổi mọi video (cho thiết bị không phát được một số tệp)</string>
     <string name="jf_favs">Danh sách của tôi và mục yêu thích Jellyfin</string>
     <string name="jf_favs_sub">được đồng bộ với nhau</string>
+    <string name="jf_genres">Danh mục theo thể loại</string>
+    <string name="jf_genres_sub">ngoài các thư viện</string>
     <string name="jf_max_bitrate">Tốc độ bit tối đa</string>
     <string name="jf_no_limit">Không giới hạn</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

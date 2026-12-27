@@ -47,7 +47,6 @@ object RecordingExport {
         val name = fileName(r.title, java.text.SimpleDateFormat("yyyy-MM-dd HH.mm", java.util.Locale.ROOT).format(java.util.Date(r.start)), if (type == "video/mp4") "mp4" else "ts")
         fun from(o: OutputStream) = (ctx.contentResolver.openInputStream(src) ?: throw IOException(r.title)).use { it.copyTo(o, 1 shl 18) }
         if (Build.VERSION.SDK_INT < 29) {
-            @Suppress("DEPRECATION")
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
             dir.mkdirs()
             val f = File(dir, name)

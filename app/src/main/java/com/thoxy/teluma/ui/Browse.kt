@@ -168,6 +168,27 @@ fun sectionTitle(act: MainActivity) = TextView(act).apply {
     maxLines = 1; gravity = Gravity.END
 }
 
+/** the disc behind a round button while it does not have the focus (the reference 6.0) */
+const val REST_DISC = 0x14FFFFFF
+
+/** An empty section, as the reference 6.0: a large icon over what is missing. */
+@SuppressLint("ViewConstructor")
+class EmptyView(private val act: MainActivity, icon: Int) : TextView(act) {
+    init {
+        style(18f, Tm.WHITE); maxLines = 2; gravity = Gravity.CENTER; visibility = View.GONE
+        compoundDrawablePadding = rp(28); setPadding(rp(56), 0, rp(56), 0)
+        icon(icon)
+    }
+
+    fun icon(id: Int) {
+        val d = act.getDrawable(id)?.mutate() ?: return
+        d.setTint(Tm.GREY); d.setBounds(0, 0, rp(128), rp(128))
+        setCompoundDrawables(null, d, null, null)
+    }
+
+    companion object { fun place() = at(0, 400, -1, -2) }
+}
+
 /** Grey sentence of an empty section (18 dp). */
 fun emptyText(act: MainActivity) = TextView(act).apply { style(16f, Tm.GREY); maxLines = 1; gravity = Gravity.CENTER; visibility = View.GONE }
 
@@ -346,6 +367,12 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
         private set
     /** distance of a category name from the left of its row (reference px) */
     protected open val catInset = 24
+    /**
+     * The content is only as wide as what the categories leave it: what stands at its right (title, buttons) or in its
+     * middle is then whole on the screen. A wall of posters keeps the width of the screen, its posters run out of it.
+     */
+    protected open val fits get() = false
+    protected fun relayout() = layout.requestLayout()
     protected var catLabels: List<String> = emptyList()
         set(v) { field = v; cats.count = v.size }
 
@@ -355,14 +382,14 @@ abstract class BrowseScreen(act: MainActivity, section: Int) : Screen(act) {
             val w = MeasureSpec.getSize(ws); val h = MeasureSpec.getSize(hs)
             setMeasuredDimension(w, h)
             fun ex(v: Int) = MeasureSpec.makeMeasureSpec(v, MeasureSpec.EXACTLY)
-            pane.measure(ex(w), ex(h)); cats.measure(ex(rp(504)), ex(h))
+            pane.measure(ex(if (fits && state != CONTENT) w - rp(112 + 504) else w), ex(h)); cats.measure(ex(rp(504)), ex(h))
             rail.measure(ex(rp(if (state == MENU) 2 * (MenuCard.W + 2 * MenuCard.M) else 112)), ex(h)); shade.measure(ex(w), ex(h))
         }
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val w = r - l; val h = b - t
             val rw = rp(112)
             val shift = if (state == CONTENT) 0 else rw + rp(504)
-            pane.place(w, shift, 0, shift + w, h)
+            pane.place(w, shift, 0, shift + pane.measuredWidth, h)
             cats.place(w, rw, 0, rw + rp(504), h)
             shade.place(w, 0, 0, w, h)
             rail.place(w, 0, 0, rail.measuredWidth, h)

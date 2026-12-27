@@ -44,18 +44,21 @@ private const val REC_RED_OFF = 0xFF6B2A2A.toInt()
 private fun isOk(k: Int) = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER
 
 /**
- * The menu of the player (Menu key, or Down from the cards): round icons 106 dp apart with their label or current value
- * underneath. The focused button sits in the middle once the row scrolls; the row wraps.
+ * The menu of the player (Menu key, or Down from the cards): round icons with their label or current value underneath, as
+ * far apart as their words need (the reference 6.0), in the middle of the screen. The focused one says above it what its
+ * value is about. A row too long for the screen scrolls around the focused button; the row wraps.
  */
 class MenuBar(ctx: Context) : DrawnView(ctx) {
     /** [enabled] false: greyed and inert (Picture-in-picture on a device without it) */
-    class Btn(val icon: Int, val label: String, val action: () -> Unit) { var enabled = true }
+    class Btn(val icon: Int, val label: String, /** what [label] is the value of ("Subtitles" for "Off"); empty: it says it itself */ val name: String = "", val action: () -> Unit) { var enabled = true }
 
     var buttons: List<Btn> = emptyList()
-        set(v) { field = v; focus = focus.coerceIn(0, (v.size - 1).coerceAtLeast(0)); layouts.clear(); invalidate() }
+        set(v) { field = v; focus = focus.coerceIn(0, (v.size - 1).coerceAtLeast(0)); layouts.clear(); cells = FloatArray(v.size) { cell(v[it]) }; invalidate() }
     var focus = 0
         set(v) { field = v; invalidate() }
     var onActivity: (() -> Unit)? = null
+    /** the width of each button */
+    private var cells = FloatArray(0)
     private val icons = HashMap<Int, Drawable?>()
     private val layouts = HashMap<String, StaticLayout>()
     private val white = fill(T.pill(PILL))
@@ -64,19 +67,36 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
     private val tF = tp(12f, WHITE)
     private val t = tp(12f, GREY)
     private val tOff = tp(12f, DIM_OFF)
-    private val pitch get() = dpf(106f)
+    private val tName = tp(14f, WHITE).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); setShadowLayer(dpf(3f), 0f, 0f, 0xC0000000.toInt()) }
     private var pressed = false
 
     init { isFocusable = true; isClickable = true; defaultFocusHighlightEnabled = false }
 
-    private fun scroll(): Float {
-        val total = dpf(20f) + buttons.size * pitch + dpf(12f)
-        return (dpf(69f) + focus * pitch - width / 2f).coerceIn(0f, (total - width).coerceAtLeast(0f))
+    /** as wide as its longest word, which is never cut in two */
+    private fun cell(b: Btn): Float = ((b.label.split(' ').maxOfOrNull { t.measureText(it) } ?: 0f) + dpf(14f)).coerceIn(dpf(68f), dpf(106f))
+
+    /** how many of [l] fit in [room] pixels, the last place left to [more] */
+    fun fitting(l: List<Btn>, more: Btn, room: Float): Int {
+        val free = room - dpf(40f)
+        if (l.sumOf { cell(it).toDouble() } <= free) return l.size
+        var x = cell(more); var n = 0
+        while (n < l.size && x + cell(l[n]) <= free) x += cell(l[n++])
+        return n
     }
 
-    private fun label(text: String, f: Boolean, on: Boolean = true): StaticLayout = layouts.getOrPut((if (!on) "2" else if (f) "1" else "0") + text) {
+    /** the middle of button [i] before the row scrolls */
+    private fun mid(i: Int): Float { var x = 0f; for (j in 0 until i) x += cells[j]; return x + cells[i] / 2 }
+
+    /** what is taken off [mid] to have a button on the screen: the row in the middle, or scrolled for the focused one */
+    private fun scroll(): Float {
+        val total = cells.sum()
+        if (total <= width - dpf(40f) || cells.isEmpty()) return (total - width) / 2
+        return (mid(focus) - width / 2f).coerceIn(-dpf(20f), total + dpf(20f) - width)
+    }
+
+    private fun label(text: String, f: Boolean, on: Boolean, w: Int): StaticLayout = layouts.getOrPut((if (!on) "2" else if (f) "1" else "0") + w + text) {
         // two lines at most, the second cut with an ellipsis ("Anglais" / "Son surround 5..."), as the reference does
-        StaticLayout.Builder.obtain(text, 0, text.length, if (!on) tOff else if (f) tF else t, dp(96)).setAlignment(Layout.Alignment.ALIGN_CENTER)
+        StaticLayout.Builder.obtain(text, 0, text.length, if (!on) tOff else if (f) tF else t, w).setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
     }
 
@@ -84,13 +104,14 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
         val sx = scroll()
         val cy = height - dpf(68f)
         for ((i, b) in buttons.withIndex()) {
-            val cx = dpf(69f) + i * pitch - sx
-            if (cx < -pitch || cx > width + pitch) continue
+            val cx = mid(i) - sx
+            if (cx < -dpf(60f) || cx > width + dpf(60f)) continue
             val f = i == focus && hasFocus()
             c.drawCircle(cx, cy, dpf(18f), if (f) white else rest)
             c.drawIcon(icons.getOrPut(b.icon) { context.getDrawable(b.icon) }, cx - dpf(10f), cy - dpf(10f), dpf(20f),
                 if (!b.enabled) DIM_OFF else if (f) T.onPill(0xFF000000.toInt()) else GREY)
-            c.save(); c.translate(cx - dpf(48f), height - dpf(44f)); label(b.label, f, b.enabled).drawUpright(c); c.restore()
+            label(b.label, f, b.enabled, (cells[i] - dpf(6f)).toInt()).let { l -> c.save(); c.translate(cx - l.width / 2f, height - dpf(44f)); l.drawUpright(c); c.restore() }
+            if (f && b.name.isNotEmpty()) tName.measureText(b.name).let { w -> c.textAt(b.name, (cx - w / 2).coerceIn(dpf(20f), (width - dpf(20f) - w).coerceAtLeast(dpf(20f))), cy - dpf(32f), tName, w + 2) }
         }
         nodes.drawn()
     }
@@ -99,11 +120,11 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
         override fun ids() = buttons.indices.filter { box(it, spokenBox) }
         override fun box(id: Int, out: RectF): Boolean {
             if (id !in buttons.indices) return false
-            val cx = dpf(69f) + id * pitch - this@MenuBar.scroll()
-            out.set(cx - dpf(48f), height - dpf(92f), cx + dpf(48f), height.toFloat())
+            val cx = mid(id) - this@MenuBar.scroll()
+            out.set(cx - cells[id] / 2, height - dpf(92f), cx + cells[id] / 2, height.toFloat())
             return out.right > 0 && out.left < width
         }
-        override fun label(id: Int) = buttons.getOrNull(id)?.label ?: ""
+        override fun label(id: Int) = buttons.getOrNull(id)?.let { if (it.name.isEmpty()) it.label else spoken(it.name, it.label) } ?: ""
         override val current get() = focus
         override fun enabled(id: Int) = buttons.getOrNull(id)?.enabled == true
         override fun click(id: Int, long: Boolean) { buttons.getOrNull(id)?.let { focus = id; if (it.enabled) it.action() } }
@@ -130,7 +151,8 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         if (e.action == android.view.MotionEvent.ACTION_UP) {
-            val i = ((e.x + scroll() - dpf(20f)) / pitch).toInt()
+            val x = e.x + scroll()
+            val i = buttons.indices.firstOrNull { x >= mid(it) - cells[it] / 2 && x < mid(it) + cells[it] / 2 } ?: -1
             buttons.getOrNull(i)?.let { focus = i; if (it.enabled) it.action() }
         }
         return true
@@ -141,14 +163,19 @@ class MenuBar(ctx: Context) : DrawnView(ctx) {
 
 /**
  * A row of cards 118x90 dp, 126 dp apart: the first row of the player panel (TV guide, History, the recent channels, Clear)
- * and the channels offered while a number is typed. The focused card is drawn larger (133x102) and stays at the left.
+ * and the channels offered while a number is typed, or the episodes of the season. The focused card has a light outline (the
+ * reference 6.0), is drawn a little larger and stays at the left.
  */
 class CardStrip(ctx: Context) : DrawnView(ctx) {
     /** [icon] + [label]: a button; [name] set: a channel with its programme [sub]; else a recent channel ([logo], [sub]). */
     class Item(val icon: Int = 0, val label: String = "", val logo: String? = null, val name: String? = null, val sub: String? = null,
                val progress: Float = -1f, val tag: Any? = null,
                /** [sub] says there is no programme information: grey, not the highlight blue of a title */
-               val noInfo: Boolean = false, val action: () -> Unit)
+               val noInfo: Boolean = false,
+               /** [logo] is a picture: it fills the top of the card */
+               val picture: Boolean = false, val action: () -> Unit)
+
+    private companion object { /** the focused card, and what it takes on each side */ const val BIG = 1.05f; const val GROW = (BIG - 1f) / 2 }
 
     var items: List<Item> = emptyList()
         set(v) { field = v; focus = focus.coerceIn(0, (v.size - 1).coerceAtLeast(0)); invalidate() }
@@ -175,7 +202,20 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
     private val subMq = com.thoxy.teluma.util.Marquee(this)
     private val bmp = Paint(Paint.FILTER_BITMAP_FLAG)
     private val dst = Rect()
+    private val src = Rect()
+    private val shape = android.graphics.Path()
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFFE0E2E4.toInt(); strokeWidth = dpf(1.5f) }
     private val pitch get() = dpf(126f)
+
+    /** the picture of an episode, cut to the shape of its place */
+    private fun cover(c: Canvas, url: String?, l: Float, t: Float, w: Float, h: Float) {
+        val b = App.images.get(url, w.toInt(), h.toInt(), this) ?: return
+        val s = maxOf(w / b.width, h / b.height)
+        val cw = (w / s).toInt(); val ch = (h / s).toInt()
+        src.set((b.width - cw) / 2, (b.height - ch) / 2, (b.width + cw) / 2, (b.height + ch) / 2)
+        dst.set(l.toInt(), t.toInt(), (l + w).toInt(), (t + h).toInt())
+        c.picture(b, src, dst, bmp)
+    }
     private var pressed = false
 
     init { isFocusable = true; isClickable = true; defaultFocusHighlightEnabled = false }
@@ -193,18 +233,20 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
         val top = dpf(8f)
         val w = dpf(118f); val h = dpf(90f)
         val active = hasFocus() || looksFocused
-        // the focused card grows by 7.5 dp on each side: its neighbours move aside so the 8 dp gap stays
+        // the focused card grows a little: its neighbours move aside so the 8 dp gap stays
         // (the reference leaves them in place, almost touching it: a deviation asked for)
-        val grow = if (active) w * 0.127f / 2 else 0f
+        val grow = if (active) w * GROW else 0f
         val scroll = scrolled()
         for ((i, it) in items.withIndex()) {
             val x = dpf(40f) + i * pitch - scroll + (if (i > focus) grow else if (i < focus) -grow else 0f)
             if (x + w < -dpf(20f) || x > width) continue
             val f = i == focus && active
             c.save()
-            if (f) c.scale(1.127f, 1.127f, x + w / 2, top + h / 2)
-            c.clipRect(x, top, x + w, top + h)
-            c.round(x, top, x + w, top + h, dpf(4f), if (f) bgF else bg)
+            if (f) c.scale(BIG, BIG, x + w / 2, top + h / 2)
+            c.save()
+            shape.rewind(); shape.addRoundRect(x, top, x + w, top + h, dpf(T.R_ROW), dpf(T.R_ROW), android.graphics.Path.Direction.CW)
+            c.clipPath(shape)
+            c.drawRect(x, top, x + w, top + h, if (f) bgF else bg)
             if (it.icon != 0) {
                 c.drawIcon(icons.getOrPut(it.icon) { context.getDrawable(it.icon) }, x + dpf(37f), top + dpf(12.5f), dpf(44f), WHITE)
                 val tw = tLabel.measureText(it.label).coerceAtMost(w - dpf(12f))
@@ -212,7 +254,7 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
             } else {
                 // the focused card scrolls the texts that do not fit, as the reference does
                 if (it.name != null) {
-                    logo(c, it.logo, x + dpf(12f), top + dpf(6f), dpf(94f), dpf(40f))
+                    if (it.picture) cover(c, it.logo, x, top, w, dpf(48f)) else logo(c, it.logo, x + dpf(12f), top + dpf(6f), dpf(94f), dpf(40f))
                     nameMq.draw(c, it.name, x + dpf(8f), top + dpf(57.5f), tName, w - dpf(16f), if (f) (it.tag ?: it.logo to it.sub) else null)
                 } else logo(c, it.logo, x + dpf(12f), top + dpf(12f), dpf(94f), dpf(47f))
                 subMq.draw(c, it.sub, x + dpf(8f), top + dpf(76.5f), if (it.noInfo) tSubDim else tSub, w - dpf(16f), if (f) (it.tag ?: it.logo to it.sub) else null)
@@ -221,6 +263,8 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
                     c.drawRect(x, top + dpf(88f), x + w * it.progress.coerceIn(0f, 1f), top + h, barFg)
                 }
             }
+            c.restore()
+            if (f) c.drawRoundRect(x, top, x + w, top + h, dpf(T.R_ROW), dpf(T.R_ROW), outline)
             c.restore()
         }
         nodes.drawn()
@@ -249,7 +293,7 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
         // how far the row starts from the start of the screen (Android gives the right corner of a mirrored view)
         val from = Rtl.mirror(loc[0], rootView.width, mirrored)
         // at the end of the row the last card stops at the right edge (36 px from it, reference) instead of the middle
-        val end = (from + dpf(40f) + (items.size - 1) * pitch + dpf(118f) * 1.0635f - (rootView.width - rpf(36f))).coerceAtLeast(0f)
+        val end = (from + dpf(40f) + (items.size - 1) * pitch + dpf(118f) * (1f + GROW) - (rootView.width - rpf(36f))).coerceAtLeast(0f)
         return (dpf(40f) + focus * pitch + dpf(118f) / 2 - (rootView.width / 2f - from)).coerceIn(0f, end)
     }
 
@@ -264,7 +308,7 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
     fun focusedLeft(): Float {
         val w = dpf(118f)
         if (!hasFocus() && !looksFocused) return dpf(40f) + focus * pitch
-        return dpf(40f) + focus * pitch - scrolled() - w * 0.127f / 2
+        return dpf(40f) + focus * pitch - scrolled() - w * GROW
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -302,7 +346,8 @@ class CardStrip(ctx: Context) : DrawnView(ctx) {
 /**
  * Playback controls under the seek bar (catch-up, time-shift, pause, movies): position / duration on the left,
  * previous · rewind · play/pause · forward · next in the middle, watch from start · live · record on the right.
- * The buttons on the right say what they do when they have the focus.
+ * The buttons sit on discs, those that cannot be used in a ring, play / pause larger and the ones on the right on one bar (the
+ * reference 6.0). The buttons on the right say what they do when they have the focus.
  * Not a DrawnView: transport buttons and the times beside the seek bar are the same way round in every language (util/Rtl.kt).
  */
 class PlayControls(ctx: Context) : View(ctx) {
@@ -315,6 +360,11 @@ class PlayControls(ctx: Context) : View(ctx) {
     /** what the seek keys asked for, after the times ("[+01:00]") */
     var shift = ""
         set(v) { if (field != v) { field = v; invalidate() } }
+    /** the picture is at the live edge: the live button is lit */
+    var live = false
+        set(v) { if (field != v) { field = v; invalidate() } }
+    /** when a movie will be over, after its times ("Ends at 22:40") */
+    var ends = ""
     /** a movie: watch from the beginning sits at the right edge (no live / record buttons there) */
     var restartRight = false
     /** which buttons exist / can be used now */
@@ -331,10 +381,13 @@ class PlayControls(ctx: Context) : View(ctx) {
     private val white = fill(T.pill(PILL))
     private val tPos = tp(16f, WHITE)
     private val tTot = tp(16f, GREY)
+    private val tEnds = tp(13f, GREY)
     private val tLabel = tp(12f, WHITE)
     private val tLive = tp(9f, WHITE, true)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(1.5f) }
     private val dot = fill(WHITE)
+    private val disc = fill(0x26FFFFFF)
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(1f); color = 0x33FFFFFF }
     private val ic = intArrayOf(com.thoxy.teluma.R.drawable.ic_prev, com.thoxy.teluma.R.drawable.ic_rewind, com.thoxy.teluma.R.drawable.ic_play,
         com.thoxy.teluma.R.drawable.ic_forward, com.thoxy.teluma.R.drawable.ic_next, com.thoxy.teluma.R.drawable.ic_replay).map { ctx.getDrawable(it) }
     private val icPause = ctx.getDrawable(com.thoxy.teluma.R.drawable.ic_pause)
@@ -342,34 +395,42 @@ class PlayControls(ctx: Context) : View(ctx) {
 
     init { isFocusable = true; isClickable = true; defaultFocusHighlightEnabled = false }
 
-    private fun cx(i: Int) = if (i <= NEXT) width / 2f + (i - 2) * dpf(52f) else if (restartRight) width - dpf(56f) else width - dpf(164f) + (i - RESTART) * dpf(54f)
+    private fun cx(i: Int) = if (i <= NEXT) width / 2f + (i - 2) * dpf(50f) else if (restartRight) width - dpf(57f) else width - dpf(134f) + (i - RESTART) * dpf(38f)
+
+    private fun radius(i: Int) = dpf(if (i == PLAY) 22f else 17f)
 
     override fun onDraw(c: Canvas) {
-        val cy = dpf(20f)
+        val cy = dpf(26f)
         c.textAt(position, dpf(40f), cy - dpf(0.5f), tPos, dpf(140f))
         if (total.isNotEmpty()) c.textAt(" / $total", dpf(40f) + tPos.measureText(position), cy - dpf(0.5f), tTot, dpf(160f))
+        if (ends.isNotEmpty() && shift.isEmpty()) c.textAt(ends, dpf(40f) + tPos.measureText(position) + tTot.measureText(" / $total") + dpf(16f), cy - dpf(0.5f), tEnds, dpf(140f))
         if (shift.isNotEmpty()) c.textAt(shift, dpf(40f) + tPos.measureText(position) + tTot.measureText(" / $total") + dpf(9f), cy - dpf(0.5f), tPos, dpf(160f))
+        if (!restartRight) (RESTART..REC).filter { shown(it) }.let { r ->
+            if (r.isNotEmpty()) c.round(cx(r.first()) - dpf(19f), cy - dpf(19f), cx(r.last()) + dpf(19f), cy + dpf(19f), dpf(19f), disc)
+        }
         for (i in PREV..REC) {
             if (!shown(i)) continue
             val x = cx(i)
             val f = i == focus && hasFocus()
             val on = enabled(i)
-            if (f) c.drawCircle(x, cy, dpf(20f), white)
+            if (f) c.drawCircle(x, cy, radius(i), white)
+            else if (i <= NEXT || restartRight) { if (on) c.drawCircle(x, cy, radius(i), disc) else c.drawCircle(x, cy, radius(i) - dpf(0.5f), ring) }
             val col = if (f) T.onPill(0xFF000000.toInt()) else if (on) 0xFFC4C5C6.toInt() else 0xFF5C5E60.toInt()
             when (i) {
                 LIVE -> {
-                    stroke.color = col; tLive.color = col
+                    val lc = if (live && !f) 0xFF90CAF9.toInt() else col
+                    stroke.color = lc; tLive.color = lc
                     c.drawRoundRect(x - dpf(13f), cy - dpf(8f), x + dpf(13f), cy + dpf(8f), dpf(2.5f), dpf(2.5f), stroke)
                     c.textAt("LIVE", x - tLive.measureText("LIVE") / 2, cy, tLive, dpf(40f))
                 }
                 // the dot of the record button is red (the reference draws it grey: a deviation asked for), dimmed when it cannot be used
                 REC -> { dot.color = if (on) REC_RED else REC_RED_OFF; c.drawCircle(x, cy, dpf(7f), dot) }
-                else -> c.drawIcon(if (i == PLAY && !paused) icPause else ic[i], x - dpf(12f), cy - dpf(12f), dpf(24f), col)
+                else -> dpf(if (i == PLAY) 28f else 20f).let { z -> c.drawIcon(if (i == PLAY && !paused) icPause else ic[i], x - z / 2, cy - z / 2, z, col) }
             }
             if (f) labels(i)?.let { l ->
                 val tw = tLabel.measureText(l)
                 // reference: the label's text starts 8 dp under the circle, clear of the cards row that peeks below
-                c.textAt(l, (x - tw / 2).coerceIn(dpf(16f), width - dpf(16f) - tw), dpf(53f), tLabel, tw + 2)
+                c.textAt(l, (x - tw / 2).coerceIn(dpf(16f), width - dpf(40f) - tw), dpf(56f), tLabel, tw + 2)
             }
         }
         nodes.drawn()
@@ -379,7 +440,7 @@ class PlayControls(ctx: Context) : View(ctx) {
         override fun ids() = (PREV..REC).filter { shown(it) }
         override fun box(id: Int, out: RectF): Boolean {
             if (id !in PREV..REC || !shown(id)) return false
-            out.set(cx(id) - dpf(24f), 0f, cx(id) + dpf(24f), dpf(40f))
+            out.set(cx(id) - radius(id), dpf(4f), cx(id) + radius(id), dpf(48f))
             return true
         }
         // the buttons of the middle show no label
@@ -439,7 +500,7 @@ class PlayControls(ctx: Context) : View(ctx) {
  */
 class PlayerPopup(private val act: MainActivity) {
     class Row(val kind: Int, val label: String = "", val checked: Boolean = false, val h: Int = 40,
-              val value: (() -> String)? = null, val on: (() -> Boolean)? = null, val step: ((Int) -> Unit)? = null, val action: (() -> Unit)? = null)
+              val value: (() -> String)? = null, val on: (() -> Boolean)? = null, val step: ((Int) -> Unit)? = null, val icon: Int = 0, val action: (() -> Unit)? = null)
 
     companion object {
         const val RADIO = 0; const val TEXT = 1; const val NOTE = 2; const val SWITCH = 3; const val STEPPER = 4; const val SPACE = 5
@@ -464,6 +525,8 @@ class PlayerPopup(private val act: MainActivity) {
         private val tTitle = tp(20f, WHITE).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         private val t = tp(14f, WHITE); private val tF = tp(14f, T.onPill(0xFF000000.toInt()))
         private val tNote = tp(11f, GREY)
+        private val tVal = tp(13f, GREY)
+        private val icons = HashMap<Int, Drawable?>()
         private val card = fill(0x10FFFFFF)
         private val tValue = tp(20f, WHITE)
         private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dpf(2f) }
@@ -538,7 +601,14 @@ class PlayerPopup(private val act: MainActivity) {
                     }
                     TEXT -> {
                         if (f) c.round(l, y, right, y + h, dpf(T.R_ROW), pill)
-                        c.textAt(r.label, dpf(24f), cy - dpf(0.5f), if (f) tF else t, right - dpf(32f))
+                        val x = if (r.icon != 0) dpf(56f) else dpf(24f)
+                        if (r.icon != 0) c.drawIcon(icons.getOrPut(r.icon) { act.getDrawable(r.icon) }, dpf(24f), cy - dpf(10f), dpf(20f), if (f) T.onPill(0xFF000000.toInt()) else 0xFFC4C5C6.toInt())
+                        // what it is set to, at the end of the row, in what the name leaves
+                        val v = r.value?.invoke().orEmpty()
+                        val room = right - dpf(16f) - x
+                        val nw = minOf(t.measureText(r.label), if (v.isEmpty()) room else room * 0.65f)
+                        c.textAt(r.label, x, cy - dpf(0.5f), if (f) tF else t, nw + 1)
+                        if (v.isNotEmpty()) minOf(tVal.measureText(v), room - nw - dpf(12f)).let { vw -> tVal.color = if (f) T.onPill(0xFF3A3D40.toInt()) else GREY; c.textAt(v, right - dpf(16f) - vw, cy - dpf(0.5f), tVal, vw + 1) }
                     }
                     NOTE -> noteText(r).let { sl -> c.save(); c.translate(dpf(24f), cy - sl.height / 2f); sl.drawUpright(c); c.restore() }
                     SWITCH -> {

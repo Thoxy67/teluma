@@ -72,8 +72,9 @@ class AdbMdns(private val ctx: Context, private val type: String, private val fo
             queue.removeFirstOrNull()?.also { resolving = true } ?: return
         }
         val done = { synchronized(queue) { resolving = false }; next() }
+        if (Build.VERSION.SDK_INT >= 34 && nsd != null) { ask(nsd, s, done); return }
         try {
-            @Suppress("DEPRECATION")
+            @Suppress("DEPRECATION") // up to Android 13
             nsd?.resolveService(s, object : NsdManager.ResolveListener {
                 override fun onResolveFailed(serviceInfo: NsdServiceInfo?, errorCode: Int) { done() }
                 override fun onServiceResolved(info: NsdServiceInfo?) {
@@ -84,8 +85,26 @@ class AdbMdns(private val ctx: Context, private val type: String, private val fo
         } catch (_: Throwable) { done() }
     }
 
-    private fun hosts(info: NsdServiceInfo): List<InetAddress> =
-        if (Build.VERSION.SDK_INT >= 34) info.hostAddresses else @Suppress("DEPRECATION") listOfNotNull(info.host)
+    /** Android 14+: the first full answer is taken, then the service is no longer followed; 5 s at most. */
+    private fun ask(nsd: NsdManager, s: NsdServiceInfo, done: () -> Unit) {
+        if (Build.VERSION.SDK_INT < 34) { done(); return }
+        val over = java.util.concurrent.atomic.AtomicBoolean()
+        val cb = object : NsdManager.ServiceInfoCallback {
+            fun end() { if (over.compareAndSet(false, true)) { runCatching { nsd.unregisterServiceInfoCallback(this) }; done() } }
+            override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) { if (over.compareAndSet(false, true)) done() }
+            override fun onServiceUpdated(info: NsdServiceInfo) {
+                if (over.get() || info.port !in 1..65535 || info.hostAddresses.isEmpty()) return
+                if (running && hosts(info).any { own(it) }) found(info.port)
+                end()
+            }
+            override fun onServiceLost() = end()
+            override fun onServiceInfoCallbackUnregistered() {}
+        }
+        try { nsd.registerServiceInfoCallback(s, { it.run() }, cb) } catch (_: Throwable) { if (over.compareAndSet(false, true)) done(); return }
+        com.thoxy.teluma.App.main.postDelayed({ cb.end() }, 5_000)
+    }
+
+    private fun hosts(info: NsdServiceInfo): List<InetAddress> = Compat.hosts(info)
 
     fun start() {
         if (running || nsd == null || !allowed(ctx)) return

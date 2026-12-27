@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Glasne scene tiše, glasovi jasniji",
     "p_screen_off": "Zaslon isključen, zvuk uključen",
     "p_screen_off_hint": "Pritisnite bilo koju tipku ili dodirnite zaslon da biste vratili sliku",
+    "p_ends_at": "Završava u %s",
+    "p_no_seek": "Ovaj stream nije moguće premotavati",
     "p_sources": "Drugi izvori",
     "p_sources_none": "Nema drugog izvora za ovaj kanal",
     "p_subs_searching": "Traženje titlova…",
@@ -374,7 +376,14 @@
       "few": "%d sezone",
       "other": "%d sezona"
     },
-    "v_new_episodes": "Nove epizode"
+    "v_new_episodes": "Nove epizode",
+    "v_mark_seen": "Označi kao pogledano",
+    "v_mark_unseen": "Označi kao nepogledano",
+    "v_season_seen": "Označi sezonu kao pogledanu",
+    "v_season_unseen": "Označi sezonu kao nepogledanu",
+    "v_next_up": "Sljedeće",
+    "v_recently_added": "Nedavno dodano",
+    "v_similar": "Slični naslovi"
   },
   "search": {
     "search_hint": "Kanali, emisije, filmovi, serije…",
@@ -684,7 +693,8 @@
     "t_logos_priority_note": "Izaberite želite li preferirati logotipe navedene u plejlistama, logotipe iz lokalnih foldera ili logotipe navedene u TV vodiču. Možete nadjačati prioritet logotipa za pojedinačne plejliste u postavkama listi.",
     "t_logos_cache_cleared": "Keš logotipa je očišćen",
     "t_clean_names": "Očisti nazive kanala",
-    "t_clean_names_sub": "Bez prefiksa zemlje i oznaka kvalitete: „FR| TF1 FHD” prikazuje se kao „TF1”"
+    "t_clean_names_sub": "Bez prefiksa zemlje i oznaka kvalitete: „FR| TF1 FHD” prikazuje se kao „TF1”",
+    "t_screen_margins": "Margine zaslona, %"
   },
   "settings.player": {
     "buffer": "Najveći međuspremnik",
@@ -896,6 +906,7 @@
     "t_api_keys": "API ključevi",
     "t_api_keys_note": "Neobavezno i isključeno dok je prazno. S vlastitim ključem za TMDB, OMDb ili OpenSubtitles naslovi koje otvorite traže se ondje radi podataka koji nedostaju i titlova.",
     "t_auto_skip": "Automatski preskoči uvode, sažetke i najave",
+    "t_auto_skip_credits": "Automatski preskoči odjavnu špicu",
     "t_online_segments": "Traži dijelove za preskakanje na mreži (IntroDB)"
   },
   "settings.about": {
@@ -1149,6 +1160,8 @@
     "jf_transcode_sub": "poslužitelj pretvara svaki video (za uređaj koji ne može reproducirati neke datoteke)",
     "jf_favs": "Moj popis i Jellyfin favoriti",
     "jf_favs_sub": "sinkronizirano",
+    "jf_genres": "Kategorije po žanru",
+    "jf_genres_sub": "uz medijateke",
     "jf_max_bitrate": "Najveća brzina prijenosa",
     "jf_no_limit": "Bez ograničenja",
     "jf_mbps": "%1$d Mbit/s",

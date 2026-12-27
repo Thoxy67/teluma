@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Garsios scenos tylesnės, balsai aiškesni",
     "p_screen_off": "Ekranas išjungtas, garsas įjungtas",
     "p_screen_off_hint": "Paspauskite bet kurį mygtuką arba palieskite ekraną, kad vaizdas grįžtų",
+    "p_ends_at": "Baigsis %s",
+    "p_no_seek": "Šio srauto persukti negalima",
     "p_sources": "Kiti šaltiniai",
     "p_sources_none": "Kito šio kanalo šaltinio nėra",
     "p_subs_searching": "Ieškoma subtitrų…",
@@ -375,7 +377,14 @@
       "many": "%d sezonų",
       "other": "%d sezonai"
     },
-    "v_new_episodes": "Naujos serijos"
+    "v_new_episodes": "Naujos serijos",
+    "v_mark_seen": "Žymėti kaip peržiūrėtą",
+    "v_mark_unseen": "Žymėti kaip neperžiūrėtą",
+    "v_season_seen": "Žymėti sezoną kaip peržiūrėtą",
+    "v_season_unseen": "Žymėti sezoną kaip neperžiūrėtą",
+    "v_next_up": "Toliau",
+    "v_recently_added": "Neseniai pridėta",
+    "v_similar": "Panašūs kūriniai"
   },
   "search": {
     "search_hint": "Kanalai, programos, filmai, serialai…",
@@ -686,7 +695,8 @@
     "t_logos_priority_note": "Pasirinkite, ar norite teikti pirmenybę logotipams, nurodytiems grojaraščiuose, logotipams iš lokalaus aplanko, ar logotipams, nurodytiems TV programoje. Grojaraščio nustatymuose galite iš naujo apibrėžti atskirų grojaraščių logotipų prioritetus",
     "t_logos_cache_cleared": "Logotipų talpykla išvalyta",
     "t_clean_names": "Išvalyti kanalų pavadinimus",
-    "t_clean_names_sub": "Be šalies priešdėlių ir kokybės žymų: „FR| TF1 FHD“ rodoma kaip „TF1“"
+    "t_clean_names_sub": "Be šalies priešdėlių ir kokybės žymų: „FR| TF1 FHD“ rodoma kaip „TF1“",
+    "t_screen_margins": "Ekrano paraštės, %"
   },
   "settings.player": {
     "buffer": "Didžiausias buferis",
@@ -898,6 +908,7 @@
     "t_api_keys": "API raktai",
     "t_api_keys_note": "Neprivaloma ir išjungta, kol tuščia. Su savo TMDB, OMDb ar OpenSubtitles raktu atidaryti pavadinimai ieškomi ten trūkstamai informacijai ir subtitrams rasti.",
     "t_auto_skip": "Automatiškai praleisti įžangas, santraukas ir anonsus",
+    "t_auto_skip_credits": "Automatiškai praleisti pabaigos titrus",
     "t_online_segments": "Ieškoti praleidžiamų dalių internete (IntroDB)"
   },
   "settings.about": {
@@ -1151,6 +1162,8 @@
     "jf_transcode_sub": "serveris konvertuoja kiekvieną vaizdo įrašą (įrenginiui, kuris negali paleisti kai kurių failų)",
     "jf_favs": "Mano sąrašas ir Jellyfin mėgstamiausi",
     "jf_favs_sub": "sinchronizuojami",
+    "jf_genres": "Kategorijos pagal žanrą",
+    "jf_genres_sub": "be bibliotekų",
     "jf_max_bitrate": "Didžiausia sparta",
     "jf_no_limit": "Be apribojimo",
     "jf_mbps": "%1$d Mbit/s",

@@ -223,7 +223,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             // is read: the text renderer decodes them itself, so they are a subtitle track like in the reference
             override fun buildTextRenderers(context: android.content.Context, output: androidx.media3.exoplayer.text.TextOutput,
                 outputLooper: android.os.Looper, extensionRendererMode: Int, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
-                @Suppress("DEPRECATION") // still the only way to decode CEA-608/708 in the text renderer
+                // still the only way to decode CEA-608/708 in the text renderer
+                @Suppress("DEPRECATION")
                 out += androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }
             }
         }.setEnableDecoderFallback(true).setMediaCodecSelector(codecSelector)
@@ -453,7 +454,15 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     override fun pause() { player.playWhenReady = false }
     override fun resume() { picturesDue(); player.playWhenReady = true }
     override val isPlaying get() = player.playWhenReady
-    override fun seekTo(ms: Long) = player.seekTo(ms.coerceAtLeast(0))
+    // ExoPlayer starts such a stream again from 0 wherever it is asked to go
+    override fun seekTo(ms: Long) { if (ms <= 0 || canSeek) player.seekTo(ms.coerceAtLeast(0)) }
+    private val seekWindow = androidx.media3.common.Timeline.Window()
+    override val canSeek: Boolean get() {
+        val t = player.currentTimeline
+        if (t.isEmpty) return true
+        t.getWindow(player.currentMediaItemIndex, seekWindow)
+        return seekWindow.isPlaceholder || seekWindow.isSeekable
+    }
     override val position get() = player.currentPosition
     override val duration get() = player.duration.let { if (it == C.TIME_UNSET || player.isCurrentMediaItemLive) 0 else it }
 
@@ -704,7 +713,6 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             return d.createExtractor(uri, if (pictureOnly && allCodecs) format.buildUpon().setCodecs(null).build() else format, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
         }
         override fun setSubtitleParserFactory(f: androidx.media3.extractor.text.SubtitleParser.Factory): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.setSubtitleParserFactory(f); return this }
-        @Suppress("DEPRECATION")
         @Deprecated("as in Media3")
         override fun experimentalParseSubtitlesDuringExtraction(on: Boolean): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalParseSubtitlesDuringExtraction(on); return this }
         override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecs: Int): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalSetCodecsToParseWithinGopSampleDependencies(codecs); return this }

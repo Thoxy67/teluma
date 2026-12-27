@@ -313,6 +313,8 @@
     <string name="p_snd_night_sub">Skaļās ainas klusākas, balsis skaidrākas</string>
     <string name="p_screen_off">Ekrāns izslēgts, skaņa ieslēgta</string>
     <string name="p_screen_off_hint">Nospiediet jebkuru taustiņu vai pieskarieties ekrānam, lai atgrieztu attēlu</string>
+    <string name="p_ends_at">Beigsies %s</string>
+    <string name="p_no_seek">Šo straumi nevar pārtīt</string>
     <string name="p_sources">Citi avoti</string>
     <string name="p_sources_none">Šim kanālam nav cita avota</string>
     <string name="p_subs_searching">Meklē subtitrus…</string>
@@ -369,6 +371,13 @@
         <item quantity="other">%d sezonas</item>
     </plurals>
     <string name="v_new_episodes">Jaunas sērijas</string>
+    <string name="v_mark_seen">Atzīmēt kā noskatītu</string>
+    <string name="v_mark_unseen">Atzīmēt kā nenoskatītu</string>
+    <string name="v_season_seen">Atzīmēt sezonu kā noskatītu</string>
+    <string name="v_season_unseen">Atzīmēt sezonu kā nenoskatītu</string>
+    <string name="v_next_up">Nākamais</string>
+    <string name="v_recently_added">Nesen pievienots</string>
+    <string name="v_similar">Līdzīgi nosaukumi</string>
     <!-- search -->
     <string name="search_hint">Kanāli, pārraides, filmas, seriāli…</string>
     <string name="v_search">Meklēšana</string>
@@ -672,6 +681,7 @@
     <string name="t_logos_cache_cleared">Logotipu kešatmiņa ir iztīrīta</string>
     <string name="t_clean_names">Notīrīt kanālu nosaukumus</string>
     <string name="t_clean_names_sub">Bez valsts prefiksiem un kvalitātes atzīmēm: “FR| TF1 FHD” tiek rādīts kā “TF1”</string>
+    <string name="t_screen_margins">Ekrāna malas, %</string>
     <!-- settings.player -->
     <string name="buffer">Maksimālais buferis</string>
     <string name="exo_fallback">Pārslēgties uz mpv, ja ExoPlayer nespēj dekodēt</string>
@@ -879,6 +889,7 @@
     <string name="t_api_keys">API atslēgas</string>
     <string name="t_api_keys_note">Neobligāti un izslēgts, kamēr tukšs. Ar savu TMDB, OMDb vai OpenSubtitles atslēgu atvērtie nosaukumi tiek meklēti tur, lai atrastu trūkstošo informāciju un subtitrus.</string>
     <string name="t_auto_skip">Automātiski izlaist ievadus, kopsavilkumus un priekšskatījumus</string>
+    <string name="t_auto_skip_credits">Automātiski izlaist beigu titrus</string>
     <string name="t_online_segments">Meklēt izlaižamās daļas tiešsaistē (IntroDB)</string>
     <!-- settings.about -->
     <string name="t_version">Versija</string>
@@ -1127,6 +1138,8 @@
     <string name="jf_transcode_sub">serveris konvertē katru video (ierīcei, kas nevar atskaņot dažus failus)</string>
     <string name="jf_favs">Mans saraksts un Jellyfin izlase</string>
     <string name="jf_favs_sub">tiek sinhronizēti</string>
+    <string name="jf_genres">Kategorijas pēc žanra</string>
+    <string name="jf_genres_sub">papildus bibliotēkām</string>
     <string name="jf_max_bitrate">Maksimālais bitu ātrums</string>
     <string name="jf_no_limit">Bez ierobežojuma</string>
     <string name="jf_mbps">%1$d Mbit/s</string>

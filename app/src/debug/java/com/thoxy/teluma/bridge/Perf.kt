@@ -48,7 +48,7 @@ object Perf {
     private fun watchFrames(a: MainActivity) {
         if (watched.put(a, true) != null) return
         val h = android.os.Handler(android.os.HandlerThread("bridge-frames").apply { isDaemon = true; start() }.looper)
-        @Suppress("DEPRECATION") val rate = a.windowManager.defaultDisplay.refreshRate
+        val rate = (com.thoxy.teluma.util.Compat.display(a)?.refreshRate ?: 60f)
         if (rate > 1) frameNs = (1e9 / rate).toLong()
         a.window.addOnFrameMetricsAvailableListener({ _, m, _ ->
             val ns = m.getMetric(FrameMetrics.TOTAL_DURATION)
@@ -82,7 +82,7 @@ object Perf {
     fun device(): Map<String, Any?> {
         val ctx = App.app
         val a = MainActivity.current
-        @Suppress("DEPRECATION") val d = (a?.windowManager ?: ctx.getSystemService(android.view.WindowManager::class.java)).defaultDisplay
+        val d = (a?.let { com.thoxy.teluma.util.Compat.display(it) } ?: com.thoxy.teluma.util.Compat.display(ctx))!!
         val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
         val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
         val bat = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
@@ -105,4 +105,4 @@ object Perf {
 
 /** the HDR formats [d] says it shows (given by its mode since Android 14) */
 private fun hdrTypes(d: android.view.Display): IntArray? =
-    if (Build.VERSION.SDK_INT >= 34) d.mode.supportedHdrTypes else @Suppress("DEPRECATION") d.hdrCapabilities?.supportedHdrTypes
+    com.thoxy.teluma.util.Compat.hdrTypes(d)

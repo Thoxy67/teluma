@@ -70,7 +70,7 @@ class Overscroll(private val view: View) {
     fun release() { top.onRelease(); bottom.onRelease(); view.postInvalidateOnAnimation() }
 
     /** drawn last, over the rows */
-    fun draw(c: Canvas) {
+    fun glow(c: Canvas) {
         var again = false
         if (!top.isFinished) { top.setSize(view.width, view.height); again = top.draw(c) }
         if (!bottom.isFinished) {

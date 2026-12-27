@@ -30,8 +30,9 @@ fun RecordingsScreen(act: MainActivity): Screen = if (act.isTv) TvRecordingsScre
  */
 class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDINGS) {
     private val title = sectionTitle(act)
-    private val gear = IconButton(act, R.drawable.ic_settings) { settings() }
-    private val empty = emptyText(act)
+    private val gear = IconButton(act, R.drawable.ic_settings, rest = REST_DISC) { settings() }
+    private val empty = EmptyView(act, R.drawable.ic_dvr_outline)
+    override val fits get() = true
     private var items: List<Db.Recording> = emptyList()
     private var days: List<Long> = emptyList()
     private var day = -1L
@@ -46,7 +47,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
         pane.addView(rows.desc, at(48, 160, -2, -2, Gravity.TOP or Gravity.END))
         pane.addView(title, at(176, 40, -2, 76, Gravity.TOP or Gravity.END))
         pane.addView(gear, at(48, 40, 80, 80, Gravity.TOP or Gravity.END))
-        pane.addView(empty, at(0, 519, -1, 43))
+        pane.addView(empty, EmptyView.place())
         pane.addView(menu, FrameLayout.LayoutParams(rp(396), rp(176)))
         menu.onClose = { closeMenu() }
         // long OK (or Menu) on a done recording: its small menu under the row (reference)
@@ -54,6 +55,7 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
         title.text = act.getString(R.string.v_recordings)
         empty.text = act.getString(R.string.v_no_recordings)
         rows.desc.outline = true
+        rows.desc.alpha = 0f
         rows.onLeft = { setState(CATS) }
         rows.onRight = { last = rows.desc; rows.desc.requestFocus() }
         rows.onClick = { e -> open(e.tag as Db.Recording) }
@@ -160,7 +162,8 @@ class TvRecordingsScreen(act: MainActivity) : BrowseScreen(act, MenuRail.RECORDI
         last.requestFocus()
     }
 
-    override fun onState() { if (state != CONTENT) last = rows }
+    /** the description has no room next to the days */
+    override fun onState() { rows.desc.alpha = if (state == CONTENT) 1f else 0f; if (state != CONTENT) last = rows }
 
     override fun onShow() { super.onShow(); load() }
 }

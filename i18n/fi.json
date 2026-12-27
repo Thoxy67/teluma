@@ -318,6 +318,8 @@
     "p_snd_night_sub": "Kovat kohtaukset hiljaisempia, puhe selkeämpää",
     "p_screen_off": "Näyttö pois, ääni päällä",
     "p_screen_off_hint": "Paina mitä tahansa näppäintä tai kosketa näyttöä, niin kuva palaa",
+    "p_ends_at": "Päättyy klo %s",
+    "p_no_seek": "Tätä lähetystä ei voi kelata",
     "p_sources": "Muut lähteet",
     "p_sources_none": "Tälle kanavalle ei ole muuta lähdettä",
     "p_subs_searching": "Haetaan tekstityksiä…",
@@ -373,7 +375,14 @@
       "one": "Yksi kausi",
       "other": "%d kautta"
     },
-    "v_new_episodes": "Uusia jaksoja"
+    "v_new_episodes": "Uusia jaksoja",
+    "v_mark_seen": "Merkitse katsotuksi",
+    "v_mark_unseen": "Merkitse katsomattomaksi",
+    "v_season_seen": "Merkitse kausi katsotuksi",
+    "v_season_unseen": "Merkitse kausi katsomattomaksi",
+    "v_next_up": "Seuraavaksi",
+    "v_recently_added": "Viimeksi lisätyt",
+    "v_similar": "Samankaltaisia"
   },
   "search": {
     "search_hint": "Kanavat, ohjelmat, elokuvat, sarjat…",
@@ -682,7 +691,8 @@
     "t_logos_priority_note": "Valitse haluatko logot ennemmin kanavalistoista, paikallisesta kansiosta vaiko EPG:stä. Voit määrittää logojen prioriteetin yksittäiselle kanavalistalle kanavalistan asetuksissa.",
     "t_logos_cache_cleared": "Logojen välimuisti tyhjennetty",
     "t_clean_names": "Siisti kanavien nimet",
-    "t_clean_names_sub": "Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”"
+    "t_clean_names_sub": "Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”",
+    "t_screen_margins": "Näytön reunukset, %"
   },
   "settings.player": {
     "buffer": "Puskurin enimmäiskoko",
@@ -894,6 +904,7 @@
     "t_api_keys": "API-avaimet",
     "t_api_keys_note": "Valinnainen ja pois päältä, kun kentät ovat tyhjiä. Omalla TMDB-, OMDb- tai OpenSubtitles-avaimellasi avaamasi nimikkeet haetaan sieltä puuttuvien tietojen ja tekstitysten löytämiseksi.",
     "t_auto_skip": "Ohita introt, kertaukset ja ennakot automaattisesti",
+    "t_auto_skip_credits": "Ohita lopputekstit automaattisesti",
     "t_online_segments": "Hae ohitettavat osat verkosta (IntroDB)"
   },
   "settings.about": {
@@ -1147,6 +1158,8 @@
     "jf_transcode_sub": "palvelin muuntaa jokaisen videon (laitteelle, joka ei pysty toistamaan kaikkia tiedostoja)",
     "jf_favs": "Oma lista ja Jellyfin-suosikit",
     "jf_favs_sub": "pidetään synkronoituina",
+    "jf_genres": "Luokat lajityypin mukaan",
+    "jf_genres_sub": "kirjastojen lisäksi",
     "jf_max_bitrate": "Suurin bittinopeus",
     "jf_no_limit": "Ei rajaa",
     "jf_mbps": "%1$d Mbit/s",

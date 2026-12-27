@@ -165,10 +165,18 @@ class VodComfortTest {
         assertEquals(seg(MediaSegment.INTRO, 10_000, 50_000), Skips.at(30_000, listOf(seg(MediaSegment.CREDITS, 2_500_000, 2_600_000)), user))
         assertEquals(seg(MediaSegment.INTRO, 10_000, 50_000), Skips.at(30_000, emptyList(), user))
         assertNull(Skips.at(30_000, emptyList(), IntroMark(10_000, -1)))
-        // automatic skip leaves the credits to the viewer
-        assertTrue(Skips.auto(seg(MediaSegment.INTRO, 0, 5_000)))
-        assertTrue(Skips.auto(seg(MediaSegment.COMMERCIAL, 0, 5_000)))
-        assertFalse(Skips.auto(seg(MediaSegment.CREDITS, 0, 5_000)))
+        // the credits are skipped by themselves by a setting of their own
+        assertTrue(Skips.auto(seg(MediaSegment.INTRO, 0, 5_000), others = true, credits = false))
+        assertTrue(Skips.auto(seg(MediaSegment.COMMERCIAL, 0, 5_000), others = true, credits = false))
+        assertFalse(Skips.auto(seg(MediaSegment.CREDITS, 0, 5_000), others = true, credits = false))
+        assertTrue(Skips.auto(seg(MediaSegment.CREDITS, 0, 5_000), others = false, credits = true))
+        assertFalse(Skips.auto(seg(MediaSegment.INTRO, 0, 5_000), others = false, credits = true))
+        // a scene after the ending is kept; without one the episode ends, and the next follows
+        val ending = seg(MediaSegment.CREDITS, 1_300_000, 1_390_000)
+        assertFalse(Skips.last(ending, 1_420_000)); assertEquals(1_390_000L, Skips.target(ending, 1_420_000))
+        assertTrue(Skips.last(ending, 1_394_000)); assertEquals(1_393_500L, Skips.target(ending, 1_394_000))
+        assertTrue("length unknown", Skips.last(ending, 0)); assertEquals(1_390_000L, Skips.target(ending, 0))
+        assertEquals(5_000L, Skips.target(seg(MediaSegment.INTRO, 0, 5_000), 6_000))
         assertFalse("too short to offer", seg(MediaSegment.INTRO, 0, 1_500).offers(100))
     }
 
