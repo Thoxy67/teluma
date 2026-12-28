@@ -23,7 +23,7 @@ object Backup {
     /** extension of the backup files: the restore picker lists only these */
     const val EXT = ".json"
     private const val FORMAT = 1
-    private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recrule", "flag")
+    private val TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recrule", "flag", "parked")
     private val PREFS = listOf("teluma", "teluma_custom", com.thoxy.teluma.data.Prefs.ZAP)
 
     /** settings of the link that are the user's, not the device's */
@@ -41,7 +41,7 @@ object Backup {
     }
 
     /** the phone's chosen TV, the day of the last cleaning, the count of wrong PINs */
-    private val DEVICE = setOf("remote_target", "cache_hk_day", "pin_fails", "pin_block")
+    private val DEVICE = setOf("remote_target", "cache_hk_day", "pin_fails", "pin_block", "tshift_dir", "bk_dir", "bk_last", "bk_err", "incognito")
 
     /** e.g. Teluma_backup_20261202_204224_v12.json */
     fun fileName(ctx: Context): String {
@@ -79,6 +79,7 @@ object Backup {
         // the alarms of what is replaced go with it; a planned recording stays only while its playlist is the same account
         val before = App.db.playlists().associateBy { it.id }
         val reminded = App.db.reminders()
+        if ("parked" !in rows) App.db.forgetProfiles()
         App.db.replaceAll(rows)
         // made before a lock belonged to its playlist: nothing it locked opens
         if (o.optInt("db") < 12) App.db.lockInAll()
@@ -91,6 +92,9 @@ object Backup {
             AlarmReceiver.cancel(ctx, AlarmReceiver.ACTION_RECORD, r.id)
             App.db.deleteRecording(r.id)
         }
+        // a download stays, and is no title's any more when its playlist's number is another account's now
+        for (id in before.keys) { val a = before[id]; val b = after[id]; if (a == null || b == null || a.type != b.type || a.url != b.url || a.user != b.user) App.db.orphanDownloads(id) }
+        Downloads.load()
         // a backup from before the rules leaves those there were: only for the playlists that are still there
         for (rule in App.db.recRules()) if (rule.pl !in after) App.db.deleteRecRule(rule.id)
         SeriesRules.load()

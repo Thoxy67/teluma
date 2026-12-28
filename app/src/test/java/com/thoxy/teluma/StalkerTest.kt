@@ -58,7 +58,7 @@ class StalkerTest {
         val got = ArrayList<String>()
         fun lists() = p.log.count { it.endsWith("get_ordered_list") }
         // time runs out while the second category is read
-        val part = com.thoxy.teluma.data.StalkerSync.vod(s, "", { if (lists() < 2) 0L else com.thoxy.teluma.data.StalkerSync.VOD_MS }) { _, name, _, _, _, _, _, _, _ -> got += name }!!
+        val part = com.thoxy.teluma.data.StalkerSync.vod(s, "", { if (lists() < 2) 0L else com.thoxy.teluma.data.StalkerSync.VOD_MS }) { _, name, _, _, _, _, _, _, _, _ -> got += name }!!
         assertEquals(listOf("vod1", "vod2"), got)
         assertEquals("vod:2", part.next)
         assertEquals(mapOf(Vod.MOVIE to setOf("Action", "Drama"), Vod.SERIES to setOf("Action", "Drama")), part.cats)
@@ -66,7 +66,7 @@ class StalkerTest {
         assertEquals(mapOf(Vod.MOVIE to setOf("Action"), Vod.SERIES to emptySet<String>()), part.read)
         // the next update starts there, and reads the rest
         got.clear()
-        assertNull(com.thoxy.teluma.data.StalkerSync.vod(s, part.next, { 0L }) { _, name, _, _, _, _, _, _, _ -> got += name })
+        assertNull(com.thoxy.teluma.data.StalkerSync.vod(s, part.next, { 0L }) { _, name, _, _, _, _, _, _, _, _ -> got += name })
         assertEquals(listOf("vod2", "series5", "vod1"), got)
     }
 

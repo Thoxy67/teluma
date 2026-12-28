@@ -52,6 +52,38 @@ class LinkSimTest {
         assertEquals(listOf(Link.Grant.OK, Link.Grant.OK, Link.Grant.FULL), d.map { s.ask(it) })
     }
 
+    // ---- downloads
+
+    /** the player takes the place of this device's download, whose connection is closed first (the count is checked at each step) */
+    @Test fun aDownloadGivesItsPlaceToThePlayer() {
+        for (alone in listOf(true, false)) {
+            val s = Sim(41, limit = 1); val a = s.dev("a")
+            if (alone) s.start(a) else s.start(a, s.dev("b"))
+            s.on(a) { a.askDownload() }; s.run(10_000)
+            assertEquals(Link.Grant.OK, a.dl)
+            assertEquals(Link.Grant.OK, s.ask(a))
+            assertEquals(setOf(Link.PLAYER), a.open)
+            // never the other way round
+            s.on(a) { a.askDownload() }; s.run(10_000)
+            assertEquals(Link.Grant.FULL, a.dl)
+            assertEquals(setOf(Link.PLAYER), a.open)
+            a.stop(); s.run(5_000)
+            s.on(a) { a.askDownload() }; s.run(10_000)
+            assertEquals(Link.Grant.OK, a.dl)
+        }
+    }
+
+    /** a place is free beside it: it goes on; stopping it would not make room: it goes on too */
+    @Test fun aDownloadStopsOnlyForAPlace() {
+        val s = Sim(42, limit = 2); val a = s.dev("a"); val b = s.dev("b"); val c = s.dev("c")
+        s.start(a, b, c)
+        s.on(a) { a.askDownload() }; s.run(10_000)
+        assertEquals(Link.Grant.OK, s.ask(a))
+        assertEquals(2, a.open.size)
+        assertEquals(Link.Grant.FULL, s.ask(b))
+        assertEquals(2, a.open.size)
+    }
+
     @Test fun anUnknownLimitIsOneStream() {
         val s = Sim(3, limit = null); val a = s.dev("a"); val b = s.dev("b")
         s.start(a, b)
@@ -521,6 +553,14 @@ class LinkSimTest {
                 answer = g
                 if (g == Link.Grant.OK) open += Link.PLAYER
             }
+        }
+
+        /** a download of this device asks for a place */
+        var dl: Link.Grant? = null
+        fun askDownload(n: Int = 1) {
+            dl = null
+            val id = Link.DOWNLOAD + n
+            core.acquire(id, playlist, null, "Film", true, lost = { close(id, closeMs) }) { g -> dl = g; if (g == Link.Grant.OK) open += id }
         }
 
         fun stop() = sim.on(this) { close(Link.PLAYER, closeMs); core.release(Link.PLAYER) }

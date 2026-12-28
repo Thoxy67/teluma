@@ -108,6 +108,12 @@ object Slots {
         return if (login.isNotEmpty() && host.isNotEmpty()) "$host|$login" else "$type|${u.trimEnd('/').lowercase()}"
     }
 
+    /**
+     * The account ([acctOf]) of a list that names none itself (a plain M3U file or link), as its stream addresses say
+     * it: set by [com.thoxy.teluma.data.StreamLogin]. The same account given as Xtream on another device is then the same one.
+     */
+    @Volatile var fromStreams: (com.thoxy.teluma.data.Playlist) -> String? = { null }
+
     /** login and password of a playlist: its own fields, else what its address says (get.php?username=, /playlist/U/P), decoded */
     fun credentials(url: String, user: String, pass: String): Pair<String, String>? {
         val u = user.trim()

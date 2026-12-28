@@ -1,6 +1,6 @@
 # JDK, Android SDK and Gradle, from the caches when they are there. Used by every workflow that runs Gradle.
 name: Android
-description: JDK 21, Android SDK, Gradle caches and the check of the libraries kept in app/libs
+description: JDK 21, Android SDK, Gradle caches
 inputs:
   ndk:
     description: "'true' to install the NDK too: only the Rust library (native/iroh) needs it, libmpv comes built and stripped"
@@ -84,7 +84,3 @@ runs:
         # a compiled thing no build has used for three days (Gradle dates them at each use) is not carried along
         mkdir -p "$GRADLE_BUILD_CACHE_DIR" && find "$GRADLE_BUILD_CACHE_DIR" -type f -mtime +3 -delete
 
-    # libmpv is a file of the repository, not a library Gradle downloads and checks (app/libs/README.md)
-    - name: Libraries of app/libs
-      shell: bash
-      run: cd app/libs && sha256sum -c SHA256SUMS && [ "$(ls *.aar | wc -l)" = "$(wc -l < SHA256SUMS)" ]

@@ -123,7 +123,21 @@
     "f_rec_desc": "Valitse jokin löydetyistä tallennuslaitteista, valitse kansio tai anna polku manuaalisesti",
     "f_rec_failed": "Tallennuskansion vaihtaminen epäonnistui",
     "t_logos_folder_desc": "Kirjoita kansiopolku logokansioon tai valitse se",
-    "conn_limit": "Yhteysraja täynnä (tilin enimmäismäärä: %1$d)"
+    "conn_limit": "Yhteysraja täynnä (tilin enimmäismäärä: %1$d)",
+    "n_days": {
+      "one": "%1$d päivä",
+      "other": "%1$d päivää"
+    },
+    "t_auto": "Automaattinen",
+    "t_never": "Ei koskaan",
+    "n_hours": {
+      "one": "%1$d tunti",
+      "other": "%1$d tuntia"
+    },
+    "n_channels": {
+      "one": "%1$d kanava",
+      "other": "%1$d kanavaa"
+    }
   },
   "guide": {
     "name": "Nimi",
@@ -228,7 +242,13 @@
     "g_select_groups": "Valitse ryhmät",
     "g_on": "Päällä",
     "g_apply": "Käytä",
-    "g_prog_desc": "Ohjelman kuvaus"
+    "g_prog_desc": "Ohjelman kuvaus",
+    "g_add_multiview": "Lisää monikatseluun",
+    "g_ch_logo": "Kanavan logo",
+    "g_logo_auto": "Asetusten mukaan",
+    "g_logo_bad": "Tämä tiedosto ei ole näytettävissä oleva kuva",
+    "g_logo_file": "Kuvatiedosto",
+    "g_logo_url": "Verkko-osoite"
   },
   "player": {
     "mpv_failed": "mpv:n käynnistys epäonnistui: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "Merkintä jaettu IntroDB:hen, kiitos",
     "p_intro_share_failed": "Merkintää ei voitu jakaa: %1$s",
     "p_bg_audio": "Vain ääni / tausta",
-    "p_bg_channel": "Toisto"
+    "p_bg_channel": "Toisto",
+    "idle_sub": "Mitään painiketta ei ole painettu pitkään aikaan. Toisto pysähtyy %1$d sekunnin kuluttua.",
+    "mv_corner": "Koko näyttö, muut kulmassa",
+    "mv_last": "Viimeisimmät ruudut",
+    "mv_sound_follow": "Ääni seuraa valintaa",
+    "mv_sound_keep": "Pidä ääni tässä ruudussa",
+    "p_cc_no_sdh": "Piilota äänikuvaukset tekstityksistä",
+    "p_stats": "Tilastot",
+    "p_sub_delay": "Tekstityksen viive",
+    "p_sub_file": "Avaa tekstitystiedosto",
+    "p_vol_channel": "Tämän kanavan äänenvoimakkuus",
+    "sl_at_end": "Lopussa",
+    "sl_when_over": "Kun nykyinen ohjelma tai video päättyy",
+    "p_err_certificate": "palvelimen varmenne hylättiin (katso Asetukset > Soitin tai tämän laitteen päivämäärä)",
+    "p_chapters": "Kappaleet",
+    "p_chapter_n": "Kappale %d",
+    "p_sub_sync": "Tahdista ääneen",
+    "p_sub_sync_stop": "Lopeta tahdistus (kuunneltu %d s)",
+    "p_sub_sync_start": "Kuunnellaan elokuvaa: anna sen pyöriä yhdestä kolmeen minuuttia kohdassa, jossa puhutaan",
+    "p_sub_sync_done": "Tekstitykset tahdistettu ääneen: %s",
+    "p_sub_sync_unsure": "Tulos ei ole riittävän varma: tekstitykset jätettiin ennalleen. Kokeile kohtaa, jossa on enemmän puhetta, tai tälle elokuvan versiolle tehtyä tiedostoa"
   },
   "vod": {
     "all": "Kaikki",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Merkitse kausi katsomattomaksi",
     "v_next_up": "Seuraavaksi",
     "v_recently_added": "Viimeksi lisätyt",
-    "v_similar": "Samankaltaisia"
+    "v_similar": "Samankaltaisia",
+    "v_before_seen": "Merkitse katsotuksi tähän asti",
+    "v_series_seen": "Merkitse sarja katsotuksi",
+    "v_series_unseen": "Merkitse sarja katsomattomaksi",
+    "v_shuffle": "Satunnaistoisto",
+    "v_sort_added": "Viimeksi lisätyt",
+    "v_trailer_word": "traileri",
+    "v_filter": "Suodata",
+    "v_filter_genre": "Lajityyppi",
+    "v_filter_year": "Vuosi",
+    "v_filter_rating": "Arvostelu",
+    "v_filter_before": "Ennen vuotta %s",
+    "v_filter_clear": "Tyhjennä suodattimet",
+    "v_filter_none": "Näillä nimikkeillä ei ole lajityyppiä, vuotta eikä arvostelua",
+    "v_filter_empty": "Mikään nimike ei vastaa suodatinta: %s",
+    "v_versions": "Versiot",
+    "v_version_is": "Versio: %s",
+    "v_version_plain": "Tavallinen",
+    "v_cast": "Näyttelijät",
+    "v_person_none": "Kanavalistoillasi ei ole yhtään hänen nimikettään"
   },
   "search": {
     "search_hint": "Kanavat, ohjelmat, elokuvat, sarjat…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Näytä hakuhistoria",
     "v_search_fav_first": "Näytä suosikkikanavat ensimmäisenä",
     "v_search_past": "Näytä menneet ohjelmat, joissa ajansiirtotoiminto ei ole käytettävissä",
-    "v_search_stay": "Pysy hakuruudussa kanavia vaihdettaessa"
+    "v_search_stay": "Pysy hakuruudussa kanavia vaihdettaessa",
+    "sr_now": "Nyt menossa",
+    "sr_next": "Tulossa"
   },
   "lists": {
     "mylist": "Oma lista",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Poista muistutus?",
     "v_delete_program_q": "Poista ohjelma?",
     "v_delete_all_programs_q": "Poista kaikki ohjelmat?",
-    "v_remove_history": "Poista historiasta"
+    "v_remove_history": "Poista historiasta",
+    "srv_backup": "Varapalvelimet",
+    "srv_hint": "Saman palvelimen muut osoitteet välilyönnein erotettuina",
+    "srv_in_use": "Käytössä: %1$s",
+    "srv_switched": "Palvelin ei vastaa: toistetaan varapalvelimelta",
+    "pf_title": "Profiilit",
+    "pf_first": "Pääprofiili",
+    "pf_who": "Kuka katsoo?",
+    "pf_use": "Käytä tätä profiilia",
+    "pf_now": "Profiili: %1$s",
+    "pf_in_use": "Käytössä",
+    "pf_add": "Lisää profiili",
+    "pf_ask": "Kysy käynnistyksessä, kuka katsoo",
+    "pf_pin": "Suojaa PIN-koodilla",
+    "pf_pin_sub": "Tähän profiiliin siirtyminen vaatii käytönvalvonnan PIN-koodin",
+    "pf_pin_on": "PIN-koodi",
+    "pf_delete_q": "Poistetaanko %1$s?",
+    "pf_delete_msg": "Sen historia, jatkamiskohdat, suosikit ja lista poistetaan.",
+    "pf_note": "Jokaisella profiililla on oma historia, jatkamiskohdat, suosikit ja Oma lista. Kanavalistat, tallennukset ja asetukset ovat yhteisiä.",
+    "st_search": "Hae asetuksista",
+    "st_search_hint": "Jokin asetuksen sana",
+    "st_search_none": "Asetusta ei löytynyt",
+    "cc_title": "Tarkista kanavat",
+    "cc_msg": "%1$s: jokainen avataan vuorollaan hetkeksi, jotta löydetään ne, jotka eivät enää vastaa. Toisto pysähtyy siksi aikaa.",
+    "cc_start": "Tarkista",
+    "cc_stop": "Lopeta",
+    "cc_dead": "Ei vastaa: %1$d",
+    "cc_gave_up": "Lopetettu: palvelin ei vastaa tai tilillä ei ole vapaata yhteyttä",
+    "cc_hide": "Piilota ne, jotka eivät vastaa (%1$d)",
+    "gb_title": "Palaa…",
+    "t_new_notify": "Ilmoita uusista jaksoista",
+    "t_new_notify_sub": "Sarjoista, joita katsot",
+    "sp_record": "Tallenna joukkueiden ottelut",
+    "sp_record_sub": "Seurattujen joukkueiden oppaasta löytyvät ottelut",
+    "sl_soon": "Lepotilaan minuutin kuluttua",
+    "sl_soon_sub": "Toisto pysähtyy pian.",
+    "sl_more": "Vielä %1$d minuuttia"
   },
   "recordings": {
     "remind": "Muistuta minua",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Tallenna",
     "rec_until_end": "Tallennus asetettu päälle ohjelman loppuun asti",
     "rec_one_hour": "Tallennus asetettu päälle tunniksi",
-    "conn_rec_warn": "Tallennus vie tilisi viimeisen vapaan yhteyden: toisto voi pysähtyä"
+    "conn_rec_warn": "Tallennus vie tilisi viimeisen vapaan yhteyden: toisto voi pysähtyä",
+    "rec_archive_started": "Tallennetaan ajansiirrosta",
+    "rec_by_channel": "Kanavan mukaan",
+    "rec_by_day": "Päivän mukaan",
+    "rec_by_title": "Nimen mukaan",
+    "rec_delete_failed": "Poista epäonnistuneet tallennukset",
+    "rec_delete_many_q": "Poistettavia tallennuksia: %1$d. Jatketaanko?",
+    "rec_delete_seen": "Poista katsotut tallennukset",
+    "rec_delete_title": "Poista kaikki tämännimiset (%1$d)",
+    "rec_keep": "Poista tätä vanhemmat tallennukset",
+    "rec_sort": "Tallennusten ryhmittely",
+    "rec_why_closed": "laite oli sammutettu tai sovellus suljettu",
+    "rec_why_missed": "puuttuu %1$d min",
+    "rec_why_playlist": "sen kanavalista on poistettu",
+    "dl_download": "Lataa",
+    "dl_season": "Lataa kausi",
+    "dl_list": "Lataukset",
+    "dl_none": "Ei latauksia",
+    "dl_here": "Katsottavissa ilman yhteyttä",
+    "dl_running": "Ladataan",
+    "dl_waiting": "Odottaa",
+    "dl_paused": "Keskeytetty",
+    "dl_pause": "Keskeytä",
+    "dl_resume": "Jatka latausta",
+    "dl_delete": "Poista lataus",
+    "dl_delete_q": "Poistetaanko tämä lataus?",
+    "dl_added": "Lisättyjä latauksia: %1$d",
+    "dl_done": "%1$s: lataus valmis",
+    "dl_idle": "Lataa vain, kun mitään ei toisteta",
+    "dl_wait_place": "odottaa tilin vapaata yhteyttä",
+    "dl_wait_play": "odottaa toiston päättymistä",
+    "dl_wait_storage": "tallennustila ei vastaa",
+    "dl_wait_server": "yhteys katkesi, yritetään uudelleen",
+    "dl_no_file": "Palveluntarjoaja ei anna tätä nimikettä tiedostona: sitä ei voi ladata",
+    "dl_no_space": "Tallennustila ei riitä tähän lataukseen",
+    "gd_note": "Luo projekti osoitteessa console.cloud.google.com, niin saat nämä kaksi arvoa (”TVs and Limited Input devices” -asiakas). Teluma näkee vain itse luomansa tiedostot Teluma-kansiossa. Tallennus pysyy tällä laitteella, kunnes se on lähetetty.",
+    "gd_full": "Google Driven tallennustila ei riitä",
+    "gd_signed_out": "Google Drive: yhdistä tili uudelleen",
+    "gd_sending": "Lähetetään Google Driveen",
+    "gd_pending": "Vielä lähettämättä"
   },
   "settings.general": {
     "autoplay": "Käynnistä viimeisin kanava sovelluksen käynnistyessä",
@@ -532,7 +668,26 @@
     "net_trust": "Luota",
     "t_pip_leave": "Kuva kuvassa sovelluksesta poistuttaessa",
     "t_bg_audio": "Jatka äänen toistoa taustalla",
-    "t_bg_audio_sub": "Kun sovellus on piilossa tai näyttö sammutettu"
+    "t_bg_audio_sub": "Kun sovellus on piilossa tai näyttö sammutettu",
+    "bk_auto": "Automaattinen varmuuskopiointi",
+    "bk_auto_failed": "Viimeisin epäonnistui: %1$s",
+    "bk_every": "Varmuuskopioinnin väli",
+    "bk_folder": "Varmuuskopiokansio",
+    "bk_keep": "Säilytettävät varmuuskopiot",
+    "bk_never": "Ei vielä varmuuskopiota",
+    "bk_now": "Varmuuskopioi nyt",
+    "bk_note": "Tiedostoa ei ole salattu: se sisältää soittolistojesi kirjautumistiedot ja API-avaimesi. Valitse kansio, jonka vain sinä voit avata.",
+    "inc_always": "Kunnes poistan sen käytöstä",
+    "inc_note": "Katselustasi ei jää jälkiä: ei historiaa, ei viimeaikaisia kanavia, ei jatkamiskohtaa.",
+    "inc_off": "Incognito-tila on poissa päältä",
+    "inc_on": "Incognito-tila on päällä",
+    "inc_vod_only": "Vain elokuvat ja sarjat",
+    "sm_channel": "Valittu kanava",
+    "sm_film": "Jatka sen sijaan keskeneräistä elokuvaa tai jaksoa",
+    "sm_last": "Viimeisin kanava",
+    "sm_note": "Koskee myös paluuta yli 5 minuutin tauon jälkeen.",
+    "sm_title": "Sovelluksen käynnistyessä",
+    "t_incognito": "Incognito-tila"
   },
   "settings.playlists": {
     "catchup": "Ajansiirtotoiminto",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Kanavalistan järjestys",
       "Nimen mukaan",
-      "Numeron mukaan"
+      "Numeron mukaan",
+      "Katsotuimmat ensin"
     ],
     "clock_positions": [
       "Oikealla ylhäällä",
       "Vasemmalla ylhäällä",
       "Alhaalla oikealla",
-      "Vasemmalla alhaalla"
+      "Vasemmalla alhaalla",
+      "Ylhäällä keskellä",
+      "Alhaalla keskellä"
     ],
     "clock_alpha": [
       "Matala",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "Logojen välimuisti tyhjennetty",
     "t_clean_names": "Siisti kanavien nimet",
     "t_clean_names_sub": "Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”",
-    "t_screen_margins": "Näytön reunukset, %"
+    "t_screen_margins": "Näytön reunukset, %",
+    "t_clean_groups": "Siisti ryhmien nimet",
+    "t_clean_groups_sub": "Poistaa etuliitteet, kuten ”FR|” tai ”[UK]”",
+    "t_hide_titles": "Piilota otsikkorivit",
+    "t_hide_titles_sub": "Rivit kuten ”#### SPORT ####” kanavien joukossa",
+    "t_guide_span": "Oppaassa näkyvä aikaväli",
+    "t_ip_bitrate": "Näytä bittinopeus",
+    "t_ip_new_prog": "Näytä uuden ohjelman alkaessa"
   },
   "settings.player": {
     "buffer": "Puskurin enimmäiskoko",
@@ -753,7 +918,16 @@
     "t_tshift": "Kelaa suoraa TV-lähetystä taaksepäin",
     "t_tshift_sub": "Toistettava kanava tallennetaan tälle laitteelle enintään tämän kokoisena, jotta voit keskeyttää ja kelata taaksepäin. Poistetaan, kun kanava vaihtuu. Voimassa seuraavasta kanavasta alkaen.",
     "zap_quick": "Nopea kanavanvaihto",
-    "zap_quick_sub": "Kanavat alkavat, kun puoli sekuntia on ladattu. Jos palvelu sen jälkeen pätkii, se saa taas täyden esilatauksen."
+    "zap_quick_sub": "Kanavat alkavat, kun puoli sekuntia on ladattu. Jos palvelu sen jälkeen pätkii, se saa taas täyden esilatauksen.",
+    "t_audio_lang": "Ensisijainen äänen kieli",
+    "t_text_lang": "Ensisijainen tekstityskieli",
+    "t_foreign_subs": "Tekstitykset, kun ääni on muulla kielellä",
+    "t_idle_stop": "Pysäytä, jos painikkeita ei paineta",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Tummempi käyttöliittymä HDR-videon päällä",
+    "t_tshift_dir": "Taaksepäin kelauksen tallennustila",
+    "t_any_cert": "Hyväksy virheelliset varmenteet",
+    "t_any_cert_sub": "Vain mpv, palveluntarjoajille, joiden varmenne on viallinen. Silloin mikään ei todista, että lähetys tulee heiltä."
   },
   "settings.remote": {
     "t_move_options": "Hakuasetukset",
@@ -861,7 +1035,18 @@
     "km_a_display": "Näyttötapa",
     "km_a_sleep": "Uniajastin",
     "km_restore_q": "Palauta oletukset?",
-    "km_restore_msg": "Menetät kaukosäätimen mukautukset"
+    "km_restore_msg": "Menetät kaukosäätimen mukautukset",
+    "km_a_next_day": "Seuraava päivä",
+    "km_a_next_group": "Seuraava ryhmä",
+    "km_a_prev_day": "Edellinen päivä",
+    "km_a_prev_group": "Edellinen ryhmä",
+    "km_a_shift_back": "30 sekuntia taaksepäin",
+    "km_a_shift_fwd": "30 sekuntia eteenpäin",
+    "km_add": "Lisää painike",
+    "km_add_known": "Tämä painike on jo luettelossa",
+    "km_add_sub": "Myös numeropainikkeet",
+    "km_press": "Paina kaukosäätimen painiketta. Takaisin peruuttaa.",
+    "km_remove": "Poista tämä painike"
   },
   "settings.parental": {
     "pin_enter": "Syötä PIN-koodi",
@@ -886,7 +1071,10 @@
     "pin_blocked": "Syötit väärän PIN-koodin 5 kertaa. Yritä uudelleen %d sekunnin kuluttua.",
     "t_pin_picker": "Valitsin",
     "p_channel_options": "Kanava-asetukset",
-    "p_group_options": "Ryhmäasetukset"
+    "p_group_options": "Ryhmäasetukset",
+    "t_hide_adult": "Piilota aikuisryhmät",
+    "t_hide_adult_sub": "Kanavat, elokuvat ja sarjat, tunnistetaan ryhmän nimestä",
+    "t_pin_start": "Sovelluksen käynnistys"
   },
   "settings.advanced": {
     "t_recording": "Tallennus",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "Valinnainen ja pois päältä, kun kentät ovat tyhjiä. Omalla TMDB-, OMDb- tai OpenSubtitles-avaimellasi avaamasi nimikkeet haetaan sieltä puuttuvien tietojen ja tekstitysten löytämiseksi.",
     "t_auto_skip": "Ohita introt, kertaukset ja ennakot automaattisesti",
     "t_auto_skip_credits": "Ohita lopputekstit automaattisesti",
-    "t_online_segments": "Hae ohitettavat osat verkosta (IntroDB)"
+    "t_online_segments": "Hae ohitettavat osat verkosta (IntroDB)",
+    "t_vod_hide_img": "Piilota katsomattomien jaksojen kuvat",
+    "tr_code": "Avaa %1$s ja anna tämä koodi",
+    "tr_connect": "Yhdistä",
+    "tr_note": "Luo sovellus osoitteessa trakt. tv saadaksesi nämä kaksi arvoa. Sen jälkeen Teluma lähettää tilillesi katselusi, katsotuksi merkitsemäsi ja Oman listan. Tuonti hakee sen, mitä soittolistoissasi on, eikä koskaan poista täältä mitään.",
+    "tr_off": "Katkaise yhteys",
+    "tr_on": "Yhdistetty",
+    "t_trailer_app": "Avaa trailerit sovelluksella",
+    "t_vod_group": "Ryhmitä elokuvan versiot",
+    "tr_import": "Tuo Traktista",
+    "tr_importing": "Tuodaan…",
+    "tr_imported": "%1$d katsottu, %2$d aloitettu, %3$d Omalla listalla",
+    "tr_daily": "Tuo joka päivä"
   },
   "settings.about": {
     "t_version": "Versio",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Poistu",
     "dont_show_again": "Älä näytä uudelleen",
     "exact_alarms_q": "Jotta sovellus toimisi oikein, anna Telumalle oikeus asettaa hälytyksiä ja muistutuksia",
-    "overlay_q": "Jotta sovellus toimisi oikein, anna Telumalle oikeus näkyä muiden sovellusten päällä"
+    "overlay_q": "Jotta sovellus toimisi oikein, anna Telumalle oikeus näkyä muiden sovellusten päällä",
+    "fp_img_desc": "Valitse kuva, joka näytetään kanavan logona.",
+    "fp_sub_desc": "Valitse tekstitystiedosto, joka näytetään tämän videon kanssa."
   },
   "sport": {
     "sport": "Urheilu",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "Ei elokuva- tai sarjakirjastoa",
     "jf_phone_quick": "Kirjaudu Pikayhdistyksellä televisiossa",
     "jf_phone_quick_code": "Pikayhdistyskoodi: %1$s. Kirjoita se Jellyfiniin (profiilisi > Pikayhdistys) ja viimeistele sitten televisiossa.",
-    "jf_phone_need_server": "Kirjoita ensin palvelimen osoite"
+    "jf_phone_need_server": "Kirjoita ensin palvelimen osoite",
+    "jf_sets": "Kokoelmat kategorioina",
+    "jf_sets_sub": "kirjastojen lisäksi",
+    "jf_live": "Suora TV",
+    "jf_live_sub": "palvelimen kanavat ja opas, jos niitä on"
   },
   "phone_setup": {
     "t_counts": "Kanavat: %1$d, elokuvat: %2$d, sarjat: %3$d",

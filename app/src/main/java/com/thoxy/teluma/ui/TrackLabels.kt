@@ -46,7 +46,8 @@ class TrackLabels(private val w: Words, private val locale: Locale = Locale.getD
         if (t.has(Track.SDH) && t.codec != "cea608" && t.codec != "cea708") w.cc else null,
     ))
 
-    private fun languageOrTitle(t: Track): String = join(listOf(language(t), roles(t))).ifEmpty { t.title?.trim().orEmpty() }
+    // (teletext says so, with its page: often the same subtitles are there twice)
+    private fun languageOrTitle(t: Track): String = join(listOf(language(t), roles(t), if (t.codec == "teletext") t.title.orEmpty() else "")).ifEmpty { t.title?.trim().orEmpty() }
 
     private fun channels(t: Track): String = when (t.channels) {
         0 -> ""

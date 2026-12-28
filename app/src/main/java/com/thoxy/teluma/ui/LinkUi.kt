@@ -545,6 +545,8 @@ fun MainActivity.chooseRelay() {
  */
 fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.teluma.data.Playlist?, vod: Boolean = false, channel: com.thoxy.teluma.data.Channel? = null) {
     if (channel != null) { watchGate(channel) { openExternalGated(url, title, pl, vod) }; return }
+    // downloaded: its file, no stream of the account
+    if (vod) com.thoxy.teluma.feature.Downloads.whole(pl?.id, url)?.let { openExternalFile(com.thoxy.teluma.feature.RecordingProvider.download(this, it.id), title); return }
     val repo = com.thoxy.teluma.data.Repo
     val open = {
         repo.resolve(url, 0, pl) { r, _ ->
@@ -552,7 +554,7 @@ fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.tel
             if (openExternal(r, title)) Link.handOverExternal() else Link.release(Link.PLAYER)
         }
     }
-    if (pl == null || pl.isJellyfin) { repo.resolve(url, 0, pl) { r, _ -> if (r != null) openExternal(r, title) }; return }
+    if (pl == null || pl.isJellyfin) { repo.resolve(url, 0, pl, com.thoxy.teluma.data.JellyfinSync.EXTERNAL) { r, _ -> if (r != null) openExternal(r, title) }; return }
     stopPlayback()
     fun go() {
         Link.acquire(Link.PLAYER, pl, null, title, vod, lost = {}) { g ->

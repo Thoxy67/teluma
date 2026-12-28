@@ -46,6 +46,10 @@ class SportSettings(private val act: MainActivity) {
                 SportAlerts.changed()
                 act.refreshPanels()
             },
+            MenuItem(s(R.string.sp_record), s(R.string.sp_record_sub), keepOpen = true, enabled = SportPrefs.teams.isNotEmpty(), switch = com.thoxy.teluma.feature.TeamGames.on) {
+                com.thoxy.teluma.feature.TeamGames.let { it.on = !it.on; it.look() }
+                act.refreshPanels()
+            },
             MenuItem(s(R.string.sp_settings_show_menu), keepOpen = true, switch = !SportPrefs.hidden) {
                 SportPrefs.hidden = !SportPrefs.hidden
                 act.refreshPanels()

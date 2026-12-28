@@ -193,9 +193,42 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
                 w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(key(e.k) ?: e.k, o.put("url", u).toString(), id, e.k))
             }
             for (x in recordings()) if (x.pl == id && x.state == Recording.SCHEDULED) changed(x.url)?.let { w.execSQL("UPDATE recording SET url=? WHERE id=?", arrayOf<Any>(it, x.id)) }
+            for (d in downloads()) if (d.pl == id) { val u = changed(d.url); val k2 = key(d.k); if (u != null || k2 != null) rekeyDownload(d.id, k2 ?: d.k, u ?: d.url) }
+            parkedRows(id) { t, k, o -> when (t) {
+                "progress" -> { val u = changed(o.optString("url")); val k2 = key(k); if (u != null) o.put("url", u); if (u == null && k2 == null) null else k2 ?: k }
+                "mylist" -> titleOf(o)?.let { d -> changed(d.optString("url"))?.let { u -> o.put("data", d.put("url", u).toString()); key(k) ?: k } }
+                else -> null
+            } }
+            parkedHistory(id, key = ::key)
             w.setTransactionSuccessful()
         } finally { w.endTransaction() }
         App.prefs.rekeyVodHistory(id, key = ::key)
+    }
+
+    /**
+     * What the profiles not in use keep of playlist [pl] follows a change of keys too: [change] gets the table, the key
+     * and the row, which it may alter, and gives the key it has now; null: left as it is.
+     */
+    private fun parkedRows(pl: Long, change: (tbl: String, k: String, o: org.json.JSONObject) -> String?) {
+        class Row(val prof: Int, val tbl: String, val k: String, val row: String)
+        val l = r.rawQuery("SELECT prof,tbl,k,row FROM parked WHERE pl=? AND tbl IN ('progress','mylist','fav','recent')", arrayOf(pl.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(Row(c.getInt(0), c.s(1), c.s(2), c.s(3))) } }
+        for (x in l) {
+            val o = try { org.json.JSONObject(x.row) } catch (_: Exception) { continue }
+            val k = change(x.tbl, x.k, o) ?: continue
+            w.execSQL("UPDATE OR IGNORE parked SET k=?, row=? WHERE prof=? AND tbl=? AND pl=? AND k=?", arrayOf<Any>(k, o.put("k", k).toString(), x.prof, x.tbl, pl, x.k))
+        }
+    }
+    /** the title of My list a parked row holds */
+    private fun titleOf(o: org.json.JSONObject): org.json.JSONObject? = try { org.json.JSONObject(o.optString("data")) } catch (_: Exception) { null }
+    /** the films and series watched, of the profiles not in use ([com.thoxy.teluma.data.Prefs.rekeyVodHistory]) */
+    private fun parkedHistory(pl: Long, lists: List<String> = listOf("vhist0", "vhist1"), key: (String) -> String?) {
+        for (name in lists.map { "${it}_$pl" }) for ((prof, v) in r.rawQuery("SELECT prof,row FROM parked WHERE tbl='file:teluma' AND k=?", arrayOf(name)).use { c -> buildList { while (c.moveToNext()) add(c.getInt(0) to c.s(1)) } }) {
+            // (its first letter is the type, Profiles.typed)
+            if (!v.startsWith("s") || v.length < 2) continue
+            val new = "s" + v.substring(1).split('\n').map { key(it) ?: it }.distinct().joinToString("\n")
+            if (new != v) w.execSQL("UPDATE parked SET row=? WHERE prof=? AND tbl='file:teluma' AND k=?", arrayOf<Any>(new, prof, name))
+        }
     }
 
     /**
@@ -206,12 +239,19 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         if (!xtream) { rekeyToM3u(pl); return }
         fun key(k: String, url: String): String? = Refile.xtreamKey(url)?.takeIf { it != k && k == "v:$url" }
         for (p in progressOf(listOf(pl))) key(p.key, p.url)?.let { w.execSQL("UPDATE OR IGNORE progress SET k=? WHERE pl=? AND k=?", arrayOf<Any>(it, pl, p.key)) }
+        for (d in downloads()) if (d.pl == pl) key(d.k, d.url)?.let { rekeyDownload(d.id, it, d.url) }
         for (e in myList(pl)) if (e.k.startsWith("v:http")) {
             val url = e.k.substring(2)
             val k = key(e.k, url)?.takeIf { it.startsWith("v:") } ?: continue
             val o = try { org.json.JSONObject(e.data ?: continue) } catch (_: Exception) { continue }
             w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(k, o.put("sid", k.substring(2)).toString(), pl, e.k))
         }
+        parkedRows(pl) { t, k, o -> when (t) {
+            "progress" -> key(k, o.optString("url"))
+            "mylist" -> if (!k.startsWith("v:http")) null else key(k, k.substring(2))?.takeIf { it.startsWith("v:") }?.let { k2 -> titleOf(o)?.let { d -> o.put("data", d.put("sid", k2.substring(2)).toString()); k2 } }
+            else -> null
+        } }
+        parkedHistory(pl) { k -> Refile.xtreamKey(k.removePrefix("v:"))?.takeIf { it.startsWith("v:") && k.startsWith("v:") } }
     }
 
     /**
@@ -225,6 +265,10 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         val seen = App.prefs.plStr(pl, "vhist0").split('\n').mapNotNull(Refile::keyNumber)
         val wanted = HashSet(seen)
         points.mapNotNullTo(wanted) { Refile.keyNumber(it.key) }; mine.mapNotNullTo(wanted) { Refile.keyNumber(it.k) }
+        val saved = downloads().filter { it.pl == pl && Refile.keyNumber(it.k) != null }
+        saved.mapNotNullTo(wanted) { Refile.keyNumber(it.k) }
+        parkedRows(pl) { t, k, _ -> if (t == "progress" || t == "mylist") Refile.keyNumber(k)?.let { wanted += it }; null }
+        parkedHistory(pl, listOf("vhist0")) { k -> Refile.keyNumber(k)?.let { wanted += it }; null }
         // nearly every update ends here: the list was an M3U one before
         if (wanted.isEmpty()) return
         val films = HashMap<String, String>()
@@ -232,12 +276,20 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
             while (c.moveToNext()) { val u = c.getString(0); Refile.filmNumber(u)?.let { if (it in wanted) films.putIfAbsent(it, u) } }
         }
         for (p in points) Refile.m3uAddress(p.key, p.url, films)?.let { w.execSQL("UPDATE OR IGNORE progress SET k=?, url=? WHERE pl=? AND k=?", arrayOf<Any>("v:$it", it, pl, p.key)) }
+        for (d in saved) Refile.m3uAddress(d.k, d.url, films)?.let { rekeyDownload(d.id, "v:$it", it) }
         for (e in mine) {
             val o = try { org.json.JSONObject(e.data ?: continue) } catch (_: Exception) { continue }
             val url = Refile.m3uAddress(e.k, if (o.isNull("url")) null else o.optString("url"), films) ?: continue
             o.remove("sid")
             w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>("v:$url", o.put("url", url).toString(), pl, e.k))
         }
+        parkedRows(pl) { t, k, o -> when (t) {
+            "progress" -> Refile.m3uAddress(k, o.optString("url"), films)?.let { o.put("url", it); "v:$it" }
+            "mylist" -> if (o.optInt("kind") != com.thoxy.teluma.feature.MyList.MOVIE || Refile.keyNumber(k) == null) null else titleOf(o)?.let { d ->
+                Refile.m3uAddress(k, if (d.isNull("url")) null else d.optString("url"), films)?.let { u -> d.remove("sid"); o.put("data", d.put("url", u).toString()); "v:$u" } }
+            else -> null
+        } }
+        if (films.isNotEmpty()) parkedHistory(pl, listOf("vhist0")) { k -> Refile.m3uAddress(k, null, films)?.let { "v:$it" } }
         if (films.isNotEmpty()) App.prefs.rekeyVodHistory(pl, listOf("vhist0")) { k -> Refile.m3uAddress(k, null, films)?.let { "v:$it" } }
     }
 
@@ -248,6 +300,22 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         for (e in myList(pl)) n.programme(e.k)?.let { (k, ch) ->
             val o = try { org.json.JSONObject(e.data ?: "{}") } catch (_: Exception) { return@let }
             w.execSQL("UPDATE OR IGNORE mylist SET k=?, data=? WHERE pl=? AND k=?", arrayOf<Any>(k, o.put("ch", ch).toString(), pl, e.k))
+        }
+        parkedRows(pl) { t, k, o -> when (t) {
+            "fav", "recent" -> n.channels[k]
+            "mylist" -> n.programme(k)?.let { (k2, ch) -> titleOf(o)?.let { d -> o.put("data", d.put("ch", ch).toString()); k2 } }
+            else -> null
+        } }
+        // their history of programmes, and the channel they left on (settings kept with the rows, Profiles.typed)
+        val zap = "file:" + Prefs.ZAP
+        val kept = r.rawQuery("SELECT prof,k,row FROM parked WHERE tbl=?", arrayOf(zap)).use { c -> buildList { while (c.moveToNext()) add(Triple(c.getInt(0), c.s(1), c.s(2))) } }
+        for ((prof, k, v) in kept) {
+            val new = when {
+                k == "history_$pl" && v.startsWith("s") -> "s" + v.substring(1).split('\n').joinToString("\n") { l -> n.channels[l.substringBefore('\u0001')]?.let { it + l.substring(l.indexOf('\u0001').coerceAtLeast(0)) } ?: l }
+                k == "last_channel" && (prof to "l$pl") in kept.mapNotNull { if (it.second == "last_channel_pl") it.first to it.third else null } -> n.channels[v.drop(1)]?.let { "s$it" }
+                else -> null
+            }
+            if (new != null && new != v) w.execSQL("UPDATE parked SET row=? WHERE prof=? AND tbl=? AND k=?", arrayOf<Any>(new, prof, zap, k))
         }
         for (x in reminders()) if (x.pl == pl) n.channels[x.ch]?.let { w.execSQL("UPDATE reminder SET ch=? WHERE id=?", arrayOf<Any>(it, x.id)) }
         for (x in recordings()) if (x.pl == pl) n.channels[x.ch]?.let { w.execSQL("UPDATE recording SET ch=? WHERE id=?", arrayOf<Any>(it, x.id)) }
@@ -308,13 +376,14 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         val a = arrayOf(id.toString())
         w.beginTransaction()
         try {
-            for (t in listOf("channel", "vod", "vodalso", "prog", "fav", "recent", "progress", "mylist", "reminder", "recrule", "flag", "chlogo", "epgch", "chepg")) w.delete(t, "pl=?", a)
+            for (t in listOf("channel", "vod", "vodalso", "prog", "fav", "recent", "progress", "mylist", "reminder", "recrule", "flag", "parked", "chlogo", "epgch", "chepg")) w.delete(t, "pl=?", a)
             // what an update that was cut off left aside
             val st = arrayOf(stage(id).toString())
             for (t in listOf("channel", "vod", "vodalso", "prog", "chlogo", "epgch")) w.delete(t, "pl=?", st)
             // its planned recordings (their alarm finds nothing); those made stay
             w.delete("recording", "pl=? AND state=${Recording.SCHEDULED}", a)
             w.delete("playlist", "id=?", a)
+            orphanDownloads(id)
             w.setTransactionSuccessful()
         } finally { w.endTransaction() }
         Custom.deletePlaylist(id)
@@ -342,6 +411,23 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
      * the row is evaluated once: the indexes on (pl, ...) are still used.
      */
     private val GUIDE_PL = "(SELECT CASE epg_slot WHEN 1 THEN -id-1 ELSE id END FROM playlist WHERE id=?)"
+
+    /**
+     * While an update writes: a page cache that holds the indexes it adds to, and a longer log. With SQLite's 2 MB each
+     * row of a list of 100,000 films read and wrote back pages of four indexes, over and over: half of the update's time.
+     */
+    private fun roomy(on: Boolean) {
+        try {
+            w.beginTransactionNonExclusive()
+            // (inside a transaction, so that both go to the connection that writes)
+            try {
+                w.rawQuery("PRAGMA cache_size=${if (on) -20_000 else -2_000}", null).use { it.moveToFirst() }
+                w.setTransactionSuccessful()
+            } finally { w.endTransaction() }
+            w.beginTransactionNonExclusive()
+            try { w.rawQuery("PRAGMA wal_autocheckpoint=${if (on) 4000 else 1000}", null).use { it.moveToFirst() }; w.setTransactionSuccessful() } finally { w.endTransaction() }
+        } catch (e: Exception) { android.util.Log.w("Teluma", "cache: $e") }
+    }
 
     /** rows written between two commits of an update: other writes (favourites, recents...) wait one batch at most */
     private val BATCH = 5000
@@ -463,7 +549,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         private val db = w
         private val stagePl = stage(pl)
         private val ch: SQLiteStatement = db.compileStatement("INSERT INTO channel(pl,num,name,logo,grp,url,epg,cu,cu_days,cu_src,sid,k,ua,tvg_name,also) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        private val vod: SQLiteStatement = db.compileStatement("INSERT INTO vod(pl,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,also) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        private val vod: SQLiteStatement = db.compileStatement("INSERT INTO vod(pl,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,also,added,genre,fk,tmdb) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         private val vodAlso: SQLiteStatement = db.compileStatement("INSERT OR IGNORE INTO vodalso(pl,kind,grp,sid) VALUES(?,?,?,?)")
         var channels = 0; var vods = 0
         /** rows written of each kind: movies, series (Xtream / Stalker series rows and M3U episodes) */
@@ -473,7 +559,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         var episodesAsMovies = false; var vodOnly = false
         private val rows = Rows()
 
-        fun begin() { rows.clear(); dropStage(); channels = 0; vods = 0; movies = 0; series = 0 }
+        fun begin() { rows.clear(); roomy(true); dropStage(); channels = 0; vods = 0; movies = 0; series = 0 }
 
         /**
          * The lists of playlist [from] (a trial of the account this one was given: feature/PhoneSetup) become what this
@@ -493,7 +579,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         /** The episodes an M3U list had stay in the new one (the panel lists its series without them, see [PanelList]). */
         fun keepEpisodes() {
             rows.flush()
-            val cols = "kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,also"
+            val cols = "kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,also,added,genre,fk,tmdb"
             val n = db.compileStatement("INSERT INTO vod(pl,$cols) SELECT ?,$cols FROM vod WHERE pl=? AND kind=0 AND url LIKE '%/series/%'").use {
                 it.bindLong(1, stagePl); it.bindLong(2, pl); it.executeUpdateDelete()
             }
@@ -512,9 +598,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
             channels++
         }
 
-        fun vod(kind: Int, name: String, img: String?, grp: String, url: String?, sid: String?, ext: String?, rating: String?, year: String?, series: String? = null, season: Int = 0, episode: Int = 0, also: List<String> = emptyList()) {
+        fun vod(kind: Int, name: String, img: String?, grp: String, url: String?, sid: String?, ext: String?, rating: String?, year: String?, series: String? = null, season: Int = 0, episode: Int = 0, also: List<String> = emptyList(), added: Long = 0, genre: String? = null, tmdb: String? = null) {
             if (skipVod) return
-            rows.add(vod, stagePl, kind, name, img, grp, url, sid, ext, rating, year, series, season, episode, Also.pack(also))
+            // the year only the name says is the title's as well: shown, filtered by, and searched for with it
+            val year = year?.ifBlank { null } ?: if (kind == Vod.EPISODE) null else VodFilter.yearIn(name).let { if (it > 0) it.toString() else null }
+            rows.add(vod, stagePl, kind, name, img, grp, url, sid, ext, rating, year, series, season, episode, Also.pack(also), added, genre?.trim()?.ifEmpty { null },
+                if (kind == Vod.EPISODE) null else FilmName.parse(name, year?.trim()?.take(4)?.toIntOrNull() ?: 0).key,
+                tmdb?.trim()?.toIntOrNull()?.takeIf { it > 0 } ?: 0)
             if (sid != null) for (g in also) rows.add(vodAlso, stagePl, if (kind == Vod.MOVIE) 0 else 1, g, sid)
             vods++
             if (kind == Vod.MOVIE) movies++ else this.series++
@@ -552,15 +642,18 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
                     renamed = renames()?.also { rekey(pl, it) }
                     db.delete("channel", "pl=?", a); db.execSQL("UPDATE channel SET pl=? WHERE pl=?", arrayOf<Any>(pl, stagePl))
                 }
-                for ((kind, kinds) in listOfNotNull((Vod.MOVIE to "0").takeIf { movies }, (Vod.SERIES to "1,2").takeIf { series })) {
-                    if (part == null) db.delete("vod", "pl=? AND kind IN ($kinds)", a)
+                val sections = listOfNotNull((Vod.MOVIE to "0").takeIf { movies }, (Vod.SERIES to "1,2").takeIf { series })
+                val swapped = part == null && sections.isNotEmpty() && swapBig(sections.joinToString(",") { it.second })
+                for ((kind, kinds) in sections) {
+                    if (swapped) {}
+                    else if (part == null) db.delete("vod", "pl=? AND kind IN ($kinds)", a)
                     else {
                         val cats = part.cats[kind]; val read = part.read[kind].orEmpty()
                         for (g in vodGroups(pl, kind).map { it.first }) if (g in read || cats != null && g !in cats) db.delete("vod", "pl=? AND kind IN ($kinds) AND grp=?", arrayOf(pl.toString(), g))
                         // what came again of the category it stopped in is not there twice
                         db.execSQL("DELETE FROM vod WHERE pl=? AND kind IN ($kinds) AND sid IN (SELECT sid FROM vod WHERE pl=? AND kind IN ($kinds))", arrayOf<Any>(pl, stagePl))
                     }
-                    db.execSQL("UPDATE vod SET pl=? WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl, stagePl))
+                    if (!swapped) db.execSQL("UPDATE vod SET pl=? WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl, stagePl))
                     if (part == null) db.delete("vodalso", "pl=? AND kind=$kind", a)
                     db.execSQL("INSERT OR IGNORE INTO vodalso(pl,kind,grp,sid) SELECT ?,kind,grp,sid FROM vodalso WHERE pl=? AND kind=$kind", arrayOf<Any>(pl, stagePl))
                     // a title some panels send once for each of its categories is there with its own row already
@@ -585,7 +678,25 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
             countsChanged()
         }
 
-        private fun close() { ch.close(); vod.close(); vodAlso.close() }
+        /**
+         * The old films and series of [kinds] out, the new ones in, for a big list: the indexes are put away and made
+         * again once at the end, instead of being corrected four times for each of 200,000 rows (25 s on a TV box,
+         * nothing else written meanwhile). Part of the caller's transaction: readers see the old list with its indexes
+         * until its end, and a failure leaves everything as it was. False (nothing done) for a list of a usual size.
+         */
+        private fun swapBig(kinds: String): Boolean {
+            if (vods < 20_000) return false
+            val indexes = db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='index' AND tbl_name='vod' AND sql IS NOT NULL", null).use { c ->
+                buildList { while (c.moveToNext()) add(c.getString(0) to c.getString(1)) }
+            }
+            for ((name, _) in indexes) db.execSQL("DROP INDEX $name")
+            db.execSQL("DELETE FROM vod WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl))
+            db.execSQL("UPDATE vod SET pl=? WHERE pl=? AND kind IN ($kinds)", arrayOf<Any>(pl, stagePl))
+            for ((_, sql) in indexes) db.execSQL(sql)
+            return true
+        }
+
+        private fun close() { ch.close(); vod.close(); vodAlso.close(); roomy(false) }
 
         /** The channels and groups of the old list that the new one has under another key; null when there are none. */
         private fun renames(): Refile.Renames? {
@@ -642,6 +753,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
     /** The address of one film of an M3U list of an Xtream account, null when it has none. */
     fun filmSample(pl: Long): String? =
         r.rawQuery("SELECT url FROM vod WHERE pl=? AND kind=0 AND url LIKE '%/movie/%' LIMIT 1", arrayOf(pl.toString())).use { if (it.moveToFirst()) it.getString(0) else null }
+
+    /** addresses of channels spread over the whole list [pl] (see [StreamLogin]) */
+    fun streamSample(pl: Long): List<String> {
+        val a = arrayOf(pl.toString())
+        val n = r.rawQuery("SELECT COUNT(*) FROM channel WHERE pl=?", a).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        return r.rawQuery("SELECT url FROM channel WHERE pl=? AND id % ${(n / 200).coerceAtLeast(1)} = 0 LIMIT 300", a).use { c -> ArrayList<String>(c.count).also { l -> while (c.moveToNext()) c.getString(0)?.let { l += it } } }
+    }
 
     /** One channel by its key, without its favourite state nor its guide match (a recording needs its address and options). */
     fun channel(pl: Long, key: String): Channel? =
@@ -704,9 +822,9 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         return out.toList()
     }
 
-    private val vodCols = "id,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,pl,also"
+    private val vodCols = "id,kind,name,img,grp,url,sid,ext,rating,year,series,season,episode,pl,also,added,genre,fk,tmdb"
     private fun Cursor.vod() = Vod(getLong(0), getInt(1), getString(2), getString(3), getString(4), getString(5), getString(6), getString(7), getString(8), getString(9), getString(10), getInt(11), getInt(12), Also.unpack(getString(14)))
-        .also { it.pl = getLong(13) }
+        .also { it.pl = getLong(13); it.added = getLong(15); it.genre = getString(16); it.fk = getString(17); it.tmdb = getInt(18) }
 
     /** rows read per query of [vods]: well under the 2 MB a cursor window holds */
     private val VOD_PAGE = 1000
@@ -801,6 +919,43 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         return found.values.sortedBy { it.id }
     }
 
+    /** The films ([Vod.MOVIE]) or series (not those of an M3U list) called [keys] ([FilmName]), by the index of the names. */
+    fun vodsNamed(pl: Long, kind: Int, keys: Collection<String>): List<Vod> = buildList {
+        for (chunk in keys.distinct().chunked(400)) r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND +kind=$kind AND fk IN (${chunk.joinToString(",") { "?" }}) ORDER BY +id", arrayOf(pl.toString()) + chunk).use { c ->
+            while (c.moveToNext()) add(c.vod())
+        }
+    }
+
+    /** The films or series the list gives these TMDB numbers, whatever they are called there. */
+    fun vodsOfTmdb(pl: Long, kind: Int, ids: Collection<Int>): List<Vod> = buildList {
+        for (chunk in ids.distinct().chunked(400)) r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND +kind=$kind AND tmdb > 0 AND tmdb IN (${chunk.joinToString(",")}) ORDER BY +id", arrayOf(pl.toString())).use { c ->
+            while (c.moveToNext()) add(c.vod())
+        }
+    }
+
+    /** One row (its first episode) of each series of an M3U list; nothing to read elsewhere. */
+    fun m3uSeries(pl: Long): List<Vod> =
+        r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND id IN (SELECT MIN(id) FROM vod WHERE pl=? AND kind=2 GROUP BY series)", arrayOf(pl.toString(), pl.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(c.vod()) }
+        }
+
+    /** Gives the films and series of a list stored before version 13 their vod.fk; nothing to do afterwards. */
+    fun nameTitles(pl: Long) {
+        val db = w
+        // read through first, written after: a cursor over rows that change under it may skip some
+        val names = ArrayList<Pair<Long, String>>()
+        for (k in 0..1) r.rawQuery("SELECT id,name,year FROM vod WHERE pl=? AND kind=$k AND fk IS NULL", arrayOf(pl.toString())).use { c ->
+            while (c.moveToNext()) names += c.getLong(0) to FilmName.parse(c.s(1), c.getString(2)?.trim()?.take(4)?.toIntOrNull() ?: 0).key
+        }
+        if (names.isEmpty()) return
+        db.compileStatement("UPDATE vod SET fk=? WHERE id=? AND fk IS NULL").use { up ->
+            for (chunk in names.chunked(2000)) {
+                db.beginTransactionNonExclusive()
+                try { for ((id, k) in chunk) { up.bindString(1, k); up.bindLong(2, id); up.executeUpdateDelete() }; db.setTransactionSuccessful() } finally { db.endTransaction() }
+            }
+        }
+    }
+
     fun m3uEpisodes(pl: Long, series: String): List<Vod> =
         r.rawQuery("SELECT $vodCols FROM vod WHERE pl=? AND kind=2 AND series=? ORDER BY season, episode, id", arrayOf(pl.toString(), series)).use { c ->
             buildList { while (c.moveToNext()) add(c.vod()) }
@@ -861,6 +1016,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
          */
         fun begin() {
             rows.clear()
+            roomy(true)
             // the old guide of the update before may still be going ([commit]): it lies where this one writes
             dropping?.let { try { it.join() } catch (_: InterruptedException) {} }
             val slot = db.rawQuery("SELECT epg_slot FROM playlist WHERE id=?", arrayOf(pl.toString())).use { if (it.moveToFirst()) it.getInt(0) else 0 }
@@ -956,7 +1112,7 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
             close()
         }
 
-        private fun close() { st.close(); logoSt.close(); chSt.close() }
+        private fun close() { st.close(); logoSt.close(); chSt.close(); roomy(false) }
 
         /**
          * Every guide row under the id [id]: programmes [DROP_STEP] at a time, each step its own short transaction
@@ -1213,26 +1369,27 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    /** Whether the resume point kept for [p] is exactly this one, of playlist [pl], saved at [at] (nothing to write). */
-    fun progressIs(pl: Long, p: Progress, at: Long): Boolean {
-        val args = arrayListOf(p.key, pl.toString(), p.pos.toString(), p.dur.toString(), at.toString(), p.title, p.url)
-        val im = p.img
-        val img = if (im == null) "img IS NULL" else { args += im; "img=?" }
-        return r.rawQuery("SELECT 1 FROM progress WHERE k=? AND pl=? AND pos=? AND dur=? AND at=? AND title=? AND url=? AND $img", args.toTypedArray()).use { it.moveToFirst() }
+    /**
+     * A resume point as stored (title, address as written, null included), with its playlist and date. [said]: its Jellyfin
+     * server said it seen too, and nothing was written here since (every other write replaces the row, without it).
+     */
+    class ProgressRow(val pl: Long, val pos: Long, val dur: Long, val at: Long, val title: String?, val img: String?, val url: String?, val said: Boolean = false) {
+        val watched get() = Progress("", pos, dur, "", null, "").watched
     }
 
-    /** A resume point as stored (title, address as written, null included), with its playlist and date. */
-    class ProgressRow(val pl: Long, val pos: Long, val dur: Long, val at: Long, val title: String?, val img: String?, val url: String?)
-
-    /** Every resume point of a playlist, by key: a Jellyfin library is merged against them without one query per item. */
-    fun progressRows(pl: Long): HashMap<String, ProgressRow> = r.rawQuery("SELECT k,pl,pos,dur,at,title,img,url FROM progress WHERE pl=?", arrayOf(pl.toString())).use { c ->
-        HashMap<String, ProgressRow>(c.count).apply {
-            while (c.moveToNext()) put(c.getString(0), ProgressRow(c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4), c.getString(5), c.getString(6), c.getString(7)))
+    /** Every resume point of a playlist (or the one of [key]), by key: a Jellyfin library is merged against them without one query per item. */
+    fun progressRows(pl: Long, key: String? = null): HashMap<String, ProgressRow> =
+        r.rawQuery("SELECT k,pl,pos,dur,at,title,img,url,said FROM progress WHERE pl=?" + if (key == null) "" else " AND k=?", listOfNotNull(pl.toString(), key).toTypedArray()).use { c ->
+            HashMap<String, ProgressRow>(c.count).apply {
+                while (c.moveToNext()) put(c.getString(0), ProgressRow(c.getLong(1), c.getLong(2), c.getLong(3), c.getLong(4), c.getString(5), c.getString(6), c.getString(7), c.getInt(8) == 1))
+            }
         }
-    }
 
-    /** A change worked out from [progressRows]: [p] written at [at] (null: the point deleted), if the row is still dated [was] (null: absent). */
-    class ProgressChange(val pl: Long, val key: String, val p: Progress?, val at: Long, val was: Long?)
+    /**
+     * A change worked out from [progressRows]: [p] written at [at] (null: the point deleted), if the row is still dated
+     * [was] (null: absent). [said]: see [ProgressRow]; with [mark], the point stays as it is and only that is noted.
+     */
+    class ProgressChange(val pl: Long, val key: String, val p: Progress?, val at: Long, val was: Long?, val said: Boolean = false, val mark: Boolean = false)
 
     /**
      * [changes] in one transaction, in order. A row saved since it was read (a film played meanwhile) is newer than
@@ -1247,11 +1404,15 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
                 val now = db.rawQuery("SELECT at FROM progress WHERE pl=? AND k=?", arrayOf(ch.pl.toString(), ch.key)).use { if (it.moveToFirst()) it.getLong(0) else null }
                 if (now != ch.was) continue
                 val p = ch.p
-                if (p == null) deleteProgress(ch.pl, ch.key) else putProgress(ch.pl, p, ch.at)
+                if (!ch.mark) { if (p == null) deleteProgress(ch.pl, ch.key) else putProgress(ch.pl, p, ch.at) }
+                if (ch.said && (ch.mark || p != null)) db.execSQL("UPDATE progress SET said=1 WHERE pl=? AND k=?", arrayOf<Any>(ch.pl, ch.key))
             }
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
     }
+
+    /** Another user of the Jellyfin server signed in on [pl]: what the one before had seen says nothing of this one. */
+    fun forgetSaid(pl: Long) { w.execSQL("UPDATE progress SET said=0 WHERE pl=?", arrayOf<Any>(pl)) }
 
     fun deleteProgress(pl: Long, key: String) { w.delete("progress", "pl=? AND k=?", arrayOf(pl.toString(), key)) }
 
@@ -1328,7 +1489,13 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
     class Recording(val id: Long, val pl: Long, val ch: String, val chName: String, val title: String, val start: Long, val stop: Long,
                     val url: String, val file: String?, val state: Int, val size: Long,
                     /** the rule that planned it ([RecRule]; 0: the user did), and its episode as the guide gave it (Xmltv.packEp) */
-                    val rule: Long = 0, val ep: Int = 0) {
+                    val rule: Long = 0, val ep: Int = 0,
+                    /** what went wrong, for a failed or an incomplete one */
+                    val why: String? = null,
+                    /** taken from the channel's archive, after it was broadcast */
+                    val archive: Boolean = false,
+                    /** when it was asked for, 0: not known */
+                    val made: Long = 0) {
         /** the files that make it, in the order they play (a stick that holds no more than 4 GB a file, a network storage that went away) */
         val files: List<String> get() = file?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
         /** there is something to watch: the whole of it, or what could be recorded */
@@ -1336,18 +1503,20 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         companion object { const val SCHEDULED = 0; const val RUNNING = 1; const val DONE = 2; const val FAILED = 3; const val PARTIAL = 4 }
     }
 
-    fun recordings(): List<Recording> = r.rawQuery("SELECT id,pl,ch,chname,title,start,stop,url,file,state,size,rule,ep FROM recording ORDER BY start DESC", null).use { c ->
-        buildList { while (c.moveToNext()) add(Recording(c.getLong(0), c.getLong(1), c.s(2), c.s(3), c.s(4), c.getLong(5), c.getLong(6), c.s(7), c.getString(8), c.getInt(9), c.getLong(10), c.getLong(11), c.getInt(12))) }
+    fun recordings(): List<Recording> = r.rawQuery("SELECT id,pl,ch,chname,title,start,stop,url,file,state,size,rule,ep,why,arch,made FROM recording ORDER BY start DESC", null).use { c ->
+        buildList { while (c.moveToNext()) add(Recording(c.getLong(0), c.getLong(1), c.s(2), c.s(3), c.s(4), c.getLong(5), c.getLong(6), c.s(7), c.getString(8), c.getInt(9), c.getLong(10), c.getLong(11), c.getInt(12), c.getString(13), c.getInt(14) == 1, c.getLong(15))) }
     }
 
-    fun addRecording(pl: Long, ch: String, chName: String, title: String, start: Long, stop: Long, url: String, rule: Long = 0, ep: Int = 0): Long =
+    fun addRecording(pl: Long, ch: String, chName: String, title: String, start: Long, stop: Long, url: String, rule: Long = 0, ep: Int = 0, archive: Boolean = false): Long =
         w.insert("recording", null, ContentValues().apply {
             put("pl", pl); put("ch", ch); put("chname", chName); put("title", title); put("start", start); put("stop", stop); put("url", url); put("state", Recording.SCHEDULED)
-            put("rule", rule); put("ep", ep)
+            put("rule", rule); put("ep", ep); put("arch", if (archive) 1 else 0); put("made", System.currentTimeMillis())
         })
 
-    fun updateRecording(id: Long, state: Int, file: String? = null, size: Long = -1, stop: Long = -1) {
+    /** [why]: what went wrong; forgotten when it runs or is whole */
+    fun updateRecording(id: Long, state: Int, file: String? = null, size: Long = -1, stop: Long = -1, why: String? = null) {
         w.update("recording", ContentValues().apply {
+            if (why != null) put("why", why) else if (state == Recording.RUNNING || state == Recording.DONE) putNull("why")
             put("state", state); if (file != null) put("file", file); if (size >= 0) put("size", size); if (stop > 0) put("stop", stop)
         }, "id=?", arrayOf(id.toString()))
     }
@@ -1355,6 +1524,44 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
     fun moveRecording(id: Long, start: Long, stop: Long) {
         w.update("recording", ContentValues().apply { put("start", start); put("stop", stop) }, "id=?", arrayOf(id.toString()))
     }
+
+    // ---- downloads (feature/Downloads)
+
+    class Download(val id: Long, val pl: Long, /** the key of its resume point ([Vod.key], [Episode.key]) */ val k: String, /** [Vod.MOVIE] or [Vod.EPISODE] */ val kind: Int,
+                   val title: String, /** the name and the key ([Vod.key]) of an episode's series */ val series: String?, val skey: String?, val season: Int, val episode: Int,
+                   val img: String?, val year: String?, val durationSec: Int, val url: String, val file: String?, val state: Int, val got: Long,
+                   /** bytes of the whole file, 0 while not known */ val total: Long, /** the file's version as its server names it */ val tag: String?, val why: String?, val at: Long) {
+        val files: List<String> get() = file?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+        companion object { const val WAITING = 0; const val RUNNING = 1; const val DONE = 2; const val FAILED = 3; const val PAUSED = 4 }
+    }
+
+    /** in the order they were asked for */
+    fun downloads(): List<Download> = r.rawQuery("SELECT id,pl,k,kind,title,series,skey,season,episode,img,year,dur,url,file,state,got,total,tag,why,at FROM download ORDER BY at, id", null).use { c ->
+        buildList { while (c.moveToNext()) add(Download(c.getLong(0), c.getLong(1), c.s(2), c.getInt(3), c.s(4), c.getString(5), c.getString(6), c.getInt(7), c.getInt(8), c.getString(9), c.getString(10),
+            c.getInt(11), c.s(12), c.getString(13), c.getInt(14), c.getLong(15), c.getLong(16), c.getString(17), c.getString(18), c.getLong(19))) }
+    }
+
+    /** its number and its state are given here */
+    fun addDownload(d: Download): Long = w.insert("download", null, ContentValues().apply {
+        put("pl", d.pl); put("k", d.k); put("kind", d.kind); put("title", d.title); put("series", d.series); put("skey", d.skey); put("season", d.season); put("episode", d.episode)
+        put("img", d.img); put("year", d.year); put("dur", d.durationSec); put("url", d.url); put("state", Download.WAITING); put("at", d.at)
+    })
+
+    /** [why]: what went wrong, forgotten in any other state */
+    fun updateDownload(id: Long, state: Int, got: Long = -1, why: String? = null) {
+        w.update("download", ContentValues().apply { put("state", state); put("why", why); if (got >= 0) put("got", got) }, "id=?", arrayOf(id.toString()))
+    }
+
+    /** the files being written, the size of the whole and its version, as the server just said them */
+    fun setDownloadFile(id: Long, files: List<String>) { w.update("download", ContentValues().apply { put("file", files.joinToString("\n")) }, "id=?", arrayOf(id.toString())) }
+    fun setDownloadSource(id: Long, total: Long, tag: String?) { w.update("download", ContentValues().apply { put("total", total); put("tag", tag) }, "id=?", arrayOf(id.toString())) }
+
+    private fun rekeyDownload(id: Long, k: String, url: String) { w.update("download", ContentValues().apply { put("k", k); put("url", url) }, "id=?", arrayOf(id.toString())) }
+
+    /** Playlist [pl] is gone, or another account now has its number: the files stay, and belong to no title of a list any more. */
+    fun orphanDownloads(pl: Long) { w.update("download", ContentValues().apply { put("pl", -1L) }, "pl=?", arrayOf(pl.toString())) }
+
+    fun deleteDownload(id: Long) { w.delete("download", "id=?", arrayOf(id.toString())) }
 
     // ---- series to record (feature/SeriesRules)
 
@@ -1425,6 +1632,52 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "teluma.db", null, Schema.VERSION
         } finally { w.endTransaction() }
         countsChanged()
     }
+
+    // ---- profiles (feature/Profiles)
+
+    /**
+     * What profile [from] has in its tables, and its settings [prefs] (file, key, value), is put aside; what [to] left
+     * takes its place, all at once. The settings of [to] wait in the table until they are written ([profileWaiting]).
+     */
+    fun swapProfile(from: Int, to: Int, prefs: List<Triple<String, String, String>>) {
+        w.beginTransaction()
+        try {
+            w.delete("parked", "prof=?", arrayOf(from.toString()))
+            fun park(tbl: String, pl: Long, k: String, row: String) = w.insertWithOnConflict("parked", null, ContentValues().apply {
+                put("prof", from); put("tbl", tbl); put("pl", pl); put("k", k); put("row", row) }, SQLiteDatabase.CONFLICT_REPLACE)
+            for (t in com.thoxy.teluma.feature.Profiles.TABLES) {
+                w.rawQuery("SELECT * FROM $t", null).use { c ->
+                    val pl = c.getColumnIndexOrThrow("pl"); val k = c.getColumnIndexOrThrow("k")
+                    while (c.moveToNext()) park(t, c.getLong(pl), c.s(k), org.json.JSONObject().apply {
+                        for (i in 0 until c.columnCount) when (c.getType(i)) { Cursor.FIELD_TYPE_INTEGER -> put(c.getColumnName(i), c.getLong(i)); Cursor.FIELD_TYPE_STRING -> put(c.getColumnName(i), c.getString(i)) }
+                    }.toString())
+                }
+                w.delete(t, null, null)
+                val cols = w.rawQuery("SELECT * FROM $t LIMIT 0", null).use { it.columnNames.toSet() }
+                w.rawQuery("SELECT row FROM parked WHERE prof=? AND tbl=?", arrayOf(to.toString(), t)).use { c ->
+                    while (c.moveToNext()) { val o = org.json.JSONObject(c.s(0)); w.insertWithOnConflict(t, null, ContentValues().apply { for (n in o.keys()) if (n in cols) when (val v = o.get(n)) { is Number -> put(n, v.toLong()); else -> put(n, v.toString()) } }, SQLiteDatabase.CONFLICT_REPLACE) }
+                }
+                w.delete("parked", "prof=? AND tbl=?", arrayOf(to.toString(), t))
+            }
+            for ((f, k, v) in prefs) park("file:$f", com.thoxy.teluma.feature.Profiles.playlistOf(k), k, v)
+            w.execSQL("DELETE FROM parked WHERE tbl='now'")
+            w.execSQL("INSERT INTO parked(prof,tbl,pl,k,row) VALUES(?,'now',0,'',NULL)", arrayOf<Any>(to))
+            w.setTransactionSuccessful()
+        } finally { w.endTransaction() }
+        countsChanged()
+    }
+
+    /** the profile whose settings still have to be written after [swapProfile], with them (file, key, value); null: none */
+    fun profileWaiting(): Pair<Int, List<Triple<String, String, String>>>? {
+        val id = r.rawQuery("SELECT prof FROM parked WHERE tbl='now'", null).use { if (it.moveToFirst()) it.getInt(0) else return null }
+        return id to r.rawQuery("SELECT tbl,k,row FROM parked WHERE prof=? AND tbl LIKE 'file:%'", arrayOf(id.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(Triple(c.s(0).removePrefix("file:"), c.s(1), c.s(2))) } }
+    }
+
+    fun profileDone(id: Int) { w.execSQL("DELETE FROM parked WHERE prof=?", arrayOf<Any>(id)) }
+    fun forgetProfile(id: Int) = profileDone(id)
+    /** a backup without profiles was restored */
+    fun forgetProfiles() { w.delete("parked", null, null) }
 
     fun deleteRecording(id: Long) { w.delete("recording", "id=?", arrayOf(id.toString())) }
 

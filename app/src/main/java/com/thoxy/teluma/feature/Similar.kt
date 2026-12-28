@@ -24,7 +24,8 @@ object Similar {
      * years before an older one. Neither [v] itself nor a title twice (another version of the same film).
      */
     fun pick(v: Vod, from: List<Vod>, n: Int = MAX): List<Vod> {
-        fun name(x: Vod) = (x.series ?: Vod.shortName(x.name, x.year)).trim().lowercase()
+        // a film under the name its versions share: "Heat 4K" and "Heat (1995) VF" are one
+        fun name(x: Vod) = if (x.kind == Vod.MOVIE) x.filmKey else (x.series ?: Vod.shortName(x.name, x.year)).trim().lowercase()
         fun year(x: Vod) = x.year?.take(4)?.toIntOrNull()
         val own = v.groups.toSet(); val mine = year(v)
         fun score(x: Vod): Float {

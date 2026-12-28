@@ -123,7 +123,24 @@
     "f_rec_desc": "Escolha um dos dispositivos de armazenamento detectados, selecione uma pasta ou digite o caminho manualmente",
     "f_rec_failed": "Falha ao alterar a pasta de gravações",
     "t_logos_folder_desc": "Digite o caminho de uma pasta com logos ou selecione-o",
-    "conn_limit": "Limite de conexões atingido (máximo da conta: %1$d)"
+    "conn_limit": "Limite de conexões atingido (máximo da conta: %1$d)",
+    "n_days": {
+      "one": "%1$d dia",
+      "many": "%1$d dias",
+      "other": "%1$d dias"
+    },
+    "t_auto": "Automático",
+    "t_never": "Nunca",
+    "n_hours": {
+      "one": "%1$d hora",
+      "many": "%1$d horas",
+      "other": "%1$d horas"
+    },
+    "n_channels": {
+      "one": "%1$d canal",
+      "many": "%1$d canais",
+      "other": "%1$d canais"
+    }
   },
   "guide": {
     "name": "Nome",
@@ -228,7 +245,13 @@
     "g_select_groups": "Selecionar grupos",
     "g_on": "Ligado",
     "g_apply": "Aplicar",
-    "g_prog_desc": "Descrição do programa"
+    "g_prog_desc": "Descrição do programa",
+    "g_add_multiview": "Adicionar ao multiview",
+    "g_ch_logo": "Logo do canal",
+    "g_logo_auto": "Como nas configurações",
+    "g_logo_bad": "Este arquivo não é uma imagem que possa ser exibida",
+    "g_logo_file": "Arquivo de imagem",
+    "g_logo_url": "Endereço da web"
   },
   "player": {
     "mpv_failed": "Falha ao iniciar o mpv: %1$s",
@@ -335,7 +358,27 @@
     "p_intro_shared": "Marcação compartilhada com o IntroDB, obrigado",
     "p_intro_share_failed": "Não foi possível compartilhar a marcação: %1$s",
     "p_bg_audio": "Só som / segundo plano",
-    "p_bg_channel": "Reprodução"
+    "p_bg_channel": "Reprodução",
+    "idle_sub": "Nenhum botão foi pressionado há muito tempo. A reprodução será interrompida em %1$d segundos.",
+    "mv_corner": "Tela cheia, as outras no canto",
+    "mv_last": "Últimas telas",
+    "mv_sound_follow": "O som segue a seleção",
+    "mv_sound_keep": "Manter o som nesta tela",
+    "p_cc_no_sdh": "Ocultar descrições de sons nas legendas",
+    "p_stats": "Estatísticas",
+    "p_sub_delay": "Atraso das legendas",
+    "p_sub_file": "Abrir um arquivo de legendas",
+    "p_vol_channel": "Volume deste canal",
+    "sl_at_end": "No final",
+    "sl_when_over": "Quando o programa ou vídeo atual terminar",
+    "p_err_certificate": "o certificado do servidor foi recusado (veja Configurações > Reprodutor, ou a data deste dispositivo)",
+    "p_chapters": "Capítulos",
+    "p_chapter_n": "Capítulo %d",
+    "p_sub_sync": "Sincronizar com o som",
+    "p_sub_sync_stop": "Parar a sincronização (%d s ouvidos)",
+    "p_sub_sync_start": "Ouvindo o filme: deixe-o reproduzir por um a três minutos, em um momento com diálogos",
+    "p_sub_sync_done": "Legendas sincronizadas com o som: %s",
+    "p_sub_sync_unsure": "Resultado pouco seguro: as legendas não foram alteradas. Tente em um momento com mais diálogos, ou com um arquivo feito para esta versão do filme"
   },
   "vod": {
     "all": "Todos",
@@ -383,7 +426,26 @@
     "v_season_unseen": "Marcar temporada como não assistida",
     "v_next_up": "A seguir",
     "v_recently_added": "Adicionados recentemente",
-    "v_similar": "Títulos semelhantes"
+    "v_similar": "Títulos semelhantes",
+    "v_before_seen": "Marcar como assistido até aqui",
+    "v_series_seen": "Marcar série como assistida",
+    "v_series_unseen": "Marcar série como não assistida",
+    "v_shuffle": "Ordem aleatória",
+    "v_sort_added": "Últimos adicionados",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filtrar",
+    "v_filter_genre": "Gênero",
+    "v_filter_year": "Ano",
+    "v_filter_rating": "Avaliação",
+    "v_filter_before": "Antes de %s",
+    "v_filter_clear": "Limpar filtros",
+    "v_filter_none": "Estes títulos não têm gênero, ano nem avaliação",
+    "v_filter_empty": "Nenhum título corresponde ao filtro: %s",
+    "v_versions": "Versões",
+    "v_version_is": "Versão: %s",
+    "v_version_plain": "Padrão",
+    "v_cast": "Elenco",
+    "v_person_none": "Nenhum dos títulos desta pessoa está nas suas playlists"
   },
   "search": {
     "search_hint": "Canais, programas, filmes, séries…",
@@ -403,7 +465,9 @@
     "v_search_show_history": "Mostrar histórico de pesquisa",
     "v_search_fav_first": "Mostrar canais favoritos primeiro",
     "v_search_past": "Mostrar programas anteriores sem replay",
-    "v_search_stay": "Permanecer na tela de pesquisa ao mudar de canal"
+    "v_search_stay": "Permanecer na tela de pesquisa ao mudar de canal",
+    "sr_now": "No ar agora",
+    "sr_next": "A seguir"
   },
   "lists": {
     "mylist": "Minha lista",
@@ -431,7 +495,43 @@
     "v_delete_reminder_q": "Excluir lembrete?",
     "v_delete_program_q": "Excluir programa?",
     "v_delete_all_programs_q": "Excluir todos os programas?",
-    "v_remove_history": "Remover do histórico"
+    "v_remove_history": "Remover do histórico",
+    "srv_backup": "Servidores reserva",
+    "srv_hint": "Outros endereços do mesmo servidor, separados por espaços",
+    "srv_in_use": "Em uso: %1$s",
+    "srv_switched": "O servidor não responde: reproduzindo de um servidor reserva",
+    "pf_title": "Perfis",
+    "pf_first": "Principal",
+    "pf_who": "Quem está assistindo?",
+    "pf_use": "Usar este perfil",
+    "pf_now": "Perfil: %1$s",
+    "pf_in_use": "Em uso",
+    "pf_add": "Adicionar um perfil",
+    "pf_ask": "Perguntar quem está assistindo ao iniciar",
+    "pf_pin": "Proteger com o PIN",
+    "pf_pin_sub": "O PIN do controle parental é pedido para entrar neste perfil",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "Excluir %1$s?",
+    "pf_delete_msg": "O histórico, os pontos de retomada, os favoritos e a lista deste perfil serão excluídos.",
+    "pf_note": "Cada perfil tem seu próprio histórico, pontos de retomada, favoritos e Minha lista. Playlists, gravações e configurações são compartilhadas.",
+    "st_search": "Buscar nas configurações",
+    "st_search_hint": "Uma palavra da configuração",
+    "st_search_none": "Nenhuma configuração encontrada",
+    "cc_title": "Verificar canais",
+    "cc_msg": "%1$s: serão abertos por um instante, um após o outro, para encontrar os que não respondem mais. Enquanto isso, a reprodução para.",
+    "cc_start": "Verificar",
+    "cc_stop": "Parar",
+    "cc_dead": "Sem resposta: %1$d",
+    "cc_gave_up": "Interrompido: o servidor não responde, ou a conta não tem nenhuma conexão livre",
+    "cc_hide": "Ocultar os que não respondem (%1$d)",
+    "gb_title": "Voltar para…",
+    "t_new_notify": "Avisar sobre novos episódios",
+    "t_new_notify_sub": "Das séries que você assiste",
+    "sp_record": "Gravar os jogos deles",
+    "sp_record_sub": "Jogos dos times seguidos encontrados no guia",
+    "sl_soon": "Temporizador: falta um minuto",
+    "sl_soon_sub": "A reprodução está prestes a parar.",
+    "sl_more": "Mais %1$d minutos"
   },
   "recordings": {
     "remind": "Lembrar-me",
@@ -472,7 +572,46 @@
     "rec_warning_ok": "Gravar",
     "rec_until_end": "A gravação continuará até o final do programa",
     "rec_one_hour": "A gravação continuará por 1 hora",
-    "conn_rec_warn": "A gravação usa a última conexão livre da sua conta: o que está sendo reproduzido pode parar"
+    "conn_rec_warn": "A gravação usa a última conexão livre da sua conta: o que está sendo reproduzido pode parar",
+    "rec_archive_started": "Gravando do replay",
+    "rec_by_channel": "Por canal",
+    "rec_by_day": "Por dia",
+    "rec_by_title": "Por título",
+    "rec_delete_failed": "Excluir gravações com falha",
+    "rec_delete_many_q": "Gravações a excluir: %1$d. Continuar?",
+    "rec_delete_seen": "Excluir gravações assistidas",
+    "rec_delete_title": "Excluir todas deste título (%1$d)",
+    "rec_keep": "Excluir gravações após",
+    "rec_sort": "Agrupar gravações",
+    "rec_why_closed": "o dispositivo estava desligado ou o app fechado",
+    "rec_why_missed": "faltam %1$d min",
+    "rec_why_playlist": "a playlist dela foi excluída",
+    "dl_download": "Baixar",
+    "dl_season": "Baixar a temporada",
+    "dl_list": "Downloads",
+    "dl_none": "Nenhum download",
+    "dl_here": "Disponível off-line",
+    "dl_running": "Baixando",
+    "dl_waiting": "Aguardando",
+    "dl_paused": "Pausado",
+    "dl_pause": "Pausar",
+    "dl_resume": "Retomar o download",
+    "dl_delete": "Excluir o download",
+    "dl_delete_q": "Excluir este download?",
+    "dl_added": "Downloads adicionados: %1$d",
+    "dl_done": "%1$s: download concluído",
+    "dl_idle": "Baixar só quando nada estiver em reprodução",
+    "dl_wait_place": "aguardando uma conexão livre da conta",
+    "dl_wait_play": "aguardando até que nada esteja em reprodução",
+    "dl_wait_storage": "o armazenamento não responde",
+    "dl_wait_server": "interrompido, tentando novamente",
+    "dl_no_file": "O provedor não oferece este título como arquivo: ele não pode ser baixado",
+    "dl_no_space": "Espaço de armazenamento insuficiente para este download",
+    "gd_note": "Crie um projeto em console.cloud.google.com para obter estes dois valores (cliente “TVs e dispositivos de entrada limitada”). O Teluma só vê os arquivos que ele mesmo criou, na pasta Teluma. Uma gravação fica neste dispositivo até ser enviada.",
+    "gd_full": "Espaço de armazenamento insuficiente no Google Drive",
+    "gd_signed_out": "Google Drive: conecte a conta novamente",
+    "gd_sending": "Enviando para o Google Drive",
+    "gd_pending": "Falta enviar"
   },
   "settings.general": {
     "autoplay": "Iniciar o último canal ao abrir o app",
@@ -533,7 +672,26 @@
     "net_trust": "Confiar",
     "t_pip_leave": "Picture-in-picture ao sair do app",
     "t_bg_audio": "Continuar tocando o som em segundo plano",
-    "t_bg_audio_sub": "Com o app oculto ou a tela desligada"
+    "t_bg_audio_sub": "Com o app oculto ou a tela desligada",
+    "bk_auto": "Backup automático",
+    "bk_auto_failed": "O último falhou: %1$s",
+    "bk_every": "Fazer backup a cada",
+    "bk_folder": "Pasta de backup",
+    "bk_keep": "Backups mantidos",
+    "bk_never": "Nenhum backup ainda",
+    "bk_now": "Fazer backup agora",
+    "bk_note": "O arquivo não é criptografado: contém os dados de acesso das suas listas e suas chaves de API. Escolha uma pasta que só você possa abrir.",
+    "inc_always": "Até eu desativar",
+    "inc_note": "O que você assiste não deixa rastros: sem histórico, sem canal recente, sem ponto de retomada.",
+    "inc_off": "Modo anônimo desativado",
+    "inc_on": "Modo anônimo ativado",
+    "inc_vod_only": "Apenas filmes e séries",
+    "sm_channel": "Um canal escolhido",
+    "sm_film": "Em vez disso, retomar um filme ou episódio não terminado",
+    "sm_last": "Último canal",
+    "sm_note": "Também se aplica quando você volta depois de mais de 5 minutos.",
+    "sm_title": "Ao iniciar o app",
+    "t_incognito": "Modo anônimo"
   },
   "settings.playlists": {
     "catchup": "Replay",
@@ -677,13 +835,16 @@
     "channel_sort": [
       "Ordem da playlist",
       "Por nome",
-      "Por número"
+      "Por número",
+      "Mais assistidos primeiro"
     ],
     "clock_positions": [
       "Canto superior direito",
       "Canto superior esquerdo",
       "Canto inferior direito",
-      "Canto inferior esquerdo"
+      "Canto inferior esquerdo",
+      "Superior central",
+      "Inferior central"
     ],
     "clock_alpha": [
       "Baixo",
@@ -694,7 +855,14 @@
     "t_logos_cache_cleared": "O cache de logos foi limpo",
     "t_clean_names": "Limpar os nomes dos canais",
     "t_clean_names_sub": "Sem prefixos de país nem marcações de qualidade: “FR| TF1 FHD” aparece como “TF1”",
-    "t_screen_margins": "Margens da tela, %"
+    "t_screen_margins": "Margens da tela, %",
+    "t_clean_groups": "Limpar nomes dos grupos",
+    "t_clean_groups_sub": "Remove prefixos como “FR|” ou “[UK]”",
+    "t_hide_titles": "Ocultar linhas de título",
+    "t_hide_titles_sub": "Linhas como “#### SPORT ####” entre os canais",
+    "t_guide_span": "Tempo visível no guia",
+    "t_ip_bitrate": "Mostrar taxa de bits",
+    "t_ip_new_prog": "Mostrar quando um novo programa começar"
   },
   "settings.player": {
     "buffer": "Buffer máximo",
@@ -755,7 +923,16 @@
     "t_tshift": "Voltar na TV ao vivo",
     "t_tshift_sub": "O canal em reprodução é guardado neste dispositivo, até este tamanho, para você pausar e voltar. Apagado ao trocar de canal. Vale a partir do próximo canal.",
     "zap_quick": "Troca de canal rápida",
-    "zap_quick_sub": "Os canais começam com meio segundo carregado. Se um provedor travar em seguida, volta ao pré-carregamento completo."
+    "zap_quick_sub": "Os canais começam com meio segundo carregado. Se um provedor travar em seguida, volta ao pré-carregamento completo.",
+    "t_audio_lang": "Idioma de áudio preferido",
+    "t_text_lang": "Idioma de legendas preferido",
+    "t_foreign_subs": "Legendas quando o áudio está em outro idioma",
+    "t_idle_stop": "Parar se nenhum botão for pressionado por",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Interface mais escura sobre vídeo HDR",
+    "t_tshift_dir": "Armazenamento para voltar",
+    "t_any_cert": "Aceitar certificados inválidos",
+    "t_any_cert_sub": "Só mpv, para provedores com um certificado com defeito. Nesse caso, nada prova que a transmissão vem deles."
   },
   "settings.remote": {
     "t_move_options": "Opções de busca",
@@ -863,7 +1040,18 @@
     "km_a_display": "Modo de exibição",
     "km_a_sleep": "Temporizador de suspensão",
     "km_restore_q": "Restaurar para os padrões?",
-    "km_restore_msg": "Você perderá as personalizações do controle remoto"
+    "km_restore_msg": "Você perderá as personalizações do controle remoto",
+    "km_a_next_day": "Próximo dia",
+    "km_a_next_group": "Próximo grupo",
+    "km_a_prev_day": "Dia anterior",
+    "km_a_prev_group": "Grupo anterior",
+    "km_a_shift_back": "Voltar 30 segundos",
+    "km_a_shift_fwd": "Avançar 30 segundos",
+    "km_add": "Adicionar um botão",
+    "km_add_known": "Este botão já está na lista",
+    "km_add_sub": "Botões numéricos também",
+    "km_press": "Pressione o botão no controle remoto. Voltar cancela.",
+    "km_remove": "Remover este botão"
   },
   "settings.parental": {
     "pin_enter": "Digite o PIN",
@@ -888,7 +1076,10 @@
     "pin_blocked": "Você digitou o PIN incorreto 5 vezes. Tente novamente em %d seg.",
     "t_pin_picker": "Seletor",
     "p_channel_options": "Opções de canais",
-    "p_group_options": "Opções de grupos"
+    "p_group_options": "Opções de grupos",
+    "t_hide_adult": "Ocultar grupos adultos",
+    "t_hide_adult_sub": "Canais, filmes e séries, reconhecidos pelo nome do grupo",
+    "t_pin_start": "Início do app"
   },
   "settings.advanced": {
     "t_recording": "Gravação",
@@ -907,7 +1098,19 @@
     "t_api_keys_note": "Opcional e desativado enquanto vazio. Com sua própria chave do TMDB, OMDb ou OpenSubtitles, os títulos que você abrir são pesquisados lá para completar detalhes e encontrar legendas.",
     "t_auto_skip": "Pular automaticamente aberturas, recapitulações e prévias",
     "t_auto_skip_credits": "Pular automaticamente os créditos finais",
-    "t_online_segments": "Buscar trechos para pular on-line (IntroDB)"
+    "t_online_segments": "Buscar trechos para pular on-line (IntroDB)",
+    "t_vod_hide_img": "Ocultar imagens de episódios não assistidos",
+    "tr_code": "Abra %1$s e digite este código",
+    "tr_connect": "Conectar",
+    "tr_note": "Crie um aplicativo em trakt. tv para obter estes dois valores. Depois, o Teluma envia para a sua conta o que você assiste, o que marca como assistido e a Minha lista. Uma importação traz o que suas playlists contêm e nunca remove nada aqui.",
+    "tr_off": "Desconectar",
+    "tr_on": "Conectado",
+    "t_trailer_app": "Abrir trailers com",
+    "t_vod_group": "Agrupar as versões de um filme",
+    "tr_import": "Importar do Trakt",
+    "tr_importing": "Importando…",
+    "tr_imported": "%1$d vistos, %2$d começados, %3$d na Minha lista",
+    "tr_daily": "Importar todos os dias"
   },
   "settings.about": {
     "t_version": "Versão",
@@ -967,7 +1170,9 @@
     "r_dismiss": "Dispensar",
     "dont_show_again": "Não mostrar novamente",
     "exact_alarms_q": "Para que o aplicativo funcione corretamente, permita que o Teluma defina alarmes e lembretes",
-    "overlay_q": "Para que o aplicativo funcione corretamente, permita que o Teluma seja sobreposto a outros apps"
+    "overlay_q": "Para que o aplicativo funcione corretamente, permita que o Teluma seja sobreposto a outros apps",
+    "fp_img_desc": "Escolha a imagem a ser exibida como logo do canal.",
+    "fp_sub_desc": "Escolha o arquivo de legendas a ser exibido com este vídeo."
   },
   "sport": {
     "sport": "Esportes",
@@ -1169,7 +1374,11 @@
     "jf_no_library": "Nenhuma biblioteca de filmes ou séries",
     "jf_phone_quick": "Entrar com a Conexão rápida na TV",
     "jf_phone_quick_code": "Código de Conexão rápida: %1$s. Digite-o no Jellyfin (seu perfil > Conexão rápida) e conclua na TV.",
-    "jf_phone_need_server": "Digite primeiro o endereço do servidor"
+    "jf_phone_need_server": "Digite primeiro o endereço do servidor",
+    "jf_sets": "Coleções como categorias",
+    "jf_sets_sub": "além das bibliotecas",
+    "jf_live": "TV ao vivo",
+    "jf_live_sub": "os canais e o guia do servidor, se houver"
   },
   "phone_setup": {
     "t_counts": "Canais: %1$d, filmes: %2$d, séries: %3$d",

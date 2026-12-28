@@ -121,6 +121,32 @@
     <string name="f_rec_failed">فشل في تغيير مجلد التسجيلات</string>
     <string name="t_logos_folder_desc">أدخل عنوان المجلد الذي يحتوي الشعارات أو قم باختياره</string>
     <string name="conn_limit">تم بلوغ حد الاتصالات (الحد الأقصى للحساب: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <string name="t_auto">تلقائي</string>
+    <string name="t_never">أبدًا</string>
+    <plurals name="n_hours">
+        <item quantity="zero">%1$d ساعة</item>
+        <item quantity="one">%1$d ساعة</item>
+        <item quantity="two">%1$d ساعتان</item>
+        <item quantity="few">%1$d ساعات</item>
+        <item quantity="many">%1$d ساعة</item>
+        <item quantity="other">%1$d ساعة</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="zero">%1$d قناة</item>
+        <item quantity="one">%1$d قناة</item>
+        <item quantity="two">%1$d قناتان</item>
+        <item quantity="few">%1$d قنوات</item>
+        <item quantity="many">%1$d قناة</item>
+        <item quantity="other">%1$d قناة</item>
+    </plurals>
     <!-- guide -->
     <string name="name">الاسم</string>
     <string name="g_search">بحث</string>
@@ -225,6 +251,12 @@
     <string name="g_on">تشغيل</string>
     <string name="g_apply">تطبيق</string>
     <string name="g_prog_desc">وصف البرنامج</string>
+    <string name="g_add_multiview">إضافة إلى العرض المتعدد</string>
+    <string name="g_ch_logo">شعار القناة</string>
+    <string name="g_logo_auto">كما في الإعدادات</string>
+    <string name="g_logo_bad">هذا الملف ليس صورة يمكن عرضها</string>
+    <string name="g_logo_file">ملف صورة</string>
+    <string name="g_logo_url">عنوان ويب</string>
     <!-- player -->
     <string name="mpv_failed">فشل تشغيل mpv: %1$s</string>
     <string name="ctl_pause">إيقاف مؤقت</string>
@@ -331,6 +363,26 @@
     <string name="p_intro_share_failed">تعذرت مشاركة العلامة: %1$s</string>
     <string name="p_bg_audio">الصوت فقط / الخلفية</string>
     <string name="p_bg_channel">التشغيل</string>
+    <string name="idle_sub">لم يتم الضغط على أي زر منذ وقت طويل. سيتوقف التشغيل خلال %1$d ث.</string>
+    <string name="mv_corner">شاشة كاملة، والبقية في الزاوية</string>
+    <string name="mv_last">آخر الشاشات</string>
+    <string name="mv_sound_follow">الصوت يتبع التحديد</string>
+    <string name="mv_sound_keep">إبقاء الصوت على هذه الشاشة</string>
+    <string name="p_cc_no_sdh">إخفاء وصف الأصوات في الترجمة</string>
+    <string name="p_stats">الإحصائيات</string>
+    <string name="p_sub_delay">تأخير الترجمة</string>
+    <string name="p_sub_file">فتح ملف ترجمة</string>
+    <string name="p_vol_channel">مستوى صوت هذه القناة</string>
+    <string name="sl_at_end">عند النهاية</string>
+    <string name="sl_when_over">عند انتهاء البرنامج أو الفيديو الحالي</string>
+    <string name="p_err_certificate">تم رفض شهادة الخادم (راجع الإعدادات &gt; مشغل، أو تاريخ هذا الجهاز)</string>
+    <string name="p_chapters">الفصول</string>
+    <string name="p_chapter_n">الفصل %d</string>
+    <string name="p_sub_sync">مزامنة مع الصوت</string>
+    <string name="p_sub_sync_stop">إيقاف المزامنة (تم الاستماع إلى %d ث)</string>
+    <string name="p_sub_sync_start">جارٍ الاستماع إلى الفيلم: اتركه يعمل من دقيقة إلى ثلاث دقائق في مشهد فيه حوار</string>
+    <string name="p_sub_sync_done">تمت مزامنة الترجمة مع الصوت: %s</string>
+    <string name="p_sub_sync_unsure">النتيجة غير مؤكدة: تُركت الترجمة كما هي. جرّب مشهدًا فيه حوار أكثر، أو ملفًا مُعدًّا لهذا الإصدار من الفيلم</string>
     <!-- vod -->
     <string name="all">الكل</string>
     <string name="cast">طاقم التمثيل: %1$s</string>
@@ -381,6 +433,25 @@
     <string name="v_next_up">التالي</string>
     <string name="v_recently_added">أُضيف مؤخرًا</string>
     <string name="v_similar">عناوين مشابهة</string>
+    <string name="v_before_seen">وضع علامة مُشاهَد حتى هنا</string>
+    <string name="v_series_seen">وضع علامة على المسلسل كمُشاهَد</string>
+    <string name="v_series_unseen">وضع علامة على المسلسل كغير مُشاهَد</string>
+    <string name="v_shuffle">تشغيل عشوائي</string>
+    <string name="v_sort_added">المضافة حديثًا</string>
+    <string name="v_trailer_word">إعلان الفيلم</string>
+    <string name="v_filter">تصفية</string>
+    <string name="v_filter_genre">النوع</string>
+    <string name="v_filter_year">السنة</string>
+    <string name="v_filter_rating">التقييم</string>
+    <string name="v_filter_before">قبل %s</string>
+    <string name="v_filter_clear">مسح عوامل التصفية</string>
+    <string name="v_filter_none">لا تتضمن هذه العناوين نوعًا أو سنة أو تقييمًا</string>
+    <string name="v_filter_empty">لا يوجد عنوان يطابق التصفية: %s</string>
+    <string name="v_versions">الإصدارات</string>
+    <string name="v_version_is">الإصدار: %s</string>
+    <string name="v_version_plain">عادي</string>
+    <string name="v_cast">طاقم التمثيل</string>
+    <string name="v_person_none">لا يوجد أي من أعماله في قوائم التشغيل الخاصة بك</string>
     <!-- search -->
     <string name="search_hint">قنوات، برامج، أفلام، مسلسلات…</string>
     <string name="v_search">بحث</string>
@@ -400,6 +471,8 @@
     <string name="v_search_fav_first">اعرض القنوات المفضلة أولاً</string>
     <string name="v_search_past">عرض البرامج السابقة من غير البرامج المسجلة</string>
     <string name="v_search_stay">ابق على شاشة البحث عند تبديل القنوات</string>
+    <string name="sr_now">يُعرض الآن</string>
+    <string name="sr_next">القادمة</string>
     <!-- lists -->
     <string name="mylist">قائمتي</string>
     <string name="mylist_added">تم الإضافة إلى القائمة</string>
@@ -427,6 +500,42 @@
     <string name="v_delete_program_q">حذف برنامج</string>
     <string name="v_delete_all_programs_q">حذف جميع البرامج</string>
     <string name="v_remove_history">حذف من السجل</string>
+    <string name="srv_backup">الخوادم الاحتياطية</string>
+    <string name="srv_hint">عناوين أخرى للخادم نفسه، تفصل بينها مسافات</string>
+    <string name="srv_in_use">قيد الاستخدام: %1$s</string>
+    <string name="srv_switched">الخادم لا يستجيب: يتم التشغيل من خادم احتياطي</string>
+    <string name="pf_title">الملفات الشخصية</string>
+    <string name="pf_first">الرئيسي</string>
+    <string name="pf_who">من يشاهد؟</string>
+    <string name="pf_use">استخدام هذا الملف الشخصي</string>
+    <string name="pf_now">الملف الشخصي: %1$s</string>
+    <string name="pf_in_use">قيد الاستخدام</string>
+    <string name="pf_add">إضافة ملف شخصي</string>
+    <string name="pf_ask">السؤال عمّن يشاهد عند بدء التشغيل</string>
+    <string name="pf_pin">الحماية برقم التعريف الشخصي</string>
+    <string name="pf_pin_sub">يُطلب رقم الرقابة الأبوية للدخول إلى هذا الملف الشخصي</string>
+    <string name="pf_pin_on">رقم التعريف الشخصي</string>
+    <string name="pf_delete_q">حذف %1$s؟</string>
+    <string name="pf_delete_msg">سيتم حذف سجله ونقاط الاستئناف والمفضلة وقائمته.</string>
+    <string name="pf_note">لكل ملف شخصي سجله ونقاط الاستئناف والمفضلة وقائمتي الخاصة به. أما قوائم التشغيل والتسجيلات والإعدادات فمشتركة.</string>
+    <string name="st_search">البحث في الإعدادات</string>
+    <string name="st_search_hint">كلمة من اسم الإعداد</string>
+    <string name="st_search_none">لم يتم العثور على أي إعداد</string>
+    <string name="cc_title">فحص القنوات</string>
+    <string name="cc_msg">%1$s: ستُفتح الواحدة تلو الأخرى للحظة للعثور على ما لم يعد يستجيب منها. يتوقف التشغيل أثناء ذلك.</string>
+    <string name="cc_start">فحص</string>
+    <string name="cc_stop">إيقاف</string>
+    <string name="cc_dead">لا تستجيب: %1$d</string>
+    <string name="cc_gave_up">توقف الفحص: الخادم لا يستجيب، أو لا يوجد اتصال متاح في الحساب</string>
+    <string name="cc_hide">إخفاء القنوات التي لا تستجيب (%1$d)</string>
+    <string name="gb_title">العودة إلى…</string>
+    <string name="t_new_notify">التنبيه بالحلقات الجديدة</string>
+    <string name="t_new_notify_sub">للمسلسلات التي تشاهدها</string>
+    <string name="sp_record">تسجيل مبارياتها</string>
+    <string name="sp_record_sub">مباريات الفرق المتابَعة الموجودة في دليل البرامج</string>
+    <string name="sl_soon">سيبدأ وضع النوم خلال دقيقة</string>
+    <string name="sl_soon_sub">سيتوقف التشغيل قريبًا.</string>
+    <string name="sl_more">%1$d دقيقة إضافية</string>
     <!-- recordings -->
     <string name="remind">ذكّرني</string>
     <string name="recordings">التسجيلات</string>
@@ -467,6 +576,45 @@
     <string name="rec_until_end">سيستمر التسجيل حتى نهاية البرنامج</string>
     <string name="rec_one_hour">سيستمر التسجيل لمدة ساعة</string>
     <string name="conn_rec_warn">يستخدم التسجيل آخر اتصال متاح في حسابك: قد يتوقف ما يُعرض الآن</string>
+    <string name="rec_archive_started">جارٍ التسجيل من البرامج المسجلة</string>
+    <string name="rec_by_channel">حسب القناة</string>
+    <string name="rec_by_day">حسب اليوم</string>
+    <string name="rec_by_title">حسب العنوان</string>
+    <string name="rec_delete_failed">حذف التسجيلات الفاشلة</string>
+    <string name="rec_delete_many_q">التسجيلات التي ستُحذف: %1$d. هل تريد المتابعة؟</string>
+    <string name="rec_delete_seen">حذف التسجيلات المُشاهَدة</string>
+    <string name="rec_delete_title">حذف كل تسجيلات هذا العنوان (%1$d)</string>
+    <string name="rec_keep">حذف التسجيلات بعد</string>
+    <string name="rec_sort">تجميع التسجيلات</string>
+    <string name="rec_why_closed">كان الجهاز مطفأً أو التطبيق مغلقًا</string>
+    <string name="rec_why_missed">ينقص %1$d دقيقة</string>
+    <string name="rec_why_playlist">تم حذف قائمة التشغيل الخاصة به</string>
+    <string name="dl_download">تنزيل</string>
+    <string name="dl_season">تنزيل الموسم</string>
+    <string name="dl_list">التنزيلات</string>
+    <string name="dl_none">لا توجد تنزيلات</string>
+    <string name="dl_here">متاح دون اتصال</string>
+    <string name="dl_running">جارٍ التنزيل</string>
+    <string name="dl_waiting">في الانتظار</string>
+    <string name="dl_paused">متوقف مؤقتًا</string>
+    <string name="dl_pause">إيقاف مؤقت</string>
+    <string name="dl_resume">استئناف التنزيل</string>
+    <string name="dl_delete">حذف التنزيل</string>
+    <string name="dl_delete_q">حذف هذا التنزيل؟</string>
+    <string name="dl_added">التنزيلات المضافة: %1$d</string>
+    <string name="dl_done">%1$s: اكتمل التنزيل</string>
+    <string name="dl_idle">التنزيل فقط عند عدم تشغيل أي شيء</string>
+    <string name="dl_wait_place">في انتظار اتصال متاح في الحساب</string>
+    <string name="dl_wait_play">في انتظار توقف التشغيل</string>
+    <string name="dl_wait_storage">وحدة التخزين لا تستجيب</string>
+    <string name="dl_wait_server">انقطع الاتصال، جارٍ إعادة المحاولة</string>
+    <string name="dl_no_file">المزوّد لا يوفّر هذا العنوان كملف: لا يمكن تنزيله</string>
+    <string name="dl_no_space">مساحة التخزين غير كافية لهذا التنزيل</string>
+    <string name="gd_note">أنشئ مشروعًا على console.cloud.google.com للحصول على هاتين القيمتين (عميل من نوع «TVs and Limited Input devices»). لا يرى Teluma إلا الملفات التي أنشأها بنفسه، في مجلد Teluma. يبقى التسجيل على هذا الجهاز حتى يتم إرساله.</string>
+    <string name="gd_full">مساحة التخزين غير كافية على Google Drive</string>
+    <string name="gd_signed_out">Google Drive: أعد ربط الحساب</string>
+    <string name="gd_sending">جارٍ الإرسال إلى Google Drive</string>
+    <string name="gd_pending">بانتظار الإرسال</string>
     <!-- settings.general -->
     <string name="autoplay">تشغيل آخر قناة عند بدء التطبيق</string>
     <string name="st_general">إعدادات عامة</string>
@@ -527,6 +675,25 @@
     <string name="t_pip_leave">صورة داخل صورة عند مغادرة التطبيق</string>
     <string name="t_bg_audio">مواصلة تشغيل الصوت في الخلفية</string>
     <string name="t_bg_audio_sub">مع إخفاء التطبيق أو إطفاء الشاشة</string>
+    <string name="bk_auto">النسخ الاحتياطي التلقائي</string>
+    <string name="bk_auto_failed">فشلت النسخة الأخيرة: %1$s</string>
+    <string name="bk_every">النسخ الاحتياطي كل</string>
+    <string name="bk_folder">مجلد النسخ الاحتياطية</string>
+    <string name="bk_keep">عدد النسخ المحتفظ بها</string>
+    <string name="bk_never">لا توجد نسخة احتياطية بعد</string>
+    <string name="bk_now">إنشاء نسخة احتياطية الآن</string>
+    <string name="bk_note">الملف غير مشفّر: يحتوي على بيانات الدخول إلى قوائم التشغيل ومفاتيح API الخاصة بك. اختر مجلدًا لا يمكن لغيرك فتحه.</string>
+    <string name="inc_always">حتى أوقفه بنفسي</string>
+    <string name="inc_note">ما تشاهده لا يترك أثرًا: لا سجل، ولا قنوات حديثة، ولا موضع استئناف.</string>
+    <string name="inc_off">وضع التخفي متوقف</string>
+    <string name="inc_on">وضع التخفي مفعّل</string>
+    <string name="inc_vod_only">الأفلام والمسلسلات فقط</string>
+    <string name="sm_channel">قناة محددة</string>
+    <string name="sm_film">استئناف فيلم أو حلقة غير مكتملة بدلًا من ذلك</string>
+    <string name="sm_last">آخر قناة</string>
+    <string name="sm_note">ينطبق أيضًا عند العودة بعد أكثر من 5 دقائق.</string>
+    <string name="sm_title">عند بدء التطبيق</string>
+    <string name="t_incognito">وضع التخفي</string>
     <!-- settings.playlists -->
     <string name="catchup">البرامج المسجلة</string>
     <string name="t_stalker_settings">معلمات منفذ Stalker</string>
@@ -671,12 +838,15 @@
         <item>ترتيب قائمة التشغيل</item>
         <item>حسب الاسم</item>
         <item>حسب الرقم</item>
+        <item>الأكثر مشاهدة أولًا</item>
     </string-array>
     <string-array name="clock_positions">
         <item>أعلى اليمين</item>
         <item>أعلى اليسار</item>
         <item>أسفل اليمين</item>
         <item>أسفل اليسار</item>
+        <item>أعلى الوسط</item>
+        <item>أسفل الوسط</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>منخفض</item>
@@ -688,6 +858,13 @@
     <string name="t_clean_names">تنظيف أسماء القنوات</string>
     <string name="t_clean_names_sub">بدون بادئات البلد وعلامات الجودة: يظهر “FR| TF1 FHD” باسم “TF1”</string>
     <string name="t_screen_margins">هوامش الشاشة، %</string>
+    <string name="t_clean_groups">تنظيف أسماء المجموعات</string>
+    <string name="t_clean_groups_sub">يزيل البادئات مثل \"FR|\" أو \"[UK]\"</string>
+    <string name="t_hide_titles">إخفاء سطور العناوين</string>
+    <string name="t_hide_titles_sub">السطور مثل \"#### SPORT ####\" بين القنوات</string>
+    <string name="t_guide_span">المدة المعروضة في الدليل</string>
+    <string name="t_ip_bitrate">إظهار معدل البت</string>
+    <string name="t_ip_new_prog">الإظهار عند بدء برنامج جديد</string>
     <!-- settings.player -->
     <string name="buffer">الحد الأقصى للتخزين المؤقت</string>
     <string name="exo_fallback">التبديل إلى mpv عندما يتعذر على ExoPlayer فك الترميز</string>
@@ -748,6 +925,15 @@
     <string name="t_tshift_sub">تُحفظ القناة المعروضة على هذا الجهاز حتى هذا الحجم لتتمكن من إيقافها مؤقتًا والرجوع فيها. تُمحى عند تغيير القناة. يسري ذلك بدءًا من القناة التالية.</string>
     <string name="zap_quick">تبديل سريع للقنوات</string>
     <string name="zap_quick_sub">تبدأ القنوات بعد تحميل نصف ثانية. وإذا توقف مزود بعد ذلك يعود له التحميل المسبق الكامل.</string>
+    <string name="t_audio_lang">لغة الصوت المفضلة</string>
+    <string name="t_text_lang">لغة الترجمة المفضلة</string>
+    <string name="t_foreign_subs">الترجمة عندما يكون الصوت بلغة أخرى</string>
+    <string name="t_idle_stop">الإيقاف عند عدم الضغط على أي زر لمدة</string>
+    <string name="t_n_hours">%1$d س</string>
+    <string name="t_hdr_dim">واجهة أغمق فوق فيديو HDR</string>
+    <string name="t_tshift_dir">تخزين إرجاع البث</string>
+    <string name="t_any_cert">قبول الشهادات غير الصالحة</string>
+    <string name="t_any_cert_sub">مع mpv فقط، للمزوّدين الذين لديهم شهادة معطوبة. عندها لا شيء يثبت أن البث يأتي منهم فعلًا.</string>
     <!-- settings.remote -->
     <string name="t_move_options">خيارات البحث</string>
     <string name="t_rc_rwff">استخدم أزرار الترجيع / التقديم / الإيقاف المؤقت للبحث / التوقف أثناء مشاهدة البرامج المسجلة</string>
@@ -855,6 +1041,17 @@
     <string name="km_a_sleep">مؤقت النوم</string>
     <string name="km_restore_q">استعادة الإعدادات الافتراضية؟</string>
     <string name="km_restore_msg">ستفقد تخصيصات جهاز التحكم عن بعد</string>
+    <string name="km_a_next_day">اليوم التالي</string>
+    <string name="km_a_next_group">المجموعة التالية</string>
+    <string name="km_a_prev_day">اليوم السابق</string>
+    <string name="km_a_prev_group">المجموعة السابقة</string>
+    <string name="km_a_shift_back">رجوع 30 ثانية</string>
+    <string name="km_a_shift_fwd">تقديم 30 ثانية</string>
+    <string name="km_add">إضافة زر</string>
+    <string name="km_add_known">هذا الزر موجود في القائمة بالفعل</string>
+    <string name="km_add_sub">أزرار الأرقام أيضًا</string>
+    <string name="km_press">اضغط على الزر في جهاز التحكم. زر الرجوع للإلغاء.</string>
+    <string name="km_remove">إزالة هذا الزر</string>
     <!-- settings.parental -->
     <string name="pin_enter">أدخل رقم التعريف الشخصي</string>
     <string name="pin_wrong">رقم التعريف الشخصي خاطئ. حاول مرة أخري.</string>
@@ -879,6 +1076,9 @@
     <string name="t_pin_picker">اللاقط</string>
     <string name="p_channel_options">أعدادات القناة</string>
     <string name="p_group_options">أعدادات المجموعة</string>
+    <string name="t_hide_adult">إخفاء مجموعات البالغين</string>
+    <string name="t_hide_adult_sub">القنوات والأفلام والمسلسلات، حسب اسم المجموعة</string>
+    <string name="t_pin_start">بدء التطبيق</string>
     <!-- settings.advanced -->
     <string name="t_recording">التسجيل</string>
     <string name="t_vod">فيديو حسب الطلب</string>
@@ -897,6 +1097,18 @@
     <string name="t_auto_skip">تخطي المقدمات والملخصات والمعاينات تلقائيًا</string>
     <string name="t_auto_skip_credits">تخطي شارة النهاية تلقائيًا</string>
     <string name="t_online_segments">البحث عن المقاطع القابلة للتخطي عبر الإنترنت (IntroDB)</string>
+    <string name="t_vod_hide_img">إخفاء صور الحلقات غير المُشاهَدة</string>
+    <string name="tr_code">افتح %1$s وأدخل هذا الرمز</string>
+    <string name="tr_connect">اتصال</string>
+    <string name="tr_note">أنشئ تطبيقًا على trakt. tv للحصول على هاتين القيمتين. بعدها يرسل Teluma إلى حسابك ما تشاهده وما تضع عليه علامة مُشاهَد وقائمتي. يعيد الاستيراد ما هو موجود منها في قوائم التشغيل لديك، ولا يحذف شيئًا هنا.</string>
+    <string name="tr_off">قطع الاتصال</string>
+    <string name="tr_on">متصل</string>
+    <string name="t_trailer_app">فتح الإعلانات الترويجية في</string>
+    <string name="t_vod_group">تجميع إصدارات الفيلم</string>
+    <string name="tr_import">استيراد من Trakt</string>
+    <string name="tr_importing">جارٍ الاستيراد…</string>
+    <string name="tr_imported">تمت مشاهدة %1$d، بدأت %2$d، %3$d في قائمتي</string>
+    <string name="tr_daily">الاستيراد كل يوم</string>
     <!-- settings.about -->
     <string name="t_version">الإصدار</string>
     <string name="a_auto_update">تحديث التطبيق تلقائياً</string>
@@ -954,6 +1166,8 @@
     <string name="dont_show_again">عدم الإظهار مرة أخرى</string>
     <string name="exact_alarms_q">لكي يعمل التطبيق بشكل صحيح ، يرجى السماح لـ Teluma بضبط التنبيهات والتذكيرات</string>
     <string name="overlay_q">لكي يعمل التطبيق بشكل صحيح ، يرجى السماح لـ Teluma بالعرض فوق التطبيقات الأخرى</string>
+    <string name="fp_img_desc">اختر الصورة التي ستظهر كشعار للقناة.</string>
+    <string name="fp_sub_desc">اختر ملف الترجمة لعرضه مع هذا الفيديو.</string>
     <!-- sport -->
     <string name="sport">الرياضة</string>
     <string name="sp_all">كل الرياضات</string>
@@ -1154,6 +1368,10 @@
     <string name="jf_phone_quick">تسجيل الدخول باستخدام Quick Connect على التلفاز</string>
     <string name="jf_phone_quick_code">رمز Quick Connect: %1$s. اكتبه في Jellyfin (ملفك الشخصي &gt; توصيل سريع)، ثم أكمل على التلفاز.</string>
     <string name="jf_phone_need_server">اكتب عنوان الخادم أولاً</string>
+    <string name="jf_sets">المجموعات كفئات</string>
+    <string name="jf_sets_sub">بالإضافة إلى المكتبات</string>
+    <string name="jf_live">البث التلفزيوني المباشر</string>
+    <string name="jf_live_sub">قنوات الخادم ودليل برامجه، إن وُجدت</string>
     <!-- phone_setup -->
     <string name="t_counts">القنوات: %1$d، الأفلام: %2$d، المسلسلات: %3$d</string>
     <string name="ps_phone_setup">الإدارة من هاتفك</string>

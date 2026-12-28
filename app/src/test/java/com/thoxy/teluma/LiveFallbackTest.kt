@@ -45,6 +45,21 @@ class LiveFallbackTest {
         assertSame(b, LiveFallback.sameChannel(c, listOf(a, b)))
     }
 
+    @Test fun anIdGivenToEverythingSaysNothing() {
+        val c = ch("Cooking One", 1, epg = "generic.xx")
+        val l = listOf(ch("Racing World", 2, epg = "generic.xx"), ch("Kids Planet", 2, epg = "generic.xx"), ch("Cooking One HD", 2, epg = "generic.xx"))
+        assertSame(l[2], LiveFallback.sameChannel(c, l))
+        assertNull(LiveFallback.sameChannel(c, l.take(2)))
+        assertEquals(listOf(l[2]), LiveFallback.sources(c, listOf(c) + l))
+    }
+
+    @Test fun anotherNumberIsAnotherChannel() {
+        val c = ch("Arena Live 3", 1, epg = "arena3.xx")
+        val four = ch("Arena Live 4 HD", 2, epg = "arena3.xx"); val three = ch("Arena 3 FHD (50 FPS)", 2, epg = "arena3.xx")
+        assertSame(three, LiveFallback.sameChannel(c, listOf(four, three)))
+        assertNull(LiveFallback.sameChannel(c, listOf(four)))
+    }
+
     @Test fun sameChannelByName() {
         val c = ch("FR| TF1 FHD", 1)
         val own = ch("TF1 HD", 1)              // same playlist: not a fallback

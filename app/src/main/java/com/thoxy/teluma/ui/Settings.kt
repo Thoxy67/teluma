@@ -18,6 +18,21 @@ import com.thoxy.teluma.player.QuickStart
 import com.thoxy.teluma.player.SoundFx
 import com.thoxy.teluma.util.Time
 
+/** The rows [q] names, in any order of its words, accents and case aside: those that begin with it first, then by label, value and path. */
+internal fun match(l: List<SettingsMenu.Hit>, q: String): List<SettingsMenu.Hit> {
+    val words = com.thoxy.teluma.data.SportDetect.fold(q).split(' ').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return emptyList()
+    fun rank(h: SettingsMenu.Hit): Int {
+        val label = com.thoxy.teluma.data.SportDetect.fold(h.label)
+        return when {
+            words.all { it in label } -> if (label.trim().startsWith(words[0])) 0 else 1
+            words.all { it in label || it in com.thoxy.teluma.data.SportDetect.fold((h.value ?: "") + " " + h.path) } -> 2
+            else -> -1
+        }
+    }
+    return l.map { it to rank(it) }.filter { it.second >= 0 }.sortedBy { it.second }.map { it.first }.take(60)
+}
+
 /** An address as a settings row shows it: without the password it may carry (user:password@…, …&password=…, …&token=…). */
 internal fun shownUrl(u: String): String = u
     .replace(Regex("(://[^/@:]*:)[^/@]+@"), "$1••••@")
@@ -36,8 +51,54 @@ class SettingsMenu(private val act: MainActivity) {
 
     /** focus of the next panel opened (reopening a path after the interface was rebuilt), -1 = its usual focus */
     private var nextFocus = -1
-    private fun panel(title: String, build: () -> List<MenuItem>) =
+    private fun panel(title: String, build: () -> List<MenuItem>) {
+        found?.let { it.enter(title, build); return }
         SidePanel(act, title, build(), builder = build, initial = nextFocus.also { nextFocus = -1 }, page = true).show()
+    }
+
+    // ---- search (Teluma addition): every page is built once without being shown, and its rows listed
+
+    /** a row of the settings: [path] the pages that lead to it, [open] shows its page with the row [at] focused */
+    class Hit(val label: String, val value: String?, val path: String, val at: Int, val open: () -> Unit)
+
+    private inner class Finder(val hits: ArrayList<Hit> = ArrayList()) {
+        /** the pages being read, from the root, and how the last one opens */
+        private val path = ArrayList<String>()
+        private var how: () -> Unit = {}
+        val pages = java.util.IdentityHashMap<MenuItem, () -> Unit>()
+        fun enter(title: String, build: () -> List<MenuItem>) {
+            if (path.size > 3 || title in path) return
+            path += title
+            val open = how
+            for ((i, m) in build().withIndex()) {
+                if (m.header || m.label.isEmpty() || m.action == null) continue
+                hits += Hit(m.label, m.value, path.drop(1).joinToString("  ›  "), i, open)
+                val go = pages[m] ?: continue
+                how = go
+                go()
+            }
+            path.removeAt(path.size - 1)
+        }
+    }
+    private var found: Finder? = null
+
+    /** Every row of the settings a search can reach now: not those behind a PIN that was not given. */
+    fun index(): List<Hit> {
+        val f = Finder()
+        found = f
+        try { f.enter(s(R.string.settings)) { rootItems() } } finally { found = null }
+        return f.hits
+    }
+
+    private fun search() = act.editText(s(R.string.st_search), "", hint = s(R.string.st_search_hint), go = s(R.string.g_search)) { q ->
+        if (q.isBlank()) return@editText
+        val l = match(index(), q)
+        if (l.isEmpty()) { act.toast(s(R.string.st_search_none)); return@editText }
+        SidePanel(act, q.trim(), l.map { h -> MenuItem(h.label, h.path.ifEmpty { null }, keepOpen = true) {
+            if (h.path.isEmpty()) rootItems().firstOrNull { it.label == h.label }?.action?.invoke()
+            else { nextFocus = h.at; h.open(); nextFocus = -1 }
+        } }, page = true).show()
+    }
 
     /**
      * A theme colour changed: the reference rebuilds its screens and comes back to Settings > Appearance > Theme
@@ -47,7 +108,7 @@ class SettingsMenu(private val act: MainActivity) {
         act.restartUi(update = false)
         val m = SettingsMenu(act)
         // touch interface: the settings are a section of their own
-        if (act.isTv) { m.nextFocus = 3; m.open() } else act.openSection(Section.SETTINGS)
+        if (act.isTv) { m.nextFocus = m.rootItems().indexOfFirst { it.label == s(R.string.st_appearance) }; m.open() } else act.openSection(Section.SETTINGS)
         // the row of the theme colours, one lower on touch screens (Colours before it)
         m.nextFocus = if (act.isTv) 6 else 7; m.appearance()
         m.nextFocus = row; m.themeColors()
@@ -65,6 +126,9 @@ class SettingsMenu(private val act: MainActivity) {
         }
 
     private fun page(label: Int, value: String? = null, open: () -> Unit) = MenuItem(s(label), value, keepOpen = true) { open() }
+        .also { found?.pages?.put(it, open) }
+    /** a row that opens something of its own (not read by the search) */
+    private fun plain(label: Int, value: String? = null, open: () -> Unit) = MenuItem(s(label), value, keepOpen = true) { open() }
     private fun header(id: Int) = MenuItem(s(id), enabled = false, header = true)
 
     /** greyed out on systems older than [api] */
@@ -73,7 +137,11 @@ class SettingsMenu(private val act: MainActivity) {
 
     private fun androidName(api: Int) = when (api) { 26 -> "8"; 27 -> "8.1"; 28 -> "9"; 29 -> "10"; 30 -> "11"; 31 -> "12"; 32 -> "12L"; 33 -> "13"; 34 -> "14"; 35 -> "15"; else -> "API $api" }
 
-    private fun guarded(flag: Boolean, then: () -> Unit) = act.withPin(p.parental && flag) { then() }
+    private fun guarded(flag: Boolean, then: () -> Unit) {
+        // (a search neither asks for the PIN nor tells what is behind it)
+        if (found != null && p.parental && flag && p.pin.isNotEmpty()) return
+        act.withPin(p.parental && flag) { then() }
+    }
 
     /** a password in a row: that there is one, not which */
     private fun hiddenText(v: String) = if (v.isEmpty()) v else "••••••••"
@@ -100,23 +168,28 @@ class SettingsMenu(private val act: MainActivity) {
     // ------------------------------------------------------------------ root
 
     fun open() = guarded(p.pinSettings) {
+        // the first page, the search one key above it
+        if (nextFocus < 0) nextFocus = 1
         panel(s(R.string.settings)) { rootItems() }
     }
 
     /** The sections of the settings (the root list; the touch interface shows them as a page of its own). */
     fun rootItems(): List<MenuItem> = listOfNotNull(
+        MenuItem(s(R.string.st_search), icon = R.drawable.ic_search, keepOpen = true) { search() },
+        // Teluma addition: one touch away once there are several
+        if (com.thoxy.teluma.feature.Profiles.several) plain(R.string.pf_title, com.thoxy.teluma.feature.Profiles.name) { act.chooseProfile() } else null,
         page(R.string.st_general) { general() },
         page(R.string.playlists_menu) { guarded(p.pinPlaylists) { playlists() } },
         // Teluma addition
-        page(R.string.link_title) { LinkSettings(act).open() },
+        plain(R.string.link_title) { LinkSettings(act).open() },
         page(R.string.st_epg) { guarded(p.pinEpg) { epg() } },
         // Teluma addition
-        page(R.string.sport) { SportSettings(act).open() },
+        plain(R.string.sport) { SportSettings(act).open() },
         page(R.string.st_appearance) { appearance() },
         page(R.string.st_playback) { playback() },
         // the keys of a remote control: only the TV interface reads them
         if (act.isTv) page(R.string.st_remote) { remote() } else null,
-        page(R.string.st_parental) { act.withPin(p.parental) { parental() } },
+        page(R.string.st_parental) { guarded(true) { parental() } },
         page(R.string.st_advanced) { advanced() },
         page(R.string.about) { about() },
     )
@@ -129,7 +202,7 @@ class SettingsMenu(private val act: MainActivity) {
             sw(R.string.t_boot_start, { p.bootStart }, { p.bootStart = it }, after = { if (p.bootStart) allowBackgroundStart() }),
             sw(R.string.t_wake_start, { p.wakeStart }, { p.wakeStart = it }, sub = s(R.string.t_may_not_work), after = { if (p.wakeStart) allowBackgroundStart() }),
         )) + listOf(
-            sw(R.string.autoplay, { p.autoplay }, { p.autoplay = it }),
+            page(R.string.sm_title, s(StartMode.label(StartMode.mode))) { startPage() },
             dep(act.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE),
                 if (act.isTv) sw(R.string.t_pip_home, { p.pipHome }, { p.pipHome = it })
                 else sw(R.string.t_pip_leave, { BackgroundPlayback.pipOnLeave }, { BackgroundPlayback.pipOnLeave = it; act.updatePip() })),
@@ -139,6 +212,8 @@ class SettingsMenu(private val act: MainActivity) {
             else listOf(sw(R.string.t_bg_audio, { BackgroundPlayback.enabled }, { BackgroundPlayback.set(act, it) }, sub = s(R.string.t_bg_audio_sub)))
         ) + listOf(
             sw(R.string.t_exit_confirm, { p.exitConfirm }, { p.exitConfirm = it }),
+            page(R.string.pf_title, com.thoxy.teluma.feature.Profiles.name) { profiles() },
+            MenuItem(s(R.string.t_incognito), act.incognitoLabel(), keepOpen = true) { act.incognitoPanel() },
             GAP,
             MenuItem(s(R.string.user_agent), p.userAgent.ifBlank { s(R.string.t_not_set) }, keepOpen = true) {
                 act.editText(s(R.string.user_agent), p.userAgent) { v -> p.userAgent = v; act.refreshPanels() }
@@ -148,12 +223,75 @@ class SettingsMenu(private val act: MainActivity) {
             },
             GAP,
             MenuItem(s(R.string.t_backup), keepOpen = true) { act.exportBackup() },
+            page(R.string.bk_auto, com.thoxy.teluma.feature.AutoBackup.days.let { if (it == 0) s(R.string.off) else act.resources.getQuantityString(R.plurals.n_days, it, it) }) { guarded(true) { autoBackup() } },
             MenuItem(s(R.string.restore), keepOpen = true) { act.restoreBackup() },
         ) + (
             // Teluma addition, after the reference's rows: only where the system has home screen rows (Android TV 8+)
             if (com.thoxy.teluma.feature.HomeRows.supported(act)) listOf(GAP, sw(R.string.t_home_rows, { com.thoxy.teluma.feature.HomeRows.enabled },
                 { com.thoxy.teluma.feature.HomeRows.enabled = it }, sub = s(R.string.t_home_rows_sub)))
             else emptyList())
+    }
+
+    /** Profiles: who there is, what each may be, and whether the app asks at its start. */
+    private fun profiles() = panel(s(R.string.pf_title)) {
+        val pf = com.thoxy.teluma.feature.Profiles
+        pf.all.map { x -> MenuItem(x.name, if (x.id == pf.current) s(R.string.pf_in_use) else if (x.pin) s(R.string.pf_pin_on) else null, keepOpen = true) { act.withPin(p.parental && x.pin) { profile(x.id) } } } +
+            MenuItem(s(R.string.pf_add), keepOpen = true) { act.editText(s(R.string.pf_add), "", hint = s(R.string.wz_name)) { v -> if (v.isNotBlank()) { pf.add(v.trim()); act.refreshPanels() } } } + GAP +
+            dep(pf.several, sw(R.string.pf_ask, { pf.ask }, { pf.ask = it })) + MenuItem(s(R.string.pf_note), enabled = false)
+    }
+
+    private fun profile(id: Int) {
+        val pf = com.thoxy.teluma.feature.Profiles
+        fun now() = pf.all.firstOrNull { it.id == id }
+        panel(now()?.name ?: return) {
+            val x = now() ?: return@panel emptyList()
+            listOfNotNull(
+                if (id == pf.current) null else MenuItem(s(R.string.pf_use)) { act.useProfile(id) },
+                MenuItem(s(R.string.wz_name), x.name, keepOpen = true) { act.editText(s(R.string.wz_name), x.name) { v -> if (v.isNotBlank()) { pf.change(x, name = v.trim()); act.refreshPanels() } } },
+                dep(p.parental && p.pin.isNotEmpty(), sw(R.string.pf_pin, { now()?.pin == true }, { on -> now()?.let { pf.change(it, pin = on) } }, sub = s(R.string.pf_pin_sub))),
+                if (id == 0 || id == pf.current) null else MenuItem(s(R.string.delete), keepOpen = true) {
+                    act.confirm(s(R.string.pf_delete_q, x.name), s(R.string.pf_delete_msg), s(R.string.delete)) { pf.delete(x) { act.refreshPanels() }; act.closeTopPanel() }
+                },
+            )
+        }
+    }
+
+    private fun startPage() = panel(s(R.string.sm_title)) {
+        val now = StartMode.mode
+        StartMode.ALL.map { m ->
+            val name = if (m == StartMode.CHANNEL) StartMode.fixedName else null
+            MenuItem(s(StartMode.label(m)), name, checked = m == now, keepOpen = true) {
+                if (m == StartMode.CHANNEL) pickStartChannel() else StartMode.mode = m
+            }
+        } + GAP + sw(R.string.sm_film, { StartMode.film }, { StartMode.film = it }) + MenuItem(s(R.string.sm_note), enabled = false)
+    }
+
+    private fun pickStartChannel() {
+        fun take(c: com.thoxy.teluma.data.Channel) { StartMode.setFixed(c); StartMode.mode = StartMode.CHANNEL; act.refreshPanels() }
+        act.pickChannel(s(R.string.sm_channel)) { take(it) }
+    }
+
+    private fun autoBackup() = panel(s(R.string.bk_auto)) {
+        val b = com.thoxy.teluma.feature.AutoBackup
+        val net = com.thoxy.teluma.feature.NetStorage
+        fun folder(then: () -> Unit) = act.withAllFiles {
+            act.push(FilePickerScreen(act, FilePickerScreen.BACKUP, onPick = { d -> act.pop(); b.dir = d; then(); act.refreshPanels() }, onSystem = { act.toast(s(R.string.fp_no_system)) }))
+        }
+        val state = b.error?.let { s(R.string.bk_auto_failed, it) } ?: if (b.last == 0L) s(R.string.bk_never) else android.text.format.DateUtils.formatDateTime(act, b.last,
+            android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME or android.text.format.DateUtils.FORMAT_ABBREV_ALL)
+        listOf(
+            choice(R.string.bk_every, b.DAYS, b.days, { if (it == 0) s(R.string.off) else act.resources.getQuantityString(R.plurals.n_days, it, it) }) { d ->
+                if (d > 0 && b.dir == null) folder { b.days = d } else b.days = d
+            },
+            MenuItem(s(R.string.bk_folder), b.dir?.let { net.label(it) } ?: s(R.string.t_not_set), keepOpen = true) { folder {} },
+            choice(R.string.bk_keep, b.KEEP, b.keep, { "$it" }) { b.keep = it },
+            MenuItem(s(R.string.bk_note), enabled = false),
+            GAP,
+            dep(b.dir != null, MenuItem(s(R.string.bk_now), state, keepOpen = true) {
+                val wait = act.progress(s(R.string.bk_creating))
+                App.io.execute { val ok = b.run(act.applicationContext); App.main.post { wait.dismiss(); act.toast(s(if (ok) R.string.bk_created else R.string.bk_failed)); act.refreshPanels() } }
+            }),
+        )
     }
 
     /** Android 10+: starting by itself (boot, wake-up) needs the "display over other apps" access; opens its system page once needed. */
@@ -305,7 +443,7 @@ class SettingsMenu(private val act: MainActivity) {
             MenuItem(s(R.string.wz_m3u_address), shownUrl(pl.url), keepOpen = true) {
                 act.editText(s(R.string.wz_m3u_address), pl.url) { v -> setM3uAddress(pl, v.trim()) }
             },
-        )) + (if (pl.isJellyfin) emptyList() else listOf(
+        )) + (if (!pl.hasTv) emptyList() else listOf(
             MenuItem(s(R.string.epg_sources), act.resources.getQuantityString(R.plurals.n_sources, pl.epgSources().size, pl.epgSources().size), keepOpen = true) { epgSources(pl) },
             // "Default" follows Appearance > Logos: the row shows what it stands for, the choice names it under "Default"
             Logos.playlistPriority(id).let { cur ->
@@ -315,7 +453,15 @@ class SettingsMenu(private val act: MainActivity) {
                     }).show()
                 }
             },
+        )) + (if (pl.isJellyfin) emptyList() else listOf(
             page(R.string.catchup, catchupLabel(id)) { catchup(pl) },
+        ) + (if (!com.thoxy.teluma.data.Servers.may(pl)) emptyList() else listOf(
+            com.thoxy.teluma.data.Servers.let { srv ->
+                MenuItem(s(R.string.srv_backup), srv.inUse(pl)?.let { s(R.string.srv_in_use, it.substringAfter("://")) } ?: srv.of(pl).joinToString(", ") { it.substringAfter("://") }.ifEmpty { s(R.string.t_none) }, keepOpen = true) {
+                    act.editText(s(R.string.srv_backup), srv.of(pl).joinToString(" "), hint = s(R.string.srv_hint)) { v -> App.io.execute { srv.set(pl, v); App.main.post { act.refreshPanels() } } }
+                }
+            },
+        )) + listOf(
             MenuItem(s(R.string.user_agent), p.plStr(id, "ua").ifBlank { s(R.string.t_not_set) }, keepOpen = true) {
                 act.editText(s(R.string.user_agent), p.plStr(id, "ua")) { v -> p.plPut(id, "ua", v); act.refreshPanels() }
             },
@@ -464,6 +610,14 @@ class SettingsMenu(private val act: MainActivity) {
             MenuItem(s(R.string.jf_genres), s(R.string.jf_genres_sub), keepOpen = true, switch = p.plBool(pl.id, "jf_genres", true)) {
                 p.plPut(pl.id, "jf_genres", !p.plBool(pl.id, "jf_genres", true)); act.refreshPanels()
                 Repo.sync(pl, epg = false) { e -> act.toast(e?.message ?: s(R.string.done)) }
+            },
+            MenuItem(s(R.string.jf_sets), s(R.string.jf_sets_sub), keepOpen = true, switch = p.plBool(pl.id, "jf_sets", true)) {
+                p.plPut(pl.id, "jf_sets", !p.plBool(pl.id, "jf_sets", true)); act.refreshPanels()
+                Repo.sync(pl, epg = false) { e -> act.toast(e?.message ?: s(R.string.done)) }
+            },
+            MenuItem(s(R.string.jf_live), s(R.string.jf_live_sub), keepOpen = true, switch = p.plBool(pl.id, "jf_live", true)) {
+                p.plPut(pl.id, "jf_live", !p.plBool(pl.id, "jf_live", true)); act.refreshPanels()
+                Repo.sync(pl, epg = false) { e -> act.toast(e?.message ?: s(R.string.done)); act.refreshPanels() }
             },
             // a server reached over the internet or a weak Wi-Fi: above this the server converts the film to a lighter stream
             choice(R.string.jf_max_bitrate, JF_BITRATES, a.maxMbps.takeIf { it in JF_BITRATES } ?: 0,
@@ -825,6 +979,7 @@ class SettingsMenu(private val act: MainActivity) {
             fl(R.string.t_highlight_progress_only, "hl_progress", true),
             fl(R.string.t_now_indicator, "now_line", true),
             fl(R.string.t_animated_scroll, "anim_scroll", true),
+            num(R.string.t_guide_span, "guide_span", 0, listOf(0, 1, 2, 3, 4, 6), { if (it == 0) s(R.string.t_auto) else s(R.string.t_n_hours, it) }),
             // what OK and Back do in the TV's guide
             if (act.isTv) fl(R.string.t_stay_on_guide, "stay_guide", false) else null,
             if (act.isTv) fl(R.string.t_back_to_now, "back_to_now", true) else null,
@@ -877,6 +1032,8 @@ class SettingsMenu(private val act: MainActivity) {
             fl(R.string.t_show_description, "ip_desc", true),
             fl(R.string.t_desc_on_zap_only, "ip_desc_zap", true),
             fl(R.string.t_media_props, "ip_media", true),
+            fl(R.string.t_ip_bitrate, "ip_bitrate", false),
+            fl(R.string.t_ip_new_prog, "ip_new_prog", false),
             fl(R.string.t_resolution_labels, "ip_resolution", false),
         )
     }
@@ -935,6 +1092,8 @@ class SettingsMenu(private val act: MainActivity) {
         val sorts = arr(R.array.group_sort)
         val id = Repo.playlist?.id ?: 0
         listOf(
+            sw(R.string.t_clean_groups, { p.b("clean_groups", false) }, { p.setB("clean_groups", it); Repo.reload() }, sub = s(R.string.t_clean_groups_sub)),
+            sw(R.string.t_hide_titles, { p.b("hide_titles", false) }, { p.setB("hide_titles", it); Repo.reload() }, sub = s(R.string.t_hide_titles_sub)),
             // kept per playlist (Manage groups has each one's own); chosen here, it is for all those switched on
             choice(R.string.t_group_sort, sorts.indices.toList(), p.plInt(id, "gsort0", 1), { sorts[it] }) { v -> (Repo.active.keys + id).forEach { p.plPut(it, "gsort0", v) }; Repo.reload() },
             MenuItem(s(R.string.t_cat_all_playlists), keepOpen = true, switch = p.b("cat_all_pl", true)) { p.setB("cat_all_pl", !p.b("cat_all_pl", true)); Repo.playlist?.let { Repo.load(it.id) } },
@@ -978,14 +1137,23 @@ class SettingsMenu(private val act: MainActivity) {
         ) + (if (tunnelingSupported) listOf(sw(R.string.t_tunneling, { p.tunneling }, { p.tunneling = it }, sub = "ExoPlayer", after = { act.resetEngine() })) else emptyList()) + listOf(
             choice(R.string.t_external_player, listOf(1, 0, 2), p.i("external", 0), { ext[it] }) { p.setI("external", it) },
             page(R.string.t_time_jumps) { timeJumps() },
+            choice(R.string.t_audio_lang, LANGS, com.thoxy.teluma.player.TrackRules.wantedAudio.orEmpty(), { if (it.isEmpty()) s(R.string.t_auto) else langName(it) }) { com.thoxy.teluma.player.TrackRules.wantedAudio = it.ifEmpty { null } },
+            choice(R.string.t_text_lang, LANGS, com.thoxy.teluma.player.TrackRules.wantedText.orEmpty(), { if (it.isEmpty()) s(R.string.t_auto) else langName(it) }) { com.thoxy.teluma.player.TrackRules.wantedText = it.ifEmpty { null } },
+            sw(R.string.t_foreign_subs, { com.thoxy.teluma.player.TrackRules.foreignSubs }, { com.thoxy.teluma.player.TrackRules.foreignSubs = it }),
+            sw(R.string.p_cc_no_sdh, { com.thoxy.teluma.player.SdhFilter.on }, { com.thoxy.teluma.player.SdhFilter.on = it }, after = { act.refreshRates() }),
+            choice(R.string.t_idle_stop, IdleStop.CHOICES, IdleStop.minutes, { if (it == 0) s(R.string.off) else if (it < 60) s(R.string.minutes, it) else s(R.string.t_n_hours, it / 60) }) { IdleStop.minutes = it },
             // ---- additions of this app: the two players and the detailed preload values
             header(R.string.player_engine),
             choice(R.string.player_engine, listOf(Engine.EXO, Engine.MPV), p.engine, { engines[it] }) { p.engine = it },
             sw(R.string.exo_fallback, { p.exoFallback }, { p.exoFallback = it }),
+            sw(R.string.t_any_cert, { com.thoxy.teluma.player.CaBundle.acceptAny }, { com.thoxy.teluma.player.CaBundle.acceptAny = it }, sub = s(R.string.t_any_cert_sub)),
             sw(R.string.t_live_failover, { p.b("live_failover", true) }, { p.setB("live_failover", it) }, sub = s(R.string.t_live_failover_sub)),
             // Teluma additions: live TV kept on disk to go back in it, and what is done to the sound
             choice(R.string.t_tshift, com.thoxy.teluma.feature.link.TimeShift.SIZES, com.thoxy.teluma.feature.link.TimeShift.sizeGb,
                 { if (it == 0) s(R.string.off) else size(it * 1_000_000_000L) }, note = R.string.t_tshift_sub) { com.thoxy.teluma.feature.link.TimeShift.sizeGb = it },
+            choice(R.string.t_tshift_dir, com.thoxy.teluma.feature.link.TimeShift.places(), com.thoxy.teluma.feature.link.TimeShift.place,
+                { d -> if (d.isEmpty()) s(R.string.fp_storage) else d.substringBefore("/Android/") + "  ·  " + size(java.io.File(d).usableSpace) }) { com.thoxy.teluma.feature.link.TimeShift.place = it },
+            num(R.string.t_hdr_dim, "hdr_dim", 0, listOf(0, 20, 35, 50, 65), { if (it == 0) s(R.string.off) else "−$it %" }),
             choice(R.string.p_snd_louder, SoundFx.BOOSTS, SoundFx.boost, { act.boostLabel(it) }) { SoundFx.boost = it; act.refreshRates() },
         ) + (if (SoundFx.canNight) listOf(sw(R.string.p_snd_night, { SoundFx.nightMode }, { SoundFx.nightMode = it }, sub = s(R.string.p_snd_night_sub) + "  ·  ExoPlayer", after = { act.refreshRates() })) else emptyList()) + listOf(
             page(R.string.st_buffer, "%.1f s · %.1f s · %d s".format(p.prebufferMs / 1000f, p.rebufferMs / 1000f, p.buffer)) { bufferDetails() },
@@ -993,7 +1161,13 @@ class SettingsMenu(private val act: MainActivity) {
         )
     }
 
-    /** greyed out when [on] is false (sub-options of a disabled feature) */
+    /** the languages offered for the sound and the subtitles, by their name in the interface's language */
+    private val LANGS by lazy {
+        listOf("") + listOf("ar", "bg", "bn", "bs", "ca", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ja", "ka", "ko", "ku", "lt", "lv",
+            "mk", "ms", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh").sortedBy { langName(it).lowercase() }
+    }
+    private fun langName(code: String): String { val here = act.resources.configuration.locales[0]; return java.util.Locale(code).getDisplayLanguage(here).replaceFirstChar { it.titlecase(here) } }
+
     /** like the reference, "Tunneled playback" is offered only when a video decoder of the device can do it */
     private val tunnelingSupported by lazy {
         try {
@@ -1075,9 +1249,22 @@ class SettingsMenu(private val act: MainActivity) {
                     MenuItem(s(a.label), if (a.sub != 0) s(a.sub) else null, checked = a == cur) { scope.set(k, a) }
                 }, initial = scope.choices(k).indexOf(cur)).show()
             }
-        } + MenuItem(s(R.string.km_restore), keepOpen = true) {
+        } + GAP + scope.added().map { (code, a) ->
+            MenuItem(Keymap.keyName(code), s(a.label), keepOpen = true) { addedKey(scope, code) }
+        } + MenuItem(s(R.string.km_add), s(R.string.km_add_sub), keepOpen = true) {
+            act.captureKey { code ->
+                if (scope.keyOf(code) != null) act.toast(s(R.string.km_add_known)) else addedKey(scope, code)
+            }
+        } + GAP + MenuItem(s(R.string.km_restore), keepOpen = true) {
             act.confirm(s(R.string.km_restore_q), s(R.string.km_restore_msg), s(R.string.rs_restore)) { scope.reset(); act.refreshPanels() }
         }
+    }
+
+    /** What the added key [code] does; the first choice takes it away. */
+    private fun addedKey(scope: Keymap.Scope, code: Int) {
+        val cur = scope.added()[code]
+        SidePanel(act, Keymap.keyName(code), listOf(MenuItem(s(R.string.km_remove), enabled = cur != null, row = true) { scope.add(code, null); act.refreshPanels() }) +
+            scope.allActs.map { a -> MenuItem(s(a.label), if (a.sub != 0) s(a.sub) else null, checked = a == cur) { scope.add(code, a); act.refreshPanels() } }).show()
     }
 
     // ------------------------------------------------------------------ Parental controls
@@ -1109,7 +1296,9 @@ class SettingsMenu(private val act: MainActivity) {
             if (act.isTv) dep(on, choice(R.string.t_pin_method, listOf(0, 1), p.pinMethod, { methods[it] }) { p.pinMethod = it }) else null,
             dep(on, choice(R.string.t_pin_keep, listOf(0, 1, 2), p.pinKeep, { keep[it] }) { p.pinKeep = it; relock() }),
             dep(on, sw(R.string.t_pin_only_channels, { p.pinOnlyChannels }, { p.pinOnlyChannels = it })),
+            sw(R.string.t_hide_adult, { com.thoxy.teluma.data.Adult.hidden }, { com.thoxy.teluma.data.Adult.hidden = it }, sub = s(R.string.t_hide_adult_sub), after = { Repo.reload() }),
             header(R.string.t_pin_required_for),
+            dep(on, sw(R.string.t_pin_start, { p.b("pin_start", false) }, { p.setB("pin_start", it) })),
             dep(on, sw(R.string.settings, { p.pinSettings }, { p.pinSettings = it })),
             dep(on, sw(R.string.t_pin_playlists, { p.pinPlaylists }, { p.pinPlaylists = it })),
             dep(on, sw(R.string.t_pin_epg, { p.pinEpg }, { p.pinEpg = it })),
@@ -1130,10 +1319,10 @@ class SettingsMenu(private val act: MainActivity) {
     }
 
     private fun advSearch() = panel(s(R.string.g_search)) {
-        // the touch search opens on the keyboard, keeps no history and always stays under the player
+        // the touch search opens on the keyboard, and always stays under the player
         listOfNotNull(
             if (act.isTv) sw(R.string.t_voice_search, { p.searchVoice }, { p.searchVoice = it }) else null,
-            if (act.isTv) sw(R.string.t_search_history, { p.searchHistory }, { p.searchHistory = it }) else null,
+            sw(R.string.t_search_history, { p.searchHistory }, { p.searchHistory = it }),
             sw(R.string.t_search_fav_first, { p.searchFavFirst }, { p.searchFavFirst = it }),
             sw(R.string.t_search_past, { p.searchPastNoCatchup }, { p.searchPastNoCatchup = it }),
             if (act.isTv) sw(R.string.t_search_stay, { p.searchStay }, { p.searchStay = it }) else null,
@@ -1160,8 +1349,22 @@ class SettingsMenu(private val act: MainActivity) {
             MenuItem(s(R.string.v_rec_folder), Recorder.label(act), keepOpen = true) { act.push(FolderScreen(act)) },
             choice(R.string.v_rec_before, minutes, p.recordBefore, { "$it" }) { p.recordBefore = it },
             choice(R.string.v_rec_after, minutes, p.recordAfter, { "$it" }) { p.recordAfter = it },
+            MenuItem("Google Drive", s(if (com.thoxy.teluma.feature.GoogleDrive.connected) R.string.tr_on else R.string.off), keepOpen = true) { googleDrive() },
+            sw(R.string.dl_idle, { com.thoxy.teluma.feature.Downloads.idleOnly }, { com.thoxy.teluma.feature.Downloads.idleOnly = it }),
             page(R.string.rec_series_list, "${com.thoxy.teluma.feature.SeriesRules.all.size}") { recordedSeries() },
+            GAP,
+            num(R.string.rec_sort, "rec_sort", 0, listOf(0, 1, 2), { s(when (it) { 1 -> R.string.rec_by_title; 2 -> R.string.rec_by_channel; else -> R.string.rec_by_day }) }),
+            choice(R.string.rec_keep, listOf(0, 3, 7, 14, 30, 60, 90), Recorder.keepDays, { if (it == 0) s(R.string.t_never) else act.resources.getQuantityString(R.plurals.n_days, it, it) }) { Recorder.keepDays = it; Recorder.scheduleAll(act) },
+            MenuItem(s(R.string.rec_delete_seen), keepOpen = true) { deleteSome(R.string.rec_delete_seen) { r, seen -> r.playable && "r:${r.id}" in seen } },
+            MenuItem(s(R.string.rec_delete_failed), keepOpen = true) { deleteSome(R.string.rec_delete_failed) { r, _ -> r.state == com.thoxy.teluma.data.Db.Recording.FAILED } },
         )
+    }
+
+    /** The recordings that [which] says, asked first; it is given the keys of what was watched to its end. */
+    private fun deleteSome(title: Int, which: (com.thoxy.teluma.data.Db.Recording, Set<String>) -> Boolean) = App.io.execute {
+        val seen = Repo.playlists().flatMap { App.db.progressMap(it.id).values }.filter { it.watched }.mapTo(HashSet()) { it.key }
+        val l = App.db.recordings().filter { which(it, seen) }
+        App.main.post { act.deleteRecordings(s(title), l) { act.toast(s(R.string.done)) } }
     }
 
     /** Teluma addition: the series whose coming airings are recorded; OK on one forgets it. */
@@ -1173,12 +1376,67 @@ class SettingsMenu(private val act: MainActivity) {
     private fun advVod() = panel(s(R.string.t_vod)) {
         listOf(
             sw(R.string.t_vod_next, { p.vodNextEpisode }, { p.vodNextEpisode = it }),
+            sw(R.string.t_vod_group, { com.thoxy.teluma.data.Versions.on }, { com.thoxy.teluma.data.Versions.on = it }),
+            sw(R.string.t_vod_hide_img, { p.b("vod_hide_img", false) }, { p.setB("vod_hide_img", it) }),
             // Teluma additions
+            sw(R.string.t_new_notify, { com.thoxy.teluma.feature.EpisodeCheck.tell }, { on ->
+                com.thoxy.teluma.feature.EpisodeCheck.tell = on
+                if (on && Build.VERSION.SDK_INT >= 33) act.withPermission(android.Manifest.permission.POST_NOTIFICATIONS) {}
+            }, sub = s(R.string.t_new_notify_sub)),
             sw(R.string.t_still_watching, { com.thoxy.teluma.feature.VodComfort.askStillWatching }, { com.thoxy.teluma.feature.VodComfort.askStillWatching = it }),
             sw(R.string.t_auto_skip, { com.thoxy.teluma.feature.VodComfort.autoSkip }, { com.thoxy.teluma.feature.VodComfort.autoSkip = it }),
             sw(R.string.t_auto_skip_credits, { com.thoxy.teluma.feature.VodComfort.autoSkipCredits }, { com.thoxy.teluma.feature.VodComfort.autoSkipCredits = it }),
             sw(R.string.t_online_segments, { com.thoxy.teluma.feature.SkipSources.online }, { com.thoxy.teluma.feature.SkipSources.online = it }),
+            com.thoxy.teluma.feature.Trailer.let { tr -> choice(R.string.t_trailer_app, listOf("") + tr.installed(), tr.app, { if (it.isEmpty()) s(R.string.t_auto) else tr.name(it) }) { tr.app = it } },
             page(R.string.t_api_keys) { apiKeys() },
+            MenuItem("Trakt", s(if (com.thoxy.teluma.feature.Trakt.connected) R.string.tr_on else R.string.off), keepOpen = true) { trakt() },
+        )
+    }
+
+    /** What is watched, told to the viewer's Trakt account ([com.thoxy.teluma.feature.Trakt]). */
+    private fun trakt() = panel("Trakt") {
+        val t = com.thoxy.teluma.feature.Trakt
+        val k = com.thoxy.teluma.feature.ApiKeys
+        fun row(name: String, get: () -> String, set: (String) -> Unit) = MenuItem(name, k.masked(get()) ?: s(R.string.t_not_set), keepOpen = true) {
+            act.editText(name, get(), password = true) { v -> set(v); act.refreshPanels() }
+        }
+        val code = t.code
+        listOfNotNull(
+            row("Client ID", { k.traktId }, { k.traktId = it }),
+            row("Client secret", { k.traktSecret }, { k.traktSecret = it }),
+            if (code != null) MenuItem(s(R.string.tr_code, code.url), code.code, info = true)
+            else if (t.connected) MenuItem(s(R.string.tr_off), icon = R.drawable.ic_cancel, keepOpen = true) { t.disconnect(); act.refreshPanels() }
+            else MenuItem(s(R.string.tr_connect), t.error, enabled = k.traktId.isNotEmpty() && k.traktSecret.isNotEmpty(), keepOpen = true) { t.connect { act.refreshPanels() } },
+            if (code != null) MenuItem(s(R.string.v_cancel), icon = R.drawable.ic_cancel, keepOpen = true) { t.cancel(); act.refreshPanels() } else null,
+            if (!t.connected) null else com.thoxy.teluma.feature.TraktImport.let { i ->
+                MenuItem(s(R.string.tr_import), if (i.running) s(R.string.tr_importing) else i.last?.let { (a, b, c) -> s(R.string.tr_imported, a, b, c) }, enabled = !i.running, keepOpen = true) {
+                    i.run { e -> act.toast(e?.message ?: s(R.string.done)); act.refreshPanels() }
+                    act.refreshPanels()
+                }
+            },
+            if (!t.connected) null else sw(R.string.tr_daily, { com.thoxy.teluma.feature.TraktImport.daily }, { com.thoxy.teluma.feature.TraktImport.daily = it }),
+            MenuItem(s(R.string.tr_note), enabled = false),
+        )
+    }
+
+    /** Recordings and backups on the viewer's Google Drive ([com.thoxy.teluma.feature.GoogleDrive]); [done]: the account was just connected. */
+    fun googleDrive(done: () -> Unit = {}) = panel("Google Drive") {
+        val g = com.thoxy.teluma.feature.GoogleDrive
+        val k = com.thoxy.teluma.feature.ApiKeys
+        fun row(name: String, get: () -> String, set: (String) -> Unit) = MenuItem(name, k.masked(get()) ?: s(R.string.t_not_set), keepOpen = true) {
+            act.editText(name, get(), password = true) { v -> set(v); act.refreshPanels() }
+        }
+        val code = g.code
+        val waits = g.pending
+        listOfNotNull(
+            row("Client ID", { k.driveId }, { k.driveId = it }),
+            row("Client secret", { k.driveSecret }, { k.driveSecret = it }),
+            if (code != null) MenuItem(s(R.string.tr_code, code.url), code.code, info = true)
+            else if (g.connected) MenuItem(s(R.string.tr_off), icon = R.drawable.ic_cancel, keepOpen = true) { g.disconnect(); act.refreshPanels() }
+            else MenuItem(s(R.string.tr_connect), g.error, enabled = k.driveId.isNotEmpty() && k.driveSecret.isNotEmpty(), keepOpen = true) { g.connect { act.refreshPanels(); if (g.connected) done() } },
+            if (code != null) MenuItem(s(R.string.v_cancel), icon = R.drawable.ic_cancel, keepOpen = true) { g.cancel(); act.refreshPanels() } else null,
+            if (waits > 0) MenuItem(s(R.string.gd_pending), size(waits), info = true) else null,
+            MenuItem(s(R.string.gd_note), enabled = false),
         )
     }
 

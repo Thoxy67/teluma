@@ -433,11 +433,40 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
                 MenuItem(s(R.string.g_epg_offset), offsetText(Custom.channelEpgOffset(id, key)), keepOpen = true) {
                     act.offsetPicker(s(R.string.g_epg_offset), Custom.channelEpgOffset(id, key)) { m -> Custom.put(id, "eo:$key", if (m == 0) null else m); changed() }
                 },
+                MenuItem(s(R.string.g_ch_logo), Custom.logos(id)[key]?.substringAfterLast('/') ?: s(R.string.g_logo_auto), keepOpen = true, oneLine = true) { logoOptions(c, id) },
                 MenuItem(s(if (locked) R.string.g_unlock_ch else R.string.g_lock_ch), keepOpen = true) { toggleLock(c); App.main.postDelayed({ act.refreshPanels() }, 400) },
                 MenuItem(s(R.string.g_hide_ch)) { hide(c) },
             )
         }
         SidePanel(act, ch.name, build(), builder = build).show()
+    }
+
+    /** The image of one channel: an address, a file, or what the sources of the settings give. */
+    private fun logoOptions(c: Channel, id: Long) {
+        fun put(v: String?) { Custom.put(id, "lg:" + c.key, v); changed() }
+        SidePanel(act, s(R.string.g_ch_logo), listOf(
+            MenuItem(s(R.string.g_logo_auto), checked = Custom.logos(id)[c.key] == null) { put(null) },
+            MenuItem(s(R.string.g_logo_url)) {
+                act.editText(s(R.string.g_logo_url), Custom.logos(id)[c.key]?.takeIf { it.startsWith("http") }.orEmpty(), hint = "https://") { v -> put(v.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") }) }
+            },
+            MenuItem(s(R.string.g_logo_file)) { act.withAllFiles {
+                act.push(FilePickerScreen(act, FilePickerScreen.IMAGE, onPick = { place -> act.pop(); keepLogo(c, id) {
+                    if (com.thoxy.teluma.feature.NetStorage.isNet(place)) com.thoxy.teluma.feature.NetStorage.read(place) else java.io.File(place).inputStream() } },
+                    onSystem = { act.pickFile(Picked.IMAGE) { uri -> act.pop(); keepLogo(c, id) { act.contentResolver.openInputStream(android.net.Uri.parse(uri)) } } }))
+            } },
+        )).show()
+    }
+
+    /** The image is copied into the app: the file it comes from may leave with its stick or its server. */
+    private fun keepLogo(c: Channel, id: Long, open: () -> java.io.InputStream?) = App.io.execute {
+        val f = java.io.File(java.io.File(act.filesDir, "logos").apply { mkdirs() }, "${id}_${Integer.toHexString(c.key.hashCode())}_${System.currentTimeMillis()}")
+        val ok = try {
+            f.outputStream().use { o -> open()!!.use { i -> i.copyTo(o) } }
+            android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { android.graphics.BitmapFactory.decodeFile(f.path, it) }.outWidth > 0
+        } catch (_: Exception) { false }
+        val was = Custom.logos(id)[c.key]
+        if (!ok) f.delete() else if (was != null && was.startsWith(act.filesDir.path)) java.io.File(was).delete()
+        App.main.post { if (ok) { Custom.put(id, "lg:" + c.key, f.path); changed() } else act.toast(s(R.string.g_logo_bad)) }
     }
 
     // ------------------------------------------------------------------ group options
@@ -462,12 +491,13 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
             }
             val external = choice(R.string.g_use_external, listOf(false, true), Custom.external(id, "g:$key") ?: false, { yesNo(it) }) { Custom.put(id, "x:g:$key", if (it) true else null) }
             val manageGroups = MenuItem(s(R.string.g_manage_groups), keepOpen = true) { SettingsMenu(act).manageGroups() }
+            val check = MenuItem(s(R.string.cc_title), keepOpen = true) { act.checkChannels((Repo.groups.firstOrNull { it.key == key && it.pl == g.pl } ?: g).channels) }
             when (g.special) {
                 Group.ALL -> listOfNotNull(sort, reorder,
                     MenuItem(s(R.string.g_show_hidden_groups), keepOpen = true, switch = Custom.bool(id, "all_hidden", false)) { Custom.put(id, "all_hidden", !Custom.bool(id, "all_hidden", false)); changed() },
                     external, manageGroups)
                 // the favourites category was not opened on the reference: the settings that apply to it
-                Group.FAV -> listOfNotNull(sort, reorder, external, manageGroups)
+                Group.FAV -> listOfNotNull(sort, reorder, external, check, manageGroups)
                 else -> {
                     val own = Custom.groupName(id, key)
                     listOfNotNull(
@@ -477,7 +507,7 @@ class GuideManage(private val act: MainActivity, screen: GuideScreen?) {
                         MenuItem(s(R.string.g_restore_group_name), key, enabled = own != null, keepOpen = true) { Custom.put(id, "gn:$key", null); changed() },
                         sort, reorder,
                         MenuItem(s(R.string.g_only_favs), keepOpen = true, switch = Custom.groupFavOnly(id, key)) { Custom.put(id, "gf:$key", if (Custom.groupFavOnly(id, key)) null else true); changed() },
-                        external,
+                        external, check,
                         MenuItem(s(R.string.g_epg_offset), offsetText(Custom.groupEpgOffset(id, key)), keepOpen = true) {
                             act.offsetPicker(s(R.string.g_epg_offset), Custom.groupEpgOffset(id, key)) { m -> Custom.put(id, "ge:$key", if (m == 0) null else m); changed() }
                         },

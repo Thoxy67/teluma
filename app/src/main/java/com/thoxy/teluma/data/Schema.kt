@@ -5,13 +5,13 @@ package com.thoxy.teluma.data
  * it on a device, the tests on the sqlite3 command, from every version there was.
  */
 internal object Schema {
-    const val VERSION = 12
+    const val VERSION = 14
 
     /** what is locked by its name in one playlist is locked in all: how locks applied before version 12 ([v12], older backups) */
     const val LOCKS_IN_ALL = "INSERT OR IGNORE INTO flag(pl,kind,k) SELECT p.id,f.kind,f.k FROM flag f, playlist p WHERE f.kind='lock' AND (f.k LIKE 'g:%' OR f.k LIKE 'c:m:%')"
 
     /** what the user made: kept whatever happens. The other tables are downloaded again. */
-    val USER_TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recording", "recrule", "flag")
+    val USER_TABLES = listOf("playlist", "fav", "recent", "progress", "mylist", "reminder", "recording", "recrule", "flag", "parked", "download")
 
     fun create(exec: (String) -> Unit) {
         v1(exec)
@@ -47,6 +47,27 @@ internal object Schema {
         // each one, and with it the guide). channel.epg keeps the playlist's own tvg-id.
         11 -> exec("CREATE TABLE IF NOT EXISTS chepg(pl INTEGER, k TEXT, epg TEXT, PRIMARY KEY(pl, k)) WITHOUT ROWID")
         12 -> v12(exec)
+        // why a recording failed or is incomplete; taken from the archive after its broadcast (1) or live (0)
+        13 -> { exec("ALTER TABLE recording ADD COLUMN why TEXT"); exec("ALTER TABLE recording ADD COLUMN arch INTEGER DEFAULT 0")
+            // when the provider added a title (seconds), for the sorting "Last added"
+            exec("ALTER TABLE vod ADD COLUMN added INTEGER DEFAULT 0")
+            // what the profiles not in use keep (feature/Profiles): tbl a table and its row as JSON, or a settings file and a value
+            exec("CREATE TABLE IF NOT EXISTS parked(prof INTEGER, tbl TEXT, pl INTEGER, k TEXT, row TEXT, PRIMARY KEY(prof, tbl, pl, k)) WITHOUT ROWID")
+            // the genres of a title when the list names them ("Drama, Crime"), for the filter of the walls
+            exec("ALTER TABLE vod ADD COLUMN genre TEXT")
+            // what a film or a series is called without the panel's decorations (FilmName): its versions, and the titles
+            // other services name, are found by it in any catalogue. NULL for M3U episodes, and until the next list update
+            exec("ALTER TABLE vod ADD COLUMN fk TEXT"); exec("CREATE INDEX vod_fk ON vod(pl, fk) WHERE fk IS NOT NULL")
+            // its number at TMDB, which most panels give (0: not): two films of one name, one film of two names
+            exec("ALTER TABLE vod ADD COLUMN tmdb INTEGER DEFAULT 0"); exec("CREATE INDEX vod_tmdb ON vod(pl, tmdb) WHERE tmdb > 0")
+            // films and episodes kept to watch offline (feature/Downloads): k is the key of their resume point, tag what
+            // the server names the file's version by, skey the series' own key
+            exec("CREATE TABLE IF NOT EXISTS download(id INTEGER PRIMARY KEY, pl INTEGER, k TEXT, kind INTEGER, title TEXT, series TEXT, skey TEXT, season INTEGER, episode INTEGER, " +
+                "img TEXT, year TEXT, dur INTEGER DEFAULT 0, url TEXT, file TEXT, state INTEGER, got INTEGER DEFAULT 0, total INTEGER DEFAULT 0, tag TEXT, why TEXT, at INTEGER)")
+            // the title's Jellyfin server says it is seen, as this very point does: any later point written here clears it
+            exec("ALTER TABLE progress ADD COLUMN said INTEGER DEFAULT 0") }
+        // when a recording was asked for (0: not known): one taken from the archive is as old as that, not as its broadcast
+        14 -> exec("ALTER TABLE recording ADD COLUMN made INTEGER DEFAULT 0")
         else -> {}
     }
 

@@ -93,7 +93,11 @@ object Logos {
         // inexact matching: names compared without case, punctuation, country prefixes and quality tags ("FR: TF1 HD" = "tf1")
         val loose = if (fuzzy && files.isNotEmpty()) HashMap<String, String>().also { m -> for ((k, v) in files) m.putIfAbsent(Xmltv.norm(k), v) } else null
         val order = listOf(prio) + listOf(PLAYLIST, EPG, FOLDER).filter { it != prio }
+        val own = Custom.logos(pl)
         for (c in channels) {
+            // the image chosen for this channel (channel options)
+            own[c.key]?.let { c.logo = it }
+            if (own.containsKey(c.key)) continue
             var logo: String? = null
             for (src in order) {
                 logo = when (src) {

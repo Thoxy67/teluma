@@ -84,6 +84,7 @@ object Journal {
         }
         for (s in NetStorage.all()) { out += s.name; out += s.host; out += s.share; out += s.user; out += s.password; out += s.domain }
         for (r in App.db.recordings()) { out += r.title; out += r.chName }
+        for (d in App.db.downloads()) { out += d.title; d.series?.let { out += it } }
         for (r in SeriesRules.all) out += r.title
         try {
             Link.code?.let { out += it; out += Link.display(it) }

@@ -24,6 +24,8 @@ class Playlist(
         Xtream.pickFormat(App.prefs.xtFormat(id), App.prefs.xtAllowed(id))) else null
     val stalker get() = if (type == TYPE_STALKER) Stalker.of(url, user, pass) else null
     val isJellyfin get() = type == TYPE_JELLYFIN
+    /** it brings TV channels: every kind of playlist but a Jellyfin account whose server has no live TV (see JellyfinSync.live) */
+    val hasTv get() = !isJellyfin || App.prefs.plInt(id, "jf_tv", 0) > 0
 
     /** the playlist's own guide address(es) (url-tvg, xmltv.php) */
     fun autoSources(): List<String> = epgAuto.split(' ', ',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
@@ -155,8 +157,23 @@ class Vod(
     val groups: List<String> get() = if (also.isEmpty()) listOf(group) else listOf(group) + also
     /** playlist it comes from */
     @JvmField var pl = 0L
+    /** when the provider added it (seconds), 0 when it does not say */
+    @JvmField var added = 0L
+    /** its genres when the list names them, as the source writes them ([VodFilter.genresOf]) */
+    @JvmField var genre: String? = null
+    /** its number at TMDB when the list says it (0: not), which tells two films of one name apart ([Versions]) */
+    @JvmField var tmdb = 0
+    val tmdbId: String? get() = if (tmdb > 0) tmdb.toString() else null
+    /** stored by the list update ([FilmName]); null on a list stored before, and on a title kept in My list */
+    @JvmField var fk: String? = null
+    val filmKey: String get() = fk ?: FilmName.parse(series ?: name, year?.trim()?.take(4)?.toIntOrNull() ?: 0).key.also { fk = it }
+    /** picked on a wall that shows one card per film: its page may open on another version ([Versions]) */
+    @JvmField var film = false
 
     companion object {
+        /** the last added first; a list without dates grows at its end */
+        fun lastAdded(l: List<Vod>): List<Vod> = if (l.any { it.added > 0 }) l.sortedByDescending { it.added } else l.asReversed()
+
         const val MOVIE = 0
         const val SERIES = 1
         const val EPISODE = 2
@@ -199,6 +216,8 @@ class Progress(val key: String, val pos: Long, val dur: Long, val title: String,
     val watched get() = dur > 0 && dur - pos < 180_000
     /** "Resume" is offered: past the first 40 seconds and not seen */
     val resumable get() = pos >= 40_000 && !watched
+    /** minutes left to watch, of a title that can be resumed; 0 when that is not known */
+    val minutesLeft get() = if (dur > 0 && resumable) ((dur - pos + 59_999) / 60_000).toInt() else 0
     /** how far, for the bar of an episode card; -1 when the length is unknown */
     val fraction get() = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else -1f
 }

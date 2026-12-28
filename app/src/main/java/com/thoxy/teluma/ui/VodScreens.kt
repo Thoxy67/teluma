@@ -14,8 +14,11 @@ import com.thoxy.teluma.data.JellyfinSync
 import com.thoxy.teluma.data.Progress
 import com.thoxy.teluma.data.Repo
 import com.thoxy.teluma.data.SeriesInfo
+import com.thoxy.teluma.data.Versions
 import com.thoxy.teluma.data.Vod
+import com.thoxy.teluma.data.VodFilter
 import com.thoxy.teluma.data.VodInfo
+import com.thoxy.teluma.feature.Credits
 import com.thoxy.teluma.feature.MyList
 import com.thoxy.teluma.feature.NextUp
 import com.thoxy.teluma.feature.OnlineMeta
@@ -82,11 +85,19 @@ class VodWall(private val act: MainActivity, var kind: Int) {
     val blank get() = empty.visibility == View.VISIBLE
     /** what was watched of the films shown, by [Vod.key] */
     var progress: Map<String, Progress> = emptyMap()
+        set(v) { field = Versions.share(v, others) }
+    /** the other versions of the films shown, set before [progress] */
+    var others: Map<String, List<Vod>> = emptyMap()
     /** search and sorting stand on one bar */
     private val tools = View(act).apply { background = android.graphics.drawable.GradientDrawable().apply { setColor(REST_DISC); cornerRadius = rpf(44f) } }
     // back from the search or the sorting the reference puts the focus on the wall again
     val search = IconButton(act, R.drawable.ic_search) { openSearch() }
     val sort = IconButton(act, R.drawable.ic_sort) { if (history) clearHistory() else sortPanel() }
+    /** genre, year, rating (Teluma addition): only over the titles of a playlist, see [show] */
+    private val filter = IconButton(act, R.drawable.ic_filter_alt) { openFilter() }
+    private var filterPl = 0L
+    /** the titles before the filter: what can be chosen is read from them */
+    private var pool: List<Vod> = emptyList()
     /** the History category: the reference puts a bin there instead of the sorting */
     var history = false
         set(v) { field = v; sort.setIcon(if (v) R.drawable.ic_delete else R.drawable.ic_sort) }
@@ -112,6 +123,7 @@ class VodWall(private val act: MainActivity, var kind: Int) {
         pane.addView(backdrop, at(576, 0, -1, 756))
         pane.addView(header, at(56, 40, 1464, -2))
         pane.addView(tools, at(1700, 36, 176, 88))
+        pane.addView(filter, at(1616, 40, 80, 80)); filter.visible(false)
         pane.addView(search, at(1704, 40, 80, 80)); pane.addView(sort, at(1792, 40, 80, 80))
         pane.addView(gridTitle, at(56, 534, -2, 43))
         pane.addView(counter, at(56, 534, -2, 43, Gravity.TOP or Gravity.END))
@@ -127,13 +139,17 @@ class VodWall(private val act: MainActivity, var kind: Int) {
         grid.onClick = { i -> vods.getOrNull(i)?.let { act.push(if (kind == Vod.MOVIE) MovieScreen(act, it) else SeriesScreen(act, it)) } }
         grid.onUp = { last = search; search.requestFocus() }
         // Left from the search button goes back to the categories (reference)
-        search.onDir = { d -> when (d) { KeyEvent.KEYCODE_DPAD_RIGHT -> { last = sort; sort.requestFocus() }; KeyEvent.KEYCODE_DPAD_DOWN -> { last = body(); last.requestFocus() }; KeyEvent.KEYCODE_DPAD_LEFT -> onLeft?.invoke() } }
+        search.onDir = { d -> when (d) { KeyEvent.KEYCODE_DPAD_RIGHT -> { last = sort; sort.requestFocus() }; KeyEvent.KEYCODE_DPAD_DOWN -> { last = body(); last.requestFocus() }; KeyEvent.KEYCODE_DPAD_LEFT -> if (filterPl != 0L) { last = filter; filter.requestFocus() } else onLeft?.invoke() } }
+        filter.onDir = { d -> when (d) { KeyEvent.KEYCODE_DPAD_RIGHT -> { last = search; search.requestFocus() }; KeyEvent.KEYCODE_DPAD_DOWN -> { last = body(); last.requestFocus() }; KeyEvent.KEYCODE_DPAD_LEFT -> onLeft?.invoke() } }
         sort.onDir = { d -> when (d) { KeyEvent.KEYCODE_DPAD_LEFT -> { last = search; search.requestFocus() }; KeyEvent.KEYCODE_DPAD_DOWN -> { last = body(); last.requestFocus() } } }
     }
+
+    fun focus() { if (blank && filterPl != 0L && last === grid) last = filter; last.requestFocus() }
 
     /** Shows or hides the whole wall (My list switches between it and its lists of programmes). */
     fun visible(on: Boolean) {
         for (v in listOf(backdrop, header, grid, tools, search, sort)) v.visible(on)
+        filterOn(0L)
         if (!on) { empty.visible(false); gridTitle.visible(false); counter.visible(false); rows.visible(false) }
     }
 
@@ -145,7 +161,9 @@ class VodWall(private val act: MainActivity, var kind: Int) {
      */
     fun card(v: Vod) = Card(if (v.kind == Vod.MOVIE) Vod.shortName(v.name, v.year) else nameOf(v), v.img, VodHeader.rating(v.rating), v,
         progress = progress[v.key]?.takeIf { it.resumable }?.fraction ?: -1f, seen = progress[v.key]?.watched == true,
-        corner = if (v.kind == Vod.SERIES && VodComfort.newEpisodes.hasNew(seriesIdOf(v))) act.getString(R.string.v_new_episodes) else null)
+        corner = if (v.kind == Vod.SERIES && VodComfort.newEpisodes.hasNew(seriesIdOf(v))) act.getString(R.string.v_new_episodes)
+            // (how long is left tells more than the bar alone)
+            else progress[v.key]?.minutesLeft?.takeIf { it > 0 }?.let { act.getString(R.string.p_sleep_left, it) })
 
     /** The tags of the posters again (the background check of new episodes is done). */
     fun refreshTags() {
@@ -171,29 +189,53 @@ class VodWall(private val act: MainActivity, var kind: Int) {
         return when (App.prefs.plInt(pl.id, "vsort$k", 0)) {
             1 -> l.sortedBy { nameOf(it).lowercase() }
             2 -> l.sortedByDescending { it.rating?.replace(',', '.')?.toFloatOrNull() ?: 0f }
+            3 -> Vod.lastAdded(l)
             else -> l
         }
     }
 
     /** The categories of a playlist one under the other (focus on its heading). */
     fun showRows(r: List<CardRows.Row>) {
+        filterOn(0L)
         rows.rows = r; rows.focusRow(0)
         rows.visibility = View.VISIBLE; grid.visibility = View.GONE; gridTitle.visible(false); counter.visible(false); empty.visible(r.isEmpty())
         last = rows
         showDetails(r.firstOrNull()?.cards?.firstOrNull()?.tag as? Vod)
     }
 
-    fun show(l: List<Vod>, title: CharSequence, keepFocus: Boolean) {
+    /** the filter button, for the titles of playlist [pl] (0: none), in the accent colour while something is filtered */
+    private fun filterOn(pl: Long, f: VodFilter = VodFilter.NONE) {
+        filterPl = pl
+        if (pl == 0L && last === filter) last = grid
+        filter.visible(pl != 0L); filter.tint = if (f.on) com.thoxy.teluma.util.T.ACCENT else Tm.ICON
+        (tools.layoutParams as FrameLayout.LayoutParams).let { it.width = rp(if (pl != 0L) 264 else 176); it.marginStart = rp(if (pl != 0L) 1612 else 1700); tools.layoutParams = it }
+    }
+
+    private fun openFilter() {
+        val pl = filterPl.takeIf { it != 0L } ?: return
+        filterPanel(act, pl, kind, pool, { onSort?.invoke() }) { last = if (blank) filter else body(); App.main.post { last.requestFocus() } }
+    }
+
+    /** the sentence of a wall without titles, when it is not the filter that left none */
+    var none: CharSequence = ""
+
+    /** [pl]: the playlist whose filter [f] made [l] of [pool]; 0 where there is no filter (My list, History) */
+    fun show(l: List<Vod>, title: CharSequence, keepFocus: Boolean, pl: Long = 0L, f: VodFilter = VodFilter.NONE, pool: List<Vod> = l) {
+        this.pool = pool
+        filterOn(pl, f)
+        if (pl != 0L) empty.text = if (f.on && pool.isNotEmpty()) act.getString(R.string.v_filter_empty, filterWords(act, f)) else none
         rows.visibility = View.GONE; grid.visibility = View.VISIBLE
         if (last === rows) last = grid
         val at = if (keepFocus) grid.focus else 0
         vods = l
-        gridTitle.text = title
+        gridTitle.text = if (f.on) VodHeader.meta(title.toString(), filterWords(act, f)) else title
         grid.items = cards(l)
         grid.setFocus(at.coerceAtMost((l.size - 1).coerceAtLeast(0)))
         empty.visible(l.isEmpty()); gridTitle.visible(l.isNotEmpty()); counter.visible(l.isNotEmpty())
         counter.text = counterText(grid.focus + 1, l.size)
         showDetails(l.getOrNull(grid.focus))
+        // nothing left by the filter: the focus is on what undoes it
+        if (l.isEmpty() && f.on && last === grid) { val had = grid.isFocused; last = filter; if (had) filter.requestFocus() }
     }
 
     private val infoLoad = Runnable { loadInfo() }
@@ -257,7 +299,7 @@ class VodWall(private val act: MainActivity, var kind: Int) {
     private fun sortPanel() {
         val pl = Repo.playlist ?: return
         val cur = App.prefs.plInt(pl.id, "vsort$k", 0)
-        val labels = listOf(R.string.v_sort_playlist, R.string.v_sort_name, R.string.v_sort_rating)
+        val labels = listOf(R.string.v_sort_playlist, R.string.v_sort_name, R.string.v_sort_rating, R.string.v_sort_added)
         SidePanel(act, act.getString(R.string.v_sort), labels.mapIndexed { i, s ->
             MenuItem(act.getString(s), checked = i == cur) { App.prefs.plPut(pl.id, "vsort$k", i); onSort?.invoke() }
         }, initial = cur).apply { onClose = { last = body(); App.main.post { last.requestFocus() } } }.show()
@@ -290,7 +332,8 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
 
     init {
         wall.addTo(pane)
-        wall.empty.text = act.getString(if (kind == Vod.MOVIE) R.string.v_no_movies else R.string.v_no_series)
+        wall.none = act.getString(if (kind == Vod.MOVIE) R.string.v_no_movies else R.string.v_no_series)
+        wall.empty.text = wall.none
         wall.onSort = { select(current, force = true) }
         wall.onCleared = { select(current, force = true) }
         cats.onFocusChange = { i -> select(i) }
@@ -344,28 +387,7 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
      */
     private fun checkNewEpisodes() {
         App.io.execute {
-            val pls = Repo.activePlaylists().ifEmpty { listOfNotNull(Repo.playlist) }
-            val now = System.currentTimeMillis()
-            var changed = false
-            var asked = 0
-            for (p in pls) {
-                val keys = VodHistory.keys(p.id, Vod.SERIES).take(com.thoxy.teluma.feature.NewEpisodes.CHECK_MAX)
-                if (keys.isEmpty()) continue
-                // only the series of the history, not every series of the playlist
-                val by = App.db.vodsByKeys(p.id, Vod.SERIES, keys).associateBy { it.key }
-                for (k in keys) {
-                    val v = by[k] ?: continue
-                    if (v.kind != Vod.SERIES || !VodComfort.newEpisodes.due(seriesIdOf(v), now)) continue
-                    if (asked++ >= com.thoxy.teluma.feature.NewEpisodes.CHECK_MAX) break
-                    val had = VodComfort.newEpisodes.hasNew(seriesIdOf(v))
-                    val si = try { Repo.seriesInfo(v) } catch (_: Throwable) { null } ?: continue
-                    synchronized(InfoCache) { if (!OnlineMeta.enabled) InfoCache.series[v.key] = si }
-                    learnEpisodes(v, si)
-                    if (VodComfort.newEpisodes.hasNew(seriesIdOf(v)) != had) changed = true
-                    Thread.sleep(300)
-                }
-            }
-            if (changed) App.main.post { wall.refreshTags() }
+            if (com.thoxy.teluma.feature.EpisodeCheck.run { v, si -> synchronized(InfoCache) { if (!OnlineMeta.enabled) InfoCache.series[v.key] = si } }) App.main.post { wall.refreshTags() }
         }
     }
 
@@ -432,7 +454,7 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
                 // a heading: the categories of that playlist one under the other
                 val p = pls.firstOrNull { it.id == cat.pl } ?: return@execute
                 val lead = if (!p.isJellyfin) emptyList() else SHELVES.map { (_, row, label) -> act.getString(label) to JellyfinSync.shelfTitles(p.id, row, kind) }
-                val rows = (lead.asSequence() + Repo.vodCategories(p, kind).asSequence().map { (c, _) -> c to App.db.vods(p.id, kind, c).take(30) }).mapNotNull { (c, v) ->
+                val rows = (lead.asSequence() + Repo.vodCategories(p, kind).asSequence().map { (c, _) -> c to App.db.vods(p.id, kind, c).let { v -> if (kind == Vod.MOVIE && Versions.on) Versions.group(v.take(90)).films.onEach { it.film = true } else v }.take(30) }).mapNotNull { (c, v) ->
                     if (v.isEmpty()) null else CardRows.Row(c, v.map { wall.card(it) }, poster = true)
                 }.toList()
                 App.main.post { if (g == gen) { wall.showRows(rows); relayout() } }
@@ -456,13 +478,21 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
                 else -> App.db.vods(cat.pl.takeIf { it != 0L } ?: pls.first().id, kind, id)
             }
             if (g != gen) return@execute
-            if (id != HIST && id != CONT && id != NEW) l = wall.sorted(l)
+            // the filter is for the titles of a playlist, not for what the viewer or the server put together
+            val own = id == null || id != ML && id != HIST && id != CONT && id != NEW
+            val from = if (own) cat.pl.takeIf { it != 0L } ?: pls.first().id else 0L
+            val filter = if (own) VodFilter.of(from, kind) else VodFilter.NONE
+            val pool = l
+            l = filter.apply(l)
+            if (own || id == ML) l = wall.sorted(l)
+            val same = if (own && kind == Vod.MOVIE && Versions.on) Versions.group(l).also { x -> l = x.films; l.forEach { it.film = true } }.others else emptyMap()
             val prog = if (kind == Vod.MOVIE) pls.flatMap { App.db.progressMap(it.id).entries }.associate { it.key to it.value } else emptyMap()
             if (g != gen) return@execute
             App.main.post {
                 if (g != gen) return@post
-                wall.history = id == HIST; wall.progress = prog; wall.show(l, title, keepFocus)
-                cat.count = l.size; cats.invalidate()
+                wall.history = id == HIST; wall.others = same; wall.progress = prog; if (!own) wall.empty.text = wall.none
+                wall.show(l, title, keepFocus, from, filter, pool)
+                cat.count = pool.size; cats.invalidate()
                 relayout()
             }
         }
@@ -479,7 +509,7 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
         }
     }
 
-    override fun focusContent() { wall.last.requestFocus() }
+    override fun focusContent() { wall.focus() }
 
     /** a held Back does nothing in Movies and Series (reference; My list and Recordings go back) */
     override val ignoreLongBack get() = true
@@ -546,7 +576,10 @@ class TvVodScreen(act: MainActivity, private val kind: Int) : BrowseScreen(act, 
 }
 
 /** What the pages of a movie and of a series share: details at the top left, backdrop, buttons at 408 dp. */
-abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Screen(act) {
+abstract class TvDetailScreen(act: MainActivity, first: Vod) : Screen(act) {
+    internal val versions = FilmVersions(act, first)
+    /** the version on the page */
+    protected val vod get() = versions.vod
     protected val root = FrameLayout(act)
     override val view: View get() = root
     protected val backdrop = Backdrop(act)
@@ -585,13 +618,33 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
         App.io.execute {
             val l = try { Similar.of(vod) } catch (_: Throwable) { emptyList() }
             if (l.isNotEmpty()) App.main.post {
-                similar.rows = listOf(CardRows.Row(act.getString(R.string.v_similar), l.map { v ->
-                    Card(if (v.kind == Vod.EPISODE) v.series ?: v.name else Vod.shortName(v.name, v.year), v.img, VodHeader.rating(v.rating), v)
-                }, poster = true))
-                arrange()
+                near = CardRows.Row(act.getString(R.string.v_similar), l.map(::posterCard), poster = true)
+                posters()
             }
         }
     }
+
+    /** the saga of the film (TMDB, the viewer's key) over its similar titles */
+    private var saga: CardRows.Row? = null
+    private var near: CardRows.Row? = null
+    protected var cast: List<Credits.Person> = emptyList(); private set
+
+    private fun posters() {
+        val on = similar.focused?.first
+        similar.rows = listOfNotNull(saga, near)
+        // what came meanwhile does not take the focus from the row that has it
+        similar.focusRow(similar.rows.indexOf(on).coerceAtLeast(0))
+        arrange()
+    }
+
+    /** The actors and the saga, once the details are known. */
+    protected fun credits(info: VodInfo?) = loadCredits(vod, info) { people, name, films ->
+        if (cast.isEmpty() && people.isNotEmpty()) { cast = people; buttons() }
+        if (name != null) { saga = CardRows.Row(name, films.map(::posterCard), poster = true); posters() }
+    }
+
+    protected fun castButton(): ButtonBar.Btn? = if (cast.isEmpty()) null else
+        ButtonBar.Btn(R.drawable.ic_person, act.getString(R.string.v_cast), round = true) { castPanel(act, cast) }
 
     /** Down from the buttons */
     protected open fun down() { if (similar.rows.isNotEmpty()) go(SIMILAR) }
@@ -626,15 +679,21 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
 
     protected fun listButton() = ButtonBar.Btn(if (inList) R.drawable.ic_bookmark_remove else R.drawable.ic_bookmark_add,
         act.getString(if (inList) R.string.v_remove_mylist else R.string.v_add_mylist), round = true) {
-        MyList.toggle(MyList.entryOf(vod)) { on -> inList = on; act.toast(act.getString(if (on) R.string.v_added_mylist else R.string.v_removed_mylist)); buttons() }
+        MyList.toggle(MyList.entryOf(listed ?: vod)) { on -> listed = if (on) vod else null; inList = on; act.toast(act.getString(if (on) R.string.v_added_mylist else R.string.v_removed_mylist)); buttons() }
     }
 
-    protected fun trailerButton(trailer: () -> String?) = ButtonBar.Btn(R.drawable.ic_trailer, act.getString(R.string.v_trailer), round = true) {
-        val t = trailer()
-        val ok = !t.isNullOrBlank() && try {
-            act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (t.startsWith("http")) t else "https://www.youtube.com/watch?v=$t"))); true
-        } catch (_: Throwable) { false }
-        if (!ok) act.toast(act.getString(R.string.v_trailer_failed))
+    /** the provider's trailer, else a search on YouTube; long OK: the search ([com.thoxy.teluma.feature.Trailer]) */
+    protected fun trailerButton(year: () -> String?, trailer: () -> String?): ButtonBar.Btn {
+        fun open(search: Boolean) { if (!com.thoxy.teluma.feature.Trailer.open(act, trailer(), name, vod.year ?: year(), search)) act.toast(act.getString(R.string.v_trailer_failed)) }
+        return ButtonBar.Btn(R.drawable.ic_trailer, act.getString(R.string.v_trailer), { open(true) }, round = true) { open(false) }
+    }
+
+    /** Keeps the title to watch offline (Teluma addition), or what becomes of it. */
+    protected fun downloadButton(play: () -> Unit, add: () -> Unit): ButtonBar.Btn {
+        val d = com.thoxy.teluma.feature.Downloads.of(Repo.plOf(vod), vod.key)
+        return ButtonBar.Btn(if (d?.state == com.thoxy.teluma.data.Db.Download.DONE) R.drawable.ic_file else R.drawable.ic_download, d?.let { act.downloadState(it) } ?: act.getString(R.string.dl_download), round = true) {
+            if (d == null) add() else act.downloadPanel(d, play)
+        }
     }
 
     protected fun externalButton(url: () -> String?) = ButtonBar.Btn(R.drawable.ic_external, act.getString(R.string.v_external), round = true) {
@@ -642,8 +701,11 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
     }
 
     protected fun loadListState(then: () -> Unit) {
-        App.io.execute { val on = App.db.inMyList(Repo.plOf(vod), vod.key); App.main.post { inList = on; then() } }
+        App.io.execute { val v = versions.listed(); App.main.post { listed = v; inList = v != null; then() } }
     }
+
+    /** the version of the film kept in My list */
+    private var listed: Vod? = null
 
     /** Last button while the title is in the history; it leaves the page as it is, the focus on the button before. */
     protected fun historyButton(kind: Int): ButtonBar.Btn? = if (!VodHistory.has(kind, vod)) null else
@@ -664,20 +726,32 @@ abstract class TvDetailScreen(act: MainActivity, protected val vod: Vod) : Scree
 }
 
 /** Movie page: Watch (or Resume and Play from beginning) - Open in external player - Watch trailer - My list. */
-class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
+class TvMovieScreen(act: MainActivity, first: Vod) : TvDetailScreen(act, first) {
     private var info: VodInfo? = null
     private var resume: Progress? = null
     private var seen = false
+    private val downloads = DownloadWatch({ com.thoxy.teluma.feature.Downloads.of(Repo.plOf(vod), vod.key)?.let { act.downloadState(it) } }) { buttons() }
+
+    override fun onDestroy() { super.onDestroy(); downloads.stop() }
 
     init {
         buttons()
+        versions.onChange = { info = null; load(); buttons() }
+        versions.load { if (versions.label != null) { loadProgress(); versions.pull { loadProgress() } } }
+        load()
+    }
+
+    private fun load() {
+        val vod = vod
         App.net.execute {
             val i = OnlineMeta.movie(vod, try { Repo.vodInfo(vod) } catch (_: Throwable) { null })
             App.main.post {
+                if (vod !== this.vod) return@post
                 info = i
                 header.show(Vod.shortName(name, i?.year ?: vod.year), VodHeader.rating(vod.rating ?: i?.rating), VodHeader.meta(i?.year ?: vod.year, VodHeader.duration(act, i?.durationSec ?: 0), i?.genre, i?.ratings),
                     i?.cast, i?.director, i?.plot, i?.audio, i?.subs)
                 backdrop.url = i?.backdrop ?: vod.img
+                if (cast.isEmpty()) credits(i)
             }
         }
     }
@@ -689,12 +763,15 @@ class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
                 add(ButtonBar.Btn(R.drawable.ic_play_arrow, act.getString(R.string.v_resume), { act.pickEngine { play(r.pos) } }) { play(r.pos) })
                 add(ButtonBar.Btn(R.drawable.ic_start, act.getString(R.string.v_watch_start), { act.pickEngine { play(0) } }) { play(0) })
             } else add(ButtonBar.Btn(R.drawable.ic_play_arrow, act.getString(R.string.v_watch), { act.pickEngine { play(0) } }) { play(0) })
+            versions.label?.let { add(ButtonBar.Btn(R.drawable.ic_layers, act.getString(R.string.v_version_is, it)) { versions.pick() }) }
             add(externalButton { vod.url })
-            add(trailerButton { info?.trailer })
+            add(trailerButton({ info?.year }) { info?.trailer })
             add(listButton())
+            if (vod.url != null) add(downloadButton({ play(resume?.pos?.takeIf { App.prefs.vodResume } ?: 0) }) { com.thoxy.teluma.feature.Downloads.film(act, vod, vod.year ?: info?.year, info?.durationSec ?: 0) })
             if (vod.url != null) add(ButtonBar.Btn(if (seen) R.drawable.ic_check_circle else R.drawable.ic_check, act.getString(if (seen) R.string.v_mark_unseen else R.string.v_mark_seen), round = true) {
-                Seen.mark(Repo.plOf(vod), listOf(Seen.Title(vod.key, vod.name, vod.img, vod.url, info?.durationSec ?: 0)), !seen) { loadProgress() }
+                versions.mark(!seen, info) { loadProgress() }
             })
+            castButton()?.let { add(it) }
             historyButton(Vod.MOVIE)?.let { add(it) }
         }
     }
@@ -703,18 +780,18 @@ class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         val url = vod.url ?: return
         VodHistory.add(Vod.MOVIE, vod)
         act.play(Playing(Playing.VOD, vod.name, url, resumeKey = vod.key, img = vod.img, subtitle = vod.year, startMs = at,
-            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId), pl = vod.pl.takeIf { it != 0L }))
+            vod = VodRef(null, vod.name, vod.year ?: info?.year, imdbId = info?.imdbId, tmdbId = info?.tmdbId ?: vod.tmdbId), pl = vod.pl.takeIf { it != 0L }))
         act.push(act.player())
     }
 
     override fun onShow() {
         focusStage()
         loadProgress()
-        if (com.thoxy.teluma.data.Jellyfin.isUrl(vod.url)) App.net.execute { Repo.pullProgress(vod); App.main.post { loadProgress() } }
+        versions.pull { loadProgress() }
     }
 
     private fun loadProgress() = App.io.execute {
-        val all = App.db.progress(Repo.plOf(vod), vod.key); val p = all?.takeIf { it.resumable }
+        val all = versions.progress(); val p = all?.takeIf { it.resumable }
         App.main.post { val had = resume != null; resume = p; seen = all?.watched == true; if (had != (p != null)) bar.setFocus(0); loadListState { buttons() } }
     }
 }
@@ -724,7 +801,7 @@ class TvMovieScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
  * seasons as chips over the episodes of the one chosen. Down from the buttons brings them up (the buttons leave the
  * screen); the focused episode has its name, its length and its place at the bottom, its story in place of the series'.
  */
-class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
+class TvSeriesScreen(act: MainActivity, first: Vod) : TvDetailScreen(act, first) {
     private val rows = CardRows(act)
     private var data: Map<Int, List<Episode>> = emptyMap()
     private var progress: Map<String, Progress> = emptyMap()
@@ -738,6 +815,9 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
     private val kept = HashMap<Int, Int>()
     private val inRows get() = stage == EPISODES
     private val menu = OptionsMenu(act)
+    private val downloads = DownloadWatch({ all.map { com.thoxy.teluma.feature.Downloads.of(Repo.plOf(vod), it.key)?.state } }) { season(chips.current) }
+
+    override fun onDestroy() { super.onDestroy(); downloads.stop() }
 
     init {
         root.addView(chips, at(0, 938, -1, 64))
@@ -767,8 +847,8 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         /** the chips of the seasons and the episodes once they are up (reference px) */
         const val CHIPS = 622
         const val ROWS = 688
-        /** the menu of an episode: three rows */
-        const val MENU_H = 256
+        /** the menu of an episode: seven rows */
+        const val MENU_H = 576
     }
 
     private var menuFor: Episode? = null
@@ -779,14 +859,22 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         val seen = progress[e.key]?.watched == true
         val season = data[e.season].orEmpty()
         val all = season.isNotEmpty() && season.all { progress[it.key]?.watched == true }
+        val seriesSeen = this.all.all { progress[it.key]?.watched == true }
+        val dl = com.thoxy.teluma.feature.Downloads.of(Repo.plOf(vod), e.key)
         menu.labels = listOf(act.getString(R.string.v_external), act.getString(if (seen) R.string.v_mark_unseen else R.string.v_mark_seen),
-            act.getString(if (all) R.string.v_season_unseen else R.string.v_season_seen))
+            act.getString(if (all) R.string.v_season_unseen else R.string.v_season_seen),
+            act.getString(R.string.v_before_seen), act.getString(if (seriesSeen) R.string.v_series_unseen else R.string.v_series_seen),
+            dl?.let { act.downloadState(it) } ?: act.getString(R.string.dl_download), act.getString(R.string.dl_season))
         menu.onPick = { i ->
             closeMenu()
             when (i) {
                 0 -> act.openExternalGated(e.url, name, Repo.playlistOf(vod), vod = true)
                 1 -> mark(listOf(e), !seen)
-                else -> mark(season, !all)
+                2 -> mark(season, !all)
+                3 -> mark(this.all.let { l -> l.take(l.indexOf(e) + 1) }, true)
+                4 -> mark(this.all, !seriesSeen)
+                5 -> if (dl != null) act.downloadPanel(dl) { play(e, ask = false) } else com.thoxy.teluma.feature.Downloads.episodes(act, vod, listOf(e), vod.year ?: info?.year)
+                else -> com.thoxy.teluma.feature.Downloads.episodes(act, vod, season, vod.year ?: info?.year)
             }
         }
         // just above the focused card (its frame starts 4 px over the picture), 4 px in from its left
@@ -796,7 +884,9 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
     }
 
     private fun mark(l: List<Episode>, on: Boolean) =
-        Seen.mark(Repo.plOf(vod), l.map { Seen.Title(it.key, it.title, it.img ?: vod.img, it.url, it.durationSec) }, on) { loadProgress() }
+        Seen.mark(Repo.plOf(vod), l.map { Seen.Title(it.key, it.title, it.img ?: vod.img, it.url, it.durationSec, refOf(it)) }, on) { loadProgress() }
+
+    private fun refOf(e: Episode) = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId ?: vod.tmdbId)
 
     private fun closeMenu() { if (!menu.isOpen) return; menu.close(); rows.looksFocused = false; rows.requestFocus() }
 
@@ -855,14 +945,15 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
 
     private fun load() {
         val pl = Repo.playlist ?: return
+        val vod = vod
         App.net.execute {
             val base: SeriesInfo? = try { Repo.seriesInfo(vod) } catch (_: Throwable) { null }
             learnEpisodes(vod, base)
             val si = OnlineMeta.series(vod, base)
-            val eps: Map<Int, List<Episode>> = si?.seasons ?: if (vod.kind == Vod.EPISODE && vod.series != null) {
+            val eps: Map<Int, List<Episode>> = (si?.seasons ?: if (vod.kind == Vod.EPISODE && vod.series != null) {
                 App.db.m3uEpisodes(if (vod.pl != 0L) vod.pl else pl.id, vod.series).filter { it.url != null }.map { Episode(it.url!!, it.season, it.episode, it.name, it.url, null, it.img, 0) }
                     .groupBy { it.season }.toSortedMap()
-            } else emptyMap()
+            } else emptyMap()).ifEmpty { com.thoxy.teluma.feature.Downloads.episodes(vod) }
             val prog = App.db.progressMap(Repo.plOf(vod))
             App.main.post {
                 loaded = true; data = eps; progress = prog; info = si?.info
@@ -872,6 +963,7 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
                 backdrop.url = si?.info?.backdrop ?: vod.img
                 cards()
                 buttons()
+                credits(si?.info)
             }
         }
     }
@@ -901,7 +993,8 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         val l = data.values.elementAtOrNull(i) ?: return
         rows.rows = listOf(CardRows.Row(chips.labels.getOrElse(i) { "" }, l.map { e ->
             val p = progress[e.key]
-            Card("E${e.num}. ${e.title}", e.img ?: vod.img, tag = e, progress = if (p != null && !p.watched) p.fraction else -1f, seen = p?.watched == true)
+            Card("E${e.num}. ${e.title}", if (hidesPicture(p)) vod.img else e.img ?: vod.img, tag = e, progress = if (p != null && !p.watched) p.fraction else -1f, seen = p?.watched == true,
+                corner = com.thoxy.teluma.feature.Downloads.of(Repo.plOf(vod), e.key)?.takeIf { it.state == com.thoxy.teluma.data.Db.Download.DONE }?.let { act.getString(R.string.dl_here) })
         }).apply { focus = (kept[i] ?: 0).coerceIn(0, l.size - 1) })
         episodeLine()
     }
@@ -914,11 +1007,26 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
             add(ButtonBar.Btn(R.drawable.ic_play_arrow, act.getString(if (resumed) R.string.v_resume else R.string.v_watch) + tag,
                 { e?.let { ep -> act.pickEngine { play(ep, ask = false) } } }) { e?.let { play(it, ask = false) } })
             add(externalButton { e?.url })
-            add(trailerButton { info?.trailer })
+            add(trailerButton({ info?.year }) { info?.trailer })
             add(listButton())
+            if (all.size > 1) add(ButtonBar.Btn(R.drawable.ic_shuffle, act.getString(R.string.v_shuffle), round = true) { shuffle() })
+            castButton()?.let { add(it) }
             historyButton(Vod.SERIES)?.let { add(it) }
         }
     }
+
+    /** Teluma addition: the episodes in a new order, one after the other; each from its start. */
+    private fun shuffle() {
+        val l = all.shuffled()
+        VodHistory.add(Vod.SERIES, vod)
+        act.play(shuffled(l, 0)); act.push(act.player())
+    }
+
+    private fun shuffled(l: List<Episode>, i: Int): Playing = Playing(
+        Playing.VOD, l[i].title, l[i].url, resumeKey = l[i].key, img = l[i].img ?: vod.img,
+        subtitle = name + " · " + act.getString(R.string.season_episode, l[i].season, l[i].num),
+        next = { if (i + 1 < l.size) shuffled(l, i + 1) else null }, prev = { if (i > 0) shuffled(l, i - 1) else null },
+        vod = refOf(l[i]), pl = vod.pl.takeIf { it != 0L })
 
     private fun nextOf(e: Episode): Episode? = all.let { it.getOrNull(it.indexOf(e) + 1) }
 
@@ -927,7 +1035,7 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
         subtitle = name + " · " + act.getString(R.string.season_episode, e.season, e.num), startMs = at,
         next = if (App.prefs.vodNextEpisode) ({ nextOf(e)?.let { playing(it, 0) } }) else null,
         prev = { all.let { l -> l.getOrNull(l.indexOf(e) - 1) }?.let { playing(it, 0) } },
-        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId), pl = vod.pl.takeIf { it != 0L },
+        vod = VodRef(seriesIdOf(vod), name, vod.year ?: info?.year, e.season, e.num, info?.imdbId, info?.tmdbId ?: vod.tmdbId), pl = vod.pl.takeIf { it != 0L },
         // the player offers the season under its controls: an episode picked there resumes as from this page
         episodes = { data[e.season].orEmpty().map { o -> playing(o, progress[o.key]?.takeIf { it.resumable && App.prefs.vodResume }?.pos ?: 0) } },
     )
@@ -957,3 +1065,6 @@ class TvSeriesScreen(act: MainActivity, vod: Vod) : TvDetailScreen(act, vod) {
 
     private fun loadProgress() = App.io.execute { val prog = App.db.progressMap(Repo.plOf(vod)); App.main.post { progress = prog; cards(); loadListState { buttons() } } }
 }
+
+/** Settings > Other > VOD: the picture of an episode not started yet tells its story; the series' own stands for it. */
+internal fun hidesPicture(p: com.thoxy.teluma.data.Progress?) = p == null && App.prefs.b("vod_hide_img", false)

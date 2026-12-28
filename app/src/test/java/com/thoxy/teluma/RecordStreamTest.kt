@@ -70,6 +70,38 @@ class RecordStreamTest {
         assertEquals(out.size().toLong(), r.bytes)
     }
 
+    private fun minutes(from: Int, to: Int) = (from * 60..to * 60).map { ReferenceSixTest.pcr(it * 1000L) }.reduce { a, b -> a + b }
+
+    /** a programme of the archive: its end is the end, long before the time given; cut short, the rest is asked for */
+    @Test fun anArchiveEndsWithItsProgramme() {
+        val parts = mapOf("/0" to minutes(0, 4), "/4" to minutes(4, 10))
+        answer = { parts[it] ?: 404 }
+        fun of(whole: Long): Pair<RecordStream.Result, Long> {
+            var s: RecordStream? = null
+            val one = RecordStream({ "$base/${(s?.receivedMs ?: 0) / 60_000}" }, mapOf("User-Agent" to "test"), out, System.currentTimeMillis() + 60_000, waits = { minOf(it, 20) }, wholeMs = whole)
+            s = one
+            return one.run() to one.receivedMs
+        }
+        val (r, ms) = of(10 * 60_000L)
+        assertEquals(RecordStream.End.OVER, r.end)
+        assertEquals(listOf("/0", "/4"), asked.toList())
+        assertEquals(600_000L, ms)
+        assertEquals(0L, r.missedMs)
+    }
+
+    /** a server that goes on into the next programmes is left a minute after the end */
+    @Test fun anArchiveWithoutAnEnd() {
+        answer = { minutes(0, 90) }
+        val one = RecordStream({ "$base/a.ts" }, mapOf("User-Agent" to "test"), out, System.currentTimeMillis() + 60_000, wholeMs = 10 * 60_000L)
+        assertEquals(0L, one.run().missedMs)
+        assertTrue("${one.receivedMs}", one.receivedMs in 11 * 60_000L..20 * 60_000L)
+    }
+
+    @Test fun anArchiveThatIsNotThere() {
+        val r = RecordStream({ "$base/gone.ts" }, mapOf("User-Agent" to "test"), out, System.currentTimeMillis() + 60_000, waits = { minOf(it, 20) }, wholeMs = 60_000).run()
+        assertEquals(RecordStream.End.REFUSED, r.end); assertEquals(0L, r.bytes)
+    }
+
     @Test fun aRefusalEndsIt() {
         answer = { 403 }
         val r = record("/live.ts")

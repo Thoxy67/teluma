@@ -133,6 +133,8 @@ class ProgramsBlock(private val act: MainActivity) : DrawnView(act) {
     private val tTitle = tp(16f, Tm.WHITE); private val tTitleF = tp(16f, Tm.BLACK)
     private val tTime = tp(13f, Tm.GREY); private val tTimeF = tp(13f, 0xFF3A3D40.toInt())
     private val tName = tp(14f, Tm.WHITE, true); private val tNameF = tp(14f, Tm.BLACK, true)
+    private val tNow = tp(13f, com.thoxy.teluma.util.T.ACCENT_LIGHT)
+    private val partNames = SearchQuery.PARTS.map { act.getString(it) }
     private val icCu = act.getDrawable(R.drawable.ic_history)
     private val bmp = Paint(Paint.FILTER_BITMAP_FLAG)
     private val dst = Rect()
@@ -256,7 +258,12 @@ class ProgramsBlock(private val act: MainActivity) : DrawnView(act) {
             titleMq.draw(c, p.title, rpf(360f), y + rpf(37.5f), if (lit) tTitleF else tTitle, rpf(776f), if (lit) p else null)
             val tt = if (lit) tTimeF else tTime
             val s = when_(p)
-            c.textAt(s, rpf(360f), y + rpf(77f), tt, rpf(700f))
+            c.textAt(s, rpf(360f), y + rpf(77f), tt, rpf(560f))
+            // the section it is in, at the end of the line (a past one that cannot be played has none)
+            SearchQuery.part(p, now).takeIf { it != SearchQuery.PAST || catchup(e.channel, p, now) }?.let { k ->
+                val w = tt.measureText(partNames[k]).coerceAtMost(rpf(200f))
+                c.textAt(partNames[k], rpf(1136f) - w, y + rpf(77f), if (lit || k != SearchQuery.NOW) tt else tNow, rpf(200f))
+            }
             if (catchup(e.channel, p, now)) c.drawIcon(icCu, rpf(360f) + tt.measureText(s) + rpf(24f), y + rpf(63f), rpf(28f), if (lit) 0xFF3A3D40.toInt() else Tm.ICON)
         }
     }

@@ -46,6 +46,7 @@ object MyList {
             val on = !App.db.inMyList(pl, e.k)
             App.db.setMyList(pl, e, on)
             com.thoxy.teluma.data.JellyfinSync.favourite(e.k, on)
+            if (e.kind != PROGRAM) vodOf(e)?.let { v -> Trakt.listed(com.thoxy.teluma.player.VodRef(null, if (v.kind == Vod.EPISODE) v.series ?: v.name else v.name, v.year), v.kind == Vod.MOVIE, on) }
             App.main.post { done(on) }
         }
     }

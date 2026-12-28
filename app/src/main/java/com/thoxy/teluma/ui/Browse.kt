@@ -59,7 +59,7 @@ fun at(x: Int, y: Int, w: Int = -2, h: Int = -2, gravity: Int = Gravity.TOP or G
  * message, the two answers at the bottom right. No answer has the focus at first: the first arrow or OK only puts it on
  * the harmless one (reference). Back answers no.
  */
-fun MainActivity.confirm2(title: String, message: String?, yes: String, no: String, onNo: (() -> Unit)? = null, ok: () -> Unit): android.app.Dialog {
+fun MainActivity.confirm2(title: String, message: String?, yes: String, no: String, onNo: (() -> Unit)? = null, /** TV: [yes] has the focus at once */ ready: Boolean = false, ok: () -> Unit): android.app.Dialog {
     if (!isTv) return touchDialog(title, message, yes, no, { onNo?.invoke() }, ok).apply { setOnCancelListener { onNo?.invoke() } }
     val d = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
     val card = android.widget.LinearLayout(this).apply {
@@ -86,7 +86,8 @@ fun MainActivity.confirm2(title: String, message: String?, yes: String, no: Stri
     val cancel = button(no) { onNo?.invoke() }
     d.setOnCancelListener { onNo?.invoke() }
     row.addView(cancel, android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(rp(72))))
-    row.addView(button(yes, ok), android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(rp(72))))
+    val accept = button(yes, ok)
+    row.addView(accept, android.widget.LinearLayout.LayoutParams(-2, dialogButtonH(rp(72))))
     card.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = rp(8) })
     val root = FrameLayout(this).apply { setBackgroundColor(0x99000000.toInt()) }
     root.addView(card, FrameLayout.LayoutParams(dialogW(rp(1056)), -2, Gravity.CENTER))
@@ -98,6 +99,7 @@ fun MainActivity.confirm2(title: String, message: String?, yes: String, no: Stri
     if (isTv && android.os.Build.VERSION.SDK_INT >= 30) d.window?.insetsController?.let {
         it.hide(android.view.WindowInsets.Type.systemBars()); it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
+    if (ready) { accept.requestFocus(); return d }
     // the row of answers holds the focus until the first key, which gives it to the harmless answer
     row.isFocusable = true; row.isFocusableInTouchMode = true; row.defaultFocusHighlightEnabled = false
     row.setOnKeyListener { _, k, e ->
@@ -131,6 +133,7 @@ class IconButton(private val act: MainActivity, icon: Int, private val scale: Fl
         contentDescription = when (icon) {
             R.drawable.ic_search -> act.getString(R.string.search)
             R.drawable.ic_sort -> act.getString(R.string.v_sort)
+            R.drawable.ic_filter_alt -> act.getString(R.string.v_filter)
             R.drawable.ic_delete -> act.getString(R.string.delete)
             R.drawable.ic_settings -> act.getString(R.string.settings)
             else -> null

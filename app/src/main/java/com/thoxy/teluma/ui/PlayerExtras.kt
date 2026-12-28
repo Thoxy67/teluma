@@ -30,6 +30,110 @@ internal fun MainActivity.boostLabel(db: Int) = if (db == 0) getString(R.string.
 /** night mode is made by an effect of Android on ExoPlayer's sound: neither mpv nor Android 8 has it */
 internal val MainActivity.nightModeHere get() = SoundFx.canNight && engine?.name != "mpv"
 
+internal fun MainActivity.offsetLabel(db: Int) = if (db == 0) getString(R.string.m_speed_normal) else (if (db > 0) "+" else "−") + kotlin.math.abs(db) + " dB"
+
+/** The channel playing [d] dB louder (or softer) than it was, kept for it. */
+internal fun MainActivity.stepVolumeOffset(d: Int) {
+    val p = playing ?: return
+    val c = p.channel ?: return
+    App.prefs.setI("vo_" + c.key, (Playback.volumeOffset(p) + d).coerceIn(-SoundFx.OFFSET_MAX, SoundFx.OFFSET_MAX))
+    refreshRates()
+}
+
+internal fun MainActivity.chapterLabel(i: Int): String = chapters.getOrNull(i)?.title ?: getString(R.string.p_chapter_n, i + 1)
+
+/** the chapter playing, -1 without */
+internal val MainActivity.chapterNow: Int get() = com.thoxy.teluma.player.Chapters.at(chapters, engine?.position ?: 0)
+
+/** The subtitles of what plays [d] tenths of a second later (or earlier), kept for this channel or film. */
+internal fun MainActivity.stepSubtitleDelay(d: Int) {
+    val p = playing ?: return
+    App.prefs.setI("so_" + (p.channel?.key ?: p.resumeKey ?: return), (Playback.subtitleDelay(p) + d * 100).coerceIn(-60_000, 60_000))
+    refreshRates()
+}
+
+/** Touch: a value moved by steps ("+ 1 dB", "- 1 dB"). */
+internal fun MainActivity.stepSheet(title: Int, unit: String, value: () -> String, step: (Int) -> Unit) {
+    val build = { listOf(1, -1).map { d -> MenuItem((if (d > 0) "+ " else "− ") + unit, value(), keepOpen = true) { step(d); refreshPanels() } } }
+    SidePanel(this, getString(title), build(), builder = build).show()
+}
+
+/** The guide's menu: [c] beside what plays now, in multiview. */
+internal fun MainActivity.addToMultiview(c: com.thoxy.teluma.data.Channel) = watchGate(c) {
+    val now = playing?.takeIf { it.kind == Playing.LIVE }?.channel
+    push(MultiviewScreen(this, now ?: c, listOf(c)))
+}
+
+/** A channel chosen for a setting: the one that plays, the recent ones, or any other through the search. */
+internal fun MainActivity.pickChannel(title: String, done: (com.thoxy.teluma.data.Channel) -> Unit) {
+    val near = (listOfNotNull(playing?.channel, Repo.lastChannel) + Repo.groups.firstOrNull { it.special == com.thoxy.teluma.data.Group.RECENT }?.channels.orEmpty()).distinctBy { "${it.pl}/${it.key}" }.take(12)
+    SidePanel(this, title, listOf(MenuItem(getString(R.string.search), icon = R.drawable.ic_search) {
+        val s = SearchScreen(this)
+        (s as? TvSearchScreen)?.pickChannel = done
+        (s as? MobileSearchScreen)?.pickChannel = done
+        push(s)
+    }) + near.map { c -> MenuItem(c.name) { done(c) } }).show()
+}
+
+/** The next key pressed on the remote, whatever it is; Back gives up. */
+internal fun MainActivity.captureKey(done: (Int) -> Unit) {
+    val d = confirm2(getString(R.string.km_add), getString(R.string.km_press), getString(android.R.string.cancel), "") {}
+    d.setOnKeyListener { _, code, e ->
+        if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) { d.dismiss(); if (code != android.view.KeyEvent.KEYCODE_BACK && code != 0) App.main.post { done(code) } }
+        true
+    }
+}
+
+internal fun MainActivity.incognitoLabel(): String = com.thoxy.teluma.feature.Incognito.until.let {
+    when { it == 0L -> getString(R.string.off); it < 0 -> getString(R.string.on); else -> getString(R.string.p_sleep_left, com.thoxy.teluma.util.Time.minutes(it - System.currentTimeMillis()).coerceAtLeast(1)) }
+}
+
+/** Incognito: for how long, and for what. */
+internal fun MainActivity.incognitoPanel() {
+    val x = com.thoxy.teluma.feature.Incognito
+    val build = {
+        x.CHOICES.map { m ->
+            MenuItem(when { m == 0 -> getString(R.string.off); m < 0 -> getString(R.string.inc_always); else -> getString(R.string.minutes, m) },
+                checked = when { m == 0 -> !x.on; m < 0 -> x.until < 0; else -> false }) { x.set(m); toast(getString(if (m == 0) R.string.inc_off else R.string.inc_on)); refreshPanels() }
+        } + MenuItem(getString(R.string.inc_vod_only), keepOpen = true, switch = x.vodOnly) { x.vodOnly = !x.vodOnly; refreshPanels() } +
+            MenuItem(getString(R.string.inc_note), enabled = false)
+    }
+    SidePanel(this, getString(R.string.t_incognito), build(), builder = build).show()
+}
+
+/** A subtitle file of the device or of a network storage, added to the film playing. */
+internal fun MainActivity.pickSubtitleFile() {
+    val p = playing ?: return
+    fun load(name: String, read: () -> ByteArray?) {
+        App.io.execute {
+            val f = runCatching {
+                val b = read() ?: return@runCatching null
+                require(b.size <= SUB_MAX)
+                val ext = name.substringAfterLast('.', "").lowercase().takeIf { it in SUB_TYPES } ?: "srt"
+                val dir = java.io.File(cacheDir, "subs").apply { mkdirs() }
+                // a name of its own: the file added before it stays a track of the film as long as that one plays
+                dir.listFiles()?.forEach { if (it.name.startsWith("picked") && System.currentTimeMillis() - it.lastModified() > 86_400_000L) it.delete() }
+                java.io.File(dir, "picked-${b.contentHashCode()}.$ext").apply { writeText(com.thoxy.teluma.util.Text.decode(b)) }
+            }.getOrNull()
+            App.main.post {
+                if (playing?.url != p.url) return@post
+                val ok = f != null && engine?.addSubtitle(f.path, null, name.substringBeforeLast('.')) == true
+                toast(getString(if (ok) R.string.p_subs_loaded else R.string.p_subs_failed_engine))
+            }
+        }
+    }
+    val net = com.thoxy.teluma.feature.NetStorage
+    withAllFiles {
+        push(FilePickerScreen(this, FilePickerScreen.SUBTITLE, onPick = { place -> pop(); load(net.nameOf(place)) { if (net.isNet(place)) net.readText(place).toByteArray() else java.io.File(place).readBytes() } },
+            onSystem = { pickFile(Picked.SUBTITLE) { uri -> pop(); val u = android.net.Uri.parse(uri)
+                load(com.thoxy.teluma.util.Text.displayName(this, u)) { contentResolver.openInputStream(u)?.use { it.readBytes() } } } }))
+    }
+}
+
+/** the kinds of subtitle files both engines read */
+internal val SUB_TYPES = setOf("srt", "ass", "ssa", "vtt")
+private const val SUB_MAX = 8 shl 20
+
 /** Online subtitles of [ref]: OpenSubtitles is searched, [show] gets what it found (never an empty list). */
 internal fun MainActivity.searchSubtitles(ref: VodRef, show: (List<SubHit>) -> Unit) {
     val p = playing

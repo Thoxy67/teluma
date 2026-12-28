@@ -51,6 +51,10 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
         val key: Any? = tag,
         /** playlist of the channel [ch], 0 when it is not known */
         val pl: Long = 0,
+        /** what stands in place of the day over the rows of the same [day] (the downloads: a series) */
+        val head: String? = null,
+        /** a title that is no channel's: its picture, and what its card says in place of the times */
+        val img: String? = null, val note: String? = null,
     ) {
         /** the channel, while its playlist is on */
         val channel get() = Repo.channel(pl, ch)
@@ -71,12 +75,13 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
             val l = ArrayList<Line>()
             var day = Long.MIN_VALUE
             for (it in v) {
-                if (it.day != day) { day = it.day; l += Line(day = Time.day(it.day).replaceFirstChar { c -> c.uppercase() }) }
+                if (it.day != day) { day = it.day; l += Line(day = it.head ?: Time.day(it.day).replaceFirstChar { c -> c.uppercase() }) }
                 l += Line(item = it)
             }
             lines = l
             focus = l.indexOfFirst { it.item != null && keep != null && it.item.key == keep }.takeIf { it >= 0 } ?: l.indexOfFirst { it.item != null }
-            part = 0
+            // (set again every second while a download comes: the button keeps the focus)
+            if (keep == null || focused()?.let { it.key == keep && it.action != 0 } != true) part = 0
             showDesc(); invalidate()
         }
     private var lines: List<Line> = emptyList()
@@ -124,6 +129,7 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
     private fun showDesc() {
         val e = focused()
         if (e == null) { desc.hide(); return }
+        if (e.note != null) { desc.show(e.title, e.chName, e.progress, "", e.note, focus = false); return }
         val now = Time.now()
         val a = e.cardStart; val b = e.cardStop
         val airing = a <= now && now < b
@@ -171,7 +177,7 @@ class ProgramRows(private val act: MainActivity) : DrawnView(act) {
                         REC_RUNNING -> c.drawCircle(x + dpf(7f), y + dpf(38.5f), dpf(5.5f), red)
                     }
                     val ch = e.channel
-                    val logo = ch?.logo
+                    val logo = ch?.logo ?: e.img
                     if (logo == null) LogoPlaceholder.draw(c, dpf(364f), y + dpf(11.5f), dpf(49.5f), dpf(33f))
                     else App.images.get(logo, dp(50), dp(33), this)?.let { b ->
                         val lw = dpf(49.5f); val lh = dpf(33f)

@@ -123,7 +123,21 @@
     "f_rec_desc": "Välj en av de hittade lagringsenheterna, välj en mapp eller ange sökvägen manuellt",
     "f_rec_failed": "Misslyckades med att välja inspelningskatalog",
     "t_logos_folder_desc": "Ange sökvägen till en mapp med logotyper eller välj den",
-    "conn_limit": "Gränsen för anslutningar är nådd (kontots maximum: %1$d)"
+    "conn_limit": "Gränsen för anslutningar är nådd (kontots maximum: %1$d)",
+    "n_days": {
+      "one": "%1$d dag",
+      "other": "%1$d dagar"
+    },
+    "t_auto": "Automatiskt",
+    "t_never": "Aldrig",
+    "n_hours": {
+      "one": "%1$d timme",
+      "other": "%1$d timmar"
+    },
+    "n_channels": {
+      "one": "%1$d kanal",
+      "other": "%1$d kanaler"
+    }
   },
   "guide": {
     "name": "Namn",
@@ -228,7 +242,13 @@
     "g_select_groups": "Välj grupper",
     "g_on": "På",
     "g_apply": "Tillämpa",
-    "g_prog_desc": "Program beskrivning"
+    "g_prog_desc": "Program beskrivning",
+    "g_add_multiview": "Lägg till i multi-view",
+    "g_ch_logo": "Kanallogotyp",
+    "g_logo_auto": "Som i inställningarna",
+    "g_logo_bad": "Den här filen är inte en bild som kan visas",
+    "g_logo_file": "Bildfil",
+    "g_logo_url": "Webbadress"
   },
   "player": {
     "mpv_failed": "mpv kunde inte starta: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "Markeringen delad med IntroDB, tack",
     "p_intro_share_failed": "Det gick inte att dela markeringen: %1$s",
     "p_bg_audio": "Endast ljud / bakgrund",
-    "p_bg_channel": "Uppspelning"
+    "p_bg_channel": "Uppspelning",
+    "idle_sub": "Ingen knapp har tryckts in på länge. Uppspelningen stoppas om %1$d sekunder.",
+    "mv_corner": "Helskärm, övriga i hörnet",
+    "mv_last": "Senaste skärmarna",
+    "mv_sound_follow": "Ljudet följer markeringen",
+    "mv_sound_keep": "Behåll ljudet på den här skärmen",
+    "p_cc_no_sdh": "Dölj ljudbeskrivningar i undertexter",
+    "p_stats": "Statistik",
+    "p_sub_delay": "Undertextfördröjning",
+    "p_sub_file": "Öppna en undertextfil",
+    "p_vol_channel": "Volym för den här kanalen",
+    "sl_at_end": "Vid slutet",
+    "sl_when_over": "När aktuellt program eller aktuell video slutar",
+    "p_err_certificate": "serverns certifikat nekades (se Inställningar > Spelare, eller datumet på den här enheten)",
+    "p_chapters": "Kapitel",
+    "p_chapter_n": "Kapitel %d",
+    "p_sub_sync": "Synka med ljudet",
+    "p_sub_sync_stop": "Stoppa synkningen (%d s avlyssnat)",
+    "p_sub_sync_start": "Lyssnar på filmen: låt den spela i en till tre minuter, där någon pratar",
+    "p_sub_sync_done": "Undertexter synkade med ljudet: %s",
+    "p_sub_sync_unsure": "Inte tillräckligt säkert: undertexterna har inte ändrats. Prova ett ställe med mer dialog, eller en fil gjord för den här versionen av filmen"
   },
   "vod": {
     "all": "Alla",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Markera säsongen som osedd",
     "v_next_up": "Nästa",
     "v_recently_added": "Nyligen tillagda",
-    "v_similar": "Liknande titlar"
+    "v_similar": "Liknande titlar",
+    "v_before_seen": "Markera som sedda hit",
+    "v_series_seen": "Markera serien som sedd",
+    "v_series_unseen": "Markera serien som osedd",
+    "v_shuffle": "Blanda",
+    "v_sort_added": "Senast tillagda",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filtrera",
+    "v_filter_genre": "Genre",
+    "v_filter_year": "År",
+    "v_filter_rating": "Betyg",
+    "v_filter_before": "Före %s",
+    "v_filter_clear": "Rensa filter",
+    "v_filter_none": "De här titlarna saknar genre, år och betyg",
+    "v_filter_empty": "Ingen titel matchar filtret: %s",
+    "v_versions": "Versioner",
+    "v_version_is": "Version: %s",
+    "v_version_plain": "Standard",
+    "v_cast": "Skådespelare",
+    "v_person_none": "Ingen av personens titlar finns i dina spellistor"
   },
   "search": {
     "search_hint": "Kanaler, program, filmer, serier…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Visa sökhistorik",
     "v_search_fav_first": "Visa favorit kanaler först",
     "v_search_past": "Visa tidigare program utan catch-up",
-    "v_search_stay": "Stanna i sökskärmen när du byter kanal"
+    "v_search_stay": "Stanna i sökskärmen när du byter kanal",
+    "sr_now": "Visas nu",
+    "sr_next": "Kommande"
   },
   "lists": {
     "mylist": "Min lista",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Ta bort påminnelse?",
     "v_delete_program_q": "Ta bort program?",
     "v_delete_all_programs_q": "Ta bort alla program?",
-    "v_remove_history": "Ta bort från Historik"
+    "v_remove_history": "Ta bort från Historik",
+    "srv_backup": "Reservservrar",
+    "srv_hint": "Andra adresser till samma server, åtskilda med mellanslag",
+    "srv_in_use": "Används: %1$s",
+    "srv_switched": "Servern svarar inte: spelar från en reservserver",
+    "pf_title": "Profiler",
+    "pf_first": "Huvudprofil",
+    "pf_who": "Vem tittar?",
+    "pf_use": "Använd den här profilen",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "Används",
+    "pf_add": "Lägg till en profil",
+    "pf_ask": "Fråga vem som tittar vid start",
+    "pf_pin": "Skydda med PIN",
+    "pf_pin_sub": "Föräldrakontrollens PIN krävs för att öppna den här profilen",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "Radera %1$s?",
+    "pf_delete_msg": "Profilens historik, återupptagningspunkter, favoriter och lista raderas.",
+    "pf_note": "Varje profil har sin egen historik, återupptagningspunkter, favoriter och Min lista. Spellistor, inspelningar och inställningar är gemensamma.",
+    "st_search": "Sök i inställningarna",
+    "st_search_hint": "Ett ord ur inställningen",
+    "st_search_none": "Ingen inställning hittades",
+    "cc_title": "Kontrollera kanaler",
+    "cc_msg": "%1$s: de öppnas en kort stund en i taget för att hitta dem som inte längre svarar. Uppspelningen stoppas under tiden.",
+    "cc_start": "Kontrollera",
+    "cc_stop": "Stoppa",
+    "cc_dead": "Svarar inte: %1$d",
+    "cc_gave_up": "Avbrutet: servern svarar inte, eller så har kontot ingen ledig anslutning",
+    "cc_hide": "Dölj dem som inte svarar (%1$d)",
+    "gb_title": "Gå tillbaka till…",
+    "t_new_notify": "Meddela om nya avsnitt",
+    "t_new_notify_sub": "För serierna du tittar på",
+    "sp_record": "Spela in deras matcher",
+    "sp_record_sub": "Matcher med de följda lagen som finns i TV-guiden",
+    "sl_soon": "Sovtimer: en minut kvar",
+    "sl_soon_sub": "Uppspelningen stoppas strax.",
+    "sl_more": "%1$d minuter till"
   },
   "recordings": {
     "remind": "Påminn mig",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Spela in",
     "rec_until_end": "Inspelningen fortsätter till programmets slut",
     "rec_one_hour": "Inspelningen fortsätter i 1 timme",
-    "conn_rec_warn": "Inspelningen tar kontots sista lediga anslutning: det som spelas kan stanna"
+    "conn_rec_warn": "Inspelningen tar kontots sista lediga anslutning: det som spelas kan stanna",
+    "rec_archive_started": "Spelar in från catch-up",
+    "rec_by_channel": "Efter kanal",
+    "rec_by_day": "Efter dag",
+    "rec_by_title": "Efter titel",
+    "rec_delete_failed": "Ta bort misslyckade inspelningar",
+    "rec_delete_many_q": "Inspelningar att ta bort: %1$d. Fortsätta?",
+    "rec_delete_seen": "Ta bort sedda inspelningar",
+    "rec_delete_title": "Ta bort alla med den här titeln (%1$d)",
+    "rec_keep": "Ta bort inspelningar efter",
+    "rec_sort": "Gruppera inspelningar",
+    "rec_why_closed": "enheten var avstängd eller appen stängd",
+    "rec_why_missed": "%1$d min saknas",
+    "rec_why_playlist": "dess spellista har tagits bort",
+    "dl_download": "Ladda ner",
+    "dl_season": "Ladda ner säsongen",
+    "dl_list": "Nedladdningar",
+    "dl_none": "Inga nedladdningar",
+    "dl_here": "Tillgänglig offline",
+    "dl_running": "Laddar ner",
+    "dl_waiting": "Väntar",
+    "dl_paused": "Pausad",
+    "dl_pause": "Pausa",
+    "dl_resume": "Återuppta nedladdningen",
+    "dl_delete": "Radera nedladdningen",
+    "dl_delete_q": "Radera den här nedladdningen?",
+    "dl_added": "Nedladdningar tillagda: %1$d",
+    "dl_done": "%1$s: nedladdningen är klar",
+    "dl_idle": "Ladda bara ner när inget spelas",
+    "dl_wait_place": "väntar på en ledig anslutning på kontot",
+    "dl_wait_play": "väntar tills inget spelas",
+    "dl_wait_storage": "lagringen svarar inte",
+    "dl_wait_server": "avbruten, försöker igen",
+    "dl_no_file": "Leverantören erbjuder inte den här titeln som fil: den kan inte laddas ner",
+    "dl_no_space": "Inte tillräckligt med lagringsutrymme för den här nedladdningen",
+    "gd_note": "Skapa ett projekt på console.cloud.google.com för att få de här två värdena (klienten ”TV-apparater och enheter med begränsad inmatning”). Teluma ser bara filerna som appen själv har skapat, i mappen Teluma. En inspelning stannar på den här enheten tills den har skickats.",
+    "gd_full": "Inte tillräckligt med lagringsutrymme på Google Drive",
+    "gd_signed_out": "Google Drive: anslut kontot igen",
+    "gd_sending": "Skickar till Google Drive",
+    "gd_pending": "Kvar att skicka"
   },
   "settings.general": {
     "autoplay": "Starta senaste kanalen när appen startar",
@@ -532,7 +668,26 @@
     "net_trust": "Lita på",
     "t_pip_leave": "Bild-i-bild när appen lämnas",
     "t_bg_audio": "Fortsätt spela ljudet i bakgrunden",
-    "t_bg_audio_sub": "Med appen dold eller skärmen avstängd"
+    "t_bg_audio_sub": "Med appen dold eller skärmen avstängd",
+    "bk_auto": "Automatisk säkerhetskopiering",
+    "bk_auto_failed": "Den senaste misslyckades: %1$s",
+    "bk_every": "Intervall för säkerhetskopiering",
+    "bk_folder": "Mapp för säkerhetskopior",
+    "bk_keep": "Antal sparade kopior",
+    "bk_never": "Ingen säkerhetskopia ännu",
+    "bk_now": "Säkerhetskopiera nu",
+    "bk_note": "Filen är inte krypterad: den innehåller inloggningen till dina spellistor och dina API-nycklar. Välj en mapp som bara du kan öppna.",
+    "inc_always": "Tills jag stänger av det",
+    "inc_note": "Det du tittar på lämnar inga spår: ingen historik, inga senaste kanaler, ingen plats att återuppta från.",
+    "inc_off": "Inkognito är av",
+    "inc_on": "Inkognito är på",
+    "inc_vod_only": "Endast filmer och serier",
+    "sm_channel": "En vald kanal",
+    "sm_film": "Återuppta hellre en oavslutad film eller ett avsnitt",
+    "sm_last": "Senaste kanalen",
+    "sm_note": "Gäller även när du kommer tillbaka efter mer än 5 minuter.",
+    "sm_title": "När appen startar",
+    "t_incognito": "Inkognito"
   },
   "settings.playlists": {
     "catchup": "Catch-up",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Spellistans ordning",
       "Efter namn",
-      "Efter nummer"
+      "Efter nummer",
+      "Mest sedda först"
     ],
     "clock_positions": [
       "Överst höger",
       "Överst vänster",
       "Nederst höger",
-      "Nederst vänster"
+      "Nederst vänster",
+      "Överst i mitten",
+      "Nederst i mitten"
     ],
     "clock_alpha": [
       "Låg",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "Logotyper cache är rensad",
     "t_clean_names": "Rensa kanalnamn",
     "t_clean_names_sub": "Utan landsprefix och kvalitetsmärkningar: ”FR| TF1 FHD” visas som ”TF1”",
-    "t_screen_margins": "Skärmmarginaler, %"
+    "t_screen_margins": "Skärmmarginaler, %",
+    "t_clean_groups": "Rensa gruppnamn",
+    "t_clean_groups_sub": "Tar bort prefix som ”FR|” eller ”[UK]”",
+    "t_hide_titles": "Dölj rubrikrader",
+    "t_hide_titles_sub": "Rader som ”#### SPORT ####” bland kanalerna",
+    "t_guide_span": "Tid som visas i guiden",
+    "t_ip_bitrate": "Visa bithastighet",
+    "t_ip_new_prog": "Visa när ett nytt program börjar"
   },
   "settings.player": {
     "buffer": "Maximal buffert",
@@ -753,7 +918,16 @@
     "t_tshift": "Spola tillbaka direktsänd tv",
     "t_tshift_sub": "Kanalen som spelas sparas på den här enheten, upp till den här storleken, så att du kan pausa och spola tillbaka. Raderas vid kanalbyte. Gäller från nästa kanal.",
     "zap_quick": "Snabbt kanalbyte",
-    "zap_quick_sub": "Kanaler startar med en halv sekund inläst. En leverantör som hackar därefter får full förladdning igen."
+    "zap_quick_sub": "Kanaler startar med en halv sekund inläst. En leverantör som hackar därefter får full förladdning igen.",
+    "t_audio_lang": "Föredraget ljudspråk",
+    "t_text_lang": "Föredraget undertextspråk",
+    "t_foreign_subs": "Undertexter när ljudet är på ett annat språk",
+    "t_idle_stop": "Stoppa när ingen knapp tryckts in på",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Mörkare gränssnitt över HDR-video",
+    "t_tshift_dir": "Lagring för tillbakaspolning",
+    "t_any_cert": "Godkänn ogiltiga certifikat",
+    "t_any_cert_sub": "Endast mpv, för leverantörer med ett trasigt certifikat. Inget bevisar då att strömmen kommer från dem."
   },
   "settings.remote": {
     "t_move_options": "Sökningsalternativ",
@@ -861,7 +1035,18 @@
     "km_a_display": "Visnings läge",
     "km_a_sleep": "Sov timer",
     "km_restore_q": "Återställ till standard?",
-    "km_restore_msg": "Du kommer förlora dina fjärrkontrolls anpassningar"
+    "km_restore_msg": "Du kommer förlora dina fjärrkontrolls anpassningar",
+    "km_a_next_day": "Nästa dag",
+    "km_a_next_group": "Nästa grupp",
+    "km_a_prev_day": "Föregående dag",
+    "km_a_prev_group": "Föregående grupp",
+    "km_a_shift_back": "Bakåt 30 sekunder",
+    "km_a_shift_fwd": "Framåt 30 sekunder",
+    "km_add": "Lägg till en knapp",
+    "km_add_known": "Knappen finns redan i listan",
+    "km_add_sub": "Även sifferknappar",
+    "km_press": "Tryck på knappen på fjärrkontrollen. Bakåt avbryter.",
+    "km_remove": "Ta bort den här knappen"
   },
   "settings.parental": {
     "pin_enter": "Ange PIN",
@@ -886,7 +1071,10 @@
     "pin_blocked": "Du har angivit fel PIN 5 ggr. Försök igen om %d sekunder.",
     "t_pin_picker": "Plockare",
     "p_channel_options": "Kanalalternativ",
-    "p_group_options": "Gruppalternativ"
+    "p_group_options": "Gruppalternativ",
+    "t_hide_adult": "Dölj vuxengrupper",
+    "t_hide_adult_sub": "Kanaler, filmer och serier som känns igen på gruppnamnet",
+    "t_pin_start": "Start av appen"
   },
   "settings.advanced": {
     "t_recording": "Inspelning",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "Valfritt och av så länge fälten är tomma. Med din egen TMDB-, OMDb- eller OpenSubtitles-nyckel slås titlarna du öppnar upp där för saknade uppgifter och undertexter.",
     "t_auto_skip": "Hoppa över intron, sammanfattningar och förhandstittar automatiskt",
     "t_auto_skip_credits": "Hoppa över eftertexter automatiskt",
-    "t_online_segments": "Sök efter delar att hoppa över online (IntroDB)"
+    "t_online_segments": "Sök efter delar att hoppa över online (IntroDB)",
+    "t_vod_hide_img": "Dölj bilder för osedda avsnitt",
+    "tr_code": "Öppna %1$s och ange den här koden",
+    "tr_connect": "Anslut",
+    "tr_note": "Skapa en applikation på trakt. tv för att få de här två värdena. Teluma skickar sedan det du tittar på, det du markerar som sett och Min lista till ditt konto. En import hämtar tillbaka det dina spellistor innehåller och tar aldrig bort något här.",
+    "tr_off": "Koppla från",
+    "tr_on": "Ansluten",
+    "t_trailer_app": "Öppna trailrar i",
+    "t_vod_group": "Gruppera versionerna av en film",
+    "tr_import": "Importera från Trakt",
+    "tr_importing": "Importerar…",
+    "tr_imported": "%1$d sedda, %2$d påbörjade, %3$d i Min lista",
+    "tr_daily": "Importera varje dag"
   },
   "settings.about": {
     "t_version": "Version",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Avfärda",
     "dont_show_again": "Visa inte igen",
     "exact_alarms_q": "För att appen ska fungera korrekt, låt Teluma ställa in larm och påminnelser",
-    "overlay_q": "För att appen ska fungera korrekt, låt Teluma visas över andra appar"
+    "overlay_q": "För att appen ska fungera korrekt, låt Teluma visas över andra appar",
+    "fp_img_desc": "Välj bilden som ska visas som kanalens logotyp.",
+    "fp_sub_desc": "Välj undertextfilen som ska visas med den här videon."
   },
   "sport": {
     "sport": "Sport",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "Inget film- eller seriebibliotek",
     "jf_phone_quick": "Logga in med Snabbanslutning på TV:n",
     "jf_phone_quick_code": "Snabbanslutningskod: %1$s. Skriv in den i Jellyfin (din profil > Snabbanslutning) och slutför sedan på TV:n.",
-    "jf_phone_need_server": "Skriv in serverns adress först"
+    "jf_phone_need_server": "Skriv in serverns adress först",
+    "jf_sets": "Samlingar som kategorier",
+    "jf_sets_sub": "utöver biblioteken",
+    "jf_live": "Live-TV",
+    "jf_live_sub": "serverns kanaler och guide, om den har några"
   },
   "phone_setup": {
     "t_counts": "Kanaler: %1$d, filmer: %2$d, serier: %3$d",

@@ -42,6 +42,10 @@ class SoundFx {
     companion object {
         /** the steps offered, in dB */
         val BOOSTS = listOf(0, 3, 6, 9)
+        /** how far one channel can be set apart from the others, in dB */
+        const val OFFSET_MAX = 12
+        /** the volume factor of [db] below 0 (1 above: an effect does that part) */
+        fun factor(db: Int): Float = if (db >= 0) 1f else Math.pow(10.0, db / 20.0).toFloat()
         /** DynamicsProcessing came with Android 9 */
         val canNight get() = android.os.Build.VERSION.SDK_INT >= 28
 

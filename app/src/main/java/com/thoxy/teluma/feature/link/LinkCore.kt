@@ -71,7 +71,8 @@ internal interface LinkEnv {
 }
 
 /** The account of a playlist as the group names it: a hash of its login and password ([Slots.account]), never them. */
-internal fun acctOf(pl: Playlist): String = LinkCrypto.hex(LinkCrypto.sha256(Slots.account(pl.type, pl.url, pl.user, pl.pass).toByteArray(Charsets.UTF_8))).take(20)
+internal fun acctOf(pl: Playlist): String = Slots.fromStreams(pl) ?: hashed(Slots.account(pl.type, pl.url, pl.user, pl.pass))
+internal fun hashed(s: String) = LinkCrypto.hex(LinkCrypto.sha256(s.toByteArray(Charsets.UTF_8))).take(20)
 
 /** The same as 1.2 named it ([Slots.accountV1]). */
 internal fun acctV1Of(pl: Playlist): String = LinkCrypto.hex(LinkCrypto.sha256(Slots.accountV1(pl.type, pl.url, pl.user).toByteArray(Charsets.UTF_8))).take(20)
@@ -738,7 +739,7 @@ internal class LinkCore(private val env: LinkEnv) {
         if (c.born < wokeAt) c.born = LinkClock.now()
         val limit = limitOf(c.acct, c.pl)
         // this device's own streams alone decide: no group, or no limit
-        val alone = { if (limit > 0 && ownHolds().count { it.acct == c.acct } >= limit) finish(c, Link.Grant.FULL) else grant(c) }
+        val alone = { if (limit > 0 && ownHolds().count { it.acct == c.acct } >= limit) { if (!yieldDownload(c, limit)) finish(c, Link.Grant.FULL) } else grant(c) }
         if (!env.enabled) return alone()
         if (!ready) {
             // the group's ways are coming up: what the others hold, and the limits they know, are heard first
@@ -747,7 +748,7 @@ internal class LinkCore(private val env: LinkEnv) {
             return if (limit > 0 && others) finish(c, Link.Grant.UNREACHABLE) else alone()
         }
         if (limit <= 0) return alone()
-        if (Slots.count(c.acct, ownHolds(), othersHolds()) >= limit) return finish(c, Link.Grant.FULL)
+        if (Slots.count(c.acct, ownHolds(), othersHolds()) >= limit) { if (!yieldDownload(c, limit)) finish(c, Link.Grant.FULL); return }
         val h = Slots.Hold(c.acct, c.ch, c.title, c.vod, c.id, stamp(), pending = true, rank = myRank())
         c.hold = h
         c.claimedAt = LinkClock.now()
@@ -757,6 +758,23 @@ internal class LinkCore(private val env: LinkEnv) {
         // (the claim may be made again meanwhile, after standby: these are for this one)
         if (wait > 0) env.later(wait) { if (c.hold === h) settle(c) }
         env.later(Link.ACK_MS) { if (c.hold === h) settle(c, last = true) }
+    }
+
+    /**
+     * The account's streams are all taken, one of them by a download of this device: it stops (it goes on afterwards), and
+     * [c] is looked at again once its connection is closed. False: that would not make room, or [c] is a download too.
+     */
+    private fun yieldDownload(c: Claim, limit: Int): Boolean {
+        if (c.id.startsWith(Link.DOWNLOAD)) return false
+        val asked = claims.values.filter { it.acct == c.acct && it.hold != null && it.id.startsWith(Link.DOWNLOAD) }
+        val open = mine.values.filter { it.hold.acct == c.acct && it.hold.id.startsWith(Link.DOWNLOAD) }
+        if (asked.isEmpty() && open.isEmpty()) return false
+        if (Slots.count(c.acct, ownHolds(), if (env.enabled) othersHolds() else emptyMap()) - asked.size - open.size >= limit) return false
+        LinkLog.i { "${c.id}: the download gives its place" }
+        asked.forEach { finish(it, Link.Grant.FULL) }
+        open.forEach { lose(it, null) }
+        whenFree { step(c) }
+        return true
     }
 
     /** the devices online that acknowledge claims and have not said they heard [c] */
@@ -841,7 +859,9 @@ internal class LinkCore(private val env: LinkEnv) {
     fun room(pl: Playlist): Boolean {
         val a = acctOf(pl)
         val limit = limitOf(a, pl)
-        return limit <= 0 || Slots.count(a, ownHolds(), othersHolds()) - (if (mine[Link.PLAYER]?.hold?.acct == a) 1 else 0) < limit
+        // (a download gives its place too)
+        val gives = (if (mine[Link.PLAYER]?.hold?.acct == a) 1 else 0) + ownHolds().count { it.acct == a && it.id.startsWith(Link.DOWNLOAD) }
+        return limit <= 0 || Slots.count(a, ownHolds(), othersHolds()) - gives < limit
     }
 
     fun lose(o: Own, by: String?) {
@@ -953,8 +973,8 @@ internal class LinkCore(private val env: LinkEnv) {
     private fun onTake(peer: Link.Peer, m: Map<*, *>) {
         val a = m["a"]
         LinkLog.i { "take asked by ${peer.name}" }
-        // one stream is let go: the player's, else the last screen of a multiview (a recording goes on to its end)
-        val o = mine.values.filter { same(it.hold.acct, a, it.pl) && !it.hold.id.startsWith("rec:") && it.hold.id != Link.EXTERNAL }.let { l -> l.firstOrNull { it.hold.id == Link.PLAYER } ?: l.lastOrNull() }
+        // one stream is let go: a download's, else the player's, else the last screen of a multiview (a recording goes on to its end)
+        val o = mine.values.filter { same(it.hold.acct, a, it.pl) && !it.hold.id.startsWith("rec:") && it.hold.id != Link.EXTERNAL }.let { l -> l.firstOrNull { it.hold.id.startsWith(Link.DOWNLOAD) } ?: l.firstOrNull { it.hold.id == Link.PLAYER } ?: l.lastOrNull() }
         val by = (m["by"] as? String)?.take(40) ?: peer.name
         // taken by a device above this one in the priorities: the notice says so
         takenByPriority = if (m["pr"] == true && Prio.above(env.rankOf(peer.id), myRank()) == true) by else null

@@ -551,6 +551,7 @@ fun programEntries(act: MainActivity, c: Channel, p: Program, g: Group?, short: 
     } else if (!past && !short) items += e(R.string.g_external) { act.openExternalGated(Repo.liveUrl(c), c.name, Repo.playlistOf(c), channel = c) }
     if (future) items += e(R.string.g_record) { act.scheduleRecording(c, p) }
     else if (!past) items += e(R.string.g_record) { act.recordNow(c, p) }
+    else if (catchup) items += e(R.string.g_record) { act.recordPast(c, p) }
     // Teluma addition: its coming airings too, whenever this one airs or aired
     items += e(if (com.thoxy.teluma.feature.SeriesRules.ruleFor(c, p.title) == null) R.string.rec_series else R.string.rec_series_stop) { act.toggleSeries(c, p) }
     if (customRec != null) items += e(R.string.g_custom_rec, customRec)

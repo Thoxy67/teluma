@@ -126,6 +126,20 @@
     <string name="f_rec_failed">Failed to change the recordings folder</string>
     <string name="t_logos_folder_desc">Enter path of a folder with logos or select it</string>
     <string name="conn_limit">Connection limit reached (account maximum: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="t_auto">Automatic</string>
+    <string name="t_never">Never</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Name</string>
     <string name="g_search">Search</string>
@@ -230,6 +244,12 @@
     <string name="g_on">On</string>
     <string name="g_apply">Apply</string>
     <string name="g_prog_desc">Program description</string>
+    <string name="g_add_multiview">Add to multiview</string>
+    <string name="g_ch_logo">Channel logo</string>
+    <string name="g_logo_auto">As in the settings</string>
+    <string name="g_logo_bad">This file is not an image that can be shown</string>
+    <string name="g_logo_file">Image file</string>
+    <string name="g_logo_url">Web address</string>
     <!-- player -->
     <string name="mpv_failed">mpv failed to start: %1$s</string>
     <string name="ctl_pause">Pause</string>
@@ -336,6 +356,26 @@
     <string name="p_intro_share_failed">Could not share the mark: %1$s</string>
     <string name="p_bg_audio">Sound only / background</string>
     <string name="p_bg_channel">Playback</string>
+    <string name="idle_sub">No button was pressed for a long time. Playback stops in %1$d seconds.</string>
+    <string name="mv_corner">Full screen, others in the corner</string>
+    <string name="mv_last">Last screens</string>
+    <string name="mv_sound_follow">Sound follows the selection</string>
+    <string name="mv_sound_keep">Keep the sound on this screen</string>
+    <string name="p_cc_no_sdh">Hide sound descriptions in subtitles</string>
+    <string name="p_stats">Statistics</string>
+    <string name="p_sub_delay">Subtitle delay</string>
+    <string name="p_sub_file">Open a subtitle file</string>
+    <string name="p_vol_channel">Volume of this channel</string>
+    <string name="sl_at_end">At the end</string>
+    <string name="sl_when_over">When the current program or video ends</string>
+    <string name="p_err_certificate">the server\'s certificate was refused (see Settings &gt; Player, or the date of this device)</string>
+    <string name="p_chapters">Chapters</string>
+    <string name="p_chapter_n">Chapter %d</string>
+    <string name="p_sub_sync">Sync with the sound</string>
+    <string name="p_sub_sync_stop">Stop syncing (%d s heard)</string>
+    <string name="p_sub_sync_start">Listening to the film: let it play for one to three minutes, with people talking</string>
+    <string name="p_sub_sync_done">Subtitles synced with the sound: %s</string>
+    <string name="p_sub_sync_unsure">Not sure enough: the subtitles were left as they are. Try a moment with more dialogue, or a file made for this version of the film</string>
     <!-- vod -->
     <string name="all">All</string>
     <string name="cast">Cast: %1$s</string>
@@ -382,6 +422,25 @@
     <string name="v_next_up">Next up</string>
     <string name="v_recently_added">Recently added</string>
     <string name="v_similar">Similar titles</string>
+    <string name="v_before_seen">Mark up to here as seen</string>
+    <string name="v_series_seen">Mark series as seen</string>
+    <string name="v_series_unseen">Mark series as not seen</string>
+    <string name="v_shuffle">Shuffle</string>
+    <string name="v_sort_added">Last added</string>
+    <string name="v_trailer_word">trailer</string>
+    <string name="v_filter">Filter</string>
+    <string name="v_filter_genre">Genre</string>
+    <string name="v_filter_year">Year</string>
+    <string name="v_filter_rating">Rating</string>
+    <string name="v_filter_before">Before %s</string>
+    <string name="v_filter_clear">Clear filters</string>
+    <string name="v_filter_none">These titles come without genre, year or rating</string>
+    <string name="v_filter_empty">No title matches the filter: %s</string>
+    <string name="v_versions">Versions</string>
+    <string name="v_version_is">Version: %s</string>
+    <string name="v_version_plain">Standard</string>
+    <string name="v_cast">Cast</string>
+    <string name="v_person_none">None of their titles is in your playlists</string>
     <!-- search -->
     <string name="search_hint">Channels, programmes, movies, series…</string>
     <string name="v_search">Search</string>
@@ -401,6 +460,8 @@
     <string name="v_search_fav_first">Show favorite channels first</string>
     <string name="v_search_past">Show past programs without catch-up</string>
     <string name="v_search_stay">Stay on search screen when switching channels</string>
+    <string name="sr_now">On now</string>
+    <string name="sr_next">Upcoming</string>
     <!-- lists -->
     <string name="mylist">My list</string>
     <string name="mylist_added">Added to My list</string>
@@ -428,6 +489,42 @@
     <string name="v_delete_program_q">Delete program?</string>
     <string name="v_delete_all_programs_q">Delete all programs?</string>
     <string name="v_remove_history">Remove from History</string>
+    <string name="srv_backup">Backup servers</string>
+    <string name="srv_hint">Other addresses of the same server, separated by spaces</string>
+    <string name="srv_in_use">In use: %1$s</string>
+    <string name="srv_switched">The server does not answer: playing from a backup server</string>
+    <string name="pf_title">Profiles</string>
+    <string name="pf_first">Main</string>
+    <string name="pf_who">Who is watching?</string>
+    <string name="pf_use">Use this profile</string>
+    <string name="pf_now">Profile: %1$s</string>
+    <string name="pf_in_use">In use</string>
+    <string name="pf_add">Add a profile</string>
+    <string name="pf_ask">Ask who is watching at start</string>
+    <string name="pf_pin">Protect with the PIN</string>
+    <string name="pf_pin_sub">The parental PIN is asked to enter this profile</string>
+    <string name="pf_pin_on">PIN</string>
+    <string name="pf_delete_q">Delete %1$s?</string>
+    <string name="pf_delete_msg">Its history, resume points, favourites and list are deleted.</string>
+    <string name="pf_note">Each profile has its own history, resume points, favourites and My list. Playlists, recordings and settings are shared.</string>
+    <string name="st_search">Search in settings</string>
+    <string name="st_search_hint">A word of the setting</string>
+    <string name="st_search_none">No setting found</string>
+    <string name="cc_title">Check channels</string>
+    <string name="cc_msg">%1$s will be opened one after the other for a moment to find those that no longer answer. Playback stops meanwhile.</string>
+    <string name="cc_start">Check</string>
+    <string name="cc_stop">Stop</string>
+    <string name="cc_dead">Not answering: %1$d</string>
+    <string name="cc_gave_up">Stopped: the server does not answer, or the account has no free connection</string>
+    <string name="cc_hide">Hide those that do not answer (%1$d)</string>
+    <string name="gb_title">Go back to…</string>
+    <string name="t_new_notify">Notify of new episodes</string>
+    <string name="t_new_notify_sub">For the series you watch</string>
+    <string name="sp_record">Record their games</string>
+    <string name="sp_record_sub">Games of the followed teams found in the guide</string>
+    <string name="sl_soon">Going to sleep in a minute</string>
+    <string name="sl_soon_sub">Playback is about to stop.</string>
+    <string name="sl_more">%1$d more minutes</string>
     <!-- recordings -->
     <string name="remind">Remind me</string>
     <string name="recordings">Recordings</string>
@@ -468,6 +565,45 @@
     <string name="rec_until_end">Recording will continue until the end of the program</string>
     <string name="rec_one_hour">Recording will continue for 1 hour</string>
     <string name="conn_rec_warn">The recording takes the last free connection of your account: what is playing may stop</string>
+    <string name="rec_archive_started">Recording from catch-up</string>
+    <string name="rec_by_channel">By channel</string>
+    <string name="rec_by_day">By day</string>
+    <string name="rec_by_title">By title</string>
+    <string name="rec_delete_failed">Delete failed recordings</string>
+    <string name="rec_delete_many_q">Recordings to delete: %1$d. Continue?</string>
+    <string name="rec_delete_seen">Delete watched recordings</string>
+    <string name="rec_delete_title">Delete all of this title (%1$d)</string>
+    <string name="rec_keep">Delete recordings after</string>
+    <string name="rec_sort">Recordings grouped</string>
+    <string name="rec_why_closed">the device was off or the app was closed</string>
+    <string name="rec_why_missed">%1$d min missing</string>
+    <string name="rec_why_playlist">its playlist was deleted</string>
+    <string name="dl_download">Download</string>
+    <string name="dl_season">Download the season</string>
+    <string name="dl_list">Downloads</string>
+    <string name="dl_none">No downloads</string>
+    <string name="dl_here">Available offline</string>
+    <string name="dl_running">Downloading</string>
+    <string name="dl_waiting">Waiting</string>
+    <string name="dl_paused">Paused</string>
+    <string name="dl_pause">Pause</string>
+    <string name="dl_resume">Resume the download</string>
+    <string name="dl_delete">Delete the download</string>
+    <string name="dl_delete_q">Delete this download?</string>
+    <string name="dl_added">Downloads added: %1$d</string>
+    <string name="dl_done">%1$s: download finished</string>
+    <string name="dl_idle">Download only while nothing plays</string>
+    <string name="dl_wait_place">waiting for a free connection of the account</string>
+    <string name="dl_wait_play">waiting until nothing plays</string>
+    <string name="dl_wait_storage">the storage does not answer</string>
+    <string name="dl_wait_server">cut off, trying again</string>
+    <string name="dl_no_file">The provider does not give this title as a file: it cannot be downloaded</string>
+    <string name="dl_no_space">Not enough storage space for this download</string>
+    <string name="gd_note">Create a project on console.cloud.google.com to get these two values (“TVs and Limited Input devices” client). Teluma only sees the files it made itself, in the Teluma folder. A recording stays on this device until it has been sent.</string>
+    <string name="gd_full">Not enough storage space on Google Drive</string>
+    <string name="gd_signed_out">Google Drive: connect the account again</string>
+    <string name="gd_sending">Sending to Google Drive</string>
+    <string name="gd_pending">Still to be sent</string>
     <!-- settings.general -->
     <string name="autoplay">Start the last channel when the app starts</string>
     <string name="st_general">General</string>
@@ -528,6 +664,25 @@
     <string name="t_pip_leave">Picture-in-picture when leaving the app</string>
     <string name="t_bg_audio">Keep playing the sound in the background</string>
     <string name="t_bg_audio_sub">With the app hidden or the screen off</string>
+    <string name="bk_auto">Automatic backup</string>
+    <string name="bk_auto_failed">The last one failed: %1$s</string>
+    <string name="bk_every">Back up every</string>
+    <string name="bk_folder">Backup folder</string>
+    <string name="bk_keep">Backups kept</string>
+    <string name="bk_never">No backup yet</string>
+    <string name="bk_now">Back up now</string>
+    <string name="bk_note">The file is not encrypted: it holds the logins of your playlists and your API keys. Choose a folder only you can open.</string>
+    <string name="inc_always">Until I switch it off</string>
+    <string name="inc_note">What you watch leaves no trace: no history, no recent channel, no resume point.</string>
+    <string name="inc_off">Incognito is off</string>
+    <string name="inc_on">Incognito is on</string>
+    <string name="inc_vod_only">Movies and series only</string>
+    <string name="sm_channel">A chosen channel</string>
+    <string name="sm_film">Resume an unfinished movie or episode instead</string>
+    <string name="sm_last">Last channel</string>
+    <string name="sm_note">Also applies when you come back after more than 5 minutes.</string>
+    <string name="sm_title">When the app starts</string>
+    <string name="t_incognito">Incognito</string>
     <!-- settings.playlists -->
     <string name="catchup">Catch-up</string>
     <string name="t_stalker_settings">Stalker Portal parameters</string>
@@ -668,12 +823,15 @@
         <item>Playlist order</item>
         <item>By name</item>
         <item>By number</item>
+        <item>Most watched first</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Top right</item>
         <item>Top left</item>
         <item>Bottom right</item>
         <item>Bottom left</item>
+        <item>Top center</item>
+        <item>Bottom center</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Low</item>
@@ -685,6 +843,13 @@
     <string name="t_clean_names">Clean channel names</string>
     <string name="t_clean_names_sub">Without country prefixes and quality tags: “FR| TF1 FHD” shows as “TF1”</string>
     <string name="t_screen_margins">Screen margins, %</string>
+    <string name="t_clean_groups">Clean group names</string>
+    <string name="t_clean_groups_sub">Removes prefixes such as “FR|” or “[UK]”</string>
+    <string name="t_hide_titles">Hide title lines</string>
+    <string name="t_hide_titles_sub">Lines like “#### SPORT ####” among the channels</string>
+    <string name="t_guide_span">Time shown across the guide</string>
+    <string name="t_ip_bitrate">Show bitrate</string>
+    <string name="t_ip_new_prog">Show when a new program starts</string>
     <!-- settings.player -->
     <string name="buffer">Maximum buffer</string>
     <string name="exo_fallback">Switch to mpv when ExoPlayer cannot decode</string>
@@ -745,6 +910,15 @@
     <string name="t_tshift_sub">The channel playing is kept on this device, up to this size, so that you can pause it and go back. Erased when the channel changes. Applies from the next channel.</string>
     <string name="zap_quick">Fast channel change</string>
     <string name="zap_quick_sub">Live channels start with half a second loaded. A provider that stalls after that gets the full preload again.</string>
+    <string name="t_audio_lang">Preferred audio language</string>
+    <string name="t_text_lang">Preferred subtitle language</string>
+    <string name="t_foreign_subs">Subtitles when the audio is in another language</string>
+    <string name="t_idle_stop">Stop when no button is pressed for</string>
+    <string name="t_n_hours">%1$d h</string>
+    <string name="t_hdr_dim">Darker interface over HDR video</string>
+    <string name="t_tshift_dir">Rewind storage</string>
+    <string name="t_any_cert">Accept invalid certificates</string>
+    <string name="t_any_cert_sub">mpv only, for providers with a broken certificate. Nothing then proves that the stream comes from them.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Seeking options</string>
     <string name="t_rc_rwff">Use RW/FF/Pause for seeking/pause while watching catch-up</string>
@@ -852,6 +1026,17 @@
     <string name="km_a_sleep">Sleep timer</string>
     <string name="km_restore_q">Restore to defaults?</string>
     <string name="km_restore_msg">You will lose your remote control customizations</string>
+    <string name="km_a_next_day">Next day</string>
+    <string name="km_a_next_group">Next group</string>
+    <string name="km_a_prev_day">Previous day</string>
+    <string name="km_a_prev_group">Previous group</string>
+    <string name="km_a_shift_back">Back 30 seconds</string>
+    <string name="km_a_shift_fwd">Forward 30 seconds</string>
+    <string name="km_add">Add a button</string>
+    <string name="km_add_known">This button is already in the list</string>
+    <string name="km_add_sub">Number buttons too</string>
+    <string name="km_press">Press the button on the remote. Back cancels.</string>
+    <string name="km_remove">Remove this button</string>
     <!-- settings.parental -->
     <string name="pin_enter">Enter PIN</string>
     <string name="pin_wrong">PIN is wrong. Try again.</string>
@@ -876,6 +1061,9 @@
     <string name="t_pin_picker">Picker</string>
     <string name="p_channel_options">Channel options</string>
     <string name="p_group_options">Group options</string>
+    <string name="t_hide_adult">Hide adult groups</string>
+    <string name="t_hide_adult_sub">Channels, movies and series, recognised by the group name</string>
+    <string name="t_pin_start">Starting the app</string>
     <!-- settings.advanced -->
     <string name="t_recording">Recording</string>
     <string name="t_vod">VOD</string>
@@ -894,6 +1082,18 @@
     <string name="t_auto_skip">Skip intros, recaps and previews automatically</string>
     <string name="t_auto_skip_credits">Skip credits automatically</string>
     <string name="t_online_segments">Search skippable segments online (IntroDB)</string>
+    <string name="t_vod_hide_img">Hide pictures of unwatched episodes</string>
+    <string name="tr_code">Open %1$s and enter this code</string>
+    <string name="tr_connect">Connect</string>
+    <string name="tr_note">Create an application on trakt.tv to get these two values. Teluma then sends what you watch, what you mark as seen and My list to your account. An import brings back what your playlists have of it: films and episodes seen or begun, and the watchlist in My list. It never removes anything here.</string>
+    <string name="tr_off">Disconnect</string>
+    <string name="tr_on">Connected</string>
+    <string name="t_trailer_app">Trailers open in</string>
+    <string name="t_vod_group">Group the versions of a film</string>
+    <string name="tr_import">Import from Trakt</string>
+    <string name="tr_importing">Importing …</string>
+    <string name="tr_imported">%1$d seen, %2$d begun, %3$d in My list</string>
+    <string name="tr_daily">Import every day</string>
     <!-- settings.about -->
     <string name="t_version">Version</string>
     <string name="a_auto_update">Auto update app</string>
@@ -951,6 +1151,8 @@
     <string name="dont_show_again">Don\'t show again</string>
     <string name="exact_alarms_q">For the app to operate correctly, please allow Teluma to set alarms and reminders</string>
     <string name="overlay_q">For the app to operate correctly, please allow Teluma to display over other apps</string>
+    <string name="fp_img_desc">Choose the image to show as the channel\'s logo.</string>
+    <string name="fp_sub_desc">Choose the subtitle file to show with this video.</string>
     <!-- sport -->
     <string name="sport">Sports</string>
     <string name="sp_all">All sports</string>
@@ -1151,6 +1353,10 @@
     <string name="jf_phone_quick">Sign in with Quick Connect on the TV</string>
     <string name="jf_phone_quick_code">Quick Connect code: %1$s. Type it in Jellyfin (your profile &gt; Quick Connect), then finish on the TV.</string>
     <string name="jf_phone_need_server">Type the server address first</string>
+    <string name="jf_sets">Collections as categories</string>
+    <string name="jf_sets_sub">in addition to the libraries</string>
+    <string name="jf_live">Live TV</string>
+    <string name="jf_live_sub">the server’s channels and guide, if it has any</string>
     <!-- phone_setup -->
     <string name="t_counts">Channels: %1$d, movies: %2$d, series: %3$d</string>
     <string name="ps_phone_setup">Manage from your phone</string>

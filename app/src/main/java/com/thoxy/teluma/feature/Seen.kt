@@ -9,7 +9,9 @@ import com.thoxy.teluma.data.Progress
  * as a film watched leaves it. The server of a Jellyfin title is told too.
  */
 object Seen {
-    class Title(val key: String, val name: String, val img: String?, val url: String, val durationSec: Int)
+    class Title(val key: String, val name: String, val img: String?, val url: String, val durationSec: Int,
+                /** what Trakt knows it by */
+                val ref: com.thoxy.teluma.player.VodRef? = null)
 
     /** The points of [l] marked seen at [now], one ms apart in their order: the last one is where the series goes on from. */
     fun points(l: List<Title>, now: Long): List<Pair<Progress, Long>> =
@@ -21,6 +23,7 @@ object Seen {
             if (on) for ((p, at) in points(l, System.currentTimeMillis())) App.db.putProgress(pl, p, at)
             else for (t in l) App.db.deleteProgress(pl, t.key)
             JellyfinSync.seen(l.map { it.url }, on)
+            Trakt.seen(l.mapNotNull { it.ref }, on)
             HomeRows.progressChanged()
             App.main.post(done)
         }

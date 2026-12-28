@@ -509,7 +509,7 @@ class MobileLiveScreen(act: MainActivity) : Screen(act), MobileSection {
             if (hasPreview && act.playing == null && App.prefs.autoplay) act.launchWithTv {
                 // never into the limit panel: a device of the group (a TV this one may not take over, one first heard
                 // without its rights) already uses the account's last place
-                if (act.playing == null && RemoteMode.target == null) Repo.lastChannel?.takeIf { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.room(it) } != false }?.let { c ->
+                if (act.playing == null && RemoteMode.target == null && !act.startsFilm) StartMode.channel?.takeIf { c -> Repo.playlistOf(c)?.let { com.thoxy.teluma.feature.link.Link.room(it) } != false }?.let { c ->
                     act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
                 }
             } else act.launchWithTv {}

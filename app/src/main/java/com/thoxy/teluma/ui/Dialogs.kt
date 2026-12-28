@@ -142,7 +142,8 @@ fun MainActivity.progress(message: String): android.app.Dialog {
 }
 
 /** Text setting edited in a side panel: field underlined in blue, then Save / Cancel (reference layout). */
-fun MainActivity.editText(title: String, value: String, password: Boolean = false, hint: String = "", done: (String) -> Unit) {
+/** [go]: what the button says instead of Save, for a text that is used at once (a search): the keyboard's own key is then enough. */
+fun MainActivity.editText(title: String, value: String, password: Boolean = false, hint: String = "", go: String? = null, done: (String) -> Unit) {
     val e = EditText(this).apply {
         setText(value); setSelection(value.length); setSingleLine(); this.hint = hint
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dpf(15f) * com.thoxy.teluma.util.textScale)
@@ -153,12 +154,13 @@ fun MainActivity.editText(title: String, value: String, password: Boolean = fals
     }
     lateinit var panel: SidePanel
     panel = SidePanel(this, title, listOf(
-        MenuItem(getString(R.string.save)) { done(e.text.toString().trim()) },
+        MenuItem(go ?: getString(R.string.save)) { done(e.text.toString().trim()) },
         MenuItem(getString(android.R.string.cancel)),
     ), topView = e)
     e.setOnEditorActionListener { _, _, _ ->
         getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.hideSoftInputFromWindow(e.windowToken, 0)
-        panel.focusList(); true
+        if (go != null && e.text.isNotBlank()) { panel.close(); done(e.text.toString().trim()) } else panel.focusList()
+        true
     }
     panel.show()
 }

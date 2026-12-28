@@ -29,9 +29,9 @@ internal object StalkerSync {
 
     /** Films then series, the category [from] first (all of them come round); null when everything was read. */
     fun vod(s: Stalker, w: Db.Writer, from: String = "", clock: () -> Long = System::currentTimeMillis): PartialVod? =
-        vod(s, from, clock) { kind, name, img, grp, url, sid, ext, rating, year -> w.vod(kind, name, img, grp, url, sid, ext, rating, year) }
+        vod(s, from, clock) { kind, name, img, grp, url, sid, ext, rating, year, genre -> w.vod(kind, name, img, grp, url, sid, ext, rating, year, genre = genre) }
 
-    internal fun interface VodSink { fun add(kind: Int, name: String, img: String?, grp: String, url: String?, sid: String, ext: String?, rating: String?, year: String?) }
+    internal fun interface VodSink { fun add(kind: Int, name: String, img: String?, grp: String, url: String?, sid: String, ext: String?, rating: String?, year: String?, genre: String?) }
 
     internal fun vod(s: Stalker, from: String, clock: () -> Long, w: VodSink): PartialVod? {
         val r0 = s.requests; val t0 = clock()
@@ -46,11 +46,11 @@ internal object StalkerSync {
             if (!more()) break
             s.items(section, id, more = more) { m ->
                 val cmd = m.cmd
-                if (section == "series") w.add(Vod.SERIES, m.name.trim(), m.img, title, null, "s:${m.id}", details(m), m.rating, m.year)
+                if (section == "series") w.add(Vod.SERIES, m.name.trim(), m.img, title, null, "s:${m.id}", details(m), m.rating, m.year, m.info["genre"])
                 else if (cmd == null) return@items
                 // a series kept as one film with numbered episodes
-                else if (m.episodes.isNotEmpty()) w.add(Vod.SERIES, m.name.trim(), m.img, title, null, "v:${m.id}", Json.write(m.info + mapOf("cmd" to cmd, "eps" to m.episodes)).toString(), m.rating, m.year)
-                else w.add(Vod.MOVIE, m.name.trim(), m.img, title, Stalker.link("vod", "cmd" to cmd), m.id, details(m), m.rating, m.year)
+                else if (m.episodes.isNotEmpty()) w.add(Vod.SERIES, m.name.trim(), m.img, title, null, "v:${m.id}", Json.write(m.info + mapOf("cmd" to cmd, "eps" to m.episodes)).toString(), m.rating, m.year, m.info["genre"])
+                else w.add(Vod.MOVIE, m.name.trim(), m.img, title, Stalker.link("vod", "cmd" to cmd), m.id, details(m), m.rating, m.year, m.info["genre"])
             }
             // stopped inside this category; one that fills a whole budget by itself is not waited for again
             if (!more() && done > 0) break

@@ -16,7 +16,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                Reminders.scheduleAll(ctx); Recorder.scheduleAll(ctx)
+                Reminders.scheduleAll(ctx); Recorder.scheduleAll(ctx); Downloads.start(ctx)
                 // Settings > General > start on boot
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED && com.thoxy.teluma.App.prefs.bootStart) launch(ctx)
             }

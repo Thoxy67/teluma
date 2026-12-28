@@ -29,9 +29,14 @@ import java.io.RandomAccessFile
 class RecordingProvider : ContentProvider() {
     override fun onCreate() = true
 
-    private fun recordingOf(uri: Uri): Db.Recording {
+    private class Lent(val files: List<String>, val size: Long)
+
+    /** a recording, or a downloaded film or episode ([download]) */
+    private fun recordingOf(uri: Uri): Lent {
         val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
-        return App.db.recordings().firstOrNull { it.id == id }?.takeIf { it.files.isNotEmpty() } ?: throw FileNotFoundException(uri.toString())
+        val l = if (uri.pathSegments.firstOrNull() == DOWNLOAD) App.db.downloads().firstOrNull { it.id == id && it.state == Db.Download.DONE }?.let { Lent(it.files, it.got) }
+            else App.db.recordings().firstOrNull { it.id == id }?.let { Lent(it.files, it.size) }
+        return l?.takeIf { it.files.isNotEmpty() } ?: throw FileNotFoundException(uri.toString())
     }
 
     private fun fileOf(uri: Uri): File {
@@ -99,7 +104,9 @@ class RecordingProvider : ContentProvider() {
         }, handler)
     }
 
-    override fun getType(uri: Uri) = if (isReport(uri)) "text/plain" else if (recordingOf(uri).files.first().endsWith(".mp4", true)) "video/mp4" else "video/mp2t"
+    override fun getType(uri: Uri) = if (isReport(uri)) "text/plain" else when (recordingOf(uri).files.first().substringAfterLast('.').lowercase()) {
+        "mp4", "m4v" -> "video/mp4"; "ts", "m2ts" -> "video/mp2t"; "mkv" -> "video/x-matroska"; "webm" -> "video/webm"; "avi" -> "video/x-msvideo"; else -> "video/*"
+    }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, sort: String?): Cursor {
         if (isReport(uri)) return Journal.report(context!!).let { f ->
@@ -118,6 +125,9 @@ class RecordingProvider : ContentProvider() {
     companion object {
         /** the thread the network reads of [openParts] run on */
         private val handler by lazy { android.os.Handler(android.os.HandlerThread("rec-net").apply { start() }.looper) }
+
+        private const val DOWNLOAD = "dl"
+        fun download(ctx: Context, id: Long): Uri = Uri.parse("content://${ctx.packageName}.recordings/$DOWNLOAD/$id")
 
         fun uri(ctx: Context, id: Long): Uri = Uri.parse("content://${ctx.packageName}.recordings/$id")
 

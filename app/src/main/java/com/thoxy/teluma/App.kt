@@ -25,12 +25,14 @@ class App : Application() {
         runCatching { com.thoxy.teluma.feature.Journal.start(this) }
         prefs = Prefs(this)
         db = Db(this)
+        com.thoxy.teluma.data.StreamLogin.start()
         images = Images(this)
         // mpv's class loads its native libraries (~27 MB) the first time it is touched: done now, beside the start,
         // instead of on the UI thread in the middle of the first channel played
         if (prefs.engine == com.thoxy.teluma.player.Engine.MPV) Thread { runCatching { Class.forName("dev.jdtech.mpv.MPVLib") } }.start()
         // Settings > About > Cache: the image limit, and once a day the cheap cleaning pass, once the start is done
         main.postDelayed({ io.execute { runCatching { com.thoxy.teluma.feature.Cache.housekeeping() } } }, 20_000)
+        main.postDelayed({ io.execute { com.thoxy.teluma.player.CaBundle.look() } }, 3_000)
         io.execute { com.thoxy.teluma.feature.link.TimeShift.clean() }
         io.execute { runCatching { com.thoxy.teluma.feature.SeriesRules.load() } }
         io.execute { images.diskLimit = com.thoxy.teluma.feature.Cache.imageLimit() }

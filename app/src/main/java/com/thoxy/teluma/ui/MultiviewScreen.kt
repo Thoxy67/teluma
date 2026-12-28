@@ -36,7 +36,7 @@ import com.thoxy.teluma.util.style
  * On phones and tablets (Teluma addition) the same picture is held sideways, fitted in whatever shape the screen has: a
  * tap gives a screen the sound, a tap on that one opens its menu.
  */
-class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
+class MultiviewScreen(act: MainActivity, first: Channel?, more: List<Channel> = emptyList()) : Screen(act) {
     private class Tile(ctx: Context, val engine: Engine,
         /** its name among this device's streams (feature/link/Link.acquire) */
         val id: String) {
@@ -65,6 +65,10 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     private var focus = 0
     /** the screen shown big ("Enlarge screen"), null in the grid layouts */
     private var big: Tile? = null
+    /** [big] fills the screen, the others lie over it in a corner */
+    private var corner = false
+    /** the screen that keeps the sound wherever the focus goes; null: the focused one has it */
+    private var sound: Tile? = null
     private val menu = GuidePopup(act, compact = true)
     private val list = PlayerList(act, onPlay = { closePicker() }, onClose = { closePicker() })
     private var lastBack = 0L
@@ -88,7 +92,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
                 corners.rewind(); corners.addRect(r, Path.Direction.CW)
                 round.rewind(); round.addRoundRect(r, rad, rad, Path.Direction.CW)
                 corners.op(round, Path.Op.DIFFERENCE)
-                c.drawPath(corners, black)
+                if (!corner || big == null) c.drawPath(corners, black)
                 if (menu.isOpen && i != focus) c.drawRoundRect(r, rad, rad, dim)
                 if (i == focus) { r.inset(dpf(1f), dpf(1f)); c.drawRoundRect(r, rad, rad, frame) }
             }
@@ -152,7 +156,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         root.isFocusable = true; root.defaultFocusHighlightEnabled = false
         root.addView(marks, FrameLayout.LayoutParams(-1, -1))
         root.addView(hints, FrameLayout.LayoutParams(-1, -2, if (act.isTv) Gravity.TOP else Gravity.BOTTOM).apply { if (act.isTv) topMargin = dpf(448.5f).toInt() else bottomMargin = dp(8) })
-        root.addView(menu.view, if (act.isTv) FrameLayout.LayoutParams(dp(208), dp(128), Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(736) }
+        root.addView(menu.view, if (act.isTv) FrameLayout.LayoutParams(dp(264), dp(128), Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = dp(680) }
             else FrameLayout.LayoutParams(dp(248), dp(128), Gravity.CENTER))
         menu.view.setPadding(0, dp(4), 0, dp(4))
         menu.onClose = { menu.close(); hints.alpha = 1f; marks.invalidate(); root.requestFocus() }
@@ -161,6 +165,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         // the stream of the player moves into the first screen
         act.stopPlayback()
         if (first != null) add(first)
+        for (c in more) if (!c.same(first)) add(c)
         refresh()
     }
 
@@ -168,6 +173,15 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     private fun cells(): List<RectF> {
         val n = tiles.size
         val b = big?.takeIf { it in tiles && n > 1 }
+        if (b != null && corner) {
+            val others = n - 1
+            val h = minOf(300f, 1000f / others); val w = h * 16f / 9f
+            var j = 0
+            return tiles.map { t ->
+                if (t === b) RectF(0f, 0f, 1920f, 1080f)
+                else RectF(1880f - w, 1040f - (j + 1) * h, 1880f, 1040f - j * h).also { j++ }
+            }
+        }
         if (b != null) {
             val others = n - 1
             val sw = minOf(477f, 1920f / others)
@@ -271,6 +285,10 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
             override fun onVideoSize(w: Int, h: Int) {}
             override fun onError(msg: String, format: Boolean) = failed(t, msg)
             override fun onUnplayable(msg: String) = failed(t, msg)
+            override fun onCertificate() {
+                if (t.off || t !in tiles) return
+                quiet(t); note(t, act.getString(R.string.p_error_code, act.getString(R.string.p_error), act.getString(R.string.p_err_certificate)))
+            }
             override fun onEnded() {
                 val c = t.channel ?: return
                 if (t.off || t !in tiles) return
@@ -309,16 +327,16 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         // a portal channel keeps its box marked as on while the tile plays it, the main player stopped or not
         val link = Repo.liveUrl(c)
         Repo.playing(t.id, link, pl)
-        Repo.resolve(link, 0, pl) { url, err ->
+        Repo.resolve(link, 0, pl, t.id) { url, err ->
             if (t.channel !== c || t !in tiles || t.off) return@resolve
             if (url == null) { failed(t, err?.message ?: ""); return@resolve }
             val e = t.engine
             // as the player opens it: the user agent of the channel's own playlist, a portal's address used once, and
             // an account of one or two streams not hammered
             e.live = true
-            e.singleUse = com.thoxy.teluma.data.Stalker.isLink(link)
+            e.singleUse = Repo.singleUse(link)
             e.scarce = pl?.let { Connections.limit(it) }?.let { it in 1..2 } == true
-            e.play(url, com.thoxy.teluma.player.Playback.optsFor(c.opts ?: com.thoxy.teluma.data.StreamOpts(), pl?.let { com.thoxy.teluma.util.Http.uaFor(it) }), 0)
+            e.play(com.thoxy.teluma.data.Servers.now(url), com.thoxy.teluma.player.Playback.optsFor(c.opts ?: com.thoxy.teluma.data.StreamOpts(), pl?.let { com.thoxy.teluma.util.Http.uaFor(it) }), 0)
         }
     }
 
@@ -344,8 +362,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     private fun remove(i: Int) {
         val t = tiles.getOrNull(i) ?: return
         tiles.removeAt(i)
-        if (big === t) big = null
+        if (sound === t) sound = null
         root.removeView(t.box); drop(t)
+        if (big === t || corner && tiles.size < 2) { big = null; layered() }
         focus = focus.coerceAtMost(tiles.size - 1).coerceAtLeast(0)
         refresh()
     }
@@ -357,8 +376,30 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         App.main.post { t.engine.release() }
     }
 
+    /** The small screens of the corner layout are drawn over the large one: a surface takes its height when it is put in the window. */
+    private fun layered() {
+        if (big == null) corner = false
+        for (t in tiles) {
+            val v = t.engine.view as? android.view.SurfaceView ?: continue
+            val over = corner && t !== big
+            if ((v.tag == true) == over) continue
+            v.tag = over
+            t.box.removeView(v); v.setZOrderMediaOverlay(over); t.box.addView(v, 0, FrameLayout.LayoutParams(-1, -1))
+        }
+    }
+
+    private fun enlarge(t: Tile?, inCorner: Boolean) { big = t; corner = t != null && inCorner; layered(); refresh() }
+
+    /** the channels of the screens, for "Last screens" */
+    private fun remember() {
+        val l = tiles.mapNotNull { it.channel }
+        if (l.size > 1) App.prefs.setSv("mv_last", l.joinToString("\n") { "${it.pl}/${it.key}" })
+    }
+    private fun lastOnes() = App.prefs.sv("mv_last")?.split('\n').orEmpty().mapNotNull { Repo.channel(it.substringBefore('/').toLongOrNull() ?: 0L, it.substringAfter('/')) }
+
     private fun refresh() {
-        tiles.forEachIndexed { i, t -> t.engine.volume = if (i == focus) 1f else 0f }
+        val heard = sound ?: tiles.getOrNull(focus)
+        tiles.forEach { t -> t.engine.volume = if (t === heard) 1f else 0f }
         hints.visibility = if (tiles.size <= 1) View.VISIBLE else View.GONE
         root.requestLayout()
         marks.invalidate()
@@ -383,6 +424,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
         if (n < MAX) {
             items += e(R.string.mv_add) { pickChannel(null) }
             items += e(R.string.mv_search_add) { searchAndAdd() }
+            if (n <= 1) lastOnes().takeIf { it.isNotEmpty() }?.let { l ->
+                items += e(R.string.mv_last) { for (c in l) if (tiles.none { c.same(it.channel) }) gate(c) { add(c) } }
+            }
         }
         items += e(R.string.mv_change) { pickChannel(t) }
         if (n > 1 && t != null) {
@@ -391,7 +435,9 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
                 if (t.off) { t.channel?.let { c -> play(t, c) }; return@e }
                 t.paused = !t.paused; if (t.paused) t.engine.pause() else t.engine.resume()
             }
-            items += e(if (big === t) R.string.mv_reduce else R.string.mv_enlarge) { big = if (big === t) null else t; refresh() }
+            items += e(if (big === t && !corner) R.string.mv_reduce else R.string.mv_enlarge) { enlarge(if (big === t && !corner) null else t, false) }
+            items += e(if (big === t && corner) R.string.mv_reduce else R.string.mv_corner) { enlarge(if (big === t && corner) null else t, true) }
+            items += e(if (sound === t) R.string.mv_sound_follow else R.string.mv_sound_keep) { sound = if (sound === t) null else t; refresh() }
             items += e(R.string.mv_fullscreen) { toFullScreen() }
             items += e(R.string.mv_remove) { remove(focus) }
         }
@@ -424,6 +470,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
 
     /** Full screen on the focused channel (Back twice, "Full screen"). */
     private fun toFullScreen() {
+        remember()
         val c = tiles.getOrNull(focus)?.channel ?: run { act.pop(); return }
         // the player takes this screen's place (its streams end with it): the guide underneath does not show, nor start
         // its own channel, in between. The PIN of a locked channel was given when it came here
@@ -474,6 +521,7 @@ class MultiviewScreen(act: MainActivity, first: Channel?) : Screen(act) {
     override fun onShow() { resume(); if (menu.isOpen) menu.focus() else if (!list.isOpen) root.requestFocus() }
     override fun onDestroy() {
         dead = true
+        remember()
         list.close(); tiles.forEach { drop(it) }; tiles.clear()
         // a screen still waiting for its place
         for (n in 0 until nextTile) Link.release("mv:$n")

@@ -123,7 +123,24 @@
     "f_rec_desc": "Alegeți unul dintre dispozitivele de stocare detectate, selectați un dosar sau introduceți calea manual",
     "f_rec_failed": "Modificarea dosarului pentru înregistrări a eșuat",
     "t_logos_folder_desc": "Introduceți calea către dosarul cu logo-uri sau selectați-l",
-    "conn_limit": "Limita de conexiuni a fost atinsă (maximul contului: %1$d)"
+    "conn_limit": "Limita de conexiuni a fost atinsă (maximul contului: %1$d)",
+    "n_days": {
+      "one": "%1$d zi",
+      "few": "%1$d zile",
+      "other": "%1$d de zile"
+    },
+    "t_auto": "Automat",
+    "t_never": "Niciodată",
+    "n_hours": {
+      "one": "%1$d oră",
+      "few": "%1$d ore",
+      "other": "%1$d de ore"
+    },
+    "n_channels": {
+      "one": "%1$d canal",
+      "few": "%1$d canale",
+      "other": "%1$d de canale"
+    }
   },
   "guide": {
     "name": "Nume",
@@ -228,7 +245,13 @@
     "g_select_groups": "Selectați grupuri",
     "g_on": "Pornit",
     "g_apply": "Aplicare",
-    "g_prog_desc": "Descriere program"
+    "g_prog_desc": "Descriere program",
+    "g_add_multiview": "Adăugați la multiview",
+    "g_ch_logo": "Logo canal",
+    "g_logo_auto": "Ca în setări",
+    "g_logo_bad": "Acest fișier nu este o imagine care poate fi afișată",
+    "g_logo_file": "Fișier imagine",
+    "g_logo_url": "Adresă web"
   },
   "player": {
     "mpv_failed": "mpv nu a putut porni: %1$s",
@@ -335,7 +358,27 @@
     "p_intro_shared": "Marcaj partajat cu IntroDB, mulțumim",
     "p_intro_share_failed": "Marcajul nu a putut fi partajat: %1$s",
     "p_bg_audio": "Doar sunet / fundal",
-    "p_bg_channel": "Redare"
+    "p_bg_channel": "Redare",
+    "idle_sub": "Nu a fost apăsat niciun buton de mult timp. Redarea se oprește în %1$d sec.",
+    "mv_corner": "Ecran complet, celelalte în colț",
+    "mv_last": "Ultimele ecrane",
+    "mv_sound_follow": "Sunetul urmează selecția",
+    "mv_sound_keep": "Păstrați sunetul pe acest ecran",
+    "p_cc_no_sdh": "Ascundeți descrierile sunetelor din subtitrări",
+    "p_stats": "Statistici",
+    "p_sub_delay": "Întârziere subtitrare",
+    "p_sub_file": "Deschideți un fișier de subtitrare",
+    "p_vol_channel": "Volumul acestui canal",
+    "sl_at_end": "La final",
+    "sl_when_over": "Când se termină programul sau videoclipul curent",
+    "p_err_certificate": "certificatul serverului a fost refuzat (vedeți Setări > Redator sau data acestui dispozitiv)",
+    "p_chapters": "Capitole",
+    "p_chapter_n": "Capitolul %d",
+    "p_sub_sync": "Sincronizați cu sunetul",
+    "p_sub_sync_stop": "Opriți sincronizarea (%d s ascultate)",
+    "p_sub_sync_start": "Se ascultă filmul: lăsați-l să ruleze între unu și trei minute, într-un moment cu dialog",
+    "p_sub_sync_done": "Subtitrări sincronizate cu sunetul: %s",
+    "p_sub_sync_unsure": "Rezultat prea nesigur: subtitrările nu au fost modificate. Încercați într-un moment cu mai mult dialog sau cu un fișier făcut pentru această versiune a filmului"
   },
   "vod": {
     "all": "Toate",
@@ -383,7 +426,26 @@
     "v_season_unseen": "Marchează sezonul ca nevizionat",
     "v_next_up": "Urmează",
     "v_recently_added": "Adăugate recent",
-    "v_similar": "Titluri similare"
+    "v_similar": "Titluri similare",
+    "v_before_seen": "Marchează ca vizionat până aici",
+    "v_series_seen": "Marchează serialul ca vizionat",
+    "v_series_unseen": "Marchează serialul ca nevizionat",
+    "v_shuffle": "Redare aleatorie",
+    "v_sort_added": "Ultimele adăugate",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filtrare",
+    "v_filter_genre": "Gen",
+    "v_filter_year": "An",
+    "v_filter_rating": "Evaluare",
+    "v_filter_before": "Înainte de %s",
+    "v_filter_clear": "Ștergeți filtrele",
+    "v_filter_none": "Aceste titluri nu au gen, an sau evaluare",
+    "v_filter_empty": "Niciun titlu nu corespunde filtrului: %s",
+    "v_versions": "Versiuni",
+    "v_version_is": "Versiune: %s",
+    "v_version_plain": "Standard",
+    "v_cast": "Distribuție",
+    "v_person_none": "Niciun titlu al acestei persoane nu este în listele dvs."
   },
   "search": {
     "search_hint": "Canale, programe, filme, seriale…",
@@ -403,7 +465,9 @@
     "v_search_show_history": "Afișați istoricul căutărilor",
     "v_search_fav_first": "Afișați canalele favorite mai întâi",
     "v_search_past": "Afișați programele din trecut fără catch-up",
-    "v_search_stay": "Ramai in ecranul de cautare cand schimbati canalele"
+    "v_search_stay": "Ramai in ecranul de cautare cand schimbati canalele",
+    "sr_now": "Acum",
+    "sr_next": "Urmează"
   },
   "lists": {
     "mylist": "Lista mea",
@@ -431,7 +495,43 @@
     "v_delete_reminder_q": "Ștergeți reminder-ul?",
     "v_delete_program_q": "Ștergeți programul?",
     "v_delete_all_programs_q": "Ștergeți toate programele?",
-    "v_remove_history": "Eliminare din Istoric"
+    "v_remove_history": "Eliminare din Istoric",
+    "srv_backup": "Servere de rezervă",
+    "srv_hint": "Alte adrese ale aceluiași server, separate prin spații",
+    "srv_in_use": "În uz: %1$s",
+    "srv_switched": "Serverul nu răspunde: se redă de pe un server de rezervă",
+    "pf_title": "Profiluri",
+    "pf_first": "Principal",
+    "pf_who": "Cine se uită?",
+    "pf_use": "Folosiți acest profil",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "În uz",
+    "pf_add": "Adăugați un profil",
+    "pf_ask": "Întreabă la pornire cine se uită",
+    "pf_pin": "Protejați cu codul PIN",
+    "pf_pin_sub": "Pentru a intra în acest profil se cere codul PIN parental",
+    "pf_pin_on": "Cod PIN",
+    "pf_delete_q": "Ștergeți %1$s?",
+    "pf_delete_msg": "Istoricul, punctele de reluare, favoritele și lista acestui profil vor fi șterse.",
+    "pf_note": "Fiecare profil are propriul istoric, propriile puncte de reluare, favorite și Lista mea. Listele de redare, înregistrările și setările sunt comune.",
+    "st_search": "Căutați în setări",
+    "st_search_hint": "Un cuvânt din setare",
+    "st_search_none": "Nicio setare găsită",
+    "cc_title": "Verificați canalele",
+    "cc_msg": "%1$s: fiecare va fi deschis pentru o clipă, pe rând, pentru a le găsi pe cele care nu mai răspund. Între timp, redarea se oprește.",
+    "cc_start": "Verificați",
+    "cc_stop": "Opriți",
+    "cc_dead": "Fără răspuns: %1$d",
+    "cc_gave_up": "Oprit: serverul nu răspunde sau contul nu are nicio conexiune liberă",
+    "cc_hide": "Ascundeți-le pe cele care nu răspund (%1$d)",
+    "gb_title": "Înapoi la…",
+    "t_new_notify": "Anunță episoadele noi",
+    "t_new_notify_sub": "Pentru serialele pe care le urmăriți",
+    "sp_record": "Înregistrează meciurile lor",
+    "sp_record_sub": "Meciurile echipelor urmărite găsite în ghid",
+    "sl_soon": "Oprire peste un minut",
+    "sl_soon_sub": "Redarea este pe cale să se oprească.",
+    "sl_more": "Încă %1$d de minute"
   },
   "recordings": {
     "remind": "Reamintește",
@@ -472,7 +572,46 @@
     "rec_warning_ok": "Înregistrare",
     "rec_until_end": "Înregistrarea va continua până la finalul programului",
     "rec_one_hour": "Înregistrarea va continua timp de o oră",
-    "conn_rec_warn": "Înregistrarea ocupă ultima conexiune liberă a contului: redarea se poate opri"
+    "conn_rec_warn": "Înregistrarea ocupă ultima conexiune liberă a contului: redarea se poate opri",
+    "rec_archive_started": "Se înregistrează din catch-up",
+    "rec_by_channel": "După canal",
+    "rec_by_day": "După zi",
+    "rec_by_title": "După titlu",
+    "rec_delete_failed": "Ștergeți înregistrările eșuate",
+    "rec_delete_many_q": "Înregistrări de șters: %1$d. Continuați?",
+    "rec_delete_seen": "Ștergeți înregistrările vizionate",
+    "rec_delete_title": "Ștergeți toate cu acest titlu (%1$d)",
+    "rec_keep": "Ștergeți înregistrările după",
+    "rec_sort": "Grupare înregistrări",
+    "rec_why_closed": "dispozitivul era oprit sau aplicația închisă",
+    "rec_why_missed": "lipsesc %1$d min",
+    "rec_why_playlist": "lista sa a fost ștearsă",
+    "dl_download": "Descărcați",
+    "dl_season": "Descărcați sezonul",
+    "dl_list": "Descărcări",
+    "dl_none": "Nicio descărcare",
+    "dl_here": "Disponibil offline",
+    "dl_running": "Se descarcă",
+    "dl_waiting": "În așteptare",
+    "dl_paused": "În pauză",
+    "dl_pause": "Puneți pe pauză",
+    "dl_resume": "Reluați descărcarea",
+    "dl_delete": "Ștergeți descărcarea",
+    "dl_delete_q": "Ștergeți această descărcare?",
+    "dl_added": "Descărcări adăugate: %1$d",
+    "dl_done": "%1$s: descărcare finalizată",
+    "dl_idle": "Descarcă doar când nu se redă nimic",
+    "dl_wait_place": "se așteaptă o conexiune liberă a contului",
+    "dl_wait_play": "se așteaptă să nu se mai redea nimic",
+    "dl_wait_storage": "spațiul de stocare nu răspunde",
+    "dl_wait_server": "întreruptă, se reîncearcă",
+    "dl_no_file": "Furnizorul nu oferă acest titlu ca fișier: nu poate fi descărcat",
+    "dl_no_space": "Spațiu de stocare insuficient pentru această descărcare",
+    "gd_note": "Creați un proiect pe console.cloud.google.com pentru a obține aceste două valori (client „Televizoare și dispozitive cu introducere limitată”). Teluma vede doar fișierele create de ea însăși, în dosarul Teluma. O înregistrare rămâne pe acest dispozitiv până când este trimisă.",
+    "gd_full": "Spațiu de stocare insuficient pe Google Drive",
+    "gd_signed_out": "Google Drive: conectați din nou contul",
+    "gd_sending": "Se trimite către Google Drive",
+    "gd_pending": "De trimis"
   },
   "settings.general": {
     "autoplay": "Porniți ultimul canal la pornirea aplicației",
@@ -533,7 +672,26 @@
     "net_trust": "Am încredere",
     "t_pip_leave": "Imagine în imagine la ieșirea din aplicație",
     "t_bg_audio": "Continuă redarea sunetului în fundal",
-    "t_bg_audio_sub": "Cu aplicația ascunsă sau ecranul stins"
+    "t_bg_audio_sub": "Cu aplicația ascunsă sau ecranul stins",
+    "bk_auto": "Backup automat",
+    "bk_auto_failed": "Ultimul a eșuat: %1$s",
+    "bk_every": "Backup la fiecare",
+    "bk_folder": "Folder pentru backup",
+    "bk_keep": "Backupuri păstrate",
+    "bk_never": "Niciun backup încă",
+    "bk_now": "Creați backup acum",
+    "bk_note": "Fișierul nu este criptat: conține datele de conectare ale listelor și cheile dvs. API. Alegeți un dosar pe care numai dvs. îl puteți deschide.",
+    "inc_always": "Până îl dezactivez",
+    "inc_note": "Ce vizionați nu lasă urme: fără istoric, fără canal recent, fără punct de reluare.",
+    "inc_off": "Modul incognito este oprit",
+    "inc_on": "Modul incognito este pornit",
+    "inc_vod_only": "Doar filme și seriale",
+    "sm_channel": "Un canal ales",
+    "sm_film": "Reluați în schimb un film sau episod neterminat",
+    "sm_last": "Ultimul canal",
+    "sm_note": "Se aplică și când reveniți după mai mult de 5 minute.",
+    "sm_title": "La pornirea aplicației",
+    "t_incognito": "Mod incognito"
   },
   "settings.playlists": {
     "catchup": "Catch-up",
@@ -677,13 +835,16 @@
     "channel_sort": [
       "Ordinea din listă",
       "După nume",
-      "După număr"
+      "După număr",
+      "Cele mai vizionate mai întâi"
     ],
     "clock_positions": [
       "Dreapta sus",
       "Stânga sus",
       "Dreapta jos",
-      "Stânga jos"
+      "Stânga jos",
+      "Centru sus",
+      "Centru jos"
     ],
     "clock_alpha": [
       "Scazuta",
@@ -694,7 +855,14 @@
     "t_logos_cache_cleared": "Cache-ul logo-urilor a fost șters",
     "t_clean_names": "Curăță numele canalelor",
     "t_clean_names_sub": "Fără prefixe de țară și etichete de calitate: „FR| TF1 FHD” apare ca „TF1”",
-    "t_screen_margins": "Marginile ecranului, %"
+    "t_screen_margins": "Marginile ecranului, %",
+    "t_clean_groups": "Curățați numele grupurilor",
+    "t_clean_groups_sub": "Elimină prefixe precum „FR|” sau „[UK]”",
+    "t_hide_titles": "Ascunde rândurile de titlu",
+    "t_hide_titles_sub": "Rânduri precum „#### SPORT ####” printre canale",
+    "t_guide_span": "Interval de timp afișat în ghid",
+    "t_ip_bitrate": "Afișați rata de biți",
+    "t_ip_new_prog": "Afișați la începutul unui program nou"
   },
   "settings.player": {
     "buffer": "Buffer maxim",
@@ -755,7 +923,16 @@
     "t_tshift": "Derulare înapoi în direct",
     "t_tshift_sub": "Canalul redat este păstrat pe acest dispozitiv, până la această dimensiune, ca să îl puteți pune pe pauză și da înapoi. Se șterge la schimbarea canalului. Se aplică de la următorul canal.",
     "zap_quick": "Schimbare rapidă a canalului",
-    "zap_quick_sub": "Canalele pornesc cu o jumătate de secundă încărcată. Un furnizor care se blochează apoi primește din nou preîncărcarea completă."
+    "zap_quick_sub": "Canalele pornesc cu o jumătate de secundă încărcată. Un furnizor care se blochează apoi primește din nou preîncărcarea completă.",
+    "t_audio_lang": "Limba audio preferată",
+    "t_text_lang": "Limba preferată a subtitrărilor",
+    "t_foreign_subs": "Subtitrări când sunetul este în altă limbă",
+    "t_idle_stop": "Oprire dacă nu se apasă niciun buton timp de",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Interfață mai întunecată peste video HDR",
+    "t_tshift_dir": "Stocare pentru derulare înapoi",
+    "t_any_cert": "Acceptați certificatele nevalide",
+    "t_any_cert_sub": "Doar mpv, pentru furnizorii cu un certificat defect. În acest caz, nimic nu dovedește că fluxul vine de la ei."
   },
   "settings.remote": {
     "t_move_options": "Optiuni explorare",
@@ -863,7 +1040,18 @@
     "km_a_display": "Mod afisaj",
     "km_a_sleep": "Temporizator de oprire",
     "km_restore_q": "Restaurari valorile initiale?",
-    "km_restore_msg": "Veți pierde personalizările telecomenzii"
+    "km_restore_msg": "Veți pierde personalizările telecomenzii",
+    "km_a_next_day": "Ziua următoare",
+    "km_a_next_group": "Grupul următor",
+    "km_a_prev_day": "Ziua precedentă",
+    "km_a_prev_group": "Grupul precedent",
+    "km_a_shift_back": "Înapoi 30 de secunde",
+    "km_a_shift_fwd": "Înainte 30 de secunde",
+    "km_add": "Adăugați un buton",
+    "km_add_known": "Acest buton este deja în listă",
+    "km_add_sub": "Inclusiv butoanele numerice",
+    "km_press": "Apăsați butonul de pe telecomandă. Înapoi anulează.",
+    "km_remove": "Eliminați acest buton"
   },
   "settings.parental": {
     "pin_enter": "Introduceți PIN",
@@ -888,7 +1076,10 @@
     "pin_blocked": "Ați introdus PIN-ul greșit de 5 ori. Încercați din nou în %d sec.",
     "t_pin_picker": "Selector",
     "p_channel_options": "Optiuni pt canal",
-    "p_group_options": "Optiuni pt Grup"
+    "p_group_options": "Optiuni pt Grup",
+    "t_hide_adult": "Ascundeți grupurile pentru adulți",
+    "t_hide_adult_sub": "Canale, filme și seriale, recunoscute după numele grupului",
+    "t_pin_start": "Pornirea aplicației"
   },
   "settings.advanced": {
     "t_recording": "Înregistrare",
@@ -907,7 +1098,19 @@
     "t_api_keys_note": "Opțional și dezactivat cât timp este gol. Cu propria cheie TMDB, OMDb sau OpenSubtitles, titlurile pe care le deschideți sunt căutate acolo pentru detalii lipsă și subtitrări.",
     "t_auto_skip": "Sari automat peste intro-uri, rezumate și previzualizări",
     "t_auto_skip_credits": "Omite automat genericul de final",
-    "t_online_segments": "Caută online segmentele de sărit (IntroDB)"
+    "t_online_segments": "Caută online segmentele de sărit (IntroDB)",
+    "t_vod_hide_img": "Ascundeți imaginile episoadelor nevizionate",
+    "tr_code": "Deschideți %1$s și introduceți acest cod",
+    "tr_connect": "Conectare",
+    "tr_note": "Creați o aplicație pe trakt. tv pentru a obține aceste două valori. Teluma trimite apoi în contul dvs. ce vizionați, ce marcați ca vizionat și Lista mea. Un import aduce înapoi ce conțin playlisturile dvs. și nu elimină niciodată nimic aici.",
+    "tr_off": "Deconectare",
+    "tr_on": "Conectat",
+    "t_trailer_app": "Deschide trailerele cu",
+    "t_vod_group": "Grupați versiunile unui film",
+    "tr_import": "Importă din Trakt",
+    "tr_importing": "Se importă…",
+    "tr_imported": "%1$d văzute, %2$d începute, %3$d în Lista mea",
+    "tr_daily": "Importă în fiecare zi"
   },
   "settings.about": {
     "t_version": "Versiune",
@@ -967,7 +1170,9 @@
     "r_dismiss": "Revoca",
     "dont_show_again": "Nu arata din nou",
     "exact_alarms_q": "Pentru ca aplicația să funcționeze corect, vă rugăm să permiteți Teluma să seteze alarme și mementouri",
-    "overlay_q": "Pentru ca aplicația să funcționeze corect, permiteți Teluma să se afișeze peste alte aplicații"
+    "overlay_q": "Pentru ca aplicația să funcționeze corect, permiteți Teluma să se afișeze peste alte aplicații",
+    "fp_img_desc": "Alegeți imaginea afișată ca logo al canalului.",
+    "fp_sub_desc": "Alegeți fișierul de subtitrare pentru acest videoclip."
   },
   "sport": {
     "sport": "Sport",
@@ -1169,7 +1374,11 @@
     "jf_no_library": "Nicio bibliotecă de filme sau seriale",
     "jf_phone_quick": "Conectați-vă cu Conectare rapidă pe televizor",
     "jf_phone_quick_code": "Cod de conectare rapidă: %1$s. Introduceți-l în Jellyfin (profilul dvs. > Conectare rapidă), apoi finalizați pe televizor.",
-    "jf_phone_need_server": "Introduceți mai întâi adresa serverului"
+    "jf_phone_need_server": "Introduceți mai întâi adresa serverului",
+    "jf_sets": "Colecțiile drept categorii",
+    "jf_sets_sub": "pe lângă biblioteci",
+    "jf_live": "TV live",
+    "jf_live_sub": "canalele și ghidul serverului, dacă există"
   },
   "phone_setup": {
     "t_counts": "Canale: %1$d, filme: %2$d, seriale: %3$d",

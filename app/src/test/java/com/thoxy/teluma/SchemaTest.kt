@@ -38,14 +38,16 @@ class SchemaTest {
         sql(fresh, script { Schema.create(it) })
         for (old in 1 until Schema.VERSION) {
             val db = tmp.newFile("v$old.db")
-            sql(db, script { e -> Schema.v1(e); for (v in 2..old) Schema.step(v, e) } + rows + "INSERT INTO progress(k,pos) VALUES('v:2',6);")
+            sql(db, script { e -> Schema.v1(e); for (v in 2..old) Schema.step(v, e) } + rows +
+                // a resume point without a playlist: since version 12 it says 0
+                if (old < 12) "INSERT INTO progress(k,pos) VALUES('v:2',6);" else "INSERT INTO progress(k,pl,pos) VALUES('v:2',0,6);")
             sql(db, script { Schema.upgrade(old, it) })
             assertEquals("from $old", shape(fresh), shape(db))
             // every resume point is kept, one without a playlist too
             assertEquals("from $old", listOf("0|v:2|6", "1|v:1|5"), sql(db, "SELECT pl,k,pos FROM progress ORDER BY pl;"))
             assertEquals(listOf("3"), sql(db, "SELECT (SELECT COUNT(*) FROM fav) + (SELECT COUNT(*) FROM recent);"))
-            // every guide is matched again
-            assertEquals(listOf("0", "0"), sql(db, "SELECT epg_updated FROM playlist;"))
+            // every guide is matched again, once (version 12)
+            assertEquals(if (old < 12) listOf("0", "0") else listOf("99", "99"), sql(db, "SELECT epg_updated FROM playlist;"))
         }
     }
 

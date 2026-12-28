@@ -123,7 +123,21 @@
     "f_rec_desc": "Kies een van de gevonden opslagapparaten, selecteer een map of voer het pad handmatig in",
     "f_rec_failed": "Kan de opnames folder niet wijzigen",
     "t_logos_folder_desc": "Voer het pad van een map met logo's in of selecteer deze",
-    "conn_limit": "Verbindingslimiet bereikt (maximum van het account: %1$d)"
+    "conn_limit": "Verbindingslimiet bereikt (maximum van het account: %1$d)",
+    "n_days": {
+      "one": "%1$d dag",
+      "other": "%1$d dagen"
+    },
+    "t_auto": "Automatisch",
+    "t_never": "Nooit",
+    "n_hours": {
+      "one": "%1$d uur",
+      "other": "%1$d uur"
+    },
+    "n_channels": {
+      "one": "%1$d kanaal",
+      "other": "%1$d kanalen"
+    }
   },
   "guide": {
     "name": "Naam",
@@ -228,7 +242,13 @@
     "g_select_groups": "Selecteer groepen",
     "g_on": "Aan",
     "g_apply": "Toepassen",
-    "g_prog_desc": "Programma beschrijving"
+    "g_prog_desc": "Programma beschrijving",
+    "g_add_multiview": "Toevoegen aan multi-view",
+    "g_ch_logo": "Kanaallogo",
+    "g_logo_auto": "Zoals in de instellingen",
+    "g_logo_bad": "Dit bestand is geen afbeelding die kan worden getoond",
+    "g_logo_file": "Afbeeldingsbestand",
+    "g_logo_url": "Webadres"
   },
   "player": {
     "mpv_failed": "mpv kon niet starten: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "Markering gedeeld met IntroDB, bedankt",
     "p_intro_share_failed": "Kan de markering niet delen: %1$s",
     "p_bg_audio": "Alleen geluid / achtergrond",
-    "p_bg_channel": "Afspelen"
+    "p_bg_channel": "Afspelen",
+    "idle_sub": "Er is lange tijd geen knop ingedrukt. Het afspelen stopt over %1$d seconden.",
+    "mv_corner": "Volledig scherm, andere in de hoek",
+    "mv_last": "Laatste schermen",
+    "mv_sound_follow": "Geluid volgt de selectie",
+    "mv_sound_keep": "Geluid op dit scherm houden",
+    "p_cc_no_sdh": "Geluidsbeschrijvingen in ondertitels verbergen",
+    "p_stats": "Statistieken",
+    "p_sub_delay": "Ondertitelvertraging",
+    "p_sub_file": "Ondertitelbestand openen",
+    "p_vol_channel": "Volume van dit kanaal",
+    "sl_at_end": "Aan het einde",
+    "sl_when_over": "Als het huidige programma of de video eindigt",
+    "p_err_certificate": "het certificaat van de server is geweigerd (zie Instellingen > Speler, of de datum van dit apparaat)",
+    "p_chapters": "Hoofdstukken",
+    "p_chapter_n": "Hoofdstuk %d",
+    "p_sub_sync": "Gelijkzetten met het geluid",
+    "p_sub_sync_stop": "Gelijkzetten stoppen (%d s beluisterd)",
+    "p_sub_sync_start": "De film wordt beluisterd: laat hem één tot drie minuten spelen, op een moment met dialoog",
+    "p_sub_sync_done": "Ondertitels gelijkgezet met het geluid: %s",
+    "p_sub_sync_unsure": "Niet zeker genoeg: de ondertitels zijn niet aangepast. Probeer een moment met meer dialoog, of een bestand voor deze versie van de film"
   },
   "vod": {
     "all": "Alle",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Seizoen markeren als niet gezien",
     "v_next_up": "Volgende",
     "v_recently_added": "Onlangs toegevoegd",
-    "v_similar": "Vergelijkbare titels"
+    "v_similar": "Vergelijkbare titels",
+    "v_before_seen": "Tot hier markeren als gezien",
+    "v_series_seen": "Serie markeren als gezien",
+    "v_series_unseen": "Serie markeren als niet gezien",
+    "v_shuffle": "Willekeurige volgorde",
+    "v_sort_added": "Laatst toegevoegd",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filteren",
+    "v_filter_genre": "Genre",
+    "v_filter_year": "Jaar",
+    "v_filter_rating": "Beoordeling",
+    "v_filter_before": "Vóór %s",
+    "v_filter_clear": "Filters wissen",
+    "v_filter_none": "Deze titels hebben geen genre, jaar of beoordeling",
+    "v_filter_empty": "Geen titel past bij het filter: %s",
+    "v_versions": "Versies",
+    "v_version_is": "Versie: %s",
+    "v_version_plain": "Standaard",
+    "v_cast": "Cast",
+    "v_person_none": "Geen van de titels van deze persoon staat in uw afspeellijsten"
   },
   "search": {
     "search_hint": "Kanalen, programma's, films, series…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Toon zoekgeschiedenis",
     "v_search_fav_first": "Toon Favoriete Kanalen eerst",
     "v_search_past": "Toon vorige programma's zonder catchup",
-    "v_search_stay": "Blijf op het zoekscherm wanneer u van kanaal wisselt"
+    "v_search_stay": "Blijf op het zoekscherm wanneer u van kanaal wisselt",
+    "sr_now": "Nu bezig",
+    "sr_next": "Binnenkort"
   },
   "lists": {
     "mylist": "Mijn lijst",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Verwijder reminder?",
     "v_delete_program_q": "Verwijder programma?",
     "v_delete_all_programs_q": "Verwijder alle programma's?",
-    "v_remove_history": "Verwijderen uit geschiedenis"
+    "v_remove_history": "Verwijderen uit geschiedenis",
+    "srv_backup": "Reserveservers",
+    "srv_hint": "Andere adressen van dezelfde server, gescheiden door spaties",
+    "srv_in_use": "In gebruik: %1$s",
+    "srv_switched": "De server antwoordt niet: er wordt afgespeeld vanaf een reserveserver",
+    "pf_title": "Profielen",
+    "pf_first": "Hoofdprofiel",
+    "pf_who": "Wie kijkt er?",
+    "pf_use": "Dit profiel gebruiken",
+    "pf_now": "Profiel: %1$s",
+    "pf_in_use": "In gebruik",
+    "pf_add": "Profiel toevoegen",
+    "pf_ask": "Bij het starten vragen wie er kijkt",
+    "pf_pin": "Beveiligen met de pincode",
+    "pf_pin_sub": "Voor dit profiel wordt de pincode van het ouderlijk toezicht gevraagd",
+    "pf_pin_on": "Pincode",
+    "pf_delete_q": "%1$s verwijderen?",
+    "pf_delete_msg": "De geschiedenis, hervatpunten, favorieten en lijst van dit profiel worden verwijderd.",
+    "pf_note": "Elk profiel heeft een eigen geschiedenis, hervatpunten, favorieten en Mijn lijst. Afspeellijsten, opnames en instellingen zijn gedeeld.",
+    "st_search": "Zoeken in de instellingen",
+    "st_search_hint": "Een woord uit de instelling",
+    "st_search_none": "Geen instelling gevonden",
+    "cc_title": "Kanalen controleren",
+    "cc_msg": "%1$s: elk kanaal wordt om de beurt even geopend om te vinden welke niet meer antwoorden. Het afspelen stopt zolang.",
+    "cc_start": "Controleren",
+    "cc_stop": "Stoppen",
+    "cc_dead": "Geen antwoord: %1$d",
+    "cc_gave_up": "Gestopt: de server antwoordt niet, of het account heeft geen vrije verbinding",
+    "cc_hide": "Kanalen zonder antwoord verbergen (%1$d)",
+    "gb_title": "Teruggaan naar…",
+    "t_new_notify": "Nieuwe afleveringen melden",
+    "t_new_notify_sub": "Voor de series die u kijkt",
+    "sp_record": "Hun wedstrijden opnemen",
+    "sp_record_sub": "Wedstrijden van de gevolgde teams die in de TV gids staan",
+    "sl_soon": "Slaaptimer: nog één minuut",
+    "sl_soon_sub": "Het afspelen stopt zo.",
+    "sl_more": "Nog %1$d minuten"
   },
   "recordings": {
     "remind": "Herinner mij",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Opname",
     "rec_until_end": "De opname loopt door tot het einde van het programma",
     "rec_one_hour": "De opname loopt 1 uur door",
-    "conn_rec_warn": "De opname gebruikt de laatste vrije verbinding van je account: wat nu speelt kan stoppen"
+    "conn_rec_warn": "De opname gebruikt de laatste vrije verbinding van je account: wat nu speelt kan stoppen",
+    "rec_archive_started": "Opname vanuit Terugkijken",
+    "rec_by_channel": "Per kanaal",
+    "rec_by_day": "Per dag",
+    "rec_by_title": "Per titel",
+    "rec_delete_failed": "Mislukte opnames verwijderen",
+    "rec_delete_many_q": "Te verwijderen opnames: %1$d. Doorgaan?",
+    "rec_delete_seen": "Bekeken opnames verwijderen",
+    "rec_delete_title": "Alles van deze titel verwijderen (%1$d)",
+    "rec_keep": "Opnames verwijderen na",
+    "rec_sort": "Opnames groeperen",
+    "rec_why_closed": "het apparaat was uit of de app was gesloten",
+    "rec_why_missed": "%1$d min ontbreekt",
+    "rec_why_playlist": "de afspeellijst is verwijderd",
+    "dl_download": "Downloaden",
+    "dl_season": "Seizoen downloaden",
+    "dl_list": "Downloads",
+    "dl_none": "Geen downloads",
+    "dl_here": "Offline beschikbaar",
+    "dl_running": "Bezig met downloaden",
+    "dl_waiting": "In de wachtrij",
+    "dl_paused": "Gepauzeerd",
+    "dl_pause": "Pauzeren",
+    "dl_resume": "Download hervatten",
+    "dl_delete": "Download verwijderen",
+    "dl_delete_q": "Deze download verwijderen?",
+    "dl_added": "Downloads toegevoegd: %1$d",
+    "dl_done": "%1$s: download voltooid",
+    "dl_idle": "Alleen downloaden als er niets wordt afgespeeld",
+    "dl_wait_place": "wacht op een vrije verbinding van het account",
+    "dl_wait_play": "wacht tot er niets wordt afgespeeld",
+    "dl_wait_storage": "de opslag antwoordt niet",
+    "dl_wait_server": "onderbroken, nieuwe poging",
+    "dl_no_file": "De provider biedt deze titel niet als bestand aan: downloaden is niet mogelijk",
+    "dl_no_space": "Onvoldoende opslagruimte voor deze download",
+    "gd_note": "Maak een project aan op console.cloud.google.com om deze twee waarden te krijgen (client ‘Tv's en apparaten met beperkte invoer’). Teluma ziet alleen de bestanden die het zelf heeft gemaakt, in de map Teluma. Een opname blijft op dit apparaat totdat ze is verzonden.",
+    "gd_full": "Onvoldoende opslagruimte op Google Drive",
+    "gd_signed_out": "Google Drive: koppel het account opnieuw",
+    "gd_sending": "Verzenden naar Google Drive",
+    "gd_pending": "Nog te verzenden"
   },
   "settings.general": {
     "autoplay": "Laatste kanaal afspelen bij het starten van de app",
@@ -532,7 +668,26 @@
     "net_trust": "Vertrouwen",
     "t_pip_leave": "Beeld-in-beeld bij het verlaten van de app",
     "t_bg_audio": "Geluid op de achtergrond blijven afspelen",
-    "t_bg_audio_sub": "Met de app verborgen of het scherm uit"
+    "t_bg_audio_sub": "Met de app verborgen of het scherm uit",
+    "bk_auto": "Automatische back-up",
+    "bk_auto_failed": "De laatste is mislukt: %1$s",
+    "bk_every": "Back-up maken om de",
+    "bk_folder": "Back-upmap",
+    "bk_keep": "Aantal bewaarde back-ups",
+    "bk_never": "Nog geen back-up",
+    "bk_now": "Nu back-up maken",
+    "bk_note": "Het bestand is niet versleuteld: het bevat de inloggegevens van je afspeellijsten en je API-sleutels. Kies een map die alleen jij kunt openen.",
+    "inc_always": "Tot ik het uitschakel",
+    "inc_note": "Wat u bekijkt laat geen sporen na: geen geschiedenis, geen recent kanaal, geen hervatpunt.",
+    "inc_off": "Incognito is uit",
+    "inc_on": "Incognito is aan",
+    "inc_vod_only": "Alleen films en series",
+    "sm_channel": "Een gekozen kanaal",
+    "sm_film": "Liever een niet-afgekeken film of aflevering hervatten",
+    "sm_last": "Laatste kanaal",
+    "sm_note": "Geldt ook als u na meer dan 5 minuten terugkomt.",
+    "sm_title": "Bij het starten van de app",
+    "t_incognito": "Incognito"
   },
   "settings.playlists": {
     "catchup": "Terugkijken",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Volgorde afspeellijst",
       "Op naam",
-      "Op nummer"
+      "Op nummer",
+      "Meest bekeken eerst"
     ],
     "clock_positions": [
       "Rechts boven",
       "Links boven",
       "Rechts onder",
-      "Links onder"
+      "Links onder",
+      "Midden boven",
+      "Midden onder"
     ],
     "clock_alpha": [
       "Laag",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "De logo cache is opgeschoond",
     "t_clean_names": "Zendernamen opschonen",
     "t_clean_names_sub": "Zonder landvoorvoegsels en kwaliteitslabels: ‘FR| TF1 FHD’ wordt ‘TF1’",
-    "t_screen_margins": "Schermmarges, %"
+    "t_screen_margins": "Schermmarges, %",
+    "t_clean_groups": "Groepsnamen opschonen",
+    "t_clean_groups_sub": "Verwijdert voorvoegsels zoals “FR|” of “[UK]”",
+    "t_hide_titles": "Titelregels verbergen",
+    "t_hide_titles_sub": "Regels als \"#### SPORT ####\" tussen de zenders",
+    "t_guide_span": "Zichtbare tijdsduur in de gids",
+    "t_ip_bitrate": "Bitrate tonen",
+    "t_ip_new_prog": "Tonen als een nieuw programma begint"
   },
   "settings.player": {
     "buffer": "Maximale buffer",
@@ -753,7 +918,16 @@
     "t_tshift": "Live-tv terugspoelen",
     "t_tshift_sub": "De zender die speelt wordt op dit apparaat bewaard, tot deze grootte, zodat je kunt pauzeren en terugspoelen. Gewist bij het wisselen van zender. Geldt vanaf de volgende zender.",
     "zap_quick": "Snel zappen",
-    "zap_quick_sub": "Zenders starten met een halve seconde geladen. Hapert een aanbieder daarna, dan krijgt die weer de volledige voorlaadtijd."
+    "zap_quick_sub": "Zenders starten met een halve seconde geladen. Hapert een aanbieder daarna, dan krijgt die weer de volledige voorlaadtijd.",
+    "t_audio_lang": "Voorkeurstaal voor audio",
+    "t_text_lang": "Voorkeurstaal voor ondertitels",
+    "t_foreign_subs": "Ondertitels als de audio in een andere taal is",
+    "t_idle_stop": "Stoppen als er geen knop is ingedrukt gedurende",
+    "t_n_hours": "%1$d u",
+    "t_hdr_dim": "Donkerdere interface over HDR-video",
+    "t_tshift_dir": "Opslag voor terugspoelen",
+    "t_any_cert": "Ongeldige certificaten accepteren",
+    "t_any_cert_sub": "Alleen mpv, voor providers met een ondeugdelijk certificaat. Niets bewijst dan nog dat de stream echt van hen komt."
   },
   "settings.remote": {
     "t_move_options": "Spoel opties",
@@ -861,7 +1035,18 @@
     "km_a_display": "Weergave modus",
     "km_a_sleep": "Slaaptimer",
     "km_restore_q": "Herstel standaardwaarden?",
-    "km_restore_msg": "U verliest de aanpassingen van uw afstandsbediening"
+    "km_restore_msg": "U verliest de aanpassingen van uw afstandsbediening",
+    "km_a_next_day": "Volgende dag",
+    "km_a_next_group": "Volgende groep",
+    "km_a_prev_day": "Vorige dag",
+    "km_a_prev_group": "Vorige groep",
+    "km_a_shift_back": "30 seconden terug",
+    "km_a_shift_fwd": "30 seconden vooruit",
+    "km_add": "Knop toevoegen",
+    "km_add_known": "Deze knop staat al in de lijst",
+    "km_add_sub": "Ook cijfertoetsen",
+    "km_press": "Druk op de knop van de afstandsbediening. Terug annuleert.",
+    "km_remove": "Deze knop verwijderen"
   },
   "settings.parental": {
     "pin_enter": "Voer PIN in",
@@ -886,7 +1071,10 @@
     "pin_blocked": "U hebt 5 keer de verkeerde PIN ingevoerd. Probeer het opnieuw in %d sec.",
     "t_pin_picker": "Kiezer",
     "p_channel_options": "Kanaal opties",
-    "p_group_options": "Groep opties"
+    "p_group_options": "Groep opties",
+    "t_hide_adult": "Groepen voor volwassenen verbergen",
+    "t_hide_adult_sub": "Kanalen, films en series, herkend aan de groepsnaam",
+    "t_pin_start": "Starten van de app"
   },
   "settings.advanced": {
     "t_recording": "Opname",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "Optioneel en uit zolang leeg. Met uw eigen TMDB-, OMDb- of OpenSubtitles-sleutel worden de titels die u opent daar opgezocht voor ontbrekende gegevens en ondertitels.",
     "t_auto_skip": "Intro's, terugblikken en vooruitblikken automatisch overslaan",
     "t_auto_skip_credits": "Aftiteling automatisch overslaan",
-    "t_online_segments": "Online zoeken naar over te slaan delen (IntroDB)"
+    "t_online_segments": "Online zoeken naar over te slaan delen (IntroDB)",
+    "t_vod_hide_img": "Afbeeldingen van niet-bekeken afleveringen verbergen",
+    "tr_code": "Open %1$s en voer deze code in",
+    "tr_connect": "Verbinden",
+    "tr_note": "Maak een applicatie aan op trakt. tv om deze twee waarden te krijgen. Teluma stuurt daarna wat u bekijkt, wat u als gezien markeert en Mijn lijst naar uw account. Een import haalt terug wat je afspeellijsten bevatten en verwijdert hier nooit iets.",
+    "tr_off": "Verbinding verbreken",
+    "tr_on": "Verbonden",
+    "t_trailer_app": "Trailers openen met",
+    "t_vod_group": "Versies van een film groeperen",
+    "tr_import": "Importeren uit Trakt",
+    "tr_importing": "Importeren…",
+    "tr_imported": "%1$d gezien, %2$d begonnen, %3$d in Mijn lijst",
+    "tr_daily": "Elke dag importeren"
   },
   "settings.about": {
     "t_version": "Versie",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Negeren",
     "dont_show_again": "Niet meer tonen",
     "exact_alarms_q": "Om de applicatie correct te laten werken, moet u Teluma toestemming geven om alarmen en herinneringen in te stellen",
-    "overlay_q": "Om de applicatie correct te laten werken, moet u Teluma toestemming geven om over andere apps heen weer te geven"
+    "overlay_q": "Om de applicatie correct te laten werken, moet u Teluma toestemming geven om over andere apps heen weer te geven",
+    "fp_img_desc": "Kies de afbeelding die als logo van het kanaal wordt getoond.",
+    "fp_sub_desc": "Kies het ondertitelbestand dat bij deze video wordt getoond."
   },
   "sport": {
     "sport": "Sport",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "Geen film- of seriebibliotheek",
     "jf_phone_quick": "Aanmelden met Quick Connect op de tv",
     "jf_phone_quick_code": "Quick Connect-code: %1$s. Voer deze in Jellyfin in (uw profiel > Quick Connect) en rond daarna af op de tv.",
-    "jf_phone_need_server": "Voer eerst het serveradres in"
+    "jf_phone_need_server": "Voer eerst het serveradres in",
+    "jf_sets": "Collecties als categorieën",
+    "jf_sets_sub": "naast de bibliotheken",
+    "jf_live": "Live-tv",
+    "jf_live_sub": "de kanalen en de gids van de server, als die er zijn"
   },
   "phone_setup": {
     "t_counts": "Kanalen: %1$d, films: %2$d, series: %3$d",

@@ -80,7 +80,11 @@ android {
     buildTypes {
         // -Pteluma.debugIdSuffix=.lab / .bridge: a debug build installed beside the released app (other package, other data),
         // e.g. for the iroh bench or to drive it through the debug-only bridge (docs/bridge.md)
-        debug { (findProperty("teluma.debugIdSuffix") as String?)?.let { applicationIdSuffix = it } }
+        // -Pteluma.fast: runs as fast as a published build, to time things on a device (a debugger cannot attach)
+        debug {
+            (findProperty("teluma.debugIdSuffix") as String?)?.let { applicationIdSuffix = it }
+            if (hasProperty("teluma.fast")) isDebuggable = false
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -118,6 +122,8 @@ android {
         unitTests.isReturnDefaultValues = true
         // the classes share nothing: several JVMs at once
         unitTests.all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 6) }
+        // tools/test_real_lists.sh: two lists of 100,000 titles in memory
+        if (System.getenv("TELUMA_DUMP") != null) unitTests.all { it.maxHeapSize = "3g" }
     }
     lint {
         disable += setOf("UnsafeOptInUsageError", "SetTextI18n", "ClickableViewAccessibility", "DrawAllocation")
@@ -138,9 +144,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     // DASH: protected (Widevine / PlayReady / ClearKey) MPEG-DASH streams, which mpv cannot decrypt
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
-    // mpv 0.42.0 + FFmpeg 9.1, which no published version holds yet: the AAR the project's own CI built from its commit
-    // 89ed62f (app/libs/README.md). Back to "dev.jdtech.mpv:libmpv:<version>" once one does.
-    implementation(files("libs/libmpv-89ed62f.aar"))
+    // mpv 0.42.0 + FFmpeg 9.0.2
+    implementation("dev.jdtech.mpv:libmpv:1.1.0")
     testImplementation("junit:junit:4.13.2")
 }
 

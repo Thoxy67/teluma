@@ -91,7 +91,10 @@ object Http {
         val tries = (ctx.get()?.retries ?: 0).coerceAtLeast(0)
         var attempt = 0
         while (true) {
-            try { return openOnce(url, readTimeout, headers, connectTimeout, compressed, landed, made) } catch (e: IOException) {
+            // (a playlist's backup server may take the place of the one in the address)
+            val at = com.thoxy.teluma.data.Servers.now(url)
+            try { return openOnce(at, readTimeout, headers, connectTimeout, compressed, landed, made) } catch (e: IOException) {
+                if ((connectFailed(e) || e is java.net.UnknownHostException) && com.thoxy.teluma.data.Servers.failed(url, at)) continue
                 val again = when (e) {
                     is Status -> retryable(e.code)
                     is java.net.ConnectException, is java.net.SocketTimeoutException, is java.net.NoRouteToHostException,
@@ -173,7 +176,7 @@ object Http {
             if (code in 300..399) {
                 val loc = c.getHeaderField("Location") ?: throw IOException("HTTP $code")
                 c.disconnect()
-                val next = URL(URL(u), loc).toString()
+                val next = com.thoxy.teluma.data.Servers.now(URL(URL(u), loc).toString())
                 headers = keptAcross(u, next, headers)
                 u = next
                 hops++

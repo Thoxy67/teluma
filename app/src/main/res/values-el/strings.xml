@@ -121,6 +121,20 @@
     <string name="f_rec_failed">Σφάλμα κατά την αλλαγή του φακέλου εγγραφών</string>
     <string name="t_logos_folder_desc">Εισάγετε την διαδρομή του φακέλου με τα εικονίδια η επιλέξτε την</string>
     <string name="conn_limit">Συμπληρώθηκε το όριο συνδέσεων (μέγιστο λογαριασμού: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d ημέρα</item>
+        <item quantity="other">%1$d ημέρες</item>
+    </plurals>
+    <string name="t_auto">Αυτόματα</string>
+    <string name="t_never">Ποτέ</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d ώρα</item>
+        <item quantity="other">%1$d ώρες</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d κανάλι</item>
+        <item quantity="other">%1$d κανάλια</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Όνομα</string>
     <string name="g_search">Αναζήτηση</string>
@@ -225,6 +239,12 @@
     <string name="g_on">Ενεργοποίηση</string>
     <string name="g_apply">Εφαρμογή</string>
     <string name="g_prog_desc">Περιγραφή Προγράμματος</string>
+    <string name="g_add_multiview">Προσθήκη στην πολλαπλή προβολή</string>
+    <string name="g_ch_logo">Εικονίδιο καναλιού</string>
+    <string name="g_logo_auto">Όπως στις ρυθμίσεις</string>
+    <string name="g_logo_bad">Αυτό το αρχείο δεν είναι εικόνα που μπορεί να εμφανιστεί</string>
+    <string name="g_logo_file">Αρχείο εικόνας</string>
+    <string name="g_logo_url">Διεύθυνση ιστού</string>
     <!-- player -->
     <string name="mpv_failed">Το mpv δεν ξεκίνησε: %1$s</string>
     <string name="ctl_pause">Παύση</string>
@@ -331,6 +351,26 @@
     <string name="p_intro_share_failed">Δεν ήταν δυνατή η κοινοποίηση της σήμανσης: %1$s</string>
     <string name="p_bg_audio">Μόνο ήχος / παρασκήνιο</string>
     <string name="p_bg_channel">Αναπαραγωγή</string>
+    <string name="idle_sub">Δεν έχει πατηθεί κουμπί εδώ και πολλή ώρα. Η αναπαραγωγή σταματά σε %1$d δευτερόλεπτα.</string>
+    <string name="mv_corner">Πλήρης οθόνη, οι άλλες στη γωνία</string>
+    <string name="mv_last">Τελευταίες οθόνες</string>
+    <string name="mv_sound_follow">Ο ήχος ακολουθεί την επιλογή</string>
+    <string name="mv_sound_keep">Διατήρηση ήχου σε αυτή την οθόνη</string>
+    <string name="p_cc_no_sdh">Απόκρυψη περιγραφών ήχου στους υπότιτλους</string>
+    <string name="p_stats">Στατιστικά</string>
+    <string name="p_sub_delay">Καθυστέρηση υποτίτλων</string>
+    <string name="p_sub_file">Άνοιγμα αρχείου υποτίτλων</string>
+    <string name="p_vol_channel">Ένταση αυτού του καναλιού</string>
+    <string name="sl_at_end">Στο τέλος</string>
+    <string name="sl_when_over">Όταν τελειώσει το τρέχον πρόγραμμα ή βίντεο</string>
+    <string name="p_err_certificate">το πιστοποιητικό του διακομιστή απορρίφθηκε (δείτε Ρυθμίσεις &gt; Πρόγραμμα αναπαραγωγής ή την ημερομηνία της συσκευής)</string>
+    <string name="p_chapters">Κεφάλαια</string>
+    <string name="p_chapter_n">Κεφάλαιο %d</string>
+    <string name="p_sub_sync">Συγχρονισμός με τον ήχο</string>
+    <string name="p_sub_sync_stop">Διακοπή συγχρονισμού (ακούστηκαν %d δ.)</string>
+    <string name="p_sub_sync_start">Ακρόαση της ταινίας: αφήστε την να παίξει ένα έως τρία λεπτά, σε σημείο με ομιλίες</string>
+    <string name="p_sub_sync_done">Οι υπότιτλοι συγχρονίστηκαν με τον ήχο: %s</string>
+    <string name="p_sub_sync_unsure">Το αποτέλεσμα δεν είναι αρκετά βέβαιο: οι υπότιτλοι έμειναν όπως ήταν. Δοκιμάστε σε σημείο με περισσότερους διαλόγους ή με αρχείο για αυτήν την έκδοση της ταινίας</string>
     <!-- vod -->
     <string name="all">Όλα</string>
     <string name="cast">Συντελεστές: %1$s</string>
@@ -377,6 +417,25 @@
     <string name="v_next_up">Επόμενο</string>
     <string name="v_recently_added">Προστέθηκαν πρόσφατα</string>
     <string name="v_similar">Παρόμοιοι τίτλοι</string>
+    <string name="v_before_seen">Σήμανση ως προβλημένων μέχρι εδώ</string>
+    <string name="v_series_seen">Σήμανση σειράς ως προβλημένης</string>
+    <string name="v_series_unseen">Σήμανση σειράς ως μη προβλημένης</string>
+    <string name="v_shuffle">Τυχαία αναπαραγωγή</string>
+    <string name="v_sort_added">Τελευταίες προσθήκες</string>
+    <string name="v_trailer_word">τρέιλερ</string>
+    <string name="v_filter">Φίλτρο</string>
+    <string name="v_filter_genre">Είδος</string>
+    <string name="v_filter_year">Έτος</string>
+    <string name="v_filter_rating">Αξιολόγηση</string>
+    <string name="v_filter_before">Πριν από %s</string>
+    <string name="v_filter_clear">Εκκαθάριση φίλτρων</string>
+    <string name="v_filter_none">Αυτοί οι τίτλοι δεν έχουν είδος, έτος ή αξιολόγηση</string>
+    <string name="v_filter_empty">Κανένας τίτλος δεν ταιριάζει με το φίλτρο: %s</string>
+    <string name="v_versions">Εκδόσεις</string>
+    <string name="v_version_is">Έκδοση: %s</string>
+    <string name="v_version_plain">Κανονική</string>
+    <string name="v_cast">Ηθοποιοί</string>
+    <string name="v_person_none">Κανένας τίτλος με αυτό το πρόσωπο δεν υπάρχει στις λίστες σας</string>
     <!-- search -->
     <string name="search_hint">Κανάλια, προγράμματα, ταινίες, σειρές…</string>
     <string name="v_search">Αναζήτηση</string>
@@ -396,6 +455,8 @@
     <string name="v_search_fav_first">Προβολή πρώτα των Αγαπημένων καναλιών</string>
     <string name="v_search_past">Προβολή τελευταίων προγραμμάτων χωρίς catch-up</string>
     <string name="v_search_stay">Μείνε στην οθόνη κατά την αλλαγή καναλιών</string>
+    <string name="sr_now">Τώρα</string>
+    <string name="sr_next">Προσεχώς</string>
     <!-- lists -->
     <string name="mylist">Η Λίστα μου</string>
     <string name="mylist_added">Προστέθηκε στην Λίστα Μου</string>
@@ -423,6 +484,42 @@
     <string name="v_delete_program_q">Να διαγραφεί το πρόγραμμα;</string>
     <string name="v_delete_all_programs_q">Να διαγραφούν όλα τα προγράμματα;</string>
     <string name="v_remove_history">Αφαίρεση από Ιστορικό</string>
+    <string name="srv_backup">Εφεδρικοί διακομιστές</string>
+    <string name="srv_hint">Άλλες διευθύνσεις του ίδιου διακομιστή, χωρισμένες με κενά</string>
+    <string name="srv_in_use">Σε χρήση: %1$s</string>
+    <string name="srv_switched">Ο διακομιστής δεν απαντά: αναπαραγωγή από εφεδρικό διακομιστή</string>
+    <string name="pf_title">Προφίλ</string>
+    <string name="pf_first">Κύριο</string>
+    <string name="pf_who">Ποιος παρακολουθεί;</string>
+    <string name="pf_use">Χρήση αυτού του προφίλ</string>
+    <string name="pf_now">Προφίλ: %1$s</string>
+    <string name="pf_in_use">Σε χρήση</string>
+    <string name="pf_add">Προσθήκη προφίλ</string>
+    <string name="pf_ask">Ερώτηση κατά την εκκίνηση για το ποιος παρακολουθεί</string>
+    <string name="pf_pin">Προστασία με PIN</string>
+    <string name="pf_pin_sub">Για την είσοδο σε αυτό το προφίλ ζητείται το PIN γονικού ελέγχου</string>
+    <string name="pf_pin_on">PIN</string>
+    <string name="pf_delete_q">Διαγραφή: %1$s;</string>
+    <string name="pf_delete_msg">Το ιστορικό, τα σημεία συνέχισης, τα αγαπημένα και η λίστα του διαγράφονται.</string>
+    <string name="pf_note">Κάθε προφίλ έχει δικό του ιστορικό, σημεία συνέχισης, αγαπημένα και Λίστα μου. Οι λίστες αναπαραγωγής, οι εγγραφές και οι ρυθμίσεις είναι κοινές.</string>
+    <string name="st_search">Αναζήτηση στις ρυθμίσεις</string>
+    <string name="st_search_hint">Μια λέξη της ρύθμισης</string>
+    <string name="st_search_none">Δεν βρέθηκε ρύθμιση</string>
+    <string name="cc_title">Έλεγχος καναλιών</string>
+    <string name="cc_msg">%1$s: θα ανοίξουν για λίγο το ένα μετά το άλλο, για να βρεθούν όσα δεν απαντούν πια. Στο μεταξύ η αναπαραγωγή σταματά.</string>
+    <string name="cc_start">Έλεγχος</string>
+    <string name="cc_stop">Διακοπή</string>
+    <string name="cc_dead">Δεν απαντούν: %1$d</string>
+    <string name="cc_gave_up">Ο έλεγχος σταμάτησε: ο διακομιστής δεν απαντά ή ο λογαριασμός δεν έχει ελεύθερη σύνδεση</string>
+    <string name="cc_hide">Απόκρυψη όσων δεν απαντούν (%1$d)</string>
+    <string name="gb_title">Επιστροφή σε…</string>
+    <string name="t_new_notify">Ειδοποίηση για νέα επεισόδια</string>
+    <string name="t_new_notify_sub">Για τις σειρές που παρακολουθείτε</string>
+    <string name="sp_record">Εγγραφή των αγώνων τους</string>
+    <string name="sp_record_sub">Αγώνες των ομάδων που ακολουθείτε, όσοι βρίσκονται στον οδηγό</string>
+    <string name="sl_soon">Αναστολή σε ένα λεπτό</string>
+    <string name="sl_soon_sub">Η αναπαραγωγή θα σταματήσει σύντομα.</string>
+    <string name="sl_more">Ακόμη %1$d λεπτά</string>
     <!-- recordings -->
     <string name="remind">Υπενθύμιση</string>
     <string name="recordings">Εγγραφές</string>
@@ -463,6 +560,45 @@
     <string name="rec_until_end">Η εγγραφή θα συνεχιστεί μέχρι το τέλος του προγράμματος</string>
     <string name="rec_one_hour">Η εγγραφή θα συνεχιστεί για 1 ώρα</string>
     <string name="conn_rec_warn">Η εγγραφή χρησιμοποιεί την τελευταία ελεύθερη σύνδεση του λογαριασμού σας: η αναπαραγωγή μπορεί να σταματήσει</string>
+    <string name="rec_archive_started">Εγγραφή από catch-up</string>
+    <string name="rec_by_channel">Ανά κανάλι</string>
+    <string name="rec_by_day">Ανά ημέρα</string>
+    <string name="rec_by_title">Ανά τίτλο</string>
+    <string name="rec_delete_failed">Διαγραφή αποτυχημένων εγγραφών</string>
+    <string name="rec_delete_many_q">Εγγραφές προς διαγραφή: %1$d. Συνέχεια;</string>
+    <string name="rec_delete_seen">Διαγραφή προβλημένων εγγραφών</string>
+    <string name="rec_delete_title">Διαγραφή όλων με αυτόν τον τίτλο (%1$d)</string>
+    <string name="rec_keep">Διαγραφή εγγραφών μετά από</string>
+    <string name="rec_sort">Ομαδοποίηση εγγραφών</string>
+    <string name="rec_why_closed">η συσκευή ήταν σβηστή ή η εφαρμογή κλειστή</string>
+    <string name="rec_why_missed">λείπουν %1$d λεπτά</string>
+    <string name="rec_why_playlist">η λίστα της διαγράφηκε</string>
+    <string name="dl_download">Λήψη</string>
+    <string name="dl_season">Λήψη της σεζόν</string>
+    <string name="dl_list">Λήψεις</string>
+    <string name="dl_none">Καμία λήψη</string>
+    <string name="dl_here">Διαθέσιμο εκτός σύνδεσης</string>
+    <string name="dl_running">Γίνεται λήψη</string>
+    <string name="dl_waiting">Σε αναμονή</string>
+    <string name="dl_paused">Σε παύση</string>
+    <string name="dl_pause">Παύση</string>
+    <string name="dl_resume">Συνέχιση της λήψης</string>
+    <string name="dl_delete">Διαγραφή της λήψης</string>
+    <string name="dl_delete_q">Διαγραφή αυτής της λήψης;</string>
+    <string name="dl_added">Λήψεις που προστέθηκαν: %1$d</string>
+    <string name="dl_done">%1$s: η λήψη ολοκληρώθηκε</string>
+    <string name="dl_idle">Λήψη μόνο όταν δεν παίζει τίποτα</string>
+    <string name="dl_wait_place">αναμονή για ελεύθερη σύνδεση του λογαριασμού</string>
+    <string name="dl_wait_play">αναμονή μέχρι να μην παίζει τίποτα</string>
+    <string name="dl_wait_storage">ο αποθηκευτικός χώρος δεν απαντά</string>
+    <string name="dl_wait_server">διακόπηκε, νέα προσπάθεια</string>
+    <string name="dl_no_file">Ο πάροχος δεν δίνει αυτόν τον τίτλο ως αρχείο: δεν είναι δυνατή η λήψη του</string>
+    <string name="dl_no_space">Δεν υπάρχει αρκετός αποθηκευτικός χώρος για αυτήν τη λήψη</string>
+    <string name="gd_note">Δημιουργήστε ένα έργο στο console.cloud.google.com για να πάρετε αυτές τις δύο τιμές (πελάτης «TVs and Limited Input devices»). Το Teluma βλέπει μόνο τα αρχεία που δημιούργησε το ίδιο, στον φάκελο Teluma. Μια εγγραφή μένει σε αυτήν τη συσκευή μέχρι να σταλεί.</string>
+    <string name="gd_full">Δεν υπάρχει αρκετός χώρος στο Google Drive</string>
+    <string name="gd_signed_out">Google Drive: συνδέστε ξανά τον λογαριασμό</string>
+    <string name="gd_sending">Αποστολή στο Google Drive</string>
+    <string name="gd_pending">Απομένουν για αποστολή</string>
     <!-- settings.general -->
     <string name="autoplay">Έναρξη τελευταίου καναλιού στην εκκίνηση</string>
     <string name="st_general">Γενικές Ρυθμίσεις</string>
@@ -523,6 +659,25 @@
     <string name="t_pip_leave">Εικόνα σε εικόνα κατά την έξοδο από την εφαρμογή</string>
     <string name="t_bg_audio">Συνέχιση του ήχου στο παρασκήνιο</string>
     <string name="t_bg_audio_sub">Με την εφαρμογή κρυμμένη ή την οθόνη σβηστή</string>
+    <string name="bk_auto">Αυτόματο αντίγραφο ασφαλείας</string>
+    <string name="bk_auto_failed">Το τελευταίο απέτυχε: %1$s</string>
+    <string name="bk_every">Αντίγραφο ασφαλείας κάθε</string>
+    <string name="bk_folder">Φάκελος αντιγράφων ασφαλείας</string>
+    <string name="bk_keep">Αντίγραφα που διατηρούνται</string>
+    <string name="bk_never">Δεν υπάρχει ακόμη αντίγραφο</string>
+    <string name="bk_now">Δημιουργία αντιγράφου τώρα</string>
+    <string name="bk_note">Το αρχείο δεν είναι κρυπτογραφημένο: περιέχει τα στοιχεία σύνδεσης των λιστών σας και τα κλειδιά API σας. Επιλέξτε φάκελο που μπορείτε να ανοίξετε μόνο εσείς.</string>
+    <string name="inc_always">Μέχρι να την απενεργοποιήσω</string>
+    <string name="inc_note">Ό,τι βλέπετε δεν αφήνει ίχνη: ούτε ιστορικό, ούτε πρόσφατα κανάλια, ούτε σημείο συνέχισης.</string>
+    <string name="inc_off">Η ανώνυμη λειτουργία είναι ανενεργή</string>
+    <string name="inc_on">Η ανώνυμη λειτουργία είναι ενεργή</string>
+    <string name="inc_vod_only">Μόνο ταινίες και σειρές</string>
+    <string name="sm_channel">Ένα επιλεγμένο κανάλι</string>
+    <string name="sm_film">Αντί αυτού, συνέχεια ημιτελούς ταινίας ή επεισοδίου</string>
+    <string name="sm_last">Τελευταίο κανάλι</string>
+    <string name="sm_note">Ισχύει και όταν επιστρέφετε μετά από περισσότερα από 5 λεπτά.</string>
+    <string name="sm_title">Στην εκκίνηση της εφαρμογής</string>
+    <string name="t_incognito">Ανώνυμη λειτουργία</string>
     <!-- settings.playlists -->
     <string name="catchup">Catch-up</string>
     <string name="t_stalker_settings">Παράμετροι για Stalker Portal</string>
@@ -663,12 +818,15 @@
         <item>Σειρά στη λίστα</item>
         <item>Με βάση το όνομα</item>
         <item>Με βάση τον αριθμό</item>
+        <item>Πρώτα όσα βλέπετε περισσότερο</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Πάνω δεξιά</item>
         <item>Πάνω αριστερά</item>
         <item>Κάτω δεξιά</item>
         <item>Κάτω αριστερά</item>
+        <item>Πάνω στο κέντρο</item>
+        <item>Κάτω στο κέντρο</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Λίγο</item>
@@ -680,6 +838,13 @@
     <string name="t_clean_names">Καθαρισμός ονομάτων καναλιών</string>
     <string name="t_clean_names_sub">Χωρίς προθέματα χώρας και ενδείξεις ποιότητας: το «FR| TF1 FHD» εμφανίζεται ως «TF1»</string>
     <string name="t_screen_margins">Περιθώρια οθόνης, %</string>
+    <string name="t_clean_groups">Καθαρισμός ονομάτων ομάδων</string>
+    <string name="t_clean_groups_sub">Αφαιρεί προθέματα όπως «FR|» ή «[UK]»</string>
+    <string name="t_hide_titles">Απόκρυψη γραμμών τίτλου</string>
+    <string name="t_hide_titles_sub">Γραμμές όπως «#### SPORT ####» ανάμεσα στα κανάλια</string>
+    <string name="t_guide_span">Χρονικό εύρος στον οδηγό</string>
+    <string name="t_ip_bitrate">Εμφάνιση ρυθμού bit</string>
+    <string name="t_ip_new_prog">Εμφάνιση στην έναρξη νέου προγράμματος</string>
     <!-- settings.player -->
     <string name="buffer">Μέγιστο buffer</string>
     <string name="exo_fallback">Μετάβαση στο mpv όταν το ExoPlayer δεν μπορεί να αποκωδικοποιήσει</string>
@@ -740,6 +905,15 @@
     <string name="t_tshift_sub">Το κανάλι που παίζει φυλάσσεται σε αυτήν τη συσκευή, έως αυτό το μέγεθος, για να μπορείτε να το βάλετε σε παύση και να πάτε πίσω. Διαγράφεται με την αλλαγή καναλιού. Ισχύει από το επόμενο κανάλι.</string>
     <string name="zap_quick">Γρήγορη αλλαγή καναλιού</string>
     <string name="zap_quick_sub">Τα κανάλια ξεκινούν με μισό δευτερόλεπτο φορτωμένο. Ένας πάροχος που κολλά μετά παίρνει ξανά την πλήρη προφόρτωση.</string>
+    <string name="t_audio_lang">Προτιμώμενη γλώσσα ήχου</string>
+    <string name="t_text_lang">Προτιμώμενη γλώσσα υποτίτλων</string>
+    <string name="t_foreign_subs">Υπότιτλοι όταν ο ήχος είναι σε άλλη γλώσσα</string>
+    <string name="t_idle_stop">Διακοπή όταν δεν πατηθεί κουμπί για</string>
+    <string name="t_n_hours">%1$d ώ.</string>
+    <string name="t_hdr_dim">Πιο σκούρο περιβάλλον πάνω από βίντεο HDR</string>
+    <string name="t_tshift_dir">Αποθήκευση για επιστροφή πίσω</string>
+    <string name="t_any_cert">Αποδοχή μη έγκυρων πιστοποιητικών</string>
+    <string name="t_any_cert_sub">Μόνο για mpv, για παρόχους με προβληματικό πιστοποιητικό. Τότε τίποτα δεν αποδεικνύει ότι η ροή προέρχεται από αυτούς.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Επιλογές εύρεσης</string>
     <string name="t_rc_rwff">Χρήση RW/FF/Πάυση για εύρεση/παύση κατά την προβολή catch-up</string>
@@ -847,6 +1021,17 @@
     <string name="km_a_sleep">Χρονόμετρο ύπνου</string>
     <string name="km_restore_q">Να γίνει επαναφορά ρυθμίσεων;</string>
     <string name="km_restore_msg">Θα χάσετε τις προσωπικές σας προσαρμογές</string>
+    <string name="km_a_next_day">Επόμενη ημέρα</string>
+    <string name="km_a_next_group">Επόμενη ομάδα</string>
+    <string name="km_a_prev_day">Προηγούμενη ημέρα</string>
+    <string name="km_a_prev_group">Προηγούμενη ομάδα</string>
+    <string name="km_a_shift_back">Πίσω 30 δευτερόλεπτα</string>
+    <string name="km_a_shift_fwd">Μπροστά 30 δευτερόλεπτα</string>
+    <string name="km_add">Προσθήκη κουμπιού</string>
+    <string name="km_add_known">Αυτό το κουμπί υπάρχει ήδη στη λίστα</string>
+    <string name="km_add_sub">Και τα αριθμητικά κουμπιά</string>
+    <string name="km_press">Πατήστε το κουμπί στο τηλεχειριστήριο. Το Πίσω ακυρώνει.</string>
+    <string name="km_remove">Αφαίρεση αυτού του κουμπιού</string>
     <!-- settings.parental -->
     <string name="pin_enter">Εισάγετε ΡΙΝ</string>
     <string name="pin_wrong">Λάθος ΡΙΝ. Δοκιμάστε ξανά.</string>
@@ -871,6 +1056,9 @@
     <string name="t_pin_picker">Συλλέκτης</string>
     <string name="p_channel_options">Επιλογές Καναλιού</string>
     <string name="p_group_options">Επιλογές Ομάδας</string>
+    <string name="t_hide_adult">Απόκρυψη ομάδων ενηλίκων</string>
+    <string name="t_hide_adult_sub">Κανάλια, ταινίες και σειρές, βάσει του ονόματος της ομάδας</string>
+    <string name="t_pin_start">Εκκίνηση της εφαρμογής</string>
     <!-- settings.advanced -->
     <string name="t_recording">Εγγραφές</string>
     <string name="t_vod">Ταινίες</string>
@@ -889,6 +1077,18 @@
     <string name="t_auto_skip">Αυτόματη παράλειψη εισαγωγών, ανακεφαλαιώσεων και προεπισκοπήσεων</string>
     <string name="t_auto_skip_credits">Αυτόματη παράλειψη τίτλων τέλους</string>
     <string name="t_online_segments">Online αναζήτηση τμημάτων για παράλειψη (IntroDB)</string>
+    <string name="t_vod_hide_img">Απόκρυψη εικόνων μη προβλημένων επεισοδίων</string>
+    <string name="tr_code">Ανοίξτε το %1$s και εισαγάγετε αυτόν τον κωδικό</string>
+    <string name="tr_connect">Σύνδεση</string>
+    <string name="tr_note">Δημιουργήστε μια εφαρμογή στο trakt. tv για να λάβετε αυτές τις δύο τιμές. Έπειτα το Teluma στέλνει στον λογαριασμό σας ό,τι βλέπετε, ό,τι σημειώνετε ως προβλημένο και τη Λίστα μου. Η εισαγωγή φέρνει πίσω όσα περιέχουν οι λίστες σας και δεν αφαιρεί ποτέ τίποτα εδώ.</string>
+    <string name="tr_off">Αποσύνδεση</string>
+    <string name="tr_on">Συνδεδεμένο</string>
+    <string name="t_trailer_app">Άνοιγμα τρέιλερ με</string>
+    <string name="t_vod_group">Ομαδοποίηση των εκδόσεων μιας ταινίας</string>
+    <string name="tr_import">Εισαγωγή από το Trakt</string>
+    <string name="tr_importing">Εισαγωγή…</string>
+    <string name="tr_imported">%1$d προβλήθηκαν, %2$d σε εξέλιξη, %3$d στη Λίστα μου</string>
+    <string name="tr_daily">Εισαγωγή κάθε μέρα</string>
     <!-- settings.about -->
     <string name="t_version">Έκδοση</string>
     <string name="a_auto_update">Αυτόματη ενημέρωση εφαρμογής</string>
@@ -946,6 +1146,8 @@
     <string name="dont_show_again">Μην το δείξεις ξανά</string>
     <string name="exact_alarms_q">Για την σωστή λειτουργία της εφαρμογής, παρακαλώ επιτρέψτε στο Teluma να ρυθμίζει ειδοποιήσεις και υπενθυμίσεις.</string>
     <string name="overlay_q">Για την σωστή λειτουργία της εφαρμογής, παρακαλώ επιτρέψτε στο Teluma να εμφανίζεται πάνω από άλλες εφαρμογές.</string>
+    <string name="fp_img_desc">Επιλέξτε την εικόνα που θα εμφανίζεται ως εικονίδιο του καναλιού.</string>
+    <string name="fp_sub_desc">Επιλέξτε το αρχείο υποτίτλων για αυτό το βίντεο.</string>
     <!-- sport -->
     <string name="sport">Αθλητικά</string>
     <string name="sp_all">Όλα τα αθλήματα</string>
@@ -1146,6 +1348,10 @@
     <string name="jf_phone_quick">Γρήγορη σύνδεση στην τηλεόραση</string>
     <string name="jf_phone_quick_code">Κωδικός γρήγορης σύνδεσης: %1$s. Πληκτρολογήστε τον στο Jellyfin (το προφίλ σας &gt; Γρήγορη σύνδεση) και ολοκληρώστε στην τηλεόραση.</string>
     <string name="jf_phone_need_server">Πληκτρολογήστε πρώτα τη διεύθυνση του διακομιστή</string>
+    <string name="jf_sets">Συλλογές ως κατηγορίες</string>
+    <string name="jf_sets_sub">επιπλέον των βιβλιοθηκών</string>
+    <string name="jf_live">Ζωντανή τηλεόραση</string>
+    <string name="jf_live_sub">τα κανάλια και ο οδηγός του διακομιστή, αν υπάρχουν</string>
     <!-- phone_setup -->
     <string name="t_counts">Κανάλια: %1$d, ταινίες: %2$d, σειρές: %3$d</string>
     <string name="ps_phone_setup">Διαχείριση από το κινητό σας</string>

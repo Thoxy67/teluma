@@ -200,10 +200,15 @@ object Commands {
             }
         }
         Bridge.command("rec", "records a channel now (Recorder.recordNow, as the menu's Record), stops one (stop=id), or lists them",
-            arg("ch", "string", "channel to record now"), arg("stop", "int", "a recording id to stop ('all': every running one)")) { r ->
-            r.str("ch")?.let { q -> val l = java.util.concurrent.CountDownLatch(1); Ui.main { com.thoxy.teluma.feature.Recorder.recordNow(act(), findChannel(q), null) { l.countDown() } }; l.await(5, java.util.concurrent.TimeUnit.SECONDS) }
+            arg("ch", "string", "channel to record now"), arg("ago", "int", "minutes: its programme of then instead, from the archive"), arg("stop", "int", "a recording id to stop ('all': every running one)")) { r ->
+            r.str("ch")?.let { q -> val l = java.util.concurrent.CountDownLatch(1); Ui.main {
+                val c = findChannel(q); val at = r.long("ago")?.let { System.currentTimeMillis() - it * 60_000L }
+                if (at == null) com.thoxy.teluma.feature.Recorder.recordNow(act(), c, null) { l.countDown() }
+                else com.thoxy.teluma.feature.Recorder.recordPast(act(), c, com.thoxy.teluma.data.Epg.of(c, at)?.let { com.thoxy.teluma.data.Epg.find(it, at) }
+                    ?: throw Bridge.Fail("not_found", "no programme of ${c.name} at that time", "epg.programs ch=${c.key}")) { l.countDown() }
+            }; l.await(5, java.util.concurrent.TimeUnit.SECONDS) }
             r.str("stop")?.let { s -> val all = App.db.recordings(); (if (s == "all") all.map { it.id } else listOf(s.toLong())).forEach { com.thoxy.teluma.feature.Recorder.stop(it) } }
-            linkedMapOf("recordings" to App.db.recordings().take(10).map { x -> linkedMapOf("id" to x.id, "ch" to x.chName, "state" to x.state, "running" to com.thoxy.teluma.feature.Recorder.isRunning(x.id), "size" to x.size) })
+            linkedMapOf("recordings" to App.db.recordings().take(10).map { x -> linkedMapOf("id" to x.id, "ch" to x.chName, "title" to x.title, "archive" to x.archive, "why" to x.why, "progress" to com.thoxy.teluma.feature.Recorder.progress(x, System.currentTimeMillis()), "state" to x.state, "running" to com.thoxy.teluma.feature.Recorder.isRunning(x.id), "size" to x.size) })
         }
         Bridge.command("mv.add", "adds a channel to the multiview screen on top (as its add tile does)", arg("ch", "string", "channel key, name or number", true)) { r ->
             action(r) {

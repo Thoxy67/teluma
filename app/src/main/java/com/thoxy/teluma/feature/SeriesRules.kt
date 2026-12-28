@@ -57,6 +57,7 @@ object SeriesRules {
     /** The user cancelled [r], which a rule had planned: the next update does not plan it again. */
     fun skipped(r: Db.Recording) {
         if (r.rule == 0L || r.state != Db.Recording.SCHEDULED) return
+        if (r.rule == TeamGames.RULE) { TeamGames.skip(r); return }
         synchronized(this) {
             val rule = App.db.recRules().firstOrNull { it.id == r.rule } ?: return
             val now = System.currentTimeMillis()

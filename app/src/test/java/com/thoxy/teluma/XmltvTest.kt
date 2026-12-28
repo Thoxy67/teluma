@@ -127,6 +127,22 @@ class XmltvTest {
         assertEquals("arte.de", a.epg); assertEquals("bfm.fr@hd", b.epg)
     }
 
+    @Test fun aChannelWithoutProgrammesTakesItsTwins() {
+        val hd = chan(1, "|FR| Alpha HD", "alpha.fr"); val uhd = chan(2, "|FR| Alpha 4K", "alpha4k.fr"); val es = chan(3, "|ES| Alpha 4K", "alpha4k.es"); val two = chan(4, "|FR| Alpha 2 HD", "alpha2.fr")
+        val xml = "<tv>" + listOf("alpha.fr", "alpha4k.fr", "alpha4k.es", "alpha2.fr").joinToString("") { "<channel id=\"$it\"><display-name>$it</display-name></channel>" } +
+            "<programme channel=\"alpha.fr\" start=\"20261201193000\" stop=\"20261201203000\"><title>T</title></programme></tv>"
+        parse(xml, hd, uhd, es, two)
+        assertEquals("alpha.fr", uhd.epg); assertEquals("alpha4k.es", es.epg); assertEquals("alpha2.fr", two.epg)
+    }
+
+    @Test fun aNameOfAnotherCountryIsAnotherChannel() {
+        val pk = chan(1, "|PK| Channel Five"); val be = chan(2, "|BE| Une Chaine"); val none = chan(3, "Channel Five"); val ar = chan(4, "|AR| Channel Five HD")
+        parse(guide("channelfive.uk" to "Channel Five", "unechaine.fr" to "Une Chaine"), pk, be, none, ar)
+        assertEquals("", pk.epg)
+        // neighbours that watch the same channels, and channels of no known country, still get it
+        assertEquals("unechaine.fr", be.epg); assertEquals("channelfive.uk", none.epg); assertEquals("channelfive.uk", ar.epg)
+    }
+
     @Test fun aNameOfSeveralCountriesGoesToItsOwn() {
         val uk = chan(1, "UK| Discovery"); val de = chan(2, "Discovery HD", "discohd.de"); val none = chan(3, "Discovery")
         parse(guide("discovery.pl" to "Discovery", "discovery.uk" to "Discovery", "discovery.de" to "Discovery", "tf1.fr" to "TF1", "zdf.de" to "ZDF"), uk, de, none)

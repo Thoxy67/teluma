@@ -123,7 +123,21 @@
     "f_rec_desc": "Algılanan depolama aygıtlarından birini seçin, bir klasör seçin veya yolu elle girin",
     "f_rec_failed": "Kayıtlar klasörü değiştirilemedi",
     "t_logos_folder_desc": "Logoları içeren bir klasör yolu girin veya seçin",
-    "conn_limit": "Bağlantı sınırına ulaşıldı (hesap üst sınırı: %1$d)"
+    "conn_limit": "Bağlantı sınırına ulaşıldı (hesap üst sınırı: %1$d)",
+    "n_days": {
+      "one": "%1$d gün",
+      "other": "%1$d gün"
+    },
+    "t_auto": "Otomatik",
+    "t_never": "Hiçbir zaman",
+    "n_hours": {
+      "one": "%1$d saat",
+      "other": "%1$d saat"
+    },
+    "n_channels": {
+      "one": "%1$d kanal",
+      "other": "%1$d kanal"
+    }
   },
   "guide": {
     "name": "Ad",
@@ -228,7 +242,13 @@
     "g_select_groups": "Grupları seçin",
     "g_on": "Açık",
     "g_apply": "Uygula",
-    "g_prog_desc": "Program açıklaması"
+    "g_prog_desc": "Program açıklaması",
+    "g_add_multiview": "Çoklu görünüme ekle",
+    "g_ch_logo": "Kanal logosu",
+    "g_logo_auto": "Ayarlardaki gibi",
+    "g_logo_bad": "Bu dosya gösterilebilir bir resim değil",
+    "g_logo_file": "Resim dosyası",
+    "g_logo_url": "Web adresi"
   },
   "player": {
     "mpv_failed": "mpv başlatılamadı: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "İşaret IntroDB ile paylaşıldı, teşekkürler",
     "p_intro_share_failed": "İşaret paylaşılamadı: %1$s",
     "p_bg_audio": "Yalnızca ses / arka plan",
-    "p_bg_channel": "Oynatma"
+    "p_bg_channel": "Oynatma",
+    "idle_sub": "Uzun süredir hiçbir düğmeye basılmadı. Oynatma %1$d saniye içinde duracak.",
+    "mv_corner": "Tam ekran, diğerleri köşede",
+    "mv_last": "Son ekranlar",
+    "mv_sound_follow": "Ses seçimi takip etsin",
+    "mv_sound_keep": "Sesi bu ekranda tut",
+    "p_cc_no_sdh": "Altyazılardaki ses açıklamalarını gizle",
+    "p_stats": "İstatistikler",
+    "p_sub_delay": "Altyazı gecikmesi",
+    "p_sub_file": "Altyazı dosyası aç",
+    "p_vol_channel": "Bu kanalın ses düzeyi",
+    "sl_at_end": "Bitince",
+    "sl_when_over": "Geçerli program veya video bittiğinde",
+    "p_err_certificate": "sunucunun sertifikası reddedildi (Ayarlar > Oynatıcı bölümüne veya bu cihazın tarihine bakın)",
+    "p_chapters": "Sahneler",
+    "p_chapter_n": "Sahne %d",
+    "p_sub_sync": "Sesle eşitle",
+    "p_sub_sync_stop": "Eşitlemeyi durdur (%d sn dinlendi)",
+    "p_sub_sync_start": "Film dinleniyor: konuşmaların olduğu bir yerde bir ila üç dakika oynatın",
+    "p_sub_sync_done": "Altyazılar sesle eşitlendi: %s",
+    "p_sub_sync_unsure": "Sonuç yeterince kesin değil: altyazılar olduğu gibi bırakıldı. Daha çok konuşma olan bir yerde veya filmin bu sürümü için hazırlanmış bir dosyayla deneyin"
   },
   "vod": {
     "all": "Tümü",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Sezonu izlenmedi olarak işaretle",
     "v_next_up": "Sıradaki",
     "v_recently_added": "Son eklenenler",
-    "v_similar": "Benzer içerikler"
+    "v_similar": "Benzer içerikler",
+    "v_before_seen": "Buraya kadar izlendi olarak işaretle",
+    "v_series_seen": "Diziyi izlendi olarak işaretle",
+    "v_series_unseen": "Diziyi izlenmedi olarak işaretle",
+    "v_shuffle": "Karışık oynat",
+    "v_sort_added": "Son eklenen",
+    "v_trailer_word": "fragman",
+    "v_filter": "Filtrele",
+    "v_filter_genre": "Tür",
+    "v_filter_year": "Yıl",
+    "v_filter_rating": "Puan",
+    "v_filter_before": "%s öncesi",
+    "v_filter_clear": "Filtreleri temizle",
+    "v_filter_none": "Bu içeriklerde tür, yıl veya puan bilgisi yok",
+    "v_filter_empty": "Filtreyle eşleşen içerik yok: %s",
+    "v_versions": "Sürümler",
+    "v_version_is": "Sürüm: %s",
+    "v_version_plain": "Standart",
+    "v_cast": "Oyuncular",
+    "v_person_none": "Bu kişinin hiçbir yapımı oynatma listelerinizde yok"
   },
   "search": {
     "search_hint": "Kanallar, programlar, filmler, diziler…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Arama geçmişini göster",
     "v_search_fav_first": "Önce favori kanalları göster",
     "v_search_past": "Geçmiş programları yakalama olmadan göster",
-    "v_search_stay": "Kanal değiştirirken arama ekranında kalın"
+    "v_search_stay": "Kanal değiştirirken arama ekranında kalın",
+    "sr_now": "Şu anda yayında",
+    "sr_next": "Yakında"
   },
   "lists": {
     "mylist": "Listem",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Hatırlatıcı silinsin mi?",
     "v_delete_program_q": "Program silinsin mi?",
     "v_delete_all_programs_q": "Tüm programlar silinsin mi?",
-    "v_remove_history": "Geçmişten kaldır"
+    "v_remove_history": "Geçmişten kaldır",
+    "srv_backup": "Yedek sunucular",
+    "srv_hint": "Aynı sunucunun diğer adresleri, boşlukla ayrılmış",
+    "srv_in_use": "Kullanımda: %1$s",
+    "srv_switched": "Sunucu yanıt vermiyor: yedek sunucudan oynatılıyor",
+    "pf_title": "Profiller",
+    "pf_first": "Ana profil",
+    "pf_who": "Kim izliyor?",
+    "pf_use": "Bu profili kullan",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "Kullanımda",
+    "pf_add": "Profil ekle",
+    "pf_ask": "Başlangıçta kimin izlediğini sor",
+    "pf_pin": "PIN ile koru",
+    "pf_pin_sub": "Bu profile girmek için ebeveyn PIN'i istenir",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "%1$s silinsin mi?",
+    "pf_delete_msg": "Geçmişi, kaldığı yerler, favorileri ve listesi silinir.",
+    "pf_note": "Her profilin kendi geçmişi, kaldığı yerler, favorileri ve Listem bölümü vardır. Oynatma listeleri, kayıtlar ve ayarlar ortaktır.",
+    "st_search": "Ayarlarda ara",
+    "st_search_hint": "Ayardan bir kelime",
+    "st_search_none": "Ayar bulunamadı",
+    "cc_title": "Kanalları denetle",
+    "cc_msg": "%1$s: artık yanıt vermeyenleri bulmak için her biri sırayla kısa bir süre açılacak. Bu sırada oynatma durur.",
+    "cc_start": "Denetle",
+    "cc_stop": "Durdur",
+    "cc_dead": "Yanıt vermeyen: %1$d",
+    "cc_gave_up": "Durduruldu: sunucu yanıt vermiyor veya hesabın boş bağlantısı yok",
+    "cc_hide": "Yanıt vermeyenleri gizle (%1$d)",
+    "gb_title": "Şuraya dön…",
+    "t_new_notify": "Yeni bölümleri bildir",
+    "t_new_notify_sub": "İzlediğiniz diziler için",
+    "sp_record": "Maçlarını kaydet",
+    "sp_record_sub": "Takip edilen takımların rehberde bulunan maçları",
+    "sl_soon": "Bir dakika içinde uyku moduna geçilecek",
+    "sl_soon_sub": "Oynatma durmak üzere.",
+    "sl_more": "%1$d dakika daha"
   },
   "recordings": {
     "remind": "Bana hatırlat",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Kayıt",
     "rec_until_end": "Kayıt programın sonuna kadar devam edecek",
     "rec_one_hour": "Kayıt 1 saat devam edecek",
-    "conn_rec_warn": "Kayıt, hesabınızın son boş bağlantısını kullanıyor: oynatılan içerik durabilir"
+    "conn_rec_warn": "Kayıt, hesabınızın son boş bağlantısını kullanıyor: oynatılan içerik durabilir",
+    "rec_archive_started": "Yakalamadan kaydediliyor",
+    "rec_by_channel": "Kanala göre",
+    "rec_by_day": "Güne göre",
+    "rec_by_title": "Başlığa göre",
+    "rec_delete_failed": "Başarısız kayıtları sil",
+    "rec_delete_many_q": "Silinecek kayıt: %1$d. Devam edilsin mi?",
+    "rec_delete_seen": "İzlenen kayıtları sil",
+    "rec_delete_title": "Bu başlıktakilerin tümünü sil (%1$d)",
+    "rec_keep": "Kayıtları silme süresi",
+    "rec_sort": "Kayıtları gruplandır",
+    "rec_why_closed": "cihaz kapalıydı veya uygulama kapatılmıştı",
+    "rec_why_missed": "%1$d dk eksik",
+    "rec_why_playlist": "oynatma listesi silindi",
+    "dl_download": "İndir",
+    "dl_season": "Sezonu indir",
+    "dl_list": "İndirilenler",
+    "dl_none": "İndirme yok",
+    "dl_here": "Çevrimdışı izlenebilir",
+    "dl_running": "İndiriliyor",
+    "dl_waiting": "Bekliyor",
+    "dl_paused": "Duraklatıldı",
+    "dl_pause": "Duraklat",
+    "dl_resume": "İndirmeye devam et",
+    "dl_delete": "İndirmeyi sil",
+    "dl_delete_q": "Bu indirme silinsin mi?",
+    "dl_added": "Eklenen indirme: %1$d",
+    "dl_done": "%1$s: indirme tamamlandı",
+    "dl_idle": "Yalnızca hiçbir şey oynatılmıyorken indir",
+    "dl_wait_place": "hesapta boş bağlantı bekleniyor",
+    "dl_wait_play": "oynatmanın bitmesi bekleniyor",
+    "dl_wait_storage": "depolama alanı yanıt vermiyor",
+    "dl_wait_server": "bağlantı kesildi, yeniden deneniyor",
+    "dl_no_file": "Sağlayıcı bu içeriği dosya olarak sunmuyor: indirilemez",
+    "dl_no_space": "Bu indirme için yeterli depolama alanı yok",
+    "gd_note": "Bu iki değeri almak için console.cloud.google.com adresinde bir proje oluşturun (“TVs and Limited Input devices” istemcisi). Teluma yalnızca Teluma klasöründe kendi oluşturduğu dosyaları görür. Bir kayıt, gönderilene kadar bu cihazda kalır.",
+    "gd_full": "Google Drive'da yeterli depolama alanı yok",
+    "gd_signed_out": "Google Drive: hesabı yeniden bağlayın",
+    "gd_sending": "Google Drive'a gönderiliyor",
+    "gd_pending": "Gönderilmeyi bekleyen"
   },
   "settings.general": {
     "autoplay": "Uygulama açılınca son kanalı başlat",
@@ -532,7 +668,26 @@
     "net_trust": "Güven",
     "t_pip_leave": "Uygulamadan çıkınca resim içinde resim",
     "t_bg_audio": "Sesi arka planda çalmaya devam et",
-    "t_bg_audio_sub": "Uygulama gizliyken veya ekran kapalıyken"
+    "t_bg_audio_sub": "Uygulama gizliyken veya ekran kapalıyken",
+    "bk_auto": "Otomatik yedekleme",
+    "bk_auto_failed": "Sonuncusu başarısız oldu: %1$s",
+    "bk_every": "Yedekleme aralığı",
+    "bk_folder": "Yedekleme klasörü",
+    "bk_keep": "Saklanan yedek sayısı",
+    "bk_never": "Henüz yedek yok",
+    "bk_now": "Şimdi yedekle",
+    "bk_note": "Dosya şifrelenmez: oynatma listelerinizin giriş bilgilerini ve API anahtarlarınızı içerir. Yalnızca sizin açabileceğiniz bir klasör seçin.",
+    "inc_always": "Ben kapatana kadar",
+    "inc_note": "İzledikleriniz iz bırakmaz: geçmiş, son kanal ve devam noktası kaydedilmez.",
+    "inc_off": "Gizli mod kapalı",
+    "inc_on": "Gizli mod açık",
+    "inc_vod_only": "Yalnızca filmler ve diziler",
+    "sm_channel": "Seçilen bir kanal",
+    "sm_film": "Bunun yerine yarım kalan film veya bölüme devam et",
+    "sm_last": "Son kanal",
+    "sm_note": "5 dakikadan uzun bir aradan sonra döndüğünüzde de geçerlidir.",
+    "sm_title": "Uygulama başladığında",
+    "t_incognito": "Gizli mod"
   },
   "settings.playlists": {
     "catchup": "Yakalama",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Oynatma listesi sırası",
       "Ada göre",
-      "Numaraya göre"
+      "Numaraya göre",
+      "Önce en çok izlenenler"
     ],
     "clock_positions": [
       "Sağ üst",
       "Sol üst",
       "Sağ Alt",
-      "Sol Alt"
+      "Sol Alt",
+      "Üst orta",
+      "Alt orta"
     ],
     "clock_alpha": [
       "Düşük",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "Logo ön belleği temizlendi",
     "t_clean_names": "Kanal adlarını temizle",
     "t_clean_names_sub": "Ülke ön ekleri ve kalite etiketleri olmadan: “FR| TF1 FHD” “TF1” olarak görünür",
-    "t_screen_margins": "Ekran kenar boşlukları, %"
+    "t_screen_margins": "Ekran kenar boşlukları, %",
+    "t_clean_groups": "Grup adlarını temizle",
+    "t_clean_groups_sub": "“FR|” veya “[UK]” gibi ön ekleri kaldırır",
+    "t_hide_titles": "Başlık satırlarını gizle",
+    "t_hide_titles_sub": "Kanalların arasındaki “#### SPORT ####” gibi satırlar",
+    "t_guide_span": "Rehberde görünen süre",
+    "t_ip_bitrate": "Bit hızını göster",
+    "t_ip_new_prog": "Yeni program başladığında göster"
   },
   "settings.player": {
     "buffer": "Maksimum arabellek",
@@ -753,7 +918,16 @@
     "t_tshift": "Canlı TV'yi geri sar",
     "t_tshift_sub": "Oynatılan kanal, duraklatıp geri sarabilmeniz için bu boyuta kadar bu cihazda tutulur. Kanal değişince silinir. Bir sonraki kanaldan itibaren geçerlidir.",
     "zap_quick": "Hızlı kanal değiştirme",
-    "zap_quick_sub": "Kanallar yarım saniyelik yüklemeyle başlar. Ardından takılan bir sağlayıcı yeniden tam ön yükleme alır."
+    "zap_quick_sub": "Kanallar yarım saniyelik yüklemeyle başlar. Ardından takılan bir sağlayıcı yeniden tam ön yükleme alır.",
+    "t_audio_lang": "Tercih edilen ses dili",
+    "t_text_lang": "Tercih edilen altyazı dili",
+    "t_foreign_subs": "Ses başka bir dildeyken altyazı",
+    "t_idle_stop": "Düğmeye basılmazsa durdurma süresi",
+    "t_n_hours": "%1$d sa",
+    "t_hdr_dim": "HDR video üzerinde daha koyu ara yüz",
+    "t_tshift_dir": "Geri sarma depolama alanı",
+    "t_any_cert": "Geçersiz sertifikaları kabul et",
+    "t_any_cert_sub": "Yalnızca mpv, sertifikası bozuk sağlayıcılar için. Bu durumda yayının gerçekten onlardan geldiğini hiçbir şey kanıtlamaz."
   },
   "settings.remote": {
     "t_move_options": "Sarma seçenekleri",
@@ -861,7 +1035,18 @@
     "km_a_display": "Ekran modu",
     "km_a_sleep": "Uyku zamanlayıcısı",
     "km_restore_q": "Varsayılanlar geri yüklensin mi?",
-    "km_restore_msg": "Uzaktan kumanda kişiselleştirmelerinizi kaybedeceksiniz"
+    "km_restore_msg": "Uzaktan kumanda kişiselleştirmelerinizi kaybedeceksiniz",
+    "km_a_next_day": "Sonraki gün",
+    "km_a_next_group": "Sonraki grup",
+    "km_a_prev_day": "Önceki gün",
+    "km_a_prev_group": "Önceki grup",
+    "km_a_shift_back": "30 saniye geri",
+    "km_a_shift_fwd": "30 saniye ileri",
+    "km_add": "Düğme ekle",
+    "km_add_known": "Bu düğme zaten listede",
+    "km_add_sub": "Sayı düğmeleri de olur",
+    "km_press": "Kumandadaki düğmeye basın. Geri tuşu iptal eder.",
+    "km_remove": "Bu düğmeyi kaldır"
   },
   "settings.parental": {
     "pin_enter": "PIN gir",
@@ -886,7 +1071,10 @@
     "pin_blocked": "5 kez yanlış PIN girdiniz. Lütfen %d saniye sonra tekrar deneyin.",
     "t_pin_picker": "Seçici",
     "p_channel_options": "Kanal ayarları",
-    "p_group_options": "Grup ayarları"
+    "p_group_options": "Grup ayarları",
+    "t_hide_adult": "Yetişkin gruplarını gizle",
+    "t_hide_adult_sub": "Grup adından tanınan kanallar, filmler ve diziler",
+    "t_pin_start": "Uygulamanın başlatılması"
   },
   "settings.advanced": {
     "t_recording": "Kayıtlar",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "İsteğe bağlıdır ve boş kaldıkça kapalıdır. Kendi TMDB, OMDb veya OpenSubtitles anahtarınızla, açtığınız başlıklar eksik bilgiler ve altyazılar için orada aranır.",
     "t_auto_skip": "Girişleri, özetleri ve fragmanları otomatik atla",
     "t_auto_skip_credits": "Kapanış jeneriğini otomatik atla",
-    "t_online_segments": "Atlanacak bölümleri çevrimiçi ara (IntroDB)"
+    "t_online_segments": "Atlanacak bölümleri çevrimiçi ara (IntroDB)",
+    "t_vod_hide_img": "İzlenmemiş bölümlerin resimlerini gizle",
+    "tr_code": "%1$s adresini açın ve bu kodu girin",
+    "tr_connect": "Bağlan",
+    "tr_note": "Bu iki değeri almak için trakt. tv üzerinde bir uygulama oluşturun. Teluma daha sonra izlediklerinizi, izlendi olarak işaretlediklerinizi ve Listem’i hesabınıza gönderir. İçe aktarma, oynatma listelerinizde bulunanları geri getirir ve burada hiçbir şeyi silmez.",
+    "tr_off": "Bağlantıyı kes",
+    "tr_on": "Bağlı",
+    "t_trailer_app": "Fragmanları şununla aç",
+    "t_vod_group": "Bir filmin sürümlerini grupla",
+    "tr_import": "Trakt'tan içe aktar",
+    "tr_importing": "İçe aktarılıyor…",
+    "tr_imported": "%1$d izlendi, %2$d başlandı, %3$d Listemde",
+    "tr_daily": "Her gün içe aktar"
   },
   "settings.about": {
     "t_version": "Versiyon",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Reddet",
     "dont_show_again": "Bir daha gösterme",
     "exact_alarms_q": "Uygulamanın doğru çalışması için, lütfen Teluma'in alarm ve hatırlatıcı ayarlamasına izin verin.",
-    "overlay_q": "Uygulamanın doğru çalışması için, lütfen Teluma'in diğer uygulamaların üzerinde görüntülenmesine izin verin"
+    "overlay_q": "Uygulamanın doğru çalışması için, lütfen Teluma'in diğer uygulamaların üzerinde görüntülenmesine izin verin",
+    "fp_img_desc": "Kanalın logosu olarak gösterilecek resmi seçin.",
+    "fp_sub_desc": "Bu videoyla gösterilecek altyazı dosyasını seçin."
   },
   "sport": {
     "sport": "Spor",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "Film veya dizi kitaplığı yok",
     "jf_phone_quick": "TV'de Hızlı Bağlan ile oturum açın",
     "jf_phone_quick_code": "Hızlı Bağlan kodu: %1$s. Bunu Jellyfin'e yazın (profiliniz > Hızlı Bağlan), ardından TV'de tamamlayın.",
-    "jf_phone_need_server": "Önce sunucu adresini yazın"
+    "jf_phone_need_server": "Önce sunucu adresini yazın",
+    "jf_sets": "Koleksiyonları kategori olarak göster",
+    "jf_sets_sub": "kitaplıklara ek olarak",
+    "jf_live": "Canlı TV",
+    "jf_live_sub": "varsa sunucunun kanalları ve rehberi"
   },
   "phone_setup": {
     "t_counts": "Kanallar: %1$d, filmler: %2$d, diziler: %3$d",

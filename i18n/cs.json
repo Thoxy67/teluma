@@ -123,7 +123,27 @@
     "f_rec_desc": "Zvolte jedno z nalezených úložišť, vyberte složku nebo zadejte cestu ručně",
     "f_rec_failed": "Nepodařilo se změnit složku nahrávek",
     "t_logos_folder_desc": "Zadejte cestu ke složce s logy nebo ji vyberte",
-    "conn_limit": "Dosažen limit připojení (maximum účtu: %1$d)"
+    "conn_limit": "Dosažen limit připojení (maximum účtu: %1$d)",
+    "n_days": {
+      "one": "%1$d den",
+      "few": "%1$d dny",
+      "many": "%1$d dne",
+      "other": "%1$d dní"
+    },
+    "t_auto": "Automaticky",
+    "t_never": "Nikdy",
+    "n_hours": {
+      "one": "%1$d hodina",
+      "few": "%1$d hodiny",
+      "many": "%1$d hodiny",
+      "other": "%1$d hodin"
+    },
+    "n_channels": {
+      "one": "%1$d kanál",
+      "few": "%1$d kanály",
+      "many": "%1$d kanálu",
+      "other": "%1$d kanálů"
+    }
   },
   "guide": {
     "name": "Název",
@@ -228,7 +248,13 @@
     "g_select_groups": "Vyberte skupiny",
     "g_on": "Zapnuto",
     "g_apply": "Aplikovat",
-    "g_prog_desc": "Popis programu"
+    "g_prog_desc": "Popis programu",
+    "g_add_multiview": "Přidat do vícenásobného zobrazení",
+    "g_ch_logo": "Logo kanálu",
+    "g_logo_auto": "Podle nastavení",
+    "g_logo_bad": "Tento soubor není obrázek, který lze zobrazit",
+    "g_logo_file": "Soubor s obrázkem",
+    "g_logo_url": "Webová adresa"
   },
   "player": {
     "mpv_failed": "mpv se nepodařilo spustit: %1$s",
@@ -335,7 +361,27 @@
     "p_intro_shared": "Značka sdílena s IntroDB, děkujeme",
     "p_intro_share_failed": "Značku se nepodařilo sdílet: %1$s",
     "p_bg_audio": "Jen zvuk / na pozadí",
-    "p_bg_channel": "Přehrávání"
+    "p_bg_channel": "Přehrávání",
+    "idle_sub": "Dlouho nebylo stisknuto žádné tlačítko. Přehrávání se zastaví za %1$d s.",
+    "mv_corner": "Celá obrazovka, ostatní v rohu",
+    "mv_last": "Poslední obrazovky",
+    "mv_sound_follow": "Zvuk sleduje výběr",
+    "mv_sound_keep": "Ponechat zvuk na této obrazovce",
+    "p_cc_no_sdh": "Skrýt popisy zvuků v titulcích",
+    "p_stats": "Statistiky",
+    "p_sub_delay": "Zpoždění titulků",
+    "p_sub_file": "Otevřít soubor s titulky",
+    "p_vol_channel": "Hlasitost tohoto kanálu",
+    "sl_at_end": "Na konci",
+    "sl_when_over": "Až skončí aktuální pořad nebo video",
+    "p_err_certificate": "certifikát serveru byl odmítnut (viz Nastavení > Přehrávač nebo datum v zařízení)",
+    "p_chapters": "Kapitoly",
+    "p_chapter_n": "Kapitola %d",
+    "p_sub_sync": "Synchronizovat se zvukem",
+    "p_sub_sync_stop": "Zastavit synchronizaci (poslechnuto %d s)",
+    "p_sub_sync_start": "Poslech filmu: nechte ho hrát jednu až tři minuty, s dialogy",
+    "p_sub_sync_done": "Titulky synchronizovány se zvukem: %s",
+    "p_sub_sync_unsure": "Výsledek není dost jistý: titulky zůstaly beze změny. Zkuste to ve scéně s více dialogy nebo se souborem pro tuto verzi filmu"
   },
   "vod": {
     "all": "Vše",
@@ -384,7 +430,26 @@
     "v_season_unseen": "Označit sezónu jako nezhlédnutou",
     "v_next_up": "Další v pořadí",
     "v_recently_added": "Nedávno přidané",
-    "v_similar": "Podobné tituly"
+    "v_similar": "Podobné tituly",
+    "v_before_seen": "Označit až sem jako zhlédnuté",
+    "v_series_seen": "Označit seriál jako zhlédnutý",
+    "v_series_unseen": "Označit seriál jako nezhlédnutý",
+    "v_shuffle": "Náhodné přehrávání",
+    "v_sort_added": "Naposledy přidané",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filtr",
+    "v_filter_genre": "Žánr",
+    "v_filter_year": "Rok",
+    "v_filter_rating": "Hodnocení",
+    "v_filter_before": "Před %s",
+    "v_filter_clear": "Vymazat filtry",
+    "v_filter_none": "Tyto tituly nemají žánr, rok ani hodnocení",
+    "v_filter_empty": "Filtru neodpovídá žádný titul: %s",
+    "v_versions": "Verze",
+    "v_version_is": "Verze: %s",
+    "v_version_plain": "Standardní",
+    "v_cast": "Obsazení",
+    "v_person_none": "Ve vašich playlistech není žádný titul s touto osobou"
   },
   "search": {
     "search_hint": "Kanály, pořady, filmy, seriály…",
@@ -404,7 +469,9 @@
     "v_search_show_history": "Zobrazit historii vyhledávání",
     "v_search_fav_first": "Nejprve zobrazit oblíbené kanály",
     "v_search_past": "Zobrazit minulé programy bez catch-upu",
-    "v_search_stay": "Při přepínání kanálů zůstat na obrazovce vyhledávání"
+    "v_search_stay": "Při přepínání kanálů zůstat na obrazovce vyhledávání",
+    "sr_now": "Právě běží",
+    "sr_next": "Následující"
   },
   "lists": {
     "mylist": "Můj seznam",
@@ -432,7 +499,43 @@
     "v_delete_reminder_q": "Smazat připomenutí?",
     "v_delete_program_q": "Smazat program?",
     "v_delete_all_programs_q": "Smazat všechny programy?",
-    "v_remove_history": "Odstranit z historie"
+    "v_remove_history": "Odstranit z historie",
+    "srv_backup": "Záložní servery",
+    "srv_hint": "Další adresy téhož serveru oddělené mezerami",
+    "srv_in_use": "Používá se: %1$s",
+    "srv_switched": "Server neodpovídá: přehrává se ze záložního serveru",
+    "pf_title": "Profily",
+    "pf_first": "Hlavní",
+    "pf_who": "Kdo se dívá?",
+    "pf_use": "Použít tento profil",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "Používá se",
+    "pf_add": "Přidat profil",
+    "pf_ask": "Při spuštění se zeptat, kdo se dívá",
+    "pf_pin": "Chránit PIN kódem",
+    "pf_pin_sub": "Pro vstup do tohoto profilu je nutný PIN rodičovské kontroly",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "Smazat %1$s?",
+    "pf_delete_msg": "Historie, rozkoukaná místa, oblíbené a seznam tohoto profilu budou smazány.",
+    "pf_note": "Každý profil má vlastní historii, rozkoukaná místa, oblíbené a Můj seznam. Playlisty, nahrávky a nastavení jsou společné.",
+    "st_search": "Hledat v nastavení",
+    "st_search_hint": "Slovo z názvu nastavení",
+    "st_search_none": "Žádné nastavení nenalezeno",
+    "cc_title": "Zkontrolovat kanály",
+    "cc_msg": "%1$s: každý se na chvíli otevře, jeden po druhém, aby se našly ty, které už neodpovídají. Přehrávání se mezitím zastaví.",
+    "cc_start": "Zkontrolovat",
+    "cc_stop": "Zastavit",
+    "cc_dead": "Neodpovídá: %1$d",
+    "cc_gave_up": "Zastaveno: server neodpovídá nebo účet nemá volné připojení",
+    "cc_hide": "Skrýt ty, které neodpovídají (%1$d)",
+    "gb_title": "Vrátit se na…",
+    "t_new_notify": "Upozornit na nové díly",
+    "t_new_notify_sub": "U seriálů, které sledujete",
+    "sp_record": "Nahrávat jejich zápasy",
+    "sp_record_sub": "Zápasy sledovaných týmů nalezené v průvodci",
+    "sl_soon": "Vypnutí za minutu",
+    "sl_soon_sub": "Přehrávání se brzy zastaví.",
+    "sl_more": "Ještě %1$d min"
   },
   "recordings": {
     "remind": "Připomenout",
@@ -473,7 +576,46 @@
     "rec_warning_ok": "Nahrávat",
     "rec_until_end": "Nahrávání bude pokračovat do konce programu",
     "rec_one_hour": "Nahrávání bude pokračovat 1 hodinu",
-    "conn_rec_warn": "Nahrávání zabere poslední volné připojení vašeho účtu: přehrávání se může zastavit"
+    "conn_rec_warn": "Nahrávání zabere poslední volné připojení vašeho účtu: přehrávání se může zastavit",
+    "rec_archive_started": "Nahrávání z catch-upu",
+    "rec_by_channel": "Podle kanálu",
+    "rec_by_day": "Podle dne",
+    "rec_by_title": "Podle názvu",
+    "rec_delete_failed": "Smazat neúspěšné nahrávky",
+    "rec_delete_many_q": "Nahrávky ke smazání: %1$d. Pokračovat?",
+    "rec_delete_seen": "Smazat zhlédnuté nahrávky",
+    "rec_delete_title": "Smazat vše s tímto názvem (%1$d)",
+    "rec_keep": "Smazat nahrávky po uplynutí",
+    "rec_sort": "Seskupení nahrávek",
+    "rec_why_closed": "zařízení bylo vypnuté nebo aplikace zavřená",
+    "rec_why_missed": "chybí %1$d min",
+    "rec_why_playlist": "příslušný playlist byl smazán",
+    "dl_download": "Stáhnout",
+    "dl_season": "Stáhnout sérii",
+    "dl_list": "Stahování",
+    "dl_none": "Žádná stahování",
+    "dl_here": "Dostupné offline",
+    "dl_running": "Stahuje se",
+    "dl_waiting": "Čeká",
+    "dl_paused": "Pozastaveno",
+    "dl_pause": "Pozastavit",
+    "dl_resume": "Pokračovat ve stahování",
+    "dl_delete": "Smazat stažené",
+    "dl_delete_q": "Smazat toto stahování?",
+    "dl_added": "Přidáno ke stažení: %1$d",
+    "dl_done": "%1$s: stahování dokončeno",
+    "dl_idle": "Stahovat, jen když se nic nepřehrává",
+    "dl_wait_place": "čeká na volné připojení účtu",
+    "dl_wait_play": "čeká na konec přehrávání",
+    "dl_wait_storage": "úložiště neodpovídá",
+    "dl_wait_server": "přerušeno, nový pokus",
+    "dl_no_file": "Poskytovatel nenabízí tento titul jako soubor: nelze ho stáhnout",
+    "dl_no_space": "Nedostatek místa pro toto stahování",
+    "gd_note": "Tyto dvě hodnoty získáte vytvořením projektu na console.cloud.google.com (klient „TVs and Limited Input devices“). Teluma vidí jen soubory, které sama vytvořila, ve složce Teluma. Nahrávka zůstane v tomto zařízení, dokud nebude odeslána.",
+    "gd_full": "Nedostatek místa na Google Drive",
+    "gd_signed_out": "Google Drive: připojte účet znovu",
+    "gd_sending": "Odesílání na Google Drive",
+    "gd_pending": "Zbývá odeslat"
   },
   "settings.general": {
     "autoplay": "Při spuštění aplikace pustit poslední kanál",
@@ -534,7 +676,26 @@
     "net_trust": "Důvěřovat",
     "t_pip_leave": "Obraz v obraze při opuštění aplikace",
     "t_bg_audio": "Přehrávat zvuk na pozadí",
-    "t_bg_audio_sub": "Se skrytou aplikací nebo vypnutou obrazovkou"
+    "t_bg_audio_sub": "Se skrytou aplikací nebo vypnutou obrazovkou",
+    "bk_auto": "Automatická záloha",
+    "bk_auto_failed": "Poslední záloha selhala: %1$s",
+    "bk_every": "Interval zálohování",
+    "bk_folder": "Složka záloh",
+    "bk_keep": "Počet uchovaných záloh",
+    "bk_never": "Zatím žádná záloha",
+    "bk_now": "Zálohovat nyní",
+    "bk_note": "Soubor není šifrovaný: obsahuje přihlašovací údaje k vašim playlistům a vaše klíče API. Vyberte složku, kterou můžete otevřít jen vy.",
+    "inc_always": "Dokud ho nevypnu",
+    "inc_note": "Sledování nezanechá žádnou stopu: žádná historie, žádné naposledy sledované kanály, žádné místo pro pokračování.",
+    "inc_off": "Anonymní režim je vypnutý",
+    "inc_on": "Anonymní režim je zapnutý",
+    "inc_vod_only": "Jen filmy a seriály",
+    "sm_channel": "Vybraný kanál",
+    "sm_film": "Raději pokračovat v nedokončeném filmu nebo epizodě",
+    "sm_last": "Poslední kanál",
+    "sm_note": "Platí i při návratu po více než 5 minutách.",
+    "sm_title": "Při spuštění aplikace",
+    "t_incognito": "Anonymní režim"
   },
   "settings.playlists": {
     "catchup": "Catch-up",
@@ -679,13 +840,16 @@
     "channel_sort": [
       "Pořadí v playlistu",
       "Podle jména",
-      "Podle čísla"
+      "Podle čísla",
+      "Nejsledovanější první"
     ],
     "clock_positions": [
       "Vpravo nahoře",
       "Vlevo nahoře",
       "Vpravo dole",
-      "Vlevo dole"
+      "Vlevo dole",
+      "Nahoře uprostřed",
+      "Dole uprostřed"
     ],
     "clock_alpha": [
       "Nízký",
@@ -696,7 +860,14 @@
     "t_logos_cache_cleared": "Mezipaměť log je vymazána",
     "t_clean_names": "Vyčistit názvy kanálů",
     "t_clean_names_sub": "Bez předpon země a označení kvality: „FR| TF1 FHD“ se zobrazí jako „TF1“",
-    "t_screen_margins": "Okraje obrazovky, %"
+    "t_screen_margins": "Okraje obrazovky, %",
+    "t_clean_groups": "Vyčistit názvy skupin",
+    "t_clean_groups_sub": "Odstraní předpony jako „FR|“ nebo „[UK]“",
+    "t_hide_titles": "Skrýt řádky s nadpisy",
+    "t_hide_titles_sub": "Řádky jako „#### SPORT ####“ mezi kanály",
+    "t_guide_span": "Časový rozsah průvodce",
+    "t_ip_bitrate": "Zobrazit datový tok",
+    "t_ip_new_prog": "Zobrazit při začátku nového pořadu"
   },
   "settings.player": {
     "buffer": "Maximální vyrovnávací paměť",
@@ -757,7 +928,16 @@
     "t_tshift": "Přetáčení živého vysílání",
     "t_tshift_sub": "Přehrávaný kanál se ukládá v tomto zařízení až do této velikosti, abyste ho mohli pozastavit a vrátit se zpět. Při změně kanálu se smaže. Platí od dalšího kanálu.",
     "zap_quick": "Rychlé přepínání kanálů",
-    "zap_quick_sub": "Kanály začínají s načtenou půlsekundou. Poskytovatel, který se poté zasekne, dostane opět plné přednačtení."
+    "zap_quick_sub": "Kanály začínají s načtenou půlsekundou. Poskytovatel, který se poté zasekne, dostane opět plné přednačtení.",
+    "t_audio_lang": "Preferovaný jazyk zvuku",
+    "t_text_lang": "Preferovaný jazyk titulků",
+    "t_foreign_subs": "Titulky, když je zvuk v jiném jazyce",
+    "t_idle_stop": "Zastavit, když není stisknuto tlačítko po dobu",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Tmavší rozhraní přes HDR video",
+    "t_tshift_dir": "Úložiště pro přetáčení",
+    "t_any_cert": "Přijímat neplatné certifikáty",
+    "t_any_cert_sub": "Jen mpv, pro poskytovatele s vadným certifikátem. Nic pak nedokazuje, že stream pochází od nich."
   },
   "settings.remote": {
     "t_move_options": "Možnosti vyhledávání",
@@ -865,7 +1045,18 @@
     "km_a_display": "Zobrazovací mód",
     "km_a_sleep": "Časovač vypnutí",
     "km_restore_q": "Obnovit výchozí nastavení?",
-    "km_restore_msg": "Ztratit svá přizpůsobení dálkového ovládání"
+    "km_restore_msg": "Ztratit svá přizpůsobení dálkového ovládání",
+    "km_a_next_day": "Další den",
+    "km_a_next_group": "Další skupina",
+    "km_a_prev_day": "Předchozí den",
+    "km_a_prev_group": "Předchozí skupina",
+    "km_a_shift_back": "Zpět o 30 sekund",
+    "km_a_shift_fwd": "Vpřed o 30 sekund",
+    "km_add": "Přidat tlačítko",
+    "km_add_known": "Toto tlačítko už v seznamu je",
+    "km_add_sub": "I číselná tlačítka",
+    "km_press": "Stiskněte tlačítko na ovladači. Zpět akci zruší.",
+    "km_remove": "Odebrat toto tlačítko"
   },
   "settings.parental": {
     "pin_enter": "Zadejte PIN",
@@ -890,7 +1081,10 @@
     "pin_blocked": "Pětkrát jste zadali nesprávný PIN. Zkuste to znovu za %d s.",
     "t_pin_picker": "Výběr",
     "p_channel_options": "Možnosti kanálu",
-    "p_group_options": "Možnosti skupiny"
+    "p_group_options": "Možnosti skupiny",
+    "t_hide_adult": "Skrýt skupiny pro dospělé",
+    "t_hide_adult_sub": "Kanály, filmy a seriály rozpoznané podle názvu skupiny",
+    "t_pin_start": "Spuštění aplikace"
   },
   "settings.advanced": {
     "t_recording": "Nahrávky",
@@ -909,7 +1103,19 @@
     "t_api_keys_note": "Volitelné a vypnuté, dokud je prázdné. S vlastním klíčem TMDB, OMDb nebo OpenSubtitles se otevřené tituly vyhledávají tam kvůli chybějícím údajům a titulkům.",
     "t_auto_skip": "Automaticky přeskakovat úvody, shrnutí a upoutávky",
     "t_auto_skip_credits": "Automaticky přeskakovat závěrečné titulky",
-    "t_online_segments": "Hledat přeskočitelné části online (IntroDB)"
+    "t_online_segments": "Hledat přeskočitelné části online (IntroDB)",
+    "t_vod_hide_img": "Skrýt obrázky nezhlédnutých epizod",
+    "tr_code": "Otevřete %1$s a zadejte tento kód",
+    "tr_connect": "Připojit",
+    "tr_note": "Tyto dvě hodnoty získáte vytvořením aplikace na trakt. tv. Teluma pak na váš účet odesílá, co sledujete, co označíte jako zhlédnuté a Můj seznam. Import přenese zpět to, co vaše playlisty obsahují, a nikdy zde nic neodstraní.",
+    "tr_off": "Odpojit",
+    "tr_on": "Připojeno",
+    "t_trailer_app": "Otevírat trailery v",
+    "t_vod_group": "Seskupit verze filmu",
+    "tr_import": "Importovat z Traktu",
+    "tr_importing": "Importuje se…",
+    "tr_imported": "%1$d zhlédnuto, %2$d rozkoukáno, %3$d v Mém seznamu",
+    "tr_daily": "Importovat každý den"
   },
   "settings.about": {
     "t_version": "Verze",
@@ -969,7 +1175,9 @@
     "r_dismiss": "Zamítnout",
     "dont_show_again": "Nezobrazovat znovu",
     "exact_alarms_q": "Aby aplikace fungovala správně, povolte prosím Teluma nastavovat budíky a připomenutí",
-    "overlay_q": "Aby aplikace fungovala správně, povolte prosím Teluma zobrazování přes ostatní aplikace"
+    "overlay_q": "Aby aplikace fungovala správně, povolte prosím Teluma zobrazování přes ostatní aplikace",
+    "fp_img_desc": "Vyberte obrázek, který se zobrazí jako logo kanálu.",
+    "fp_sub_desc": "Vyberte soubor s titulky k tomuto videu."
   },
   "sport": {
     "sport": "Sport",
@@ -1171,7 +1379,11 @@
     "jf_no_library": "Žádná knihovna filmů ani seriálů",
     "jf_phone_quick": "Přihlásit se Rychlým připojením na televizoru",
     "jf_phone_quick_code": "Kód pro rychlé připojení: %1$s. Zadejte jej v Jellyfin (Profil > Rychlé připojení) a dokončete to na televizoru.",
-    "jf_phone_need_server": "Nejprve zadejte adresu serveru"
+    "jf_phone_need_server": "Nejprve zadejte adresu serveru",
+    "jf_sets": "Kolekce jako kategorie",
+    "jf_sets_sub": "navíc ke knihovnám",
+    "jf_live": "Živé vysílání",
+    "jf_live_sub": "kanály a průvodce serveru, pokud je má"
   },
   "phone_setup": {
     "t_counts": "Kanály: %1$d, filmy: %2$d, seriály: %3$d",

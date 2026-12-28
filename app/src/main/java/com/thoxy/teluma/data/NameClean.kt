@@ -19,7 +19,7 @@ object NameClean {
 
     /** quality and format words, compared in upper case */
     private val TAGS = ("FHD UHD HD SD HQ LQ 4K 8K HEVC H265 H.265 H264 H.264 X265 HDR HDR10 HLG 1080P 1080I 720P 576P 2160P 4320P " +
-        "25FPS 50FPS 60FPS ULTRAHD FULLHD FULL-HD ULTRA-HD UHD/4K HD/SD").split(' ').toHashSet()
+        "25FPS 50FPS 60FPS LOW BKP BACKUP FHD+ FHD++ UHD+ ULTRAHD FULLHD FULL-HD ULTRA-HD UHD/4K HD/SD").split(' ').toHashSet()
     /** "Ultra HD", "Full HD" at the end */
     private val TWO_WORDS = Regex("\\s+(?:ultra|full)\\s+hd\\s*$", RegexOption.IGNORE_CASE)
 
@@ -29,6 +29,9 @@ object NameClean {
     private val PREFIX_DASH = Regex("^\\s*([A-Z]{2,4})\\s+[-–—]\\s+")
     // "(FHD)", "[HEVC]", "|FR|", "(FR)", "- 4K", "| HD" at the end
     private val SUFFIX_WRAPPED = Regex("\\s*[$SEP\\[(-]+\\s*([^\\s$SEP\\[\\]()]{1,10})\\s*[$SEP\\])]*\\s*$")
+    /** what a panel says of a stream, not of the channel: "(DOUBLE AUDIO)", "(EXCLUS)", "(Résolution Exclus)", "(50 FPS)", "[Match Time Only]" */
+    internal val NOTES = Regex("\\s*[\\[(][^\\])]{0,80}(?:\\b(?:audio|exclu|exclus|exclusif|exclusive|only|uniquement|fps|backup|geo-?blocked|not 24/7)|r[eé]solution)\\b[^\\])]{0,80}[\\])]", RegexOption.IGNORE_CASE)
+    private val DOLBY = Regex("\\s+dolby\\s+(?:digital|atmos|audio)\\s*$", RegexOption.IGNORE_CASE)
     private val LAST_WORD = Regex("\\s+(\\S+)\\s*$")
     /** superscript and modifier letters ("ᴴᴰ", "ᶠᴴᴰ", "⁴ᴷ", "ᴿᴬᵂ") */
     private val SUPERSCRIPT = Regex("[\\u02B0-\\u02FF\\u1D2C-\\u1D6A\\u1D9B-\\u1DBF\\u2070-\\u209F\\u00B2\\u00B3\\u00B9\\u2122]+\\s*$")
@@ -40,6 +43,21 @@ object NameClean {
 
     /** names cleaned so far: every load of the lists cleans every channel's name again (up to ~15 regex passes each) */
     private val memo = HashMap<String, String>()
+
+    /**
+     * A line that only titles what follows it ("####### SPORT #######", "▀▄ FR ▀▄▀▄ CINEMA ▄▀▄▀"), which panels put
+     * among the channels: decorations at both ends, at least five of them.
+     */
+    fun isTitle(name: String): Boolean {
+        var a = 0; var b = name.length
+        while (a < b && name[a].isWhitespace()) a++
+        while (b > a && name[b - 1].isWhitespace()) b--
+        if (b - a < 6 || !deco(name[a]) || !deco(name[b - 1])) return false
+        var n = 0
+        for (i in a until b) if (deco(name[i])) n++
+        return n >= 5
+    }
+    private fun deco(c: Char) = c in "-_=#*~•·" || c in '\u2010'..'\u2015' || c in '\u2500'..'\u27BF' || c in '\u2B00'..'\u2BFF'
 
     fun clean(name: String): String {
         synchronized(memo) { memo[name]?.let { return it } }
@@ -59,6 +77,8 @@ object NameClean {
             if (!isCode(code) || rest.isBlank()) break
             n = rest.trim()
         }
+        if ('(' in n || '[' in n) NOTES.replace(n, "").trim().let { if (it.any(Char::isLetterOrDigit)) n = it }
+        DOLBY.find(n)?.let { m -> if (m.range.first > 0) n = n.substring(0, m.range.first) }
         for (round in 0 until 4) {
             val before = n
             TWO_WORDS.find(n)?.let { m -> if (m.range.first > 0) n = n.substring(0, m.range.first) }
@@ -76,11 +96,36 @@ object NameClean {
         return n.ifEmpty { name.trim() }
     }
 
+    /** Appearance > Groups > names without prefixes: "FR| SPORT", "[UK] Movies", "|EN| News" -> what follows; never empty. */
+    fun group(name: String): String {
+        var n = name.trim()
+        for (round in 0 until 3) {
+            val m = GROUP_PREFIX.find(n) ?: break
+            val rest = n.substring(m.range.last + 1).trim()
+            // "USA | OTT", "SPAIN | OTT": the country is the name, what follows says nothing
+            if (rest.none { it.isLetterOrDigit() } || rest.uppercase().split(' ', '|', '-').all { it.isEmpty() || it in EMPTY_WORDS || isTag(it) }) break
+            n = rest
+        }
+        return n.ifEmpty { name }
+    }
+    private val EMPTY_WORDS = setOf("OTT", "IPTV", "TV", "VIP", "PREMIUM", "PLUS", "NEW", "BACKUP", "CHANNELS")
+    /** up to five capitals or digits, set apart by a bar, a colon, brackets or a dash with a space after it */
+    private val GROUP_PREFIX = Regex("^(?:[\\[(|┃┆]\\s*[\\p{Lu}\\d]{2,5}\\s*[\\])|┃┆]|[\\p{Lu}\\d]{2,5}\\s*[|┃┆:]|[\\p{Lu}]{2,4}\\s*[-–➾►»]\\s)\\s*")
+
     /**
      * Key to find the same channel under another name: cleaned, accents dropped, lower case, letters and digits only
      * ("FR| TF1 FHD" and "TF1 HD" give "tf1"; "Canal+" gives "canalplus" so that it is not "Canal").
      */
     fun matchKey(name: String): String {
+        synchronized(keys) { keys[name]?.let { return it } }
+        val k = matchKeyNow(name)
+        synchronized(keys) { if (keys.size >= 50_000) keys.clear(); keys[name] = k }
+        return k
+    }
+    /** a channel's other sources are looked for among every channel of every list */
+    private val keys = HashMap<String, String>()
+
+    private fun matchKeyNow(name: String): String {
         val c = Normalizer.normalize(clean(name).replace("+", "plus").replace("&", "and"), Normalizer.Form.NFD)
         val sb = StringBuilder(c.length)
         for (ch in c) if (Character.getType(ch) != Character.NON_SPACING_MARK.toInt() && ch.isLetterOrDigit()) sb.append(ch.lowercaseChar())

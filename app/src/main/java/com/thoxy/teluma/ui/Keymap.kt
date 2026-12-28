@@ -75,6 +75,10 @@ object Keymap {
         HISTORY(R.string.km_a_history), REC(R.string.km_a_rec), MULTIVIEW(R.string.km_a_multiview), PIP(R.string.km_a_pip),
         VIDEO_TRACKS(R.string.km_a_video_tracks), AUDIO_TRACKS(R.string.km_a_audio_tracks), AUDIO_OFFSET(R.string.km_a_audio_offset),
         SUBTITLES(R.string.km_a_subtitles), DISPLAY(R.string.km_a_display), SLEEP(R.string.km_a_sleep),
+        NEXT_GROUP(R.string.km_a_next_group), PREV_GROUP(R.string.km_a_prev_group), NEXT_DAY(R.string.km_a_next_day), PREV_DAY(R.string.km_a_prev_day),
+        SHIFT_BACK(R.string.km_a_shift_back), SHIFT_FWD(R.string.km_a_shift_fwd),
+        // Teluma additions
+        STATS(R.string.p_stats), INCOGNITO(R.string.t_incognito), SOURCES(R.string.p_sources), SCREEN_OFF(R.string.p_screen_off),
     }
 
     class Scope(val id: String, val keys: List<Pair<Key, Act>>, val okActs: List<Act>, val allActs: List<Act>) {
@@ -85,16 +89,31 @@ object Keymap {
         operator fun get(k: Key): Act =
             App.prefs.sv("km_${id}_${k.name}")?.let { n -> Act.entries.firstOrNull { it.name == n } } ?: default(k)
         fun set(k: Key, a: Act) = App.prefs.setSv("km_${id}_${k.name}", if (a == default(k)) null else a.name)
-        fun reset() = keys.forEach { App.prefs.setSv("km_${id}_${it.first.name}", null) }
+        fun reset() { keys.forEach { App.prefs.setSv("km_${id}_${it.first.name}", null) }; App.prefs.setSv("km_${id}_x", null) }
+
+        /** the keys the viewer added by pressing them, digits too: key code to action, in the order they were added */
+        fun added(): Map<Int, Act> = parseAdded(App.prefs.sv("km_${id}_x"))
+        fun add(code: Int, a: Act?) = App.prefs.setSv("km_${id}_x",
+            (added() - code + (if (a == null) emptyMap() else mapOf(code to a))).entries.joinToString(",") { "${it.key}:${it.value.name}" }.ifEmpty { null })
+        /** what an added key does; its keys are looked at before the usual ones */
+        fun extra(code: Int): Act? = App.prefs.sv("km_${id}_x")?.let { parseAdded(it)[code] }
         /** the mapped key for a key code (short press) */
         fun keyOf(code: Int): Key? = Key.entries.firstOrNull { !it.long && code in it.codes && has(it) }
     }
+
+    internal fun parseAdded(s: String?): Map<Int, Act> = s?.split(',').orEmpty().mapNotNull { e ->
+        val a = Act.entries.firstOrNull { it.name == e.substringAfter(':') } ?: return@mapNotNull null
+        e.substringBefore(':').toIntOrNull()?.let { it to a }
+    }.toMap()
+
+    /** "Button 9", "TV input": what Android calls the key */
+    fun keyName(code: Int): String = KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
 
     // Teluma: "Return to current programmes" comes right after the guide's own actions, not at the end of the list
     private val guideBase = listOf(Act.IGNORE, Act.WATCH, Act.WATCH_START, Act.EXTERNAL, Act.MENU, Act.GROUPS, Act.DESC, Act.TO_NOW)
     private val guideTail = listOf(Act.SEARCH, Act.SETTINGS, Act.CH_OPTIONS, Act.GROUP_OPTIONS, Act.MOVIES, Act.SERIES, Act.RECORDINGS,
         Act.CUSTOM_REC, Act.MYLIST, Act.FAV, Act.FAV_MANAGE, Act.LOCK_MANAGE, Act.VIS_MANAGE, Act.REORDER, Act.COPY,
-        Act.TO_PLAYER, Act.BACK, Act.EXIT)
+        Act.NEXT_GROUP, Act.PREV_GROUP, Act.NEXT_DAY, Act.PREV_DAY, Act.HISTORY, Act.INCOGNITO, Act.TO_PLAYER, Act.BACK, Act.EXIT)
 
     val guide = Scope("g", listOf(
         Key.OK to Act.WATCH, Key.LONG_OK to Act.MENU, Key.BACK to Act.BACK, Key.LONG_BACK to Act.TO_PLAYER,
@@ -109,7 +128,8 @@ object Keymap {
         Act.LIST_OV, Act.LIST_GROUPS_OV, Act.LIST_PV, Act.LIST_GROUPS_PV, Act.DESC, Act.INFO_CTRL, Act.INFO, Act.CTRL, Act.MENU)
     private val playerTail = listOf(Act.PLAY_PAUSE, Act.STOP, Act.RESTART, Act.LIVE, Act.SEARCH, Act.HISTORY, Act.MOVIES, Act.SERIES,
         Act.RECORDINGS, Act.MYLIST, Act.REC, Act.MULTIVIEW, Act.PIP, Act.VIDEO_TRACKS, Act.AUDIO_TRACKS, Act.AUDIO_OFFSET,
-        Act.SUBTITLES, Act.DISPLAY, Act.SLEEP, Act.FAV, Act.SETTINGS, Act.BACK, Act.EXIT)
+        Act.SUBTITLES, Act.DISPLAY, Act.SLEEP, Act.FAV, Act.CH_OPTIONS, Act.SOURCES, Act.NEXT_GROUP, Act.PREV_GROUP, Act.SHIFT_BACK, Act.SHIFT_FWD,
+        Act.STATS, Act.SCREEN_OFF, Act.INCOGNITO, Act.SETTINGS, Act.BACK, Act.EXIT)
 
     val player = Scope("p", listOf(
         Key.OK to Act.INFO_CTRL, Key.LONG_OK to Act.MENU, Key.BACK to Act.BACK, Key.LONG_BACK to Act.STOP,

@@ -25,6 +25,9 @@ fun MainActivity.toggleMyList(e: Db.ListEntry, done: (() -> Unit)? = null) =
 /** [admitted]: the PIN of a locked channel was asked for already */
 fun MainActivity.recordNow(c: Channel, p: Program?, admitted: Boolean = false): Unit = if (!admitted) watchGate(c) { recordNow(c, p, true) } else recordWarning { Recorder.recordNow(this, c, p) { Haptics.done(window.decorView); toast(getString(if (p != null) R.string.rec_until_end else R.string.rec_one_hour)) } }
 
+/** A programme already broadcast, taken from the channel's archive. */
+fun MainActivity.recordPast(c: Channel, p: Program) = watchGate(c) { recordWarning { Recorder.recordPast(this, c, p) { Haptics.done(window.decorView); toast(getString(R.string.rec_archive_started)) } } }
+
 fun MainActivity.scheduleRecording(c: Channel, p: Program) = watchGate(c) { recordWarning { Recorder.schedule(this, c, p) { Haptics.done(window.decorView); toast(getString(R.string.recording_scheduled)); askExactAlarms() } } }
 
 /** Records every coming airing of [p]'s title on [c], or forgets the series (asked first: its planned recordings go too). */
@@ -187,6 +190,9 @@ object Picked {
     const val BACKUP = "backup"
     const val LOGOS = "logos"
     const val RECORDINGS = "recordings"
+    /** (given up when the app was closed under the picker: the film is gone) */
+    const val SUBTITLE = "subtitle"
+    const val IMAGE = "image"
 }
 
 /** The choice [uri] of a picker opened for [what] ([Picked]) by an app killed since: the step it belongs to opens again with it. */
@@ -202,8 +208,10 @@ fun MainActivity.takePicked(what: String, uri: String) {
 private fun MainActivity.saveBackup(open: () -> java.io.OutputStream?) {
     val wait = progress(getString(R.string.bk_creating))
     App.io.execute {
-        val ok = try { open()?.use { it.write(Backup.write(this).toByteArray()) } != null } catch (_: Throwable) { false }
-        App.main.post { wait.dismiss(); toast(getString(if (ok) R.string.bk_created else R.string.bk_failed)) }
+        var full: String? = null
+        // (what is to be written first: a file is opened only for it)
+        val ok = try { Backup.write(this).toByteArray().let { b -> open()?.use { it.write(b) } != null } } catch (e: Throwable) { if (e is com.thoxy.teluma.util.drive.DriveFull) full = e.message; false }
+        App.main.post { wait.dismiss(); toast(full ?: getString(if (ok) R.string.bk_created else R.string.bk_failed)) }
     }
 }
 

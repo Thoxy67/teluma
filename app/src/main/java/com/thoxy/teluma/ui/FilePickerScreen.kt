@@ -54,6 +54,10 @@ class FilePickerScreen(
         const val RECORDINGS = 0
         const val BACKUP = 1
         const val RESTORE = 2
+        const val SUBTITLE = 3
+        /** a channel's logo */
+        const val IMAGE = 4
+        private val IMAGES = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp")
         private const val UP = 0; private const val DIR = 1; private const val FILE = 2; private const val EMPTY = 3
         private const val PILL = 0xFFDEE0E2.toInt()
         private const val DIM = 0xFF4D5052.toInt()
@@ -119,7 +123,7 @@ class FilePickerScreen(
             maxLines = 4; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, dp(4))
         }
         subtitle.style(14f, 0xFF919394.toInt()); subtitle.setLineSpacing(dpf(3f), 1f)
-        subtitle.text = act.getString(when (mode) { RECORDINGS -> R.string.fp_rec_desc; BACKUP -> R.string.fp_backup_desc; else -> R.string.fp_restore_desc }) +
+        subtitle.text = act.getString(when (mode) { RECORDINGS -> R.string.fp_rec_desc; BACKUP -> R.string.fp_backup_desc; SUBTITLE -> R.string.fp_sub_desc; IMAGE -> R.string.fp_img_desc; else -> R.string.fp_restore_desc }) +
             "\n\n" + act.getString(if (mode == RESTORE) R.string.fp_restricted_backup else R.string.fp_restricted)
         texts.addView(title, LinearLayout.LayoutParams(-1, -2)); texts.addView(subtitle, LinearLayout.LayoutParams(-1, -2))
         root.addView(texts, FrameLayout.LayoutParams(dp(198), -2).apply { marginStart = dp(208) })
@@ -164,7 +168,7 @@ class FilePickerScreen(
             RECORDINGS -> listOf(act.getString(R.string.fp_select) to { dir?.let { onPick(it) }; Unit })
             BACKUP -> listOf(act.getString(R.string.fp_save) to { dir?.let { onPick(it) }; Unit })
             else -> emptyList()
-        } + listOf(act.getString(R.string.fp_setup_smb) to { setup(NetStorage.SMB) }, act.getString(R.string.fp_setup_sftp) to { setup(NetStorage.SFTP) },
+        } + listOf(act.getString(R.string.fp_setup_smb) to { setup(NetStorage.SMB) }, act.getString(R.string.fp_setup_sftp) to { setup(NetStorage.SFTP) }, "Google Drive" to { drive() },
             act.getString(R.string.fp_system) to { onSystem() }, back to { act.pop() })
         actions.count = acts.size
         show(volumes.firstOrNull()?.first)
@@ -220,9 +224,17 @@ class FilePickerScreen(
         act.push(NetSetupScreen(act, kind) { s -> act.pop(); show(null, NetStorage.place(s, "")) })
     }
 
+    /** the page of the account, or its storage once it is connected */
+    private fun drive() {
+        val g = com.thoxy.teluma.feature.GoogleDrive
+        if (g.connected) { NetStorage.save(g.server); show(null, NetStorage.place(g.server, "")) }
+        else SettingsMenu(act).googleDrive { show(null, NetStorage.place(g.server, "")) }
+    }
+
     private fun askDelete(s: NetStorage.Server) {
         act.confirm2(act.getString(R.string.fp_delete_storage_q), s.label, act.getString(R.string.v_delete), act.getString(R.string.v_cancel)) {
-            NetStorage.remove(s.id); show(null)
+            if (s.kind == NetStorage.DRIVE) com.thoxy.teluma.feature.GoogleDrive.disconnect() else NetStorage.remove(s.id)
+            show(null)
         }
     }
 
@@ -267,10 +279,11 @@ class FilePickerScreen(
         val out = ArrayList<Entry>()
         out += Entry("..", null, UP)
         val dirs = all.filter { it.second }.sortedBy { it.first.lowercase() }
-        val files = if (mode == RESTORE) all.filter { it.third && it.first.endsWith(com.thoxy.teluma.feature.Backup.EXT, true) }.sortedBy { it.first.lowercase() } else emptyList()
+        val types = when (mode) { RESTORE -> setOf(com.thoxy.teluma.feature.Backup.EXT.removePrefix(".")); SUBTITLE -> SUB_TYPES; IMAGE -> IMAGES; else -> emptySet() }
+        val files = if (types.isEmpty()) emptyList() else all.filter { it.third && it.first.substringAfterLast('.', "").lowercase() in types }.sortedBy { it.first.lowercase() }
         dirs.forEach { out += Entry(it.first, NetStorage.join(d, it.first), DIR) }
         files.forEach { out += Entry(it.first, NetStorage.join(d, it.first), FILE) }
-        if (dirs.isEmpty() && files.isEmpty()) out += Entry(act.getString(if (mode == RESTORE) R.string.fp_no_files else R.string.f_no_folders), null, EMPTY)
+        if (dirs.isEmpty() && files.isEmpty()) out += Entry(act.getString(if (types.isNotEmpty()) R.string.fp_no_files else R.string.f_no_folders), null, EMPTY)
         return out
     }
 

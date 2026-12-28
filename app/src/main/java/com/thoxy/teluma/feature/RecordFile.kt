@@ -1,5 +1,6 @@
 package com.thoxy.teluma.feature
 
+import com.thoxy.teluma.util.remote.NoAppend
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.io.OutputStream
@@ -10,7 +11,7 @@ class WriteFailed(message: String, val full: Boolean = false, cause: Throwable? 
 /**
  * What a recording writes to: one file, or several that follow each other byte for byte ("parts": together they are
  * the recording, [RecordingProvider] reads them as one). A new part starts when the file reached what its file
- * system can hold (4 GB on a FAT32 stick) and when the network storage no longer answers (the recording goes on on the
+ * system can hold (4 GB on a FAT32 stick), or what its storage wants at most ([Store.limit]), and when the network storage no longer answers (the recording goes on on the
  * device). Files are only made with the first byte. Every failure left is a [WriteFailed].
  */
 class RecordFile(parts: List<String>, private val store: Store) : OutputStream() {
@@ -28,6 +29,9 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
         fun lost(place: String) {}
         /** a part was added */
         fun changed(places: List<String>) {}
+        fun delete(place: String) {}
+        /** the largest part to write at [place], when its storage wants smaller ones than it could hold */
+        fun limit(place: String): Long = Long.MAX_VALUE
     }
 
     private val list = ArrayList(parts)
@@ -45,6 +49,7 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
     private var out: OutputStream? = null
     /** bytes of the part being written */
     private var part = 0L
+    private var limit = Long.MAX_VALUE
     private var sinceCheck = 0L
     private var device = false
     /** a recording started again goes on in its last file */
@@ -58,6 +63,7 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
         while (left > 0) {
             val s = out ?: next()
             if (sinceCheck >= CHECK_EVERY) { sinceCheck = 0; room(places.last()) }
+            if (part >= limit) { drop(); continue }
             val at = part
             try {
                 s.write(b, o, left)
@@ -91,14 +97,16 @@ class RecordFile(parts: List<String>, private val store: Store) : OutputStream()
             resume = false
             val p = places.last()
             room(p)
-            try { return store.open(p, append = true).also { out = it; part = store.size(p).coerceAtLeast(0) } } catch (_: IOException) { if (store.isNet(p)) { device = true; store.lost(p) } }
+            try { return store.open(p, append = true).also { out = it; part = store.size(p).coerceAtLeast(0); limit = store.limit(p) } }
+            // (sent already: the next part goes to the same storage)
+            catch (_: NoAppend) {} catch (_: IOException) { if (store.isNet(p)) { device = true; store.lost(p) } }
         }
         while (true) {
             val p = store.place(places.size, ext, device)
             room(p)
             try {
                 val s = store.open(p, append = false)
-                out = s; part = 0
+                out = s; part = 0; limit = store.limit(p)
                 synchronized(list) { list += p }
                 tail.part(p, size)
                 store.changed(places)

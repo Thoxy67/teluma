@@ -25,8 +25,14 @@ class SyncJob : JobService() {
         waiting = this to params
         left = 1
         App.io.execute {
+            AutoBackup.runIfDue(applicationContext)
+            // on a thread of its own: a panel that is slow to answer does not hold the updates back
+            if (EpisodeCheck.tell && !shown) App.net.execute { runCatching { EpisodeCheck.run() } }
+            // a recording whose sending was cut
+            GoogleDrive.resume()
+            TraktImport.runDaily()
             // every playlist that is on (not only the one on screen), each as it is due
-            val todo = Repo.activePlaylists().filter { !it.isJellyfin }.mapNotNull { pl -> due(pl, System.currentTimeMillis()).takeIf { it != NONE }?.let { pl to it } }
+            val todo = Repo.activePlaylists().filter { it.hasTv }.mapNotNull { pl -> due(pl, System.currentTimeMillis()).takeIf { it != NONE }?.let { pl to it } }
             App.main.post {
                 // stopped already: the next run does it
                 if (waiting != null) {
@@ -66,7 +72,7 @@ class SyncJob : JobService() {
         const val NONE = 0; const val PLAYLIST = 1; const val GUIDE = 2
 
         private fun plan(pl: Playlist, now: Long) = com.thoxy.teluma.data.SyncGuard.plan(now, pl.updated, pl.epgUpdated, App.prefs.plHours(pl.id), App.prefs.epgHours,
-            false, false, false, pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER)
+            false, false, false, pl.epgSources().isNotEmpty() || pl.type == Playlist.TYPE_STALKER || pl.isJellyfin)
 
         /** What is out of date for [pl] at [now], by the playlist and guide update intervals ([PLAYLIST]: the list, and its guide if due). */
         fun due(pl: Playlist, now: Long): Int = plan(pl, now).let { (list, guide) -> if (list) PLAYLIST else if (guide) GUIDE else NONE }

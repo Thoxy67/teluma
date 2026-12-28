@@ -120,7 +120,8 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
     /** 30 minutes = 160 dp, or [spanMinutes] across the width */
     private var msPerPx = 1_800_000f / dpf(160f)
     private fun rescale() {
-        val m = spanMinutes
+        // Appearance > TV guide > visible time (TV)
+        val m = if (spanMinutes > 0) spanMinutes else com.thoxy.teluma.App.prefs.i("guide_span", 0) * 60
         msPerPx = if (m > 0 && width > 0) m * 60_000f / gridW else 1_800_000f / dpf(160f)
     }
     private val span get() = (gridW * msPerPx).toLong()
@@ -408,7 +409,7 @@ class EpgGrid(ctx: Context) : DrawnView(ctx) {
     }
 
     /** Fast-forward / Rewind: a day on or back, no further than the guide goes; the focus moves by as much as the grid. */
-    private fun moveDay(dir: Int) {
+    internal fun moveDay(dir: Int) {
         val from = viewStart
         viewStart += dir * 86_400_000L; clampTime(); viewStart = floor30(viewStart)
         focusTime += viewStart - from

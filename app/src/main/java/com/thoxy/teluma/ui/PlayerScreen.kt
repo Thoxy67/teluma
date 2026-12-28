@@ -130,6 +130,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
     private val menu = MenuBar(act)
     private val popup = PlayerPopup(act)
     private val desc = GuideDescCard(act).apply { overVideo = true }
+    private val stats = StatsView(act)
 
     private var mode = NONE
     /** info panel of another channel (CH+ / CH-): OK switches to it */
@@ -166,6 +167,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             touch.update()
             updateClock()
             updateSkip()
+            stats.update()
+            nextProgramme()
             val p = playing
             if (act.engine?.isPlaying == true && p?.channel != null && p.kind != Playing.VOD) History.tick(p.channel, if (p.kind == Playing.CATCHUP) p.program else if (p.kind == Playing.LIVE) Epg.now(p.channel) else null)
             applyChannelSettings()
@@ -175,6 +178,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
 
     init {
         root.addView(subs, FrameLayout.LayoutParams(-1, -1))
+        root.addView(stats, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { margins(dp(24), dp(24), 0, 0) })
         root.addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         root.addView(errorFinal, FrameLayout.LayoutParams(-1, -1))
         root.addView(errorText, FrameLayout.LayoutParams(-2, dp(44), Gravity.BOTTOM or Gravity.END).apply { margins(dp(40), 0, dp(24), dp(24)) })
@@ -196,7 +200,8 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         // the corner chosen by its name, left or right, in every language
         val pos = App.prefs.i("clock_pos", 0)
         //noinspection RtlHardcoded
-        root.addView(clock, FrameLayout.LayoutParams(-2, -2, (if (pos >= 2) Gravity.BOTTOM else Gravity.TOP) or (if (pos % 2 == 0) Gravity.RIGHT else Gravity.LEFT)).apply { setMargins(dp(40), dp(28), dp(40), dp(28)) })
+        root.addView(clock, FrameLayout.LayoutParams(-2, -2, if (pos >= 4) Gravity.CENTER_HORIZONTAL or (if (pos == 4) Gravity.TOP else Gravity.BOTTOM)
+            else (if (pos >= 2) Gravity.BOTTOM else Gravity.TOP) or (if (pos % 2 == 0) Gravity.RIGHT else Gravity.LEFT)).apply { setMargins(dp(40), dp(28), dp(40), dp(28)) })
         clock.style(floatArrayOf(16f, 20f, 26f)[App.prefs.i("clock_size", 1).coerceIn(0, 2)], T.TEXT)
         clock.alpha = floatArrayOf(0.5f, 0.75f, 1f)[App.prefs.i("clock_alpha", 1).coerceIn(0, 2)]
         touch.root.visible(false)
@@ -668,7 +673,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 "subs" -> b += MenuBar.Btn(R.drawable.ic_cc, text.withIndex().firstOrNull { it.value.selected }?.let { trackLabel(Engine.TRACK_TEXT, it.value, it.index) } ?: off, name(k)) { trackMenu(Engine.TRACK_TEXT) }
                 "aspect" -> b += MenuBar.Btn(R.drawable.ic_aspect, act.resources.getStringArray(R.array.display_modes)[DISPLAY_CODES.indexOf(act.displayMode()).coerceAtLeast(0)], name(k)) { displayMenu() }
                 // the stopwatch is crossed out while the timer is off
-                "sleep" -> b += MenuBar.Btn(if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer, sleepLabel(), name(k)) { sleepMenu() }
+                "sleep" -> b += MenuBar.Btn(if (SleepTimer.on) R.drawable.ic_timer else R.drawable.ic_timer_off, SleepTimer.label(act), name(k)) { sleepMenu() }
                 "fav" -> if (ch != null) b += MenuBar.Btn(if (ch.fav) R.drawable.ic_star else R.drawable.ic_star_border, s(if (ch.fav) R.string.g_fav_remove else R.string.g_fav_add)) { perform(Keymap.Act.FAV); val f = menu.focus; buildMenu(); menu.focus = f }
                 "ch_opts" -> if (ch != null) b += MenuBar.Btn(R.drawable.ic_ch_options, s(R.string.g_ch_options)) { hidePanel(); (act.rootScreen as? GuideScreen)?.channelOptions(ch) }
                 "settings" -> b += MenuBar.Btn(R.drawable.ic_settings, s(R.string.settings)) { hidePanel(); SettingsMenu(act).open() }
@@ -690,8 +695,12 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         // this app's own: a film or a replay faster or slower, the channel's other sources, the sound alone
         if (speedable(p)) b += MenuBar.Btn(R.drawable.ic_speed, act.speedLabel(com.thoxy.teluma.player.Playback.speed), s(R.string.m_speed)) { speedMenu() }
         if (p.kind == Playing.LIVE && ch != null) b += MenuBar.Btn(R.drawable.ic_live, s(R.string.p_sources)) { hidePanel(); act.sourcesPanel() }
+        if (ch?.hasCatchup == true) b += MenuBar.Btn(R.drawable.ic_history, s(R.string.gb_title)) { hidePanel(); act.goBackPanel(ch, p.group) }
         b += MenuBar.Btn(R.drawable.ic_hide, s(R.string.p_screen_off)) { hidePanel(); act.dark.start() }
+        b += MenuBar.Btn(R.drawable.ic_info, s(if (StatsView.on) R.string.on else R.string.off), s(R.string.p_stats)) { hidePanel(); perform(Keymap.Act.STATS) }
+        b += MenuBar.Btn(R.drawable.ic_hide, act.incognitoLabel(), s(R.string.t_incognito)) { hidePanel(); act.incognitoPanel() }
         // an episode: where its series' intro is (Teluma addition, for Skip intro)
+        if (film && act.chapters.isNotEmpty() && e?.canSeek == true) b += MenuBar.Btn(R.drawable.ic_view_list, act.chapterNow.let { if (it >= 0) act.chapterLabel(it) else "—" }, s(R.string.p_chapters)) { chapterMenu() }
         if (film && p.vod?.series != null) b += MenuBar.Btn(R.drawable.ic_next, s(R.string.p_intro)) { introMenu() }
         b += MenuBar.Btn(R.drawable.ic_reload, s(R.string.reload)) { act.playing?.let { pl ->
             val cu = pl.program; val cc = pl.channel
@@ -734,10 +743,21 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 rows += PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.boostLabel(fx.boost) },
                     step = { d -> fx.boost = steps[(steps.indexOf(fx.boost).coerceAtLeast(0) + d).coerceIn(0, steps.size - 1)]; act.refreshRates() })
                 if (act.nightModeHere) rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_snd_night), on = { fx.nightMode }) { fx.nightMode = !fx.nightMode; act.refreshRates() }
+                playing?.takeIf { it.channel != null }?.let { p ->
+                    rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_vol_channel))
+                    rows += PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.offsetLabel(com.thoxy.teluma.player.Playback.volumeOffset(p)) }, step = { d -> act.stepVolumeOffset(d) })
+                }
             }
             if (type == Engine.TRACK_TEXT) {
                 rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_cc_note))
                 rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_cc_all), on = { App.prefs.b("cc_all", false) }) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
+                rows += PlayerPopup.Row(PlayerPopup.SWITCH, s(R.string.p_cc_no_sdh), on = { com.thoxy.teluma.player.SdhFilter.on }) { com.thoxy.teluma.player.SdhFilter.on = !com.thoxy.teluma.player.SdhFilter.on; act.refreshRates() }
+                playing?.let { p ->
+                    rows += PlayerPopup.Row(PlayerPopup.NOTE, s(R.string.p_sub_delay))
+                    rows += PlayerPopup.Row(PlayerPopup.STEPPER, h = 48, value = { act.getString(R.string.ms, com.thoxy.teluma.player.Playback.subtitleDelay(p)) }, step = { d -> act.stepSubtitleDelay(d) })
+                    if (act.canSyncSubs) rows += PlayerPopup.Row(PlayerPopup.TEXT, act.syncLabel) { popup.close(); act.syncSubs() }
+                    if (p.kind == Playing.VOD) rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_sub_file)) { popup.close(); act.pickSubtitleFile() }
+                }
                 rows += PlayerPopup.Row(PlayerPopup.TEXT, s(R.string.p_cc_system)) {
                     try { act.startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS)) } catch (_: Throwable) { act.toast(s(R.string.p_cc_system_fail)) }
                 }
@@ -755,6 +775,13 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         popup.close()
         act.searchSubtitles(ref) { hits ->
             openPopup(s(R.string.p_subs_online)) { hits.map { h -> PlayerPopup.Row(PlayerPopup.TEXT, subtitleLabel(h)) { popup.close(); act.loadSubtitle(h) } } }
+        }
+    }
+
+    private fun chapterMenu() {
+        openPopup(s(R.string.p_chapters)) {
+            val now = act.chapterNow
+            act.chapters.mapIndexed { i, c -> PlayerPopup.Row(PlayerPopup.RADIO, Time.clock(c.atMs) + "   " + act.chapterLabel(i), checked = i == now) { popup.close(); act.engine?.seekTo(c.atMs) } }
         }
     }
 
@@ -814,22 +841,29 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         }
     }
 
-    private fun sleepLabel(): String = sleepAt.let { if (it == 0L) s(R.string.off) else act.getString(R.string.p_sleep_left, Time.minutes(it - Time.now())) }
-
     private fun sleepMenu() {
         openPopup(s(R.string.km_a_sleep)) {
-            listOf(0, 15, 30, 45, 60, 90, 120, 180, 240).map { m ->
-                PlayerPopup.Row(PlayerPopup.RADIO, if (m == 0) s(R.string.off) else act.getString(R.string.minutes, m), checked = m == (if (sleepAt == 0L) 0 else sleepMin)) {
-                    App.main.removeCallbacks(sleepRun)
-                    sleepMin = m
-                    sleepAt = if (m == 0) 0 else Time.now() + m * 60_000L
-                    if (m > 0) App.main.postDelayed(sleepRun, m * 60_000L)
+            SleepTimer.choices(act).map { (label, now, pick) ->
+                PlayerPopup.Row(PlayerPopup.RADIO, label, checked = now) {
+                    pick()
                     // a choice closes the card and says so, as the reference does
                     popup.close()
-                    act.toast(s(if (m == 0) R.string.p_sleep_off else R.string.p_sleep_on))
+                    act.toast(s(if (SleepTimer.on) R.string.p_sleep_on else R.string.p_sleep_off))
                 }
             }
         }
+    }
+
+    /** the programme the info panel was shown for by itself, by its channel */
+    private var programmeSeen: Pair<String, Long>? = null
+    /** Appearance > Player > Info panel > when a new programme starts: the panel comes up for the next one on the channel. */
+    private fun nextProgramme() {
+        if (!App.prefs.b("ip_new_prog", false)) return
+        val ch = playing?.channel?.takeIf { isLive && lateAt == 0L } ?: run { programmeSeen = null; return }
+        val now = Epg.now(ch)?.start ?: return
+        val was = programmeSeen
+        programmeSeen = ch.key to now
+        if (was != null && was.first == ch.key && now > was.second && mode == NONE && !list.isOpen && !popup.isOpen && !desc.isOpen) showBar()
     }
 
     // ---- overlays: channel list, TV guide, description
@@ -1191,6 +1225,14 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         }
         if (list.isOpen) return list.key(e)
         if (mode == NONE && skipIntro.isShown && okKey(k)) { if (e.repeatCount == 0) skipSegment(); keys.cancel(); return true }
+        // the keys added by hand, then the ones of some remotes that have one meaning only
+        if (mode != DIGITS) (Keymap.player.extra(k) ?: when (k) {
+            KeyEvent.KEYCODE_CAPTIONS -> Keymap.Act.SUBTITLES
+            KeyEvent.KEYCODE_LAST_CHANNEL -> Keymap.Act.RECENT_CH
+            KeyEvent.KEYCODE_BOOKMARK -> Keymap.Act.FAV
+            KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> Keymap.Act.AUDIO_TRACKS
+            else -> null
+        })?.let { a -> if (e.repeatCount == 0) { if (mode != NONE) hidePanel(); keys.cancel(); perform(a) }; return true }
         val digitKey = k in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9
         if (mode == DIGITS) {
             if (digitKey) { if (e.repeatCount == 0) digit(k - KeyEvent.KEYCODE_0); return true }
@@ -1371,6 +1413,15 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             Keymap.Act.AUDIO_OFFSET -> delayMenu()
             Keymap.Act.DISPLAY -> displayMenu()
             Keymap.Act.SLEEP -> sleepMenu()
+            Keymap.Act.STATS -> { StatsView.on = !StatsView.on; stats.update() }
+            Keymap.Act.INCOGNITO -> act.incognitoPanel()
+            Keymap.Act.SOURCES -> if (isLive && ch != null) act.sourcesPanel()
+            Keymap.Act.SCREEN_OFF -> act.dark.start()
+            Keymap.Act.NEXT_GROUP -> zapGroup(1)
+            Keymap.Act.PREV_GROUP -> zapGroup(-1)
+            Keymap.Act.SHIFT_BACK -> shiftBy(-SHIFT_STEP_MS)
+            Keymap.Act.SHIFT_FWD -> shiftBy(SHIFT_STEP_MS)
+            Keymap.Act.CH_OPTIONS -> ch?.let { (act.rootScreen as? GuideScreen)?.channelOptions(it) }
             Keymap.Act.FAV -> ch?.let { Repo.toggleFav(it); act.toast(act.getString(if (it.fav) R.string.g_fav_added else R.string.g_fav_removed)) }
             Keymap.Act.SETTINGS -> SettingsMenu(act).open()
             Keymap.Act.BACK -> act.goBack()
@@ -1384,6 +1435,28 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         val c = rec.firstOrNull { it.key != playing?.channel?.key } ?: return
         act.playChannel(c, playing?.group?.takeIf { g -> g.channels.any { it.key == c.key } } ?: Repo.groups.firstOrNull { it.special == Group.ALL })
         showBar()
+    }
+
+    /** The first channel of the next or previous group that has any (the groups as the lists show them). */
+    private fun zapGroup(dir: Int) {
+        if (!isLive) { showBar(); return }
+        val all = Repo.shownGroups().filter { !it.isHeader && it.channels.isNotEmpty() }
+        if (all.size < 2) return
+        val i = all.indexOfFirst { it.key == playing?.group?.key && it.pl == playing?.group?.pl }
+        val g = all[Math.floorMod((if (i < 0) 0 else i) + dir, all.size)]
+        act.playChannel(g.channels.first(), g); showBar()
+        act.toast(Repo.groupLabel(g))
+    }
+
+    /** Live TV kept on disk, or a film: [ms] back or forward. */
+    private fun shiftBy(ms: Long) {
+        val e = act.engine ?: return
+        if (isLive) {
+            if (act.shiftOldest == 0L) { showBar(); return }
+            val at = (act.shiftWall.takeIf { it > 0 } ?: Time.now()) + ms
+            act.shiftTo(maxOf(at, act.shiftOldest)); showBar()
+        } else if (isFilm) { e.seekTo((e.position + ms).coerceAtLeast(0)); showBar() }
+        else playing?.let { p -> val c = p.channel; val prog = p.program; if (c != null && prog != null) { act.playCatchup(c, prog, p.group, (p.base + e.position + ms).coerceAtLeast(0)); showBar() } }
     }
 
     private fun volume(dir: Int) {
@@ -1664,6 +1737,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
             c.round(pad, y - th, w - pad, y + th, th, filmBg)
             c.upright(0f, w) {
                 c.round(pad, y - th, pad + (w - pad * 2) * f, y + th, th, barFg)
+                chapterMarks(dur).let { m -> for (at in m) { val x = pad + (w - pad * 2) * at; c.drawRect(x - dpf(1f), y - th - dpf(1.5f), x + dpf(1f), y + th + dpf(1.5f), if (at <= f) markPast else mark) } }
                 if (seekFocus) c.drawCircle(pad + (w - pad * 2) * f, y, dpf(8f), knob)
             }
             if (seekFocus && dur > 0) bubble(c, pad + (w - pad * 2) * f, y, Time.clock(pos))
@@ -1685,6 +1759,17 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
                 c.restoreToCount(save)
             }
         }
+        /** the chapters on the bar, worked out once for a film */
+        private var marksOf: List<com.thoxy.teluma.player.Chapter> = emptyList()
+        private var marksDur = 0L
+        private var marks = FloatArray(0)
+        private fun chapterMarks(dur: Long): FloatArray {
+            val l = act.chapters
+            if (l !== marksOf || dur != marksDur) { marksOf = l; marksDur = dur; marks = com.thoxy.teluma.player.Chapters.marks(l, dur) }
+            return marks
+        }
+        private val mark = fill(0xFFFFFFFF.toInt())
+        private val markPast = fill(0xCC000000.toInt())
         private val pictureClip = android.graphics.Path()
         private val pictureBox = RectF()
         private val pictureEdge = fill(0xE6FFFFFF.toInt())
@@ -1782,6 +1867,11 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         /** The badges: quality (a movie: its resolution, as the reference shows it), frame rate, sound. */
         private fun badgeList(): List<String> {
             if (!App.prefs.b("ip_media", true)) return emptyList()
+            val rate = if (App.prefs.b("ip_bitrate", false)) act.engine?.bitsPerSecond?.takeIf { it > 0 }?.let { "%.1f Mbps".format(it / 1e6) } else null
+            return formatBadges() + listOfNotNull(rate)
+        }
+
+        private fun formatBadges(): List<String> {
             return act.engine?.badges().orEmpty().let { l ->
                 val v = act.video
                 when {
@@ -1916,9 +2006,7 @@ class PlayerScreen(act: MainActivity, fromPreview: Boolean = false) : Screen(act
         private const val SEEK = 1
         /** display modes in the order of the reference list (Normal, Full, Zoom, Zoom - 2.35:1, Reduced, 4:3, 16:9, 2.35:1) as VideoFrame modes */
         val DISPLAY_CODES = intArrayOf(0, 2, 1, 5, 6, 4, 3, 7)
-        private var sleepAt = 0L
-        private var sleepMin = 0
-        // no reference to a screen here: the timer outlives the player screen that set it
-        private val sleepRun = Runnable { sleepAt = 0; MainActivity.current?.let { it.stopPlayback(); it.finish() } }
+        /** a press of the timeshift actions */
+        private const val SHIFT_STEP_MS = 30_000L
     }
 }

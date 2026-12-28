@@ -121,6 +121,20 @@
     <string name="f_rec_failed">Nem sikerült módosítani a felvételek mappáját</string>
     <string name="t_logos_folder_desc">Adja meg a logókat tartalmazó mappa elérési útját, vagy válassza ki azt</string>
     <string name="conn_limit">Elérte a kapcsolatok korlátját (a fiók maximuma: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
+    <string name="t_auto">Automatikus</string>
+    <string name="t_never">Soha</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d óra</item>
+        <item quantity="other">%1$d óra</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d csatorna</item>
+        <item quantity="other">%1$d csatorna</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Név</string>
     <string name="g_search">Keresés</string>
@@ -225,6 +239,12 @@
     <string name="g_on">Bekapcsolva</string>
     <string name="g_apply">Alkalmaz</string>
     <string name="g_prog_desc">Program leírása</string>
+    <string name="g_add_multiview">Hozzáadás a többszörös nézethez</string>
+    <string name="g_ch_logo">Csatorna logója</string>
+    <string name="g_logo_auto">A beállítások szerint</string>
+    <string name="g_logo_bad">Ez a fájl nem megjeleníthető kép</string>
+    <string name="g_logo_file">Képfájl</string>
+    <string name="g_logo_url">Webcím</string>
     <!-- player -->
     <string name="mpv_failed">Az mpv nem indult el: %1$s</string>
     <string name="ctl_pause">Szüneteltetés</string>
@@ -331,6 +351,26 @@
     <string name="p_intro_share_failed">A jelölés nem osztható meg: %1$s</string>
     <string name="p_bg_audio">Csak hang / háttér</string>
     <string name="p_bg_channel">Lejátszás</string>
+    <string name="idle_sub">Régóta nem nyomott meg egyetlen gombot sem. A lejátszás %1$d másodperc múlva leáll.</string>
+    <string name="mv_corner">Teljes képernyő, a többi a sarokban</string>
+    <string name="mv_last">Legutóbbi képernyők</string>
+    <string name="mv_sound_follow">A hang követi a kijelölést</string>
+    <string name="mv_sound_keep">A hang maradjon ezen a képernyőn</string>
+    <string name="p_cc_no_sdh">Hangleírások elrejtése a feliratokban</string>
+    <string name="p_stats">Statisztika</string>
+    <string name="p_sub_delay">Felirat késleltetése</string>
+    <string name="p_sub_file">Feliratfájl megnyitása</string>
+    <string name="p_vol_channel">A csatorna hangereje</string>
+    <string name="sl_at_end">A végén</string>
+    <string name="sl_when_over">Az aktuális műsor vagy videó végén</string>
+    <string name="p_err_certificate">a szerver tanúsítványa elutasítva (lásd: Beállítások &gt; Lejátszó, vagy az eszköz dátuma)</string>
+    <string name="p_chapters">Fejezetek</string>
+    <string name="p_chapter_n">%d. fejezet</string>
+    <string name="p_sub_sync">Igazítás a hanghoz</string>
+    <string name="p_sub_sync_stop">Igazítás leállítása (%d mp meghallgatva)</string>
+    <string name="p_sub_sync_start">A film figyelése: hagyja játszani egy–három percig olyan résznél, ahol beszélnek</string>
+    <string name="p_sub_sync_done">A felirat a hanghoz igazítva: %s</string>
+    <string name="p_sub_sync_unsure">Az eredmény nem elég biztos: a felirat változatlan maradt. Próbálja meg egy több párbeszédet tartalmazó résznél, vagy a film ezen változatához készült fájllal</string>
     <!-- vod -->
     <string name="all">Összes</string>
     <string name="cast">Szereposztás: %1$s</string>
@@ -377,6 +417,25 @@
     <string name="v_next_up">Következő</string>
     <string name="v_recently_added">Nemrég hozzáadva</string>
     <string name="v_similar">Hasonló címek</string>
+    <string name="v_before_seen">Megjelölés megnézettként eddig</string>
+    <string name="v_series_seen">Sorozat megjelölése megnézettként</string>
+    <string name="v_series_unseen">Sorozat megjelölése nem megnézettként</string>
+    <string name="v_shuffle">Véletlenszerű lejátszás</string>
+    <string name="v_sort_added">Legutóbb hozzáadott</string>
+    <string name="v_trailer_word">előzetes</string>
+    <string name="v_filter">Szűrés</string>
+    <string name="v_filter_genre">Műfaj</string>
+    <string name="v_filter_year">Év</string>
+    <string name="v_filter_rating">Minősítés</string>
+    <string name="v_filter_before">%s előtt</string>
+    <string name="v_filter_clear">Szűrők törlése</string>
+    <string name="v_filter_none">Ezekhez a címekhez nincs megadva műfaj, év vagy minősítés</string>
+    <string name="v_filter_empty">Egyetlen cím sem felel meg a szűrőnek: %s</string>
+    <string name="v_versions">Változatok</string>
+    <string name="v_version_is">Változat: %s</string>
+    <string name="v_version_plain">Normál</string>
+    <string name="v_cast">Szereplők</string>
+    <string name="v_person_none">Egyetlen filmje vagy sorozata sincs a lejátszási listáin</string>
     <!-- search -->
     <string name="search_hint">Csatornák, műsorok, filmek, sorozatok…</string>
     <string name="v_search">Keresés</string>
@@ -396,6 +455,8 @@
     <string name="v_search_fav_first">Először a kedvenc csatornák megjelenítése</string>
     <string name="v_search_past">Korábbi programok megjelenítése visszajátszás nélkül</string>
     <string name="v_search_stay">Csatornaváltáskor maradjon a keresőképernyőn</string>
+    <string name="sr_now">Most műsoron</string>
+    <string name="sr_next">Hamarosan</string>
     <!-- lists -->
     <string name="mylist">A listám</string>
     <string name="mylist_added">Hozzáadva a listámhoz</string>
@@ -423,6 +484,42 @@
     <string name="v_delete_program_q">Program törlése?</string>
     <string name="v_delete_all_programs_q">Törli az összes programot?</string>
     <string name="v_remove_history">Eltávolítás az előzmények közül</string>
+    <string name="srv_backup">Tartalék szerverek</string>
+    <string name="srv_hint">Ugyanannak a szervernek más címei, szóközzel elválasztva</string>
+    <string name="srv_in_use">Használatban: %1$s</string>
+    <string name="srv_switched">A szerver nem válaszol: lejátszás egy tartalék szerverről</string>
+    <string name="pf_title">Profilok</string>
+    <string name="pf_first">Fő profil</string>
+    <string name="pf_who">Ki nézi?</string>
+    <string name="pf_use">Profil használata</string>
+    <string name="pf_now">Profil: %1$s</string>
+    <string name="pf_in_use">Használatban</string>
+    <string name="pf_add">Profil hozzáadása</string>
+    <string name="pf_ask">Indításkor kérdezze meg, ki nézi</string>
+    <string name="pf_pin">Védelem PIN-kóddal</string>
+    <string name="pf_pin_sub">A profilba lépéshez a szülői PIN-kód szükséges</string>
+    <string name="pf_pin_on">PIN-kód</string>
+    <string name="pf_delete_q">Törli ezt: %1$s?</string>
+    <string name="pf_delete_msg">Az előzményei, a folytatási pontjai, a kedvencei és a listája is törlődnek.</string>
+    <string name="pf_note">Minden profilnak saját előzményei, folytatási pontjai, kedvencei és saját listája van. A lejátszási listák, a felvételek és a beállítások közösek.</string>
+    <string name="st_search">Keresés a beállításokban</string>
+    <string name="st_search_hint">A beállítás egy szava</string>
+    <string name="st_search_none">Nincs ilyen beállítás</string>
+    <string name="cc_title">Csatornák ellenőrzése</string>
+    <string name="cc_msg">%1$s: egymás után mindegyik megnyílik egy pillanatra, hogy kiderüljön, melyik nem válaszol már. A lejátszás közben szünetel.</string>
+    <string name="cc_start">Ellenőrzés</string>
+    <string name="cc_stop">Leállítás</string>
+    <string name="cc_dead">Nem válaszol: %1$d</string>
+    <string name="cc_gave_up">Leállítva: a szerver nem válaszol, vagy a fióknak nincs szabad kapcsolata</string>
+    <string name="cc_hide">A nem válaszolók elrejtése (%1$d)</string>
+    <string name="gb_title">Vissza ide…</string>
+    <string name="t_new_notify">Értesítés az új epizódokról</string>
+    <string name="t_new_notify_sub">Az Ön által nézett sorozatoknál</string>
+    <string name="sp_record">Mérkőzéseik rögzítése</string>
+    <string name="sp_record_sub">A követett csapatok műsorújságban talált mérkőzései</string>
+    <string name="sl_soon">Elalvás egy perc múlva</string>
+    <string name="sl_soon_sub">A lejátszás hamarosan leáll.</string>
+    <string name="sl_more">Még %1$d perc</string>
     <!-- recordings -->
     <string name="remind">Emlékeztessen</string>
     <string name="recordings">Rögzítések</string>
@@ -463,6 +560,45 @@
     <string name="rec_until_end">A rögzítés elindult, és a műsor végéig tart</string>
     <string name="rec_one_hour">A rögzítés 1 órán át tart</string>
     <string name="conn_rec_warn">A felvétel a fiók utolsó szabad kapcsolatát használja: a lejátszás leállhat</string>
+    <string name="rec_archive_started">Rögzítés visszajátszásból</string>
+    <string name="rec_by_channel">Csatorna szerint</string>
+    <string name="rec_by_day">Nap szerint</string>
+    <string name="rec_by_title">Cím szerint</string>
+    <string name="rec_delete_failed">Sikertelen felvételek törlése</string>
+    <string name="rec_delete_many_q">Törlendő felvételek: %1$d. Folytatja?</string>
+    <string name="rec_delete_seen">Megnézett felvételek törlése</string>
+    <string name="rec_delete_title">Az összes ilyen című törlése (%1$d)</string>
+    <string name="rec_keep">Felvételek törlése ennyi idő után</string>
+    <string name="rec_sort">Felvételek csoportosítása</string>
+    <string name="rec_why_closed">az eszköz ki volt kapcsolva, vagy az alkalmazás be volt zárva</string>
+    <string name="rec_why_missed">%1$d perc hiányzik</string>
+    <string name="rec_why_playlist">a lejátszási listáját törölték</string>
+    <string name="dl_download">Letöltés</string>
+    <string name="dl_season">Évad letöltése</string>
+    <string name="dl_list">Letöltések</string>
+    <string name="dl_none">Nincsenek letöltések</string>
+    <string name="dl_here">Offline is elérhető</string>
+    <string name="dl_running">Letöltés folyamatban</string>
+    <string name="dl_waiting">Várakozik</string>
+    <string name="dl_paused">Szüneteltetve</string>
+    <string name="dl_pause">Szüneteltetés</string>
+    <string name="dl_resume">Letöltés folytatása</string>
+    <string name="dl_delete">Letöltés törlése</string>
+    <string name="dl_delete_q">Törli ezt a letöltést?</string>
+    <string name="dl_added">Hozzáadott letöltések: %1$d</string>
+    <string name="dl_done">%1$s: a letöltés befejeződött</string>
+    <string name="dl_idle">Letöltés csak akkor, ha semmi sem megy</string>
+    <string name="dl_wait_place">várakozás a fiók egy szabad kapcsolatára</string>
+    <string name="dl_wait_play">várakozás a lejátszás végére</string>
+    <string name="dl_wait_storage">a tárhely nem válaszol</string>
+    <string name="dl_wait_server">megszakadt, újrapróbálás</string>
+    <string name="dl_no_file">A szolgáltató ezt a címet nem adja fájlként: nem tölthető le</string>
+    <string name="dl_no_space">Nincs elég tárhely ehhez a letöltéshez</string>
+    <string name="gd_note">A két érték megszerzéséhez hozzon létre egy projektet a console.cloud.google.com oldalon („TVs and Limited Input devices” típusú kliens). A Teluma csak a saját maga által létrehozott fájlokat látja, a Teluma mappában. A felvétel az elküldéséig ezen az eszközön marad.</string>
+    <string name="gd_full">Nincs elég tárhely a Google Drive-on</string>
+    <string name="gd_signed_out">Google Drive: csatlakoztassa újra a fiókot</string>
+    <string name="gd_sending">Küldés a Google Drive-ra</string>
+    <string name="gd_pending">Küldésre vár</string>
     <!-- settings.general -->
     <string name="autoplay">Az utolsó csatorna indítása az alkalmazás indulásakor</string>
     <string name="st_general">Általános</string>
@@ -523,6 +659,25 @@
     <string name="t_pip_leave">Kép a képben az alkalmazás elhagyásakor</string>
     <string name="t_bg_audio">Hang lejátszása a háttérben</string>
     <string name="t_bg_audio_sub">Rejtett alkalmazással vagy kikapcsolt képernyővel</string>
+    <string name="bk_auto">Automatikus biztonsági mentés</string>
+    <string name="bk_auto_failed">A legutóbbi sikertelen volt: %1$s</string>
+    <string name="bk_every">Mentések időköze</string>
+    <string name="bk_folder">Mentések mappája</string>
+    <string name="bk_keep">Megőrzött mentések</string>
+    <string name="bk_never">Még nincs mentés</string>
+    <string name="bk_now">Mentés most</string>
+    <string name="bk_note">A fájl nincs titkosítva: tartalmazza a lejátszási listák belépési adatait és az API-kulcsokat. Olyan mappát válasszon, amelyet csak Ön nyithat meg.</string>
+    <string name="inc_always">Amíg ki nem kapcsolom</string>
+    <string name="inc_note">Amit néz, nem hagy nyomot: nincs előzmény, legutóbbi csatorna, sem folytatási pont.</string>
+    <string name="inc_off">Inkognitó mód kikapcsolva</string>
+    <string name="inc_on">Inkognitó mód bekapcsolva</string>
+    <string name="inc_vod_only">Csak filmek és sorozatok</string>
+    <string name="sm_channel">Egy kiválasztott csatorna</string>
+    <string name="sm_film">Inkább a félbehagyott film vagy epizód folytatása</string>
+    <string name="sm_last">Utolsó csatorna</string>
+    <string name="sm_note">Akkor is érvényes, ha több mint 5 perc után tér vissza.</string>
+    <string name="sm_title">Az alkalmazás indításakor</string>
+    <string name="t_incognito">Inkognitó mód</string>
     <!-- settings.playlists -->
     <string name="catchup">Visszajátszás</string>
     <string name="t_stalker_settings">A Stalker portál paraméterei</string>
@@ -663,12 +818,15 @@
         <item>Lista sorrendje</item>
         <item>Név szerint</item>
         <item>Szám szerint</item>
+        <item>Legnézettebbek elöl</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Jobb felső sarokban</item>
         <item>Bal felső sarokban</item>
         <item>Jobb alsó sarokban</item>
         <item>Bal alsó sarokban</item>
+        <item>Fent középen</item>
+        <item>Lent középen</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Alacsony</item>
@@ -680,6 +838,13 @@
     <string name="t_clean_names">Csatornanevek tisztítása</string>
     <string name="t_clean_names_sub">Országelőtagok és minőségjelölések nélkül: „FR| TF1 FHD” helyett „TF1” látszik</string>
     <string name="t_screen_margins">Képernyőmargók, %</string>
+    <string name="t_clean_groups">Csoportnevek tisztítása</string>
+    <string name="t_clean_groups_sub">Eltávolítja az előtagokat, például: „FR|” vagy „[UK]”</string>
+    <string name="t_hide_titles">Címsorok elrejtése</string>
+    <string name="t_hide_titles_sub">A csatornák közötti sorok, például „#### SPORT ####”</string>
+    <string name="t_guide_span">A műsorújságban látható időtartam</string>
+    <string name="t_ip_bitrate">Bitráta megjelenítése</string>
+    <string name="t_ip_new_prog">Megjelenítés új műsor kezdetekor</string>
     <!-- settings.player -->
     <string name="buffer">Maximális puffer</string>
     <string name="exo_fallback">Váltás mpv-re, ha az ExoPlayer nem tudja dekódolni</string>
@@ -740,6 +905,15 @@
     <string name="t_tshift_sub">A lejátszott csatornát ez az eszköz legfeljebb ekkora méretben megőrzi, hogy megállíthassa és visszatekerhesse. Csatornaváltáskor törlődik. A következő csatornától érvényes.</string>
     <string name="zap_quick">Gyors csatornaváltás</string>
     <string name="zap_quick_sub">A csatornák fél másodpercnyi betöltött adással indulnak. Ha egy szolgáltató ezután akadozik, újra a teljes előtöltést kapja.</string>
+    <string name="t_audio_lang">Előnyben részesített hangsávnyelv</string>
+    <string name="t_text_lang">Előnyben részesített feliratnyelv</string>
+    <string name="t_foreign_subs">Felirat, ha a hang más nyelvű</string>
+    <string name="t_idle_stop">Leállítás, ha nincs gombnyomás ennyi ideig</string>
+    <string name="t_n_hours">%1$d óra</string>
+    <string name="t_hdr_dim">Sötétebb felület HDR-videó felett</string>
+    <string name="t_tshift_dir">Visszatekerés tárhelye</string>
+    <string name="t_any_cert">Érvénytelen tanúsítványok elfogadása</string>
+    <string name="t_any_cert_sub">Csak mpv esetén, hibás tanúsítvánnyal rendelkező szolgáltatókhoz. Ilyenkor semmi sem bizonyítja, hogy az adatfolyam valóban tőlük érkezik.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Keresési opciók</string>
     <string name="t_rc_rwff">Az RW/FF/Szünet használata a visszajátszás közben történő kereséshez/szüneteltetéshez</string>
@@ -847,6 +1021,17 @@
     <string name="km_a_sleep">Elalvás időzítő</string>
     <string name="km_restore_q">Az eredeti alapértelmezett értékekek visszaállítása?</string>
     <string name="km_restore_msg">A távirányítója elveszíti a testreszabott beállításait</string>
+    <string name="km_a_next_day">Következő nap</string>
+    <string name="km_a_next_group">Következő csoport</string>
+    <string name="km_a_prev_day">Előző nap</string>
+    <string name="km_a_prev_group">Előző csoport</string>
+    <string name="km_a_shift_back">Vissza 30 másodpercet</string>
+    <string name="km_a_shift_fwd">Előre 30 másodpercet</string>
+    <string name="km_add">Gomb hozzáadása</string>
+    <string name="km_add_known">Ez a gomb már szerepel a listában</string>
+    <string name="km_add_sub">A számgombok is</string>
+    <string name="km_press">Nyomja meg a gombot a távirányítón. A Vissza gomb megszakítja.</string>
+    <string name="km_remove">Gomb eltávolítása</string>
     <!-- settings.parental -->
     <string name="pin_enter">PIN-kód megadása</string>
     <string name="pin_wrong">A PIN-kód hibás. Próbálja meg újra.</string>
@@ -871,6 +1056,9 @@
     <string name="t_pin_picker">Választó</string>
     <string name="p_channel_options">Csatornabeállítások</string>
     <string name="p_group_options">Csoportbeállítások</string>
+    <string name="t_hide_adult">Felnőtt csoportok elrejtése</string>
+    <string name="t_hide_adult_sub">Csatornák, filmek és sorozatok, a csoport neve alapján felismerve</string>
+    <string name="t_pin_start">Az alkalmazás indítása</string>
     <!-- settings.advanced -->
     <string name="t_recording">Rögzítés</string>
     <string name="t_vod">VOD médiatartalom</string>
@@ -889,6 +1077,18 @@
     <string name="t_auto_skip">Bevezetők, összefoglalók és előzetesek automatikus átugrása</string>
     <string name="t_auto_skip_credits">Stáblista automatikus átugrása</string>
     <string name="t_online_segments">Átugorható részek keresése online (IntroDB)</string>
+    <string name="t_vod_hide_img">Meg nem nézett epizódok képeinek elrejtése</string>
+    <string name="tr_code">Nyissa meg: %1$s, és írja be ezt a kódot</string>
+    <string name="tr_connect">Csatlakozás</string>
+    <string name="tr_note">A két érték megszerzéséhez hozzon létre egy alkalmazást a trakt. tv oldalon. A Teluma ezután elküldi a fiókjába, amit néz, amit megnézettként jelöl meg, valamint A listám tartalmát. Az importálás visszahozza, ami a lejátszási listáiban megvan, és innen soha nem töröl semmit.</string>
+    <string name="tr_off">Leválasztás</string>
+    <string name="tr_on">Csatlakoztatva</string>
+    <string name="t_trailer_app">Előzetesek megnyitása ezzel</string>
+    <string name="t_vod_group">Egy film változatainak csoportosítása</string>
+    <string name="tr_import">Importálás a Traktból</string>
+    <string name="tr_importing">Importálás…</string>
+    <string name="tr_imported">%1$d megnézve, %2$d elkezdve, %3$d a Saját listán</string>
+    <string name="tr_daily">Importálás minden nap</string>
     <!-- settings.about -->
     <string name="t_version">Verzió</string>
     <string name="a_auto_update">Az alkalmazás automatikus frissítése</string>
@@ -946,6 +1146,8 @@
     <string name="dont_show_again">Ne jelenjen meg újra</string>
     <string name="exact_alarms_q">Az alkalmazás megfelelő működéséhez engedélyezze a Teluma-nek, hogy riasztásokat és emlékeztetőket állítson be</string>
     <string name="overlay_q">Az alkalmazás megfelelő működéséhez engedélyezze, hogy a Teluma megjelenjen más alkalmazások felett</string>
+    <string name="fp_img_desc">Válassza ki a csatorna logójaként megjelenítendő képet.</string>
+    <string name="fp_sub_desc">Válassza ki az ehhez a videóhoz megjelenítendő feliratfájlt.</string>
     <!-- sport -->
     <string name="sport">Sport</string>
     <string name="sp_all">Minden sport</string>
@@ -1146,6 +1348,10 @@
     <string name="jf_phone_quick">Bejelentkezés gyors csatlakozással a TV-n</string>
     <string name="jf_phone_quick_code">Gyors kapcsolódás kódja: %1$s. Írja be a Jellyfinben (a profilja &gt; Gyors csatlakozás), majd fejezze be a TV-n.</string>
     <string name="jf_phone_need_server">Először írja be a szerver címét</string>
+    <string name="jf_sets">Gyűjtemények kategóriaként</string>
+    <string name="jf_sets_sub">a médiatárak mellett</string>
+    <string name="jf_live">Élő TV</string>
+    <string name="jf_live_sub">a szerver csatornái és műsorújsága, ha van</string>
     <!-- phone_setup -->
     <string name="t_counts">Csatornák: %1$d, filmek: %2$d, sorozatok: %3$d</string>
     <string name="ps_phone_setup">Kezelés a telefonjáról</string>

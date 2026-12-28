@@ -85,7 +85,7 @@ class Recovery(private val now: () -> Long, private val offline: () -> Boolean) 
     fun noStatus() { stalled = true }
 
     /** No engine here can show the stream: no further attempt. */
-    fun unplayable() { attempt = Retry.ATTEMPTS + 1 }
+    fun unplayable() { attempt = Retry.ATTEMPTS + 1; code = 0 }
 
     fun failed(kind: Int?, msg: String, format: Boolean, e: Engine?, canMpv: Boolean, archives: Boolean): Step {
         val bare = stalled

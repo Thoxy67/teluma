@@ -35,8 +35,10 @@ way. No account, no ads, no paid tier.
 - 📺 **Live TV**: a guide with preview, groups, favourites, recents, search and reminders, and several channels on one
   screen. Changing channel is fast: the old stream is cut at once, the next one starts with half a second loaded.
 - ⏪ **Replay**: catch-up on the channels that have an archive; on the others, live TV is rewound from the disk.
-- ⏺️ **Recordings**: to a folder or a network share. A channel being recorded can be watched from what is recorded.
-- 🎬 **Films and series**: posters, stories, similar titles, subtitles; resume where you stopped, and the next episode follows.
+- ⏺️ **Recordings**: to a folder, a network share or your own [Google Drive](docs/google-drive.md). A channel being recorded can be watched from what is recorded. A programme already broadcast is recorded from the replay.
+- 🎬 **Films and series**: posters, stories, similar titles, subtitles; resume where you stopped, and the next episode follows. Filters, the
+  versions of a film on one card, and downloads to watch offline.
+- 👥 **Profiles**: each with its history, favourites and list.
 - ⚽ **Sport**: the games found in the guide, by sport and by day, with the channels that show them. Scores, tables and
   goal alerts if you turn the online scores on.
 

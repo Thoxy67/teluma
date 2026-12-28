@@ -129,6 +129,7 @@ class MainActivity : Activity(), Playback.Host {
         Reminders.presenter = { r -> isResumedNow.also { if (it) showReminder(r) } }
         Reminders.scheduleAll(this)
         Recorder.scheduleAll(this)
+        com.thoxy.teluma.feature.Downloads.start(this)
         // linked devices (feature/link): the group's ways, and what this screen does when it speaks
         linkStart()
         Repo.load(App.prefs.playlistId) { start() }
@@ -311,18 +312,54 @@ class MainActivity : Activity(), Playback.Host {
         val before = carried; carried = null
         if (!App.prefs.termsAccepted) { push(TermsScreen(this)); return }
         if (Repo.playlist == null) { push(WelcomeScreen(this)); followPick(); return }
+        if (App.prefs.parental && App.prefs.b("pin_start", false) && !pinPassed) { askStartPin { start() }; return }
+        // who is watching: asked, or the profile left on has a PIN
+        val pf = com.thoxy.teluma.feature.Profiles
+        if (before == null && !profilePassed && pf.several && (pf.ask || pf.all.any { it.id == pf.current && it.pin && App.prefs.parental })) {
+            chooseProfile(must = true) { profilePassed = true; start() }
+            return
+        }
+        profilePassed = true
+        startsFilm = before == null && StartMode.film
         push(home())
         // playlists and guides kept on the local network: Android 17 asks once before they are updated (LocalNet)
         if (updateOnStart) com.thoxy.teluma.util.LocalNet.ensure(this, Repo.active.values.flatMap { listOf(it.url) + it.epgSources() }) { Repo.autoSync() }
         // the guide starts the last channel in its preview; open it full screen like a TV would
         if (before != null) { play(before.p); if (before.full && top?.isPlayer != true) push(player()) }
-        else if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
+        else if (startsFilm) StartMode.unfinished { p ->
+            startsFilm = false
+            if (isDestroyed || playing != null || top !== rootScreen) return@unfinished
+            if (p != null) { play(p); push(player()) } else openStart()
+        } else openStart()
         openReminder(intent)
         openLink(intent)
         openGroupLink(intent)
         com.thoxy.teluma.feature.HomeRows.start(this)
+        // once the start is settled
+        App.main.postDelayed({ com.thoxy.teluma.feature.TeamGames.look() }, 15_000)
         showWoken()
         followPick()
+    }
+
+    /** the unfinished film is being looked up: no channel starts meanwhile */
+    var startsFilm = false
+        private set
+
+    /** What Settings > General > When the app starts says, over the home screen. */
+    private fun openStart() {
+        StartMode.section(StartMode.mode)?.let { openSection(it); return }
+        if (playing == null && isTv) StartMode.channel?.let { playChannel(it, Repo.groupOf(it) ?: Repo.allGroup) }
+        if (App.prefs.autoplay && isTv && playing != null) push(PlayerScreen(this))
+    }
+
+    private var pinAsked = false
+    /** "PIN when the app starts" (and when it is back after a while): nothing is shown before it; no PIN, no app. */
+    private fun askStartPin(then: () -> Unit) {
+        if (pinAsked) return
+        pinAsked = true
+        screens.visible(false); overlay.visible(false); body?.visible(false)
+        fun over() { pinAsked = false; screens.visible(true); overlay.visible(true); body?.visible(true) }
+        enterPin(getString(R.string.pin_enter), cancelled = { over(); finish() }) { over(); pinPassed = true; then() }
     }
 
     /** The reminder that woke the device ("Wake up from sleep mode"): shown as soon as the app is in front, in place of its notification. */
@@ -370,7 +407,13 @@ class MainActivity : Activity(), Playback.Host {
                 is com.thoxy.teluma.feature.HomeRows.Target.Vod -> App.io.execute {
                     // a link of before says no playlist: the one that has the film
                     val pls = if (t.pl != 0L) listOf(t.pl) else Repo.activePlaylists().map { it.id }
-                    val pr = pls.firstNotNullOfOrNull { App.db.progress(it, t.key) } ?: return@execute
+                    val pr = pls.firstNotNullOfOrNull { App.db.progress(it, t.key) }
+                    if (pr == null) {
+                        // a series (the notification of its new episodes): its page
+                        val v = pls.firstNotNullOfOrNull { App.db.vodsByKeys(it, com.thoxy.teluma.data.Vod.SERIES, listOf(t.key)).firstOrNull() } ?: return@execute
+                        App.main.post { push(SeriesScreen(this, v)) }
+                        return@execute
+                    }
                     App.main.post {
                         play(com.thoxy.teluma.player.Playing(com.thoxy.teluma.player.Playing.VOD, pr.title, pr.url, resumeKey = pr.key, img = pr.img, startMs = pr.pos, pl = pr.pl))
                         if (top?.isPlayer != true) push(player())
@@ -655,7 +698,7 @@ class MainActivity : Activity(), Playback.Host {
         val e = Rtl.event(pressed)
         if (dark.key(e)) return true
         // someone is there: the count of "Still watching?" starts again (Teluma addition)
-        if (e.action == KeyEvent.ACTION_DOWN) com.thoxy.teluma.feature.VodComfort.stillWatching.userActivity()
+        if (e.action == KeyEvent.ACTION_DOWN) { com.thoxy.teluma.feature.VodComfort.stillWatching.userActivity(); idle.touch() }
         // the keys belong to the panel on top: a screen that took the focus back meanwhile (playback restarting after a
         // window of the system) gives it up
         if (e.action == KeyEvent.ACTION_DOWN && e.keyCode != KeyEvent.KEYCODE_BACK) activePanel()?.let { p ->
@@ -731,8 +774,12 @@ class MainActivity : Activity(), Playback.Host {
     val errorFinal get() = playback.errorFinal
     val errorCode get() = playback.errorCode
     val cues: List<com.thoxy.teluma.player.Sub> get() = playback.cues
+    val chapters: List<com.thoxy.teluma.player.Chapter> get() = playback.chapters
     fun chooseTrack(type: Int, t: com.thoxy.teluma.player.Track?) = playback.chooseTrack(type, t)
     fun reapplyTracks() = playback.reapplyTracks()
+    val canSyncSubs get() = playback.canSyncSubs
+    fun syncSubs() = playback.syncSubs()
+    val syncLabel: String get() = playback.syncSeconds.let { if (it < 0) getString(R.string.p_sub_sync) else getString(R.string.p_sub_sync_stop, it) }
     val engineName get() = playback.engineName
 
     /** the engine chosen for the next play only (long press on Watch), then the setting again */
@@ -752,6 +799,7 @@ class MainActivity : Activity(), Playback.Host {
     fun resetEngine() = playback.resetEngine()
     fun switchEngine() = playback.switchEngine()
     fun stopPlayback() = playback.stop()
+    fun savePosition() = playback.saveProgress()
     /** paused and resumed by hand: a live channel kept on disk goes on from where it was paused */
     fun pausePlayback() = playback.pause()
     fun resumePlayback() = playback.resume()
@@ -789,14 +837,17 @@ class MainActivity : Activity(), Playback.Host {
 
     /** Hands a stream to another player app (VLC, mpv...): the system's default one, or its own question (reference). */
     override fun openExternal(url: String, title: String): Boolean = try {
-        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), "video/*").putExtra("title", title))
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse(url), "video/*").putExtra("title", title)
+            .addFlags(if (url.startsWith("content://$packageName.")) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0))
         outside = true
         true
     } catch (_: Throwable) { false }
 
     /** Hands the file of a done recording to another player app (read access granted to it alone). */
-    fun openExternalRecording(id: Long, title: String): Boolean = try {
-        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(com.thoxy.teluma.feature.RecordingProvider.uri(this, id), "video/*")
+    fun openExternalRecording(id: Long, title: String): Boolean = openExternalFile(com.thoxy.teluma.feature.RecordingProvider.uri(this, id), title)
+
+    fun openExternalFile(uri: android.net.Uri, title: String): Boolean = try {
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/*")
             .putExtra("title", title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         true
     } catch (_: Throwable) { false }
@@ -810,6 +861,11 @@ class MainActivity : Activity(), Playback.Host {
     override fun pinGate(locked: Boolean, action: () -> Unit) =
         withPin(locked, cancelled = { App.main.post { if (playing == null && top?.isPlayer == true) pop() } }, action = action)
     override fun beforePlay(p: Playing) { for (s in stack) s.yieldStreams() }
+    override fun sleepHere() = SleepTimer.ended()
+    /** a stream plays: the player's, or those of the multiview */
+    val somethingPlays get() = playing != null || top?.ownStreams == true
+    private val idle = IdleStop(this)
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean { idle.touch(); return super.dispatchTouchEvent(e) }
     override fun linkGate(p: Playing, pl: com.thoxy.teluma.data.Playlist, retry: () -> Unit) = linkChoice(p, pl, retry)
     override fun linkUnreachable(p: Playing, pl: com.thoxy.teluma.data.Playlist, anyway: () -> Unit) = linkUnreachableChoice(p, pl, anyway)
     override fun redirect(p: Playing): Boolean = remoteRedirect(p)
@@ -857,7 +913,21 @@ class MainActivity : Activity(), Playback.Host {
         if (!askStillWatching(q)) q(true)
     }
 
+    /** what is drawn over an HDR picture, darker: its white is far brighter than on an ordinary one (Teluma addition) */
+    private var dimmed = 0
+    private fun dimOverHdr() {
+        val by = if (playing != null && playback.engine?.hdr == true) App.prefs.i("hdr_dim", 0) else 0
+        if (by == dimmed) return
+        dimmed = by
+        val k = 1 - by / 100f
+        val p = if (by == 0) null else android.graphics.Paint().apply {
+            colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setScale(k, k, k, 1f) }) }
+        for (v in listOf(screens, overlay)) v.setLayerType(if (p == null) View.LAYER_TYPE_NONE else View.LAYER_TYPE_HARDWARE, p)
+    }
+
     override fun playbackChanged(item: Boolean) {
+        dimOverHdr()
+        if (playing == null) com.thoxy.teluma.feature.Measured.over()
         if (playing == null) dark.off() else if (item && dark.on) root.post { dark.hold() }
         if (item || mini != null) placeVideo()
         mini?.bind()
@@ -963,6 +1033,8 @@ class MainActivity : Activity(), Playback.Host {
     override fun onStop() {
         super.onStop()
         isStartedNow = false
+        leftAt = android.os.SystemClock.elapsedRealtime()
+        idle.stop()
         com.thoxy.teluma.feature.SportAlerts.stop(this)
         leftApp = !ownActivity && !isChangingConfigurations
         ownActivity = false
@@ -990,7 +1062,22 @@ class MainActivity : Activity(), Playback.Host {
         outside = false
         // back from an external player: the stream it was handed is over, its place is free again
         com.thoxy.teluma.feature.link.Link.backFromExternal()
+        idle.start()
+        App.main.removeCallbacks(backupRun); App.main.postDelayed(backupRun, 20_000)
+        // the question is still there
+        if (pinAsked) return
+        val away = leftAt > 0 && android.os.SystemClock.elapsedRealtime() - leftAt >= StartMode.AWAY_MS
+        if (away && leftApp) pinPassed = false
         if (startWaits) { startWaits = false; start(); return }
+        if (!pinPassed && stack.isNotEmpty() && Repo.playlist != null && App.prefs.parental && App.prefs.b("pin_start", false)) { askStartPin { comeBack(away) }; return }
+        comeBack(away)
+    }
+
+    private var leftAt = 0L
+    private val backupRun = Runnable { App.io.execute { com.thoxy.teluma.feature.AutoBackup.runIfDue(applicationContext) } }
+
+    /** Back in front; [away]: long enough for the start choice to apply again. */
+    private fun comeBack(away: Boolean) {
         // back from the background with the sound still playing: the same stream gets its pictures again
         if (background.onStart()) { placeVideo(); return }
         val p = suspendedOnStop
@@ -1003,10 +1090,14 @@ class MainActivity : Activity(), Playback.Host {
         // TV, back in front from the launcher, as the reference: a film or episode goes on where it was; otherwise with
         // "Turn on last channel on app start" the last channel plays full screen whatever screen was left, without it
         // the full-screen TV player is closed and nothing plays (the screen underneath stays)
-        if (left && isTv && stack.isNotEmpty() && Repo.playlist != null && (p == null || p.kind == Playing.LIVE)) {
+        // (back within a few minutes, as the reference 6.0: everything is as it was left)
+        if (left && away && isTv && stack.isNotEmpty() && Repo.playlist != null && (p == null || p.kind == Playing.LIVE)) {
             suspendedLive = null
-            val last = if (App.prefs.autoplay) Repo.lastChannel else null
-            if (last != null) {
+            val sect = StartMode.section(StartMode.mode)
+            val last = StartMode.channel
+            if (StartMode.film) { StartMode.unfinished { f -> if (f != null && playing?.kind != Playing.VOD && isStartedNow) { play(f); if (top?.isPlayer != true) push(player()) } } }
+            if (sect != null) { popToRoot(); openSection(sect) }
+            else if (last != null) {
                 playChannel(last, p?.group?.takeIf { last in it.channels } ?: Repo.allGroup)
                 if (top?.isPlayer != true) push(player())
                 (top as? PlayerScreen)?.showBar()
@@ -1030,6 +1121,8 @@ class MainActivity : Activity(), Playback.Host {
         // made again at once by the system (the language, the size of the text...): what plays goes on in the next one
         if (isChangingConfigurations) carried = (suspendedOnStop ?: suspendedLive ?: playing)?.let { Carried(it, top?.isPlayer == true) }
         playback.detach()
+        idle.stop(); App.main.removeCallbacks(backupRun)
+        if (!isChangingConfigurations) { pinPassed = false; profilePassed = false }
         if (current === this) { current = null; Reminders.presenter = null }
         controls.release()
         if (MediaControls.current === controls) MediaControls.current = null
@@ -1164,6 +1257,10 @@ class MainActivity : Activity(), Playback.Host {
         // the one activity (singleTask) while it lives: set in onCreate, cleared in onDestroy
         @android.annotation.SuppressLint("StaticFieldLeak")
         var current: MainActivity? = null
+        /** the PIN of the start was given, until the app closes or stays a while in the background */
+        private var pinPassed = false
+        /** the profile was chosen since the app was opened */
+        private var profilePassed = false
         /** what played in the activity being replaced ([onDestroy]), and whether full screen: taken by [start] */
         private class Carried(val p: Playing, val full: Boolean)
         private var carried: Carried? = null

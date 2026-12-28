@@ -59,13 +59,20 @@ object JellyfinSync {
 
     // ---- sync
 
-    /** Stores the libraries of [pl] through [w]; returns the account line of Settings (server · user). */
-    fun sync(pl: Playlist, w: Db.Writer): String {
+    /**
+     * What [sync] read: [info] the account line of Settings (server · user), [channels] how many TV channels the server
+     * has (-1: not known this time, those stored stay), [fresh] whether they are not those stored, [sig] what tells them.
+     */
+    class Synced(val info: String, val channels: Int, val fresh: Boolean, val sig: String)
+
+    /** Stores the libraries of [pl], and the live TV of its server, through [w]. */
+    fun sync(pl: Playlist, w: Db.Writer): Synced {
         val c = client(pl)
         val acc = c.account
         if (!acc.signedIn) throw IllegalStateException(App.app.getString(R.string.jf_err_session))
         val serverName = try { c.info().first } catch (t: Throwable) { throw friendly(t) }
-        val shared = try { c.libraries() } catch (t: Throwable) { throw friendly(t) }
+        val views = try { c.views() } catch (t: Throwable) { throw friendly(t) }
+        val shared = views.filter { it.titles }
         // no library at all where there were films or series: a server still starting up, not an account that lost them
         if (shared.isEmpty() && App.db.counts(pl.id).let { it.second + it.third > 0 }) throw IOException("Jellyfin: no library, the last catalogue is kept")
         val libs = shared.filter { it.id !in acc.skip }
@@ -76,10 +83,15 @@ object JellyfinSync {
         val byGenre = App.prefs.plBool(pl.id, "jf_genres", true)
         val movieGenres = java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER); val seriesGenres = java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER)
         val libNames = libs.mapTo(HashSet()) { it.name.lowercase() }
+        // its collections too, after the genres: a big server has hundreds of them
+        val sets = if (App.prefs.plBool(pl.id, "jf_sets", true) && libs.isNotEmpty()) collections(c, libNames) else emptyMap()
+        val setNames = sets.values.flatten().associateBy { it.lowercase() }
+        val movieSets = java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER); val seriesSets = java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER)
         flush(pl.id, c)
         // the movies' resume points merged against the stored ones read once, written in one transaction at the end
+        if (App.prefs.plStr(pl.id, "jf_uid") != acc.userId) { App.db.forgetSaid(pl.id); App.prefs.plPut(pl.id, "jf_uid", acc.userId) }
         val resume = App.db.progressRows(pl.id)
-        val changes = ArrayList<Db.ProgressChange>()
+        val changes = Changes()
         var read = false
         try {
             for (lib in libs) for (type in lib.kinds) {
@@ -94,28 +106,87 @@ object JellyfinSync {
                         val year = i.year.takeIf { it > 0 }?.toString()
                         // a genre named like a library would be taken for it; one spelling of a genre for all ("Sci-fi", "Sci-Fi")
                         val also = if (!byGenre) emptyList() else i.genres.map { it.trim() }.filter { it.isNotEmpty() && it.lowercase() !in libNames }
-                            .map { g -> genres.floor(g)?.takeIf { it.equals(g, true) } ?: g.also { genres += it } }.distinct()
+                            .map { g -> genres.floor(g)?.takeIf { it.equals(g, true) } ?: (setNames[g.lowercase()] ?: g).also { genres += it } }.distinct()
+                        val inSets = sets[i.id].orEmpty()
+                        (if (kind == Vod.MOVIE) movieSets else seriesSets) += inSets
                         // (its number is its address: a title is found by it in its other categories)
-                        w.vod(kind, i.name, img, lib.name, url, url, null, rating, year, also = also)
+                        w.vod(kind, i.name, img, lib.name, url, url, null, rating, year, also = (also + inSets).distinct(), genre = i.genres.joinToString(", "), tmdb = i.tmdbId)
                         val v = Vod(0, kind, i.name, img, lib.name, url, null, null, rating, year, null, 0, 0).also { it.pl = pl.id }
                         if (kind == Vod.MOVIE) mergeInto(resume, changes, pl.id, v.key, i, img, url)
                         if (favs && i.favorite) favourites += v
                     }
                 } catch (t: Throwable) { throw friendly(t) }
             }
+            // the episodes seen: no list of the catalogue says where they stand
+            val eps = resume.entries.filter { it.key.startsWith("e:") && it.value.watched }.sortedByDescending { it.value.at }.take(SEEN_ASKED)
+                .mapNotNull { (k, r) -> Jellyfin.parseUrl(r.url)?.second?.let { it to k } }.toMap()
+            try {
+                for (i in c.states(eps.keys.toList())) { val k = eps[i.id] ?: continue; val r = resume[k] ?: continue; mergeInto(resume, changes, pl.id, k, i, r.img, r.url!!) }
+            } catch (_: IOException) {}
             read = true
         } finally {
             // what was merged before a library failed is kept, as when each item was written at once
-            if (read) App.db.applyProgress(changes) else try { App.db.applyProgress(changes) } catch (_: Throwable) {}
+            if (read) App.db.applyProgress(changes.all()) else try { App.db.applyProgress(changes.changes) } catch (_: Throwable) {}
         }
-        App.prefs.plPut(pl.id, "vcats0", (movieCats + movieGenres).joinToString("\n")); App.prefs.plPut(pl.id, "vcats1", (seriesCats + seriesGenres).joinToString("\n"))
+        App.prefs.plPut(pl.id, "vcats0", (movieCats + movieGenres + (movieSets - movieGenres)).joinToString("\n"))
+        App.prefs.plPut(pl.id, "vcats1", (seriesCats + seriesGenres + (seriesSets - seriesGenres)).joinToString("\n"))
         // the rows the server makes ("Continue watching", "Recently added"); without them the catalogue is still good
         try { shelves(pl.id, c, added = true) } catch (_: Throwable) {}
         // Jellyfin's favourites join My list (added only: what is taken off My list leaves the favourites too, see [favourite])
         for (v in favourites) { val e = MyList.entryOf(v); if (!App.db.inMyList(pl.id, e.k)) App.db.setMyList(pl.id, e, true) }
         val name = serverName.ifEmpty { acc.serverName }
         if (name != acc.serverName) { c.account = acc.copy(serverName = name); App.db.updatePlaylistLogin(pl.id, pl.url, pl.user, c.account.pack(), pl.opts) }
-        return "$name · ${acc.userName}"
+        return live(pl, c, w, views.firstOrNull { it.live }, "$name · ${acc.userName}")
+    }
+
+    /** The collections each title is in, by its id; one named like a library is left out. Those read before a failure are kept. */
+    private fun collections(c: Jellyfin, libNames: Set<String>): Map<String, List<String>> {
+        val out = HashMap<String, MutableList<String>>()
+        try {
+            for ((id, name0) in c.collections()) {
+                val name = name0.trim()
+                if (name.isEmpty() || name.lowercase() in libNames) continue
+                for (t in c.members(id)) out.getOrPut(t) { ArrayList(1) } += name
+            }
+        } catch (t: Throwable) { android.util.Log.w("Teluma", "Jellyfin collections: $t") }
+        return out
+    }
+
+    /**
+     * The server's live TV as the channels of the account, in one group named as the server names it. Written only when
+     * they changed: an account is read at every start, and channels written again are lists read again. [view]: null when
+     * the server has none, or not for this user.
+     */
+    private fun live(pl: Playlist, c: Jellyfin, w: Db.Writer, view: Jellyfin.Library?, info: String): Synced {
+        if (view == null || !App.prefs.plBool(pl.id, "jf_live", true)) return Synced(info, 0, false, "")
+        val l = try { c.channels() } catch (t: Throwable) { android.util.Log.w("Teluma", "Jellyfin live TV: $t"); return Synced(info, -1, false, "") }
+        // none in a view that is there: a server that has not read its tuners yet
+        if (l.isEmpty()) return Synced(info, -1, false, "")
+        val group = view.name.ifBlank { App.app.getString(R.string.tv) }
+        var h = group.hashCode().toLong()
+        for (x in l) for (t in listOf(x.id, x.name, x.number, x.logoTag)) h = h * 31 + (t?.hashCode() ?: 7)
+        val sig = "${l.size}/$h/${c.server}"
+        if (sig == App.prefs.plStr(pl.id, "jf_tvsig") && App.db.counts(pl.id).first == l.size) return Synced(info, l.size, false, sig)
+        for ((i, x) in l.withIndex()) w.channel(i + 1, x.name, c.logo(x), group, Jellyfin.liveUrl(pl.id, x.id), null, null, 0, null, x.id, "jf:${x.id}", null)
+        return Synced(info, l.size, true, sig)
+    }
+
+    /** The server's guide, for the channels no other source served. Returns how many programmes it gave. */
+    internal fun epg(pl: Playlist, chans: List<Channel>, xs: Xmltv.State, w: Xmltv.Sink, from: Long, to: Long, keepDesc: Boolean): Int {
+        val keys = HashMap<String, String>()
+        for (c in chans) {
+            val id = c.sid ?: continue
+            if (c.epg.isNotEmpty() && c.epg in xs.filled) continue
+            val key = "jf:$id"
+            if (c.epg != key) { c.epg = key; xs.updates[c.key] = key }
+            keys[id] = key
+        }
+        if (keys.isEmpty()) return 0
+        var n = 0
+        client(pl).guide(keys.keys.toList(), from, to) { a ->
+            keys[a.channel]?.let { w.add(it, a.start, a.stop, a.title, if (keepDesc) a.desc else null, SportDetect.storedCategories(a.categories), a.ep); n++ }
+        }
+        return n
     }
 
     // ---- the server's own rows: continue watching, recently added
@@ -143,7 +214,7 @@ object JellyfinSync {
     private fun shelves(pl: Long, c: Jellyfin, added: Boolean): Boolean {
         val begun = c.resume(); val next = c.nextUp()
         val rows = App.db.progressRows(pl)
-        val changes = ArrayList<Db.ProgressChange>()
+        val changes = Changes()
         // the points begun here the server may have moved since, beside those it lists
         val listed = begun.mapTo(HashSet()) { it.id }
         val open = rows.values.filter { it.pos > 0 && (it.dur <= 0 || it.dur - it.pos >= WATCHED_LEFT_MS) }.sortedByDescending { it.at }.take(100)
@@ -156,9 +227,9 @@ object JellyfinSync {
             val img = if (movie) c.poster(i) else c.image(i.id, "Primary", i.primaryTag, 480) ?: c.image(i.seriesId, "Primary", i.seriesPrimaryTag, Jellyfin.POSTER_W)
             mergeInto(rows, changes, pl, key, i, img ?: rows[key]?.img, url)
         }
-        App.db.applyProgress(changes)
+        App.db.applyProgress(changes.all())
         fun key(id: String) = "v:" + Jellyfin.url(pl, id)
-        var changed = changes.isNotEmpty()
+        var changed = changes.all().any { !it.mark }
         fun put(row: String, kind: Int, ids: List<String>) {
             val v = ids.distinct().joinToString("\n") { key(it) }
             val k = row + if (kind == Vod.MOVIE) 0 else 1
@@ -251,6 +322,7 @@ object JellyfinSync {
     fun vodInfo(v: Vod): VodInfo? {
         val (c, id) = clientOf(v.url) ?: return null
         val i = try { c.item(id) } catch (t: Throwable) { throw friendly(t) }
+        files[v.url!!] = i.sources
         return info(c, i)
     }
 
@@ -271,13 +343,16 @@ object JellyfinSync {
         val (pl, id) = Jellyfin.parseUrl(v.url) ?: return null
         val (c, _) = clientOf(v.url) ?: return null
         val (series, eps) = try { c.item(id) to c.episodes(id) } catch (t: Throwable) { throw friendly(t) }
+        // read once: a series has hundreds of episodes
+        val rows = App.db.progressRows(pl); val changes = Changes()
         val seasons = eps.map { e ->
             val url = Jellyfin.url(pl, e.id)
             val img = c.image(e.id, "Primary", e.primaryTag, 480)
             val ep = Episode(e.id, e.season, e.episode, e.name, url, e.overview, img, (e.runtimeMs / 1000).toInt())
-            merge(pl, ep.key, e, img ?: v.img, url)
+            mergeInto(rows, changes, pl, ep.key, e, img ?: v.img, url)
             ep
         }.groupBy { it.season }.toSortedMap()
+        App.db.applyProgress(changes.all(sure = true))
         return SeriesInfo(info(c, series, eps), seasons)
     }
 
@@ -289,31 +364,57 @@ object JellyfinSync {
         merge(Jellyfin.parseUrl(v.url)?.first ?: return, v.key, i, v.img, v.url!!)
     }
 
-    /**
-     * The server's state of an item into the local resume points, the more recent one winning: watched there is
-     * watched here (the position at its end), a position there is the position here, and a server that says
-     * "not watched, at the start" after the local point was saved takes it off.
-     */
+    /** [mergeInto] for one title. */
     private fun merge(pl: Long, key: String, i: Jellyfin.Item, img: String?, url: String) {
-        val local = App.db.progressAt(pl, key)
-        val ch = decide(local?.first?.pos, local?.first?.dur, local?.second, key, i, img, url) { p, at -> App.db.progressIs(pl, p, at) } ?: return
-        val p = ch.first
-        if (p == null) App.db.deleteProgress(pl, key) else App.db.putProgress(pl, p, ch.second)
+        val out = Changes()
+        mergeInto(App.db.progressRows(pl, key), out, pl, key, i, img, url)
+        App.db.applyProgress(out.all(sure = true))
     }
 
-    /** [merge] against [rows] (the stored points, kept up to date here); the writes go to [out]. */
-    private fun mergeInto(rows: HashMap<String, Db.ProgressRow>, out: MutableList<Db.ProgressChange>, pl: Long, key: String, i: Jellyfin.Item, img: String?, url: String) {
+    /**
+     * What a merge writes. The marks to take off because the server no longer has them ([gone]) are counted against those
+     * it had ([said]): a server that lost all of them at once lost its users' data (restored, installed again), nobody
+     * went through them one by one.
+     */
+    internal class Changes {
+        val changes = ArrayList<Db.ProgressChange>()
+        val gone = ArrayList<Db.ProgressChange>()
+        var said = 0
+        /** [sure]: a single film or series was read, there is nothing to compare with */
+        fun all(sure: Boolean = false): List<Db.ProgressChange> = if (sure || gone.size < LOST_MIN || gone.size < said) changes + gone else changes
+    }
+
+    /**
+     * The server's state of an item into the local resume points ([rows], kept up to date here), the more recent one
+     * winning: watched there is watched here (the position at its end), a position there is the position here, and a
+     * server that says "not watched, at the start" after the local point was saved takes it off. "Not watched" set on
+     * another device has no date: it takes the mark off when the server had it seen at the last look and the point here is
+     * still the one it was then ([Db.ProgressRow.said]).
+     */
+    internal fun mergeInto(rows: HashMap<String, Db.ProgressRow>, out: Changes, pl: Long, key: String, i: Jellyfin.Item, img: String?, url: String) {
         val r = rows[key]
+        if (r?.said == true) {
+            out.said++
+            if (!i.played && i.positionMs <= 0) { out.gone += Db.ProgressChange(pl, key, null, 0, r.at); return }
+        }
         val ch = decide(r?.pos, r?.dur, r?.at, key, i, img, url) { p, at ->
             r != null && r.pl == pl && r.pos == p.pos && r.dur == p.dur && r.at == at && r.title == p.title && r.img == p.img && r.url == p.url
-        } ?: return
+        }
+        if (ch == null) {
+            // both say seen: remembered, for the day the server says otherwise
+            if (i.played && r != null && !r.said && r.watched) {
+                out.changes += Db.ProgressChange(pl, key, null, r.at, r.at, said = true, mark = true)
+                rows[key] = Db.ProgressRow(r.pl, r.pos, r.dur, r.at, r.title, r.img, r.url, true)
+            }
+            return
+        }
         val p = ch.first
-        out += Db.ProgressChange(pl, key, p, ch.second, r?.at)
-        if (p == null) rows.remove(key) else rows[key] = Db.ProgressRow(pl, p.pos, p.dur, ch.second, p.title, p.img, p.url)
+        out.changes += Db.ProgressChange(pl, key, p, ch.second, r?.at, said = i.played)
+        if (p == null) rows.remove(key) else rows[key] = Db.ProgressRow(pl, p.pos, p.dur, ch.second, p.title, p.img, p.url, i.played)
     }
 
     /**
-     * What [merge] does to the local point (its position, duration and date, null when there is none): nothing (null),
+     * What [mergeInto] does to the local point (its position, duration and date, null when there is none): nothing (null),
      * the point to write and its date, or a delete (null point). [same]: the stored row is exactly that point already.
      */
     private fun decide(pos: Long?, dur0: Long?, at0: Long?, key: String, i: Jellyfin.Item, img: String?, url: String,
@@ -331,6 +432,81 @@ object JellyfinSync {
         // every start reads the library again: a point that is already the server's is not written again
         if (at0 == at && pos == p.pos && dur0 == p.dur && same(p, at)) return null
         return p to at
+    }
+
+    // ---- the versions of a film: its files on the server
+
+    private val files = java.util.concurrent.ConcurrentHashMap<String, List<Jellyfin.Source>>()
+
+    /** The files of film [url] (network the first time); one or none: nothing to choose. */
+    fun sources(url: String): List<Jellyfin.Source> = files[url] ?: try {
+        clientOf(url)?.let { (c, id) -> c.item(id).sources.also { files[url] = it } }.orEmpty()
+    } catch (_: Throwable) { emptyList() }
+
+    private const val CHOSEN_MAX = 300
+
+    /** The file chosen for film [url], by its id; null: the server's first. */
+    fun source(url: String): String? {
+        val (pl, id) = Jellyfin.parseUrl(url) ?: return null
+        return App.prefs.plStr(pl, "jf_src").split('\n').firstOrNull { it.startsWith("$id\t") }?.substringAfter('\t')
+    }
+
+    fun choose(url: String, source: String) {
+        val (pl, id) = Jellyfin.parseUrl(url) ?: return
+        // the one before may have been asked converted: this one is tried as it is
+        converted -= url
+        App.prefs.plPut(pl, "jf_src", (listOf("$id\t$source") + App.prefs.plStr(pl, "jf_src").split('\n').filter { it.isNotEmpty() && !it.startsWith("$id\t") }).take(CHOSEN_MAX).joinToString("\n"))
+    }
+
+    // ---- live TV: the streams the server opened for this device
+
+    /** A channel the server keeps open for [url] until it is told ([Jellyfin.closeLive]). */
+    private class Tuned(val url: String, val c: Jellyfin, val s: Jellyfin.Stream)
+    /** by who plays it (the player, a multiview tile, a recording: the owners of [Repo.playing]) */
+    private val tuned = HashMap<Any, Tuned>()
+    /** the last turn of each owner: a channel that opens after its owner went elsewhere is closed at once */
+    private val turns = HashMap<Any, Int>()
+    private var turn = 0
+    /** another app plays it */
+    const val EXTERNAL = "external"
+
+    private fun tune(url: String, owner: Any): String {
+        val (c, id) = clientOf(url) ?: throw IllegalStateException(App.app.getString(R.string.err_server_data))
+        // the one it leaves goes first: the server may have a single tuner
+        val (mine, left) = synchronized(tuned) { turns[owner] = ++turn; turn to tuned.remove(owner) }
+        left?.let(::closeNow)
+        val s = try { c.tune(id, boxCodecs, videoCaps()) } catch (t: Throwable) { throw friendly(t) }
+        val fresh = Tuned(url, c, s)
+        val old = synchronized(tuned) { if (turns[owner] != mine) fresh else tuned.put(owner, fresh) }
+        old?.let(::close)
+        if (old === fresh) throw IllegalStateException(App.app.getString(R.string.err_server_data))
+        synchronized(streams) { streams[url] = c to s }
+        return s.url
+    }
+
+    private fun close(t: Tuned) = App.io.execute { closeNow(t) }
+
+    private fun closeNow(t: Tuned) {
+        runCatching { t.c.stopEncoding(t.s) }
+        if (t.s.live.isNotEmpty()) runCatching { t.c.closeLive(t.s.live) }
+    }
+
+    /** [owner] plays [url] now (null: nothing): the channel the server had open for it is let go when it is another. */
+    fun playing(owner: Any, url: String?) {
+        val old = synchronized(tuned) {
+            if (url != null && tuned[owner]?.url == url) return
+            if (owner in turns) turns[owner] = ++turn
+            tuned.remove(owner)
+        } ?: return
+        // the player's: its session ends on the server too
+        val ses = session?.takeIf { it.s === old.s }
+        if (ses != null) { session = null; App.main.removeCallbacks(tick) }
+        App.io.execute { if (ses != null) runCatching { ses.c.stopped(ses.s, 0) }; close(old) }
+    }
+
+    /** The player gives its channel to another app: it stays open until the next one given. */
+    fun handOver(owner: Any) {
+        synchronized(tuned) { tuned.remove(owner)?.let { tuned.put(EXTERNAL, it) } }?.let(::close)
     }
 
     // ---- playback
@@ -390,9 +566,10 @@ object JellyfinSync {
         else i.name.lowercase().let { it.startsWith("omx.google.") || it.startsWith("c2.android.") }
 
     /** The address to play a jf:// item from [startMs] (network: off the UI thread). */
-    fun resolve(url: String, startMs: Long = 0): String {
+    fun resolve(url: String, startMs: Long = 0, owner: Any = Stalker.PLAYER): String {
+        if (Jellyfin.isLive(url)) return tune(url, owner)
         val (c, id) = clientOf(url) ?: throw IllegalStateException(App.app.getString(R.string.err_server_data))
-        val s = try { c.stream(id, startMs.coerceAtLeast(0), boxCodecs, videoCaps(), convert = url in converted) } catch (t: Throwable) {
+        val s = try { c.stream(id, startMs.coerceAtLeast(0), boxCodecs, videoCaps(), convert = url in converted, source = source(url)) } catch (t: Throwable) {
             // the server is out of reach, or converts nothing: the file itself is tried again next time
             converted -= url
             throw friendly(t)
@@ -401,18 +578,27 @@ object JellyfinSync {
         return s.url
     }
 
+    /** The file of a jf:// item as its server has it, for a download: nothing is asked of the server yet, nothing converted. */
+    fun original(url: String): String {
+        val (c, id) = clientOf(url) ?: throw IllegalStateException(App.app.getString(R.string.err_server_data))
+        return c.staticUrl(id, id, "teluma-dl-$id")
+    }
+
     /** the items whose file this box could not play: asked converted until the app is closed */
     private val converted: MutableSet<String> = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
 
     /** The file of [url] does not play here: true when the server is to be asked to convert it (once: false if it was already). */
     fun convert(url: String): Boolean {
-        if (!Jellyfin.isUrl(url)) return false
+        if (!Jellyfin.isUrl(url) || Jellyfin.isLive(url)) return false
         val s = synchronized(streams) { streams[url]?.second } ?: return false
         return !s.transcoded && converted.add(url)
     }
 
-    /** the seek pictures of the item playing, once its server gave them */
-    @Volatile private var trick: Pair<String, Jellyfin.Companion.Trickplay>? = null
+    /** the seek pictures and the chapters of the item playing, by its address, once its server gave them */
+    @Volatile private var trick: Triple<String, Jellyfin.Companion.Trickplay?, List<com.thoxy.teluma.player.Chapter>>? = null
+
+    /** The chapters of [url], empty without (or not there yet). */
+    fun chapters(url: String): List<com.thoxy.teluma.player.Chapter> = trick?.takeIf { it.first == url }?.third.orEmpty()
 
     /** The picture of [url] at [posMs] while seeking, null when its server has none. */
     fun tile(url: String, posMs: Long): Jellyfin.Companion.Tile? = trick?.takeIf { it.first == url }?.second?.at(posMs)
@@ -435,7 +621,7 @@ object JellyfinSync {
         }
         App.io.execute {
             runCatching { c.started(s, startMs) }
-            if (trick?.first != url) runCatching { c.trickplay(s.itemId, s.mediaSourceId)?.let { trick = url to it } }
+            if (trick?.first != url && !Jellyfin.isLive(url)) runCatching { c.seekBar(s.itemId, s.mediaSourceId)?.let { (t, ch) -> trick = Triple(url, t, ch) } }
         }
         App.main.removeCallbacks(tick)
         App.main.postDelayed(tick, PROGRESS_MS)
@@ -472,7 +658,7 @@ object JellyfinSync {
      * thread). The source that worked on the server is remembered with the account and asked first next time.
      */
     fun segments(url: String): List<MediaSegment> {
-        val (pl, id) = Jellyfin.parseUrl(url) ?: return emptyList()
+        val (pl, id) = Jellyfin.parseUrl(url)?.takeIf { !Jellyfin.isLive(url) } ?: return emptyList()
         val (c, _) = clientOf(url) ?: return emptyList()
         val known = App.prefs.plInt(pl, "jf_segsrc", Jellyfin.SEG_NONE)
         val (src, l) = try { c.segments(id, known) } catch (_: Throwable) { return emptyList() }
@@ -517,6 +703,9 @@ object JellyfinSync {
     }
 
     private const val SHELF_MS = 60_000L
+    private const val LOST_MIN = 10
+    /** the latest episodes seen here whose state is asked with the catalogue (it holds the films') */
+    private const val SEEN_ASKED = 300
     private const val PROGRESS_MS = 10_000L
     /** Progress.watched: less than 3 minutes left */
     private const val WATCHED_LEFT_MS = 180_000L

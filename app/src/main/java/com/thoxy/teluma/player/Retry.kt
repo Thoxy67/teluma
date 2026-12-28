@@ -86,7 +86,12 @@ object Retry {
     fun itemKey(kind: Int, url: String, channel: String?, programStart: Long?): String =
         if (kind == Playing.CATCHUP) "c|$channel|$programStart" else "u|$url"
 
-    /** a certificate the device refuses (expired, self-signed, wrong host): mpv, which does not check it, may play it */
+    /** a certificate the device refuses: expired, signed by nobody it knows, or of another server */
+    fun isCertificate(t: Throwable?): Boolean = generateSequence(t) { it.cause }.take(12).any {
+        it is java.security.cert.CertificateException || it is java.security.cert.CertPathValidatorException || it is javax.net.ssl.SSLPeerUnverifiedException
+    }
+
+    /** the TLS connection failed, its certificate or anything else: mpv, which has its own TLS, may do better */
     fun isTls(t: Throwable?): Boolean {
         var c = t
         var n = 0

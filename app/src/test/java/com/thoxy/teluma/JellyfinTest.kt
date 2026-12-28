@@ -1,5 +1,6 @@
 package com.thoxy.teluma
 
+import com.thoxy.teluma.data.Db
 import com.thoxy.teluma.data.Jellyfin
 import com.thoxy.teluma.data.JellyfinSync
 import com.thoxy.teluma.data.Json
@@ -451,7 +452,7 @@ class JellyfinTest {
         fun code(u: String) = (java.net.URL(u).openConnection() as java.net.HttpURLConnection).run { setRequestProperty("Range", "bytes=0-9"); responseCode.also { disconnect() } }
         val direct = c.stream(f.id); assertTrue(code(direct.url) in 200..206)
         val made = c.stream(f.id, convert = true); assertTrue(made.transcoded); assertEquals(200, code(made.url)); c.stopEncoding(made)
-        assertTrue(code(c.trickplay(f.id, direct.mediaSourceId)!!.at(60_000).url) in 200..206)
+        assertTrue(code(c.seekBar(f.id, direct.mediaSourceId)!!.first!!.at(60_000).url) in 200..206)
         // Intro Skipper installed there: what it found comes to an ordinary user too, by the server's MediaSegments
         val b = Jellyfin(url, Jellyfin.Account()); b.account = b.signIn("bob", "bob-pw")
         b.latest("Series").firstOrNull { it.name == "Skip Show" }?.let { skip ->
@@ -463,5 +464,156 @@ class JellyfinTest {
             // 30 s of story follow the ending of this episode
             assertFalse(com.thoxy.teluma.feature.Skips.last(end, 360_000))
         }
+    }
+
+    // ---- versions, collections, live TV
+
+    @Test fun theVersionChosenIsAsked() {
+        val s = Server()
+        s.on("POST /Items/i1/PlaybackInfo", body = """{"PlaySessionId":"ps","MediaSources":[{"Id":"hd","SupportsDirectPlay":true},{"Id":"uhd","SupportsDirectPlay":true}]}""")
+        assertEquals("uhd", client(s).stream("i1", source = "uhd").mediaSourceId)
+        assertEquals("uhd", s.body(0)["MediaSourceId"])
+        // without a choice, or for a version that is gone, the server's first
+        assertEquals("hd", client(s).stream("i1").mediaSourceId)
+        assertFalse("MediaSourceId" in s.body(1).keys)
+        assertEquals("hd", client(s).stream("i1", source = "gone").mediaSourceId)
+        s.routes["POST /Items/i1/PlaybackInfo"] = { r -> Jellyfin.Reply(200, if ("gone" in r.body!!) """{"MediaSources":[]}""" else """{"PlaySessionId":"ps","MediaSources":[{"Id":"hd","SupportsDirectPlay":true}]}""") }
+        assertEquals("hd", client(s).stream("i1", source = "gone").mediaSourceId)
+    }
+
+    @Test fun versionsAreNamedByWhatDiffers() {
+        fun v(id: String, name: String, w: Int, h: Int, range: String = "SDR", vararg audio: String) = Jellyfin.Source(id, name, w, h, range, audio.toList())
+        assertEquals(listOf("4K  ·  HDR", "1080p"), Jellyfin.versionLabels("Dune", listOf(v("a", "Dune - 4K", 3840, 1600, "HDR10", "Français"), v("b", "Dune - HD", 1920, 800, "SDR", "Français"))))
+        assertEquals(listOf("Français", "English"), Jellyfin.versionLabels("Dune", listOf(v("a", "x", 1920, 1080, "SDR", "Français"), v("b", "y", 1920, 1080, "SDR", "English"))))
+        // alike: the server's names, without the title they start with
+        assertEquals(listOf("Director's cut", "Theatrical"), Jellyfin.versionLabels("Dune", listOf(v("a", "Dune - Director's cut", 1920, 1080), v("b", "Dune - Theatrical", 1920, 1080))))
+        assertEquals(listOf("Dune  (1)", "Dune  (2)"), Jellyfin.versionLabels("Dune", listOf(v("a", "Dune", 1920, 1080), v("b", "Dune", 1920, 1080))))
+    }
+
+    @Test fun sourcesOfAnItem() {
+        val i = Jellyfin.parseItem(Json.parse("""{"Id":"i","Name":"Dune","MediaSources":[{"Id":"a","Name":"Dune - 4K","MediaStreams":[{"Type":"Video","Width":3840,"Height":1600,"VideoRangeType":"HDR10"},{"Type":"Audio","Title":"Main"}]},{"Name":"no id"}]}""") as Map<String, Any?>)
+        assertEquals(1, i.sources.size)
+        i.sources[0].let { assertEquals("a", it.id); assertEquals(3840, it.width); assertEquals("HDR10", it.range); assertEquals(listOf("Main"), it.audio) }
+    }
+
+    @Test fun viewsAndCollections() {
+        val s = Server()
+        s.on("GET /Users/u1/Views", body = """{"Items":[{"Id":"m","Name":"Films","CollectionType":"movies"},{"Id":"t","Name":"TV en direct","CollectionType":"livetv"},{"Id":"b","Name":"Music","CollectionType":"music"}]}""")
+        s.on("GET /Users/u1/Items", body = """{"Items":[{"Id":"set","Name":"Alien"}],"TotalRecordCount":1}""")
+        assertEquals(listOf("m"), client(s).libraries().map { it.id })
+        assertEquals("t", client(s).views().single { it.live }.id)
+        assertEquals(listOf("set" to "Alien"), client(s).collections())
+        assertTrue("IncludeItemTypes=BoxSet" in s.log.last().url)
+        assertEquals(listOf("set"), client(s).members("set"))
+        assertTrue("ParentId=set" in s.log.last().url)
+    }
+
+    @Test fun liveAddresses() {
+        val u = Jellyfin.liveUrl(3, "ch1")
+        assertTrue(Jellyfin.isUrl(u)); assertTrue(Jellyfin.isLive(u)); assertFalse(Jellyfin.isLive(Jellyfin.url(3, "ch1")))
+        assertEquals(3L to "ch1", Jellyfin.parseUrl(u))
+    }
+
+    @Test fun liveChannelsPageByPage() {
+        val s = Server()
+        s.routes["GET /LiveTv/Channels"] = { r ->
+            val from = Regex("StartIndex=(\\d+)").find(r.url)!!.groupValues[1].toInt()
+            Jellyfin.Reply(200, """{"TotalRecordCount":3,"Items":[${(from until minOf(3, from + 2)).joinToString(",") { """{"Id":"c$it","Name":"Ch $it","ChannelNumber":"${it + 1}","ImageTags":{"Primary":"t$it"}}""" }}]}""")
+        }
+        val l = client(s).channels(2)
+        assertEquals(listOf("c0", "c1", "c2"), l.map { it.id }); assertEquals("3", l[2].number); assertEquals(2, s.log.size)
+        assertTrue(client(s).logo(l[0])!!.startsWith("http://jf:8096/Items/c0/Images/Primary?"))
+    }
+
+    @Test fun liveGuide() {
+        val s = Server()
+        s.on("GET /LiveTv/Programs", body = """{"Items":[{"ChannelId":"c0","Name":"News ","StartDate":"2026-12-02T20:00:00.0000000Z","EndDate":"2026-12-02T20:30:00Z","Overview":"The day","EpisodeTitle":"Evening","ParentIndexNumber":2,"IndexNumber":5,"Genres":["News"]},{"ChannelId":"c0","Name":"No end","StartDate":"2026-12-02T21:00:00Z"}]}""")
+        val got = ArrayList<Jellyfin.Airing>()
+        client(s).guide((0 until 25).map { "c$it" }, Jellyfin.date("2026-12-02T00:00:00Z"), Jellyfin.date("2026-12-03T00:00:00Z")) { got += it }
+        // 25 channels: two requests, the programme without an end left out
+        assertEquals(2, s.log.size); assertEquals(2, got.size)
+        assertTrue("MinEndDate=2026-12-02T00%3A00%3A00Z" in s.log[0].url)
+        got[0].let { assertEquals("News", it.title); assertEquals("Evening\nThe day", it.desc); assertEquals(1_800_000L, it.stop - it.start); assertEquals(200_005, it.ep) }
+    }
+
+    @Test fun aChannelIsOpenedAndClosed() {
+        val s = Server()
+        s.on("POST /Items/c1/PlaybackInfo", body = """{"PlaySessionId":"ps","MediaSources":[{"Id":"src","LiveStreamId":"ls/1","SupportsDirectPlay":true}]}""")
+        s.on("POST /LiveStreams/Close", 204)
+        val st = client(s).tune("c1")
+        assertEquals(true, s.body(0)["AutoOpenLiveStream"])
+        assertFalse(st.transcoded); assertEquals("ls/1", st.live)
+        assertTrue(st.url.startsWith("http://jf:8096/Videos/c1/stream?static=true")); assertTrue(st.url.endsWith("&LiveStreamId=ls%2F1"))
+        client(s).closeLive(st.live)
+        assertEquals("http://jf:8096/LiveStreams/Close?liveStreamId=ls%2F1", s.log[1].url)
+        // the reports do not name it: some servers would close it a second time, under another viewer
+        assertFalse(Jellyfin.report(st, 0, false).containsKey("LiveStreamId"))
+    }
+
+    @Test fun aPlaylistChannelComesRemuxed() {
+        val s = Server()
+        s.on("POST /Items/c1/PlaybackInfo", body = """{"PlaySessionId":"ps","MediaSources":[{"Id":"src","LiveStreamId":"l","SupportsDirectPlay":false,"SupportsDirectStream":true,"TranscodingUrl":"/videos/c1/live.m3u8?x=1"}]}""")
+        val st = client(s).tune("c1")
+        assertTrue(st.transcoded); assertEquals("http://jf:8096/videos/c1/live.m3u8?x=1", st.url)
+        val direct = ((s.body(0)["DeviceProfile"] as Map<*, *>)["DirectPlayProfiles"] as List<*>)[0] as Map<*, *>
+        assertFalse("hls" in direct["Container"].toString())
+    }
+
+    @Test fun aServerThatDoesNotOpenByItselfIsAsked() {
+        val s = Server()
+        s.on("POST /Items/c1/PlaybackInfo", body = """{"PlaySessionId":"ps","MediaSources":[{"Id":"src","RequiresOpening":true,"OpenToken":"tok"}]}""")
+        s.on("POST /LiveStreams/Open", body = """{"MediaSource":{"Id":"src2","LiveStreamId":"l2","SupportsDirectPlay":true}}""")
+        assertEquals("l2", client(s).tune("c1").live)
+        assertEquals("tok", s.body(1)["OpenToken"])
+    }
+
+    @Test fun datesByHand() {
+        fun ref(t: String) = java.time.OffsetDateTime.parse(t).toInstant().toEpochMilli()
+        for (t in listOf("1970-01-01T00:00:00Z", "2000-02-29T23:59:59Z", "2026-12-31T12:00:00.5Z", "2027-03-01T00:00:00.1234567Z", "2026-07-01T10:00:00+02:00", "2024-02-29T01:02:03-05:30"))
+            assertEquals(t, ref(t), Jellyfin.date(t))
+        assertEquals(0L, Jellyfin.date("yesterday")); assertEquals(0L, Jellyfin.date("2026-13-01T00:00:00Z"))
+        assertEquals("2026-12-02T21:55:04Z", Jellyfin.iso(Jellyfin.date("2026-12-02T21:55:04.87Z")))
+    }
+
+    // ---- "not seen" set on another device (JF-7)
+
+    private fun state(played: Boolean, pos: Long = 0, last: String? = null) = Jellyfin.parseItem(Json.parse(
+        """{"Id":"i","Name":"Film","RunTimeTicks":60000000000,"UserData":{"Played":$played,"PlaybackPositionTicks":${pos * 10_000}${if (last == null) "" else ",\"LastPlayedDate\":\"$last\""}}}""") as Map<String, Any?>)
+    private fun row(pos: Long, at: Long, said: Boolean) = Db.ProgressRow(1, pos, 6_000_000, at, "Film", null, "jf://1/i", said)
+    private fun merged(r: Db.ProgressRow?, i: Jellyfin.Item): JellyfinSync.Changes =
+        JellyfinSync.Changes().also { JellyfinSync.mergeInto(if (r == null) HashMap() else hashMapOf("v:x" to r), it, 1, "v:x", i, null, "jf://1/i") }
+
+    @Test fun notSeenThereTakesTheMarkOff() {
+        val at = Jellyfin.date("2026-12-02T20:00:00Z")
+        // seen there and here: remembered once, the point not written again
+        val both = merged(row(6_000_000, at, false), state(true, last = "2026-12-02T19:00:00Z")).all()
+        assertTrue(both.single().mark && both.single().said)
+        assertTrue(merged(row(6_000_000, at, true), state(true, last = "2026-12-02T19:00:00Z")).all().isEmpty())
+        // the server no longer has it seen (and gives no date)
+        merged(row(6_000_000, at, true), state(false)).all().single().let { assertNull(it.p); assertFalse(it.mark); assertEquals(at, it.was) }
+    }
+
+    @Test fun aMarkTheServerNeverHadStays() {
+        // seen here while the server was away, or never told; seen again here since (any write clears "said")
+        assertTrue(merged(row(6_000_000, 5, false), state(false)).all().isEmpty())
+        assertTrue(merged(row(1_000_000, 5, false), state(false)).all().isEmpty())
+        // begun again there: the position, not a delete
+        assertEquals(700_000L, merged(row(6_000_000, 5, true), state(false, 700_000, "2026-12-02T20:00:00Z")).all().single().p!!.pos)
+    }
+
+    @Test fun seenThereComesWithItsMemory() {
+        merged(null, state(true, last = "2026-12-02T20:00:00Z")).all().single().let { assertTrue(it.said); assertFalse(it.mark); assertEquals(6_000_000L, it.p!!.pos) }
+        assertFalse(merged(null, state(false, 700_000, "2026-12-02T20:00:00Z")).all().single().said)
+    }
+
+    @Test fun aServerThatLostEverythingTakesNothingOff() {
+        val c = JellyfinSync.Changes()
+        val rows = HashMap<String, Db.ProgressRow>(); for (n in 0 until 12) rows["v:$n"] = row(6_000_000, 5, true)
+        for (n in 0 until 12) JellyfinSync.mergeInto(rows, c, 1, "v:$n", state(false), null, "jf://1/$n")
+        assertTrue(c.all().isEmpty())
+        // all but one: somebody's doing
+        rows["v:12"] = row(6_000_000, 5, true)
+        JellyfinSync.mergeInto(rows, c, 1, "v:12", state(true), null, "jf://1/12")
+        assertEquals(12, c.all().count { it.p == null && !it.mark })
     }
 }

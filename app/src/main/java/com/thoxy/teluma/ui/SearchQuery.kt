@@ -52,7 +52,7 @@ class SearchQuery(text: String, private val signal: CancellationSignal) {
         val found = LinkedHashMap<Channel, ArrayList<Program>>()
         val byPl = chans.groupBy { plOf(it) }
         for (pl in playlists) {
-            if (pl.isJellyfin) continue
+            if (!pl.hasTv) continue
             val own = byPl[pl.id] ?: continue
             // a guide shared by a locked and an open channel shows under the open one
             val byEpg = own.filter { it.epg.isNotEmpty() && it !in barred }.groupBy { it.epg }
@@ -69,7 +69,7 @@ class SearchQuery(text: String, private val signal: CancellationSignal) {
     /** Films and series (or the episodes of an M3U series) found. */
     fun vods(limit: Int = 1000): List<Vod> = playlists.flatMap { pl ->
         val hidden = App.db.flags(pl.id, "hide")
-        App.db.searchVodWords(pl.id, terms, limit, signal).filter { !hiddenVod(it, hidden) }
+        App.db.searchVodWords(pl.id, terms, limit, signal).filter { !hiddenVod(it, hidden) && !(com.thoxy.teluma.data.Adult.hidden && it.groups.any(com.thoxy.teluma.data.Adult::isAdult)) }
     }
 
     companion object {
@@ -80,6 +80,13 @@ class SearchQuery(text: String, private val signal: CancellationSignal) {
 
         internal fun shown(p: Program, c: Channel, now: Long, pastToo: Boolean) =
             p.stop > now || archived(p, c, now) || (pastToo && !c.hasCatchup)
+
+        /** the sections of the programmes found (the reference 6.0): 0 on now, 1 to come, 2 past */
+        const val NOW = 0; const val NEXT = 1; const val PAST = 2
+        fun part(p: Program, now: Long) = if (p.stop <= now) PAST else if (p.start <= now) NOW else NEXT
+        /** by section; those to come from the nearest, the past ones from the latest */
+        fun order(now: Long): Comparator<Program> = compareBy<Program> { part(it, now) }.thenBy { if (it.stop <= now) -it.start else it.start }
+        val PARTS = listOf(com.thoxy.teluma.R.string.sr_now, com.thoxy.teluma.R.string.sr_next, com.thoxy.teluma.R.string.catchup)
 
         /** Every category of the film is hidden; [hidden]: the "hide" flags of its playlist (see Repo.vodCategories) */
         internal fun hiddenVod(v: Vod, hidden: Set<String>) = hidden.isNotEmpty() && v.groups.all { "vg${if (v.kind == Vod.MOVIE) 0 else 1}:$it" in hidden }

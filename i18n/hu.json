@@ -123,7 +123,21 @@
     "f_rec_desc": "Válasszon az észlelt tárolóeszközök közül, válasszon ki egy mappát, vagy adja meg az elérési útvonalat kézzel",
     "f_rec_failed": "Nem sikerült módosítani a felvételek mappáját",
     "t_logos_folder_desc": "Adja meg a logókat tartalmazó mappa elérési útját, vagy válassza ki azt",
-    "conn_limit": "Elérte a kapcsolatok korlátját (a fiók maximuma: %1$d)"
+    "conn_limit": "Elérte a kapcsolatok korlátját (a fiók maximuma: %1$d)",
+    "n_days": {
+      "one": "%1$d nap",
+      "other": "%1$d nap"
+    },
+    "t_auto": "Automatikus",
+    "t_never": "Soha",
+    "n_hours": {
+      "one": "%1$d óra",
+      "other": "%1$d óra"
+    },
+    "n_channels": {
+      "one": "%1$d csatorna",
+      "other": "%1$d csatorna"
+    }
   },
   "guide": {
     "name": "Név",
@@ -228,7 +242,13 @@
     "g_select_groups": "Csoportok kiválasztása",
     "g_on": "Bekapcsolva",
     "g_apply": "Alkalmaz",
-    "g_prog_desc": "Program leírása"
+    "g_prog_desc": "Program leírása",
+    "g_add_multiview": "Hozzáadás a többszörös nézethez",
+    "g_ch_logo": "Csatorna logója",
+    "g_logo_auto": "A beállítások szerint",
+    "g_logo_bad": "Ez a fájl nem megjeleníthető kép",
+    "g_logo_file": "Képfájl",
+    "g_logo_url": "Webcím"
   },
   "player": {
     "mpv_failed": "Az mpv nem indult el: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "Jelölés megosztva az IntroDB-vel, köszönjük",
     "p_intro_share_failed": "A jelölés nem osztható meg: %1$s",
     "p_bg_audio": "Csak hang / háttér",
-    "p_bg_channel": "Lejátszás"
+    "p_bg_channel": "Lejátszás",
+    "idle_sub": "Régóta nem nyomott meg egyetlen gombot sem. A lejátszás %1$d másodperc múlva leáll.",
+    "mv_corner": "Teljes képernyő, a többi a sarokban",
+    "mv_last": "Legutóbbi képernyők",
+    "mv_sound_follow": "A hang követi a kijelölést",
+    "mv_sound_keep": "A hang maradjon ezen a képernyőn",
+    "p_cc_no_sdh": "Hangleírások elrejtése a feliratokban",
+    "p_stats": "Statisztika",
+    "p_sub_delay": "Felirat késleltetése",
+    "p_sub_file": "Feliratfájl megnyitása",
+    "p_vol_channel": "A csatorna hangereje",
+    "sl_at_end": "A végén",
+    "sl_when_over": "Az aktuális műsor vagy videó végén",
+    "p_err_certificate": "a szerver tanúsítványa elutasítva (lásd: Beállítások > Lejátszó, vagy az eszköz dátuma)",
+    "p_chapters": "Fejezetek",
+    "p_chapter_n": "%d. fejezet",
+    "p_sub_sync": "Igazítás a hanghoz",
+    "p_sub_sync_stop": "Igazítás leállítása (%d mp meghallgatva)",
+    "p_sub_sync_start": "A film figyelése: hagyja játszani egy–három percig olyan résznél, ahol beszélnek",
+    "p_sub_sync_done": "A felirat a hanghoz igazítva: %s",
+    "p_sub_sync_unsure": "Az eredmény nem elég biztos: a felirat változatlan maradt. Próbálja meg egy több párbeszédet tartalmazó résznél, vagy a film ezen változatához készült fájllal"
   },
   "vod": {
     "all": "Összes",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Évad megjelölése nem megnézettként",
     "v_next_up": "Következő",
     "v_recently_added": "Nemrég hozzáadva",
-    "v_similar": "Hasonló címek"
+    "v_similar": "Hasonló címek",
+    "v_before_seen": "Megjelölés megnézettként eddig",
+    "v_series_seen": "Sorozat megjelölése megnézettként",
+    "v_series_unseen": "Sorozat megjelölése nem megnézettként",
+    "v_shuffle": "Véletlenszerű lejátszás",
+    "v_sort_added": "Legutóbb hozzáadott",
+    "v_trailer_word": "előzetes",
+    "v_filter": "Szűrés",
+    "v_filter_genre": "Műfaj",
+    "v_filter_year": "Év",
+    "v_filter_rating": "Minősítés",
+    "v_filter_before": "%s előtt",
+    "v_filter_clear": "Szűrők törlése",
+    "v_filter_none": "Ezekhez a címekhez nincs megadva műfaj, év vagy minősítés",
+    "v_filter_empty": "Egyetlen cím sem felel meg a szűrőnek: %s",
+    "v_versions": "Változatok",
+    "v_version_is": "Változat: %s",
+    "v_version_plain": "Normál",
+    "v_cast": "Szereplők",
+    "v_person_none": "Egyetlen filmje vagy sorozata sincs a lejátszási listáin"
   },
   "search": {
     "search_hint": "Csatornák, műsorok, filmek, sorozatok…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Keresési előzmények megjelenítése",
     "v_search_fav_first": "Először a kedvenc csatornák megjelenítése",
     "v_search_past": "Korábbi programok megjelenítése visszajátszás nélkül",
-    "v_search_stay": "Csatornaváltáskor maradjon a keresőképernyőn"
+    "v_search_stay": "Csatornaváltáskor maradjon a keresőképernyőn",
+    "sr_now": "Most műsoron",
+    "sr_next": "Hamarosan"
   },
   "lists": {
     "mylist": "A listám",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Emlékeztető törlése?",
     "v_delete_program_q": "Program törlése?",
     "v_delete_all_programs_q": "Törli az összes programot?",
-    "v_remove_history": "Eltávolítás az előzmények közül"
+    "v_remove_history": "Eltávolítás az előzmények közül",
+    "srv_backup": "Tartalék szerverek",
+    "srv_hint": "Ugyanannak a szervernek más címei, szóközzel elválasztva",
+    "srv_in_use": "Használatban: %1$s",
+    "srv_switched": "A szerver nem válaszol: lejátszás egy tartalék szerverről",
+    "pf_title": "Profilok",
+    "pf_first": "Fő profil",
+    "pf_who": "Ki nézi?",
+    "pf_use": "Profil használata",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "Használatban",
+    "pf_add": "Profil hozzáadása",
+    "pf_ask": "Indításkor kérdezze meg, ki nézi",
+    "pf_pin": "Védelem PIN-kóddal",
+    "pf_pin_sub": "A profilba lépéshez a szülői PIN-kód szükséges",
+    "pf_pin_on": "PIN-kód",
+    "pf_delete_q": "Törli ezt: %1$s?",
+    "pf_delete_msg": "Az előzményei, a folytatási pontjai, a kedvencei és a listája is törlődnek.",
+    "pf_note": "Minden profilnak saját előzményei, folytatási pontjai, kedvencei és saját listája van. A lejátszási listák, a felvételek és a beállítások közösek.",
+    "st_search": "Keresés a beállításokban",
+    "st_search_hint": "A beállítás egy szava",
+    "st_search_none": "Nincs ilyen beállítás",
+    "cc_title": "Csatornák ellenőrzése",
+    "cc_msg": "%1$s: egymás után mindegyik megnyílik egy pillanatra, hogy kiderüljön, melyik nem válaszol már. A lejátszás közben szünetel.",
+    "cc_start": "Ellenőrzés",
+    "cc_stop": "Leállítás",
+    "cc_dead": "Nem válaszol: %1$d",
+    "cc_gave_up": "Leállítva: a szerver nem válaszol, vagy a fióknak nincs szabad kapcsolata",
+    "cc_hide": "A nem válaszolók elrejtése (%1$d)",
+    "gb_title": "Vissza ide…",
+    "t_new_notify": "Értesítés az új epizódokról",
+    "t_new_notify_sub": "Az Ön által nézett sorozatoknál",
+    "sp_record": "Mérkőzéseik rögzítése",
+    "sp_record_sub": "A követett csapatok műsorújságban talált mérkőzései",
+    "sl_soon": "Elalvás egy perc múlva",
+    "sl_soon_sub": "A lejátszás hamarosan leáll.",
+    "sl_more": "Még %1$d perc"
   },
   "recordings": {
     "remind": "Emlékeztessen",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Felvétel",
     "rec_until_end": "A rögzítés elindult, és a műsor végéig tart",
     "rec_one_hour": "A rögzítés 1 órán át tart",
-    "conn_rec_warn": "A felvétel a fiók utolsó szabad kapcsolatát használja: a lejátszás leállhat"
+    "conn_rec_warn": "A felvétel a fiók utolsó szabad kapcsolatát használja: a lejátszás leállhat",
+    "rec_archive_started": "Rögzítés visszajátszásból",
+    "rec_by_channel": "Csatorna szerint",
+    "rec_by_day": "Nap szerint",
+    "rec_by_title": "Cím szerint",
+    "rec_delete_failed": "Sikertelen felvételek törlése",
+    "rec_delete_many_q": "Törlendő felvételek: %1$d. Folytatja?",
+    "rec_delete_seen": "Megnézett felvételek törlése",
+    "rec_delete_title": "Az összes ilyen című törlése (%1$d)",
+    "rec_keep": "Felvételek törlése ennyi idő után",
+    "rec_sort": "Felvételek csoportosítása",
+    "rec_why_closed": "az eszköz ki volt kapcsolva, vagy az alkalmazás be volt zárva",
+    "rec_why_missed": "%1$d perc hiányzik",
+    "rec_why_playlist": "a lejátszási listáját törölték",
+    "dl_download": "Letöltés",
+    "dl_season": "Évad letöltése",
+    "dl_list": "Letöltések",
+    "dl_none": "Nincsenek letöltések",
+    "dl_here": "Offline is elérhető",
+    "dl_running": "Letöltés folyamatban",
+    "dl_waiting": "Várakozik",
+    "dl_paused": "Szüneteltetve",
+    "dl_pause": "Szüneteltetés",
+    "dl_resume": "Letöltés folytatása",
+    "dl_delete": "Letöltés törlése",
+    "dl_delete_q": "Törli ezt a letöltést?",
+    "dl_added": "Hozzáadott letöltések: %1$d",
+    "dl_done": "%1$s: a letöltés befejeződött",
+    "dl_idle": "Letöltés csak akkor, ha semmi sem megy",
+    "dl_wait_place": "várakozás a fiók egy szabad kapcsolatára",
+    "dl_wait_play": "várakozás a lejátszás végére",
+    "dl_wait_storage": "a tárhely nem válaszol",
+    "dl_wait_server": "megszakadt, újrapróbálás",
+    "dl_no_file": "A szolgáltató ezt a címet nem adja fájlként: nem tölthető le",
+    "dl_no_space": "Nincs elég tárhely ehhez a letöltéshez",
+    "gd_note": "A két érték megszerzéséhez hozzon létre egy projektet a console.cloud.google.com oldalon („TVs and Limited Input devices” típusú kliens). A Teluma csak a saját maga által létrehozott fájlokat látja, a Teluma mappában. A felvétel az elküldéséig ezen az eszközön marad.",
+    "gd_full": "Nincs elég tárhely a Google Drive-on",
+    "gd_signed_out": "Google Drive: csatlakoztassa újra a fiókot",
+    "gd_sending": "Küldés a Google Drive-ra",
+    "gd_pending": "Küldésre vár"
   },
   "settings.general": {
     "autoplay": "Az utolsó csatorna indítása az alkalmazás indulásakor",
@@ -532,7 +668,26 @@
     "net_trust": "Megbízom",
     "t_pip_leave": "Kép a képben az alkalmazás elhagyásakor",
     "t_bg_audio": "Hang lejátszása a háttérben",
-    "t_bg_audio_sub": "Rejtett alkalmazással vagy kikapcsolt képernyővel"
+    "t_bg_audio_sub": "Rejtett alkalmazással vagy kikapcsolt képernyővel",
+    "bk_auto": "Automatikus biztonsági mentés",
+    "bk_auto_failed": "A legutóbbi sikertelen volt: %1$s",
+    "bk_every": "Mentések időköze",
+    "bk_folder": "Mentések mappája",
+    "bk_keep": "Megőrzött mentések",
+    "bk_never": "Még nincs mentés",
+    "bk_now": "Mentés most",
+    "bk_note": "A fájl nincs titkosítva: tartalmazza a lejátszási listák belépési adatait és az API-kulcsokat. Olyan mappát válasszon, amelyet csak Ön nyithat meg.",
+    "inc_always": "Amíg ki nem kapcsolom",
+    "inc_note": "Amit néz, nem hagy nyomot: nincs előzmény, legutóbbi csatorna, sem folytatási pont.",
+    "inc_off": "Inkognitó mód kikapcsolva",
+    "inc_on": "Inkognitó mód bekapcsolva",
+    "inc_vod_only": "Csak filmek és sorozatok",
+    "sm_channel": "Egy kiválasztott csatorna",
+    "sm_film": "Inkább a félbehagyott film vagy epizód folytatása",
+    "sm_last": "Utolsó csatorna",
+    "sm_note": "Akkor is érvényes, ha több mint 5 perc után tér vissza.",
+    "sm_title": "Az alkalmazás indításakor",
+    "t_incognito": "Inkognitó mód"
   },
   "settings.playlists": {
     "catchup": "Visszajátszás",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Lista sorrendje",
       "Név szerint",
-      "Szám szerint"
+      "Szám szerint",
+      "Legnézettebbek elöl"
     ],
     "clock_positions": [
       "Jobb felső sarokban",
       "Bal felső sarokban",
       "Jobb alsó sarokban",
-      "Bal alsó sarokban"
+      "Bal alsó sarokban",
+      "Fent középen",
+      "Lent középen"
     ],
     "clock_alpha": [
       "Alacsony",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "A logók gyorsítótára törölve lett",
     "t_clean_names": "Csatornanevek tisztítása",
     "t_clean_names_sub": "Országelőtagok és minőségjelölések nélkül: „FR| TF1 FHD” helyett „TF1” látszik",
-    "t_screen_margins": "Képernyőmargók, %"
+    "t_screen_margins": "Képernyőmargók, %",
+    "t_clean_groups": "Csoportnevek tisztítása",
+    "t_clean_groups_sub": "Eltávolítja az előtagokat, például: „FR|” vagy „[UK]”",
+    "t_hide_titles": "Címsorok elrejtése",
+    "t_hide_titles_sub": "A csatornák közötti sorok, például „#### SPORT ####”",
+    "t_guide_span": "A műsorújságban látható időtartam",
+    "t_ip_bitrate": "Bitráta megjelenítése",
+    "t_ip_new_prog": "Megjelenítés új műsor kezdetekor"
   },
   "settings.player": {
     "buffer": "Maximális puffer",
@@ -753,7 +918,16 @@
     "t_tshift": "Élő adás visszatekerése",
     "t_tshift_sub": "A lejátszott csatornát ez az eszköz legfeljebb ekkora méretben megőrzi, hogy megállíthassa és visszatekerhesse. Csatornaváltáskor törlődik. A következő csatornától érvényes.",
     "zap_quick": "Gyors csatornaváltás",
-    "zap_quick_sub": "A csatornák fél másodpercnyi betöltött adással indulnak. Ha egy szolgáltató ezután akadozik, újra a teljes előtöltést kapja."
+    "zap_quick_sub": "A csatornák fél másodpercnyi betöltött adással indulnak. Ha egy szolgáltató ezután akadozik, újra a teljes előtöltést kapja.",
+    "t_audio_lang": "Előnyben részesített hangsávnyelv",
+    "t_text_lang": "Előnyben részesített feliratnyelv",
+    "t_foreign_subs": "Felirat, ha a hang más nyelvű",
+    "t_idle_stop": "Leállítás, ha nincs gombnyomás ennyi ideig",
+    "t_n_hours": "%1$d óra",
+    "t_hdr_dim": "Sötétebb felület HDR-videó felett",
+    "t_tshift_dir": "Visszatekerés tárhelye",
+    "t_any_cert": "Érvénytelen tanúsítványok elfogadása",
+    "t_any_cert_sub": "Csak mpv esetén, hibás tanúsítvánnyal rendelkező szolgáltatókhoz. Ilyenkor semmi sem bizonyítja, hogy az adatfolyam valóban tőlük érkezik."
   },
   "settings.remote": {
     "t_move_options": "Keresési opciók",
@@ -861,7 +1035,18 @@
     "km_a_display": "Megjelenítési mód",
     "km_a_sleep": "Elalvás időzítő",
     "km_restore_q": "Az eredeti alapértelmezett értékekek visszaállítása?",
-    "km_restore_msg": "A távirányítója elveszíti a testreszabott beállításait"
+    "km_restore_msg": "A távirányítója elveszíti a testreszabott beállításait",
+    "km_a_next_day": "Következő nap",
+    "km_a_next_group": "Következő csoport",
+    "km_a_prev_day": "Előző nap",
+    "km_a_prev_group": "Előző csoport",
+    "km_a_shift_back": "Vissza 30 másodpercet",
+    "km_a_shift_fwd": "Előre 30 másodpercet",
+    "km_add": "Gomb hozzáadása",
+    "km_add_known": "Ez a gomb már szerepel a listában",
+    "km_add_sub": "A számgombok is",
+    "km_press": "Nyomja meg a gombot a távirányítón. A Vissza gomb megszakítja.",
+    "km_remove": "Gomb eltávolítása"
   },
   "settings.parental": {
     "pin_enter": "PIN-kód megadása",
@@ -886,7 +1071,10 @@
     "pin_blocked": "Ötször hibás PIN-kódot írt be. Próbálja újra %d másodperc múlva.",
     "t_pin_picker": "Választó",
     "p_channel_options": "Csatornabeállítások",
-    "p_group_options": "Csoportbeállítások"
+    "p_group_options": "Csoportbeállítások",
+    "t_hide_adult": "Felnőtt csoportok elrejtése",
+    "t_hide_adult_sub": "Csatornák, filmek és sorozatok, a csoport neve alapján felismerve",
+    "t_pin_start": "Az alkalmazás indítása"
   },
   "settings.advanced": {
     "t_recording": "Rögzítés",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "Nem kötelező, és kikapcsolva marad, amíg üres. Saját TMDB-, OMDb- vagy OpenSubtitles-kulccsal a megnyitott címeket a Teluma ott keresi meg a hiányzó adatokért és feliratokért.",
     "t_auto_skip": "Bevezetők, összefoglalók és előzetesek automatikus átugrása",
     "t_auto_skip_credits": "Stáblista automatikus átugrása",
-    "t_online_segments": "Átugorható részek keresése online (IntroDB)"
+    "t_online_segments": "Átugorható részek keresése online (IntroDB)",
+    "t_vod_hide_img": "Meg nem nézett epizódok képeinek elrejtése",
+    "tr_code": "Nyissa meg: %1$s, és írja be ezt a kódot",
+    "tr_connect": "Csatlakozás",
+    "tr_note": "A két érték megszerzéséhez hozzon létre egy alkalmazást a trakt. tv oldalon. A Teluma ezután elküldi a fiókjába, amit néz, amit megnézettként jelöl meg, valamint A listám tartalmát. Az importálás visszahozza, ami a lejátszási listáiban megvan, és innen soha nem töröl semmit.",
+    "tr_off": "Leválasztás",
+    "tr_on": "Csatlakoztatva",
+    "t_trailer_app": "Előzetesek megnyitása ezzel",
+    "t_vod_group": "Egy film változatainak csoportosítása",
+    "tr_import": "Importálás a Traktból",
+    "tr_importing": "Importálás…",
+    "tr_imported": "%1$d megnézve, %2$d elkezdve, %3$d a Saját listán",
+    "tr_daily": "Importálás minden nap"
   },
   "settings.about": {
     "t_version": "Verzió",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Elutasítás",
     "dont_show_again": "Ne jelenjen meg újra",
     "exact_alarms_q": "Az alkalmazás megfelelő működéséhez engedélyezze a Teluma-nek, hogy riasztásokat és emlékeztetőket állítson be",
-    "overlay_q": "Az alkalmazás megfelelő működéséhez engedélyezze, hogy a Teluma megjelenjen más alkalmazások felett"
+    "overlay_q": "Az alkalmazás megfelelő működéséhez engedélyezze, hogy a Teluma megjelenjen más alkalmazások felett",
+    "fp_img_desc": "Válassza ki a csatorna logójaként megjelenítendő képet.",
+    "fp_sub_desc": "Válassza ki az ehhez a videóhoz megjelenítendő feliratfájlt."
   },
   "sport": {
     "sport": "Sport",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "Nincs film- vagy sorozat-médiatár",
     "jf_phone_quick": "Bejelentkezés gyors csatlakozással a TV-n",
     "jf_phone_quick_code": "Gyors kapcsolódás kódja: %1$s. Írja be a Jellyfinben (a profilja > Gyors csatlakozás), majd fejezze be a TV-n.",
-    "jf_phone_need_server": "Először írja be a szerver címét"
+    "jf_phone_need_server": "Először írja be a szerver címét",
+    "jf_sets": "Gyűjtemények kategóriaként",
+    "jf_sets_sub": "a médiatárak mellett",
+    "jf_live": "Élő TV",
+    "jf_live_sub": "a szerver csatornái és műsorújsága, ha van"
   },
   "phone_setup": {
     "t_counts": "Csatornák: %1$d, filmek: %2$d, sorozatok: %3$d",

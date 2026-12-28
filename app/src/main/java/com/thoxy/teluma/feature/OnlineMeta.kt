@@ -22,6 +22,14 @@ object ApiKeys {
     /** only to share the viewer's own intro marks with IntroDB (reading needs none) */
     var introDb: String get() = get("key_introdb"); set(v) = set("key_introdb", v)
 
+    /** the viewer's own application on trakt.tv ([Trakt]) */
+    var traktId: String get() = get("key_trakt_id"); set(v) = set("key_trakt_id", v)
+    var traktSecret: String get() = get("key_trakt_secret"); set(v) = set("key_trakt_secret", v)
+
+    /** the viewer's own Google Cloud project ([GoogleDrive]) */
+    var driveId: String get() = get("key_gdrive_id"); set(v) = set("key_gdrive_id", v)
+    var driveSecret: String get() = get("key_gdrive_secret"); set(v) = set("key_gdrive_secret", v)
+
     /** "••••1a2b" for a key that is set, null otherwise */
     fun masked(k: String): String? = if (k.isEmpty()) null else "••••" + k.takeLast(4)
 }
@@ -191,7 +199,7 @@ object OnlineMeta {
     private val ids = HashMap<String, String>()
     private fun key(series: Boolean, q: String, y: String?) = (if (series) "tv|" else "mv|") + fold(q) + "|" + y.orEmpty()
 
-    private fun lang(): String = try { App.app.resources.configuration.locales[0].toLanguageTag() } catch (_: Throwable) { "en-US" }
+    internal fun lang(): String = try { App.app.resources.configuration.locales[0].toLanguageTag() } catch (_: Throwable) { "en-US" }
 
     private fun lookup(series: Boolean, name: String, year0: String?): List<MetaHit> {
         val (q, y) = cleanTitle(name)

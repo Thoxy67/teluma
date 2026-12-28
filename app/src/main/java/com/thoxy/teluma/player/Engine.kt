@@ -61,6 +61,8 @@ interface Engine {
     val duration: Long
     /** type: TRACK_AUDIO / TRACK_TEXT / TRACK_VIDEO, in the order of the stream */
     fun tracks(type: Int): List<Track>
+    /** the chapters the file says it has, tidied ([Chapters.tidy]); empty without */
+    fun chapters(): List<Chapter> = emptyList()
     /** id null = off (subtitles) */
     fun selectTrack(type: Int, id: String?)
     /**
@@ -140,13 +142,30 @@ interface Engine {
      * addition); false when the engine cannot.
      */
     fun addSubtitle(path: String, lang: String?, label: String?): Boolean = false
+    /**
+     * The subtitle file added by [addSubtitle] that is shown now, when the sound can be compared with it ([listen]);
+     * null: none, or the sound is passed on undecoded, or this engine cannot.
+     */
+    val fileToSync: String? get() = null
+    /** The decoded sound goes to [meter] too, as it is played; null: no more. */
+    fun listen(meter: VoiceMeter?) {}
     /** ms, positive = audio later; returns false when the engine cannot do it */
     fun setAudioDelay(ms: Int): Boolean
+    /** ms, positive = subtitles later; returns false when the engine cannot do it */
+    fun setSubtitleDelay(ms: Int): Boolean = false
+    /** what the stream brings, in bits per second over the last seconds (0: not known) */
+    val bitsPerSecond: Long get() = 0
+    /** the picture is sent to the screen in HDR */
+    val hdr: Boolean get() = false
+    /** what is written for the hard of hearing leaves the subtitles the engine draws itself ([SdhFilter] for the others) */
+    fun filterSdh(on: Boolean) {}
+    /** the lines of the statistics over the picture ([info] and what the engine measures) */
+    fun stats(): List<String> = listOf(info())
     /** playback speed (1 = normal); returns false when the engine cannot change it */
     fun setSpeed(speed: Float): Boolean = false
     /**
-     * The sound [boostDb] louder than the stream's, and its loud and quiet passages brought closer ([night]); returns
-     * false when this engine cannot do the second.
+     * The sound [boostDb] louder than the stream's (softer below 0), and its loud and quiet passages brought closer
+     * ([night]); returns false when this engine cannot do the second.
      */
     fun setSound(boostDb: Int, night: Boolean): Boolean = false
     /**
@@ -165,10 +184,14 @@ interface Engine {
         fun onCues(cues: List<Sub>) {}
         /** The tracks of the stream are known, or changed (another one was selected). */
         fun onTracksChanged() {}
+        /** [chapters] are known, or changed. */
+        fun onChapters() {}
         /** The stream plays but this engine has no decoder for its sound and / or its picture. */
         fun onUnsupportedTracks(audio: Boolean, video: Boolean) {}
         /** The stream cannot be shown on this device by any engine ([msg] says why): no retry, no other engine. */
         fun onUnplayable(msg: String) {}
+        /** The certificate of the stream's server was refused: asking again changes nothing. */
+        fun onCertificate() = onUnplayable(Fault.CERTIFICATE_REFUSED)
         /**
          * The sound to start [tracks] on, asked by an engine before the stream plays (any thread); null: the engine's own
          * pick. Saves starting on one sound and switching to another a moment later.

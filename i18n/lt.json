@@ -123,7 +123,27 @@
     "f_rec_desc": "Pasirinkite vieną iš aptiktų saugyklų, pasirinkite aplanką arba įveskite kelią rankiniu būdu",
     "f_rec_failed": "Nepavyko pakeisti įrašų aplanką",
     "t_logos_folder_desc": "Įveskite kelią iki logotipų aplanko arba pasirinkite jį",
-    "conn_limit": "Pasiekta jungčių riba (paskyros maksimumas: %1$d)"
+    "conn_limit": "Pasiekta jungčių riba (paskyros maksimumas: %1$d)",
+    "n_days": {
+      "one": "%1$d diena",
+      "few": "%1$d dienos",
+      "many": "%1$d dienos",
+      "other": "%1$d dienų"
+    },
+    "t_auto": "Automatinis",
+    "t_never": "Niekada",
+    "n_hours": {
+      "one": "%1$d valanda",
+      "few": "%1$d valandos",
+      "many": "%1$d valandos",
+      "other": "%1$d valandų"
+    },
+    "n_channels": {
+      "one": "%1$d kanalas",
+      "few": "%1$d kanalai",
+      "many": "%1$d kanalo",
+      "other": "%1$d kanalų"
+    }
   },
   "guide": {
     "name": "Pavadinimas",
@@ -228,7 +248,13 @@
     "g_select_groups": "Pasirinkite grupes",
     "g_on": "ĮJ",
     "g_apply": "Pritaikyti",
-    "g_prog_desc": "Programos aprašymas"
+    "g_prog_desc": "Programos aprašymas",
+    "g_add_multiview": "Pridėti prie multiperžiūros",
+    "g_ch_logo": "Kanalo logotipas",
+    "g_logo_auto": "Kaip nustatymuose",
+    "g_logo_bad": "Šis failas nėra vaizdas, kurį galima parodyti",
+    "g_logo_file": "Vaizdo failas",
+    "g_logo_url": "Žiniatinklio adresas"
   },
   "player": {
     "mpv_failed": "Nepavyko paleisti mpv: %1$s",
@@ -335,7 +361,27 @@
     "p_intro_shared": "Žyma pasidalinta su IntroDB, ačiū",
     "p_intro_share_failed": "Nepavyko pasidalinti žyma: %1$s",
     "p_bg_audio": "Tik garsas / fonas",
-    "p_bg_channel": "Atkūrimas"
+    "p_bg_channel": "Atkūrimas",
+    "idle_sub": "Ilgą laiką nepaspaustas joks mygtukas. Atkūrimas bus sustabdytas po %1$d sek.",
+    "mv_corner": "Platus ekranas, kiti kampe",
+    "mv_last": "Paskutiniai ekranai",
+    "mv_sound_follow": "Garsas seka pasirinkimą",
+    "mv_sound_keep": "Palikti garsą šiame ekrane",
+    "p_cc_no_sdh": "Slėpti garsų aprašymus subtitruose",
+    "p_stats": "Statistika",
+    "p_sub_delay": "Subtitrų vėlinimas",
+    "p_sub_file": "Atidaryti subtitrų failą",
+    "p_vol_channel": "Šio kanalo garsumas",
+    "sl_at_end": "Pabaigoje",
+    "sl_when_over": "Pasibaigus dabartinei programai ar vaizdo įrašui",
+    "p_err_certificate": "serverio sertifikatas atmestas (žr. Nustatymai > Grotuvas arba įrenginio datą)",
+    "p_chapters": "Skyriai",
+    "p_chapter_n": "%d skyrius",
+    "p_sub_sync": "Sinchronizuoti su garsu",
+    "p_sub_sync_stop": "Stabdyti sinchronizavimą (išklausyta %d s)",
+    "p_sub_sync_start": "Klausomasi filmo: leiskite jam groti nuo vienos iki trijų minučių, kai kalbama",
+    "p_sub_sync_done": "Subtitrai sinchronizuoti su garsu: %s",
+    "p_sub_sync_unsure": "Rezultatas nepatikimas: subtitrai nepakeisti. Pabandykite scenoje, kurioje daugiau dialogų, arba su šiai filmo versijai skirtu failu"
   },
   "vod": {
     "all": "Visi",
@@ -384,7 +430,26 @@
     "v_season_unseen": "Žymėti sezoną kaip neperžiūrėtą",
     "v_next_up": "Toliau",
     "v_recently_added": "Neseniai pridėta",
-    "v_similar": "Panašūs kūriniai"
+    "v_similar": "Panašūs kūriniai",
+    "v_before_seen": "Žymėti kaip peržiūrėtą iki čia",
+    "v_series_seen": "Žymėti serialą kaip peržiūrėtą",
+    "v_series_unseen": "Žymėti serialą kaip neperžiūrėtą",
+    "v_shuffle": "Leisti atsitiktine tvarka",
+    "v_sort_added": "Paskutiniai pridėti",
+    "v_trailer_word": "anonsas",
+    "v_filter": "Filtras",
+    "v_filter_genre": "Žanras",
+    "v_filter_year": "Metai",
+    "v_filter_rating": "Reitingas",
+    "v_filter_before": "Iki %s",
+    "v_filter_clear": "Išvalyti filtrus",
+    "v_filter_none": "Šie kūriniai neturi nei žanro, nei metų, nei reitingo",
+    "v_filter_empty": "Niekas neatitinka filtro: %s",
+    "v_versions": "Versijos",
+    "v_version_is": "Versija: %s",
+    "v_version_plain": "Standartinė",
+    "v_cast": "Vaidina",
+    "v_person_none": "Jūsų grojaraščiuose nėra kūrinių su šiuo žmogumi"
   },
   "search": {
     "search_hint": "Kanalai, programos, filmai, serialai…",
@@ -404,7 +469,9 @@
     "v_search_show_history": "Rodyti paieškos istorija",
     "v_search_fav_first": "Pirmiausia rodyti mėgstamiausius kanalus",
     "v_search_past": "Rodyti ankstesnes programas be archyvo",
-    "v_search_stay": "Likti paieškos ekrane perjungiant kanalus"
+    "v_search_stay": "Likti paieškos ekrane perjungiant kanalus",
+    "sr_now": "Dabar rodoma",
+    "sr_next": "Netrukus"
   },
   "lists": {
     "mylist": "Mano sąrašas",
@@ -432,7 +499,43 @@
     "v_delete_reminder_q": "Pašalinti priminimą?",
     "v_delete_program_q": "Pašalinti programą?",
     "v_delete_all_programs_q": "Pašalinti visas programas?",
-    "v_remove_history": "Pašalinti iš Istorijos"
+    "v_remove_history": "Pašalinti iš Istorijos",
+    "srv_backup": "Atsarginiai serveriai",
+    "srv_hint": "Kiti to paties serverio adresai, atskirti tarpais",
+    "srv_in_use": "Naudojama: %1$s",
+    "srv_switched": "Serveris neatsako: leidžiama iš atsarginio serverio",
+    "pf_title": "Profiliai",
+    "pf_first": "Pagrindinis",
+    "pf_who": "Kas žiūri?",
+    "pf_use": "Naudoti šį profilį",
+    "pf_now": "Profilis: %1$s",
+    "pf_in_use": "Naudojamas",
+    "pf_add": "Pridėti profilį",
+    "pf_ask": "Paleidžiant klausti, kas žiūri",
+    "pf_pin": "Apsaugoti PIN kodu",
+    "pf_pin_sub": "Norint įeiti į šį profilį, reikia tėvų kontrolės PIN kodo",
+    "pf_pin_on": "PIN kodas",
+    "pf_delete_q": "Ištrinti %1$s?",
+    "pf_delete_msg": "Šio profilio istorija, tęsimo vietos, mėgstamiausi ir sąrašas bus ištrinti.",
+    "pf_note": "Kiekvienas profilis turi savo istoriją, tęsimo vietas, mėgstamiausius ir Mano sąrašą. Grojaraščiai, įrašai ir nustatymai yra bendri.",
+    "st_search": "Ieškoti nustatymuose",
+    "st_search_hint": "Žodis iš nustatymo pavadinimo",
+    "st_search_none": "Nustatymų nerasta",
+    "cc_title": "Tikrinti kanalus",
+    "cc_msg": "%1$s: kiekvienas bus trumpam atidarytas, vienas po kito, kad būtų rasti nebeatsakantys. Tuo metu atkūrimas sustabdomas.",
+    "cc_start": "Tikrinti",
+    "cc_stop": "Sustabdyti",
+    "cc_dead": "Neatsako: %1$d",
+    "cc_gave_up": "Sustabdyta: serveris neatsako arba paskyra neturi laisvos jungties",
+    "cc_hide": "Slėpti neatsakančius (%1$d)",
+    "gb_title": "Grįžti į…",
+    "t_new_notify": "Pranešti apie naujas serijas",
+    "t_new_notify_sub": "Serialams, kuriuos žiūrite",
+    "sp_record": "Įrašyti jų rungtynes",
+    "sp_record_sub": "Stebimų komandų rungtynės, rastos TV gide",
+    "sl_soon": "Miego režimas po minutės",
+    "sl_soon_sub": "Atkūrimas netrukus sustos.",
+    "sl_more": "Dar %1$d min."
   },
   "recordings": {
     "remind": "Priminti",
@@ -473,7 +576,46 @@
     "rec_warning_ok": "Įrašyti",
     "rec_until_end": "Įrašymas tęsis iki programos pabaigos",
     "rec_one_hour": "Įrašymas tęsis 1 valandą",
-    "conn_rec_warn": "Įrašymas užima paskutinę laisvą jūsų paskyros jungtį: tai, kas groja, gali sustoti"
+    "conn_rec_warn": "Įrašymas užima paskutinę laisvą jūsų paskyros jungtį: tai, kas groja, gali sustoti",
+    "rec_archive_started": "Įrašoma iš archyvo",
+    "rec_by_channel": "Pagal kanalą",
+    "rec_by_day": "Pagal dieną",
+    "rec_by_title": "Pagal pavadinimą",
+    "rec_delete_failed": "Ištrinti nepavykusius įrašus",
+    "rec_delete_many_q": "Trintinų įrašų: %1$d. Tęsti?",
+    "rec_delete_seen": "Ištrinti peržiūrėtus įrašus",
+    "rec_delete_title": "Ištrinti visus šio pavadinimo (%1$d)",
+    "rec_keep": "Ištrinti įrašus, kai praeina",
+    "rec_sort": "Įrašų grupavimas",
+    "rec_why_closed": "įrenginys buvo išjungtas arba programa uždaryta",
+    "rec_why_missed": "trūksta %1$d min",
+    "rec_why_playlist": "jo grojaraštis ištrintas",
+    "dl_download": "Atsisiųsti",
+    "dl_season": "Atsisiųsti sezoną",
+    "dl_list": "Atsisiuntimai",
+    "dl_none": "Atsisiuntimų nėra",
+    "dl_here": "Pasiekiama neprisijungus",
+    "dl_running": "Atsisiunčiama",
+    "dl_waiting": "Laukiama",
+    "dl_paused": "Pristabdyta",
+    "dl_pause": "Pristabdyti",
+    "dl_resume": "Tęsti atsisiuntimą",
+    "dl_delete": "Ištrinti atsisiuntimą",
+    "dl_delete_q": "Ištrinti šį atsisiuntimą?",
+    "dl_added": "Pridėta atsisiuntimų: %1$d",
+    "dl_done": "%1$s: atsisiuntimas baigtas",
+    "dl_idle": "Atsisiųsti tik tada, kai niekas neleidžiama",
+    "dl_wait_place": "laukiama laisvos paskyros jungties",
+    "dl_wait_play": "laukiama atkūrimo pabaigos",
+    "dl_wait_storage": "saugykla neatsako",
+    "dl_wait_server": "nutrūko, bandoma iš naujo",
+    "dl_no_file": "Teikėjas nepateikia šio kūrinio kaip failo: jo atsisiųsti negalima",
+    "dl_no_space": "Nepakanka vietos šiam atsisiuntimui",
+    "gd_note": "Sukurkite projektą svetainėje console.cloud.google.com, kad gautumėte šias dvi reikšmes (klientas „TVs and Limited Input devices“). Teluma mato tik savo pačios sukurtus failus aplanke Teluma. Įrašas lieka šiame įrenginyje, kol bus išsiųstas.",
+    "gd_full": "Nepakanka vietos Google Drive",
+    "gd_signed_out": "Google Drive: prijunkite paskyrą iš naujo",
+    "gd_sending": "Siunčiama į Google Drive",
+    "gd_pending": "Dar neišsiųsta"
   },
   "settings.general": {
     "autoplay": "Paleidus programą įjungti paskutinį kanalą",
@@ -534,7 +676,26 @@
     "net_trust": "Pasitikėti",
     "t_pip_leave": "Vaizdas vaizde išeinant iš programos",
     "t_bg_audio": "Toliau leisti garsą fone",
-    "t_bg_audio_sub": "Kai programa paslėpta arba ekranas išjungtas"
+    "t_bg_audio_sub": "Kai programa paslėpta arba ekranas išjungtas",
+    "bk_auto": "Automatinė atsarginė kopija",
+    "bk_auto_failed": "Paskutinė nepavyko: %1$s",
+    "bk_every": "Kopijavimo intervalas",
+    "bk_folder": "Atsarginių kopijų aplankas",
+    "bk_keep": "Saugomų kopijų skaičius",
+    "bk_never": "Atsarginės kopijos dar nėra",
+    "bk_now": "Kurti kopiją dabar",
+    "bk_note": "Failas nešifruotas: jame yra jūsų grojaraščių prisijungimo duomenys ir API raktai. Pasirinkite aplanką, kurį galite atidaryti tik jūs.",
+    "inc_always": "Kol išjungsiu",
+    "inc_note": "Tai, ką žiūrite, nepalieka pėdsakų: nei istorijos, nei neseniai žiūrėtų kanalų, nei tęsimo vietos.",
+    "inc_off": "Inkognito režimas išjungtas",
+    "inc_on": "Inkognito režimas įjungtas",
+    "inc_vod_only": "Tik filmai ir serialai",
+    "sm_channel": "Pasirinktas kanalas",
+    "sm_film": "Verčiau tęsti nebaigtą filmą ar seriją",
+    "sm_last": "Paskutinis kanalas",
+    "sm_note": "Galioja ir grįžus po daugiau nei 5 minučių.",
+    "sm_title": "Paleidus programą",
+    "t_incognito": "Inkognito režimas"
   },
   "settings.playlists": {
     "catchup": "Archyvas",
@@ -679,13 +840,16 @@
     "channel_sort": [
       "Pagal grojaraščio tvarką",
       "Pagal pavadinimą",
-      "Pagal numerį"
+      "Pagal numerį",
+      "Pirmiausia žiūrimiausi"
     ],
     "clock_positions": [
       "Viršuje iš dešinės",
       "Viršuje iš kairės",
       "Apačioje iš dešinės",
-      "Apačioje iš kairės"
+      "Apačioje iš kairės",
+      "Viršuje centre",
+      "Apačioje centre"
     ],
     "clock_alpha": [
       "Žemas",
@@ -696,7 +860,14 @@
     "t_logos_cache_cleared": "Logotipų talpykla išvalyta",
     "t_clean_names": "Išvalyti kanalų pavadinimus",
     "t_clean_names_sub": "Be šalies priešdėlių ir kokybės žymų: „FR| TF1 FHD“ rodoma kaip „TF1“",
-    "t_screen_margins": "Ekrano paraštės, %"
+    "t_screen_margins": "Ekrano paraštės, %",
+    "t_clean_groups": "Valyti grupių pavadinimus",
+    "t_clean_groups_sub": "Pašalina priešdėlius, pvz., „FR|“ arba „[UK]“",
+    "t_hide_titles": "Slėpti antraščių eilutes",
+    "t_hide_titles_sub": "Eilutės, pvz., „#### SPORT ####“, tarp kanalų",
+    "t_guide_span": "TV gide rodomas laikas",
+    "t_ip_bitrate": "Rodyti spartą",
+    "t_ip_new_prog": "Rodyti prasidėjus naujai programai"
   },
   "settings.player": {
     "buffer": "Didžiausias buferis",
@@ -757,7 +928,16 @@
     "t_tshift": "Tiesioginės TV atsukimas atgal",
     "t_tshift_sub": "Rodomas kanalas saugomas šiame įrenginyje iki šio dydžio, kad galėtumėte jį pristabdyti ir atsukti atgal. Ištrinamas pakeitus kanalą. Taikoma nuo kito kanalo.",
     "zap_quick": "Greitas kanalų perjungimas",
-    "zap_quick_sub": "Kanalai paleidžiami įkėlus pusę sekundės. Teikėjui, kuris po to stringa, vėl taikomas visas išankstinis įkėlimas."
+    "zap_quick_sub": "Kanalai paleidžiami įkėlus pusę sekundės. Teikėjui, kuris po to stringa, vėl taikomas visas išankstinis įkėlimas.",
+    "t_audio_lang": "Pageidaujama garso kalba",
+    "t_text_lang": "Pageidaujama subtitrų kalba",
+    "t_foreign_subs": "Subtitrai, kai garsas kita kalba",
+    "t_idle_stop": "Sustabdyti, jei mygtukai nespaudžiami",
+    "t_n_hours": "%1$d val.",
+    "t_hdr_dim": "Tamsesnė sąsaja virš HDR vaizdo",
+    "t_tshift_dir": "Atsukimo atgal saugykla",
+    "t_any_cert": "Priimti netinkamus sertifikatus",
+    "t_any_cert_sub": "Tik mpv, teikėjams su netvarkingu sertifikatu. Tada niekas nepatvirtina, kad srautas ateina iš jų."
   },
   "settings.remote": {
     "t_move_options": "Persukimo parinktys",
@@ -865,7 +1045,18 @@
     "km_a_display": "Rodymo režimas",
     "km_a_sleep": "Išsijungimo laikmatis",
     "km_restore_q": "Atkurti pagal nutylėjimą?",
-    "km_restore_msg": "Jūs prarasite nuotolinio valdymo pulto nustatymus"
+    "km_restore_msg": "Jūs prarasite nuotolinio valdymo pulto nustatymus",
+    "km_a_next_day": "Kita diena",
+    "km_a_next_group": "Kita grupė",
+    "km_a_prev_day": "Ankstesnė diena",
+    "km_a_prev_group": "Ankstesnė grupė",
+    "km_a_shift_back": "Atgal 30 sekundžių",
+    "km_a_shift_fwd": "Pirmyn 30 sekundžių",
+    "km_add": "Pridėti mygtuką",
+    "km_add_known": "Šis mygtukas jau yra sąraše",
+    "km_add_sub": "Ir skaičių mygtukus",
+    "km_press": "Paspauskite pulto mygtuką. Atgal – atšaukti.",
+    "km_remove": "Pašalinti šį mygtuką"
   },
   "settings.parental": {
     "pin_enter": "Įveskite PIN kodą",
@@ -890,7 +1081,10 @@
     "pin_blocked": "5 kartus įvedėte neteisingą PIN kodą. Bandykite dar kartą po %d sek.",
     "t_pin_picker": "Selektorius",
     "p_channel_options": "Kanalo parinktys",
-    "p_group_options": "Grupės parinktys"
+    "p_group_options": "Grupės parinktys",
+    "t_hide_adult": "Slėpti suaugusiųjų grupes",
+    "t_hide_adult_sub": "Kanalai, filmai ir serialai, atpažįstami pagal grupės pavadinimą",
+    "t_pin_start": "Programos paleidimas"
   },
   "settings.advanced": {
     "t_recording": "Įrašymas",
@@ -909,7 +1103,19 @@
     "t_api_keys_note": "Neprivaloma ir išjungta, kol tuščia. Su savo TMDB, OMDb ar OpenSubtitles raktu atidaryti pavadinimai ieškomi ten trūkstamai informacijai ir subtitrams rasti.",
     "t_auto_skip": "Automatiškai praleisti įžangas, santraukas ir anonsus",
     "t_auto_skip_credits": "Automatiškai praleisti pabaigos titrus",
-    "t_online_segments": "Ieškoti praleidžiamų dalių internete (IntroDB)"
+    "t_online_segments": "Ieškoti praleidžiamų dalių internete (IntroDB)",
+    "t_vod_hide_img": "Slėpti neperžiūrėtų serijų vaizdus",
+    "tr_code": "Atidarykite %1$s ir įveskite šį kodą",
+    "tr_connect": "Prisijungti",
+    "tr_note": "Norėdami gauti šias dvi reikšmes, sukurkite programą svetainėje trakt. tv. Tada Teluma siunčia į jūsų paskyrą tai, ką žiūrite, ką pažymite kaip peržiūrėtą, ir Mano sąrašą. Importuojant grąžinama tai, kas yra jūsų grojaraščiuose, ir čia niekada nieko nepašalinama.",
+    "tr_off": "Atsijungti",
+    "tr_on": "Prisijungta",
+    "t_trailer_app": "Anonsus atidaryti su",
+    "t_vod_group": "Grupuoti filmo versijas",
+    "tr_import": "Importuoti iš „Trakt“",
+    "tr_importing": "Importuojama…",
+    "tr_imported": "Peržiūrėta %1$d, pradėta %2$d, mano sąraše %3$d",
+    "tr_daily": "Importuoti kasdien"
   },
   "settings.about": {
     "t_version": "Versija",
@@ -969,7 +1175,9 @@
     "r_dismiss": "Uždaryti",
     "dont_show_again": "Daugiau nerodyti",
     "exact_alarms_q": "Programos tinkamam veikimui, leiskite Teluma nustatyti žadintuvus ir priminimus",
-    "overlay_q": "Programos tinkamam veikimui, leiskite Teluma rodyti virš kitų programų"
+    "overlay_q": "Programos tinkamam veikimui, leiskite Teluma rodyti virš kitų programų",
+    "fp_img_desc": "Pasirinkite vaizdą, kuris bus rodomas kaip kanalo logotipas.",
+    "fp_sub_desc": "Pasirinkite subtitrų failą, kuris bus rodomas su šiuo vaizdo įrašu."
   },
   "sport": {
     "sport": "Sportas",
@@ -1171,7 +1379,11 @@
     "jf_no_library": "Nėra filmų ar serialų bibliotekos",
     "jf_phone_quick": "Prisijungti su Quick Connect televizoriuje",
     "jf_phone_quick_code": "Quick Connect kodas: %1$s. Įveskite jį Jellyfin (jūsų profilis > Quick Connect), tada užbaikite televizoriuje.",
-    "jf_phone_need_server": "Pirmiausia įveskite serverio adresą"
+    "jf_phone_need_server": "Pirmiausia įveskite serverio adresą",
+    "jf_sets": "Kolekcijos kaip kategorijos",
+    "jf_sets_sub": "be bibliotekų",
+    "jf_live": "Tiesioginė TV",
+    "jf_live_sub": "serverio kanalai ir gidas, jei yra"
   },
   "phone_setup": {
     "t_counts": "Kanalai: %1$d, filmai: %2$d, serialai: %3$d",

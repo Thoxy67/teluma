@@ -263,7 +263,7 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         if (state != 0 && !onVideo) logoMotion.play()
         // when the guide opens or comes back from another screen; a panel closed over it does not start again what was stopped,
         // nor anything beside the stream another player app was just given
-        if (!onVideo && (wasHidden || !opened) && !act.outside && act.playing == null && App.prefs.autoplay) Repo.lastChannel?.let { c ->
+        if (!onVideo && (wasHidden || !opened) && !act.outside && act.playing == null && App.prefs.autoplay && !act.startsFilm) (if (opened) Repo.lastChannel else StartMode.channel)?.let { c ->
             act.playChannel(c, group?.takeIf { c in it.channels } ?: Repo.allGroup)
         }
         opened = true
@@ -415,10 +415,12 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
                 items += e(R.string.g_custom_rec) { perform(Keymap.Act.CUSTOM_REC) }
             }
             items += GuidePopup.Entry(c.name, header = true)
+            if (c.hasCatchup) items += e(R.string.gb_title) { act.goBackPanel(c, g) }
             items += e(if (c.fav) R.string.g_fav_remove else R.string.g_fav_add) { perform(Keymap.Act.FAV) }
             items += e(if (Repo.hasLock(c)) R.string.g_unlock_ch else R.string.g_lock_ch) { manage.toggleLock(c) }
             items += e(R.string.g_hide_ch) { manage.hide(c) }
             items += e(R.string.g_assign_epg) { manage.assignEpg(c) }
+            items += e(R.string.g_add_multiview) { act.addToMultiview(c) }
             items += e(R.string.g_ch_options) { perform(Keymap.Act.CH_OPTIONS) }
         }
         if (g != null) {
@@ -469,8 +471,10 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
         }
         if (popup.isOpen || cellMenu.isOpen || selMenu.isOpen || epgPanel.isOpen || state != 0) return false
         if (manage.active) return manage.key(e)
+        Keymap.guide.extra(k)?.let { if (e.repeatCount == 0) perform(it); return true }
         if (k in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) { if (e.repeatCount == 0) digit(k - KeyEvent.KEYCODE_0); return true }
         when (k) {
+            KeyEvent.KEYCODE_BOOKMARK -> { perform(Keymap.Act.FAV); return true }
             KeyEvent.KEYCODE_TV -> { grid.resetTime(); return true }
             KeyEvent.KEYCODE_SEARCH -> { act.push(SearchScreen(act)); return true }
         }
@@ -534,6 +538,14 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             // the reference leaves the app when nothing plays
             Keymap.Act.TO_PLAYER -> if (act.playing != null) toPlayer() else act.finish()
             Keymap.Act.TO_NOW -> grid.resetTime()
+            Keymap.Act.NEXT_DAY -> grid.moveDay(1)
+            Keymap.Act.PREV_DAY -> grid.moveDay(-1)
+            Keymap.Act.NEXT_GROUP, Keymap.Act.PREV_GROUP -> {
+                val l = shown.filter { !it.isHeader && it.channels.isNotEmpty() }
+                if (l.size > 1) { val g = l[Math.floorMod(l.indexOf(group).coerceAtLeast(0) + (if (a == Keymap.Act.NEXT_GROUP) 1 else -1), l.size)]; selectGroup(g); act.toast(Repo.groupLabel(g)) }
+            }
+            Keymap.Act.HISTORY -> act.push(HistoryScreen(act))
+            Keymap.Act.INCOGNITO -> act.incognitoPanel()
             Keymap.Act.BACK -> act.goBack()
             Keymap.Act.EXIT -> act.finish()
             else -> {}
@@ -900,7 +912,8 @@ class GuideScreen(act: MainActivity, private val onVideo: Boolean = false) : Scr
             val l = listOfNotNull(score,
                 if (p != null && !on) act.getString(R.string.minutes, Time.minutes(stop - start)) else null,
                 focusSport?.let { sportName(act, it) },
-                GuideFacts.quality(ch.name))
+                // what it came in when it was watched, else what its name says
+                com.thoxy.teluma.feature.Measured.of(ch) ?: GuideFacts.quality(ch.name))
             if (l.isEmpty()) return
             tScore.color = T.ACCENT_LIGHT
             val pad = dpf(7f); val gap = dpf(8f)

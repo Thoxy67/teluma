@@ -123,7 +123,21 @@
     "f_rec_desc": "Choose one of the detected storage devices, select a folder, or enter its path manually",
     "f_rec_failed": "Failed to change the recordings folder",
     "t_logos_folder_desc": "Enter path of a folder with logos or select it",
-    "conn_limit": "Connection limit reached (account maximum: %1$d)"
+    "conn_limit": "Connection limit reached (account maximum: %1$d)",
+    "n_days": {
+      "one": "%1$d day",
+      "other": "%1$d days"
+    },
+    "t_auto": "Automatic",
+    "t_never": "Never",
+    "n_hours": {
+      "one": "%1$d hour",
+      "other": "%1$d hours"
+    },
+    "n_channels": {
+      "one": "%1$d channel",
+      "other": "%1$d channels"
+    }
   },
   "guide": {
     "name": "Name",
@@ -228,7 +242,13 @@
     "g_select_groups": "Select groups",
     "g_on": "On",
     "g_apply": "Apply",
-    "g_prog_desc": "Program description"
+    "g_prog_desc": "Program description",
+    "g_add_multiview": "Add to multiview",
+    "g_ch_logo": "Channel logo",
+    "g_logo_auto": "As in the settings",
+    "g_logo_bad": "This file is not an image that can be shown",
+    "g_logo_file": "Image file",
+    "g_logo_url": "Web address"
   },
   "player": {
     "mpv_failed": "mpv failed to start: %1$s",
@@ -335,7 +355,27 @@
     "p_intro_shared": "Mark shared with IntroDB, thank you",
     "p_intro_share_failed": "Could not share the mark: %1$s",
     "p_bg_audio": "Sound only / background",
-    "p_bg_channel": "Playback"
+    "p_bg_channel": "Playback",
+    "idle_sub": "No button was pressed for a long time. Playback stops in %1$d seconds.",
+    "mv_corner": "Full screen, others in the corner",
+    "mv_last": "Last screens",
+    "mv_sound_follow": "Sound follows the selection",
+    "mv_sound_keep": "Keep the sound on this screen",
+    "p_cc_no_sdh": "Hide sound descriptions in subtitles",
+    "p_stats": "Statistics",
+    "p_sub_delay": "Subtitle delay",
+    "p_sub_file": "Open a subtitle file",
+    "p_vol_channel": "Volume of this channel",
+    "sl_at_end": "At the end",
+    "sl_when_over": "When the current program or video ends",
+    "p_err_certificate": "the server's certificate was refused (see Settings > Player, or the date of this device)",
+    "p_chapters": "Chapters",
+    "p_chapter_n": "Chapter %d",
+    "p_sub_sync": "Sync with the sound",
+    "p_sub_sync_stop": "Stop syncing (%d s heard)",
+    "p_sub_sync_start": "Listening to the film: let it play for one to three minutes, with people talking",
+    "p_sub_sync_done": "Subtitles synced with the sound: %s",
+    "p_sub_sync_unsure": "Not sure enough: the subtitles were left as they are. Try a moment with more dialogue, or a file made for this version of the film"
   },
   "vod": {
     "all": "All",
@@ -382,7 +422,26 @@
     "v_season_unseen": "Mark season as not seen",
     "v_next_up": "Next up",
     "v_recently_added": "Recently added",
-    "v_similar": "Similar titles"
+    "v_similar": "Similar titles",
+    "v_before_seen": "Mark up to here as seen",
+    "v_series_seen": "Mark series as seen",
+    "v_series_unseen": "Mark series as not seen",
+    "v_shuffle": "Shuffle",
+    "v_sort_added": "Last added",
+    "v_trailer_word": "trailer",
+    "v_filter": "Filter",
+    "v_filter_genre": "Genre",
+    "v_filter_year": "Year",
+    "v_filter_rating": "Rating",
+    "v_filter_before": "Before %s",
+    "v_filter_clear": "Clear filters",
+    "v_filter_none": "These titles come without genre, year or rating",
+    "v_filter_empty": "No title matches the filter: %s",
+    "v_versions": "Versions",
+    "v_version_is": "Version: %s",
+    "v_version_plain": "Standard",
+    "v_cast": "Cast",
+    "v_person_none": "None of their titles is in your playlists"
   },
   "search": {
     "search_hint": "Channels, programmes, movies, series…",
@@ -402,7 +461,9 @@
     "v_search_show_history": "Show search history",
     "v_search_fav_first": "Show favorite channels first",
     "v_search_past": "Show past programs without catch-up",
-    "v_search_stay": "Stay on search screen when switching channels"
+    "v_search_stay": "Stay on search screen when switching channels",
+    "sr_now": "On now",
+    "sr_next": "Upcoming"
   },
   "lists": {
     "mylist": "My list",
@@ -430,7 +491,43 @@
     "v_delete_reminder_q": "Delete reminder?",
     "v_delete_program_q": "Delete program?",
     "v_delete_all_programs_q": "Delete all programs?",
-    "v_remove_history": "Remove from History"
+    "v_remove_history": "Remove from History",
+    "srv_backup": "Backup servers",
+    "srv_hint": "Other addresses of the same server, separated by spaces",
+    "srv_in_use": "In use: %1$s",
+    "srv_switched": "The server does not answer: playing from a backup server",
+    "pf_title": "Profiles",
+    "pf_first": "Main",
+    "pf_who": "Who is watching?",
+    "pf_use": "Use this profile",
+    "pf_now": "Profile: %1$s",
+    "pf_in_use": "In use",
+    "pf_add": "Add a profile",
+    "pf_ask": "Ask who is watching at start",
+    "pf_pin": "Protect with the PIN",
+    "pf_pin_sub": "The parental PIN is asked to enter this profile",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "Delete %1$s?",
+    "pf_delete_msg": "Its history, resume points, favourites and list are deleted.",
+    "pf_note": "Each profile has its own history, resume points, favourites and My list. Playlists, recordings and settings are shared.",
+    "st_search": "Search in settings",
+    "st_search_hint": "A word of the setting",
+    "st_search_none": "No setting found",
+    "cc_title": "Check channels",
+    "cc_msg": "%1$s will be opened one after the other for a moment to find those that no longer answer. Playback stops meanwhile.",
+    "cc_start": "Check",
+    "cc_stop": "Stop",
+    "cc_dead": "Not answering: %1$d",
+    "cc_gave_up": "Stopped: the server does not answer, or the account has no free connection",
+    "cc_hide": "Hide those that do not answer (%1$d)",
+    "gb_title": "Go back to…",
+    "t_new_notify": "Notify of new episodes",
+    "t_new_notify_sub": "For the series you watch",
+    "sp_record": "Record their games",
+    "sp_record_sub": "Games of the followed teams found in the guide",
+    "sl_soon": "Going to sleep in a minute",
+    "sl_soon_sub": "Playback is about to stop.",
+    "sl_more": "%1$d more minutes"
   },
   "recordings": {
     "remind": "Remind me",
@@ -471,7 +568,46 @@
     "rec_warning_ok": "Record",
     "rec_until_end": "Recording will continue until the end of the program",
     "rec_one_hour": "Recording will continue for 1 hour",
-    "conn_rec_warn": "The recording takes the last free connection of your account: what is playing may stop"
+    "conn_rec_warn": "The recording takes the last free connection of your account: what is playing may stop",
+    "rec_archive_started": "Recording from catch-up",
+    "rec_by_channel": "By channel",
+    "rec_by_day": "By day",
+    "rec_by_title": "By title",
+    "rec_delete_failed": "Delete failed recordings",
+    "rec_delete_many_q": "Recordings to delete: %1$d. Continue?",
+    "rec_delete_seen": "Delete watched recordings",
+    "rec_delete_title": "Delete all of this title (%1$d)",
+    "rec_keep": "Delete recordings after",
+    "rec_sort": "Recordings grouped",
+    "rec_why_closed": "the device was off or the app was closed",
+    "rec_why_missed": "%1$d min missing",
+    "rec_why_playlist": "its playlist was deleted",
+    "dl_download": "Download",
+    "dl_season": "Download the season",
+    "dl_list": "Downloads",
+    "dl_none": "No downloads",
+    "dl_here": "Available offline",
+    "dl_running": "Downloading",
+    "dl_waiting": "Waiting",
+    "dl_paused": "Paused",
+    "dl_pause": "Pause",
+    "dl_resume": "Resume the download",
+    "dl_delete": "Delete the download",
+    "dl_delete_q": "Delete this download?",
+    "dl_added": "Downloads added: %1$d",
+    "dl_done": "%1$s: download finished",
+    "dl_idle": "Download only while nothing plays",
+    "dl_wait_place": "waiting for a free connection of the account",
+    "dl_wait_play": "waiting until nothing plays",
+    "dl_wait_storage": "the storage does not answer",
+    "dl_wait_server": "cut off, trying again",
+    "dl_no_file": "The provider does not give this title as a file: it cannot be downloaded",
+    "dl_no_space": "Not enough storage space for this download",
+    "gd_note": "Create a project on console.cloud.google.com to get these two values (“TVs and Limited Input devices” client). Teluma only sees the files it made itself, in the Teluma folder. A recording stays on this device until it has been sent.",
+    "gd_full": "Not enough storage space on Google Drive",
+    "gd_signed_out": "Google Drive: connect the account again",
+    "gd_sending": "Sending to Google Drive",
+    "gd_pending": "Still to be sent"
   },
   "settings.general": {
     "autoplay": "Start the last channel when the app starts",
@@ -532,7 +668,26 @@
     "net_trust": "Trust",
     "t_pip_leave": "Picture-in-picture when leaving the app",
     "t_bg_audio": "Keep playing the sound in the background",
-    "t_bg_audio_sub": "With the app hidden or the screen off"
+    "t_bg_audio_sub": "With the app hidden or the screen off",
+    "bk_auto": "Automatic backup",
+    "bk_auto_failed": "The last one failed: %1$s",
+    "bk_every": "Back up every",
+    "bk_folder": "Backup folder",
+    "bk_keep": "Backups kept",
+    "bk_never": "No backup yet",
+    "bk_now": "Back up now",
+    "bk_note": "The file is not encrypted: it holds the logins of your playlists and your API keys. Choose a folder only you can open.",
+    "inc_always": "Until I switch it off",
+    "inc_note": "What you watch leaves no trace: no history, no recent channel, no resume point.",
+    "inc_off": "Incognito is off",
+    "inc_on": "Incognito is on",
+    "inc_vod_only": "Movies and series only",
+    "sm_channel": "A chosen channel",
+    "sm_film": "Resume an unfinished movie or episode instead",
+    "sm_last": "Last channel",
+    "sm_note": "Also applies when you come back after more than 5 minutes.",
+    "sm_title": "When the app starts",
+    "t_incognito": "Incognito"
   },
   "settings.playlists": {
     "catchup": "Catch-up",
@@ -675,13 +830,16 @@
     "channel_sort": [
       "Playlist order",
       "By name",
-      "By number"
+      "By number",
+      "Most watched first"
     ],
     "clock_positions": [
       "Top right",
       "Top left",
       "Bottom right",
-      "Bottom left"
+      "Bottom left",
+      "Top center",
+      "Bottom center"
     ],
     "clock_alpha": [
       "Low",
@@ -692,7 +850,14 @@
     "t_logos_cache_cleared": "Logos cache cleared",
     "t_clean_names": "Clean channel names",
     "t_clean_names_sub": "Without country prefixes and quality tags: “FR| TF1 FHD” shows as “TF1”",
-    "t_screen_margins": "Screen margins, %"
+    "t_screen_margins": "Screen margins, %",
+    "t_clean_groups": "Clean group names",
+    "t_clean_groups_sub": "Removes prefixes such as “FR|” or “[UK]”",
+    "t_hide_titles": "Hide title lines",
+    "t_hide_titles_sub": "Lines like “#### SPORT ####” among the channels",
+    "t_guide_span": "Time shown across the guide",
+    "t_ip_bitrate": "Show bitrate",
+    "t_ip_new_prog": "Show when a new program starts"
   },
   "settings.player": {
     "buffer": "Maximum buffer",
@@ -753,7 +918,16 @@
     "t_tshift": "Rewind live TV",
     "t_tshift_sub": "The channel playing is kept on this device, up to this size, so that you can pause it and go back. Erased when the channel changes. Applies from the next channel.",
     "zap_quick": "Fast channel change",
-    "zap_quick_sub": "Live channels start with half a second loaded. A provider that stalls after that gets the full preload again."
+    "zap_quick_sub": "Live channels start with half a second loaded. A provider that stalls after that gets the full preload again.",
+    "t_audio_lang": "Preferred audio language",
+    "t_text_lang": "Preferred subtitle language",
+    "t_foreign_subs": "Subtitles when the audio is in another language",
+    "t_idle_stop": "Stop when no button is pressed for",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Darker interface over HDR video",
+    "t_tshift_dir": "Rewind storage",
+    "t_any_cert": "Accept invalid certificates",
+    "t_any_cert_sub": "mpv only, for providers with a broken certificate. Nothing then proves that the stream comes from them."
   },
   "settings.remote": {
     "t_move_options": "Seeking options",
@@ -861,7 +1035,18 @@
     "km_a_display": "Display mode",
     "km_a_sleep": "Sleep timer",
     "km_restore_q": "Restore to defaults?",
-    "km_restore_msg": "You will lose your remote control customizations"
+    "km_restore_msg": "You will lose your remote control customizations",
+    "km_a_next_day": "Next day",
+    "km_a_next_group": "Next group",
+    "km_a_prev_day": "Previous day",
+    "km_a_prev_group": "Previous group",
+    "km_a_shift_back": "Back 30 seconds",
+    "km_a_shift_fwd": "Forward 30 seconds",
+    "km_add": "Add a button",
+    "km_add_known": "This button is already in the list",
+    "km_add_sub": "Number buttons too",
+    "km_press": "Press the button on the remote. Back cancels.",
+    "km_remove": "Remove this button"
   },
   "settings.parental": {
     "pin_enter": "Enter PIN",
@@ -886,7 +1071,10 @@
     "pin_blocked": "You entered the wrong PIN 5 times. Try again in %d sec.",
     "t_pin_picker": "Picker",
     "p_channel_options": "Channel options",
-    "p_group_options": "Group options"
+    "p_group_options": "Group options",
+    "t_hide_adult": "Hide adult groups",
+    "t_hide_adult_sub": "Channels, movies and series, recognised by the group name",
+    "t_pin_start": "Starting the app"
   },
   "settings.advanced": {
     "t_recording": "Recording",
@@ -905,7 +1093,19 @@
     "t_api_keys_note": "Optional and off while empty. With your own TMDB, OMDb or OpenSubtitles key, the titles you open are looked up there for missing details and subtitles.",
     "t_auto_skip": "Skip intros, recaps and previews automatically",
     "t_auto_skip_credits": "Skip credits automatically",
-    "t_online_segments": "Search skippable segments online (IntroDB)"
+    "t_online_segments": "Search skippable segments online (IntroDB)",
+    "t_vod_hide_img": "Hide pictures of unwatched episodes",
+    "tr_code": "Open %1$s and enter this code",
+    "tr_connect": "Connect",
+    "tr_note": "Create an application on trakt.tv to get these two values. Teluma then sends what you watch, what you mark as seen and My list to your account. An import brings back what your playlists have of it: films and episodes seen or begun, and the watchlist in My list. It never removes anything here.",
+    "tr_off": "Disconnect",
+    "tr_on": "Connected",
+    "t_trailer_app": "Trailers open in",
+    "t_vod_group": "Group the versions of a film",
+    "tr_import": "Import from Trakt",
+    "tr_importing": "Importing …",
+    "tr_imported": "%1$d seen, %2$d begun, %3$d in My list",
+    "tr_daily": "Import every day"
   },
   "settings.about": {
     "t_version": "Version",
@@ -965,7 +1165,9 @@
     "r_dismiss": "Dismiss",
     "dont_show_again": "Don't show again",
     "exact_alarms_q": "For the app to operate correctly, please allow Teluma to set alarms and reminders",
-    "overlay_q": "For the app to operate correctly, please allow Teluma to display over other apps"
+    "overlay_q": "For the app to operate correctly, please allow Teluma to display over other apps",
+    "fp_img_desc": "Choose the image to show as the channel's logo.",
+    "fp_sub_desc": "Choose the subtitle file to show with this video."
   },
   "sport": {
     "sport": "Sports",
@@ -1167,7 +1369,11 @@
     "jf_no_library": "No movie or series library",
     "jf_phone_quick": "Sign in with Quick Connect on the TV",
     "jf_phone_quick_code": "Quick Connect code: %1$s. Type it in Jellyfin (your profile > Quick Connect), then finish on the TV.",
-    "jf_phone_need_server": "Type the server address first"
+    "jf_phone_need_server": "Type the server address first",
+    "jf_sets": "Collections as categories",
+    "jf_sets_sub": "in addition to the libraries",
+    "jf_live": "Live TV",
+    "jf_live_sub": "the server’s channels and guide, if it has any"
   },
   "phone_setup": {
     "t_counts": "Channels: %1$d, movies: %2$d, series: %3$d",

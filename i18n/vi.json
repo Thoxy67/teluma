@@ -123,7 +123,18 @@
     "f_rec_desc": "Chọn một trong các thiết bị lưu trữ được phát hiện, chọn một thư mục hoặc nhập đường dẫn thủ công",
     "f_rec_failed": "Không thể thay đổi thư mục ghi lại",
     "t_logos_folder_desc": "Nhập đường dẫn tới thư mục chứa logo",
-    "conn_limit": "Đã đạt giới hạn kết nối (tối đa của tài khoản: %1$d)"
+    "conn_limit": "Đã đạt giới hạn kết nối (tối đa của tài khoản: %1$d)",
+    "n_days": {
+      "other": "%1$d ngày"
+    },
+    "t_auto": "Tự động",
+    "t_never": "Không bao giờ",
+    "n_hours": {
+      "other": "%1$d giờ"
+    },
+    "n_channels": {
+      "other": "%1$d kênh"
+    }
   },
   "guide": {
     "name": "Tên",
@@ -228,7 +239,13 @@
     "g_select_groups": "Chọn nhóm",
     "g_on": "Bật",
     "g_apply": "Áp dụng",
-    "g_prog_desc": "Mô tả chương trình"
+    "g_prog_desc": "Mô tả chương trình",
+    "g_add_multiview": "Thêm vào đa màn hình",
+    "g_ch_logo": "Logo kênh",
+    "g_logo_auto": "Theo cài đặt",
+    "g_logo_bad": "Tệp này không phải là hình ảnh có thể hiển thị",
+    "g_logo_file": "Tệp hình ảnh",
+    "g_logo_url": "Địa chỉ web"
   },
   "player": {
     "mpv_failed": "Không khởi động được mpv: %1$s",
@@ -335,7 +352,27 @@
     "p_intro_shared": "Đã chia sẻ mốc với IntroDB, cảm ơn bạn",
     "p_intro_share_failed": "Không thể chia sẻ mốc: %1$s",
     "p_bg_audio": "Chỉ âm thanh / nền",
-    "p_bg_channel": "Phát lại"
+    "p_bg_channel": "Phát lại",
+    "idle_sub": "Đã lâu không có nút nào được nhấn. Phát sẽ dừng sau %1$d giây.",
+    "mv_corner": "Toàn màn hình, các kênh khác ở góc",
+    "mv_last": "Các màn hình gần đây",
+    "mv_sound_follow": "Âm thanh theo lựa chọn",
+    "mv_sound_keep": "Giữ âm thanh ở màn hình này",
+    "p_cc_no_sdh": "Ẩn mô tả âm thanh trong phụ đề",
+    "p_stats": "Thống kê",
+    "p_sub_delay": "Độ trễ phụ đề",
+    "p_sub_file": "Mở tệp phụ đề",
+    "p_vol_channel": "Âm lượng của kênh này",
+    "sl_at_end": "Khi kết thúc",
+    "sl_when_over": "Khi chương trình hoặc video hiện tại kết thúc",
+    "p_err_certificate": "chứng chỉ của máy chủ bị từ chối (xem Cài đặt > Trình phát, hoặc ngày giờ của thiết bị này)",
+    "p_chapters": "Chương",
+    "p_chapter_n": "Chương %d",
+    "p_sub_sync": "Đồng bộ với âm thanh",
+    "p_sub_sync_stop": "Dừng đồng bộ (đã nghe %d giây)",
+    "p_sub_sync_start": "Đang nghe phim: hãy để phim phát từ một đến ba phút ở đoạn có lời thoại",
+    "p_sub_sync_done": "Đã đồng bộ phụ đề với âm thanh: %s",
+    "p_sub_sync_unsure": "Kết quả chưa đủ chắc chắn: phụ đề được giữ nguyên. Hãy thử ở đoạn có nhiều lời thoại hơn, hoặc dùng tệp dành cho phiên bản này của phim"
   },
   "vod": {
     "all": "Tất cả",
@@ -381,7 +418,26 @@
     "v_season_unseen": "Đánh dấu mùa chưa xem",
     "v_next_up": "Tiếp theo",
     "v_recently_added": "Mới thêm gần đây",
-    "v_similar": "Nội dung tương tự"
+    "v_similar": "Nội dung tương tự",
+    "v_before_seen": "Đánh dấu đã xem đến đây",
+    "v_series_seen": "Đánh dấu phim bộ đã xem",
+    "v_series_unseen": "Đánh dấu phim bộ chưa xem",
+    "v_shuffle": "Phát ngẫu nhiên",
+    "v_sort_added": "Mới thêm nhất",
+    "v_trailer_word": "trailer",
+    "v_filter": "Lọc",
+    "v_filter_genre": "Thể loại",
+    "v_filter_year": "Năm",
+    "v_filter_rating": "Xếp hạng",
+    "v_filter_before": "Trước %s",
+    "v_filter_clear": "Xoá bộ lọc",
+    "v_filter_none": "Các nội dung này không có thể loại, năm hay xếp hạng",
+    "v_filter_empty": "Không có nội dung nào khớp với bộ lọc: %s",
+    "v_versions": "Phiên bản",
+    "v_version_is": "Phiên bản: %s",
+    "v_version_plain": "Tiêu chuẩn",
+    "v_cast": "Diễn viên",
+    "v_person_none": "Không có tác phẩm nào của người này trong danh sách phát của bạn"
   },
   "search": {
     "search_hint": "Kênh, chương trình, phim, phim bộ…",
@@ -401,7 +457,9 @@
     "v_search_show_history": "Hiện lịch sử tìm kiếm",
     "v_search_fav_first": "Hiện kênh Yêu thích đầu tiên",
     "v_search_past": "Hiển thị các chương trình trước đây mà không có xem lại",
-    "v_search_stay": "Ở trên màn hình tìm kiếm khi chuyển kênh"
+    "v_search_stay": "Ở trên màn hình tìm kiếm khi chuyển kênh",
+    "sr_now": "Đang phát sóng",
+    "sr_next": "Sắp chiếu"
   },
   "lists": {
     "mylist": "Danh sách của tôi",
@@ -429,7 +487,43 @@
     "v_delete_reminder_q": "Xoá lời nhắc?",
     "v_delete_program_q": "Xoá chương trình?",
     "v_delete_all_programs_q": "Xoá tất cả chương trình?",
-    "v_remove_history": "Loại bỏ khỏi Lịch sử"
+    "v_remove_history": "Loại bỏ khỏi Lịch sử",
+    "srv_backup": "Máy chủ dự phòng",
+    "srv_hint": "Các địa chỉ khác của cùng máy chủ, cách nhau bằng dấu cách",
+    "srv_in_use": "Đang dùng: %1$s",
+    "srv_switched": "Máy chủ không phản hồi: đang phát từ máy chủ dự phòng",
+    "pf_title": "Hồ sơ",
+    "pf_first": "Chính",
+    "pf_who": "Ai đang xem?",
+    "pf_use": "Dùng hồ sơ này",
+    "pf_now": "Hồ sơ: %1$s",
+    "pf_in_use": "Đang dùng",
+    "pf_add": "Thêm hồ sơ",
+    "pf_ask": "Hỏi ai đang xem khi khởi động",
+    "pf_pin": "Bảo vệ bằng mã PIN",
+    "pf_pin_sub": "Cần nhập mã PIN của phụ huynh để vào hồ sơ này",
+    "pf_pin_on": "Mã PIN",
+    "pf_delete_q": "Xoá %1$s?",
+    "pf_delete_msg": "Lịch sử, các điểm xem tiếp, mục yêu thích và danh sách của hồ sơ này sẽ bị xoá.",
+    "pf_note": "Mỗi hồ sơ có lịch sử, điểm xem tiếp, mục yêu thích và Danh sách của tôi riêng. Danh sách phát, bản ghi và cài đặt được dùng chung.",
+    "st_search": "Tìm trong cài đặt",
+    "st_search_hint": "Một từ trong tên cài đặt",
+    "st_search_none": "Không tìm thấy cài đặt nào",
+    "cc_title": "Kiểm tra kênh",
+    "cc_msg": "%1$s sẽ lần lượt được mở trong chốc lát để tìm những kênh không còn phản hồi. Quá trình phát sẽ dừng trong lúc đó.",
+    "cc_start": "Kiểm tra",
+    "cc_stop": "Dừng",
+    "cc_dead": "Không phản hồi: %1$d",
+    "cc_gave_up": "Đã dừng: máy chủ không phản hồi, hoặc tài khoản không còn kết nối trống",
+    "cc_hide": "Ẩn các kênh không phản hồi (%1$d)",
+    "gb_title": "Quay lại…",
+    "t_new_notify": "Thông báo khi có tập mới",
+    "t_new_notify_sub": "Cho các phim bộ bạn đang xem",
+    "sp_record": "Ghi các trận đấu của họ",
+    "sp_record_sub": "Các trận của đội đang theo dõi tìm thấy trong lịch phát sóng",
+    "sl_soon": "Sẽ tắt sau một phút",
+    "sl_soon_sub": "Quá trình phát sắp dừng.",
+    "sl_more": "Thêm %1$d phút"
   },
   "recordings": {
     "remind": "Nhắc tôi",
@@ -470,7 +564,46 @@
     "rec_warning_ok": "Ghi lại",
     "rec_until_end": "Ghi hình sẽ tiếp tục cho đến khi chương trình kết thúc",
     "rec_one_hour": "Ghi hình sẽ tiếp tục trong 1 giờ",
-    "conn_rec_warn": "Bản ghi dùng kết nối trống cuối cùng của tài khoản: nội dung đang phát có thể dừng"
+    "conn_rec_warn": "Bản ghi dùng kết nối trống cuối cùng của tài khoản: nội dung đang phát có thể dừng",
+    "rec_archive_started": "Đang ghi từ nội dung xem lại",
+    "rec_by_channel": "Theo kênh",
+    "rec_by_day": "Theo ngày",
+    "rec_by_title": "Theo tên",
+    "rec_delete_failed": "Xoá các bản ghi bị lỗi",
+    "rec_delete_many_q": "Số bản ghi sẽ xoá: %1$d. Tiếp tục?",
+    "rec_delete_seen": "Xoá các bản ghi đã xem",
+    "rec_delete_title": "Xoá tất cả bản ghi cùng tên (%1$d)",
+    "rec_keep": "Xoá bản ghi sau",
+    "rec_sort": "Nhóm các bản ghi",
+    "rec_why_closed": "thiết bị đã tắt hoặc ứng dụng đã đóng",
+    "rec_why_missed": "thiếu %1$d phút",
+    "rec_why_playlist": "danh sách phát của bản ghi đã bị xoá",
+    "dl_download": "Tải xuống",
+    "dl_season": "Tải xuống cả mùa",
+    "dl_list": "Nội dung tải xuống",
+    "dl_none": "Không có nội dung tải xuống",
+    "dl_here": "Xem được khi ngoại tuyến",
+    "dl_running": "Đang tải xuống",
+    "dl_waiting": "Đang chờ",
+    "dl_paused": "Đã tạm dừng",
+    "dl_pause": "Tạm dừng",
+    "dl_resume": "Tiếp tục tải xuống",
+    "dl_delete": "Xoá nội dung tải xuống",
+    "dl_delete_q": "Xoá nội dung tải xuống này?",
+    "dl_added": "Đã thêm mục tải xuống: %1$d",
+    "dl_done": "%1$s: đã tải xuống xong",
+    "dl_idle": "Chỉ tải xuống khi không phát gì",
+    "dl_wait_place": "đang chờ kết nối trống của tài khoản",
+    "dl_wait_play": "đang chờ đến khi không phát gì",
+    "dl_wait_storage": "bộ nhớ không phản hồi",
+    "dl_wait_server": "bị ngắt, đang thử lại",
+    "dl_no_file": "Nhà cung cấp không cung cấp nội dung này dưới dạng tệp: không thể tải xuống",
+    "dl_no_space": "Không đủ dung lượng bộ nhớ cho nội dung tải xuống này",
+    "gd_note": "Tạo một dự án trên console.cloud.google.com để lấy hai giá trị này (ứng dụng khách “TVs and Limited Input devices”). Teluma chỉ thấy các tệp do chính nó tạo ra, trong thư mục Teluma. Bản ghi được giữ trên thiết bị này cho đến khi gửi xong.",
+    "gd_full": "Không đủ dung lượng trên Google Drive",
+    "gd_signed_out": "Google Drive: hãy kết nối lại tài khoản",
+    "gd_sending": "Đang gửi lên Google Drive",
+    "gd_pending": "Còn chờ gửi"
   },
   "settings.general": {
     "autoplay": "Phát kênh cuối cùng khi mở ứng dụng",
@@ -531,7 +664,26 @@
     "net_trust": "Tin cậy",
     "t_pip_leave": "Hình trong hình khi rời ứng dụng",
     "t_bg_audio": "Tiếp tục phát âm thanh trong nền",
-    "t_bg_audio_sub": "Khi ứng dụng bị ẩn hoặc màn hình tắt"
+    "t_bg_audio_sub": "Khi ứng dụng bị ẩn hoặc màn hình tắt",
+    "bk_auto": "Sao lưu tự động",
+    "bk_auto_failed": "Lần gần nhất không thành công: %1$s",
+    "bk_every": "Sao lưu mỗi",
+    "bk_folder": "Thư mục sao lưu",
+    "bk_keep": "Số bản sao lưu giữ lại",
+    "bk_never": "Chưa có bản sao lưu",
+    "bk_now": "Sao lưu ngay",
+    "bk_note": "Tệp không được mã hóa: tệp chứa thông tin đăng nhập danh sách phát và khóa API của bạn. Hãy chọn thư mục chỉ bạn mở được.",
+    "inc_always": "Cho đến khi tôi tắt",
+    "inc_note": "Nội dung bạn xem không để lại dấu vết: không lịch sử, không kênh gần đây, không điểm xem tiếp.",
+    "inc_off": "Chế độ ẩn danh đã tắt",
+    "inc_on": "Chế độ ẩn danh đã bật",
+    "inc_vod_only": "Chỉ phim và phim bộ",
+    "sm_channel": "Một kênh đã chọn",
+    "sm_film": "Ưu tiên xem tiếp phim hoặc tập còn dang dở",
+    "sm_last": "Kênh gần nhất",
+    "sm_note": "Cũng áp dụng khi bạn quay lại sau hơn 5 phút.",
+    "sm_title": "Khi khởi động ứng dụng",
+    "t_incognito": "Ẩn danh"
   },
   "settings.playlists": {
     "catchup": "Xem lại",
@@ -673,13 +825,16 @@
     "channel_sort": [
       "Thứ tự trong danh sách phát",
       "Theo tên",
-      "Theo số kênh"
+      "Theo số kênh",
+      "Xem nhiều nhất trước"
     ],
     "clock_positions": [
       "Trên cùng bên phải",
       "Trên cùng bên trái",
       "Dưới cùng bên phải",
-      "Dưới cùng bên trái"
+      "Dưới cùng bên trái",
+      "Phía trên, chính giữa",
+      "Phía dưới, chính giữa"
     ],
     "clock_alpha": [
       "Thấp",
@@ -690,7 +845,14 @@
     "t_logos_cache_cleared": "Bộ nhớ đệm logo đã được xóa",
     "t_clean_names": "Làm gọn tên kênh",
     "t_clean_names_sub": "Bỏ tiền tố quốc gia và nhãn chất lượng: “FR| TF1 FHD” hiển thị là “TF1”",
-    "t_screen_margins": "Lề màn hình, %"
+    "t_screen_margins": "Lề màn hình, %",
+    "t_clean_groups": "Làm gọn tên nhóm",
+    "t_clean_groups_sub": "Bỏ các tiền tố như “FR|” hoặc “[UK]”",
+    "t_hide_titles": "Ẩn các dòng tiêu đề",
+    "t_hide_titles_sub": "Các dòng như “#### SPORT ####” giữa các kênh",
+    "t_guide_span": "Khoảng thời gian hiển thị trên lịch",
+    "t_ip_bitrate": "Hiển thị tốc độ bit",
+    "t_ip_new_prog": "Hiển thị khi chương trình mới bắt đầu"
   },
   "settings.player": {
     "buffer": "Bộ đệm tối đa",
@@ -751,7 +913,16 @@
     "t_tshift": "Tua lại TV trực tiếp",
     "t_tshift_sub": "Kênh đang phát được giữ trên thiết bị này, tối đa dung lượng này, để bạn có thể tạm dừng và tua lại. Bị xóa khi đổi kênh. Áp dụng từ kênh tiếp theo.",
     "zap_quick": "Chuyển kênh nhanh",
-    "zap_quick_sub": "Kênh bắt đầu khi đã tải nửa giây. Nhà cung cấp bị khựng sau đó sẽ được tải trước đầy đủ trở lại."
+    "zap_quick_sub": "Kênh bắt đầu khi đã tải nửa giây. Nhà cung cấp bị khựng sau đó sẽ được tải trước đầy đủ trở lại.",
+    "t_audio_lang": "Ngôn ngữ âm thanh ưu tiên",
+    "t_text_lang": "Ngôn ngữ phụ đề ưu tiên",
+    "t_foreign_subs": "Phụ đề khi âm thanh là ngôn ngữ khác",
+    "t_idle_stop": "Dừng khi không nhấn nút nào trong",
+    "t_n_hours": "%1$d giờ",
+    "t_hdr_dim": "Giao diện tối hơn trên video HDR",
+    "t_tshift_dir": "Bộ nhớ tua lại",
+    "t_any_cert": "Chấp nhận chứng chỉ không hợp lệ",
+    "t_any_cert_sub": "Chỉ dành cho mpv, với các nhà cung cấp có chứng chỉ bị lỗi. Khi đó không có gì chứng minh luồng thực sự đến từ họ."
   },
   "settings.remote": {
     "t_move_options": "Tuỳ chọn tua",
@@ -859,7 +1030,18 @@
     "km_a_display": "Chế độ hiển thị",
     "km_a_sleep": "Hẹn giờ tắt",
     "km_restore_q": "Khôi phục về mặc định?",
-    "km_restore_msg": "Bạn sẽ mất các tùy chỉnh điều khiển từ xa của mình"
+    "km_restore_msg": "Bạn sẽ mất các tùy chỉnh điều khiển từ xa của mình",
+    "km_a_next_day": "Ngày tiếp theo",
+    "km_a_next_group": "Nhóm tiếp theo",
+    "km_a_prev_day": "Ngày trước",
+    "km_a_prev_group": "Nhóm trước",
+    "km_a_shift_back": "Lùi 30 giây",
+    "km_a_shift_fwd": "Tiến 30 giây",
+    "km_add": "Thêm nút",
+    "km_add_known": "Nút này đã có trong danh sách",
+    "km_add_sub": "Cả các nút số",
+    "km_press": "Nhấn nút trên điều khiển từ xa. Nút Quay lại để hủy.",
+    "km_remove": "Xoá nút này"
   },
   "settings.parental": {
     "pin_enter": "Nhập mã PIN",
@@ -884,7 +1066,10 @@
     "pin_blocked": "Bạn đã nhập sai mã PIN 5 lần. Hãy thử lại sau %d giây.",
     "t_pin_picker": "Bộ lựa chọn",
     "p_channel_options": "Tùy chọn kênh",
-    "p_group_options": "Tùy chọn nhóm"
+    "p_group_options": "Tùy chọn nhóm",
+    "t_hide_adult": "Ẩn nhóm người lớn",
+    "t_hide_adult_sub": "Kênh, phim và phim bộ, nhận biết qua tên nhóm",
+    "t_pin_start": "Khởi động ứng dụng"
   },
   "settings.advanced": {
     "t_recording": "Ghi lại",
@@ -903,7 +1088,19 @@
     "t_api_keys_note": "Tùy chọn và tắt khi để trống. Với khóa TMDB, OMDb hoặc OpenSubtitles của riêng bạn, các tiêu đề bạn mở sẽ được tra cứu tại đó để bổ sung thông tin còn thiếu và tìm phụ đề.",
     "t_auto_skip": "Tự động bỏ qua đoạn mở đầu, tóm tắt và xem trước",
     "t_auto_skip_credits": "Tự động bỏ qua phần giới thiệu cuối phim",
-    "t_online_segments": "Tìm các đoạn có thể bỏ qua trực tuyến (IntroDB)"
+    "t_online_segments": "Tìm các đoạn có thể bỏ qua trực tuyến (IntroDB)",
+    "t_vod_hide_img": "Ẩn hình ảnh của các tập chưa xem",
+    "tr_code": "Mở %1$s và nhập mã này",
+    "tr_connect": "Kết nối",
+    "tr_note": "Tạo một ứng dụng trên trakt. tv để lấy hai giá trị này. Sau đó Teluma gửi nội dung bạn xem, nội dung bạn đánh dấu đã xem và Danh sách của tôi đến tài khoản của bạn. Việc nhập mang về những gì có trong danh sách phát của bạn và không bao giờ xóa gì ở đây.",
+    "tr_off": "Ngắt kết nối",
+    "tr_on": "Đã kết nối",
+    "t_trailer_app": "Mở trailer bằng",
+    "t_vod_group": "Gộp các phiên bản của cùng một phim",
+    "tr_import": "Nhập từ Trakt",
+    "tr_importing": "Đang nhập…",
+    "tr_imported": "%1$d đã xem, %2$d đang xem dở, %3$d trong Danh sách của tôi",
+    "tr_daily": "Nhập mỗi ngày"
   },
   "settings.about": {
     "t_version": "Phiên bản",
@@ -963,7 +1160,9 @@
     "r_dismiss": "Bỏ qua",
     "dont_show_again": "Không hiển thị lại",
     "exact_alarms_q": "Để ứng dụng hoạt động chính xác, vui lòng cho phép Teluma đặt báo thức và lời nhắc",
-    "overlay_q": "Để ứng dụng hoạt động chính xác, vui lòng cho phép Teluma hiển thị trên các ứng dụng khác"
+    "overlay_q": "Để ứng dụng hoạt động chính xác, vui lòng cho phép Teluma hiển thị trên các ứng dụng khác",
+    "fp_img_desc": "Chọn hình ảnh để hiển thị làm logo của kênh.",
+    "fp_sub_desc": "Chọn tệp phụ đề để hiển thị cùng video này."
   },
   "sport": {
     "sport": "Thể thao",
@@ -1165,7 +1364,11 @@
     "jf_no_library": "Không có thư viện phim hoặc phim bộ",
     "jf_phone_quick": "Đăng nhập bằng Kết Nối Nhanh trên TV",
     "jf_phone_quick_code": "Mã Kết Nối Nhanh: %1$s. Nhập mã trong Jellyfin (hồ sơ của bạn > Kết Nối Nhanh), rồi hoàn tất trên TV.",
-    "jf_phone_need_server": "Hãy nhập địa chỉ máy chủ trước"
+    "jf_phone_need_server": "Hãy nhập địa chỉ máy chủ trước",
+    "jf_sets": "Hiển thị bộ sưu tập dưới dạng danh mục",
+    "jf_sets_sub": "ngoài các thư viện",
+    "jf_live": "Truyền hình trực tiếp",
+    "jf_live_sub": "các kênh và lịch phát sóng của máy chủ, nếu có"
   },
   "phone_setup": {
     "t_counts": "Kênh: %1$d, phim: %2$d, phim bộ: %3$d",

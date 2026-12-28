@@ -514,6 +514,8 @@ class EmptyState(private val act: MainActivity, icon: Int) : LinearLayout(act) {
         addView(words, LayoutParams(-2, -2).apply { topMargin = dp(20) })
     }
 
+    fun noAction() { button?.let { removeView(it) }; button = null }
+
     fun action(label: String, icon: Int, go: () -> Unit) {
         button?.let { removeView(it) }
         button = act.pillButton(label, icon, click = go).also { addView(it, LayoutParams(-2, -2).apply { topMargin = dp(20) }) }

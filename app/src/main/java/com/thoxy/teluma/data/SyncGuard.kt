@@ -47,7 +47,7 @@ object SyncGuard {
         "epg|$MATCH_RULES|$plId|$source|$pastDays|$days|$srcOffset|$desc|$channels|$signature|${if (hasProgrammes) 1 else 0}"
 
     /** raised when [Xmltv.norm] or the way channels are matched changes */
-    private const val MATCH_RULES = 2
+    private const val MATCH_RULES = 3
 
     /**
      * Whether a guide may be asked for "if changed": unless the last parse left days out ([cutTo]: the end of the

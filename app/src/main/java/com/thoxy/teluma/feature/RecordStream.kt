@@ -119,7 +119,15 @@ internal class RecordStream(
     private val waits: (Long) -> Long = { it },
     /** what is written next does not follow what was (connected again, a segment missed): its times start anew */
     private val broken: () -> Unit = {},
+    /**
+     * a programme of the archive, of this length: the end of the stream is its end, and after a cut [address] is asked
+     * for what follows [receivedMs]; 0: a live stream
+     */
+    private val wholeMs: Long = 0,
 ) {
+    private val clock = TsClock()
+    /** how much of the programme has come, by the stream's own clock */
+    val receivedMs get() = clock.ms
     enum class End { /** its time was over */ TIME, /** [cut] */ CUT, /** the channel said it was over */ OVER,
         /** the provider refused it for good */ REFUSED, /** the file could not be written */ WRITE, /** a protection this app does not undo */ UNSUPPORTED }
 
@@ -149,11 +157,15 @@ internal class RecordStream(
         val end = try { plain() ?: hls() } catch (e: WriteFailed) { error = e; End.WRITE } catch (e: Unsupported) { error = e; End.UNSUPPORTED }
         val e = if (stopped) End.CUT else end
         // nothing came for a while before the end: missed too
-        if (e != End.CUT && e != End.OVER) (now() - lastData).let { if (it > TAIL_MS) missed += it }
+        if (wholeMs > 0) { if (e != End.CUT && clock.ms > 0) missed = (wholeMs - clock.ms).coerceAtLeast(0) }
+        else if (e != End.CUT && e != End.OVER) (now() - lastData).let { if (it > TAIL_MS) missed += it }
         return Result(e, missed, bytes, mute, error)
     }
 
-    private fun alive() = !stopped && now() < until
+    private fun alive() = !stopped && now() < until && !full
+
+    /** the programme of the archive is all there: some servers go on into what follows it, without an end */
+    private val full get() = wholeMs > 0 && clock.ms >= wholeMs + PAST_END_MS
 
     private fun pause(ms: Long) {
         var left = minOf(waits(ms), until - now())
@@ -166,6 +178,7 @@ internal class RecordStream(
         override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
         override fun write(b: ByteArray, off: Int, len: Int) {
             out.write(b, off, len)
+            if (wholeMs > 0) clock.feed(b, off, len)
             bytes += len; sinceProgress += len
             lastData = now()
             if (sinceProgress > PROGRESS_BYTES) { sinceProgress = 0; progress() }
@@ -238,7 +251,7 @@ internal class RecordStream(
                     var n = 0
                     while (n < 16) { val k = i.read(buf, n, buf.size - n); if (k < 0) break; n += k }
                     if (Hls.isPlaylist(String(buf, 0, minOf(n, 64), Charsets.ISO_8859_1))) return@fetch true
-                    if (n > 0) { val gap = now() - lastData; if (gap > GAP_MS) missed += gap; if (bytes > 0) broken() }
+                    if (n > 0) { val gap = now() - lastData; if (gap > GAP_MS) missed += gap; if (bytes > 0) { broken(); clock.cut() } }
                     while (n > 0) {
                         file.write(buf, 0, n)
                         got += n
@@ -249,6 +262,8 @@ internal class RecordStream(
                     false
                 }
                 if (list) return null
+                // an archive that ended: whole, or cut on the way (then asked for the rest)
+                if (wholeMs > 0 && got > 0 && (clock.ms == 0L || clock.ms >= wholeMs - ARCHIVE_SHORT_MS || got < Recorder.GOOD_BYTES && attempt >= 2)) return End.OVER
                 if (alive()) pause(Recorder.endDelay(got, ++attempt))
             } catch (e: WriteFailed) { throw e } catch (e: Exception) {
                 if (!alive()) break
@@ -465,6 +480,10 @@ internal class RecordStream(
         private const val GAP_MS = 5_000L
         private const val TAIL_MS = 60_000L
         private const val OVERRUN_MS = 60_000L
+        /** an archive this near its end is over */
+        private const val ARCHIVE_SHORT_MS = 90_000L
+        /** kept after the end the guide gives */
+        private const val PAST_END_MS = 60_000L
         private val GONE = setOf(401, 403, 404, 410)
     }
 }

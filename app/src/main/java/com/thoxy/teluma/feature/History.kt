@@ -54,6 +54,9 @@ object History {
 
     fun all(): List<Entry> { load(); return list }
 
+    /** another profile's is read next */
+    fun forget() { loadedFor = -1; list = ArrayList(); curKey = null }
+
     fun remove(e: Entry) { load(); list.remove(e); save() }
 
     fun clear() { load(); list.clear(); save() }
@@ -70,6 +73,9 @@ object History {
      */
     fun tick(c: Channel?, p: Program?) {
         val now = System.currentTimeMillis()
+        WatchTime.tick(c?.takeIf { !Incognito.hides(vod = false) }, now)
+        // incognito: what was on screen before it was switched on still enters, what plays now does not
+        if (c != null && Incognito.hides(vod = false)) { if (curKey != null) tick(null, null); return }
         val k = if (c != null && p != null) c.pl.toString() + SEP + c.key + SEP + p.start else null
         if (k == curKey) { if (k != null) last = now; return }
         val pc = curCh; val pp = curProg

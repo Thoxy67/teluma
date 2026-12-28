@@ -108,12 +108,13 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private val playBtn = roundButton(R.drawable.ic_pause, 76, R.string.ctl_pause) { togglePause() }
     private val prevBtn = roundButton(R.drawable.ic_replay10, 56, R.string.km_a_prev_ch) { prev() }
     private val nextBtn = roundButton(R.drawable.ic_forward10, 56, R.string.km_a_next_ch) { next() }
+    private val marks = ChapterMarks()
     private val seek = SeekBar(act).apply {
         // a thick bar and an upright handle (Material 3)
         progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(M.round(0x59FFFFFF, 4f),
-            android.graphics.drawable.ClipDrawable(M.round(T.ACCENT, 4f), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).apply {
+            android.graphics.drawable.ClipDrawable(M.round(T.ACCENT, 4f), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL), marks)).apply {
             setId(0, android.R.id.background); setId(1, android.R.id.progress)
-            for (i in 0..1) { setLayerHeight(i, dp(8)); setLayerGravity(i, Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL) }
+            for (i in 0..2) { setLayerHeight(i, dp(8)); setLayerGravity(i, Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL) }
         }
         thumb = M.round(T.ACCENT, 3f).apply { setSize(dp(5), dp(26)) }
         max = 1000; minimumHeight = dp(M.TOUCH)
@@ -171,6 +172,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
             if (act.engine?.isPlaying == true && p?.channel != null && p.kind != Playing.VOD) History.tick(p.channel, if (p.kind == Playing.CATCHUP) p.program else if (p.kind == Playing.LIVE) Epg.now(p.channel) else null)
             applyChannelSettings()
             updateSkip()
+            stats.update()
             root.postDelayed(this, 500)
         }
     }
@@ -178,6 +180,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private val level = LevelBar(act)
     /** where a double tap has gone forward or back */
     private val wave = TapWave(act)
+    private val stats = StatsView(act)
     private val epgListener: () -> Unit = { bindInfo(); chList.invalidate() }
 
     private enum class ViewGroupRef { BELOW, SIDE }
@@ -188,6 +191,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         root.addView(side, FrameLayout.LayoutParams(dp(360), -1, Gravity.END))
         hole.setBackgroundColor(0)
         hole.addView(subs, FrameLayout.LayoutParams(-1, -1))
+        hole.addView(stats, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(12), dp(56), dp(12), 0) })
         hole.addView(spinner, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         // under the play button, which shows with it
         hole.addView(errorText, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(24), dp(116), dp(24), 0) })
@@ -550,6 +554,7 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         for (v in arrayOf<View>(seek, posText, durText)) v.visibility = if (dur > 0) View.VISIBLE else View.INVISIBLE
         seek.thumb?.alpha = if (seekable) 255 else 0
         seek.isEnabled = seekable
+        marks.show(if (isFilm) act.chapters else emptyList(), dur)
         if (!dragging && dur > 0) {
             seek.progress = (pos * 1000 / dur).toInt().coerceIn(0, 1000)
             posText.text = Time.clock(pos)
@@ -779,14 +784,19 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         items += MenuItem(act.getString(R.string.km_a_audio_offset), act.getString(R.string.ms, audioDelay), icon = R.drawable.ic_offset) { delaySheet() }
         // (in a watch party everyone plays at the normal speed)
         if (speedable(p)) items += MenuItem(act.getString(R.string.m_speed), act.speedLabel(com.thoxy.teluma.player.Playback.speed), icon = R.drawable.ic_speed) { speedSheet() }
-        items += MenuItem(act.getString(R.string.km_a_sleep), sleepLabel(), icon = if (sleepAt == 0L) R.drawable.ic_timer_off else R.drawable.ic_timer, quick = true) { sleepSheet() }
+        items += MenuItem(act.getString(R.string.km_a_sleep), SleepTimer.label(act), icon = if (SleepTimer.on) R.drawable.ic_timer else R.drawable.ic_timer_off, quick = true) { sleepSheet() }
+        items += MenuItem(act.getString(R.string.p_stats), icon = R.drawable.ic_info, switch = StatsView.on) { StatsView.on = !StatsView.on; stats.update() }
+        items += MenuItem(act.getString(R.string.t_incognito), act.incognitoLabel(), icon = R.drawable.ic_hide) { act.incognitoPanel() }
         val c = p.channel
+        if (c?.hasCatchup == true) items += MenuItem(act.getString(R.string.gb_title), icon = R.drawable.ic_history) { act.goBackPanel(c, p.group) }
         if (isLive && act.shifted) items += MenuItem(act.getString(R.string.ctl_live), icon = R.drawable.ic_live) { act.toLive() }
         if (isLive && c != null) {
             items += MenuItem(act.getString(R.string.p_sources), icon = R.drawable.ic_live) { act.sourcesPanel() }
             // the multi-view takes the place of the player, its stream moves into the first screen
             items += MenuItem(act.getString(R.string.km_a_multiview), icon = R.drawable.ic_grid) { act.pop(); act.push(MultiviewScreen(act, c)) }
         }
+        if (isFilm && act.chapters.isNotEmpty() && act.engine?.canSeek == true)
+            items += MenuItem(act.getString(R.string.p_chapters), act.chapterNow.let { if (it >= 0) act.chapterLabel(it) else null }, icon = R.drawable.ic_view_list) { chapterSheet() }
         if (isFilm && p.vod?.series != null) items += MenuItem(act.getString(R.string.p_intro), icon = R.drawable.ic_next) { introSheet(p.vod.series) }
         items += MenuItem(act.getString(R.string.p_screen_off), icon = R.drawable.ic_hide) { act.dark.start() }
         if (act.canPip) items += MenuItem(act.getString(R.string.km_a_pip), icon = R.drawable.ic_pip) { act.enterPip() }
@@ -826,6 +836,11 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                 val fx = com.thoxy.teluma.player.SoundFx
                 rows += MenuItem(act.getString(R.string.p_snd_louder), act.boostLabel(fx.boost), icon = R.drawable.ic_volume) { louderSheet() }
                 if (act.nightModeHere) rows += MenuItem(act.getString(R.string.p_snd_night), act.getString(R.string.p_snd_night_sub), keepOpen = true, switch = fx.nightMode) { fx.nightMode = !fx.nightMode; act.refreshRates() }
+                playing?.takeIf { it.channel != null }?.let { p ->
+                    rows += MenuItem(act.getString(R.string.p_vol_channel), act.offsetLabel(com.thoxy.teluma.player.Playback.volumeOffset(p)), keepOpen = true) {
+                        act.stepSheet(R.string.p_vol_channel, "1 dB", { act.offsetLabel(com.thoxy.teluma.player.Playback.volumeOffset(p)) }) { d -> act.stepVolumeOffset(d) }
+                    }
+                }
             }
             val ref = playing?.vod
             if (type == Engine.TRACK_TEXT && ref != null && com.thoxy.teluma.feature.ApiKeys.openSubtitles.isNotEmpty())
@@ -834,6 +849,14 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
                 }
             if (type == Engine.TRACK_TEXT) {
                 rows += MenuItem(act.getString(R.string.p_cc_all), keepOpen = true, switch = App.prefs.b("cc_all", false)) { App.prefs.setB("cc_all", !App.prefs.b("cc_all", false)); act.reapplyTracks() }
+                rows += MenuItem(act.getString(R.string.p_cc_no_sdh), keepOpen = true, switch = com.thoxy.teluma.player.SdhFilter.on) { com.thoxy.teluma.player.SdhFilter.on = !com.thoxy.teluma.player.SdhFilter.on; act.refreshRates() }
+                playing?.let { p ->
+                    rows += MenuItem(act.getString(R.string.p_sub_delay), act.getString(R.string.ms, com.thoxy.teluma.player.Playback.subtitleDelay(p)), keepOpen = true) {
+                        act.stepSheet(R.string.p_sub_delay, "100 ms", { act.getString(R.string.ms, com.thoxy.teluma.player.Playback.subtitleDelay(p)) }) { d -> act.stepSubtitleDelay(d) }
+                    }
+                    if (act.canSyncSubs) rows += MenuItem(act.syncLabel) { act.syncSubs() }
+                    if (p.kind == Playing.VOD) rows += MenuItem(act.getString(R.string.p_sub_file)) { act.pickSubtitleFile() }
+                }
                 rows += MenuItem(act.getString(R.string.p_cc_system)) {
                     try { act.startActivity(android.content.Intent(android.provider.Settings.ACTION_CAPTIONING_SETTINGS)) } catch (_: Throwable) { act.toast(act.getString(R.string.p_cc_system_fail)) }
                 }
@@ -847,6 +870,12 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
     private fun louderSheet() {
         val fx = com.thoxy.teluma.player.SoundFx
         SidePanel(act, act.getString(R.string.p_snd_louder), fx.BOOSTS.map { db -> MenuItem(act.boostLabel(db), checked = db == fx.boost) { fx.boost = db; act.refreshRates() } }).show()
+    }
+
+    private fun chapterSheet() {
+        val now = act.chapterNow
+        SidePanel(act, act.getString(R.string.p_chapters), act.chapters.mapIndexed { i, c -> MenuItem(act.chapterLabel(i), Time.clock(c.atMs), checked = i == now) { act.engine?.seekTo(c.atMs) } }, initial = now.coerceAtLeast(0)).show()
+        showControls(false)
     }
 
     /** Marks the intro of the series where the picture is, or forgets it (as the TV player's menu does). */
@@ -920,17 +949,9 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         showControls(false)
     }
 
-    private fun sleepLabel(): String = sleepAt.let { if (it == 0L) act.getString(R.string.off) else act.getString(R.string.p_sleep_left, Time.minutes(it - Time.now())) }
-
     private fun sleepSheet() {
-        SidePanel(act, act.getString(R.string.km_a_sleep), listOf(0, 15, 30, 45, 60, 90, 120, 180, 240).map { m ->
-            MenuItem(if (m == 0) act.getString(R.string.off) else act.getString(R.string.minutes, m), checked = m == (if (sleepAt == 0L) 0 else sleepMin)) {
-                App.main.removeCallbacks(sleepRun)
-                sleepMin = m
-                sleepAt = if (m == 0) 0 else Time.now() + m * 60_000L
-                if (m > 0) App.main.postDelayed(sleepRun, m * 60_000L)
-                act.toast(act.getString(if (m == 0) R.string.p_sleep_off else R.string.p_sleep_on))
-            }
+        SidePanel(act, act.getString(R.string.km_a_sleep), SleepTimer.choices(act).map { (label, now, pick) ->
+            MenuItem(label, checked = now) { pick(); act.toast(act.getString(if (SleepTimer.on) R.string.p_sleep_on else R.string.p_sleep_off)) }
         }).show()
         showControls(false)
     }
@@ -985,12 +1006,26 @@ class MobilePlayerScreen(act: MainActivity) : Screen(act) {
         if (toNext(seg)) playing?.next?.invoke()?.let { act.play(it); return }
         act.engine?.seekTo(seg.endMs)
     }
+}
 
-    companion object {
-        private var sleepAt = 0L
-        private var sleepMin = 0
-        private val sleepRun = Runnable { sleepAt = 0; MainActivity.current?.let { it.stopPlayback(); it.finish() } }
+/** The chapters of a film on its seek bar: a gap in it where each starts. */
+private class ChapterMarks : android.graphics.drawable.Drawable() {
+    private var of: List<com.thoxy.teluma.player.Chapter> = emptyList()
+    private var dur = 0L
+    private var at = FloatArray(0)
+    private val paint = android.graphics.Paint().apply { color = 0xFF000000.toInt() }
+    fun show(l: List<com.thoxy.teluma.player.Chapter>, dur: Long) {
+        if (l === of && dur == this.dur) return
+        of = l; this.dur = dur; at = com.thoxy.teluma.player.Chapters.marks(l, dur); invalidateSelf()
     }
+    override fun draw(c: android.graphics.Canvas) {
+        val b = bounds; val h = b.height() / 8f
+        for (f in at) { val x = b.left + b.width() * f; c.drawRect(x - h, b.top.toFloat(), x + h, b.bottom.toFloat(), paint) }
+    }
+    override fun setAlpha(a: Int) {}
+    override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+    @Deprecated("as in Android")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
 /** A tall narrow bar with its pictogram (brightness, volume): how full it is, said in percent under it; gone soon after the finger. */

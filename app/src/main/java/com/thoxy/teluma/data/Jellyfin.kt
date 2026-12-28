@@ -216,15 +216,29 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
 
     class Library(val id: String, val name: String, val type: String) {
         val movies get() = type == MOVIES
+        val live get() = type == LIVE
+        /** movies, series or both (not music, photos, books...) */
+        val titles get() = type == MOVIES || type == SHOWS || type.isEmpty() || type == MIXED
         /** what it holds, as the server names it (IncludeItemTypes); a library of mixed content holds both */
         val kinds: List<String> get() = when (type) { MOVIES -> listOf("Movie"); SHOWS -> listOf("Series"); else -> listOf("Movie", "Series") }
     }
 
     /** The movie, series and mixed libraries (no CollectionType) of the user, in the server's order. */
-    fun libraries(): List<Library> {
+    fun libraries(): List<Library> = views().filter { it.titles }
+
+    /** Everything the server's home shows the user: [libraries], and "Live TV" ([Library.live]) when it has it and the user may watch it. */
+    fun views(): List<Library> {
         val l = call("GET", "/Users/${account.userId}/Views").obj()?.get("Items").list() ?: throw Failure(Failure.RESPONSE)
-        return l.mapNotNull { it.obj() }.map { Library(it.str("Id"), it.str("Name"), it.str("CollectionType")) }.filter { it.type == MOVIES || it.type == SHOWS || it.type.isEmpty() || it.type == MIXED }
+        return l.mapNotNull { it.obj() }.map { Library(it.str("Id"), it.str("Name"), it.str("CollectionType")) }
     }
+
+    /** The collections (BoxSets) of the server the user sees, by name: (id, name). */
+    fun collections(): List<Pair<String, String>> = parsePage(call("GET", "/Users/${account.userId}/Items?Recursive=true&IncludeItemTypes=BoxSet" +
+        "&SortBy=SortName&SortOrder=Ascending&EnableImages=false&EnableUserData=false").obj() ?: throw Failure(Failure.RESPONSE)).items.map { it.id to it.name }
+
+    /** The ids of the titles of a collection. */
+    fun members(id: String): List<String> = parsePage(call("GET", "/Users/${account.userId}/Items?ParentId=${enc(id)}&IncludeItemTypes=Movie,Series" +
+        "&EnableImages=false&EnableUserData=false").obj() ?: throw Failure(Failure.RESPONSE)).items.map { it.id }
 
     class Item(
         val id: String, val name: String, val type: String,
@@ -246,7 +260,18 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         val imdbId: String? = null, val tmdbId: String? = null,
         /** languages of the audio and subtitle tracks (MediaStreams), in the order of the file, each once */
         val audio: List<String> = emptyList(), val subs: List<String> = emptyList(),
+        /** the files of the title, its versions; empty when they were not asked for */
+        val sources: List<Source> = emptyList(),
     )
+
+    /** One version of a title (a MediaSource): what the server calls it, and what its tracks say. */
+    class Source(val id: String, val name: String, val width: Int, val height: Int, val range: String, val audio: List<String>)
+
+    /** A channel of the server's live TV. */
+    class LiveChannel(val id: String, val name: String, val number: String, val logoTag: String?)
+
+    /** One programme of the server's guide; [ep] as [Xmltv.packEp] writes it. */
+    class Airing(val channel: String, val start: Long, val stop: Long, val title: String, val desc: String?, val categories: List<String>, val ep: Int)
 
     class Page(val items: List<Item>, val total: Int)
 
@@ -290,7 +315,7 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
 
     /** One item with its details (overview, genres, people, trailer) and the user's state. */
     fun item(id: String): Item {
-        val m = call("GET", "/Users/${account.userId}/Items/${enc(id)}?Fields=Overview,Genres,People,RemoteTrailers,ProductionYear,CommunityRating,RunTimeTicks,ProviderIds,MediaStreams")
+        val m = call("GET", "/Users/${account.userId}/Items/${enc(id)}?Fields=Overview,Genres,People,RemoteTrailers,ProductionYear,CommunityRating,RunTimeTicks,ProviderIds,MediaStreams,MediaSources")
             .obj() ?: throw Failure(Failure.RESPONSE)
         return parseItem(m)
     }
@@ -320,7 +345,8 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
     /** What plays: its address and the ids the reports name. */
     class Stream(val url: String, val itemId: String, val mediaSourceId: String, val playSessionId: String, val transcoded: Boolean,
                  /** subtitle files beside the video, offered as tracks */ val subtitles: List<com.thoxy.teluma.player.SideSub> = emptyList(),
-                 /** the server's VideoRangeType of the picture (SDR, HDR10, DOVIWithHDR10...), empty when not given */ val videoRange: String = "") {
+                 /** the server's VideoRangeType of the picture (SDR, HDR10, DOVIWithHDR10...), empty when not given */ val videoRange: String = "",
+                 /** a live channel: the stream the server opened for it, to close with [closeLive] */ val live: String = "") {
         val method get() = if (transcoded) "Transcode" else "DirectPlay"
     }
 
@@ -330,13 +356,16 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
      * transcoding (an ISO, a bitrate above the limit, or [Account.transcode]).
      */
     fun stream(itemId: String, startMs: Long = 0, videoCodecs: Set<String>? = null, caps: VideoCaps? = null,
-               /** this film is asked converted, whatever the account says: the box could not play its file */ convert: Boolean = false): Stream {
+               /** this film is asked converted, whatever the account says: the box could not play its file */ convert: Boolean = false,
+               /** the version to play ([Source.id]); one that is gone gives the server's first */ source: String? = null): Stream {
         val tc = account.transcode || convert
-        val body = playbackBody(account.userId, startMs, tc, bitrate(account.maxMbps), videoCodecs, caps)
+        val body = playbackBody(account.userId, startMs, tc, bitrate(account.maxMbps), videoCodecs, caps) + (if (source == null) emptyMap() else mapOf("MediaSourceId" to source))
         val m = call("POST", "/Items/${enc(itemId)}/PlaybackInfo?UserId=${account.userId}", body).obj()
             ?: throw Failure(Failure.RESPONSE)
         val session = m.str("PlaySessionId")
-        val src = m["MediaSources"].list()?.firstOrNull().obj() ?: throw Failure(Failure.RESPONSE)
+        val all = m["MediaSources"].list().orEmpty().mapNotNull { it.obj() }
+        if (all.isEmpty() && source != null) return stream(itemId, startMs, videoCodecs, caps, convert)
+        val src = all.firstOrNull { it.str("Id") == source } ?: all.firstOrNull() ?: throw Failure(Failure.RESPONSE)
         val sid = src.str("Id").ifEmpty { itemId }
         val direct = !tc && (src["SupportsDirectPlay"] == true || src["SupportsDirectStream"] == true)
         val subs = externalSubtitles(src, server, itemId, sid, account.token)
@@ -346,6 +375,56 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         // a transcoded picture is the server's H.264, tone-mapped: SDR
         return Stream(fullLength(if (t.startsWith("http")) t else server + t), itemId, sid, session, true, subs, "SDR")
     }
+
+    // ---- live TV
+
+    /** The channels of the server, in its order. */
+    fun channels(pageSize: Int = 500): List<LiveChannel> {
+        val out = ArrayList<LiveChannel>()
+        while (true) {
+            val m = call("GET", "/LiveTv/Channels?UserId=${account.userId}&StartIndex=${out.size}&Limit=$pageSize&EnableUserData=false&AddCurrentProgram=false" +
+                "&EnableImageTypes=Primary&ImageTypeLimit=1").obj() ?: throw Failure(Failure.RESPONSE)
+            val l = m["Items"].list().orEmpty().mapNotNull { it.obj() }
+            l.mapTo(out) { LiveChannel(it.str("Id"), it.str("Name"), it.str("ChannelNumber").ifEmpty { it.str("Number") }, it["ImageTags"].obj()?.str("Primary")?.ifEmpty { null }) }
+            if (l.isEmpty() || out.size >= m.num("TotalRecordCount")) break
+        }
+        return out.filter { it.id.isNotEmpty() }
+    }
+
+    fun logo(c: LiveChannel) = image(c.id, "Primary", c.logoTag, POSTER_W)
+
+    /** The programmes of [channels] (ids) on between [from] and [to], a few channels at a time: a guide of days is big. */
+    fun guide(channels: List<String>, from: Long, to: Long, each: (Airing) -> Unit) {
+        for (part in channels.chunked(GUIDE_CHANNELS)) {
+            val m = call("GET", "/LiveTv/Programs?UserId=${account.userId}&ChannelIds=${enc(part.joinToString(","))}&MinEndDate=${enc(iso(from))}&MaxStartDate=${enc(iso(to))}" +
+                "&SortBy=StartDate&EnableTotalRecordCount=false&EnableImages=false&EnableUserData=false&Fields=Overview,Genres").obj() ?: throw Failure(Failure.RESPONSE)
+            for (o in m["Items"].list().orEmpty()) parseAiring(o.obj() ?: continue)?.let(each)
+        }
+    }
+
+    /**
+     * Opens channel [id] on the server (a tuner, or a stream of its own provider) and gives the address to play. The
+     * server keeps it open until [closeLive]. An HLS source comes as the server's own HLS, remuxed: the address of its
+     * provider is not for this device.
+     */
+    fun tune(id: String, videoCodecs: Set<String>? = null, caps: VideoCaps? = null): Stream {
+        val body = liveBody(account.userId, account.transcode, bitrate(account.maxMbps), videoCodecs, caps)
+        val m = call("POST", "/Items/${enc(id)}/PlaybackInfo?UserId=${account.userId}", body).obj() ?: throw Failure(Failure.RESPONSE)
+        val session = m.str("PlaySessionId")
+        var src = m["MediaSources"].list()?.firstOrNull().obj() ?: throw Failure(Failure.RESPONSE)
+        // a server that did not open it by itself
+        if (src.str("LiveStreamId").isEmpty() && src["RequiresOpening"] == true && src.str("OpenToken").isNotEmpty())
+            src = call("POST", "/LiveStreams/Open", body + mapOf("OpenToken" to src.str("OpenToken"), "PlaySessionId" to session, "ItemId" to id)).obj()?.get("MediaSource").obj() ?: throw Failure(Failure.RESPONSE)
+        val sid = src.str("Id").ifEmpty { id }; val live = src.str("LiveStreamId")
+        val t = src.str("TranscodingUrl")
+        if (!account.transcode && (src["SupportsDirectPlay"] == true || t.isEmpty() && src["SupportsDirectStream"] == true))
+            return Stream(staticUrl(id, sid, session) + (if (live.isEmpty()) "" else "&LiveStreamId=" + enc(live)), id, sid, session, false, videoRange = videoRange(src), live = live)
+        if (t.isEmpty()) { if (live.isNotEmpty()) runCatching { closeLive(live) }; throw Failure(Failure.RESPONSE) }
+        return Stream(if (t.startsWith("http")) t else server + t, id, sid, session, true, videoRange = "SDR", live = live)
+    }
+
+    /** The server lets the tuner (or its provider's stream) go: once for each [tune], it counts who watches. */
+    fun closeLive(live: String) { call("POST", "/LiveStreams/Close?liveStreamId=${enc(live)}") }
 
     /**
      * A transcoding job of the server ends with its playback: an engine change or a new address of the same film would
@@ -375,12 +454,12 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
     }
 
     /**
-     * The pictures shown while seeking in an item (Jellyfin 10.9 and later, "trickplay"): sheets of small pictures
+     * What is on the seek bar of an item. Its chapters, and the pictures shown while seeking (Jellyfin 10.9 and later, "trickplay"): sheets of small pictures
      * taken every [intervalMs]. Null when the server made none.
      */
-    fun trickplay(itemId: String, sourceId: String): Trickplay? {
-        val m = call("GET", "/Users/${account.userId}/Items/${enc(itemId)}?Fields=Trickplay").obj() ?: return null
-        return parseTrickplay(m, "$server/Videos/${enc(itemId)}/Trickplay", sourceId, "MediaSourceId=${enc(sourceId)}&ApiKey=${enc(account.token)}")
+    fun seekBar(itemId: String, sourceId: String): Pair<Trickplay?, List<com.thoxy.teluma.player.Chapter>>? {
+        val m = call("GET", "/Users/${account.userId}/Items/${enc(itemId)}?Fields=Trickplay,Chapters").obj() ?: return null
+        return parseTrickplay(m, "$server/Videos/${enc(itemId)}/Trickplay", sourceId, "MediaSourceId=${enc(sourceId)}&ApiKey=${enc(account.token)}") to parseChapters(m)
     }
 
     /**
@@ -420,6 +499,8 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         const val MOVIES = "movies"
         const val SHOWS = "tvshows"
         const val MIXED = "mixed"
+        const val LIVE = "livetv"
+        private const val GUIDE_CHANNELS = 20
         const val VERSION = "1.0"
         const val POSTER_W = 320
         const val BACKDROP_W = 1280
@@ -440,10 +521,14 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
 
         fun url(pl: Long, itemId: String) = "$SCHEME$pl/$itemId"
         fun isUrl(u: String?) = u != null && u.startsWith(SCHEME)
+        /** the address of a live channel */
+        fun liveUrl(pl: Long, channelId: String) = url(pl, channelId) + LIVE_MARK
+        fun isLive(u: String?) = isUrl(u) && u!!.endsWith(LIVE_MARK)
+        private const val LIVE_MARK = "?live"
         /** (playlist id, item id) of a jf:// address */
         fun parseUrl(u: String?): Pair<Long, String>? {
             if (!isUrl(u)) return null
-            val rest = u!!.substring(SCHEME.length)
+            val rest = u!!.substring(SCHEME.length).removeSuffix(LIVE_MARK)
             val pl = rest.substringBefore('/').toLongOrNull() ?: return null
             val id = rest.substringAfter('/', "").takeIf { it.isNotEmpty() && '/' !in it } ?: return null
             return pl to id
@@ -636,6 +721,23 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         )
         private const val MAX_BITRATE = 200_000_000L
 
+        /** [playbackBody] for a channel: the server opens it; played as it is unless its source is a playlist (HLS). */
+        fun liveBody(userId: String, transcode: Boolean, maxBitrate: Long, videoCodecs: Set<String>?, caps: VideoCaps?): Map<String, Any?> {
+            val b = playbackBody(userId, 0, transcode, maxBitrate, videoCodecs, caps)
+            @Suppress("UNCHECKED_CAST") val profile = b["DeviceProfile"] as Map<String, Any?>
+            val direct = linkedMapOf<String, Any?>("Type" to "Video", "Container" to "ts,mpegts,mkv,mp4").also { m -> videoCodecs?.let { m["VideoCodec"] = it.joinToString(",") } }
+            return b + mapOf("AutoOpenLiveStream" to true, "DeviceProfile" to profile + ("DirectPlayProfiles" to listOf(direct, mapOf("Type" to "Audio"))))
+        }
+
+        fun parseAiring(m: Map<String, Any?>): Airing? {
+            val a = date(m.str("StartDate")); val b = date(m.str("EndDate"))
+            if (a <= 0 || b <= a || m.str("ChannelId").isEmpty()) return null
+            val sub = m.str("EpisodeTitle")
+            val cats = m["Genres"].list().orEmpty().mapNotNull { it as? String } + (if (m["IsSports"] == true) listOf("Sports") else emptyList())
+            return Airing(m.str("ChannelId"), a, b, m.str("Name").trim(), listOf(sub, m.str("Overview").trim()).filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { null },
+                cats, Xmltv.packEp(m.num("ParentIndexNumber").toInt(), m.num("IndexNumber").toInt()))
+        }
+
         fun report(s: Stream, posMs: Long, paused: Boolean): Map<String, Any?> = linkedMapOf(
             "ItemId" to s.itemId, "MediaSourceId" to s.mediaSourceId, "PlaySessionId" to s.playSessionId,
             "PositionTicks" to ticks(posMs.coerceAtLeast(0)), "IsPaused" to paused, "CanSeek" to true, "PlayMethod" to s.method,
@@ -669,7 +771,36 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
                 imdbId = m["ProviderIds"].obj()?.str("Imdb")?.takeIf { it.startsWith("tt") },
                 tmdbId = m["ProviderIds"].obj()?.str("Tmdb")?.ifEmpty { null },
                 audio = languages(m["MediaStreams"].list(), "Audio"), subs = languages(m["MediaStreams"].list(), "Subtitle"),
+                sources = m["MediaSources"].list().orEmpty().mapNotNull { it.obj() }.filter { it.str("Id").isNotEmpty() }.map(::parseSource),
             )
+        }
+
+        private fun parseSource(m: Map<String, Any?>): Source {
+            val v = m["MediaStreams"].list().orEmpty().mapNotNull { it.obj() }.firstOrNull { it.str("Type") == "Video" }
+            return Source(m.str("Id"), m.str("Name"), v?.num("Width")?.toInt() ?: 0, v?.num("Height")?.toInt() ?: 0, videoRange(m), languages(m["MediaStreams"].list(), "Audio"))
+        }
+
+        /**
+         * What tells the versions of a title apart: the size of the picture, HDR, the languages, whatever is not the same
+         * for all; else, or when two are still alike, the server's name of each without the [title] they all start with.
+         */
+        fun versionLabels(title: String, l: List<Source>): List<String> {
+            fun size(s: Source) = when {
+                s.width <= 0 && s.height <= 0 -> null
+                s.width >= 3000 || s.height >= 1700 -> "4K"
+                s.width >= 1800 || s.height >= 1000 -> "1080p"
+                s.width >= 1200 || s.height >= 700 -> "720p"
+                else -> "SD"
+            }
+            fun range(s: Source) = when { s.range.startsWith("DOVI") -> "Dolby Vision"; s.range.isEmpty() || s.range == "SDR" -> null; s.range == "HLG" -> "HLG"; else -> "HDR" }
+            fun own(s: Source) = s.name.trim().let { n -> if (n.startsWith(title, true)) n.substring(title.length).trim(' ', '-', '_', '.', '[', ']', '(', ')').ifEmpty { n } else n }
+            val parts = l.map { s -> listOf(size(s), range(s), s.audio.joinToString(", ").ifEmpty { null }) }
+            val telling = (0..2).filter { i -> parts.map { it[i] }.distinct().size > 1 }
+            val base = parts.map { p -> telling.mapNotNull { p[it] }.joinToString("  ·  ") }
+            val count = base.groupingBy { it }.eachCount()
+            val named = l.mapIndexed { i, s -> if (base[i].isNotEmpty() && count[base[i]] == 1) base[i] else listOf(base[i], own(s)).filter { it.isNotEmpty() }.joinToString("  ·  ") }
+            val again = named.groupingBy { it }.eachCount()
+            return named.mapIndexed { i, t -> if (t.isNotEmpty() && again[t] == 1) t else (t + "  (" + (named.take(i).count { it == t } + 1) + ")").trim() }
         }
 
         /** ISO 639-2/B codes Java does not name ("fre"), to their 639-2/T twin ("fra") */
@@ -740,6 +871,9 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
         /** chapter names that mean the intro (not "Intro End", the marker some tools add after it) */
         private val INTRO_CHAPTER = Regex("^(intro|introduction|opening|opening credits|op|générique|generique)( \\d+)?$", RegexOption.IGNORE_CASE)
 
+        fun parseChapters(m: Map<String, Any?>?): List<com.thoxy.teluma.player.Chapter> =
+            com.thoxy.teluma.player.Chapters.tidy(m?.get("Chapters").list().orEmpty().mapNotNull { it.obj() }.map { com.thoxy.teluma.player.Chapter(ms(it.num("StartPositionTicks")), it.str("Name")) })
+
         /** The intro from the chapters of an item: the chapter named like one, up to the start of the next chapter. */
         fun introChapter(chapters: List<Any?>?): Pair<Long, Long>? {
             val l = chapters.orEmpty().mapNotNull { it.obj() }.map { it.str("Name").trim() to ms(it.num("StartPositionTicks")) }.sortedBy { it.second }
@@ -751,16 +885,27 @@ class Jellyfin(server: String, @Volatile var account: Account, private val devic
             return null
         }
 
-        /** "2026-12-02T21:55:04.8726925Z" -> ms since the epoch (0 when absent or unreadable). */
+        /** "2026-12-02T21:55:04.8726925Z" -> ms since the epoch (0 when absent or unreadable). By hand: a guide has tens of thousands. */
         fun date(s: String): Long {
-            if (s.isEmpty()) return 0
-            return try {
-                val main = s.substringBefore('.').removeSuffix("Z")
-                val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
-                val frac = s.substringAfter('.', "").takeWhile { it.isDigit() }.padEnd(3, '0').take(3).toLong()
-                f.parse(main)!!.time + frac
-            } catch (_: Exception) { 0 }
+            fun n(a: Int, b: Int): Int { var v = 0; for (i in a until b) { val d = s[i] - '0'; if (d !in 0..9) return -1; v = v * 10 + d }; return v }
+            if (s.length < 19 || s[4] != '-' || s[7] != '-' || s[10] != 'T' || s[13] != ':' || s[16] != ':') return 0
+            val y0 = n(0, 4); val mo = n(5, 7); val d = n(8, 10); val h = n(11, 13); val mi = n(14, 16); val sec = n(17, 19)
+            if (y0 < 0 || mo !in 1..12 || d !in 1..31 || h < 0 || mi < 0 || sec < 0) return 0
+            // the days since 1970 of a date, years counted from March
+            val y = if (mo <= 2) y0 - 1 else y0
+            val era = y / 400; val yoe = y - era * 400
+            val doy = (153 * (mo + (if (mo > 2) -3 else 9)) + 2) / 5 + d - 1
+            val days = era * 146_097L + (yoe * 365 + yoe / 4 - yoe / 100 + doy) - 719_468
+            var ms = ((days * 24 + h) * 60 + mi) * 60_000 + sec * 1000L
+            var i = 19
+            if (i < s.length && s[i] == '.') { var unit = 100; i++; while (i < s.length && s[i].isDigit()) { ms += (s[i] - '0') * unit; unit /= 10; i++ } }
+            // "+01:00": what is not UTC
+            if (i + 6 <= s.length && (s[i] == '+' || s[i] == '-')) { val zh = n(i + 1, i + 3); val zm = n(i + 4, i + 6); if (zh >= 0 && zm >= 0) ms -= (zh * 60 + zm) * 60_000L * (if (s[i] == '-') -1 else 1) }
+            return ms
         }
+
+        /** The same moment as the server reads it in a request, to the second. */
+        fun iso(ms: Long): String = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(ms)
 
         // ---- discovery
 

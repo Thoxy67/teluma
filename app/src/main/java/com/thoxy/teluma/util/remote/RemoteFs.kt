@@ -8,6 +8,9 @@ import java.io.OutputStream
 /** A file or folder of a network share. [mtime] in ms since the epoch, 0 when unknown. */
 data class RemoteEntry(val name: String, val dir: Boolean, val size: Long, val mtime: Long)
 
+/** The storage is there, but cannot go on in a file it has (Google Drive): what comes next goes to another file. */
+class NoAppend(path: String) : IOException("cannot append to $path")
+
 /**
  * A network file system (an SMB share, an SFTP server): what the file picker, the backup and the recorder need.
  * Paths are relative to the root of the share / server, '/'-separated, without a leading slash; "" is the root.

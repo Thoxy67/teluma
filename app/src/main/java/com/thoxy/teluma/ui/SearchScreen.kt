@@ -231,7 +231,7 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
     }
 
     private fun remember(q: String) {
-        if (q.length < 2) return
+        if (q.length < 2 || com.thoxy.teluma.feature.Incognito.on) return
         App.prefs.searchPast = listOf(q) + App.prefs.searchPast.filter { !it.equals(q, ignoreCase = true) }
     }
 
@@ -334,7 +334,8 @@ class TvSearchScreen(act: MainActivity, private val scope: Int?) : Screen(act) {
                     val p = guide[c]
                     CardStrip.Item(logo = c.logo, name = c.name, sub = p?.title ?: act.getString(R.string.g_no_info), progress = p?.progress(now) ?: -1f) { openChannel(c, all) }
                 }
-                blocks = s.programs().map { (c, l) -> ProgramsBlock.Entry(c, l) }
+                // on now, then to come, then past ones; the channels that have some on now first
+                blocks = s.programs().map { (c, l) -> ProgramsBlock.Entry(c, l.sortedWith(SearchQuery.order(now))) }.sortedBy { SearchQuery.part(it.programs[0], now) }
             }
             val vods = s.vods()
             val byCard = java.util.IdentityHashMap<Card, Vod>()

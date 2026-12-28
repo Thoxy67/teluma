@@ -121,6 +121,20 @@
     <string name="f_rec_failed">Kayıtlar klasörü değiştirilemedi</string>
     <string name="t_logos_folder_desc">Logoları içeren bir klasör yolu girin veya seçin</string>
     <string name="conn_limit">Bağlantı sınırına ulaşıldı (hesap üst sınırı: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <string name="t_auto">Otomatik</string>
+    <string name="t_never">Hiçbir zaman</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d saat</item>
+        <item quantity="other">%1$d saat</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanal</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Ad</string>
     <string name="g_search">Arama</string>
@@ -225,6 +239,12 @@
     <string name="g_on">Açık</string>
     <string name="g_apply">Uygula</string>
     <string name="g_prog_desc">Program açıklaması</string>
+    <string name="g_add_multiview">Çoklu görünüme ekle</string>
+    <string name="g_ch_logo">Kanal logosu</string>
+    <string name="g_logo_auto">Ayarlardaki gibi</string>
+    <string name="g_logo_bad">Bu dosya gösterilebilir bir resim değil</string>
+    <string name="g_logo_file">Resim dosyası</string>
+    <string name="g_logo_url">Web adresi</string>
     <!-- player -->
     <string name="mpv_failed">mpv başlatılamadı: %1$s</string>
     <string name="ctl_pause">Duraklat</string>
@@ -331,6 +351,26 @@
     <string name="p_intro_share_failed">İşaret paylaşılamadı: %1$s</string>
     <string name="p_bg_audio">Yalnızca ses / arka plan</string>
     <string name="p_bg_channel">Oynatma</string>
+    <string name="idle_sub">Uzun süredir hiçbir düğmeye basılmadı. Oynatma %1$d saniye içinde duracak.</string>
+    <string name="mv_corner">Tam ekran, diğerleri köşede</string>
+    <string name="mv_last">Son ekranlar</string>
+    <string name="mv_sound_follow">Ses seçimi takip etsin</string>
+    <string name="mv_sound_keep">Sesi bu ekranda tut</string>
+    <string name="p_cc_no_sdh">Altyazılardaki ses açıklamalarını gizle</string>
+    <string name="p_stats">İstatistikler</string>
+    <string name="p_sub_delay">Altyazı gecikmesi</string>
+    <string name="p_sub_file">Altyazı dosyası aç</string>
+    <string name="p_vol_channel">Bu kanalın ses düzeyi</string>
+    <string name="sl_at_end">Bitince</string>
+    <string name="sl_when_over">Geçerli program veya video bittiğinde</string>
+    <string name="p_err_certificate">sunucunun sertifikası reddedildi (Ayarlar &gt; Oynatıcı bölümüne veya bu cihazın tarihine bakın)</string>
+    <string name="p_chapters">Sahneler</string>
+    <string name="p_chapter_n">Sahne %d</string>
+    <string name="p_sub_sync">Sesle eşitle</string>
+    <string name="p_sub_sync_stop">Eşitlemeyi durdur (%d sn dinlendi)</string>
+    <string name="p_sub_sync_start">Film dinleniyor: konuşmaların olduğu bir yerde bir ila üç dakika oynatın</string>
+    <string name="p_sub_sync_done">Altyazılar sesle eşitlendi: %s</string>
+    <string name="p_sub_sync_unsure">Sonuç yeterince kesin değil: altyazılar olduğu gibi bırakıldı. Daha çok konuşma olan bir yerde veya filmin bu sürümü için hazırlanmış bir dosyayla deneyin</string>
     <!-- vod -->
     <string name="all">Tümü</string>
     <string name="cast">Oyuncular: %1$s</string>
@@ -377,6 +417,25 @@
     <string name="v_next_up">Sıradaki</string>
     <string name="v_recently_added">Son eklenenler</string>
     <string name="v_similar">Benzer içerikler</string>
+    <string name="v_before_seen">Buraya kadar izlendi olarak işaretle</string>
+    <string name="v_series_seen">Diziyi izlendi olarak işaretle</string>
+    <string name="v_series_unseen">Diziyi izlenmedi olarak işaretle</string>
+    <string name="v_shuffle">Karışık oynat</string>
+    <string name="v_sort_added">Son eklenen</string>
+    <string name="v_trailer_word">fragman</string>
+    <string name="v_filter">Filtrele</string>
+    <string name="v_filter_genre">Tür</string>
+    <string name="v_filter_year">Yıl</string>
+    <string name="v_filter_rating">Puan</string>
+    <string name="v_filter_before">%s öncesi</string>
+    <string name="v_filter_clear">Filtreleri temizle</string>
+    <string name="v_filter_none">Bu içeriklerde tür, yıl veya puan bilgisi yok</string>
+    <string name="v_filter_empty">Filtreyle eşleşen içerik yok: %s</string>
+    <string name="v_versions">Sürümler</string>
+    <string name="v_version_is">Sürüm: %s</string>
+    <string name="v_version_plain">Standart</string>
+    <string name="v_cast">Oyuncular</string>
+    <string name="v_person_none">Bu kişinin hiçbir yapımı oynatma listelerinizde yok</string>
     <!-- search -->
     <string name="search_hint">Kanallar, programlar, filmler, diziler…</string>
     <string name="v_search">Arama</string>
@@ -396,6 +455,8 @@
     <string name="v_search_fav_first">Önce favori kanalları göster</string>
     <string name="v_search_past">Geçmiş programları yakalama olmadan göster</string>
     <string name="v_search_stay">Kanal değiştirirken arama ekranında kalın</string>
+    <string name="sr_now">Şu anda yayında</string>
+    <string name="sr_next">Yakında</string>
     <!-- lists -->
     <string name="mylist">Listem</string>
     <string name="mylist_added">Listeme eklendi</string>
@@ -423,6 +484,42 @@
     <string name="v_delete_program_q">Program silinsin mi?</string>
     <string name="v_delete_all_programs_q">Tüm programlar silinsin mi?</string>
     <string name="v_remove_history">Geçmişten kaldır</string>
+    <string name="srv_backup">Yedek sunucular</string>
+    <string name="srv_hint">Aynı sunucunun diğer adresleri, boşlukla ayrılmış</string>
+    <string name="srv_in_use">Kullanımda: %1$s</string>
+    <string name="srv_switched">Sunucu yanıt vermiyor: yedek sunucudan oynatılıyor</string>
+    <string name="pf_title">Profiller</string>
+    <string name="pf_first">Ana profil</string>
+    <string name="pf_who">Kim izliyor?</string>
+    <string name="pf_use">Bu profili kullan</string>
+    <string name="pf_now">Profil: %1$s</string>
+    <string name="pf_in_use">Kullanımda</string>
+    <string name="pf_add">Profil ekle</string>
+    <string name="pf_ask">Başlangıçta kimin izlediğini sor</string>
+    <string name="pf_pin">PIN ile koru</string>
+    <string name="pf_pin_sub">Bu profile girmek için ebeveyn PIN\'i istenir</string>
+    <string name="pf_pin_on">PIN</string>
+    <string name="pf_delete_q">%1$s silinsin mi?</string>
+    <string name="pf_delete_msg">Geçmişi, kaldığı yerler, favorileri ve listesi silinir.</string>
+    <string name="pf_note">Her profilin kendi geçmişi, kaldığı yerler, favorileri ve Listem bölümü vardır. Oynatma listeleri, kayıtlar ve ayarlar ortaktır.</string>
+    <string name="st_search">Ayarlarda ara</string>
+    <string name="st_search_hint">Ayardan bir kelime</string>
+    <string name="st_search_none">Ayar bulunamadı</string>
+    <string name="cc_title">Kanalları denetle</string>
+    <string name="cc_msg">%1$s: artık yanıt vermeyenleri bulmak için her biri sırayla kısa bir süre açılacak. Bu sırada oynatma durur.</string>
+    <string name="cc_start">Denetle</string>
+    <string name="cc_stop">Durdur</string>
+    <string name="cc_dead">Yanıt vermeyen: %1$d</string>
+    <string name="cc_gave_up">Durduruldu: sunucu yanıt vermiyor veya hesabın boş bağlantısı yok</string>
+    <string name="cc_hide">Yanıt vermeyenleri gizle (%1$d)</string>
+    <string name="gb_title">Şuraya dön…</string>
+    <string name="t_new_notify">Yeni bölümleri bildir</string>
+    <string name="t_new_notify_sub">İzlediğiniz diziler için</string>
+    <string name="sp_record">Maçlarını kaydet</string>
+    <string name="sp_record_sub">Takip edilen takımların rehberde bulunan maçları</string>
+    <string name="sl_soon">Bir dakika içinde uyku moduna geçilecek</string>
+    <string name="sl_soon_sub">Oynatma durmak üzere.</string>
+    <string name="sl_more">%1$d dakika daha</string>
     <!-- recordings -->
     <string name="remind">Bana hatırlat</string>
     <string name="recordings">Kayıtlar</string>
@@ -463,6 +560,45 @@
     <string name="rec_until_end">Kayıt programın sonuna kadar devam edecek</string>
     <string name="rec_one_hour">Kayıt 1 saat devam edecek</string>
     <string name="conn_rec_warn">Kayıt, hesabınızın son boş bağlantısını kullanıyor: oynatılan içerik durabilir</string>
+    <string name="rec_archive_started">Yakalamadan kaydediliyor</string>
+    <string name="rec_by_channel">Kanala göre</string>
+    <string name="rec_by_day">Güne göre</string>
+    <string name="rec_by_title">Başlığa göre</string>
+    <string name="rec_delete_failed">Başarısız kayıtları sil</string>
+    <string name="rec_delete_many_q">Silinecek kayıt: %1$d. Devam edilsin mi?</string>
+    <string name="rec_delete_seen">İzlenen kayıtları sil</string>
+    <string name="rec_delete_title">Bu başlıktakilerin tümünü sil (%1$d)</string>
+    <string name="rec_keep">Kayıtları silme süresi</string>
+    <string name="rec_sort">Kayıtları gruplandır</string>
+    <string name="rec_why_closed">cihaz kapalıydı veya uygulama kapatılmıştı</string>
+    <string name="rec_why_missed">%1$d dk eksik</string>
+    <string name="rec_why_playlist">oynatma listesi silindi</string>
+    <string name="dl_download">İndir</string>
+    <string name="dl_season">Sezonu indir</string>
+    <string name="dl_list">İndirilenler</string>
+    <string name="dl_none">İndirme yok</string>
+    <string name="dl_here">Çevrimdışı izlenebilir</string>
+    <string name="dl_running">İndiriliyor</string>
+    <string name="dl_waiting">Bekliyor</string>
+    <string name="dl_paused">Duraklatıldı</string>
+    <string name="dl_pause">Duraklat</string>
+    <string name="dl_resume">İndirmeye devam et</string>
+    <string name="dl_delete">İndirmeyi sil</string>
+    <string name="dl_delete_q">Bu indirme silinsin mi?</string>
+    <string name="dl_added">Eklenen indirme: %1$d</string>
+    <string name="dl_done">%1$s: indirme tamamlandı</string>
+    <string name="dl_idle">Yalnızca hiçbir şey oynatılmıyorken indir</string>
+    <string name="dl_wait_place">hesapta boş bağlantı bekleniyor</string>
+    <string name="dl_wait_play">oynatmanın bitmesi bekleniyor</string>
+    <string name="dl_wait_storage">depolama alanı yanıt vermiyor</string>
+    <string name="dl_wait_server">bağlantı kesildi, yeniden deneniyor</string>
+    <string name="dl_no_file">Sağlayıcı bu içeriği dosya olarak sunmuyor: indirilemez</string>
+    <string name="dl_no_space">Bu indirme için yeterli depolama alanı yok</string>
+    <string name="gd_note">Bu iki değeri almak için console.cloud.google.com adresinde bir proje oluşturun (“TVs and Limited Input devices” istemcisi). Teluma yalnızca Teluma klasöründe kendi oluşturduğu dosyaları görür. Bir kayıt, gönderilene kadar bu cihazda kalır.</string>
+    <string name="gd_full">Google Drive\'da yeterli depolama alanı yok</string>
+    <string name="gd_signed_out">Google Drive: hesabı yeniden bağlayın</string>
+    <string name="gd_sending">Google Drive\'a gönderiliyor</string>
+    <string name="gd_pending">Gönderilmeyi bekleyen</string>
     <!-- settings.general -->
     <string name="autoplay">Uygulama açılınca son kanalı başlat</string>
     <string name="st_general">Genel</string>
@@ -523,6 +659,25 @@
     <string name="t_pip_leave">Uygulamadan çıkınca resim içinde resim</string>
     <string name="t_bg_audio">Sesi arka planda çalmaya devam et</string>
     <string name="t_bg_audio_sub">Uygulama gizliyken veya ekran kapalıyken</string>
+    <string name="bk_auto">Otomatik yedekleme</string>
+    <string name="bk_auto_failed">Sonuncusu başarısız oldu: %1$s</string>
+    <string name="bk_every">Yedekleme aralığı</string>
+    <string name="bk_folder">Yedekleme klasörü</string>
+    <string name="bk_keep">Saklanan yedek sayısı</string>
+    <string name="bk_never">Henüz yedek yok</string>
+    <string name="bk_now">Şimdi yedekle</string>
+    <string name="bk_note">Dosya şifrelenmez: oynatma listelerinizin giriş bilgilerini ve API anahtarlarınızı içerir. Yalnızca sizin açabileceğiniz bir klasör seçin.</string>
+    <string name="inc_always">Ben kapatana kadar</string>
+    <string name="inc_note">İzledikleriniz iz bırakmaz: geçmiş, son kanal ve devam noktası kaydedilmez.</string>
+    <string name="inc_off">Gizli mod kapalı</string>
+    <string name="inc_on">Gizli mod açık</string>
+    <string name="inc_vod_only">Yalnızca filmler ve diziler</string>
+    <string name="sm_channel">Seçilen bir kanal</string>
+    <string name="sm_film">Bunun yerine yarım kalan film veya bölüme devam et</string>
+    <string name="sm_last">Son kanal</string>
+    <string name="sm_note">5 dakikadan uzun bir aradan sonra döndüğünüzde de geçerlidir.</string>
+    <string name="sm_title">Uygulama başladığında</string>
+    <string name="t_incognito">Gizli mod</string>
     <!-- settings.playlists -->
     <string name="catchup">Yakalama</string>
     <string name="t_stalker_settings">Stalker Portal parametreleri</string>
@@ -663,12 +818,15 @@
         <item>Oynatma listesi sırası</item>
         <item>Ada göre</item>
         <item>Numaraya göre</item>
+        <item>Önce en çok izlenenler</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Sağ üst</item>
         <item>Sol üst</item>
         <item>Sağ Alt</item>
         <item>Sol Alt</item>
+        <item>Üst orta</item>
+        <item>Alt orta</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Düşük</item>
@@ -680,6 +838,13 @@
     <string name="t_clean_names">Kanal adlarını temizle</string>
     <string name="t_clean_names_sub">Ülke ön ekleri ve kalite etiketleri olmadan: “FR| TF1 FHD” “TF1” olarak görünür</string>
     <string name="t_screen_margins">Ekran kenar boşlukları, %</string>
+    <string name="t_clean_groups">Grup adlarını temizle</string>
+    <string name="t_clean_groups_sub">“FR|” veya “[UK]” gibi ön ekleri kaldırır</string>
+    <string name="t_hide_titles">Başlık satırlarını gizle</string>
+    <string name="t_hide_titles_sub">Kanalların arasındaki “#### SPORT ####” gibi satırlar</string>
+    <string name="t_guide_span">Rehberde görünen süre</string>
+    <string name="t_ip_bitrate">Bit hızını göster</string>
+    <string name="t_ip_new_prog">Yeni program başladığında göster</string>
     <!-- settings.player -->
     <string name="buffer">Maksimum arabellek</string>
     <string name="exo_fallback">ExoPlayer çözemediğinde mpv\'ye geç</string>
@@ -740,6 +905,15 @@
     <string name="t_tshift_sub">Oynatılan kanal, duraklatıp geri sarabilmeniz için bu boyuta kadar bu cihazda tutulur. Kanal değişince silinir. Bir sonraki kanaldan itibaren geçerlidir.</string>
     <string name="zap_quick">Hızlı kanal değiştirme</string>
     <string name="zap_quick_sub">Kanallar yarım saniyelik yüklemeyle başlar. Ardından takılan bir sağlayıcı yeniden tam ön yükleme alır.</string>
+    <string name="t_audio_lang">Tercih edilen ses dili</string>
+    <string name="t_text_lang">Tercih edilen altyazı dili</string>
+    <string name="t_foreign_subs">Ses başka bir dildeyken altyazı</string>
+    <string name="t_idle_stop">Düğmeye basılmazsa durdurma süresi</string>
+    <string name="t_n_hours">%1$d sa</string>
+    <string name="t_hdr_dim">HDR video üzerinde daha koyu ara yüz</string>
+    <string name="t_tshift_dir">Geri sarma depolama alanı</string>
+    <string name="t_any_cert">Geçersiz sertifikaları kabul et</string>
+    <string name="t_any_cert_sub">Yalnızca mpv, sertifikası bozuk sağlayıcılar için. Bu durumda yayının gerçekten onlardan geldiğini hiçbir şey kanıtlamaz.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Sarma seçenekleri</string>
     <string name="t_rc_rwff">Yakalamayı izlerken sarmak/duraklatmak için RW/FF/Duraklat tuşlarını kullanın</string>
@@ -847,6 +1021,17 @@
     <string name="km_a_sleep">Uyku zamanlayıcısı</string>
     <string name="km_restore_q">Varsayılanlar geri yüklensin mi?</string>
     <string name="km_restore_msg">Uzaktan kumanda kişiselleştirmelerinizi kaybedeceksiniz</string>
+    <string name="km_a_next_day">Sonraki gün</string>
+    <string name="km_a_next_group">Sonraki grup</string>
+    <string name="km_a_prev_day">Önceki gün</string>
+    <string name="km_a_prev_group">Önceki grup</string>
+    <string name="km_a_shift_back">30 saniye geri</string>
+    <string name="km_a_shift_fwd">30 saniye ileri</string>
+    <string name="km_add">Düğme ekle</string>
+    <string name="km_add_known">Bu düğme zaten listede</string>
+    <string name="km_add_sub">Sayı düğmeleri de olur</string>
+    <string name="km_press">Kumandadaki düğmeye basın. Geri tuşu iptal eder.</string>
+    <string name="km_remove">Bu düğmeyi kaldır</string>
     <!-- settings.parental -->
     <string name="pin_enter">PIN gir</string>
     <string name="pin_wrong">Girdiğiniz PIN yanlış. Tekrar deneyin.</string>
@@ -871,6 +1056,9 @@
     <string name="t_pin_picker">Seçici</string>
     <string name="p_channel_options">Kanal ayarları</string>
     <string name="p_group_options">Grup ayarları</string>
+    <string name="t_hide_adult">Yetişkin gruplarını gizle</string>
+    <string name="t_hide_adult_sub">Grup adından tanınan kanallar, filmler ve diziler</string>
+    <string name="t_pin_start">Uygulamanın başlatılması</string>
     <!-- settings.advanced -->
     <string name="t_recording">Kayıtlar</string>
     <string name="t_vod">VOD</string>
@@ -889,6 +1077,18 @@
     <string name="t_auto_skip">Girişleri, özetleri ve fragmanları otomatik atla</string>
     <string name="t_auto_skip_credits">Kapanış jeneriğini otomatik atla</string>
     <string name="t_online_segments">Atlanacak bölümleri çevrimiçi ara (IntroDB)</string>
+    <string name="t_vod_hide_img">İzlenmemiş bölümlerin resimlerini gizle</string>
+    <string name="tr_code">%1$s adresini açın ve bu kodu girin</string>
+    <string name="tr_connect">Bağlan</string>
+    <string name="tr_note">Bu iki değeri almak için trakt. tv üzerinde bir uygulama oluşturun. Teluma daha sonra izlediklerinizi, izlendi olarak işaretlediklerinizi ve Listem’i hesabınıza gönderir. İçe aktarma, oynatma listelerinizde bulunanları geri getirir ve burada hiçbir şeyi silmez.</string>
+    <string name="tr_off">Bağlantıyı kes</string>
+    <string name="tr_on">Bağlı</string>
+    <string name="t_trailer_app">Fragmanları şununla aç</string>
+    <string name="t_vod_group">Bir filmin sürümlerini grupla</string>
+    <string name="tr_import">Trakt\'tan içe aktar</string>
+    <string name="tr_importing">İçe aktarılıyor…</string>
+    <string name="tr_imported">%1$d izlendi, %2$d başlandı, %3$d Listemde</string>
+    <string name="tr_daily">Her gün içe aktar</string>
     <!-- settings.about -->
     <string name="t_version">Versiyon</string>
     <string name="a_auto_update">Uygulamayı otomatik güncelle</string>
@@ -946,6 +1146,8 @@
     <string name="dont_show_again">Bir daha gösterme</string>
     <string name="exact_alarms_q">Uygulamanın doğru çalışması için, lütfen Teluma\'in alarm ve hatırlatıcı ayarlamasına izin verin.</string>
     <string name="overlay_q">Uygulamanın doğru çalışması için, lütfen Teluma\'in diğer uygulamaların üzerinde görüntülenmesine izin verin</string>
+    <string name="fp_img_desc">Kanalın logosu olarak gösterilecek resmi seçin.</string>
+    <string name="fp_sub_desc">Bu videoyla gösterilecek altyazı dosyasını seçin.</string>
     <!-- sport -->
     <string name="sport">Spor</string>
     <string name="sp_all">Tüm sporlar</string>
@@ -1146,6 +1348,10 @@
     <string name="jf_phone_quick">TV\'de Hızlı Bağlan ile oturum açın</string>
     <string name="jf_phone_quick_code">Hızlı Bağlan kodu: %1$s. Bunu Jellyfin\'e yazın (profiliniz &gt; Hızlı Bağlan), ardından TV\'de tamamlayın.</string>
     <string name="jf_phone_need_server">Önce sunucu adresini yazın</string>
+    <string name="jf_sets">Koleksiyonları kategori olarak göster</string>
+    <string name="jf_sets_sub">kitaplıklara ek olarak</string>
+    <string name="jf_live">Canlı TV</string>
+    <string name="jf_live_sub">varsa sunucunun kanalları ve rehberi</string>
     <!-- phone_setup -->
     <string name="t_counts">Kanallar: %1$d, filmler: %2$d, diziler: %3$d</string>
     <string name="ps_phone_setup">Telefonunuzdan yönetin</string>

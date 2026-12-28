@@ -15,7 +15,7 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /**
- * The network storages of the file picker ("Setup SMB" / "Setup SFTP"): saved servers, listed as roots next to the
+ * The network storages of the file picker ("Setup SMB" / "Setup SFTP" / Google Drive): saved servers, listed as roots next to the
  * storage devices, for the backups and the recordings folder.
  *
  * A place on one of them is written net://<id>/<path in the share or under the SFTP folder>; a place on the device
@@ -26,6 +26,8 @@ import java.io.OutputStream
 object NetStorage {
     const val SMB = 0
     const val SFTP = 1
+    /** the account is [GoogleDrive]'s; nothing of it is in a [Server] */
+    const val DRIVE = 2
     private const val PREFIX = "net://"
 
     class Server(
@@ -76,6 +78,7 @@ object NetStorage {
     /** a new connection to [s] (the caller closes it); it connects on its first call */
     fun open(s: Server): RemoteFs = when (s.kind) {
         SMB -> SmbClient(SmbConfig(s.host, s.share, s.user, s.password, s.domain, s.port.takeIf { it > 0 } ?: 445))
+        DRIVE -> GoogleDrive.open()
         else -> openSftp(s)
     }
 
@@ -95,7 +98,7 @@ object NetStorage {
 
     /** connects and signs in now (Test connection); throws what went wrong */
     fun test(s: Server) {
-        open(s).use { fs -> if (fs is SmbClient) fs.connect() else if (fs is SftpFs) fs.connect() }
+        open(s).use { fs -> if (s.kind == DRIVE) GoogleDrive.client.free() else if (fs is SmbClient) fs.connect() else if (fs is SftpFs) fs.connect() }
     }
 
     // ------------------------------------------------------------------ places: plain paths or net://id/path
@@ -140,6 +143,18 @@ object NetStorage {
         }
     }
 
+    /** [write] for a file that takes long and must not be lost (a recording, a download): one that goes to Drive is kept on the device until it is there */
+    fun writeLong(place: String, append: Boolean): OutputStream {
+        val s = serverOf(place) ?: throw java.io.FileNotFoundException(place)
+        return if (s.kind == DRIVE) GoogleDrive.write(pathOf(place), append) else write(place, append)
+    }
+
+    /** the largest part of such a file */
+    fun limit(place: String): Long = if (isNet(place) && serverOf(place)?.kind == DRIVE) GoogleDrive.limit() else Long.MAX_VALUE
+
+    /** bytes left where [place] is; 0: not known */
+    fun free(place: String): Long = try { if (serverOf(place)?.kind == DRIVE) GoogleDrive.client.free().coerceAtLeast(0) else 0 } catch (_: Exception) { 0 }
+
     /** a stream reading [place] from [offset]; closing it closes the connection */
     fun read(place: String, offset: Long = 0): InputStream {
         val s = serverOf(place) ?: throw java.io.FileNotFoundException(place)
@@ -152,6 +167,11 @@ object NetStorage {
 
     /** size of a file of a server, -1 when it cannot be reached */
     fun size(place: String): Long = try { serverOf(place)?.let { s -> open(s).use { it.stat(pathOf(place))?.size } } ?: -1 } catch (_: Throwable) { -1 }
+
+    /** the same, 0 when there is no such file; throws when the server cannot be asked */
+    fun sizeNow(place: String): Long { val s = serverOf(place) ?: throw java.io.FileNotFoundException(place); return open(s).use { it.stat(pathOf(place))?.size ?: 0 } }
+
+    fun mkdirs(place: String) { val s = serverOf(place) ?: throw java.io.FileNotFoundException(place); val p = pathOf(place); if (p.isNotEmpty()) open(s).use { it.mkdirs(p) } }
 
     fun delete(place: String) { try { serverOf(place)?.let { s -> open(s).use { it.delete(pathOf(place)) } } } catch (_: Throwable) {} }
 }

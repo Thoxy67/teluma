@@ -123,7 +123,24 @@
     "f_rec_desc": "Izvēlieties vienu no atrastajām krātuvēm, atlasiet mapi vai ievadiet ceļu manuāli",
     "f_rec_failed": "Neizdevās mainīt ierakstu mapi.",
     "t_logos_folder_desc": "Ievadiet ceļu uz logotipa mapi vai atlasiet to",
-    "conn_limit": "Sasniegts savienojumu limits (konta maksimums: %1$d)"
+    "conn_limit": "Sasniegts savienojumu limits (konta maksimums: %1$d)",
+    "n_days": {
+      "zero": "%1$d dienas",
+      "one": "%1$d diena",
+      "other": "%1$d dienas"
+    },
+    "t_auto": "Automātiski",
+    "t_never": "Nekad",
+    "n_hours": {
+      "zero": "%1$d stundas",
+      "one": "%1$d stunda",
+      "other": "%1$d stundas"
+    },
+    "n_channels": {
+      "zero": "%1$d kanāli",
+      "one": "%1$d kanāls",
+      "other": "%1$d kanāli"
+    }
   },
   "guide": {
     "name": "Nosaukums",
@@ -228,7 +245,13 @@
     "g_select_groups": "Atlasīt grupu",
     "g_on": "Ieslēgt",
     "g_apply": "Pielietot",
-    "g_prog_desc": "Programmas apraksts"
+    "g_prog_desc": "Programmas apraksts",
+    "g_add_multiview": "Pievienot multiskatam",
+    "g_ch_logo": "Kanāla logotips",
+    "g_logo_auto": "Kā iestatījumos",
+    "g_logo_bad": "Šis fails nav attēls, ko var parādīt",
+    "g_logo_file": "Attēla fails",
+    "g_logo_url": "Tīmekļa adrese"
   },
   "player": {
     "mpv_failed": "Neizdevās palaist mpv: %1$s",
@@ -335,7 +358,27 @@
     "p_intro_shared": "Atzīme kopīgota ar IntroDB, paldies",
     "p_intro_share_failed": "Neizdevās kopīgot atzīmi: %1$s",
     "p_bg_audio": "Tikai skaņa / fons",
-    "p_bg_channel": "Atskaņošana"
+    "p_bg_channel": "Atskaņošana",
+    "idle_sub": "Ilgu laiku nav nospiesta neviena poga. Atskaņošana apstāsies pēc %1$d sekundēm.",
+    "mv_corner": "Pa visu ekrānu, pārējie stūrī",
+    "mv_last": "Pēdējie ekrāni",
+    "mv_sound_follow": "Skaņa seko izvēlei",
+    "mv_sound_keep": "Paturēt skaņu šajā ekrānā",
+    "p_cc_no_sdh": "Slēpt skaņu aprakstus subtitros",
+    "p_stats": "Statistika",
+    "p_sub_delay": "Subtitru aizkave",
+    "p_sub_file": "Atvērt subtitru failu",
+    "p_vol_channel": "Šī kanāla skaļums",
+    "sl_at_end": "Beigās",
+    "sl_when_over": "Kad beidzas pašreizējā pārraide vai video",
+    "p_err_certificate": "servera sertifikāts noraidīts (skatiet Iestatījumi > Atskaņotājs vai ierīces datumu)",
+    "p_chapters": "Nodaļas",
+    "p_chapter_n": "%d. nodaļa",
+    "p_sub_sync": "Sinhronizēt ar skaņu",
+    "p_sub_sync_stop": "Apturēt sinhronizēšanu (noklausītas %d s)",
+    "p_sub_sync_start": "Klausās filmu: ļaujiet tai skanēt vienu līdz trīs minūtes, kamēr runā",
+    "p_sub_sync_done": "Subtitri sinhronizēti ar skaņu: %s",
+    "p_sub_sync_unsure": "Rezultāts nav pietiekami drošs: subtitri nav mainīti. Mēģiniet ainā, kur vairāk dialogu, vai ar failu, kas paredzēts šai filmas versijai"
   },
   "vod": {
     "all": "Visi",
@@ -383,7 +426,26 @@
     "v_season_unseen": "Atzīmēt sezonu kā nenoskatītu",
     "v_next_up": "Nākamais",
     "v_recently_added": "Nesen pievienots",
-    "v_similar": "Līdzīgi nosaukumi"
+    "v_similar": "Līdzīgi nosaukumi",
+    "v_before_seen": "Atzīmēt kā noskatītu līdz šejienei",
+    "v_series_seen": "Atzīmēt seriālu kā noskatītu",
+    "v_series_unseen": "Atzīmēt seriālu kā nenoskatītu",
+    "v_shuffle": "Atskaņot jauktā secībā",
+    "v_sort_added": "Pēdējie pievienotie",
+    "v_trailer_word": "treileris",
+    "v_filter": "Filtrs",
+    "v_filter_genre": "Žanrs",
+    "v_filter_year": "Gads",
+    "v_filter_rating": "Reitings",
+    "v_filter_before": "Pirms %s",
+    "v_filter_clear": "Notīrīt filtrus",
+    "v_filter_none": "Šiem nosaukumiem nav ne žanra, ne gada, ne reitinga",
+    "v_filter_empty": "Filtram nekas neatbilst: %s",
+    "v_versions": "Versijas",
+    "v_version_is": "Versija: %s",
+    "v_version_plain": "Standarta",
+    "v_cast": "Lomās",
+    "v_person_none": "Jūsu atskaņošanas sarakstos nav nekā ar šo cilvēku"
   },
   "search": {
     "search_hint": "Kanāli, pārraides, filmas, seriāli…",
@@ -403,7 +465,9 @@
     "v_search_show_history": "Skatīt meklēšanas vēsturi",
     "v_search_fav_first": "Izlases kanālus rādīt pirmos",
     "v_search_past": "Rādīt iepriekšējās programmas bez arhīva",
-    "v_search_stay": "Palikt meklēšanas ekrānā, kad pārslēdz kanālu"
+    "v_search_stay": "Palikt meklēšanas ekrānā, kad pārslēdz kanālu",
+    "sr_now": "Tagad ēterā",
+    "sr_next": "Drīzumā"
   },
   "lists": {
     "mylist": "Mans saraksts",
@@ -431,7 +495,43 @@
     "v_delete_reminder_q": "Dzēst atgādinājumu?",
     "v_delete_program_q": "Dzēst pārraidi?",
     "v_delete_all_programs_q": "Dzēst visas pārraides?",
-    "v_remove_history": "Dzēst no Vēstures"
+    "v_remove_history": "Dzēst no Vēstures",
+    "srv_backup": "Rezerves serveri",
+    "srv_hint": "Citas tā paša servera adreses, atdalītas ar atstarpēm",
+    "srv_in_use": "Tiek izmantots: %1$s",
+    "srv_switched": "Serveris neatbild: atskaņo no rezerves servera",
+    "pf_title": "Profili",
+    "pf_first": "Galvenais",
+    "pf_who": "Kas skatās?",
+    "pf_use": "Izmantot šo profilu",
+    "pf_now": "Profils: %1$s",
+    "pf_in_use": "Tiek izmantots",
+    "pf_add": "Pievienot profilu",
+    "pf_ask": "Startējot jautāt, kas skatās",
+    "pf_pin": "Aizsargāt ar PIN kodu",
+    "pf_pin_sub": "Lai atvērtu šo profilu, jāievada vecāku kontroles PIN kods",
+    "pf_pin_on": "PIN kods",
+    "pf_delete_q": "Dzēst %1$s?",
+    "pf_delete_msg": "Šī profila vēsture, turpināšanas vietas, izlase un saraksts tiks dzēsti.",
+    "pf_note": "Katram profilam ir sava vēsture, turpināšanas vietas, izlase un Mans saraksts. Atskaņošanas saraksti, ieraksti un iestatījumi ir kopīgi.",
+    "st_search": "Meklēt iestatījumos",
+    "st_search_hint": "Vārds no iestatījuma nosaukuma",
+    "st_search_none": "Neviens iestatījums nav atrasts",
+    "cc_title": "Pārbaudīt kanālus",
+    "cc_msg": "%1$s: katrs uz brīdi tiks atvērts, cits pēc cita, lai atrastu tos, kas vairs neatbild. Atskaņošana pa to laiku tiek apturēta.",
+    "cc_start": "Pārbaudīt",
+    "cc_stop": "Apturēt",
+    "cc_dead": "Neatbild: %1$d",
+    "cc_gave_up": "Apturēts: serveris neatbild vai kontam nav brīva savienojuma",
+    "cc_hide": "Slēpt tos, kas neatbild (%1$d)",
+    "gb_title": "Atgriezties pie…",
+    "t_new_notify": "Paziņot par jaunām sērijām",
+    "t_new_notify_sub": "Seriāliem, kurus skatāties",
+    "sp_record": "Ierakstīt viņu spēles",
+    "sp_record_sub": "Sekoto komandu spēles, kas atrastas TV programmā",
+    "sl_soon": "Miega režīms pēc minūtes",
+    "sl_soon_sub": "Atskaņošana drīz tiks apturēta.",
+    "sl_more": "Vēl %1$d min"
   },
   "recordings": {
     "remind": "Atgādināt",
@@ -472,7 +572,46 @@
     "rec_warning_ok": "Ierakstīt",
     "rec_until_end": "Ieraksts turpināsies līdz pārraides beigām",
     "rec_one_hour": "Ieraksts turpināsies 1 stundu",
-    "conn_rec_warn": "Ieraksts aizņem jūsu konta pēdējo brīvo savienojumu: atskaņošana var apstāties"
+    "conn_rec_warn": "Ieraksts aizņem jūsu konta pēdējo brīvo savienojumu: atskaņošana var apstāties",
+    "rec_archive_started": "Ieraksta no arhīva",
+    "rec_by_channel": "Pēc kanāla",
+    "rec_by_day": "Pēc dienas",
+    "rec_by_title": "Pēc nosaukuma",
+    "rec_delete_failed": "Dzēst neizdevušos ierakstus",
+    "rec_delete_many_q": "Dzēšamie ieraksti: %1$d. Turpināt?",
+    "rec_delete_seen": "Dzēst noskatītos ierakstus",
+    "rec_delete_title": "Dzēst visus ar šo nosaukumu (%1$d)",
+    "rec_keep": "Dzēst ierakstus, kad paiet",
+    "rec_sort": "Ierakstu grupēšana",
+    "rec_why_closed": "ierīce bija izslēgta vai lietotne aizvērta",
+    "rec_why_missed": "trūkst %1$d min",
+    "rec_why_playlist": "tā atskaņošanas saraksts ir dzēsts",
+    "dl_download": "Lejupielādēt",
+    "dl_season": "Lejupielādēt sezonu",
+    "dl_list": "Lejupielādes",
+    "dl_none": "Nav lejupielāžu",
+    "dl_here": "Pieejams bezsaistē",
+    "dl_running": "Notiek lejupielāde",
+    "dl_waiting": "Gaida",
+    "dl_paused": "Pauzēts",
+    "dl_pause": "Pauzēt",
+    "dl_resume": "Turpināt lejupielādi",
+    "dl_delete": "Dzēst lejupielādi",
+    "dl_delete_q": "Dzēst šo lejupielādi?",
+    "dl_added": "Pievienotas lejupielādes: %1$d",
+    "dl_done": "%1$s: lejupielāde pabeigta",
+    "dl_idle": "Lejupielādēt tikai tad, kad nekas netiek atskaņots",
+    "dl_wait_place": "gaida brīvu konta savienojumu",
+    "dl_wait_play": "gaida atskaņošanas beigas",
+    "dl_wait_storage": "krātuve neatbild",
+    "dl_wait_server": "pārtraukts, mēģina vēlreiz",
+    "dl_no_file": "Pakalpojumu sniedzējs šo nosaukumu nepiedāvā kā failu: to nevar lejupielādēt",
+    "dl_no_space": "Nepietiek vietas šai lejupielādei",
+    "gd_note": "Izveidojiet projektu vietnē console.cloud.google.com, lai iegūtu šīs divas vērtības (klients „TVs and Limited Input devices“). Teluma redz tikai pašas izveidotos failus mapē Teluma. Ieraksts paliek šajā ierīcē, līdz tas ir nosūtīts.",
+    "gd_full": "Nepietiek vietas Google Drive",
+    "gd_signed_out": "Google Drive: pievienojiet kontu vēlreiz",
+    "gd_sending": "Sūta uz Google Drive",
+    "gd_pending": "Vēl jānosūta"
   },
   "settings.general": {
     "autoplay": "Palaižot lietotni, ieslēgt pēdējo kanālu",
@@ -533,7 +672,26 @@
     "net_trust": "Uzticēties",
     "t_pip_leave": "Attēls attēlā, izejot no lietotnes",
     "t_bg_audio": "Turpināt atskaņot skaņu fonā",
-    "t_bg_audio_sub": "Ar paslēptu lietotni vai izslēgtu ekrānu"
+    "t_bg_audio_sub": "Ar paslēptu lietotni vai izslēgtu ekrānu",
+    "bk_auto": "Automātiska rezerves kopija",
+    "bk_auto_failed": "Pēdējā neizdevās: %1$s",
+    "bk_every": "Kopēšanas intervāls",
+    "bk_folder": "Rezerves kopiju mape",
+    "bk_keep": "Saglabājamo kopiju skaits",
+    "bk_never": "Rezerves kopijas vēl nav",
+    "bk_now": "Izveidot kopiju tagad",
+    "bk_note": "Fails nav šifrēts: tajā ir jūsu atskaņošanas sarakstu pieteikšanās dati un API atslēgas. Izvēlieties mapi, kuru varat atvērt tikai jūs.",
+    "inc_always": "Līdz izslēgšu",
+    "inc_note": "Skatītais neatstāj pēdas: ne vēsturi, ne nesenos kanālus, ne turpināšanas vietu.",
+    "inc_off": "Inkognito režīms ir izslēgts",
+    "inc_on": "Inkognito režīms ir ieslēgts",
+    "inc_vod_only": "Tikai filmas un seriāli",
+    "sm_channel": "Izvēlēts kanāls",
+    "sm_film": "Tā vietā turpināt nepabeigtu filmu vai sēriju",
+    "sm_last": "Pēdējais kanāls",
+    "sm_note": "Attiecas arī uz atgriešanos pēc vairāk nekā 5 minūtēm.",
+    "sm_title": "Palaižot lietotni",
+    "t_incognito": "Inkognito režīms"
   },
   "settings.playlists": {
     "catchup": "Arhīvs",
@@ -677,13 +835,16 @@
     "channel_sort": [
       "Atskaņošanas saraksta secībā",
       "Pēc nosaukuma",
-      "Pēc numura"
+      "Pēc numura",
+      "Vispirms skatītākie"
     ],
     "clock_positions": [
       "Augša pa labi",
       "Augša pa kreisi",
       "Lejā pa labi",
-      "Lejā pa kreisi"
+      "Lejā pa kreisi",
+      "Augšā centrā",
+      "Apakšā centrā"
     ],
     "clock_alpha": [
       "Zema",
@@ -694,7 +855,14 @@
     "t_logos_cache_cleared": "Logotipu kešatmiņa ir iztīrīta",
     "t_clean_names": "Notīrīt kanālu nosaukumus",
     "t_clean_names_sub": "Bez valsts prefiksiem un kvalitātes atzīmēm: “FR| TF1 FHD” tiek rādīts kā “TF1”",
-    "t_screen_margins": "Ekrāna malas, %"
+    "t_screen_margins": "Ekrāna malas, %",
+    "t_clean_groups": "Attīrīt grupu nosaukumus",
+    "t_clean_groups_sub": "Noņem prefiksus, piemēram, „FR|“ vai „[UK]“",
+    "t_hide_titles": "Slēpt virsrakstu rindas",
+    "t_hide_titles_sub": "Rindas, piemēram, “#### SPORT ####”, starp kanāliem",
+    "t_guide_span": "TV programmā redzamais laiks",
+    "t_ip_bitrate": "Rādīt bitu ātrumu",
+    "t_ip_new_prog": "Rādīt, kad sākas jauna pārraide"
   },
   "settings.player": {
     "buffer": "Maksimālais buferis",
@@ -755,7 +923,16 @@
     "t_tshift": "Tiešraides TV attīšana atpakaļ",
     "t_tshift_sub": "Atskaņotais kanāls tiek glabāts šajā ierīcē līdz šim izmēram, lai to varētu apturēt un attīt atpakaļ. Tiek dzēsts, mainot kanālu. Attiecas no nākamā kanāla.",
     "zap_quick": "Ātra kanālu pārslēgšana",
-    "zap_quick_sub": "Kanāli sākas ar pussekundi ielādētu. Pakalpojums, kas pēc tam apstājas, atkal saņem pilnu priekšielādi."
+    "zap_quick_sub": "Kanāli sākas ar pussekundi ielādētu. Pakalpojums, kas pēc tam apstājas, atkal saņem pilnu priekšielādi.",
+    "t_audio_lang": "Vēlamā audio valoda",
+    "t_text_lang": "Vēlamā subtitru valoda",
+    "t_foreign_subs": "Subtitri, ja audio ir citā valodā",
+    "t_idle_stop": "Apturēt, ja pogas netiek spiestas",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Tumšāks interfeiss virs HDR video",
+    "t_tshift_dir": "Attīšanas atpakaļ krātuve",
+    "t_any_cert": "Pieņemt nederīgus sertifikātus",
+    "t_any_cert_sub": "Tikai mpv, pakalpojumu sniedzējiem ar bojātu sertifikātu. Tad nekas nepierāda, ka straume nāk no viņiem."
   },
   "settings.remote": {
     "t_move_options": "Pārtīšanas iespējas",
@@ -863,7 +1040,18 @@
     "km_a_display": "Displeja režīms",
     "km_a_sleep": "Miega taimeris",
     "km_restore_q": "Atjaunot noklusējuma?",
-    "km_restore_msg": "Jūs zaudēsit tālvadības ierīces iestatījumus."
+    "km_restore_msg": "Jūs zaudēsit tālvadības ierīces iestatījumus.",
+    "km_a_next_day": "Nākamā diena",
+    "km_a_next_group": "Nākamā grupa",
+    "km_a_prev_day": "Iepriekšējā diena",
+    "km_a_prev_group": "Iepriekšējā grupa",
+    "km_a_shift_back": "30 sekundes atpakaļ",
+    "km_a_shift_fwd": "30 sekundes uz priekšu",
+    "km_add": "Pievienot pogu",
+    "km_add_known": "Šī poga jau ir sarakstā",
+    "km_add_sub": "Arī ciparu pogas",
+    "km_press": "Nospiediet pogu uz tālvadības pults. Atpakaļ atceļ.",
+    "km_remove": "Noņemt šo pogu"
   },
   "settings.parental": {
     "pin_enter": "Ievadiet PIN kodu",
@@ -888,7 +1076,10 @@
     "pin_blocked": "Jūs ievadījāt nepareizu PIN kodu, mēģiniet vēlreiz pēc %d sek",
     "t_pin_picker": "Atlasītājs",
     "p_channel_options": "Kanāla iestatījumi",
-    "p_group_options": "Grupas iestatījumi"
+    "p_group_options": "Grupas iestatījumi",
+    "t_hide_adult": "Slēpt pieaugušo grupas",
+    "t_hide_adult_sub": "Kanāli, filmas un seriāli, atpazīti pēc grupas nosaukuma",
+    "t_pin_start": "Lietotnes palaišana"
   },
   "settings.advanced": {
     "t_recording": "Ieraksts",
@@ -907,7 +1098,19 @@
     "t_api_keys_note": "Neobligāti un izslēgts, kamēr tukšs. Ar savu TMDB, OMDb vai OpenSubtitles atslēgu atvērtie nosaukumi tiek meklēti tur, lai atrastu trūkstošo informāciju un subtitrus.",
     "t_auto_skip": "Automātiski izlaist ievadus, kopsavilkumus un priekšskatījumus",
     "t_auto_skip_credits": "Automātiski izlaist beigu titrus",
-    "t_online_segments": "Meklēt izlaižamās daļas tiešsaistē (IntroDB)"
+    "t_online_segments": "Meklēt izlaižamās daļas tiešsaistē (IntroDB)",
+    "t_vod_hide_img": "Slēpt nenoskatīto sēriju attēlus",
+    "tr_code": "Atveriet %1$s un ievadiet šo kodu",
+    "tr_connect": "Savienot",
+    "tr_note": "Lai iegūtu šīs divas vērtības, izveidojiet lietotni vietnē trakt. tv. Pēc tam Teluma nosūta uz jūsu kontu to, ko skatāties, ko atzīmējat kā noskatītu, un Mans saraksts. Importēšana atgādā to, kas ir jūsu atskaņošanas sarakstos, un šeit nekad neko nenoņem.",
+    "tr_off": "Atvienot",
+    "tr_on": "Savienots",
+    "t_trailer_app": "Atvērt treilerus ar",
+    "t_vod_group": "Grupēt filmas versijas",
+    "tr_import": "Importēt no Trakt",
+    "tr_importing": "Importē…",
+    "tr_imported": "Noskatīti %1$d, iesākti %2$d, manā sarakstā %3$d",
+    "tr_daily": "Importēt katru dienu"
   },
   "settings.about": {
     "t_version": "Versija",
@@ -967,7 +1170,9 @@
     "r_dismiss": "Atmest",
     "dont_show_again": "Vairs nerādīt",
     "exact_alarms_q": "Lai lietotne darbotos pareizi, lūdzu, ļaujiet Teluma iestatīt brīdinājumus un atgādinājumus",
-    "overlay_q": "Lai lietotne darbotos pareizi, lūdzu, ļaujiet Teluma rādīt pāri citām lietotnēm"
+    "overlay_q": "Lai lietotne darbotos pareizi, lūdzu, ļaujiet Teluma rādīt pāri citām lietotnēm",
+    "fp_img_desc": "Izvēlieties attēlu, ko rādīt kā kanāla logotipu.",
+    "fp_sub_desc": "Izvēlieties subtitru failu, ko rādīt ar šo video."
   },
   "sport": {
     "sport": "Sports",
@@ -1169,7 +1374,11 @@
     "jf_no_library": "Nav filmu vai seriālu bibliotēkas",
     "jf_phone_quick": "Pieteikties ar Quick Connect televizorā",
     "jf_phone_quick_code": "Quick Connect kods: %1$s. Ievadiet to Jellyfin (jūsu profils > Quick Connect), pēc tam pabeidziet televizorā.",
-    "jf_phone_need_server": "Vispirms ievadiet servera adresi"
+    "jf_phone_need_server": "Vispirms ievadiet servera adresi",
+    "jf_sets": "Kolekcijas kā kategorijas",
+    "jf_sets_sub": "papildus bibliotēkām",
+    "jf_live": "Tiešraides TV",
+    "jf_live_sub": "servera kanāli un programma, ja tādi ir"
   },
   "phone_setup": {
     "t_counts": "Kanāli: %1$d, filmas: %2$d, seriāli: %3$d",

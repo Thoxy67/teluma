@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+import androidx.media3.extractor.ts.TsExtractor
 import com.thoxy.teluma.App
 import com.thoxy.teluma.util.Http
 
@@ -76,6 +77,13 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         .setAllowCrossProtocolRedirects(true)
         .setConnectTimeoutMs(15_000)
         .setReadTimeoutMs(20_000)
+        .setTransferListener(object : androidx.media3.datasource.TransferListener {
+            override fun onTransferInitializing(source: androidx.media3.datasource.DataSource, spec: androidx.media3.datasource.DataSpec, network: Boolean) {}
+            override fun onTransferStart(source: androidx.media3.datasource.DataSource, spec: androidx.media3.datasource.DataSpec, network: Boolean) {}
+            override fun onTransferEnd(source: androidx.media3.datasource.DataSource, spec: androidx.media3.datasource.DataSpec, network: Boolean) {}
+            override fun onBytesTransferred(source: androidx.media3.datasource.DataSource, spec: androidx.media3.datasource.DataSpec, network: Boolean, bytes: Int) =
+                meter.add(bytes, android.os.SystemClock.elapsedRealtime())
+        })
     private val selector = DefaultTrackSelector(ctx).apply {
         parameters = buildUponParameters()
             // subtitles only when asked for (Playback decides per channel)
@@ -114,8 +122,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     // ("Retrying (1/5)..." on screen, as the reference); other load errors are retried by the loader
     private val loadErrors = object : DefaultLoadErrorHandlingPolicy(6) {
         override fun getRetryDelayMsFor(info: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo): Long =
-            // a one-use link is never opened twice: the player asks the provider for a new one instead
-            if (singleUse || info.exception is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) C.TIME_UNSET
+            // a refused certificate is refused again; a one-use link is never opened twice: the player asks the provider for a new one instead
+            if (singleUse || Retry.isCertificate(info.exception) || info.exception is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) C.TIME_UNSET
             // an account of one or two streams: a request with no answer is a panel at its limit, not tried again here
             else if (scarce && Retry.timeout(info.exception)) C.TIME_UNSET
             else super.getRetryDelayMsFor(info)
@@ -155,13 +163,18 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         val start = p.prebufferMs.coerceIn(250, 30_000)
         val rebuf = p.rebufferMs.coerceIn(500, 30_000)
         val min = maxOf(rebuf, start, minOf(15_000, buf))
-        val extractors = DefaultExtractorsFactory()
+        // CEA-608 captions in the H.264 SEI of streams that do not declare them (most IPTV): offered as a track
+        // ("Closed captions 1"), as older ExoPlayer versions and the reference do. 1.11 offers none by default.
+        val captions = listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build())
+        val extractors = TeletextExtractors(DefaultExtractorsFactory()
             .setTsExtractorFlags(tsFlags)
-            // CEA-608 captions in the H.264 SEI of streams that do not declare them (most IPTV): offered as a track
-            // ("Closed captions 1"), as older ExoPlayer versions and the reference do. 1.11 offers none by default.
-            .setTsSubtitleFormats(listOf(Format.Builder().setSampleMimeType(MimeTypes.APPLICATION_CEA608).build()))
-            .setTsExtractorTimestampSearchBytes(1500 * 188)
-            .setConstantBitrateSeekingEnabled(true)
+            .setTsSubtitleFormats(captions)
+            .setTsExtractorTimestampSearchBytes(TS_SEARCH)
+            .setConstantBitrateSeekingEnabled(true)) { parsers, flags ->
+            // the same for transport streams, with their teletext subtitles
+            TsExtractor(TsExtractor.MODE_SINGLE_PMT, flags, parsers, androidx.media3.common.util.TimestampAdjuster(0),
+                TeletextReaders(DefaultTsPayloadReaderFactory(tsFlags, captions)), TS_SEARCH)
+        }
         // playlists and manifests come compressed when the server can (zstd, br, gzip, deflate), media never;
         // the playlist's headers of the stream (Referer, Cookie...) go on every request, through both paths
         // on a channel change, the new stream's connections wait for the old one's to close (one-connection accounts)
@@ -225,7 +238,7 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
                 outputLooper: android.os.Looper, extensionRendererMode: Int, out: ArrayList<androidx.media3.exoplayer.Renderer>) {
                 // still the only way to decode CEA-608/708 in the text renderer
                 @Suppress("DEPRECATION")
-                out += androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }
+                out += LateRenderer(androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }) { subOffsetUs }
             }
         }.setEnableDecoderFallback(true).setMediaCodecSelector(codecSelector)
         player = ExoPlayer.Builder(ctx, renderers)
@@ -381,7 +394,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
 
     override fun addSubtitle(path: String, lang: String?, label: String?): Boolean {
         val url = lastUrl ?: return false
-        addedSubs += MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(java.io.File(path))).setMimeType(MimeTypes.APPLICATION_SUBRIP)
+        addedSubs += MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(java.io.File(path)))
+            .setMimeType(SubFile.mime(path)).setId(ADDED + addedSubs.size)
             .setLanguage(lang).setLabel(label).setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build()
         // the stream again from where it is, the new file among its subtitle tracks, picked
         startMs = player.currentPosition.coerceAtLeast(0)
@@ -392,6 +406,19 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         load(url, lastMime)
         return true
     }
+
+    override val fileToSync: String? get() {
+        if (!pcm) return null
+        val g = player.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_TEXT && it.isSelected } ?: return null
+        // (the id of the file, after the number of its source)
+        val id = (0 until g.length).firstOrNull { g.isTrackSelected(it) }?.let { g.getTrackFormat(it).id }?.substringAfter(ADDED, "")?.toIntOrNull() ?: return null
+        return addedSubs.getOrNull(id)?.uri?.path
+    }
+
+    override fun listen(meter: VoiceMeter?) { ear = meter }
+    @Volatile private var ear: VoiceMeter? = null
+    /** the sound playing is decoded here to samples [VoiceMeter] reads */
+    @Volatile private var pcm = false
 
     private fun drmConfig(): MediaItem.DrmConfiguration? {
         val d = drm ?: return null
@@ -479,7 +506,8 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
                 out += track("$gi:$i", type, g.getTrackFormat(i), g.isTrackSelected(i), ok)
             }
         }
-        return out
+        // teletext after the subtitles the stream has beside it (of the same language, those are looked for first)
+        return if (type == Engine.TRACK_TEXT) out.sortedBy { if (it.codec == "teletext") 1 else 0 } else out
     }
 
     private fun track(id: String, type: Int, f: Format, selected: Boolean, supported: Boolean = true): Track {
@@ -554,7 +582,15 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
     override fun setSpeed(speed: Float): Boolean { player.setPlaybackSpeed(speed); return true }
 
     private val fx = SoundFx()
-    override fun setSound(boostDb: Int, night: Boolean): Boolean { fx.set(boostDb, night); fx.session(player.audioSessionId); return SoundFx.canNight }
+    override fun setSound(boostDb: Int, night: Boolean): Boolean {
+        // an effect only makes louder: softer is the player's own volume
+        val v = volume
+        trim = SoundFx.factor(boostDb)
+        volume = v
+        fx.set(boostDb.coerceAtLeast(0), night); fx.session(player.audioSessionId); return SoundFx.canNight
+    }
+    /** the part of the volume that belongs to the channel (Playback.volumeOffset below 0) */
+    private var trim = 1f
     override fun onAudioSessionIdChanged(audioSessionId: Int) { fx.session(audioSessionId) }
 
     @Volatile private var audioOffsetUs = 0L
@@ -566,11 +602,63 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
         fallback: Boolean, handler: android.os.Handler, events: androidx.media3.exoplayer.audio.AudioRendererEventListener, sink: androidx.media3.exoplayer.audio.AudioSink,
     ) : androidx.media3.exoplayer.audio.MediaCodecAudioRenderer(ctx, codecs, selector, fallback, handler, events, sink) {
         override fun getPositionUs(): Long = super.getPositionUs() + audioOffsetUs
+
+        // the samples as they leave the decoder, with their time in the film: no audio processor is needed, which would
+        // copy the sound all the time, and not know when it is played
+        private var rate = 0; private var channels = 0; private var float = false
+        private var heardUs = C.TIME_UNSET
+        override fun onOutputFormatChanged(format: Format, mediaFormat: android.media.MediaFormat?) {
+            super.onOutputFormatChanged(format, mediaFormat)
+            val encoding = when {
+                // passed through, or offloaded
+                mediaFormat == null || codec == null -> C.ENCODING_INVALID
+                // a protected sound only decrypted here, still Dolby or DTS
+                format.sampleMimeType != MimeTypes.AUDIO_RAW && codecInfo?.name.orEmpty().contains("raw", true) -> C.ENCODING_INVALID
+                format.sampleMimeType == MimeTypes.AUDIO_RAW -> format.pcmEncoding
+                mediaFormat.containsKey(android.media.MediaFormat.KEY_PCM_ENCODING) -> mediaFormat.getInteger(android.media.MediaFormat.KEY_PCM_ENCODING)
+                else -> C.ENCODING_PCM_16BIT
+            }
+            float = encoding == C.ENCODING_PCM_FLOAT
+            pcm = float || encoding == C.ENCODING_PCM_16BIT
+            if (pcm) { rate = mediaFormat!!.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE); channels = mediaFormat.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT) }
+        }
+        override fun onDisabled() { pcm = false; super.onDisabled() }
+        override fun processOutputBuffer(positionUs: Long, elapsedRealtimeUs: Long, codec: androidx.media3.exoplayer.mediacodec.MediaCodecAdapter?, buffer: java.nio.ByteBuffer?,
+            bufferIndex: Int, bufferFlags: Int, sampleCount: Int, bufferPresentationTimeUs: Long, isDecodeOnlyBuffer: Boolean, isLastBuffer: Boolean, format: Format): Boolean {
+            val m = ear
+            // (the same buffer comes again until the output has room for it)
+            if (m == null) heardUs = C.TIME_UNSET
+            else if (pcm && codec != null && buffer != null && !isDecodeOnlyBuffer && bufferPresentationTimeUs != heardUs) {
+                heardUs = bufferPresentationTimeUs
+                try { m.add(buffer, bufferPresentationTimeUs - outputStreamOffsetUs, rate, channels, float) } catch (_: RuntimeException) { ear = null }
+            }
+            return super.processOutputBuffer(positionUs, elapsedRealtimeUs, codec, buffer, bufferIndex, bufferFlags, sampleCount, bufferPresentationTimeUs, isDecodeOnlyBuffer, isLastBuffer, format)
+        }
     }
 
     override var volume: Float
-        get() = player.volume
-        set(v) { player.volume = v }
+        get() = (player.volume / trim).coerceAtMost(1f)
+        set(v) { player.volume = (v * trim).coerceIn(0f, 1f) }
+
+    @Volatile private var subOffsetUs = 0L
+    override fun setSubtitleDelay(ms: Int): Boolean { subOffsetUs = ms * 1000L; return true }
+
+    private val meter = RateMeter()
+    override val bitsPerSecond get() = meter.bits(android.os.SystemClock.elapsedRealtime())
+
+    override val hdr get() = player.videoFormat?.colorInfo?.colorTransfer.let { it == C.COLOR_TRANSFER_ST2084 || it == C.COLOR_TRANSFER_HLG }
+
+    override fun stats(): List<String> {
+        val v = player.videoDecoderCounters
+        return listOfNotNull(
+            info(),
+            videoDecoder?.let { "video: $it" },
+            bitsPerSecond.takeIf { it > 0 }?.let { "%.1f Mbps".format(it / 1e6) },
+            "buffer: %.1f s".format(aheadMs / 1000f),
+            v?.let { it.ensureUpdated(); "frames: ${it.renderedOutputBufferCount}  ·  dropped: ${it.droppedBufferCount}" },
+            stateFps().takeIf { it > 0 }?.let { "%.2f fps".format(it) },
+        )
+    }
 
     override val frameRate get() = stateFps()
     @Volatile override var archive = false
@@ -633,6 +721,12 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
 
     override fun onRenderedFirstFrame() { shown = true }
 
+    /** Matroska and MP4 chapters: Media3 gives them with the format of a track. */
+    override fun chapters(): List<Chapter> = Chapters.tidy(player.currentTracks.groups.flatMap { g -> (0 until g.length).flatMap { i ->
+        val m = g.getTrackFormat(i).metadata ?: return@flatMap emptyList()
+        (0 until m.length()).mapNotNull { (m.get(it) as? androidx.media3.extractor.metadata.Chapter)?.takeIf { c -> !c.isHidden && c.startTimeMs != C.TIME_UNSET } }.map { Chapter(it.startTimeMs, it.title?.value) }
+    } })
+
     override fun onVideoSizeChanged(size: VideoSize) {
         if (size.width > 0 && size.height > 0) listener?.onVideoSize((size.width * size.pixelWidthHeightRatio).toInt(), size.height)
     }
@@ -654,7 +748,7 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
      */
     override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
         if (!tracks.isEmpty && secondReading(tracks)) return
-        if (!tracks.isEmpty) listener?.onTracksChanged()
+        if (!tracks.isEmpty) { listener?.onTracksChanged(); listener?.onChapters() }
         if (reportedTracks || tracks.isEmpty) return
         val noAudio = tracks.containsType(C.TRACK_TYPE_AUDIO) && !tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true)
         val noVideo = tracks.containsType(C.TRACK_TYPE_VIDEO) && !tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
@@ -710,11 +804,19 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
                                      playerId: androidx.media3.exoplayer.analytics.PlayerId): androidx.media3.exoplayer.hls.HlsMediaChunkExtractor {
             val pictureOnly = namesPictureOnly(format.codecs)
             if (pictureOnly) hiddenAudio = true
-            return d.createExtractor(uri, if (pictureOnly && allCodecs) format.buildUpon().setCodecs(null).build() else format, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
+            val read = if (pictureOnly && allCodecs) format.buildUpon().setCodecs(null).build() else format
+            val e = d.createExtractor(uri, read, muxedCaptionFormats, timestampAdjuster, responseHeaders, sniffingExtractorInput, playerId)
+            // (kept from a segment to the next: MPEG-TS or fragmented MP4) a transport stream is read with its teletext
+            if (!e.isReusable) return e
+            val ts = hlsTsExtractor(tsFlags, read, muxedCaptionFormats, timestampAdjuster, if (parsed) parsers else null)
+            val isTs = try { ts.sniff(sniffingExtractorInput) } catch (_: java.io.EOFException) { false } finally { sniffingExtractorInput.resetPeekPosition() }
+            return if (isTs) androidx.media3.exoplayer.hls.BundledHlsMediaChunkExtractor(ts, read, timestampAdjuster) else e
         }
-        override fun setSubtitleParserFactory(f: androidx.media3.extractor.text.SubtitleParser.Factory): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.setSubtitleParserFactory(f); return this }
+        private var parsers: androidx.media3.extractor.text.SubtitleParser.Factory = androidx.media3.extractor.text.DefaultSubtitleParserFactory()
+        private var parsed = false
+        override fun setSubtitleParserFactory(f: androidx.media3.extractor.text.SubtitleParser.Factory): androidx.media3.exoplayer.hls.HlsExtractorFactory { parsers = f; d = d.setSubtitleParserFactory(f); return this }
         @Deprecated("as in Media3")
-        override fun experimentalParseSubtitlesDuringExtraction(on: Boolean): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalParseSubtitlesDuringExtraction(on); return this }
+        override fun experimentalParseSubtitlesDuringExtraction(on: Boolean): androidx.media3.exoplayer.hls.HlsExtractorFactory { parsed = on; d = d.experimentalParseSubtitlesDuringExtraction(on); return this }
         override fun experimentalSetCodecsToParseWithinGopSampleDependencies(codecs: Int): androidx.media3.exoplayer.hls.HlsExtractorFactory { d = d.experimentalSetCodecsToParseWithinGopSampleDependencies(codecs); return this }
         override fun getOutputTextFormat(f: Format): Format = d.getOutputTextFormat(f)
     }
@@ -779,8 +881,9 @@ class ExoEngine(ctx: Context, /** one of the screens of multiview: up to nine sh
             load(url, MimeTypes.APPLICATION_M3U8)
             return
         }
-        // a certificate this device refuses (expired, self-signed): reported as something the other engine may play
-        // (mpv does not check certificates, as the reference plays such streams); without it, the usual error
+        // a certificate this device refuses (expired, self-signed, of another server)
+        if (Retry.isCertificate(error)) { httpCode = 0; listener?.onCertificate(); return }
+        // TLS this device cannot agree on with the server: mpv has its own; without it, the usual error
         if (Retry.isTls(error)) {
             httpCode = 0
             listener?.onError(error.errorCodeName.removePrefix("ERROR_CODE_").replace('_', ' ').lowercase() + (error.message?.let { " — $it" } ?: ""), true)
@@ -830,6 +933,10 @@ internal fun namesPictureOnly(codecs: String?): Boolean {
 internal fun endlessAddress(path: String): Boolean =
     path.substringAfterLast('/').substringAfterLast('.', "").lowercase().let { it.isEmpty() || it == "ts" || it.all { c -> c.isDigit() } }
 
+/** the ids of the subtitle files added to what plays, before their number */
+private const val ADDED = "added-"
+/** how far the times of a transport stream are looked for at its start and its end (bytes) */
+private const val TS_SEARCH = 1500 * 188
 /** pictures counted to measure the frame rate of a stream that does not state it */
 private const val FPS_FRAMES = 25
 /** longest wait for a new video surface before the stream opens anyway */

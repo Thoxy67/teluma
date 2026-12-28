@@ -39,6 +39,17 @@
     <!-- RECORD_AUDIO would otherwise make a microphone required: most TV boxes have none -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <queries>
+        <!-- trailers (feature/Trailer.kt) -->
+        <package android:name="org.smarttube.stable" />
+        <package android:name="org.smarttube.beta" />
+        <package android:name="com.teamsmart.videomanager.tv" />
+        <package android:name="com.liskovsoft.smarttubetv.beta" />
+        <package android:name="io.gh.reisxd.tizentube.cobalt" />
+        <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.google.android.youtube" />
+    </queries>
+
     <application
         android:name=".App"
         android:label="@string/app_name"
@@ -92,7 +103,7 @@
         <service android:name=".feature.SyncJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".feature.RecordService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Records the live TV programme the user chose, for as long as the programme lasts" />
+                android:value="Records the live TV programme the user chose, for as long as the programme lasts, and downloads the films and episodes the user asked to keep" />
         </service>
         <!-- a stream handed to another player app: its place among the account's streams is said to the linked devices -->
         <service android:name=".feature.link.LinkHoldService" android:exported="false" android:foregroundServiceType="dataSync|specialUse">

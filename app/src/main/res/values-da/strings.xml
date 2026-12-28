@@ -121,6 +121,20 @@
     <string name="f_rec_failed">Kunne ikke ændre optagelsesmappen</string>
     <string name="t_logos_folder_desc">Indsæt sti til en mappe med logoer eller vælg den</string>
     <string name="conn_limit">Grænsen for forbindelser er nået (kontoens maksimum: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
+    <string name="t_auto">Automatisk</string>
+    <string name="t_never">Aldrig</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d timer</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="other">%1$d kanaler</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Navn</string>
     <string name="g_search">Søg</string>
@@ -225,6 +239,12 @@
     <string name="g_on">Til</string>
     <string name="g_apply">Gem</string>
     <string name="g_prog_desc">Programbeskrivelse</string>
+    <string name="g_add_multiview">Føj til multi-view</string>
+    <string name="g_ch_logo">Kanallogo</string>
+    <string name="g_logo_auto">Som i indstillingerne</string>
+    <string name="g_logo_bad">Filen er ikke et billede, der kan vises</string>
+    <string name="g_logo_file">Billedfil</string>
+    <string name="g_logo_url">Webadresse</string>
     <!-- player -->
     <string name="mpv_failed">mpv kunne ikke starte: %1$s</string>
     <string name="ctl_pause">Pause</string>
@@ -331,6 +351,26 @@
     <string name="p_intro_share_failed">Markeringen kunne ikke deles: %1$s</string>
     <string name="p_bg_audio">Kun lyd / baggrund</string>
     <string name="p_bg_channel">Afspilning</string>
+    <string name="idle_sub">Der er ikke trykket på en knap længe. Afspilningen stopper om %1$d sekunder.</string>
+    <string name="mv_corner">Fuld skærm, de andre i hjørnet</string>
+    <string name="mv_last">Seneste skærme</string>
+    <string name="mv_sound_follow">Lyden følger markeringen</string>
+    <string name="mv_sound_keep">Behold lyden på denne skærm</string>
+    <string name="p_cc_no_sdh">Skjul lydbeskrivelser i undertekster</string>
+    <string name="p_stats">Statistik</string>
+    <string name="p_sub_delay">Undertekstforsinkelse</string>
+    <string name="p_sub_file">Åbn en undertekstfil</string>
+    <string name="p_vol_channel">Lydstyrke for denne kanal</string>
+    <string name="sl_at_end">Ved slutningen</string>
+    <string name="sl_when_over">Når det aktuelle program eller videoen slutter</string>
+    <string name="p_err_certificate">serverens certifikat blev afvist (se Indstillinger &gt; Afspiller, eller datoen på denne enhed)</string>
+    <string name="p_chapters">Kapitler</string>
+    <string name="p_chapter_n">Kapitel %d</string>
+    <string name="p_sub_sync">Synkroniser med lyden</string>
+    <string name="p_sub_sync_stop">Stop synkronisering (%d s hørt)</string>
+    <string name="p_sub_sync_start">Lytter til filmen: lad den spille i et til tre minutter, et sted hvor der tales</string>
+    <string name="p_sub_sync_done">Undertekster synkroniseret med lyden: %s</string>
+    <string name="p_sub_sync_unsure">Ikke sikkert nok: underteksterne er ikke ændret. Prøv et sted med mere dialog, eller en fil lavet til denne version af filmen</string>
     <!-- vod -->
     <string name="all">Alle</string>
     <string name="cast">Medvirkende: %1$s</string>
@@ -377,6 +417,25 @@
     <string name="v_next_up">Næste</string>
     <string name="v_recently_added">Senest tilføjet</string>
     <string name="v_similar">Lignende titler</string>
+    <string name="v_before_seen">Markér som set hertil</string>
+    <string name="v_series_seen">Markér serien som set</string>
+    <string name="v_series_unseen">Markér serien som ikke set</string>
+    <string name="v_shuffle">Bland</string>
+    <string name="v_sort_added">Senest tilføjet</string>
+    <string name="v_trailer_word">trailer</string>
+    <string name="v_filter">Filtrer</string>
+    <string name="v_filter_genre">Genre</string>
+    <string name="v_filter_year">År</string>
+    <string name="v_filter_rating">Vurdering</string>
+    <string name="v_filter_before">Før %s</string>
+    <string name="v_filter_clear">Ryd filtre</string>
+    <string name="v_filter_none">Disse titler har hverken genre, år eller vurdering</string>
+    <string name="v_filter_empty">Ingen titel passer til filteret: %s</string>
+    <string name="v_versions">Versioner</string>
+    <string name="v_version_is">Version: %s</string>
+    <string name="v_version_plain">Standard</string>
+    <string name="v_cast">Medvirkende</string>
+    <string name="v_person_none">Ingen af personens titler findes i dine afspilningslister</string>
     <!-- search -->
     <string name="search_hint">Kanaler, programmer, film, serier…</string>
     <string name="v_search">Søg</string>
@@ -396,6 +455,8 @@
     <string name="v_search_fav_first">Vis favorit kanaler først</string>
     <string name="v_search_past">Vis tidligere programmer uden indhentning (catch-up)</string>
     <string name="v_search_stay">Bliv på søge skærm når der skiftes kanal</string>
+    <string name="sr_now">Vises nu</string>
+    <string name="sr_next">Kommende</string>
     <!-- lists -->
     <string name="mylist">Min liste</string>
     <string name="mylist_added">Tilføjet til min list</string>
@@ -423,6 +484,42 @@
     <string name="v_delete_program_q">Fjern program?</string>
     <string name="v_delete_all_programs_q">Fjern alle programmer?</string>
     <string name="v_remove_history">Fjern fra historik</string>
+    <string name="srv_backup">Reserveservere</string>
+    <string name="srv_hint">Andre adresser på samme server, adskilt af mellemrum</string>
+    <string name="srv_in_use">I brug: %1$s</string>
+    <string name="srv_switched">Serveren svarer ikke: afspiller fra en reserveserver</string>
+    <string name="pf_title">Profiler</string>
+    <string name="pf_first">Hovedprofil</string>
+    <string name="pf_who">Hvem ser med?</string>
+    <string name="pf_use">Brug denne profil</string>
+    <string name="pf_now">Profil: %1$s</string>
+    <string name="pf_in_use">I brug</string>
+    <string name="pf_add">Tilføj en profil</string>
+    <string name="pf_ask">Spørg ved start, hvem der ser med</string>
+    <string name="pf_pin">Beskyt med PIN-koden</string>
+    <string name="pf_pin_sub">Forældrekontrollens PIN-kode kræves for at åbne denne profil</string>
+    <string name="pf_pin_on">PIN-kode</string>
+    <string name="pf_delete_q">Slet %1$s?</string>
+    <string name="pf_delete_msg">Profilens historik, fortsættelsespunkter, favoritter og liste slettes.</string>
+    <string name="pf_note">Hver profil har sin egen historik, fortsættelsespunkter, favoritter og Min liste. Afspilningslister, optagelser og indstillinger er fælles.</string>
+    <string name="st_search">Søg i indstillingerne</string>
+    <string name="st_search_hint">Et ord fra indstillingen</string>
+    <string name="st_search_none">Ingen indstilling fundet</string>
+    <string name="cc_title">Tjek kanaler</string>
+    <string name="cc_msg">%1$s: de åbnes kort én efter én for at finde dem, der ikke længere svarer. Afspilningen stopper imens.</string>
+    <string name="cc_start">Tjek</string>
+    <string name="cc_stop">Stop</string>
+    <string name="cc_dead">Svarer ikke: %1$d</string>
+    <string name="cc_gave_up">Stoppet: serveren svarer ikke, eller kontoen har ingen ledig forbindelse</string>
+    <string name="cc_hide">Skjul dem, der ikke svarer (%1$d)</string>
+    <string name="gb_title">Gå tilbage til…</string>
+    <string name="t_new_notify">Giv besked om nye afsnit</string>
+    <string name="t_new_notify_sub">For de serier, du ser</string>
+    <string name="sp_record">Optag deres kampe</string>
+    <string name="sp_record_sub">De fulgte holds kampe, der findes i TV guiden</string>
+    <string name="sl_soon">Sove-timer: et minut tilbage</string>
+    <string name="sl_soon_sub">Afspilningen stopper om lidt.</string>
+    <string name="sl_more">%1$d minutter mere</string>
     <!-- recordings -->
     <string name="remind">Påmind mig</string>
     <string name="recordings">Optagelser</string>
@@ -463,6 +560,45 @@
     <string name="rec_until_end">Optagelsen fortsætter indtil programmets afslutning</string>
     <string name="rec_one_hour">Optagelsen fortsætter i 1 time</string>
     <string name="conn_rec_warn">Optagelsen bruger kontoens sidste ledige forbindelse: det, der afspilles, kan stoppe</string>
+    <string name="rec_archive_started">Optager fra catch-up</string>
+    <string name="rec_by_channel">Efter kanal</string>
+    <string name="rec_by_day">Efter dag</string>
+    <string name="rec_by_title">Efter titel</string>
+    <string name="rec_delete_failed">Slet mislykkede optagelser</string>
+    <string name="rec_delete_many_q">Optagelser, der slettes: %1$d. Fortsæt?</string>
+    <string name="rec_delete_seen">Slet sete optagelser</string>
+    <string name="rec_delete_title">Slet alle med denne titel (%1$d)</string>
+    <string name="rec_keep">Slet optagelser efter</string>
+    <string name="rec_sort">Gruppering af optagelser</string>
+    <string name="rec_why_closed">enheden var slukket, eller appen var lukket</string>
+    <string name="rec_why_missed">%1$d min mangler</string>
+    <string name="rec_why_playlist">dens afspilningsliste blev slettet</string>
+    <string name="dl_download">Download</string>
+    <string name="dl_season">Download sæsonen</string>
+    <string name="dl_list">Downloads</string>
+    <string name="dl_none">Ingen downloads</string>
+    <string name="dl_here">Tilgængelig offline</string>
+    <string name="dl_running">Downloader</string>
+    <string name="dl_waiting">Venter</string>
+    <string name="dl_paused">På pause</string>
+    <string name="dl_pause">Sæt på pause</string>
+    <string name="dl_resume">Genoptag download</string>
+    <string name="dl_delete">Slet download</string>
+    <string name="dl_delete_q">Slet denne download?</string>
+    <string name="dl_added">Downloads tilføjet: %1$d</string>
+    <string name="dl_done">%1$s: download færdig</string>
+    <string name="dl_idle">Download kun, når intet afspilles</string>
+    <string name="dl_wait_place">venter på en ledig forbindelse på kontoen</string>
+    <string name="dl_wait_play">venter, til intet afspilles</string>
+    <string name="dl_wait_storage">lageret svarer ikke</string>
+    <string name="dl_wait_server">afbrudt, prøver igen</string>
+    <string name="dl_no_file">Udbyderen leverer ikke denne titel som fil: den kan ikke downloades</string>
+    <string name="dl_no_space">Ikke nok lagerplads til denne download</string>
+    <string name="gd_note">Opret et projekt på console.cloud.google.com for at få disse to værdier (klienten »TV\'er og enheder med begrænset input«). Teluma ser kun de filer, den selv har oprettet, i mappen Teluma. En optagelse bliver på denne enhed, indtil den er sendt.</string>
+    <string name="gd_full">Ikke nok lagerplads på Google Drive</string>
+    <string name="gd_signed_out">Google Drive: tilslut kontoen igen</string>
+    <string name="gd_sending">Sender til Google Drive</string>
+    <string name="gd_pending">Mangler at blive sendt</string>
     <!-- settings.general -->
     <string name="autoplay">Start den sidste kanal, når appen starter</string>
     <string name="st_general">Generelt</string>
@@ -523,6 +659,25 @@
     <string name="t_pip_leave">Billede-i-billede, når appen forlades</string>
     <string name="t_bg_audio">Fortsæt lyden i baggrunden</string>
     <string name="t_bg_audio_sub">Med appen skjult eller skærmen slukket</string>
+    <string name="bk_auto">Automatisk sikkerhedskopi</string>
+    <string name="bk_auto_failed">Den seneste fejlede: %1$s</string>
+    <string name="bk_every">Sikkerhedskopiér hver</string>
+    <string name="bk_folder">Mappe til sikkerhedskopier</string>
+    <string name="bk_keep">Antal gemte sikkerhedskopier</string>
+    <string name="bk_never">Ingen sikkerhedskopi endnu</string>
+    <string name="bk_now">Sikkerhedskopiér nu</string>
+    <string name="bk_note">Filen er ikke krypteret: den indeholder login til dine playlister og dine API-nøgler. Vælg en mappe, som kun du kan åbne.</string>
+    <string name="inc_always">Indtil jeg slår det fra</string>
+    <string name="inc_note">Det, du ser, efterlader ingen spor: ingen historik, ingen seneste kanaler, intet sted at fortsætte fra.</string>
+    <string name="inc_off">Inkognito er slået fra</string>
+    <string name="inc_on">Inkognito er slået til</string>
+    <string name="inc_vod_only">Kun film og serier</string>
+    <string name="sm_channel">En valgt kanal</string>
+    <string name="sm_film">Fortsæt i stedet en ufærdig film eller episode</string>
+    <string name="sm_last">Seneste kanal</string>
+    <string name="sm_note">Gælder også, når du vender tilbage efter mere end 5 minutter.</string>
+    <string name="sm_title">Når appen starter</string>
+    <string name="t_incognito">Inkognito</string>
     <!-- settings.playlists -->
     <string name="catchup">Indhent(Catch-up)</string>
     <string name="t_stalker_settings">Stalker Portal parameter</string>
@@ -663,12 +818,15 @@
         <item>Listens rækkefølge</item>
         <item>Efter navn</item>
         <item>Efter nummer</item>
+        <item>Mest sete først</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Øverst til højre</item>
         <item>Øverst til venstre</item>
         <item>Nederst til højre</item>
         <item>Nederst til venstre</item>
+        <item>Øverst i midten</item>
+        <item>Nederst i midten</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Lav</item>
@@ -680,6 +838,13 @@
     <string name="t_clean_names">Ryd op i kanalnavne</string>
     <string name="t_clean_names_sub">Uden landepræfikser og kvalitetsmærker: “FR| TF1 FHD” vises som “TF1”</string>
     <string name="t_screen_margins">Skærmmargener, %</string>
+    <string name="t_clean_groups">Ryd op i gruppenavne</string>
+    <string name="t_clean_groups_sub">Fjerner præfikser som “FR|” eller “[UK]”</string>
+    <string name="t_hide_titles">Skjul overskriftslinjer</string>
+    <string name="t_hide_titles_sub">Linjer som “#### SPORT ####” mellem kanalerne</string>
+    <string name="t_guide_span">Tidsrum vist i guiden</string>
+    <string name="t_ip_bitrate">Vis bithastighed</string>
+    <string name="t_ip_new_prog">Vis, når et nyt program starter</string>
     <!-- settings.player -->
     <string name="buffer">Maksimal buffer</string>
     <string name="exo_fallback">Skift til mpv, når ExoPlayer ikke kan afkode</string>
@@ -740,6 +905,15 @@
     <string name="t_tshift_sub">Kanalen, der afspilles, gemmes på denne enhed op til denne størrelse, så du kan sætte den på pause og spole tilbage. Slettes ved kanalskift. Gælder fra næste kanal.</string>
     <string name="zap_quick">Hurtigt kanalskift</string>
     <string name="zap_quick_sub">Kanaler starter med et halvt sekund indlæst. En udbyder, der går i stå derefter, får den fulde forindlæsning igen.</string>
+    <string name="t_audio_lang">Foretrukket lydsprog</string>
+    <string name="t_text_lang">Foretrukket undertekstsprog</string>
+    <string name="t_foreign_subs">Undertekster, når lyden er på et andet sprog</string>
+    <string name="t_idle_stop">Stop, når der ikke trykkes på en knap i</string>
+    <string name="t_n_hours">%1$d t</string>
+    <string name="t_hdr_dim">Mørkere brugerflade over HDR-video</string>
+    <string name="t_tshift_dir">Lager til tilbagespoling</string>
+    <string name="t_any_cert">Acceptér ugyldige certifikater</string>
+    <string name="t_any_cert_sub">Kun mpv, til udbydere med et defekt certifikat. Intet beviser så, at streamen kommer fra dem.</string>
     <!-- settings.remote -->
     <string name="t_move_options">søge indstillinger</string>
     <string name="t_rc_rwff">Brug RW/FF/Pause for at søge/pause når der ses indhentning (catch-up)</string>
@@ -847,6 +1021,17 @@
     <string name="km_a_sleep">Sove-timer</string>
     <string name="km_restore_q">Gendan til standard?</string>
     <string name="km_restore_msg">Du vil miste dine gemte fjern kontrol indstillinger</string>
+    <string name="km_a_next_day">Næste dag</string>
+    <string name="km_a_next_group">Næste gruppe</string>
+    <string name="km_a_prev_day">Forrige dag</string>
+    <string name="km_a_prev_group">Forrige gruppe</string>
+    <string name="km_a_shift_back">30 sekunder tilbage</string>
+    <string name="km_a_shift_fwd">30 sekunder frem</string>
+    <string name="km_add">Tilføj en knap</string>
+    <string name="km_add_known">Knappen er allerede på listen</string>
+    <string name="km_add_sub">Også taltasterne</string>
+    <string name="km_press">Tryk på knappen på fjernbetjeningen. Tilbage annullerer.</string>
+    <string name="km_remove">Fjern denne knap</string>
     <!-- settings.parental -->
     <string name="pin_enter">Indtast PIN</string>
     <string name="pin_wrong">PIN er forkert. Prøv igen.</string>
@@ -871,6 +1056,9 @@
     <string name="t_pin_picker">Vælger</string>
     <string name="p_channel_options">Kanal muligheder</string>
     <string name="p_group_options">Gruppe muligheder</string>
+    <string name="t_hide_adult">Skjul voksengrupper</string>
+    <string name="t_hide_adult_sub">Kanaler, film og serier, genkendt på gruppens navn</string>
+    <string name="t_pin_start">Start af appen</string>
     <!-- settings.advanced -->
     <string name="t_recording">Optagelser</string>
     <string name="t_vod">VOD</string>
@@ -889,6 +1077,18 @@
     <string name="t_auto_skip">Spring automatisk intro, resuméer og forsmag over</string>
     <string name="t_auto_skip_credits">Spring rulletekster over automatisk</string>
     <string name="t_online_segments">Søg efter dele, der kan springes over, online (IntroDB)</string>
+    <string name="t_vod_hide_img">Skjul billeder fra usete episoder</string>
+    <string name="tr_code">Åbn %1$s, og indtast denne kode</string>
+    <string name="tr_connect">Opret forbindelse</string>
+    <string name="tr_note">Opret en applikation på trakt. tv for at få disse to værdier. Teluma sender derefter det, du ser, det, du markerer som set, og Min liste til din konto. En import henter det tilbage, som dine playlister indeholder, og fjerner aldrig noget her.</string>
+    <string name="tr_off">Afbryd forbindelsen</string>
+    <string name="tr_on">Forbundet</string>
+    <string name="t_trailer_app">Åbn trailere i</string>
+    <string name="t_vod_group">Gruppér versionerne af en film</string>
+    <string name="tr_import">Importér fra Trakt</string>
+    <string name="tr_importing">Importerer…</string>
+    <string name="tr_imported">%1$d set, %2$d påbegyndt, %3$d på Min liste</string>
+    <string name="tr_daily">Importér hver dag</string>
     <!-- settings.about -->
     <string name="t_version">Version</string>
     <string name="a_auto_update">Auto opdatér app</string>
@@ -946,6 +1146,8 @@
     <string name="dont_show_again">Vis ikke igen</string>
     <string name="exact_alarms_q">For at appen kan fungere korrekt, skal du tillade Teluma at indstille alarmer og påmindelser</string>
     <string name="overlay_q">For at appen kan fungere korrekt, skal du tillade Teluma at blive vist oven på andre apps</string>
+    <string name="fp_img_desc">Vælg det billede, der skal vises som kanalens logo.</string>
+    <string name="fp_sub_desc">Vælg den undertekstfil, der skal vises med denne video.</string>
     <!-- sport -->
     <string name="sport">Sport</string>
     <string name="sp_all">Alle sportsgrene</string>
@@ -1146,6 +1348,10 @@
     <string name="jf_phone_quick">Log ind med Lyn-forbind på TV\'et</string>
     <string name="jf_phone_quick_code">Kode til Lyn-forbind: %1$s. Indtast den i Jellyfin (din profil &gt; Lyn-forbind), og afslut derefter på TV\'et.</string>
     <string name="jf_phone_need_server">Indtast først serverens adresse</string>
+    <string name="jf_sets">Samlinger som kategorier</string>
+    <string name="jf_sets_sub">ud over bibliotekerne</string>
+    <string name="jf_live">Live-TV</string>
+    <string name="jf_live_sub">serverens kanaler og guide, hvis den har nogen</string>
     <!-- phone_setup -->
     <string name="t_counts">Kanaler: %1$d, film: %2$d, serier: %3$d</string>
     <string name="ps_phone_setup">Administrér fra din telefon</string>

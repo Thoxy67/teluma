@@ -48,6 +48,12 @@ object Custom {
         e.apply()
     }
 
+    /** the image chosen for a channel (a path or an address), by channel */
+    fun logos(pl: Long): Map<String, String> {
+        val pre = "$pl|lg:"
+        return p.all.entries.filter { it.key.startsWith(pre) }.mapNotNull { (k, v) -> (v as? String)?.let { k.substring(pre.length) to it } }.toMap()
+    }
+
     /** The options of the channels and groups an update renamed go to their new keys, and to the lists that name them. */
     internal fun rekey(pl: Long, n: Refile.Renames) {
         val pre = "$pl|"
@@ -58,7 +64,7 @@ object Custom {
             // "cn:<channel>", "gn:<group>", "x:c:<channel>", "x:g:<group>"
             val head = if (what.startsWith("x:")) what.take(4) else if (what.length > 3 && what[2] == ':') what.take(3) else ""
             val to = when (head) {
-                "cn:", "cg:", "ce:", "eo:", "ad:", "vd:", "x:c:" -> n.channels[what.substring(head.length)]
+                "cn:", "cg:", "ce:", "eo:", "ad:", "vd:", "lg:", "x:c:" -> n.channels[what.substring(head.length)]
                 "gn:", "gs:", "go:", "gf:", "ge:", "gx:", "x:g:" -> n.groups[what.substring(head.length)]
                 else -> null
             }

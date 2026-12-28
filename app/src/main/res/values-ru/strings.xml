@@ -121,6 +121,26 @@
     <string name="f_rec_failed">Не удалось изменить папку для записей</string>
     <string name="t_logos_folder_desc">Введите путь к папке с логотипами или выберите ее</string>
     <string name="conn_limit">Достигнут лимит подключений (максимум для аккаунта: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <string name="t_auto">Автоматически</string>
+    <string name="t_never">Никогда</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d канал</item>
+        <item quantity="few">%1$d канала</item>
+        <item quantity="many">%1$d каналов</item>
+        <item quantity="other">%1$d канала</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Название</string>
     <string name="g_search">Поиск</string>
@@ -225,6 +245,12 @@
     <string name="g_on">Вкл</string>
     <string name="g_apply">Применить</string>
     <string name="g_prog_desc">Описание программы</string>
+    <string name="g_add_multiview">Добавить в мультипросмотр</string>
+    <string name="g_ch_logo">Логотип канала</string>
+    <string name="g_logo_auto">Как в настройках</string>
+    <string name="g_logo_bad">Этот файл не является изображением, которое можно показать</string>
+    <string name="g_logo_file">Файл изображения</string>
+    <string name="g_logo_url">Веб-адрес</string>
     <!-- player -->
     <string name="mpv_failed">Не удалось запустить mpv: %1$s</string>
     <string name="ctl_pause">Пауза</string>
@@ -331,6 +357,26 @@
     <string name="p_intro_share_failed">Не удалось поделиться отметкой: %1$s</string>
     <string name="p_bg_audio">Только звук / фон</string>
     <string name="p_bg_channel">Воспроизведение</string>
+    <string name="idle_sub">Кнопки давно не нажимались. Воспроизведение остановится через %1$d с.</string>
+    <string name="mv_corner">Полный экран, остальные в углу</string>
+    <string name="mv_last">Последние экраны</string>
+    <string name="mv_sound_follow">Звук следует за выбором</string>
+    <string name="mv_sound_keep">Оставить звук на этом экране</string>
+    <string name="p_cc_no_sdh">Скрывать описания звуков в субтитрах</string>
+    <string name="p_stats">Статистика</string>
+    <string name="p_sub_delay">Задержка субтитров</string>
+    <string name="p_sub_file">Открыть файл субтитров</string>
+    <string name="p_vol_channel">Громкость этого канала</string>
+    <string name="sl_at_end">По окончании</string>
+    <string name="sl_when_over">Когда закончится текущая программа или видео</string>
+    <string name="p_err_certificate">сертификат сервера отклонён (см. Настройки &gt; Плеер или проверьте дату на устройстве)</string>
+    <string name="p_chapters">Главы</string>
+    <string name="p_chapter_n">Глава %d</string>
+    <string name="p_sub_sync">Синхронизировать со звуком</string>
+    <string name="p_sub_sync_stop">Остановить синхронизацию (прослушано %d с)</string>
+    <string name="p_sub_sync_start">Прослушивание фильма: пусть он идёт одну-три минуты, желательно с диалогами</string>
+    <string name="p_sub_sync_done">Субтитры синхронизированы со звуком: %s</string>
+    <string name="p_sub_sync_unsure">Результат ненадёжен: субтитры оставлены без изменений. Попробуйте в сцене, где больше диалогов, или возьмите файл для этой версии фильма</string>
     <!-- vod -->
     <string name="all">Все</string>
     <string name="cast">В ролях: %1$s</string>
@@ -379,6 +425,25 @@
     <string name="v_next_up">Далее</string>
     <string name="v_recently_added">Недавно добавленные</string>
     <string name="v_similar">Похожее</string>
+    <string name="v_before_seen">Отметить как просмотренное до этой серии</string>
+    <string name="v_series_seen">Отметить сериал как просмотренный</string>
+    <string name="v_series_unseen">Отметить сериал как непросмотренный</string>
+    <string name="v_shuffle">Вперемешку</string>
+    <string name="v_sort_added">Последние добавленные</string>
+    <string name="v_trailer_word">трейлер</string>
+    <string name="v_filter">Фильтр</string>
+    <string name="v_filter_genre">Жанр</string>
+    <string name="v_filter_year">Год</string>
+    <string name="v_filter_rating">Рейтинг</string>
+    <string name="v_filter_before">До %s</string>
+    <string name="v_filter_clear">Сбросить фильтры</string>
+    <string name="v_filter_none">Для этих фильмов и сериалов не указаны ни жанр, ни год, ни рейтинг</string>
+    <string name="v_filter_empty">Ничего не найдено по фильтру: %s</string>
+    <string name="v_versions">Версии</string>
+    <string name="v_version_is">Версия: %s</string>
+    <string name="v_version_plain">Стандартная</string>
+    <string name="v_cast">В ролях</string>
+    <string name="v_person_none">В ваших плейлистах нет фильмов и сериалов с этим человеком</string>
     <!-- search -->
     <string name="search_hint">Каналы, передачи, фильмы, сериалы…</string>
     <string name="v_search">Поиск</string>
@@ -398,6 +463,8 @@
     <string name="v_search_fav_first">Показывать избранные каналы первыми</string>
     <string name="v_search_past">Показывать прошлые программы без архива</string>
     <string name="v_search_stay">Оставаться на экране поиска при переключении каналов</string>
+    <string name="sr_now">Сейчас в эфире</string>
+    <string name="sr_next">Скоро</string>
     <!-- lists -->
     <string name="mylist">Мой список</string>
     <string name="mylist_added">Добавлено в Мой список</string>
@@ -425,6 +492,42 @@
     <string name="v_delete_program_q">Удалить программу?</string>
     <string name="v_delete_all_programs_q">Удалить все программы?</string>
     <string name="v_remove_history">Удалить из Истории</string>
+    <string name="srv_backup">Резервные серверы</string>
+    <string name="srv_hint">Другие адреса того же сервера через пробел</string>
+    <string name="srv_in_use">Используется: %1$s</string>
+    <string name="srv_switched">Сервер не отвечает: воспроизведение с резервного сервера</string>
+    <string name="pf_title">Профили</string>
+    <string name="pf_first">Основной</string>
+    <string name="pf_who">Кто смотрит?</string>
+    <string name="pf_use">Использовать этот профиль</string>
+    <string name="pf_now">Профиль: %1$s</string>
+    <string name="pf_in_use">Используется</string>
+    <string name="pf_add">Добавить профиль</string>
+    <string name="pf_ask">Спрашивать при запуске, кто смотрит</string>
+    <string name="pf_pin">Защитить PIN-кодом</string>
+    <string name="pf_pin_sub">Для входа в этот профиль нужен PIN-код родительского контроля</string>
+    <string name="pf_pin_on">PIN-код</string>
+    <string name="pf_delete_q">Удалить %1$s?</string>
+    <string name="pf_delete_msg">Его история, места остановки, Избранное и список будут удалены.</string>
+    <string name="pf_note">У каждого профиля своя история, места остановки, Избранное и Мой список. Плейлисты, записи и настройки общие.</string>
+    <string name="st_search">Поиск в настройках</string>
+    <string name="st_search_hint">Слово из названия настройки</string>
+    <string name="st_search_none">Настройки не найдены</string>
+    <string name="cc_title">Проверить каналы</string>
+    <string name="cc_msg">%1$s: каждый будет ненадолго открыт, один за другим, чтобы найти те, что больше не отвечают. Воспроизведение на это время остановится.</string>
+    <string name="cc_start">Проверить</string>
+    <string name="cc_stop">Остановить</string>
+    <string name="cc_dead">Не отвечают: %1$d</string>
+    <string name="cc_gave_up">Остановлено: сервер не отвечает или у аккаунта нет свободных подключений</string>
+    <string name="cc_hide">Скрыть те, что не отвечают (%1$d)</string>
+    <string name="gb_title">Вернуться к…</string>
+    <string name="t_new_notify">Уведомлять о новых сериях</string>
+    <string name="t_new_notify_sub">Для сериалов, которые вы смотрите</string>
+    <string name="sp_record">Записывать их матчи</string>
+    <string name="sp_record_sub">Матчи отслеживаемых команд, найденные в телегиде</string>
+    <string name="sl_soon">Переход в сон через минуту</string>
+    <string name="sl_soon_sub">Воспроизведение скоро остановится.</string>
+    <string name="sl_more">Ещё %1$d мин</string>
     <!-- recordings -->
     <string name="remind">Напомнить</string>
     <string name="recordings">Записи</string>
@@ -465,6 +568,45 @@
     <string name="rec_until_end">Запись продолжится до окончания программы</string>
     <string name="rec_one_hour">Запись продолжится в течение 1 часа</string>
     <string name="conn_rec_warn">Запись занимает последнее свободное подключение аккаунта: воспроизведение может прерваться</string>
+    <string name="rec_archive_started">Идёт запись из архива</string>
+    <string name="rec_by_channel">По каналам</string>
+    <string name="rec_by_day">По дням</string>
+    <string name="rec_by_title">По названию</string>
+    <string name="rec_delete_failed">Удалить неудавшиеся записи</string>
+    <string name="rec_delete_many_q">Будет удалено записей: %1$d. Продолжить?</string>
+    <string name="rec_delete_seen">Удалить просмотренные записи</string>
+    <string name="rec_delete_title">Удалить все с этим названием (%1$d)</string>
+    <string name="rec_keep">Удалять записи через</string>
+    <string name="rec_sort">Группировка записей</string>
+    <string name="rec_why_closed">устройство было выключено или приложение закрыто</string>
+    <string name="rec_why_missed">не хватает %1$d мин</string>
+    <string name="rec_why_playlist">плейлист был удалён</string>
+    <string name="dl_download">Скачать</string>
+    <string name="dl_season">Скачать сезон</string>
+    <string name="dl_list">Загрузки</string>
+    <string name="dl_none">Нет загрузок</string>
+    <string name="dl_here">Доступно офлайн</string>
+    <string name="dl_running">Загружается</string>
+    <string name="dl_waiting">Ожидание</string>
+    <string name="dl_paused">На паузе</string>
+    <string name="dl_pause">Приостановить</string>
+    <string name="dl_resume">Продолжить загрузку</string>
+    <string name="dl_delete">Удалить загрузку</string>
+    <string name="dl_delete_q">Удалить эту загрузку?</string>
+    <string name="dl_added">Добавлено загрузок: %1$d</string>
+    <string name="dl_done">%1$s: загрузка завершена</string>
+    <string name="dl_idle">Загружать, только когда ничего не воспроизводится</string>
+    <string name="dl_wait_place">ожидание свободного подключения аккаунта</string>
+    <string name="dl_wait_play">ожидание окончания воспроизведения</string>
+    <string name="dl_wait_storage">хранилище не отвечает</string>
+    <string name="dl_wait_server">связь прервана, новая попытка</string>
+    <string name="dl_no_file">Провайдер не предоставляет это видео в виде файла: скачать его нельзя</string>
+    <string name="dl_no_space">Недостаточно места для этой загрузки</string>
+    <string name="gd_note">Создайте проект на console.cloud.google.com, чтобы получить эти два значения (клиент «TVs and Limited Input devices»). Teluma видит только файлы, которые создала сама, в папке Teluma. Запись остаётся на этом устройстве, пока не будет отправлена.</string>
+    <string name="gd_full">Недостаточно места на Google Drive</string>
+    <string name="gd_signed_out">Google Drive: подключите аккаунт заново</string>
+    <string name="gd_sending">Отправка на Google Drive</string>
+    <string name="gd_pending">Ещё не отправлено</string>
     <!-- settings.general -->
     <string name="autoplay">Включать последний канал при запуске приложения</string>
     <string name="st_general">Общие</string>
@@ -525,6 +667,25 @@
     <string name="t_pip_leave">Картинка в картинке при выходе из приложения</string>
     <string name="t_bg_audio">Продолжать звук в фоновом режиме</string>
     <string name="t_bg_audio_sub">Когда приложение скрыто или экран выключен</string>
+    <string name="bk_auto">Автоматическое резервное копирование</string>
+    <string name="bk_auto_failed">Последнее не удалось: %1$s</string>
+    <string name="bk_every">Создавать копию каждые</string>
+    <string name="bk_folder">Папка резервных копий</string>
+    <string name="bk_keep">Сколько копий хранить</string>
+    <string name="bk_never">Резервных копий пока нет</string>
+    <string name="bk_now">Создать копию сейчас</string>
+    <string name="bk_note">Файл не зашифрован: в нём данные для входа в ваши плейлисты и ваши ключи API. Выберите папку, которую можете открыть только вы.</string>
+    <string name="inc_always">Пока не выключу</string>
+    <string name="inc_note">Просмотр не оставляет следов: ни истории, ни недавних каналов, ни места остановки.</string>
+    <string name="inc_off">Режим инкогнито выключен</string>
+    <string name="inc_on">Режим инкогнито включён</string>
+    <string name="inc_vod_only">Только фильмы и сериалы</string>
+    <string name="sm_channel">Выбранный канал</string>
+    <string name="sm_film">Вместо этого продолжить недосмотренный фильм или серию</string>
+    <string name="sm_last">Последний канал</string>
+    <string name="sm_note">Действует и при возвращении спустя более 5 минут.</string>
+    <string name="sm_title">При запуске приложения</string>
+    <string name="t_incognito">Режим инкогнито</string>
     <!-- settings.playlists -->
     <string name="catchup">Архив</string>
     <string name="t_stalker_settings">Параметры Stalker портала</string>
@@ -667,12 +828,15 @@
         <item>По порядку в плейлисте</item>
         <item>По названию</item>
         <item>По номеру</item>
+        <item>Сначала самые просматриваемые</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Вверху справа</item>
         <item>Вверху слева</item>
         <item>Внизу справа</item>
         <item>Внизу слева</item>
+        <item>Вверху по центру</item>
+        <item>Внизу по центру</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Низкая</item>
@@ -684,6 +848,13 @@
     <string name="t_clean_names">Очищать названия каналов</string>
     <string name="t_clean_names_sub">Без префиксов страны и пометок качества: «FR| TF1 FHD» отображается как «TF1»</string>
     <string name="t_screen_margins">Поля экрана, %</string>
+    <string name="t_clean_groups">Очищать названия групп</string>
+    <string name="t_clean_groups_sub">Убирает префиксы вроде «FR|» или «[UK]»</string>
+    <string name="t_hide_titles">Скрывать строки-заголовки</string>
+    <string name="t_hide_titles_sub">Строки вида «#### SPORT ####» среди каналов</string>
+    <string name="t_guide_span">Период, видимый в телегиде</string>
+    <string name="t_ip_bitrate">Показывать битрейт</string>
+    <string name="t_ip_new_prog">Показывать при начале новой программы</string>
     <!-- settings.player -->
     <string name="buffer">Максимальный буфер</string>
     <string name="exo_fallback">Переключаться на mpv, если ExoPlayer не может декодировать</string>
@@ -744,6 +915,15 @@
     <string name="t_tshift_sub">Текущий канал хранится на этом устройстве, пока не достигнет этого размера, чтобы его можно было приостановить и перемотать назад. Удаляется при смене канала. Действует со следующего канала.</string>
     <string name="zap_quick">Быстрое переключение каналов</string>
     <string name="zap_quick_sub">Каналы запускаются, когда загружено полсекунды. Провайдер, у которого затем случается остановка, снова получает полную предзагрузку.</string>
+    <string name="t_audio_lang">Предпочитаемый язык звука</string>
+    <string name="t_text_lang">Предпочитаемый язык субтитров</string>
+    <string name="t_foreign_subs">Субтитры, если звук на другом языке</string>
+    <string name="t_idle_stop">Останавливать, если кнопки не нажимались</string>
+    <string name="t_n_hours">%1$d ч</string>
+    <string name="t_hdr_dim">Затемнять интерфейс поверх HDR-видео</string>
+    <string name="t_tshift_dir">Хранилище для перемотки</string>
+    <string name="t_any_cert">Принимать недействительные сертификаты</string>
+    <string name="t_any_cert_sub">Только mpv, для провайдеров с неисправным сертификатом. При этом ничто не подтверждает, что поток идёт именно от них.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Опции перемотки</string>
     <string name="t_rc_rwff">Использовать RW/FF/Пауза для перемотки/паузы в архивах</string>
@@ -851,6 +1031,17 @@
     <string name="km_a_sleep">Таймер сна</string>
     <string name="km_restore_q">Восстановить по умолчанию?</string>
     <string name="km_restore_msg">Вы потеряете ваши изменения настроек для пульта</string>
+    <string name="km_a_next_day">Следующий день</string>
+    <string name="km_a_next_group">Следующая группа</string>
+    <string name="km_a_prev_day">Предыдущий день</string>
+    <string name="km_a_prev_group">Предыдущая группа</string>
+    <string name="km_a_shift_back">Назад на 30 секунд</string>
+    <string name="km_a_shift_fwd">Вперёд на 30 секунд</string>
+    <string name="km_add">Добавить кнопку</string>
+    <string name="km_add_known">Эта кнопка уже есть в списке</string>
+    <string name="km_add_sub">Цифровые кнопки тоже</string>
+    <string name="km_press">Нажмите кнопку на пульте. «Назад» — отмена.</string>
+    <string name="km_remove">Удалить эту кнопку</string>
     <!-- settings.parental -->
     <string name="pin_enter">Введите PIN-код</string>
     <string name="pin_wrong">Неверный PIN-код. Повторите попытку.</string>
@@ -875,6 +1066,9 @@
     <string name="t_pin_picker">Селектор</string>
     <string name="p_channel_options">Опции канала</string>
     <string name="p_group_options">Опции группы</string>
+    <string name="t_hide_adult">Скрывать группы для взрослых</string>
+    <string name="t_hide_adult_sub">Каналы, фильмы и сериалы, определяются по названию группы</string>
+    <string name="t_pin_start">Запуск приложения</string>
     <!-- settings.advanced -->
     <string name="t_recording">Запись</string>
     <string name="t_vod">Видеотека</string>
@@ -893,6 +1087,18 @@
     <string name="t_auto_skip">Автоматически пропускать заставки, краткие содержания и анонсы</string>
     <string name="t_auto_skip_credits">Автоматически пропускать титры</string>
     <string name="t_online_segments">Искать фрагменты для пропуска в интернете (IntroDB)</string>
+    <string name="t_vod_hide_img">Скрывать кадры непросмотренных серий</string>
+    <string name="tr_code">Откройте %1$s и введите этот код</string>
+    <string name="tr_connect">Подключить</string>
+    <string name="tr_note">Создайте приложение на trakt. tv, чтобы получить эти два значения. Затем Teluma будет отправлять в ваш аккаунт то, что вы смотрите, что отмечаете как просмотренное, и Мой список. Импорт возвращает то, что есть в ваших плейлистах, и никогда ничего здесь не удаляет.</string>
+    <string name="tr_off">Отключить</string>
+    <string name="tr_on">Подключено</string>
+    <string name="t_trailer_app">Открывать трейлеры в</string>
+    <string name="t_vod_group">Группировать версии фильма</string>
+    <string name="tr_import">Импорт из Trakt</string>
+    <string name="tr_importing">Импорт…</string>
+    <string name="tr_imported">Просмотрено: %1$d, начато: %2$d, в моём списке: %3$d</string>
+    <string name="tr_daily">Импортировать каждый день</string>
     <!-- settings.about -->
     <string name="t_version">Версия</string>
     <string name="a_auto_update">Автообновление приложения</string>
@@ -950,6 +1156,8 @@
     <string name="dont_show_again">Больше не показывать</string>
     <string name="exact_alarms_q">Для корректной работы приложения, пожалуйста, разрешите Teluma устанавливать будильники и напоминания</string>
     <string name="overlay_q">Для корректной работы приложения, пожалуйста, разрешите Teluma показывать поверх других приложений</string>
+    <string name="fp_img_desc">Выберите изображение, которое будет логотипом канала.</string>
+    <string name="fp_sub_desc">Выберите файл субтитров для этого видео.</string>
     <!-- sport -->
     <string name="sport">Спорт</string>
     <string name="sp_all">Все виды спорта</string>
@@ -1150,6 +1358,10 @@
     <string name="jf_phone_quick">Войти через быстрое подключение на ТВ</string>
     <string name="jf_phone_quick_code">Код быстрого подключения: %1$s. Введите его в Jellyfin (ваш профиль &gt; Быстрое подключение), затем завершите вход на телевизоре.</string>
     <string name="jf_phone_need_server">Сначала введите адрес сервера</string>
+    <string name="jf_sets">Коллекции как категории</string>
+    <string name="jf_sets_sub">помимо медиатек</string>
+    <string name="jf_live">Прямой эфир</string>
+    <string name="jf_live_sub">каналы и телегид сервера, если они есть</string>
     <!-- phone_setup -->
     <string name="t_counts">Каналы: %1$d, фильмы: %2$d, сериалы: %3$d</string>
     <string name="ps_phone_setup">Управление с телефона</string>

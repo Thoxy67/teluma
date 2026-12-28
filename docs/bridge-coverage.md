@@ -10,6 +10,9 @@ reachable by id through `ui_tree`; side panels (settings, options, menus) are `L
 | Screen | File | Reach | Drive |
 |---|---|---|---|
 | BrowseScreen | ui/Browse.kt | abstract base | act key/click, ui_tree |
+| MobilePersonScreen | ui/CreditsUi.kt | ui | act key/click, ui_tree |
+| TvPersonScreen | ui/CreditsUi.kt | ui | act key/click, ui_tree |
+| MobileDownloadsScreen | ui/DownloadUi.kt | ui | act key/click, ui_tree |
 | FilePickerScreen | ui/FilePickerScreen.kt | ui | act key/click, ui_tree |
 | FolderScreen | ui/FolderScreen.kt | route `folder` | act key/click, ui_tree |
 | GuideScreen | ui/GuideScreen.kt | route `home`, `guide` | act key/click, ui_tree |
@@ -70,6 +73,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | sendToTv | ui/CastUi.kt |
 | watchFromDevice | ui/CastUi.kt |
 | watchThrough | ui/CastUi.kt |
+| checkChannels | ui/ChannelCheckUi.kt |
 | ask | ui/Dialogs.kt |
 | confirm | ui/Dialogs.kt |
 | dialogButtonH | ui/Dialogs.kt |
@@ -79,8 +83,15 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | offsetPicker | ui/Dialogs.kt |
 | progress | ui/Dialogs.kt |
 | wheelPicker | ui/Dialogs.kt |
+| deleteDownload | ui/DownloadUi.kt |
+| downloadLine | ui/DownloadUi.kt |
+| downloadPanel | ui/DownloadUi.kt |
+| downloadPlace | ui/DownloadUi.kt |
+| downloadState | ui/DownloadUi.kt |
+| playDownload | ui/DownloadUi.kt |
 | exportBackup | ui/FeatureActions.kt |
 | recordNow | ui/FeatureActions.kt |
+| recordPast | ui/FeatureActions.kt |
 | recordWarning | ui/FeatureActions.kt |
 | removeSeries | ui/FeatureActions.kt |
 | restoreBackup | ui/FeatureActions.kt |
@@ -91,6 +102,8 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | toggleReminder | ui/FeatureActions.kt |
 | toggleSeries | ui/FeatureActions.kt |
 | withAllFiles | ui/FeatureActions.kt |
+| goBackPanel | ui/GoBack.kt |
+| watchAt | ui/GoBack.kt |
 | approvalPrompt | ui/LinkRightsUi.kt |
 | linkRightsStart | ui/LinkRightsUi.kt |
 | linkRightsStop | ui/LinkRightsUi.kt |
@@ -140,13 +153,28 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | partyStart | ui/PartyUi.kt |
 | partyStop | ui/PartyUi.kt |
 | findHere | ui/PlayHere.kt |
+| addToMultiview | ui/PlayerExtras.kt |
 | boostLabel | ui/PlayerExtras.kt |
+| captureKey | ui/PlayerExtras.kt |
+| chapterLabel | ui/PlayerExtras.kt |
+| incognitoLabel | ui/PlayerExtras.kt |
+| incognitoPanel | ui/PlayerExtras.kt |
 | loadSubtitle | ui/PlayerExtras.kt |
+| offsetLabel | ui/PlayerExtras.kt |
+| pickChannel | ui/PlayerExtras.kt |
+| pickSubtitleFile | ui/PlayerExtras.kt |
 | searchSubtitles | ui/PlayerExtras.kt |
 | setSpeed | ui/PlayerExtras.kt |
 | shareIntroMark | ui/PlayerExtras.kt |
 | sourcesPanel | ui/PlayerExtras.kt |
 | speedLabel | ui/PlayerExtras.kt |
+| stepSheet | ui/PlayerExtras.kt |
+| stepSubtitleDelay | ui/PlayerExtras.kt |
+| stepVolumeOffset | ui/PlayerExtras.kt |
+| chooseProfile | ui/ProfileUi.kt |
+| useProfile | ui/ProfileUi.kt |
+| deleteRecordings | ui/RecordingsScreen.kt |
+| sameTitle | ui/RecordingsScreen.kt |
 | reorderPanel | ui/ReorderPanel.kt |
 | openGame | ui/SportModel.kt |
 | openTables | ui/SportModel.kt |
@@ -162,16 +190,21 @@ Settings pages and option menus are `SidePanel`s: `act {go:'settings', params:{p
 |---|---|
 | ui/Browse.kt | 1 |
 | ui/CastUi.kt | 2 |
+| ui/ChannelCheckUi.kt | 1 |
+| ui/CreditsUi.kt | 1 |
 | ui/Dialogs.kt | 3 |
+| ui/DownloadUi.kt | 1 |
 | ui/FeatureActions.kt | 1 |
-| ui/GuideManage.kt | 6 |
+| ui/FilmVersions.kt | 1 |
+| ui/GoBack.kt | 1 |
+| ui/GuideManage.kt | 7 |
 | ui/LinkRightsUi.kt | 6 |
 | ui/LinkUi.kt | 10 |
 | ui/MainActivity.kt | 1 |
 | ui/MobileCategories.kt | 1 |
 | ui/MobileKit.kt | 1 |
 | ui/MobileNav.kt | 1 |
-| ui/MobilePlayerScreen.kt | 10 |
+| ui/MobilePlayerScreen.kt | 11 |
 | ui/MobileSections.kt | 1 |
 | ui/MobileSheets.kt | 2 |
 | ui/MobileSportScreen.kt | 3 |
@@ -179,20 +212,22 @@ Settings pages and option menus are `SidePanel`s: `act {go:'settings', params:{p
 | ui/NetSetupScreen.kt | 1 |
 | ui/PartyUi.kt | 1 |
 | ui/PlayHere.kt | 1 |
-| ui/PlayerExtras.kt | 1 |
+| ui/PlayerExtras.kt | 4 |
+| ui/ProfileUi.kt | 1 |
 | ui/ReorderPanel.kt | 1 |
 | ui/SearchScreen.kt | 1 |
-| ui/Settings.kt | 8 |
+| ui/Settings.kt | 10 |
 | ui/SidePanel.kt | 1 |
 | ui/SportSettings.kt | 1 |
 | ui/TvNow.kt | 1 |
+| ui/VodFilterPanel.kt | 1 |
 | ui/VodScreens.kt | 2 |
 
 ## Remote actions (Settings > Remote control, ui/Keymap.kt)
 
 Each is bound to a key on the guide or the player: `act {key}` sends the key (long=true for long presses), so every one of them is reachable.
 
-`IGNORE`, `WATCH`, `WATCH_START`, `EXTERNAL`, `MENU`, `GROUPS`, `DESC`, `PREV_PROGS`, `NEXT_PROGS`, `PAGE_UP`, `PAGE_DOWN`, `SEARCH`, `SETTINGS`, `CH_OPTIONS`, `GROUP_OPTIONS`, `MOVIES`, `SERIES`, `RECORDINGS`, `CUSTOM_REC`, `MYLIST`, `FAV`, `FAV_MANAGE`, `LOCK_MANAGE`, `VIS_MANAGE`, `REORDER`, `COPY`, `TO_PLAYER`, `TO_NOW`, `BACK`, `EXIT`, `GUIDE_OV`, `GUIDE_GROUPS_OV`, `GUIDE_PV`, `GUIDE_GROUPS_PV`, `LIST_OV`, `LIST_GROUPS_OV`, `LIST_PV`, `LIST_GROUPS_PV`, `INFO_CTRL`, `INFO`, `CTRL`, `NEXT_CH`, `PREV_CH`, `RECENT_CH`, `INFO_NEXT`, `INFO_PREV`, `VOL_UP`, `VOL_DOWN`, `MUTE`, `PLAY_PAUSE`, `STOP`, `RESTART`, `LIVE`, `HISTORY`, `REC`, `MULTIVIEW`, `PIP`, `VIDEO_TRACKS`, `AUDIO_TRACKS`, `AUDIO_OFFSET`, `SUBTITLES`, `DISPLAY`, `SLEEP`
+`IGNORE`, `WATCH`, `WATCH_START`, `EXTERNAL`, `MENU`, `GROUPS`, `DESC`, `PREV_PROGS`, `NEXT_PROGS`, `PAGE_UP`, `PAGE_DOWN`, `SEARCH`, `SETTINGS`, `CH_OPTIONS`, `GROUP_OPTIONS`, `MOVIES`, `SERIES`, `RECORDINGS`, `CUSTOM_REC`, `MYLIST`, `FAV`, `FAV_MANAGE`, `LOCK_MANAGE`, `VIS_MANAGE`, `REORDER`, `COPY`, `TO_PLAYER`, `TO_NOW`, `BACK`, `EXIT`, `GUIDE_OV`, `GUIDE_GROUPS_OV`, `GUIDE_PV`, `GUIDE_GROUPS_PV`, `LIST_OV`, `LIST_GROUPS_OV`, `LIST_PV`, `LIST_GROUPS_PV`, `INFO_CTRL`, `INFO`, `CTRL`, `NEXT_CH`, `PREV_CH`, `RECENT_CH`, `INFO_NEXT`, `INFO_PREV`, `VOL_UP`, `VOL_DOWN`, `MUTE`, `PLAY_PAUSE`, `STOP`, `RESTART`, `LIVE`, `HISTORY`, `REC`, `MULTIVIEW`, `PIP`, `VIDEO_TRACKS`, `AUDIO_TRACKS`, `AUDIO_OFFSET`, `SUBTITLES`, `DISPLAY`, `SLEEP`, `NEXT_GROUP`, `PREV_GROUP`, `NEXT_DAY`, `PREV_DAY`, `SHIFT_BACK`, `SHIFT_FWD`, `STATS`, `INCOGNITO`, `SOURCES`, `SCREEN_OFF`
 
 ## Not covered yet (gaps)
 

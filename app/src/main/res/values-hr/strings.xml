@@ -121,6 +121,23 @@
     <string name="f_rec_failed">Neuspješna promjena mape za snimke</string>
     <string name="t_logos_folder_desc">Unesite putanju do foldera sa logotipima ili ga izaberite</string>
     <string name="conn_limit">Dosegnuto ograničenje veza (maksimum računa: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d dan</item>
+        <item quantity="few">%1$d dana</item>
+        <item quantity="other">%1$d dana</item>
+    </plurals>
+    <string name="t_auto">Automatski</string>
+    <string name="t_never">Nikad</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d sat</item>
+        <item quantity="few">%1$d sata</item>
+        <item quantity="other">%1$d sati</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d kanal</item>
+        <item quantity="few">%1$d kanala</item>
+        <item quantity="other">%1$d kanala</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Ime</string>
     <string name="g_search">Pretraži</string>
@@ -225,6 +242,12 @@
     <string name="g_on">Uključeno</string>
     <string name="g_apply">Primijeni</string>
     <string name="g_prog_desc">Opis programa</string>
+    <string name="g_add_multiview">Dodaj u višestruki prikaz</string>
+    <string name="g_ch_logo">Logotip kanala</string>
+    <string name="g_logo_auto">Kao u postavkama</string>
+    <string name="g_logo_bad">Ova datoteka nije slika koja se može prikazati</string>
+    <string name="g_logo_file">Slikovna datoteka</string>
+    <string name="g_logo_url">Web-adresa</string>
     <!-- player -->
     <string name="mpv_failed">Pokretanje mpv-a nije uspjelo: %1$s</string>
     <string name="ctl_pause">Pauziraj</string>
@@ -331,6 +354,26 @@
     <string name="p_intro_share_failed">Oznaku nije moguće podijeliti: %1$s</string>
     <string name="p_bg_audio">Samo zvuk / pozadina</string>
     <string name="p_bg_channel">Reprodukcija</string>
+    <string name="idle_sub">Već dugo nije pritisnuta nijedna tipka. Reprodukcija se zaustavlja za %1$d s.</string>
+    <string name="mv_corner">Puni ekran, ostali u kutu</string>
+    <string name="mv_last">Zadnji ekrani</string>
+    <string name="mv_sound_follow">Zvuk prati odabir</string>
+    <string name="mv_sound_keep">Zadrži zvuk na ovom ekranu</string>
+    <string name="p_cc_no_sdh">Sakrij opise zvukova u titlovima</string>
+    <string name="p_stats">Statistika</string>
+    <string name="p_sub_delay">Kašnjenje titlova</string>
+    <string name="p_sub_file">Otvori datoteku titlova</string>
+    <string name="p_vol_channel">Glasnoća ovog kanala</string>
+    <string name="sl_at_end">Na kraju</string>
+    <string name="sl_when_over">Kad završi trenutna emisija ili video</string>
+    <string name="p_err_certificate">certifikat poslužitelja je odbijen (pogledajte Postavke &gt; Plejer ili datum na uređaju)</string>
+    <string name="p_chapters">Poglavlja</string>
+    <string name="p_chapter_n">Poglavlje %d</string>
+    <string name="p_sub_sync">Uskladi sa zvukom</string>
+    <string name="p_sub_sync_stop">Zaustavi usklađivanje (preslušano %d s)</string>
+    <string name="p_sub_sync_start">Slušanje filma: pustite ga jednu do tri minute, uz dijaloge</string>
+    <string name="p_sub_sync_done">Titlovi su usklađeni sa zvukom: %s</string>
+    <string name="p_sub_sync_unsure">Rezultat nije dovoljno pouzdan: titlovi nisu mijenjani. Pokušajte na mjestu s više dijaloga ili s datotekom za ovu verziju filma</string>
     <!-- vod -->
     <string name="all">Sve</string>
     <string name="cast">Uloge: %1$s</string>
@@ -378,6 +421,25 @@
     <string name="v_next_up">Sljedeće</string>
     <string name="v_recently_added">Nedavno dodano</string>
     <string name="v_similar">Slični naslovi</string>
+    <string name="v_before_seen">Označi kao pogledano do ovdje</string>
+    <string name="v_series_seen">Označi seriju kao pogledanu</string>
+    <string name="v_series_unseen">Označi seriju kao nepogledanu</string>
+    <string name="v_shuffle">Nasumična reprodukcija</string>
+    <string name="v_sort_added">Zadnje dodano</string>
+    <string name="v_trailer_word">trailer</string>
+    <string name="v_filter">Filtar</string>
+    <string name="v_filter_genre">Žanr</string>
+    <string name="v_filter_year">Godina</string>
+    <string name="v_filter_rating">Ocjena</string>
+    <string name="v_filter_before">Prije %s</string>
+    <string name="v_filter_clear">Očisti filtre</string>
+    <string name="v_filter_none">Ovi naslovi nemaju žanr, godinu ni ocjenu</string>
+    <string name="v_filter_empty">Nijedan naslov ne odgovara filtru: %s</string>
+    <string name="v_versions">Verzije</string>
+    <string name="v_version_is">Verzija: %s</string>
+    <string name="v_version_plain">Standardna</string>
+    <string name="v_cast">Glumci</string>
+    <string name="v_person_none">Na vašim listama nema naslova s ovom osobom</string>
     <!-- search -->
     <string name="search_hint">Kanali, emisije, filmovi, serije…</string>
     <string name="v_search">Pretraži</string>
@@ -397,6 +459,8 @@
     <string name="v_search_fav_first">Omiljene kanale prikaži prve</string>
     <string name="v_search_past">Prikaži završene emisije bez snimki</string>
     <string name="v_search_stay">Ostani na pretraživanju prilikom prebacivanja kanala</string>
+    <string name="sr_now">Upravo se prikazuje</string>
+    <string name="sr_next">Slijedi</string>
     <!-- lists -->
     <string name="mylist">Moj popis</string>
     <string name="mylist_added">Dodano na Moj popis</string>
@@ -424,6 +488,42 @@
     <string name="v_delete_program_q">Obriši program?</string>
     <string name="v_delete_all_programs_q">Obriši sve programe?</string>
     <string name="v_remove_history">Ukloni iz povijesti</string>
+    <string name="srv_backup">Rezervni poslužitelji</string>
+    <string name="srv_hint">Druge adrese istog poslužitelja, odvojene razmacima</string>
+    <string name="srv_in_use">U upotrebi: %1$s</string>
+    <string name="srv_switched">Poslužitelj ne odgovara: reprodukcija s rezervnog poslužitelja</string>
+    <string name="pf_title">Profili</string>
+    <string name="pf_first">Glavni</string>
+    <string name="pf_who">Tko gleda?</string>
+    <string name="pf_use">Koristi ovaj profil</string>
+    <string name="pf_now">Profil: %1$s</string>
+    <string name="pf_in_use">U upotrebi</string>
+    <string name="pf_add">Dodaj profil</string>
+    <string name="pf_ask">Pitaj tko gleda pri pokretanju</string>
+    <string name="pf_pin">Zaštiti PIN-om</string>
+    <string name="pf_pin_sub">Za ulazak u ovaj profil traži se PIN roditeljske kontrole</string>
+    <string name="pf_pin_on">PIN</string>
+    <string name="pf_delete_q">Izbrisati %1$s?</string>
+    <string name="pf_delete_msg">Povijest, mjesta za nastavak, favoriti i popis ovog profila bit će izbrisani.</string>
+    <string name="pf_note">Svaki profil ima svoju povijest, mjesta za nastavak, favorite i Moj popis. Liste, snimke i postavke su zajedničke.</string>
+    <string name="st_search">Pretraži postavke</string>
+    <string name="st_search_hint">Riječ iz postavke</string>
+    <string name="st_search_none">Nijedna postavka nije pronađena</string>
+    <string name="cc_title">Provjeri kanale</string>
+    <string name="cc_msg">%1$s: svaki će se nakratko otvoriti, jedan za drugim, kako bi se pronašli oni koji više ne odgovaraju. Reprodukcija se za to vrijeme zaustavlja.</string>
+    <string name="cc_start">Provjeri</string>
+    <string name="cc_stop">Zaustavi</string>
+    <string name="cc_dead">Ne odgovara: %1$d</string>
+    <string name="cc_gave_up">Zaustavljeno: poslužitelj ne odgovara ili račun nema slobodnu vezu</string>
+    <string name="cc_hide">Sakrij one koji ne odgovaraju (%1$d)</string>
+    <string name="gb_title">Vrati se na…</string>
+    <string name="t_new_notify">Obavijesti o novim epizodama</string>
+    <string name="t_new_notify_sub">Za serije koje gledate</string>
+    <string name="sp_record">Snimaj njihove utakmice</string>
+    <string name="sp_record_sub">Utakmice praćenih momčadi pronađene u vodiču</string>
+    <string name="sl_soon">Spavanje za jednu minutu</string>
+    <string name="sl_soon_sub">Reprodukcija će se uskoro zaustaviti.</string>
+    <string name="sl_more">Još %1$d min</string>
     <!-- recordings -->
     <string name="remind">Podsjeti me</string>
     <string name="recordings">Snimke</string>
@@ -464,6 +564,45 @@
     <string name="rec_until_end">Snimanje je uključeno do kraja emisije</string>
     <string name="rec_one_hour">Snimanje je uključeno sat vremena</string>
     <string name="conn_rec_warn">Snimanje zauzima posljednju slobodnu vezu vašeg računa: ono što se reproducira može se zaustaviti</string>
+    <string name="rec_archive_started">Snimanje iz catch-upa</string>
+    <string name="rec_by_channel">Po kanalu</string>
+    <string name="rec_by_day">Po danu</string>
+    <string name="rec_by_title">Po naslovu</string>
+    <string name="rec_delete_failed">Izbriši neuspjele snimke</string>
+    <string name="rec_delete_many_q">Snimke za brisanje: %1$d. Nastaviti?</string>
+    <string name="rec_delete_seen">Izbriši pogledane snimke</string>
+    <string name="rec_delete_title">Izbriši sve s ovim naslovom (%1$d)</string>
+    <string name="rec_keep">Izbriši snimke nakon</string>
+    <string name="rec_sort">Grupiranje snimki</string>
+    <string name="rec_why_closed">uređaj je bio isključen ili je aplikacija bila zatvorena</string>
+    <string name="rec_why_missed">nedostaje %1$d min</string>
+    <string name="rec_why_playlist">njezina je lista izbrisana</string>
+    <string name="dl_download">Preuzmi</string>
+    <string name="dl_season">Preuzmi sezonu</string>
+    <string name="dl_list">Preuzimanja</string>
+    <string name="dl_none">Nema preuzimanja</string>
+    <string name="dl_here">Dostupno izvan mreže</string>
+    <string name="dl_running">Preuzima se</string>
+    <string name="dl_waiting">Na čekanju</string>
+    <string name="dl_paused">Pauzirano</string>
+    <string name="dl_pause">Pauziraj</string>
+    <string name="dl_resume">Nastavi preuzimanje</string>
+    <string name="dl_delete">Izbriši preuzimanje</string>
+    <string name="dl_delete_q">Izbrisati ovo preuzimanje?</string>
+    <string name="dl_added">Dodano preuzimanja: %1$d</string>
+    <string name="dl_done">%1$s: preuzimanje je završeno</string>
+    <string name="dl_idle">Preuzimaj samo kad se ništa ne reproducira</string>
+    <string name="dl_wait_place">čeka slobodnu vezu računa</string>
+    <string name="dl_wait_play">čeka da reprodukcija završi</string>
+    <string name="dl_wait_storage">pohrana ne odgovara</string>
+    <string name="dl_wait_server">prekinuto, novi pokušaj</string>
+    <string name="dl_no_file">Pružatelj ne nudi ovaj naslov kao datoteku: ne može se preuzeti</string>
+    <string name="dl_no_space">Nema dovoljno prostora za ovo preuzimanje</string>
+    <string name="gd_note">Izradite projekt na console.cloud.google.com da biste dobili ove dvije vrijednosti (klijent „TVs and Limited Input devices”). Teluma vidi samo datoteke koje je sama izradila, u mapi Teluma. Snimka ostaje na ovom uređaju dok se ne pošalje.</string>
+    <string name="gd_full">Nema dovoljno prostora na Google Driveu</string>
+    <string name="gd_signed_out">Google Drive: ponovno povežite račun</string>
+    <string name="gd_sending">Slanje na Google Drive</string>
+    <string name="gd_pending">Preostalo za slanje</string>
     <!-- settings.general -->
     <string name="autoplay">Pokreni zadnji kanal pri pokretanju aplikacije</string>
     <string name="st_general">Opća</string>
@@ -524,6 +663,25 @@
     <string name="t_pip_leave">Slika u slici pri izlasku iz aplikacije</string>
     <string name="t_bg_audio">Nastavi reproducirati zvuk u pozadini</string>
     <string name="t_bg_audio_sub">Kad je aplikacija skrivena ili zaslon isključen</string>
+    <string name="bk_auto">Automatska sigurnosna kopija</string>
+    <string name="bk_auto_failed">Zadnja nije uspjela: %1$s</string>
+    <string name="bk_every">Razmak između kopija</string>
+    <string name="bk_folder">Mapa sigurnosnih kopija</string>
+    <string name="bk_keep">Broj sačuvanih kopija</string>
+    <string name="bk_never">Još nema sigurnosne kopije</string>
+    <string name="bk_now">Izradi kopiju sada</string>
+    <string name="bk_note">Datoteka nije šifrirana: sadrži podatke za prijavu na vaše playliste i vaše API ključeve. Odaberite mapu koju samo vi možete otvoriti.</string>
+    <string name="inc_always">Dok ga ne isključim</string>
+    <string name="inc_note">Ono što gledate ne ostavlja trag: ni povijest, ni nedavni kanali, ni mjesto nastavka.</string>
+    <string name="inc_off">Anonimni način je isključen</string>
+    <string name="inc_on">Anonimni način je uključen</string>
+    <string name="inc_vod_only">Samo filmovi i serije</string>
+    <string name="sm_channel">Odabrani kanal</string>
+    <string name="sm_film">Radije nastavi nedovršeni film ili epizodu</string>
+    <string name="sm_last">Zadnji kanal</string>
+    <string name="sm_note">Vrijedi i kad se vratite nakon više od 5 minuta.</string>
+    <string name="sm_title">Pri pokretanju aplikacije</string>
+    <string name="t_incognito">Anonimni način</string>
     <!-- settings.playlists -->
     <string name="catchup">Catch-up</string>
     <string name="t_stalker_settings">Parametri Stalker Portala</string>
@@ -665,12 +823,15 @@
         <item>Redoslijed u listi</item>
         <item>Po imenu</item>
         <item>Po broju</item>
+        <item>Najgledanije prvo</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Gore desno</item>
         <item>Gore lijevo</item>
         <item>Dolje desno</item>
         <item>Dolje levo</item>
+        <item>Gore u sredini</item>
+        <item>Dolje u sredini</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Niska</item>
@@ -682,6 +843,13 @@
     <string name="t_clean_names">Očisti nazive kanala</string>
     <string name="t_clean_names_sub">Bez prefiksa zemlje i oznaka kvalitete: „FR| TF1 FHD” prikazuje se kao „TF1”</string>
     <string name="t_screen_margins">Margine zaslona, %</string>
+    <string name="t_clean_groups">Očisti nazive grupa</string>
+    <string name="t_clean_groups_sub">Uklanja prefikse poput „FR|” ili „[UK]”</string>
+    <string name="t_hide_titles">Sakrij retke s naslovima</string>
+    <string name="t_hide_titles_sub">Retci poput „#### SPORT ####” među kanalima</string>
+    <string name="t_guide_span">Vrijeme prikazano u vodiču</string>
+    <string name="t_ip_bitrate">Prikaži brzinu prijenosa</string>
+    <string name="t_ip_new_prog">Prikaži kad počne nova emisija</string>
     <!-- settings.player -->
     <string name="buffer">Najveći međuspremnik</string>
     <string name="exo_fallback">Prebaci na mpv kad ExoPlayer ne može dekodirati</string>
@@ -742,6 +910,15 @@
     <string name="t_tshift_sub">Kanal koji se reproducira čuva se na ovom uređaju, do ove veličine, kako biste ga mogli pauzirati i vratiti unatrag. Briše se pri promjeni kanala. Vrijedi od sljedećeg kanala.</string>
     <string name="zap_quick">Brza promjena kanala</string>
     <string name="zap_quick_sub">Kanali počinju s pola sekunde učitanog. Pružatelj koji zatim zastane opet dobiva puno predučitavanje.</string>
+    <string name="t_audio_lang">Željeni jezik zvuka</string>
+    <string name="t_text_lang">Željeni jezik titlova</string>
+    <string name="t_foreign_subs">Titlovi kad je zvuk na drugom jeziku</string>
+    <string name="t_idle_stop">Zaustavi ako se nijedna tipka ne pritisne</string>
+    <string name="t_n_hours">%1$d h</string>
+    <string name="t_hdr_dim">Tamnije sučelje preko HDR videa</string>
+    <string name="t_tshift_dir">Pohrana za premotavanje</string>
+    <string name="t_any_cert">Prihvati nevažeće certifikate</string>
+    <string name="t_any_cert_sub">Samo mpv, za pružatelje s neispravnim certifikatom. Tada ništa ne dokazuje da stream dolazi od njih.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Opcije premotavanja</string>
     <string name="t_rc_rwff">Koristi RW/FF/Pauzu za premotavanje/pauzu pri gledanju catch-upa</string>
@@ -849,6 +1026,17 @@
     <string name="km_a_sleep">Tajmer za spavanje</string>
     <string name="km_restore_q">Vrati na zadano?</string>
     <string name="km_restore_msg">Izgubit ćete postavke daljinskog upravljača</string>
+    <string name="km_a_next_day">Sljedeći dan</string>
+    <string name="km_a_next_group">Sljedeća grupa</string>
+    <string name="km_a_prev_day">Prethodni dan</string>
+    <string name="km_a_prev_group">Prethodna grupa</string>
+    <string name="km_a_shift_back">Natrag 30 sekundi</string>
+    <string name="km_a_shift_fwd">Naprijed 30 sekundi</string>
+    <string name="km_add">Dodaj tipku</string>
+    <string name="km_add_known">Ova je tipka već na popisu</string>
+    <string name="km_add_sub">I brojčane tipke</string>
+    <string name="km_press">Pritisnite tipku na daljinskom upravljaču. Natrag za odustajanje.</string>
+    <string name="km_remove">Ukloni ovu tipku</string>
     <!-- settings.parental -->
     <string name="pin_enter">Unesite PIN</string>
     <string name="pin_wrong">PIN je pogrešan. Pokušajte ponovno.</string>
@@ -873,6 +1061,9 @@
     <string name="t_pin_picker">Birač</string>
     <string name="p_channel_options">Opcije kanala</string>
     <string name="p_group_options">Opcije grupa</string>
+    <string name="t_hide_adult">Sakrij grupe za odrasle</string>
+    <string name="t_hide_adult_sub">Kanali, filmovi i serije, prepoznati po nazivu grupe</string>
+    <string name="t_pin_start">Pokretanje aplikacije</string>
     <!-- settings.advanced -->
     <string name="t_recording">Snimka</string>
     <string name="t_vod">Videoteka</string>
@@ -891,6 +1082,18 @@
     <string name="t_auto_skip">Automatski preskoči uvode, sažetke i najave</string>
     <string name="t_auto_skip_credits">Automatski preskoči odjavnu špicu</string>
     <string name="t_online_segments">Traži dijelove za preskakanje na mreži (IntroDB)</string>
+    <string name="t_vod_hide_img">Sakrij slike nepogledanih epizoda</string>
+    <string name="tr_code">Otvorite %1$s i unesite ovaj kod</string>
+    <string name="tr_connect">Poveži</string>
+    <string name="tr_note">Izradite aplikaciju na trakt. tv da biste dobili ove dvije vrijednosti. Teluma zatim na vaš račun šalje ono što gledate, što označite kao pogledano i Moj popis. Uvoz vraća ono što vaši popisi sadrže i ovdje nikada ništa ne uklanja.</string>
+    <string name="tr_off">Prekini vezu</string>
+    <string name="tr_on">Povezano</string>
+    <string name="t_trailer_app">Otvaranje trailera u</string>
+    <string name="t_vod_group">Grupiraj verzije filma</string>
+    <string name="tr_import">Uvezi s Trakta</string>
+    <string name="tr_importing">Uvoz…</string>
+    <string name="tr_imported">%1$d pogledano, %2$d započeto, %3$d na Mojem popisu</string>
+    <string name="tr_daily">Uvezi svaki dan</string>
     <!-- settings.about -->
     <string name="t_version">Verzija</string>
     <string name="a_auto_update">Automatsko ažuriranje aplikacije</string>
@@ -948,6 +1151,8 @@
     <string name="dont_show_again">Ne prikazuj ponovo</string>
     <string name="exact_alarms_q">Kako bi aplikacija ispravno radila, dopustite Telumau postavljanje alarma i podsjetnika</string>
     <string name="overlay_q">Kako bi aplikacija radila ispravno, dopustite Telumau da se prikazuje preko drugih aplikacija</string>
+    <string name="fp_img_desc">Odaberite sliku koja će se prikazivati kao logotip kanala.</string>
+    <string name="fp_sub_desc">Odaberite datoteku titlova za prikaz uz ovaj video.</string>
     <!-- sport -->
     <string name="sport">Sport</string>
     <string name="sp_all">Svi sportovi</string>
@@ -1148,6 +1353,10 @@
     <string name="jf_phone_quick">Prijava brzim povezivanjem na televizoru</string>
     <string name="jf_phone_quick_code">Kod za brzu prijavu: %1$s. Upišite ga u Jellyfin (vaš profil &gt; Brzo povezivanje), zatim završite na televizoru.</string>
     <string name="jf_phone_need_server">Najprije upišite adresu poslužitelja</string>
+    <string name="jf_sets">Kolekcije kao kategorije</string>
+    <string name="jf_sets_sub">uz biblioteke</string>
+    <string name="jf_live">TV uživo</string>
+    <string name="jf_live_sub">kanali i vodič poslužitelja, ako ih ima</string>
     <!-- phone_setup -->
     <string name="t_counts">Kanala: %1$d, filmova: %2$d, serija: %3$d</string>
     <string name="ps_phone_setup">Upravljajte s telefona</string>

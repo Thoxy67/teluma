@@ -233,8 +233,11 @@ From the comparison with Tiviate (Teluma reads an M3U list twice as fast and wit
 - [x] **SEC-8** P2 S, checked. `util/smb/SmbClient.kt:127`: an SMB answer without its signature (or in clear on an encrypted
   session) is accepted, so signing protects nothing on a hostile network; a guest session is accepted silently.
   **Written 2026-12-24**: refused; a guest session is refused when a name and a password were given.
-- [ ] **SEC-9** P2 S, checked. `player/MpvEngine.kt:72`: mpv accepts any TLS certificate (`tls-verify=no`), ExoPlayer checks
+- [x] **SEC-9** P2 S, checked. `player/MpvEngine.kt:72`: mpv accepts any TLS certificate (`tls-verify=no`), ExoPlayer checks
   them. A deliberate choice for broken providers? To decide by the owner.
+  **Written 2026-12-28**: mpv checks against the authorities of the device (`CaBundle`, those the user added too); a refusal is said, and Settings > Player
+  has "Accept invalid certificates", off. `CaBundleTest`.
+  **Seen on the TV box 2026-12-28**: a refused certificate gives a clear message in both engines, and plays in mpv once "accept any certificate" is on, whatever the engine fallback setting is.
 - [x] **SEC-10** P2 S/M, to check on the Forgejo instance. CI caches holding executables are shared between pull requests and
   the tag build that signs releases; tests run in the same step as signing.
   **Written 2026-12-24**: pull requests have caches of their own; the tests run before the signing key is unpacked. To see on the runner.
@@ -590,8 +593,9 @@ alerts, event channels, series rules, films and series (the mock has none), SMB 
 - [x] **PLAY-35** P2, not a defect of the app. Three requests refused by the mock provider while zapping: the tablet still held a
   stream of the same mock account. Zapping with the TV alone: none refused in five runs; with the tablet's connection
   open: seven, all beside that connection.
-- [ ] **LINK-14** P3. A playlist given as a plain M3U file, without the login in its address, is not known as the same account as
+- [~] **LINK-14** P3. A playlist given as a plain M3U file, without the login in its address, is not known as the same account as
   the Xtream one of another device: the provider's refusal is then the only limit.
+  **Written 2026-12-28**: the account is found in the stream addresses of the list (`StreamLogin`), and its panel asked for the limit. `ServersTest`. Not tried with two devices.
 
 ## Asked by the owner, 2026-12-24: zapping and the phone's remote
 
@@ -609,13 +613,25 @@ alerts, event channels, series rules, films and series (the mock has none), SMB 
 
 What other players have, or would be a real plus, and Teluma lacks. Nothing started.
 
-- [ ] **VOD-1** Download films and episodes to watch offline (seen in IPTV One, AnyTV, KIPTV).
-- [ ] **VOD-2** Richer pages: similar titles, sagas, an actor's page (similar titles seen in Nuvio).
-- [ ] **VOD-3** Filters by genre, year and rating, and sorting by date added (own idea).
-- [ ] **VOD-4** The versions of a film (4K, HD, dubbed, subtitled) grouped in one page (own idea).
-- [ ] **VOD-5** Trakt sync: watched, resume, watchlist (seen in Snappier, PlayOnTV, Nuvio).
-- [ ] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
-- [ ] **VOD-7** Subtitle delay (the sound has one already) (own idea).
+- [x] **VOD-1** Download films and episodes to watch offline (seen in IPTV One, AnyTV, KIPTV).
+  **Written 2026-12-28**: `Downloads`, `DownloadStream`: resumed after a cut, one at a time per account, giving its place to any other stream. `DownloadStreamTest`, `LinkSimTest`.
+  **Seen on the TV box 2026-12-28**: a download cut by a forced stop and by a wait goes on where it was (same MD5 as the original), and plays with the server unreachable.
+- [~] **VOD-2** Richer pages: similar titles, sagas, an actor's page (similar titles seen in Nuvio).
+  **Written 2026-12-28**: the saga of a film and the other titles of its cast, of what the viewer's lists have (`Credits`). Needs the viewer's TMDB key.
+- [x] **VOD-3** Filters by genre, year and rating, and sorting by date added (own idea).
+  **Written 2026-12-28**: `VodFilter`, on the walls of Movies and Series.
+  **Seen on the TV box 2026-12-28**: rating 8+ leaves the right four films, the icon is coloured, "Clear the filters" works. Years and genres: see LIST-4 and LIST-5.
+- [x] **VOD-4** The versions of a film (4K, HD, dubbed, subtitled) grouped in one page (own idea).
+  **Written 2026-12-28**: one card, the version chosen on the page (`Versions`, `FilmName`); can be turned off.
+  **Seen on the TV box 2026-12-28**: one card for 4K and FHD, the "Version" button and its panel, the choice remembered.
+- [~] **VOD-5** Trakt sync: watched, resume, watchlist (seen in Snappier, PlayOnTV, Nuvio).
+  **Written 2026-12-28**: one way: what is watched, marked seen and put in My list is sent (`Trakt`), with the viewer's own application keys. Never run against the real service; what is watched elsewhere is not read back.
+  The import never ran against the real service: it needs the keys of an account.
+- [x] **VOD-6** Profiles, each with its history and list (seen in Snappier, VixioTV, AnyTV).
+  **Done 2026-12-28**: `Profiles`: history, resume points, favourites and My list of each; asked at start if wanted, with the PIN if wanted. Added, used, left and
+  asked at start on the TV box. Playlists, recordings and settings are shared; Trakt follows the first profile only.
+- [~] **VOD-7** Subtitle delay (the sound has one already) (own idea).
+  **Written 2026-12-28**: subtitle menu, both engines. Not tried on a device.
 - [x] **VOD-8** Thumbnails while seeking in a film (own idea).
   **Written 2026-12-27** for Jellyfin 10.9 and later (its "trickplay" pictures); other sources give none. Seen on the TV box.
 
@@ -632,8 +648,10 @@ the screens (quick connect, rows, series, preview pictures, seen marks) on the T
 - [x] **JF-5** A resume point or a "seen" the server missed (out of reach) is told later, unless it was played elsewhere since.
 - [x] **JF-8** Intro Skipper: checked with the plugin itself (12.0.8), for an ordinary user too. Skipping an ending no longer jumps over the
   scene after it; a setting skips the endings by themselves.
-- [ ] **JF-6** The versions of a film, the collections, and the live TV of the server.
-- [ ] **JF-7** "Not seen" set on another device does not take the mark off here (the server then gives no date to compare).
+- [~] **JF-6** The versions of a film, the collections, and the live TV of the server.
+  **Written 2026-12-28**: versions, collections as categories, live TV with its guide.
+- [~] **JF-7** "Not seen" set on another device does not take the mark off here (the server then gives no date to compare).
+  **Written 2026-12-28**: the "seen" the server gave is remembered (`progress.said`) and taken off when the server takes it off. Not tried on a real server.
 
 ## Following the reference's 6.0 interface, 2026-12-26
 
@@ -645,7 +663,8 @@ the screens (quick connect, rows, series, preview pictures, seen marks) on the T
 - [x] **UI6-4** Appearance > screen margins, 0 to 10 % (TVs that cut the edges off): the screens and panels are drawn smaller, the
   full-screen picture is not. Checked at 5 % on the box, the guide's preview in its hole and the long-OK menu.
 - [x] **UI6-5** Left / Right held in the guide: programme after programme, then after 1.2 s a day every half second (`EpgGrid.holdDay`).
-- [ ] **UI6-6** Automatic backup.
+- [x] **UI6-6** Automatic backup.
+  **Done 2026-12-28**: `AutoBackup`, every 1 to 7 days to a folder or a network storage; a file written on the TV box.
 
 ### Films, series and sections, 2026-12-27
 
@@ -690,8 +709,162 @@ Second look at the reference 6.0 on the box, and what looked wrong in Teluma nex
   1.101.0. Everything else was at its latest stable version. mpv played and sought on the TV box.
 - [x] **DEP-3** No compiler warning left. Calls replaced since Android 8 are in `util/Compat.kt`, with the present one wherever there is one;
   wireless debugging finds its port the Android 14 way (not tried on a device).
-- [ ] **DEP-4** Go back to a published libmpv-android once one holds mpv 0.42.
+- [x] **DEP-4** Go back to a published libmpv-android once one holds mpv 0.42.
+  **Written 2026-12-28**: `dev.jdtech.mpv:libmpv` 1.1.0 (mpv 0.42.0, FFmpeg 9.0.2 instead of 9.1); `app/libs` is gone.
+  **Seen on the TV box 2026-12-28**: live plays in mpv with hardware decoding.
 - [~] **CI-1** One workflow did everything on every push, and unpacked 2.9 GB of caches for it. Now `checks.yml`, `iroh.yml` and `release.yml`
   with a shared setup: no NDK or Rust unless the APKs carry iroh, caches packed with zstd, what is compiled kept from one commit to the
   next. To see on the runner, and why `compileReleaseJavaWithJavac` waits two minutes there (under a second here): the log of `checks.yml`
   ends with its slowest steps.
+
+## What the reference 6.0.0 has and Teluma lacks, 2026-12-28
+
+From the developer's notes of 5.3.3, 6.0 beta 2 and 6.0.0, and the strings of the 6.0.0 APK taken from the TV box, each looked up in
+Teluma's code. Not tried on screen in the reference (box asleep, some of it paid): exact behaviour to look at when building.
+Already listed elsewhere: automatic backup (**UI6-6**), Trakt (**VOD-5**), subtitle delay (**VOD-7**).
+
+- [x] **REF-1** P2 M. Record a past programme from the catch-up (`PlayerList.kt` offers "Record" only when the programme is not past).
+  **Done 2026-12-28**: `Recorder.recordPast` / `archive`, how much came read from the stream's clock (`TsClock`). Started, listed and stopped on the TV box; the end, a cut and a server without an end in `RecordStreamTest`.
+- [~] **REF-2** P2 S/M. Recordings: sorting, deletion of several at once or of a whole title, automatic deletion of the old ones.
+  **Written 2026-12-28**: Settings > Other > Recording (grouping, automatic deletion, watched, failed) and "Delete all of this title" in the row's menu. Page seen on the TV box, deletions not run there.
+- [~] **REF-3** P2 S. The reason of a failed recording kept in its list: today only a message when it fails (`Recorder.tell`).
+  **Written 2026-12-28**: `recording.why` (schema 13), shown after the state in the three lists. No failure provoked on a device.
+- [~] **REF-4** P2 S. Sleep timer: end of the programme, film, episode or recording (minutes only today).
+  **Written 2026-12-28**: `SleepTimer`, both players; rule in `ReferenceSixTest`.
+- [~] **REF-5** P2 S. Stop the playback when no key was pressed for a chosen time, asked a minute before ("Still watching?" covers episodes only).
+  **Written 2026-12-28**: `IdleStop`; rule in `ReferenceSixTest`, the question not waited for on a device.
+- [~] **REF-6** P2 S. Audio language and subtitle language as settings (the device's languages today).
+  **Written 2026-12-28**: Settings > Playback, `TrackRules.wantedAudio` / `wantedText`, and subtitles when the sound is in another language. Not tried with a multi-language stream.
+- [~] **REF-7** P2 S. Volume offset per channel, dB (the "louder sound" there is applies to every stream).
+  **Written 2026-12-28**: sound menu, `vo_<channel>`; under 0 dB by the volume, over by the loudness effect. Not listened to.
+- [x] **REF-8** P2 S. Statistics over the picture, and the bitrate in the info panel.
+  **Done 2026-12-28**: `StatsView`, `RateMeter`, bitrate badge; statistics seen on the TV box.
+- [~] **REF-9** P2 L. Teletext subtitles: neither engine decodes them here (`MpvEngine.kt:302`).
+  **Written 2026-12-28**: a decoder of our own for ExoPlayer (`Teletext`), checked on real recordings of seven channels; mpv still has none. Not tried on a device.
+- [x] **REF-10** P3 S. A subtitle file of the device loaded by hand (`Engine.addSubtitle` exists, OpenSubtitles uses it).
+  **Written 2026-12-28**: subtitle menu > open a file. Not tried on a device.
+  **Seen on the TV box 2026-12-28**: an .srt file of the device is shown over a film.
+- [x] **REF-11** P2 M. Multiview: a screen in a corner, the sound kept on one screen, the last screens restored, "Add to Multiview" in the guide's menu.
+  **Done 2026-12-28**: corner layout seen on the TV box; sound kept, last screens and "Add to multiview" written, not tried.
+- [x] **REF-12** P2 S. At start: a choice of what opens, applied after 5 minutes away too; an unfinished film goes on; one fixed channel at start.
+  **Done 2026-12-28**: `StartMode`; opening on Movies seen on the TV box. The 5 minutes away and the unfinished film not tried.
+- [x] **REF-13** P2 S. PIN asked when the app starts.
+  **Done 2026-12-28**: asked and accepted on the TV box.
+- [~] **REF-14** P2 S. Incognito mode: nothing added to the history or the recent channels, for a time or for good.
+  **Written 2026-12-28**: `Incognito`; rule in `ReferenceSixTest`.
+- [~] **REF-15** P2 S. Hide the adult groups; hide the prefixes of group names (channel names only today).
+  **Written 2026-12-28**: `Adult`, `NameClean.group`; both in `ReferenceSixTest`.
+  **Seen on the TV box 2026-12-28**: the channels of an adult group are out of the guide.
+- [~] **REF-16** P2 S. A logo chosen for one channel (a folder of logos only today).
+  **Written 2026-12-28**: channel options > Channel logo (address or file). Not tried on a device.
+- [~] **REF-17** P3 S. Guide: visible time span, in hours (`EpgGrid.spanMinutes` exists, used on phones only).
+  **Written 2026-12-28**: Appearance > TV guide. Not tried on a device.
+- [x] **REF-18** P3 M. Search: programmes split into On now, Catch-up and Upcoming.
+  **Done 2026-12-28**: the programmes of a channel in that order with their section named (TV, seen on the box); under three headings on phones (not seen).
+- [x] **REF-19** P3 S/M. Remote: unknown keys added by pressing them, actions for the number keys, Subtitles / Last channel / Bookmark keys; new
+  actions: next / previous group, next / previous day, timeshift.
+  **Done 2026-12-28**: `Keymap.added`; a key added on the TV box, the new actions not each tried.
+- [x] **REF-20** P3 S. Films and series: hide the pictures of episodes not seen, mark the previous episodes or the whole series as seen, sort by date added.
+  **Done 2026-12-28**: the menu of an episode seen and used on the TV box; "Last added" reads the provider's dates from the next update on.
+- [~] **REF-21** P3 M. Google Drive for recordings and backups: needs a Google project and its keys; SMB and SFTP do much of it already.
+  **Written 2026-12-28**: with the viewer's own Google project (`docs/google-drive.md`). `DriveTest` against a server of ours; never run against Google.
+- [~] **REF-22** P3 S. Small ones: channels sorted by watch time, info panel when a new programme starts, clock at the top or bottom centre,
+  folder of the timeshift buffer.
+  **Written 2026-12-28**: `WatchTime`, `ip_new_prog`, clock positions, `TimeShift.place` (a USB disk or a card). Not tried on a device.
+
+### Trailers and ideas of other players, 2026-12-28
+
+- [x] **TRL-1** The trailer button did nothing when the provider names none. **Done 2026-12-28**: `Trailer`, the provider's trailer, else (or on a
+  long press) a YouTube search of the title and year; SmartTube, TizenTube Cobalt, then YouTube, or the one chosen in Settings > Other > VOD. The
+  search was seen in SmartTube beta and TizenTube Cobalt on the TV box, and from the page of a series.
+
+Taken from the release notes of other players (none of them tried):
+
+- [x] **IDEA-1** A failing channel goes on with another copy in its own playlist ([Tiviate](https://github.com/Amitk2108/tiviate),
+  [VesperTV](https://github.com/NoXqc/VesperTV/releases)). **Written 2026-12-28**: `Playback.otherSource`, three copies at most. Not provoked on a device.
+  **Seen on the TV box 2026-12-28**: a dead channel goes on with its other copy in 10 to 25 s.
+- [x] **IDEA-2** The quality a channel really came in, in the guide ([Ultra TV](https://github.com/vantaflow/ultra-tv/releases/tag/v1.3.83)).
+  **Done 2026-12-28**: `Measured`, seen on the TV box.
+- [~] **IDEA-3** Sound descriptions left out of the subtitles ([Nuvio](https://github.com/NuvioMedia/NuvioTV/releases)). **Written 2026-12-28**: `SdhFilter`,
+  rules in `ReferenceSixTest`.
+- [~] **IDEA-4** Series shuffled ([IPTVnator](https://github.com/4gray/iptvnator/releases)). **Written 2026-12-28**: button seen on the TV box, not pressed.
+- [~] **IDEA-5** Interface darker over an HDR picture ([OTT Navigator](https://t.me/s/ottnav), Nuvio). **Written 2026-12-28**: `MainActivity.dimOverHdr`,
+  ExoPlayer only. Not seen with an HDR stream.
+- [x] **IDEA-6** P2 M. Backup server addresses per playlist ([ARVIO](https://github.com/ProdigyV21/ARVIO/releases/tag/v2.5)): touches the connection count
+  and the linked devices.
+  **Done 2026-12-28**: `Servers`. On the TV box, the main address dead: the update moved to the backup in 5.6 s and the channel played from it.
+- [x] **IDEA-7** P3 M. "Check channels": which ones answer ([StreamVault](https://github.com/Davidona/StreamVault-IPTV/releases/tag/v1.3.0)).
+  **Done 2026-12-28**: `ChannelCheck`, in the options of a group: one stream at a time, in the account's place; the ones without an answer hidden in one go. Used on the TV box.
+- [~] **IDEA-8** P2 M. Notification of new episodes, recording of the games of my teams (Tiviate).
+  **Written 2026-12-28**: `EpisodeCheck` (Settings > Other > VOD) and `TeamGames` (Settings > Sport); rules in `LittleHelpsTest`.
+- [x] **IDEA-9** P3 S. Catch-up without a guide, "Go back to..." ([OwnTV](https://github.com/ahXN00/OwnTV/releases/tag/v4.2.2)).
+  **Done 2026-12-28**: `GoBack`, in the guide's menu and both players. Two hours back on the TV box, with a guide; without one, `LittleHelpsTest` only.
+- [~] **IDEA-10** P3 S. Search in the settings (Tiviate); chapters of a film (Nuvio).
+  **Written 2026-12-28**: the search in Settings was used on the TV box. Chapters (`Chapters`: both engines, or Jellyfin) not tried on a device.
+  **Seen on the TV box 2026-12-28**: chapter marks, their list, a jump to exactly 1:00. The search in the settings was not tried there.
+- [x] **IDEA-11** P3 L. Subtitles set in time with the sound by themselves (Nuvio).
+  **Written 2026-12-28**: on demand, for an added file with ExoPlayer (`SubSync`): 75 s to 3 minutes of film. Right within 0.5 s in 21 tries of 30 on recordings, "not sure" in the 9 others.
+  **Seen on the TV box 2026-12-28**: finds -3250 ms for a real shift of 3200 ms (ExoPlayer only).
+
+### Small helps in the interface, 2026-12-28
+
+Asked by the owner: anything small that surely makes life easier, on any screen.
+
+- [x] **QOL-1** "Search in settings" at the top of the list, TV and touch. Written for **IDEA-10**, used on the TV box.
+- [x] **QOL-2** The sleep timer closed the app without a word: a minute before, it says so and offers 30 minutes more.
+  **Seen on the TV box 2026-12-28**: the warning shows a minute before the end.
+- [~] **QOL-3** Touch search: the past searches show while the field is empty (a tap makes one again, a long press forgets it).
+- [~] **QOL-4** A film begun says how many minutes are left, on its poster (TV) and under "Continue watching" (touch).
+
+## Two real Xtream lists, 2026-12-28
+
+`tools/test_real_lists.sh` downloads a list once (credentials, hosts and addresses scrubbed, kept outside the repository) and
+runs `RealListTest` and `SportRealListTest` on the files. Two lists: 11,185 channels / 102,213 films / 31,278 series and
+5,771 / 13,202 / 4,314. Every rule holds. The same files played back by a local server into a test build on the TV box.
+Times on the box are those of a build that is not debuggable (`-Pteluma.fast`).
+
+- [x] **LIST-1** Panels give one guide id to unrelated channels, or that of another number: a failing channel could go on with
+  another one. **Done 2026-12-28**: `LiveFallback.sameId`: such an id counts only with the same name, and another number is another channel.
+- [x] **LIST-2** A guide found by name could be that of another country's channel of the same name. **Done 2026-12-28**: `Xmltv.near`:
+  only countries that share their channels.
+- [x] **LIST-3** A 4K or "low" feed has no guide though its HD twin has. **Done 2026-12-28**: `Xmltv.twins`, and names compared without
+  "(DOUBLE AUDIO)", "(Exclus)", "LOW", "BKP", "FHD+" (`NameClean.NOTES`). TF1 4K and M6 4K have theirs on the box. More than half of the
+  channels still have none: the providers send no programme for them.
+- [x] **LIST-4** Year filter: did not see "Title (FR) FHD 2021", and was offered where 3 % of the films have a year. **Done 2026-12-28**:
+  `VodFilter.yearIn`, kept with the title by the update; offered from one title in five.
+- [x] **LIST-5** Genres in ten languages in one list ("Drame", "Dramma", "دراما"). **Done 2026-12-28**: `VodFilter.genreKey` makes them one.
+- [x] **LIST-6** Remakes of one name on one card when the list gives no year. **Done 2026-12-28**: the TMDB number most panels give is
+  stored (`vod.tmdb`), tells them apart, and finds a title exactly for Trakt, sagas and actors.
+- [x] **LIST-7** "USA | OTT", "SPAIN | OTT" all became "OTT" with clean group names. **Done 2026-12-28**: `NameClean.group`.
+- [x] **LIST-8** 700 lines that are only titles ("#### SPORT ####") among the channels. **Done 2026-12-28**: Settings > Appearance > Groups >
+  Hide title lines (off by default).
+- [x] **LIST-9** Update of the big list: 44 s on the box, 25 of them holding the database. **Done 2026-12-28**: 31 s and 9 s
+  (`Db.swapBig`, larger cache in `Db.roomy`, fields not used passed over in `Xtream.each`). Its guide (95 MB): 27 s.
+- [ ] **LIST-10** P3. Sport: a team game without a sport's word ("Pistons x Bulls") is filed under "Other", and a few magazines with
+  " - " on sports channels are taken for games.
+
+
+## Review of all of the above by a second reader, 2026-12-28
+
+Read before the commit. Thirteen points, checked again in the code; what was done:
+
+- [x] **REV-1** P1. "Delete recordings after" counted from the broadcast: a programme taken from the archive days later went at the next start.
+  **Fixed 2026-12-28**: `recording.made` (database step 14); one from before that is kept.
+- [x] **REV-2** P2. A download could be replaced by the clip a panel sends at its limit, and said done. **Fixed 2026-12-28**: a file under half
+  the known size never replaces what is there, and one under 64 kbit/s for the film's length is not taken (`Resume.least`).
+- [x] **REV-3** P2. "Dracula 2000" was a version of "Dracula" on lists without years. **Fixed 2026-12-28**: a bare number at the end counts as the
+  year only when another title of that name says it for sure (`Versions.sure`). Price: "Film 2010" and "Film" may be two cards.
+- [x] **REV-4** P2. Automatic backups hold logins and API keys in clear, and nothing said so. **Fixed 2026-12-28**: a note on that page. The file
+  itself is still not encrypted.
+- [~] **REV-5** P3. Without the file of authorities (disk full), mpv played nothing over https. **Written 2026-12-28**: that stream plays unchecked,
+  with a line in the journal; and authorities added by the user are known without mpv (`CaBundle.look`). Not provoked on a device.
+- [x] **REV-6** P2. Profiles not in use lost favourites, resume points and history when a list changed its keys. **Fixed 2026-12-28**
+  (`Db.parkedRows`). **Seen on the TV box**: another password, then renamed channels. The change between M3U and Xtream was not tried.
+- [~] **REV-7** P3. A download asked for again while it was being paused could stay paused. **Written 2026-12-28**: `Downloads.add` waits for it.
+- [x] **REV-8** P3. Any list of addresses like host/a/b/12 passed for an Xtream account. **Fixed 2026-12-28**: a guess counts once its panel
+  accepted the login.
+- [x] **REV-9** P3. Names full of open brackets were slow to read. **Fixed 2026-12-28**: `NameClean.NOTES` is bounded.
+- [x] **REV-10** P3. "Young Adult" was hidden as an adult group. **Fixed 2026-12-28**. "New Adult" still is: it names adult groups too.
+- [x] **REV-11** P3. libmpv was no longer checked. **Fixed 2026-12-28**: `gradle/verification-metadata.xml`; a new version needs its hashes there.
+- [x] **REV-12** The debug bridge's provider has no permission: nothing to fix, it answers only adb, root and the app (`BridgeEntry.call`).
+- [~] **REV-13** P3. "Still watching?": Back closed the app. **Written 2026-12-28**: Back means that somebody is there.

@@ -121,6 +121,23 @@
     <string name="f_rec_failed">Modificarea dosarului pentru înregistrări a eșuat</string>
     <string name="t_logos_folder_desc">Introduceți calea către dosarul cu logo-uri sau selectați-l</string>
     <string name="conn_limit">Limita de conexiuni a fost atinsă (maximul contului: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d zi</item>
+        <item quantity="few">%1$d zile</item>
+        <item quantity="other">%1$d de zile</item>
+    </plurals>
+    <string name="t_auto">Automat</string>
+    <string name="t_never">Niciodată</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d oră</item>
+        <item quantity="few">%1$d ore</item>
+        <item quantity="other">%1$d de ore</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d canal</item>
+        <item quantity="few">%1$d canale</item>
+        <item quantity="other">%1$d de canale</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Nume</string>
     <string name="g_search">Căutare</string>
@@ -225,6 +242,12 @@
     <string name="g_on">Pornit</string>
     <string name="g_apply">Aplicare</string>
     <string name="g_prog_desc">Descriere program</string>
+    <string name="g_add_multiview">Adăugați la multiview</string>
+    <string name="g_ch_logo">Logo canal</string>
+    <string name="g_logo_auto">Ca în setări</string>
+    <string name="g_logo_bad">Acest fișier nu este o imagine care poate fi afișată</string>
+    <string name="g_logo_file">Fișier imagine</string>
+    <string name="g_logo_url">Adresă web</string>
     <!-- player -->
     <string name="mpv_failed">mpv nu a putut porni: %1$s</string>
     <string name="ctl_pause">Întrerupe</string>
@@ -331,6 +354,26 @@
     <string name="p_intro_share_failed">Marcajul nu a putut fi partajat: %1$s</string>
     <string name="p_bg_audio">Doar sunet / fundal</string>
     <string name="p_bg_channel">Redare</string>
+    <string name="idle_sub">Nu a fost apăsat niciun buton de mult timp. Redarea se oprește în %1$d sec.</string>
+    <string name="mv_corner">Ecran complet, celelalte în colț</string>
+    <string name="mv_last">Ultimele ecrane</string>
+    <string name="mv_sound_follow">Sunetul urmează selecția</string>
+    <string name="mv_sound_keep">Păstrați sunetul pe acest ecran</string>
+    <string name="p_cc_no_sdh">Ascundeți descrierile sunetelor din subtitrări</string>
+    <string name="p_stats">Statistici</string>
+    <string name="p_sub_delay">Întârziere subtitrare</string>
+    <string name="p_sub_file">Deschideți un fișier de subtitrare</string>
+    <string name="p_vol_channel">Volumul acestui canal</string>
+    <string name="sl_at_end">La final</string>
+    <string name="sl_when_over">Când se termină programul sau videoclipul curent</string>
+    <string name="p_err_certificate">certificatul serverului a fost refuzat (vedeți Setări &gt; Redator sau data acestui dispozitiv)</string>
+    <string name="p_chapters">Capitole</string>
+    <string name="p_chapter_n">Capitolul %d</string>
+    <string name="p_sub_sync">Sincronizați cu sunetul</string>
+    <string name="p_sub_sync_stop">Opriți sincronizarea (%d s ascultate)</string>
+    <string name="p_sub_sync_start">Se ascultă filmul: lăsați-l să ruleze între unu și trei minute, într-un moment cu dialog</string>
+    <string name="p_sub_sync_done">Subtitrări sincronizate cu sunetul: %s</string>
+    <string name="p_sub_sync_unsure">Rezultat prea nesigur: subtitrările nu au fost modificate. Încercați într-un moment cu mai mult dialog sau cu un fișier făcut pentru această versiune a filmului</string>
     <!-- vod -->
     <string name="all">Toate</string>
     <string name="cast">Distribuție: %1$s</string>
@@ -378,6 +421,25 @@
     <string name="v_next_up">Urmează</string>
     <string name="v_recently_added">Adăugate recent</string>
     <string name="v_similar">Titluri similare</string>
+    <string name="v_before_seen">Marchează ca vizionat până aici</string>
+    <string name="v_series_seen">Marchează serialul ca vizionat</string>
+    <string name="v_series_unseen">Marchează serialul ca nevizionat</string>
+    <string name="v_shuffle">Redare aleatorie</string>
+    <string name="v_sort_added">Ultimele adăugate</string>
+    <string name="v_trailer_word">trailer</string>
+    <string name="v_filter">Filtrare</string>
+    <string name="v_filter_genre">Gen</string>
+    <string name="v_filter_year">An</string>
+    <string name="v_filter_rating">Evaluare</string>
+    <string name="v_filter_before">Înainte de %s</string>
+    <string name="v_filter_clear">Ștergeți filtrele</string>
+    <string name="v_filter_none">Aceste titluri nu au gen, an sau evaluare</string>
+    <string name="v_filter_empty">Niciun titlu nu corespunde filtrului: %s</string>
+    <string name="v_versions">Versiuni</string>
+    <string name="v_version_is">Versiune: %s</string>
+    <string name="v_version_plain">Standard</string>
+    <string name="v_cast">Distribuție</string>
+    <string name="v_person_none">Niciun titlu al acestei persoane nu este în listele dvs.</string>
     <!-- search -->
     <string name="search_hint">Canale, programe, filme, seriale…</string>
     <string name="v_search">Căutare</string>
@@ -397,6 +459,8 @@
     <string name="v_search_fav_first">Afișați canalele favorite mai întâi</string>
     <string name="v_search_past">Afișați programele din trecut fără catch-up</string>
     <string name="v_search_stay">Ramai in ecranul de cautare cand schimbati canalele</string>
+    <string name="sr_now">Acum</string>
+    <string name="sr_next">Urmează</string>
     <!-- lists -->
     <string name="mylist">Lista mea</string>
     <string name="mylist_added">Adăugat la Lista mea</string>
@@ -424,6 +488,42 @@
     <string name="v_delete_program_q">Ștergeți programul?</string>
     <string name="v_delete_all_programs_q">Ștergeți toate programele?</string>
     <string name="v_remove_history">Eliminare din Istoric</string>
+    <string name="srv_backup">Servere de rezervă</string>
+    <string name="srv_hint">Alte adrese ale aceluiași server, separate prin spații</string>
+    <string name="srv_in_use">În uz: %1$s</string>
+    <string name="srv_switched">Serverul nu răspunde: se redă de pe un server de rezervă</string>
+    <string name="pf_title">Profiluri</string>
+    <string name="pf_first">Principal</string>
+    <string name="pf_who">Cine se uită?</string>
+    <string name="pf_use">Folosiți acest profil</string>
+    <string name="pf_now">Profil: %1$s</string>
+    <string name="pf_in_use">În uz</string>
+    <string name="pf_add">Adăugați un profil</string>
+    <string name="pf_ask">Întreabă la pornire cine se uită</string>
+    <string name="pf_pin">Protejați cu codul PIN</string>
+    <string name="pf_pin_sub">Pentru a intra în acest profil se cere codul PIN parental</string>
+    <string name="pf_pin_on">Cod PIN</string>
+    <string name="pf_delete_q">Ștergeți %1$s?</string>
+    <string name="pf_delete_msg">Istoricul, punctele de reluare, favoritele și lista acestui profil vor fi șterse.</string>
+    <string name="pf_note">Fiecare profil are propriul istoric, propriile puncte de reluare, favorite și Lista mea. Listele de redare, înregistrările și setările sunt comune.</string>
+    <string name="st_search">Căutați în setări</string>
+    <string name="st_search_hint">Un cuvânt din setare</string>
+    <string name="st_search_none">Nicio setare găsită</string>
+    <string name="cc_title">Verificați canalele</string>
+    <string name="cc_msg">%1$s: fiecare va fi deschis pentru o clipă, pe rând, pentru a le găsi pe cele care nu mai răspund. Între timp, redarea se oprește.</string>
+    <string name="cc_start">Verificați</string>
+    <string name="cc_stop">Opriți</string>
+    <string name="cc_dead">Fără răspuns: %1$d</string>
+    <string name="cc_gave_up">Oprit: serverul nu răspunde sau contul nu are nicio conexiune liberă</string>
+    <string name="cc_hide">Ascundeți-le pe cele care nu răspund (%1$d)</string>
+    <string name="gb_title">Înapoi la…</string>
+    <string name="t_new_notify">Anunță episoadele noi</string>
+    <string name="t_new_notify_sub">Pentru serialele pe care le urmăriți</string>
+    <string name="sp_record">Înregistrează meciurile lor</string>
+    <string name="sp_record_sub">Meciurile echipelor urmărite găsite în ghid</string>
+    <string name="sl_soon">Oprire peste un minut</string>
+    <string name="sl_soon_sub">Redarea este pe cale să se oprească.</string>
+    <string name="sl_more">Încă %1$d de minute</string>
     <!-- recordings -->
     <string name="remind">Reamintește</string>
     <string name="recordings">Înregistrări</string>
@@ -464,6 +564,45 @@
     <string name="rec_until_end">Înregistrarea va continua până la finalul programului</string>
     <string name="rec_one_hour">Înregistrarea va continua timp de o oră</string>
     <string name="conn_rec_warn">Înregistrarea ocupă ultima conexiune liberă a contului: redarea se poate opri</string>
+    <string name="rec_archive_started">Se înregistrează din catch-up</string>
+    <string name="rec_by_channel">După canal</string>
+    <string name="rec_by_day">După zi</string>
+    <string name="rec_by_title">După titlu</string>
+    <string name="rec_delete_failed">Ștergeți înregistrările eșuate</string>
+    <string name="rec_delete_many_q">Înregistrări de șters: %1$d. Continuați?</string>
+    <string name="rec_delete_seen">Ștergeți înregistrările vizionate</string>
+    <string name="rec_delete_title">Ștergeți toate cu acest titlu (%1$d)</string>
+    <string name="rec_keep">Ștergeți înregistrările după</string>
+    <string name="rec_sort">Grupare înregistrări</string>
+    <string name="rec_why_closed">dispozitivul era oprit sau aplicația închisă</string>
+    <string name="rec_why_missed">lipsesc %1$d min</string>
+    <string name="rec_why_playlist">lista sa a fost ștearsă</string>
+    <string name="dl_download">Descărcați</string>
+    <string name="dl_season">Descărcați sezonul</string>
+    <string name="dl_list">Descărcări</string>
+    <string name="dl_none">Nicio descărcare</string>
+    <string name="dl_here">Disponibil offline</string>
+    <string name="dl_running">Se descarcă</string>
+    <string name="dl_waiting">În așteptare</string>
+    <string name="dl_paused">În pauză</string>
+    <string name="dl_pause">Puneți pe pauză</string>
+    <string name="dl_resume">Reluați descărcarea</string>
+    <string name="dl_delete">Ștergeți descărcarea</string>
+    <string name="dl_delete_q">Ștergeți această descărcare?</string>
+    <string name="dl_added">Descărcări adăugate: %1$d</string>
+    <string name="dl_done">%1$s: descărcare finalizată</string>
+    <string name="dl_idle">Descarcă doar când nu se redă nimic</string>
+    <string name="dl_wait_place">se așteaptă o conexiune liberă a contului</string>
+    <string name="dl_wait_play">se așteaptă să nu se mai redea nimic</string>
+    <string name="dl_wait_storage">spațiul de stocare nu răspunde</string>
+    <string name="dl_wait_server">întreruptă, se reîncearcă</string>
+    <string name="dl_no_file">Furnizorul nu oferă acest titlu ca fișier: nu poate fi descărcat</string>
+    <string name="dl_no_space">Spațiu de stocare insuficient pentru această descărcare</string>
+    <string name="gd_note">Creați un proiect pe console.cloud.google.com pentru a obține aceste două valori (client „Televizoare și dispozitive cu introducere limitată”). Teluma vede doar fișierele create de ea însăși, în dosarul Teluma. O înregistrare rămâne pe acest dispozitiv până când este trimisă.</string>
+    <string name="gd_full">Spațiu de stocare insuficient pe Google Drive</string>
+    <string name="gd_signed_out">Google Drive: conectați din nou contul</string>
+    <string name="gd_sending">Se trimite către Google Drive</string>
+    <string name="gd_pending">De trimis</string>
     <!-- settings.general -->
     <string name="autoplay">Porniți ultimul canal la pornirea aplicației</string>
     <string name="st_general">General</string>
@@ -524,6 +663,25 @@
     <string name="t_pip_leave">Imagine în imagine la ieșirea din aplicație</string>
     <string name="t_bg_audio">Continuă redarea sunetului în fundal</string>
     <string name="t_bg_audio_sub">Cu aplicația ascunsă sau ecranul stins</string>
+    <string name="bk_auto">Backup automat</string>
+    <string name="bk_auto_failed">Ultimul a eșuat: %1$s</string>
+    <string name="bk_every">Backup la fiecare</string>
+    <string name="bk_folder">Folder pentru backup</string>
+    <string name="bk_keep">Backupuri păstrate</string>
+    <string name="bk_never">Niciun backup încă</string>
+    <string name="bk_now">Creați backup acum</string>
+    <string name="bk_note">Fișierul nu este criptat: conține datele de conectare ale listelor și cheile dvs. API. Alegeți un dosar pe care numai dvs. îl puteți deschide.</string>
+    <string name="inc_always">Până îl dezactivez</string>
+    <string name="inc_note">Ce vizionați nu lasă urme: fără istoric, fără canal recent, fără punct de reluare.</string>
+    <string name="inc_off">Modul incognito este oprit</string>
+    <string name="inc_on">Modul incognito este pornit</string>
+    <string name="inc_vod_only">Doar filme și seriale</string>
+    <string name="sm_channel">Un canal ales</string>
+    <string name="sm_film">Reluați în schimb un film sau episod neterminat</string>
+    <string name="sm_last">Ultimul canal</string>
+    <string name="sm_note">Se aplică și când reveniți după mai mult de 5 minute.</string>
+    <string name="sm_title">La pornirea aplicației</string>
+    <string name="t_incognito">Mod incognito</string>
     <!-- settings.playlists -->
     <string name="catchup">Catch-up</string>
     <string name="t_stalker_settings">Parametrii portalului Stalker</string>
@@ -665,12 +823,15 @@
         <item>Ordinea din listă</item>
         <item>După nume</item>
         <item>După număr</item>
+        <item>Cele mai vizionate mai întâi</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Dreapta sus</item>
         <item>Stânga sus</item>
         <item>Dreapta jos</item>
         <item>Stânga jos</item>
+        <item>Centru sus</item>
+        <item>Centru jos</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Scazuta</item>
@@ -682,6 +843,13 @@
     <string name="t_clean_names">Curăță numele canalelor</string>
     <string name="t_clean_names_sub">Fără prefixe de țară și etichete de calitate: „FR| TF1 FHD” apare ca „TF1”</string>
     <string name="t_screen_margins">Marginile ecranului, %</string>
+    <string name="t_clean_groups">Curățați numele grupurilor</string>
+    <string name="t_clean_groups_sub">Elimină prefixe precum „FR|” sau „[UK]”</string>
+    <string name="t_hide_titles">Ascunde rândurile de titlu</string>
+    <string name="t_hide_titles_sub">Rânduri precum „#### SPORT ####” printre canale</string>
+    <string name="t_guide_span">Interval de timp afișat în ghid</string>
+    <string name="t_ip_bitrate">Afișați rata de biți</string>
+    <string name="t_ip_new_prog">Afișați la începutul unui program nou</string>
     <!-- settings.player -->
     <string name="buffer">Buffer maxim</string>
     <string name="exo_fallback">Comutați la mpv când ExoPlayer nu poate decoda</string>
@@ -742,6 +910,15 @@
     <string name="t_tshift_sub">Canalul redat este păstrat pe acest dispozitiv, până la această dimensiune, ca să îl puteți pune pe pauză și da înapoi. Se șterge la schimbarea canalului. Se aplică de la următorul canal.</string>
     <string name="zap_quick">Schimbare rapidă a canalului</string>
     <string name="zap_quick_sub">Canalele pornesc cu o jumătate de secundă încărcată. Un furnizor care se blochează apoi primește din nou preîncărcarea completă.</string>
+    <string name="t_audio_lang">Limba audio preferată</string>
+    <string name="t_text_lang">Limba preferată a subtitrărilor</string>
+    <string name="t_foreign_subs">Subtitrări când sunetul este în altă limbă</string>
+    <string name="t_idle_stop">Oprire dacă nu se apasă niciun buton timp de</string>
+    <string name="t_n_hours">%1$d h</string>
+    <string name="t_hdr_dim">Interfață mai întunecată peste video HDR</string>
+    <string name="t_tshift_dir">Stocare pentru derulare înapoi</string>
+    <string name="t_any_cert">Acceptați certificatele nevalide</string>
+    <string name="t_any_cert_sub">Doar mpv, pentru furnizorii cu un certificat defect. În acest caz, nimic nu dovedește că fluxul vine de la ei.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Optiuni explorare</string>
     <string name="t_rc_rwff">Utilizați RW/FF/Pauză pentru seeking/pauză în timpul vizionării catch-up</string>
@@ -849,6 +1026,17 @@
     <string name="km_a_sleep">Temporizator de oprire</string>
     <string name="km_restore_q">Restaurari valorile initiale?</string>
     <string name="km_restore_msg">Veți pierde personalizările telecomenzii</string>
+    <string name="km_a_next_day">Ziua următoare</string>
+    <string name="km_a_next_group">Grupul următor</string>
+    <string name="km_a_prev_day">Ziua precedentă</string>
+    <string name="km_a_prev_group">Grupul precedent</string>
+    <string name="km_a_shift_back">Înapoi 30 de secunde</string>
+    <string name="km_a_shift_fwd">Înainte 30 de secunde</string>
+    <string name="km_add">Adăugați un buton</string>
+    <string name="km_add_known">Acest buton este deja în listă</string>
+    <string name="km_add_sub">Inclusiv butoanele numerice</string>
+    <string name="km_press">Apăsați butonul de pe telecomandă. Înapoi anulează.</string>
+    <string name="km_remove">Eliminați acest buton</string>
     <!-- settings.parental -->
     <string name="pin_enter">Introduceți PIN</string>
     <string name="pin_wrong">PIN este gresit. Incercati din nou.</string>
@@ -873,6 +1061,9 @@
     <string name="t_pin_picker">Selector</string>
     <string name="p_channel_options">Optiuni pt canal</string>
     <string name="p_group_options">Optiuni pt Grup</string>
+    <string name="t_hide_adult">Ascundeți grupurile pentru adulți</string>
+    <string name="t_hide_adult_sub">Canale, filme și seriale, recunoscute după numele grupului</string>
+    <string name="t_pin_start">Pornirea aplicației</string>
     <!-- settings.advanced -->
     <string name="t_recording">Înregistrare</string>
     <string name="t_vod">VOD</string>
@@ -891,6 +1082,18 @@
     <string name="t_auto_skip">Sari automat peste intro-uri, rezumate și previzualizări</string>
     <string name="t_auto_skip_credits">Omite automat genericul de final</string>
     <string name="t_online_segments">Caută online segmentele de sărit (IntroDB)</string>
+    <string name="t_vod_hide_img">Ascundeți imaginile episoadelor nevizionate</string>
+    <string name="tr_code">Deschideți %1$s și introduceți acest cod</string>
+    <string name="tr_connect">Conectare</string>
+    <string name="tr_note">Creați o aplicație pe trakt. tv pentru a obține aceste două valori. Teluma trimite apoi în contul dvs. ce vizionați, ce marcați ca vizionat și Lista mea. Un import aduce înapoi ce conțin playlisturile dvs. și nu elimină niciodată nimic aici.</string>
+    <string name="tr_off">Deconectare</string>
+    <string name="tr_on">Conectat</string>
+    <string name="t_trailer_app">Deschide trailerele cu</string>
+    <string name="t_vod_group">Grupați versiunile unui film</string>
+    <string name="tr_import">Importă din Trakt</string>
+    <string name="tr_importing">Se importă…</string>
+    <string name="tr_imported">%1$d văzute, %2$d începute, %3$d în Lista mea</string>
+    <string name="tr_daily">Importă în fiecare zi</string>
     <!-- settings.about -->
     <string name="t_version">Versiune</string>
     <string name="a_auto_update">Actualizare automată a aplicației</string>
@@ -948,6 +1151,8 @@
     <string name="dont_show_again">Nu arata din nou</string>
     <string name="exact_alarms_q">Pentru ca aplicația să funcționeze corect, vă rugăm să permiteți Teluma să seteze alarme și mementouri</string>
     <string name="overlay_q">Pentru ca aplicația să funcționeze corect, permiteți Teluma să se afișeze peste alte aplicații</string>
+    <string name="fp_img_desc">Alegeți imaginea afișată ca logo al canalului.</string>
+    <string name="fp_sub_desc">Alegeți fișierul de subtitrare pentru acest videoclip.</string>
     <!-- sport -->
     <string name="sport">Sport</string>
     <string name="sp_all">Toate sporturile</string>
@@ -1148,6 +1353,10 @@
     <string name="jf_phone_quick">Conectați-vă cu Conectare rapidă pe televizor</string>
     <string name="jf_phone_quick_code">Cod de conectare rapidă: %1$s. Introduceți-l în Jellyfin (profilul dvs. &gt; Conectare rapidă), apoi finalizați pe televizor.</string>
     <string name="jf_phone_need_server">Introduceți mai întâi adresa serverului</string>
+    <string name="jf_sets">Colecțiile drept categorii</string>
+    <string name="jf_sets_sub">pe lângă biblioteci</string>
+    <string name="jf_live">TV live</string>
+    <string name="jf_live_sub">canalele și ghidul serverului, dacă există</string>
     <!-- phone_setup -->
     <string name="t_counts">Canale: %1$d, filme: %2$d, seriale: %3$d</string>
     <string name="ps_phone_setup">Gestionați de pe telefon</string>

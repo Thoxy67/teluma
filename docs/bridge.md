@@ -14,6 +14,7 @@ logs and traces, audits, internals. Use it through the **`teluma` MCP tools** (`
   sync, logs, trace_*, audit, screenshot, inspect, query_db, perf, config_apply, call) over adb input/screencap/logcat.
 - Debug build beside the release one: `./gradlew :app:assembleDebug -Pteluma.debugIdSuffix=.bridge`, install the ABI
   APK; never uninstall or clear com.thoxy.teluma. Devices: `device: "tv" | "tablet" | "tv,tablet"`.
+- To time things on a device, add `-Pteluma.fast`: the same build, not debuggable, so as fast as a published one.
 - Loop: state / ui_tree -> act (returns the diff) -> wait_for 'expr' -> state since=cursor. No sleeps.
 - Test data: mock provider `python3 -I tools/teluma-mcp/mock_provider.py`, `adb reverse tcp:8099 tcp:8099`,
   then config_apply {fixture: "m3u-small" | "xtream-mock" | "limit-1" | ...}.

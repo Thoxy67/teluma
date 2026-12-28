@@ -204,11 +204,23 @@ object TrackRules {
         return out
     }
 
+    /** Settings > Playback > audio / subtitle language (ISO 639-1); null: the stream's own sound, the device's language */
+    var wantedAudio: String?
+        get() = com.thoxy.teluma.App.prefs.sv("audio_lang")
+        set(v) = com.thoxy.teluma.App.prefs.setSv("audio_lang", v)
+    var wantedText: String?
+        get() = com.thoxy.teluma.App.prefs.sv("text_lang")
+        set(v) = com.thoxy.teluma.App.prefs.setSv("text_lang", v)
+    /** Teluma addition: subtitles come by themselves when the sound is in none of the viewer's languages */
+    var foreignSubs: Boolean
+        get() = com.thoxy.teluma.App.prefs.b("cc_foreign", false)
+        set(v) = com.thoxy.teluma.App.prefs.setB("cc_foreign", v)
+
     /**
-     * Languages to open the next stream with: the one chosen before. Without a choice the engine goes by its own
-     * rules (the default track of the stream, then the device language), as the reference does.
+     * Languages to open the next stream with: the one chosen before, else the one of the settings. Without either the
+     * engine goes by its own rules (the default track of the stream, then the device language), as the reference does.
      */
-    fun audioLanguages(choice: TrackChoice?): List<String> = listOfNotNull(choice?.lang)
+    fun audioLanguages(choice: TrackChoice?, wanted: String? = null): List<String> = listOfNotNull(choice?.lang ?: wanted)
 
     /** Subtitle languages to open the next stream with; empty = no subtitles. */
     fun textLanguages(choice: TrackChoice?, all: Boolean, system: List<String>): List<String> = when {
@@ -220,13 +232,14 @@ object TrackRules {
 
     /**
      * The sound to play once the tracks are known (null: a single track, nothing to choose); [langs] = device languages.
-     * [surround]: Settings > Playback > select the surround track by default.
+     * [surround]: Settings > Playback > select the surround track by default; [wanted]: the audio language chosen there.
      */
-    fun audio(tracks: List<Track>, choice: TrackChoice?, langs: List<String>, surround: Boolean): Track? {
+    fun audio(tracks: List<Track>, choice: TrackChoice?, langs: List<String>, surround: Boolean, wanted: String? = null): Track? {
         if (tracks.size < 2) return null
         choice?.match(tracks)?.let { return it }
-        // the stream's default track first, then the language of the device (ExoPlayer's order)
-        val pool = tracks.filter { it.has(Track.DEFAULT) }.ifEmpty { null }
+        // the language of the settings, the stream's default track, then the language of the device (ExoPlayer's order)
+        val pool = (if (wanted == null) null else tracks.filter { it.lang == wanted }.ifEmpty { null })
+            ?: tracks.filter { it.has(Track.DEFAULT) }.ifEmpty { null }
             ?: langs.firstNotNullOfOrNull { l -> tracks.filter { it.lang == l }.ifEmpty { null } } ?: tracks.take(1)
         val ordinary = pool.filter { !it.has(Track.COMMENTARY) && !it.has(Track.DESCRIBES_VIDEO) }.ifEmpty { pool }
         return if (surround) ordinary.maxByOrNull { it.channels } else ordinary.first()
@@ -235,14 +248,16 @@ object TrackRules {
     /**
      * The subtitles to show once the tracks are known, null = none.
      * [all]: "show closed captions for all channels if available"; [audioLang]: language of the sound playing
-     * (forced subtitles of that language are shown even when subtitles are off, as ExoPlayer does).
+     * (forced subtitles of that language are shown even when subtitles are off, as ExoPlayer does); [foreign]: subtitles
+     * in the viewer's language [langs] when the sound is known to be in none of them.
      */
-    fun text(tracks: List<Track>, choice: TrackChoice?, all: Boolean, langs: List<String>, audioLang: String?): Track? {
+    fun text(tracks: List<Track>, choice: TrackChoice?, all: Boolean, langs: List<String>, audioLang: String?, foreign: Boolean = false): Track? {
         if (tracks.isEmpty()) return null
         val forced = tracks.firstOrNull { it.has(Track.FORCED) && it.lang != null && it.lang == audioLang }
         if (choice?.off == true) return forced
         choice?.match(tracks)?.let { return it }
-        if (choice == null && !all) return forced
+        if (choice == null && !all) return (if (foreign && audioLang != null && audioLang !in langs)
+            langs.firstNotNullOfOrNull { l -> tracks.firstOrNull { it.lang == l && !it.has(Track.FORCED) } } else null) ?: forced
         // "closed captions for all channels": the captions of the picture when the stream has them, as the reference picks
         if (choice == null) tracks.firstOrNull { it.codec == "cea608" || it.codec == "cea708" }?.let { return it }
         val ordinary = tracks.filter { !it.has(Track.FORCED) }.ifEmpty { tracks }

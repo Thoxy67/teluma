@@ -24,19 +24,31 @@ internal object TimeShift {
         get() = App.prefs.i("tshift_gb", 0)
         set(v) = App.prefs.setI("tshift_gb", v)
 
-    private val dir get() = File(App.app.cacheDir, "timeshift")
+    /** where it is kept: this app's own folder on one of the device's storages ("": inside) */
+    var place: String
+        get() = App.prefs.sv("tshift_dir").orEmpty()
+        set(v) = App.prefs.setSv("tshift_dir", v.ifEmpty { null })
+
+    /** the storages there are: "" (inside), then the folders on a USB disk or a card */
+    fun places(): List<String> = listOf("") + App.app.externalCacheDirs.filterNotNull()
+        .filter { try { android.os.Environment.isExternalStorageRemovable(it) } catch (_: Exception) { false } }.map { it.path }
+
+    /** a disk taken out: inside meanwhile */
+    private val base: File get() = place.takeIf { it.isNotEmpty() }?.let { p -> File(p).takeIf { f -> (f.isDirectory || f.mkdirs()) && f.canWrite() } } ?: App.app.cacheDir
+    private val dir get() = File(base, "timeshift")
 
     /** The channel at [url] is to be kept: the setting is on, the stream is one that can be, and there is room. */
     fun wants(url: String): Boolean = sizeGb > 0 && !url.substringBefore('?').endsWith(".m3u8", true) && room() >= MIN_BYTES && listening()
 
     /** half of the free space at most: recordings and the system keep theirs */
     @android.annotation.SuppressLint("UsableSpace") // what is there now, not what the system could clear
-    private fun room(): Long = minOf(sizeGb * (1L shl 30), try { App.app.cacheDir.usableSpace / 2 } catch (_: Throwable) { 0L })
+    private fun room(): Long = minOf(sizeGb * (1L shl 30), try { base.usableSpace / 2 } catch (_: Throwable) { 0L })
 
     /** What a stopped app left on disk (once, when the process starts). */
     fun clean() {
         val now = window?.dir
-        try { dir.listFiles()?.forEach { if (it != now) it.deleteRecursively() } } catch (_: Throwable) {}
+        for (d in setOf(dir, File(App.app.cacheDir, "timeshift")))
+            try { d.listFiles()?.forEach { if (it != now) it.deleteRecursively() } } catch (_: Throwable) {}
     }
     @Volatile private var window: ShiftWindow? = null
 

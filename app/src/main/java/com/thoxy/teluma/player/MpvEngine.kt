@@ -69,7 +69,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "hwdec" to if (App.prefs.mpvHw) "mediacodec,mediacodec-copy" else "no",
             "hwdec-codecs" to "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1",
             "ao" to "audiotrack,opensles", "audio-set-media-role" to "yes",
-            "tls-verify" to "no", "cache" to "yes", "cache-pause" to "yes",
+            "tls-verify" to "yes", "cache" to "yes", "cache-pause" to "yes",
             "cache-pause-initial" to if (App.prefs.prebufferMs >= 1000) "yes" else "no",
             // after a stall mpv resumes once this much is buffered again (the start is cache-pause-initial's business);
             // the picture comes back ~0.45 s after that much is in (measured: 2.5 s -> 2.9-3.0 s, 3 s -> 3.3-3.6 s after the
@@ -98,6 +98,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         // text subtitles look like the system caption style (Settings > Accessibility > Captions), as ExoPlayer's do
         for ((k, v) in SubStyle.mpvOptions(ctx)) mpv.setOptionString(k, v)
         mpv.init()
+        // (ready before the first stream needs it)
+        if (!CaBundle.acceptAny) App.io.execute { CaBundle.file(app) }
         app.getSystemService(android.view.accessibility.CaptioningManager::class.java)?.addCaptioningChangeListener(captions)
         try { app.getSystemService(android.hardware.display.DisplayManager::class.java)?.registerDisplayListener(displays, android.os.Handler(android.os.Looper.getMainLooper())) } catch (_: Throwable) {}
         // the library asks for verbose messages: hundreds of logcat lines per stream, each through JNI. Warnings are enough.
@@ -114,6 +116,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             "frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64, "decoder-frame-drop-count" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
             "container-fps" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
             "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "aid" to MPVLib.MpvFormat.MPV_FORMAT_NONE, "sid" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
+            "chapter-list" to MPVLib.MpvFormat.MPV_FORMAT_NONE,
         )) mpv.observeProperty(p, f)
         surface.holder.addCallback(this)
     }
@@ -183,7 +186,10 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         else frames.look(android.os.SystemClock.elapsedRealtime(), (pos * 1000).toLong(), fps, dropped + decoderDropped)
 
     override fun play(url: String, opts: com.thoxy.teluma.data.StreamOpts?, startMs: Long) {
-        httpCode = 0; timedOut = false
+        httpCode = 0; timedOut = false; certRefused = false; opened = false
+        // certificates are checked as ExoPlayer checks them, unless Settings > Playback says otherwise
+        val check = !CaBundle.acceptAny
+        mpv.setPropertyString("tls-verify", if (check) "yes" else "no")
         wantPause = false
         // the panel of an account of one or two streams that does not answer is likely at its limit: ffmpeg must not ask it again by itself
         mpv.setPropertyString("stream-lavf-o", if (scarce) MpvOptions.RECONNECT_SCARCE else MpvOptions.RECONNECT)
@@ -205,12 +211,17 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         else leaving()
         streamHost = host
         val seq = ++loads
-        if (host == null) { if (hasSurface) load(url) else pendingUrl = url; return }
+        if (host == null && !(check && TLS_SCHEME.containsMatchIn(url))) { if (hasSurface) load(url) else pendingUrl = url; return }
         // mpv opens its connection at once: it first waits (off the main thread) for what this device is closing to the
         // same server (the other engine's stream, a relay, a recording, the stream just stopped)
         Thread({
-            ConnGate.settle(host, ConnGate.SCARCE_WAIT_MS)
-            App.main.post { if (loads != seq) return@post; if (hasSurface) load(url) else pendingUrl = url }
+            if (host != null) ConnGate.settle(host, ConnGate.SCARCE_WAIT_MS)
+            // (a plain http address can lead to an https one)
+            val ca = if (check) CaBundle.file(app) else null
+            App.main.post { if (loads != seq || released) return@post; if (ca != null) mpv.setPropertyString("tls-ca-file", ca)
+                // nothing to check with (no store, no room for the file; CaBundle wrote it down): this stream plays unchecked, else none over https would
+                else if (check) { mpv.setPropertyString("tls-verify", "no"); com.thoxy.teluma.feature.Journal.add("player", "no authorities for mpv: certificate not checked") }
+                if (hasSurface) load(url) else pendingUrl = url }
         }, "mpv-settle").apply { isDaemon = true }.start()
     }
 
@@ -288,6 +299,10 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     /** of a stream without a length mpv gives what it has read so far, which would make any moment the end: not known then */
     override val duration get() = if (canSeek) (dur * 1000).toLong() else 0L
 
+    override fun chapters(): List<Chapter> = Chapters.tidy((0 until (mpv.getPropertyInt("chapter-list/count") ?: 0)).mapNotNull { i ->
+        mpv.getPropertyDouble("chapter-list/$i/time")?.let { Chapter((it * 1000).toLong(), mpv.getPropertyString("chapter-list/$i/title")) }
+    })
+
     override fun tracks(type: Int): List<Track> {
         val want = when (type) { Engine.TRACK_AUDIO -> "audio"; Engine.TRACK_TEXT -> "sub"; else -> "video" }
         val n = mpv.getPropertyInt("track-list/count") ?: 0
@@ -299,7 +314,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
             val id = mpv.getPropertyInt("track-list/$i/id") ?: continue
             fun b(k: String) = mpv.getPropertyBoolean("track-list/$i/$k") == true
             val codec = Codecs.ofFfmpeg(mpv.getPropertyString("track-list/$i/codec"))
-            // no decoder in this build (teletext needs libzvbi): ExoPlayer does not offer them either
+            // no decoder in this build (teletext needs libzvbi); with ExoPlayer the app decodes them itself ([TeletextReader])
             if (codec == "dvb_teletext") continue
             var flags = 0
             if (b("forced")) flags = flags or Track.FORCED
@@ -338,6 +353,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     private companion object {
         /** ExoPlayer knows the bitrate of these sounds only (from their frame headers): the same names with both engines */
         val BITRATE_CODECS = setOf("ac3", "eac3", "dts")
+        /** TLS outside of http */
+        val TLS_SCHEME = Regex("^(rtsps|rtmps|rtmpts|tls)://", RegexOption.IGNORE_CASE)
     }
 
     override fun badges(): List<String> = Engine.badgesOf(mpv.getPropertyInt("video-params/h") ?: 0,
@@ -363,6 +380,16 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override val frameRate get() = (mpv.getPropertyDouble("container-fps") ?: 0.0).toFloat()
 
     override fun setAudioDelay(ms: Int): Boolean { mpv.setPropertyDouble("audio-delay", ms / 1000.0); return true }
+    override fun filterSdh(on: Boolean) { mpv.setPropertyString("sub-filter-sdh", if (on) "yes" else "no") }
+    override fun setSubtitleDelay(ms: Int): Boolean { mpv.setPropertyDouble("sub-delay", ms / 1000.0); return true }
+    override val bitsPerSecond get() = ((mpv.getPropertyDouble("video-bitrate") ?: 0.0) + (mpv.getPropertyDouble("audio-bitrate") ?: 0.0)).toLong()
+    override fun stats(): List<String> = listOfNotNull(
+        info(),
+        bitsPerSecond.takeIf { it > 0 }?.let { "%.1f Mbps".format(it / 1e6) },
+        mpv.getPropertyDouble("demuxer-cache-duration")?.let { "buffer: %.1f s".format(it) },
+        mpv.getPropertyDouble("avsync")?.let { "a/v: %.0f ms".format(it * 1000) },
+        frameRate.takeIf { it > 0 }?.let { "%.2f fps".format(it) },
+    )
     override fun setSpeed(speed: Float): Boolean { mpv.setPropertyDouble("speed", speed.toDouble()); return true }
     // mpv does not tell its audio session: its own gain (12 dB at most). This build has no compressor: no night mode
     override fun setSound(boostDb: Int, night: Boolean): Boolean { try { mpv.setPropertyDouble("volume-gain", boostDb.toDouble()) } catch (_: Throwable) {}; return false }
@@ -422,7 +449,8 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     // ---- events (mpv thread)
 
     override fun eventProperty(property: String) {
-        when (property) { "track-list", "aid", "sid" -> App.main.post { if (!released) listener?.onTracksChanged() } }
+        when (property) { "track-list", "aid", "sid" -> App.main.post { if (!released) listener?.onTracksChanged() }
+            "chapter-list" -> App.main.post { if (!released) listener?.onChapters() } }
     }
     override fun eventProperty(property: String, value: Long) {
         when (property) {
@@ -480,7 +508,7 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
         when (eventId) {
             MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> App.main.post { listener?.onBuffering(false) }
         }
-        if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) startTracks()
+        if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) { opened = true; startTracks() }
         // the stream left is closed: its connection with it
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) streamLog?.let { l -> netLog.answered(l, 200, "", -1) }
         if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE) {
@@ -517,13 +545,26 @@ class MpvEngine(ctx: Context) : Engine, SurfaceHolder.Callback, MPVLib.EventObse
     override fun logMessage(prefix: String, level: Int, text: String) {
         httpError.find(text)?.let { httpCode = it.groupValues[1].toInt() }
         if (text.contains("timed out", true)) timedOut = true
+        if (!certRefused && CaBundle.refused(text)) {
+            certRefused = true
+            // said at once: ffmpeg would ask the same server again and again before it gives up
+            if (!opened) certificate()
+        }
+    }
+
+    /** the server's certificate was refused, and whether the stream had opened before that */
+    @Volatile private var certRefused = false
+    @Volatile private var opened = false
+    private fun certificate() {
+        val seq = loads
+        App.main.post { if (!released && loads == seq && certRefused) { stop(); listener?.onCertificate() } }
     }
 
     override fun eventEndFile(reason: Int, error: Int) {
         // reason: 0 eof, 2 stop, 3 quit, 4 error, 5 redirect
         when (reason) {
             0 -> App.main.post { listener?.onEnded() }
-            4 -> App.main.post { listener?.onError("mpv error $error" + if (timedOut) " (timeout)" else "", false) }
+            4 -> if (certRefused) certificate() else App.main.post { listener?.onError("mpv error $error" + if (timedOut) " (timeout)" else "", false) }
         }
     }
 }

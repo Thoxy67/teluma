@@ -67,7 +67,7 @@ abstract class MobilePage(act: MainActivity, title: String, private val section:
     }
 
     /** adds an icon button at the right of the top bar */
-    protected fun action(icon: Int, desc: String, go: () -> Unit) { bar.addView(act.iconButton(icon, desc) { go() }) }
+    protected fun action(icon: Int, desc: String, go: () -> Unit): android.widget.ImageView = act.iconButton(icon, desc) { go() }.also { bar.addView(it) }
 
     override fun reselected() {}
 
@@ -381,6 +381,7 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
     private val listener: () -> Unit = { load() }
 
     init {
+        action(R.drawable.ic_download, act.getString(R.string.dl_list)) { act.push(MobileDownloadsScreen(act)) }
         action(R.drawable.ic_settings, act.getString(R.string.settings)) { SettingsMenu(act).recordings() }
         body(list)
         empty.text = act.getString(R.string.nothing_here)
@@ -394,9 +395,12 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
 
     private fun load() {
         Recorder.all { l ->
-            list.rows = l.map { rec ->
+            all = l
+            // by title or by channel: those of one together, the latest first
+            list.rows = (when (App.prefs.i("rec_sort", 0)) { 1 -> l.sortedBy { it.title.lowercase() }; 2 -> l.sortedBy { it.chName.lowercase() }; else -> l }).map { rec ->
                 val state = act.getString(when (rec.state) { Db.Recording.SCHEDULED -> R.string.rec_scheduled; Db.Recording.RUNNING -> R.string.rec_running; Db.Recording.DONE -> R.string.rec_done; Db.Recording.PARTIAL -> R.string.rec_partial; else -> R.string.rec_failed })
-                val size = if (rec.size > 0) "  ·  \u2068%.0f MB\u2069".format(rec.size / 1048576.0) else ""
+                val size = (rec.why?.takeIf { rec.state == Db.Recording.PARTIAL || rec.state == Db.Recording.FAILED }?.let { ": $it" } ?: "") +
+                    if (rec.size > 0) "  ·  \u2068%.0f MB\u2069".format(rec.size / 1048576.0) else ""
                 MobileRows.Row(rec.title, rec.chName + "  ·  " + Time.day(rec.start) + " " + Time.range(rec.start, rec.stop) + "  ·  " + state + size,
                     Repo.channel(rec.pl, rec.ch)?.logo, icon = R.drawable.ic_dvr, wideImg = true,
                     mark = if (rec.state == Db.Recording.RUNNING) R.drawable.ic_record else 0, dim = rec.state == Db.Recording.FAILED, tag = rec)
@@ -415,8 +419,12 @@ class MobileRecordingsScreen(act: MainActivity) : MobilePage(act, act.getString(
         } else menu(r)
     }
 
+    private var all: List<Db.Recording> = emptyList()
+
     private fun menu(r: Db.Recording) {
+        val same = act.sameTitle(all, r)
         SidePanel(act, r.title, listOfNotNull(
+            if (same.size > 1) MenuItem(act.getString(R.string.rec_delete_title, same.size), icon = R.drawable.ic_delete) { act.deleteRecordings(r.title, same) { load() } } else null,
             if (r.playable) MenuItem(act.getString(R.string.v_watch), icon = R.drawable.ic_play_arrow, quick = true) { open(r) } else null,
             if (r.playable) MenuItem(act.getString(R.string.g_external), icon = R.drawable.ic_external, quick = true) { act.openExternalRecording(r.id, r.title) } else null,
             if (r.playable) MenuItem(act.getString(R.string.r_save_dl), icon = R.drawable.ic_download, quick = true) { com.thoxy.teluma.feature.RecordingExport.save(act, r) } else null,

@@ -324,7 +324,7 @@ class Prefs(ctx: Context) {
      */
     fun forgetAccount(id: Long, otherLogin: Boolean) {
         val e = p.edit()
-        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed")) e.remove("${k}_$id")
+        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed", "acct_h", "srv_st", "srv_at")) e.remove("${k}_$id")
         if (otherLogin) e.remove("conn_user_$id")
         for (k in p.all.keys) if (k.startsWith("ap_fmt_${id}_")) e.remove(k)
         e.apply()
@@ -334,7 +334,7 @@ class Prefs(ctx: Context) {
     fun takeLearnt(from: Long, to: Long) {
         val all = p.all
         val e = p.edit()
-        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed", "vcats0", "vcats1", "url_tvg", "st_vod_at")) when (val v = all["${k}_$from"]) {
+        for (k in listOf("max_conn", "mc_at", "xt_tz", "xt_allowed", "acct_h", "srv_st", "vcats0", "vcats1", "url_tvg", "st_vod_at")) when (val v = all["${k}_$from"]) {
             is Int -> e.putInt("${k}_$to", v)
             is String -> e.putString("${k}_$to", v)
         }

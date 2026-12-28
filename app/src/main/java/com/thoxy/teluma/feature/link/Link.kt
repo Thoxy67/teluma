@@ -100,6 +100,8 @@ object Link {
     const val ZAP = "zap"
     /** the place of a stream handed to an external player ([handOverExternal]) */
     const val EXTERNAL = "ext"
+    /** the places of the downloads ("dl:<number>"), which give them to any other stream of this device ([LinkCore.yieldDownload]) */
+    const val DOWNLOAD = "dl:"
 
     class Peer(val id: String) {
         @Volatile var name = ""
@@ -710,7 +712,7 @@ object Link {
                  val prefs: Map<String, Any> = emptyMap())
 
     /** the per-playlist settings given with a playlist (anything else a device sends is ignored) */
-    val SHARED_PREFS = mapOf("ua" to "s", "xt_format" to "s", "conn_user" to "i", "hours" to "i", "cu_type" to "i")
+    val SHARED_PREFS = mapOf("ua" to "s", "xt_format" to "s", "conn_user" to "i", "hours" to "i", "cu_type" to "i", "srv" to "s")
 
     /**
      * Asks someone at this device whether [peer] may have its playlists (main thread); the answer, true or false.
@@ -920,7 +922,7 @@ object Link {
      * this device gives its own place when it holds the last one (it stops, and [yielded] says so). A wait that runs
      * out leaves nothing behind: a place given after it is let go at once.
      */
-    fun acquireBlocking(id: String, pl: Playlist?, ch: String?, title: String, lost: (String?) -> Unit, yielded: (() -> Unit)? = null): Grant {
+    fun acquireBlocking(id: String, pl: Playlist?, ch: String?, title: String, vod: Boolean = false, lost: (String?) -> Unit, yielded: (() -> Unit)? = null): Grant {
         // the scrypt of the group's keys alone takes seconds on a small box
         val latch = java.util.concurrent.CountDownLatch(1)
         val got = java.util.concurrent.atomic.AtomicReference(Grant.UNREACHABLE)
@@ -928,7 +930,7 @@ object Link {
         App.main.post {
             fun go(first: Boolean) {
                 if (abandoned.get()) return
-                acquire(id, pl, ch, title, false, lost) { g ->
+                acquire(id, pl, ch, title, vod, lost) { g ->
                     if (abandoned.get()) { if (g == Grant.OK) release(id); return@acquire }
                     // the last place is the player's of this very device: it gives it (a recording comes first)
                     val o = mine[PLAYER]

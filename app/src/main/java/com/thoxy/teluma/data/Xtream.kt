@@ -27,6 +27,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
     private val auth = "username=${Http.enc(user)}&password=${Http.enc(pass)}"
     private fun api(action: String?, extra: String = "") = "$base/player_api.php?$auth" + (action?.let { "&action=$it" } ?: "") + extra
 
+    /** the address that answers with the account itself */
+    val loginUrl get() = api(null)
     val epgUrl get() = "$base/xmltv.php?$auth"
 
     // the account goes in the path: a password with '#', '/', '%', '?' or a space must stay one segment
@@ -102,7 +104,7 @@ class Xtream(server: String, private val user: String, private val pass: String,
     }
 
     /**
-     * Streams each object of a JSON array result as a flat string map (nested values skipped; for "category_ids" see
+     * Streams each object of a JSON array result as a flat string map (only the [FIELDS]; nested values skipped; for "category_ids" see
      * [putField]). [strict]: anything but an array is an error ([BadAnswer]), never an empty list. A refused account
      * (auth 0) is one in any case.
      */
@@ -122,6 +124,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
                 r.beginObject()
                 while (r.hasNext()) {
                     val k = r.nextName()
+                    // plots, casts, pictures of the background: most of a big list, passed over without making texts of them
+                    if (k !in FIELDS) { r.skipValue(); continue }
                     when (r.peek()) {
                         JsonToken.STRING, JsonToken.NUMBER -> putField(m, k, r.nextString())
                         JsonToken.BOOLEAN -> putField(m, k, r.nextBoolean().toString())
@@ -189,7 +193,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
             if (!m["category_id"].isNullOrBlank() && at.isEmpty()) orphans++
             w.vod(Vod.MOVIE, m["name"]?.trim() ?: sid, m["stream_icon"]?.ifBlank { null }, at.firstOrNull() ?: "—",
                 asM3u?.invoke(sid, m["container_extension"]) ?: movieUrl(sid, m["container_extension"]), sid.takeIf { asM3u == null }, m["container_extension"], m["rating"]?.takeIf { it != "0" && it.isNotBlank() },
-                m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4), also = if (asM3u == null) at.drop(1) else emptyList())
+                m["year"]?.ifBlank { null } ?: m["releasedate"]?.take(4), also = if (asM3u == null) at.drop(1) else emptyList(),
+                added = m["added"]?.trim()?.toLongOrNull() ?: 0, genre = m["genre"], tmdb = m["tmdb_id"]?.ifBlank { null } ?: m["tmdb"])
         }
         if (groupsLost(cats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
@@ -203,8 +208,8 @@ class Xtream(server: String, private val user: String, private val pass: String,
             val at = categoriesOf(m, scats)
             if (!m["category_id"].isNullOrBlank() && at.isEmpty()) orphans++
             w.vod(Vod.SERIES, m["name"]?.trim() ?: sid, m["cover"]?.ifBlank { null }, at.firstOrNull() ?: "—",
-                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, m["releaseDate"]?.ifBlank { null }?.take(4) ?: m["year"],
-                also = at.drop(1))
+                null, sid, null, m["rating"]?.takeIf { it != "0" && it.isNotBlank() }, (m["releaseDate"]?.ifBlank { null } ?: m["release_date"]?.ifBlank { null })?.take(4) ?: m["year"],
+                also = at.drop(1), added = m["last_modified"]?.trim()?.toLongOrNull() ?: 0, genre = m["genre"], tmdb = m["tmdb_id"]?.ifBlank { null } ?: m["tmdb"])
         }
         if (groupsLost(scats.isEmpty(), orphans, groupsBefore)) throw BadAnswer(BadAnswer.OTHER, "no categories")
     }
@@ -224,6 +229,11 @@ class Xtream(server: String, private val user: String, private val pass: String,
     }
 
     companion object {
+        /** what [each] keeps of an object: every field a list is made of */
+        private val FIELDS = hashSetOf("category_id", "category_ids", "category_name", "name", "num", "stream_id", "series_id", "stream_icon", "cover",
+            "epg_channel_id", "tv_archive", "tv_archive_duration", "container_extension", "rating", "year", "releasedate", "releaseDate", "release_date", "added", "last_modified",
+            "genre", "tmdb", "tmdb_id")
+
         /**
          * The categories came back empty while the streams name categories and the list had several groups: a panel's
          * hiccup (every channel would land in "—", hidden and locked groups would match nothing). A panel that really

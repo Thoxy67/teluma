@@ -123,7 +123,24 @@
     "f_rec_desc": "Izaberi jedan od pronađenih uređaja za skladištenje, izaberi folder ili ručno unesi putanju",
     "f_rec_failed": "Neuspešna promena foldera snimaka",
     "t_logos_folder_desc": "Unesite putanju do foldera sa logotipima ili ga izaberite",
-    "conn_limit": "Dostignuto je ograničenje veza (maksimum naloga: %1$d)"
+    "conn_limit": "Dostignuto je ograničenje veza (maksimum naloga: %1$d)",
+    "n_days": {
+      "one": "%1$d dan",
+      "few": "%1$d dana",
+      "other": "%1$d dana"
+    },
+    "t_auto": "Automatski",
+    "t_never": "Nikad",
+    "n_hours": {
+      "one": "%1$d sat",
+      "few": "%1$d sata",
+      "other": "%1$d sati"
+    },
+    "n_channels": {
+      "one": "%1$d kanal",
+      "few": "%1$d kanala",
+      "other": "%1$d kanala"
+    }
   },
   "guide": {
     "name": "Ime",
@@ -228,7 +245,13 @@
     "g_select_groups": "Odaberi grupe",
     "g_on": "Uključeno",
     "g_apply": "Primeni",
-    "g_prog_desc": "Opis programa"
+    "g_prog_desc": "Opis programa",
+    "g_add_multiview": "Dodaj u višestruki prikaz",
+    "g_ch_logo": "Logotip kanala",
+    "g_logo_auto": "Kao u podešavanjima",
+    "g_logo_bad": "Ovaj fajl nije slika koja može da se prikaže",
+    "g_logo_file": "Fajl slike",
+    "g_logo_url": "Veb adresa"
   },
   "player": {
     "mpv_failed": "Pokretanje mpv-a nije uspelo: %1$s",
@@ -335,7 +358,27 @@
     "p_intro_shared": "Oznaka podeljena sa IntroDB-om, hvala",
     "p_intro_share_failed": "Oznaka nije mogla da se podeli: %1$s",
     "p_bg_audio": "Samo zvuk / pozadina",
-    "p_bg_channel": "Reprodukcija"
+    "p_bg_channel": "Reprodukcija",
+    "idle_sub": "Dugo nije pritisnuto nijedno dugme. Reprodukcija se zaustavlja za %1$d s.",
+    "mv_corner": "Ceo ekran, ostali u uglu",
+    "mv_last": "Poslednji ekrani",
+    "mv_sound_follow": "Zvuk prati izbor",
+    "mv_sound_keep": "Zadrži zvuk na ovom ekranu",
+    "p_cc_no_sdh": "Sakrij opise zvukova u titlovima",
+    "p_stats": "Statistika",
+    "p_sub_delay": "Kašnjenje titla",
+    "p_sub_file": "Otvori fajl titla",
+    "p_vol_channel": "Jačina zvuka ovog kanala",
+    "sl_at_end": "Na kraju",
+    "sl_when_over": "Kada se završi trenutni program ili video",
+    "p_err_certificate": "sertifikat servera je odbijen (pogledajte Podešavanja > Plejer ili datum na uređaju)",
+    "p_chapters": "Poglavlja",
+    "p_chapter_n": "Poglavlje %d",
+    "p_sub_sync": "Uskladi sa zvukom",
+    "p_sub_sync_stop": "Zaustavi usklađivanje (preslušano %d s)",
+    "p_sub_sync_start": "Slušanje filma: pustite ga jedan do tri minuta, uz dijaloge",
+    "p_sub_sync_done": "Titlovi su usklađeni sa zvukom: %s",
+    "p_sub_sync_unsure": "Rezultat nije dovoljno pouzdan: titlovi nisu menjani. Probajte na mestu sa više dijaloga ili sa fajlom za ovu verziju filma"
   },
   "vod": {
     "all": "Sve",
@@ -383,7 +426,26 @@
     "v_season_unseen": "Označi sezonu kao neodgledanu",
     "v_next_up": "Sledeće",
     "v_recently_added": "Nedavno dodato",
-    "v_similar": "Slični naslovi"
+    "v_similar": "Slični naslovi",
+    "v_before_seen": "Označi dovde kao odgledano",
+    "v_series_seen": "Označi seriju kao odgledanu",
+    "v_series_unseen": "Označi seriju kao neodgledanu",
+    "v_shuffle": "Nasumična reprodukcija",
+    "v_sort_added": "Poslednje dodato",
+    "v_trailer_word": "trejler",
+    "v_filter": "Filter",
+    "v_filter_genre": "Žanr",
+    "v_filter_year": "Godina",
+    "v_filter_rating": "Ocena",
+    "v_filter_before": "Pre %s",
+    "v_filter_clear": "Obriši filtere",
+    "v_filter_none": "Ovi naslovi nemaju žanr, godinu ni ocenu",
+    "v_filter_empty": "Nijedan naslov ne odgovara filteru: %s",
+    "v_versions": "Verzije",
+    "v_version_is": "Verzija: %s",
+    "v_version_plain": "Standardna",
+    "v_cast": "Uloge",
+    "v_person_none": "U vašim plejlistama nema naslova sa ovom osobom"
   },
   "search": {
     "search_hint": "Kanali, programi, filmovi, serije…",
@@ -403,7 +465,9 @@
     "v_search_show_history": "Prikaži istoriju pretrage",
     "v_search_fav_first": "Prvo prikaži omiljene kanale",
     "v_search_past": "Prikaži prošle programe bez catch-up-a",
-    "v_search_stay": "Ostani na ekranu pretrage pri promeni kanala"
+    "v_search_stay": "Ostani na ekranu pretrage pri promeni kanala",
+    "sr_now": "Trenutno",
+    "sr_next": "Uskoro"
   },
   "lists": {
     "mylist": "Moja lista",
@@ -431,7 +495,43 @@
     "v_delete_reminder_q": "Obriši podsetnik?",
     "v_delete_program_q": "Obriši program?",
     "v_delete_all_programs_q": "Obriši sve programe?",
-    "v_remove_history": "Ukloni iz istorije"
+    "v_remove_history": "Ukloni iz istorije",
+    "srv_backup": "Rezervni serveri",
+    "srv_hint": "Druge adrese istog servera, odvojene razmacima",
+    "srv_in_use": "U upotrebi: %1$s",
+    "srv_switched": "Server ne odgovara: reprodukcija sa rezervnog servera",
+    "pf_title": "Profili",
+    "pf_first": "Glavni",
+    "pf_who": "Ko gleda?",
+    "pf_use": "Koristi ovaj profil",
+    "pf_now": "Profil: %1$s",
+    "pf_in_use": "U upotrebi",
+    "pf_add": "Dodaj profil",
+    "pf_ask": "Pitaj ko gleda pri pokretanju",
+    "pf_pin": "Zaštiti PIN-om",
+    "pf_pin_sub": "Za ulazak u ovaj profil traži se PIN roditeljske kontrole",
+    "pf_pin_on": "PIN",
+    "pf_delete_q": "Obrisati %1$s?",
+    "pf_delete_msg": "Istorija, mesta za nastavak, favoriti i lista ovog profila biće obrisani.",
+    "pf_note": "Svaki profil ima svoju istoriju, mesta za nastavak, favorite i Moju listu. Plejliste, snimci i podešavanja su zajednički.",
+    "st_search": "Pretraži podešavanja",
+    "st_search_hint": "Reč iz podešavanja",
+    "st_search_none": "Nijedno podešavanje nije pronađeno",
+    "cc_title": "Proveri kanale",
+    "cc_msg": "%1$s: svaki će nakratko biti otvoren, jedan za drugim, da bi se našli oni koji više ne odgovaraju. Reprodukcija se za to vreme zaustavlja.",
+    "cc_start": "Proveri",
+    "cc_stop": "Zaustavi",
+    "cc_dead": "Ne odgovara: %1$d",
+    "cc_gave_up": "Zaustavljeno: server ne odgovara ili nalog nema slobodnu vezu",
+    "cc_hide": "Sakrij one koji ne odgovaraju (%1$d)",
+    "gb_title": "Vrati se na…",
+    "t_new_notify": "Obavesti o novim epizodama",
+    "t_new_notify_sub": "Za serije koje gledate",
+    "sp_record": "Snimaj njihove utakmice",
+    "sp_record_sub": "Utakmice praćenih timova pronađene u vodiču",
+    "sl_soon": "Spavanje za jedan minut",
+    "sl_soon_sub": "Reprodukcija će se uskoro zaustaviti.",
+    "sl_more": "Još %1$d min"
   },
   "recordings": {
     "remind": "Podseti me",
@@ -472,7 +572,46 @@
     "rec_warning_ok": "Snimaj",
     "rec_until_end": "Snimanje će se nastaviti do kraja programa",
     "rec_one_hour": "Snimanje će trajati 1 čas",
-    "conn_rec_warn": "Snimanje zauzima poslednju slobodnu vezu vašeg naloga: ono što se reprodukuje može da se zaustavi"
+    "conn_rec_warn": "Snimanje zauzima poslednju slobodnu vezu vašeg naloga: ono što se reprodukuje može da se zaustavi",
+    "rec_archive_started": "Snimanje iz catch-up-a",
+    "rec_by_channel": "Po kanalu",
+    "rec_by_day": "Po danu",
+    "rec_by_title": "Po naslovu",
+    "rec_delete_failed": "Obriši neuspele snimke",
+    "rec_delete_many_q": "Snimaka za brisanje: %1$d. Nastaviti?",
+    "rec_delete_seen": "Obriši odgledane snimke",
+    "rec_delete_title": "Obriši sve sa ovim naslovom (%1$d)",
+    "rec_keep": "Obriši snimke posle",
+    "rec_sort": "Grupisanje snimaka",
+    "rec_why_closed": "uređaj je bio isključen ili je aplikacija bila zatvorena",
+    "rec_why_missed": "nedostaje %1$d min",
+    "rec_why_playlist": "njegova plejlista je obrisana",
+    "dl_download": "Preuzmi",
+    "dl_season": "Preuzmi sezonu",
+    "dl_list": "Preuzimanja",
+    "dl_none": "Nema preuzimanja",
+    "dl_here": "Dostupno van mreže",
+    "dl_running": "Preuzima se",
+    "dl_waiting": "Na čekanju",
+    "dl_paused": "Pauzirano",
+    "dl_pause": "Pauziraj",
+    "dl_resume": "Nastavi preuzimanje",
+    "dl_delete": "Obriši preuzimanje",
+    "dl_delete_q": "Obrisati ovo preuzimanje?",
+    "dl_added": "Dodato preuzimanja: %1$d",
+    "dl_done": "%1$s: preuzimanje je završeno",
+    "dl_idle": "Preuzimaj samo kad se ništa ne reprodukuje",
+    "dl_wait_place": "čeka slobodnu vezu naloga",
+    "dl_wait_play": "čeka da se reprodukcija završi",
+    "dl_wait_storage": "skladište ne odgovara",
+    "dl_wait_server": "prekinuto, novi pokušaj",
+    "dl_no_file": "Dobavljač ne nudi ovaj naslov kao fajl: ne može se preuzeti",
+    "dl_no_space": "Nema dovoljno prostora za ovo preuzimanje",
+    "gd_note": "Napravite projekat na console.cloud.google.com da biste dobili ove dve vrednosti (klijent „TVs and Limited Input devices”). Teluma vidi samo fajlove koje je sama napravila, u folderu Teluma. Snimak ostaje na ovom uređaju dok se ne pošalje.",
+    "gd_full": "Nema dovoljno prostora na Google Drive-u",
+    "gd_signed_out": "Google Drive: ponovo povežite nalog",
+    "gd_sending": "Slanje na Google Drive",
+    "gd_pending": "Preostalo za slanje"
   },
   "settings.general": {
     "autoplay": "Pokreni poslednji kanal pri pokretanju aplikacije",
@@ -533,7 +672,26 @@
     "net_trust": "Veruj",
     "t_pip_leave": "Slika u slici pri izlasku iz aplikacije",
     "t_bg_audio": "Nastavi reprodukciju zvuka u pozadini",
-    "t_bg_audio_sub": "Kada je aplikacija skrivena ili ekran isključen"
+    "t_bg_audio_sub": "Kada je aplikacija skrivena ili ekran isključen",
+    "bk_auto": "Automatska rezervna kopija",
+    "bk_auto_failed": "Poslednja nije uspela: %1$s",
+    "bk_every": "Učestalost pravljenja kopije",
+    "bk_folder": "Folder rezervnih kopija",
+    "bk_keep": "Broj sačuvanih kopija",
+    "bk_never": "Još nema rezervne kopije",
+    "bk_now": "Napravi rezervnu kopiju sada",
+    "bk_note": "Datoteka nije šifrovana: sadrži podatke za prijavu na vaše plejliste i vaše API ključeve. Izaberite fasciklu koju samo vi možete da otvorite.",
+    "inc_always": "Dok ga ne isključim",
+    "inc_note": "Ono što gledate ne ostavlja trag: bez istorije, bez nedavnih kanala, bez mesta za nastavak.",
+    "inc_off": "Anonimni režim je isključen",
+    "inc_on": "Anonimni režim je uključen",
+    "inc_vod_only": "Samo filmovi i serije",
+    "sm_channel": "Izabrani kanal",
+    "sm_film": "Radije nastavi nedovršeni film ili epizodu",
+    "sm_last": "Poslednji kanal",
+    "sm_note": "Važi i kada se vratite posle više od 5 minuta.",
+    "sm_title": "Pri pokretanju aplikacije",
+    "t_incognito": "Anonimni režim"
   },
   "settings.playlists": {
     "catchup": "Catch-up",
@@ -677,13 +835,16 @@
     "channel_sort": [
       "Redosled u plejlisti",
       "Po imenu",
-      "Po broju"
+      "Po broju",
+      "Prvo najgledanije"
     ],
     "clock_positions": [
       "Gore desno",
       "Gore levo",
       "Dole desno",
-      "Dole levo"
+      "Dole levo",
+      "Gore u sredini",
+      "Dole u sredini"
     ],
     "clock_alpha": [
       "Niska",
@@ -694,7 +855,14 @@
     "t_logos_cache_cleared": "Keš logotipa je očišćen",
     "t_clean_names": "Očisti nazive kanala",
     "t_clean_names_sub": "Bez prefiksa zemlje i oznaka kvaliteta: „FR| TF1 FHD“ se prikazuje kao „TF1“",
-    "t_screen_margins": "Margine ekrana, %"
+    "t_screen_margins": "Margine ekrana, %",
+    "t_clean_groups": "Očisti imena grupa",
+    "t_clean_groups_sub": "Uklanja prefikse kao što su „FR|“ ili „[UK]“",
+    "t_hide_titles": "Sakrij redove sa naslovima",
+    "t_hide_titles_sub": "Redovi kao što je „#### SPORT ####“ među kanalima",
+    "t_guide_span": "Vreme prikazano u vodiču",
+    "t_ip_bitrate": "Prikaži bitrate",
+    "t_ip_new_prog": "Prikaži kada počne novi program"
   },
   "settings.player": {
     "buffer": "Maksimalni bafer",
@@ -755,7 +923,16 @@
     "t_tshift": "Premotavanje TV-a uživo",
     "t_tshift_sub": "Kanal koji se reprodukuje čuva se na ovom uređaju, do ove veličine, da biste mogli da ga pauzirate i vratite unazad. Briše se pri promeni kanala. Važi od sledećeg kanala.",
     "zap_quick": "Brza promena kanala",
-    "zap_quick_sub": "Kanali počinju sa pola sekunde učitanog. Provajder koji zatim zastane ponovo dobija puno predučitavanje."
+    "zap_quick_sub": "Kanali počinju sa pola sekunde učitanog. Provajder koji zatim zastane ponovo dobija puno predučitavanje.",
+    "t_audio_lang": "Željeni jezik zvuka",
+    "t_text_lang": "Željeni jezik titlova",
+    "t_foreign_subs": "Titlovi kada je zvuk na drugom jeziku",
+    "t_idle_stop": "Zaustavi kada se ne pritisne dugme tokom",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Tamniji interfejs preko HDR videa",
+    "t_tshift_dir": "Skladište za premotavanje",
+    "t_any_cert": "Prihvati nevažeće sertifikate",
+    "t_any_cert_sub": "Samo mpv, za dobavljače sa neispravnim sertifikatom. Tada ništa ne dokazuje da strim dolazi od njih."
   },
   "settings.remote": {
     "t_move_options": "Opcije premotavanja",
@@ -863,7 +1040,18 @@
     "km_a_display": "Režim prikaza",
     "km_a_sleep": "Tajmer spavanja",
     "km_restore_q": "Vrati na podrazumevano?",
-    "km_restore_msg": "Izgubićete podešavanja vašeg daljinskog upravljača"
+    "km_restore_msg": "Izgubićete podešavanja vašeg daljinskog upravljača",
+    "km_a_next_day": "Sledeći dan",
+    "km_a_next_group": "Sledeća grupa",
+    "km_a_prev_day": "Prethodni dan",
+    "km_a_prev_group": "Prethodna grupa",
+    "km_a_shift_back": "Nazad 30 sekundi",
+    "km_a_shift_fwd": "Napred 30 sekundi",
+    "km_add": "Dodaj dugme",
+    "km_add_known": "Ovo dugme je već na listi",
+    "km_add_sub": "I dugmići sa brojevima",
+    "km_press": "Pritisnite dugme na daljinskom. Nazad otkazuje.",
+    "km_remove": "Ukloni ovo dugme"
   },
   "settings.parental": {
     "pin_enter": "Unesite PIN",
@@ -888,7 +1076,10 @@
     "pin_blocked": "Uneli ste pogrešan PIN 5 puta. Pokušajte ponovo za %d sek.",
     "t_pin_picker": "Brojčanik",
     "p_channel_options": "Opcije kanala",
-    "p_group_options": "Opcije grupe"
+    "p_group_options": "Opcije grupe",
+    "t_hide_adult": "Sakrij grupe za odrasle",
+    "t_hide_adult_sub": "Kanali, filmovi i serije, prepoznati po imenu grupe",
+    "t_pin_start": "Pokretanje aplikacije"
   },
   "settings.advanced": {
     "t_recording": "Snimak",
@@ -907,7 +1098,19 @@
     "t_api_keys_note": "Opciono i isključeno dok je prazno. Sa sopstvenim ključem za TMDB, OMDb ili OpenSubtitles, naslovi koje otvorite traže se tamo radi podataka koji nedostaju i titlova.",
     "t_auto_skip": "Automatski preskoči uvode, rezimee i najave",
     "t_auto_skip_credits": "Automatski preskoči odjavnu špicu",
-    "t_online_segments": "Pretraži delove za preskakanje na mreži (IntroDB)"
+    "t_online_segments": "Pretraži delove za preskakanje na mreži (IntroDB)",
+    "t_vod_hide_img": "Sakrij slike neodgledanih epizoda",
+    "tr_code": "Otvorite %1$s i unesite ovaj kod",
+    "tr_connect": "Poveži",
+    "tr_note": "Napravite aplikaciju na trakt. tv da biste dobili ove dve vrednosti. Teluma zatim šalje na vaš nalog ono što gledate, ono što označite kao odgledano i Moju listu. Uvoz vraća ono što vaše plejliste sadrže i nikada ništa ne uklanja ovde.",
+    "tr_off": "Prekini vezu",
+    "tr_on": "Povezano",
+    "t_trailer_app": "Otvaranje trejlera u",
+    "t_vod_group": "Grupiši verzije filma",
+    "tr_import": "Uvezi sa Trakt-a",
+    "tr_importing": "Uvoz…",
+    "tr_imported": "%1$d odgledano, %2$d započeto, %3$d u Mojoj listi",
+    "tr_daily": "Uvezi svakog dana"
   },
   "settings.about": {
     "t_version": "Verzija",
@@ -967,7 +1170,9 @@
     "r_dismiss": "Odbaci",
     "dont_show_again": "Ne prikazuj ponovo",
     "exact_alarms_q": "Kako bi aplikacija radila ispravno, molim dozvolite Teluma da postavlja alarme i podsetnike",
-    "overlay_q": "Kako bi aplikacija radila ispravno, molim dozvolite Teluma da se prikazuje preko drugih aplikacija"
+    "overlay_q": "Kako bi aplikacija radila ispravno, molim dozvolite Teluma da se prikazuje preko drugih aplikacija",
+    "fp_img_desc": "Izaberite sliku koja će biti logotip kanala.",
+    "fp_sub_desc": "Izaberite fajl titla za ovaj video."
   },
   "sport": {
     "sport": "Sport",
@@ -1169,7 +1374,11 @@
     "jf_no_library": "Nema biblioteke filmova ili serija",
     "jf_phone_quick": "Prijava brzim povezivanjem na TV-u",
     "jf_phone_quick_code": "Kod za brzo povezivanje: %1$s. Unesite ga u Jellyfin (vaš profil > Brzo povezivanje), zatim završite na TV-u.",
-    "jf_phone_need_server": "Prvo unesite adresu servera"
+    "jf_phone_need_server": "Prvo unesite adresu servera",
+    "jf_sets": "Kolekcije kao kategorije",
+    "jf_sets_sub": "pored biblioteka",
+    "jf_live": "TV uživo",
+    "jf_live_sub": "kanali i vodič servera, ako ih ima"
   },
   "phone_setup": {
     "t_counts": "Kanala: %1$d, filmova: %2$d, serija: %3$d",

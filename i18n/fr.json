@@ -60,7 +60,7 @@
     "st_appearance": "Apparence",
     "st_playback": "Lecteur",
     "st_remote": "Télécommande",
-    "st_advanced": "Paramétres avancés",
+    "st_advanced": "Paramètres avancés",
     "multiview": "Multi-Vue",
     "st_parental": "Contrôle Parental",
     "t_may_not_work": "Peut ne pas fonctionner sur tous les appareils",
@@ -123,7 +123,24 @@
     "f_rec_desc": "Choisissez l'un des périphériques de stockage détectés, sélectionnez un dossier ou entrez le chemin manuellement",
     "f_rec_failed": "Impossible de modifier le dossier des enregistrements",
     "t_logos_folder_desc": "Entrez le chemin d'un dossier avec des logos ou sélectionnez-le",
-    "conn_limit": "Limite de connexions atteinte (maximum du compte : %1$d)"
+    "conn_limit": "Limite de connexions atteinte (maximum du compte : %1$d)",
+    "n_days": {
+      "one": "%1$d jour",
+      "many": "%1$d jours",
+      "other": "%1$d jours"
+    },
+    "t_auto": "Automatique",
+    "t_never": "Jamais",
+    "n_hours": {
+      "one": "%1$d heure",
+      "other": "%1$d heures",
+      "many": "%1$d heures"
+    },
+    "n_channels": {
+      "one": "%1$d chaîne",
+      "other": "%1$d chaînes",
+      "many": "%1$d chaînes"
+    }
   },
   "guide": {
     "name": "Nom",
@@ -228,7 +245,13 @@
     "g_select_groups": "Sélectionner les groupes",
     "g_on": "On",
     "g_apply": "Appliquer",
-    "g_prog_desc": "Description du programme"
+    "g_prog_desc": "Description du programme",
+    "g_add_multiview": "Ajouter au multi-écran",
+    "g_ch_logo": "Logo de la chaîne",
+    "g_logo_auto": "Comme dans les réglages",
+    "g_logo_bad": "Ce fichier n’est pas une image affichable",
+    "g_logo_file": "Fichier image",
+    "g_logo_url": "Adresse web"
   },
   "player": {
     "mpv_failed": "mpv n'a pas pu démarrer : %1$s",
@@ -297,7 +320,7 @@
     "p_code": "Code %d",
     "p_error_code": "%1$s: %2$s",
     "p_retrying": "%1$s. Connexion… (%2$d/%3$d)…",
-    "p_sleep_left": "%d min restante",
+    "p_sleep_left": "%d min restantes",
     "p_sleep_on": "La minuterie de mise en veille est activée",
     "p_sleep_off": "La minuterie de mise en veille est désactivée",
     "live_other_source": "Lecture depuis %1$s",
@@ -335,7 +358,27 @@
     "p_intro_shared": "Repère partagé avec IntroDB, merci",
     "p_intro_share_failed": "Impossible de partager le repère : %1$s",
     "p_bg_audio": "Son seul / arrière-plan",
-    "p_bg_channel": "Lecture"
+    "p_bg_channel": "Lecture",
+    "idle_sub": "Aucune touche n’a été pressée depuis longtemps. La lecture s’arrête dans %1$d secondes.",
+    "mv_corner": "Plein écran, les autres dans le coin",
+    "mv_last": "Derniers écrans",
+    "mv_sound_follow": "Le son suit la sélection",
+    "mv_sound_keep": "Garder le son sur cet écran",
+    "p_cc_no_sdh": "Masquer les descriptions sonores des sous-titres",
+    "p_stats": "Statistiques",
+    "p_sub_delay": "Décalage des sous-titres",
+    "p_sub_file": "Ouvrir un fichier de sous-titres",
+    "p_vol_channel": "Volume de cette chaîne",
+    "sl_at_end": "À la fin",
+    "sl_when_over": "À la fin du programme ou de la vidéo",
+    "p_err_certificate": "le certificat du serveur est refusé (voir Paramètres > Lecteur, ou la date de l’appareil)",
+    "p_chapters": "Chapitres",
+    "p_chapter_n": "Chapitre %d",
+    "p_sub_sync": "Caler sur le son",
+    "p_sub_sync_stop": "Arrêter le calage (%d s écoutées)",
+    "p_sub_sync_start": "Écoute du film : laissez-le jouer une à trois minutes, avec des dialogues",
+    "p_sub_sync_done": "Sous-titres calés sur le son : %s",
+    "p_sub_sync_unsure": "Résultat trop incertain : les sous-titres n’ont pas été décalés. Essayez à un moment avec plus de dialogues, ou un fichier fait pour cette version du film"
   },
   "vod": {
     "all": "Tout",
@@ -383,7 +426,26 @@
     "v_season_unseen": "Marquer la saison comme non vue",
     "v_next_up": "À suivre",
     "v_recently_added": "Ajouts récents",
-    "v_similar": "Titres similaires"
+    "v_similar": "Titres similaires",
+    "v_before_seen": "Marquer comme vu jusqu’ici",
+    "v_series_seen": "Marquer la série comme vue",
+    "v_series_unseen": "Marquer la série comme non vue",
+    "v_shuffle": "Lecture aléatoire",
+    "v_sort_added": "Derniers ajouts",
+    "v_trailer_word": "bande annonce",
+    "v_filter": "Filtrer",
+    "v_filter_genre": "Genre",
+    "v_filter_year": "Année",
+    "v_filter_rating": "Note",
+    "v_filter_before": "Avant %s",
+    "v_filter_clear": "Effacer les filtres",
+    "v_filter_none": "Ces titres n’ont ni genre, ni année, ni note",
+    "v_filter_empty": "Aucun titre ne correspond au filtre : %s",
+    "v_versions": "Versions",
+    "v_version_is": "Version : %s",
+    "v_version_plain": "Standard",
+    "v_cast": "Distribution",
+    "v_person_none": "Aucun de ses titres n’est dans vos playlists"
   },
   "search": {
     "search_hint": "Chaînes, programmes, films, séries…",
@@ -403,7 +465,9 @@
     "v_search_show_history": "Afficher l'historique des recherches",
     "v_search_fav_first": "Afficher d'abord les chaînes préférées",
     "v_search_past": "Afficher les programmes antérieurs sans Replay",
-    "v_search_stay": "Restez sur l'écran de recherche lorsque vous changez de chaîne"
+    "v_search_stay": "Restez sur l'écran de recherche lorsque vous changez de chaîne",
+    "sr_now": "En ce moment",
+    "sr_next": "À venir"
   },
   "lists": {
     "mylist": "Ma liste",
@@ -431,7 +495,43 @@
     "v_delete_reminder_q": "Supprimer le rappel ?",
     "v_delete_program_q": "Supprimer le programme ?",
     "v_delete_all_programs_q": "Supprimer tous les programmes ?",
-    "v_remove_history": "Supprimer de l'historique"
+    "v_remove_history": "Supprimer de l'historique",
+    "srv_backup": "Serveurs de secours",
+    "srv_hint": "Autres adresses du même serveur, séparées par des espaces",
+    "srv_in_use": "En service : %1$s",
+    "srv_switched": "Le serveur ne répond pas : lecture depuis un serveur de secours",
+    "pf_title": "Profils",
+    "pf_first": "Principal",
+    "pf_who": "Qui regarde ?",
+    "pf_use": "Utiliser ce profil",
+    "pf_now": "Profil : %1$s",
+    "pf_in_use": "En service",
+    "pf_add": "Ajouter un profil",
+    "pf_ask": "Demander qui regarde au démarrage",
+    "pf_pin": "Protéger par le code PIN",
+    "pf_pin_sub": "Le code parental est demandé pour entrer dans ce profil",
+    "pf_pin_on": "Code PIN",
+    "pf_delete_q": "Supprimer %1$s ?",
+    "pf_delete_msg": "Son historique, ses reprises, ses favoris et sa liste sont supprimés.",
+    "pf_note": "Chaque profil a son historique, ses reprises, ses favoris et sa liste. Les listes de lecture, les enregistrements et les réglages sont communs.",
+    "st_search": "Rechercher dans les réglages",
+    "st_search_hint": "Un mot du réglage",
+    "st_search_none": "Aucun réglage trouvé",
+    "cc_title": "Vérifier les chaînes",
+    "cc_msg": "%1$s : chacune sera ouverte un instant, l’une après l’autre, pour trouver celles qui ne répondent plus. La lecture s’arrête pendant ce temps.",
+    "cc_start": "Vérifier",
+    "cc_stop": "Arrêter",
+    "cc_dead": "Sans réponse : %1$d",
+    "cc_gave_up": "Arrêt : le serveur ne répond pas, ou le compte n’a plus de connexion libre",
+    "cc_hide": "Masquer celles qui ne répondent pas (%1$d)",
+    "gb_title": "Revenir à…",
+    "t_new_notify": "Prévenir des nouveaux épisodes",
+    "t_new_notify_sub": "Pour les séries que vous regardez",
+    "sp_record": "Enregistrer leurs matchs",
+    "sp_record_sub": "Matchs des équipes suivies trouvés dans le guide",
+    "sl_soon": "Mise en veille dans une minute",
+    "sl_soon_sub": "La lecture va s’arrêter.",
+    "sl_more": "Encore %1$d minutes"
   },
   "recordings": {
     "remind": "Me le rappeler",
@@ -472,7 +572,46 @@
     "rec_warning_ok": "Enregistrer",
     "rec_until_end": "L'enregistrement continuera jusqu'à la fin du programme",
     "rec_one_hour": "L'enregistrement continuera pendant 1 heure",
-    "conn_rec_warn": "L'enregistrement prend la dernière connexion libre de votre compte : ce qui est en lecture peut s'arrêter"
+    "conn_rec_warn": "L'enregistrement prend la dernière connexion libre de votre compte : ce qui est en lecture peut s'arrêter",
+    "rec_archive_started": "Enregistrement depuis le replay",
+    "rec_by_channel": "Par chaîne",
+    "rec_by_day": "Par jour",
+    "rec_by_title": "Par titre",
+    "rec_delete_failed": "Supprimer les enregistrements échoués",
+    "rec_delete_many_q": "Enregistrements à supprimer : %1$d. Continuer ?",
+    "rec_delete_seen": "Supprimer les enregistrements vus",
+    "rec_delete_title": "Supprimer tous ceux de ce titre (%1$d)",
+    "rec_keep": "Supprimer les enregistrements après",
+    "rec_sort": "Regrouper les enregistrements",
+    "rec_why_closed": "l’appareil était éteint ou l’application fermée",
+    "rec_why_missed": "il manque %1$d min",
+    "rec_why_playlist": "sa playlist a été supprimée",
+    "dl_download": "Télécharger",
+    "dl_season": "Télécharger la saison",
+    "dl_list": "Téléchargements",
+    "dl_none": "Aucun téléchargement",
+    "dl_here": "Disponible hors connexion",
+    "dl_running": "Téléchargement en cours",
+    "dl_waiting": "En attente",
+    "dl_paused": "En pause",
+    "dl_pause": "Mettre en pause",
+    "dl_resume": "Reprendre le téléchargement",
+    "dl_delete": "Supprimer le téléchargement",
+    "dl_delete_q": "Supprimer ce téléchargement\u00a0?",
+    "dl_added": "Téléchargements ajoutés\u00a0: %1$d",
+    "dl_done": "%1$s\u00a0: téléchargement terminé",
+    "dl_idle": "Télécharger seulement quand rien n’est lu",
+    "dl_wait_place": "attend une connexion libre du compte",
+    "dl_wait_play": "attend que rien ne soit lu",
+    "dl_wait_storage": "le stockage ne répond pas",
+    "dl_wait_server": "coupé, nouvel essai",
+    "dl_no_file": "Le fournisseur ne donne pas ce titre sous forme de fichier\u00a0: il ne peut pas être téléchargé",
+    "dl_no_space": "Espace de stockage insuffisant pour ce téléchargement",
+    "gd_note": "Créez un projet sur console.cloud.google.com pour obtenir ces deux valeurs (client «\u00a0Téléviseurs et appareils à saisie limitée\u00a0»). Teluma ne voit que les fichiers créés par lui-même, dans le dossier Teluma. Un enregistrement reste sur cet appareil jusqu’à son envoi.",
+    "gd_full": "Espace de stockage insuffisant sur Google Drive",
+    "gd_signed_out": "Google Drive\u00a0: reconnectez le compte",
+    "gd_sending": "Envoi vers Google Drive",
+    "gd_pending": "Reste à envoyer"
   },
   "settings.general": {
     "autoplay": "Lancer la dernière chaîne au démarrage de l'application",
@@ -533,7 +672,26 @@
     "net_trust": "Faire confiance",
     "t_pip_leave": "Image dans l'image en quittant l'application",
     "t_bg_audio": "Continuer le son en arrière-plan",
-    "t_bg_audio_sub": "Application masquée ou écran éteint"
+    "t_bg_audio_sub": "Application masquée ou écran éteint",
+    "bk_auto": "Sauvegarde automatique",
+    "bk_auto_failed": "La dernière a échoué : %1$s",
+    "bk_every": "Sauvegarder tous les",
+    "bk_folder": "Dossier des sauvegardes",
+    "bk_keep": "Sauvegardes gardées",
+    "bk_never": "Pas encore de sauvegarde",
+    "bk_now": "Sauvegarder maintenant",
+    "bk_note": "Le fichier n'est pas chiffré : il contient les identifiants de vos playlists et vos clés API. Choisissez un dossier que vous seul pouvez ouvrir.",
+    "inc_always": "Jusqu’à ce que je le désactive",
+    "inc_note": "Ce que vous regardez ne laisse pas de trace : ni historique, ni chaîne récente, ni reprise.",
+    "inc_off": "Mode incognito désactivé",
+    "inc_on": "Mode incognito activé",
+    "inc_vod_only": "Films et séries seulement",
+    "sm_channel": "Une chaîne choisie",
+    "sm_film": "Reprendre plutôt un film ou un épisode non terminé",
+    "sm_last": "Dernière chaîne",
+    "sm_note": "S’applique aussi quand vous revenez après plus de 5 minutes.",
+    "sm_title": "Au démarrage de l’application",
+    "t_incognito": "Mode incognito"
   },
   "settings.playlists": {
     "catchup": "Replay",
@@ -677,13 +835,16 @@
     "channel_sort": [
       "Par ordre dans la playlist",
       "Par nom",
-      "Par numéro"
+      "Par numéro",
+      "Les plus regardées d’abord"
     ],
     "clock_positions": [
       "En haut à droite",
       "En haut à gauche",
       "En bas à droite",
-      "En bas à gauche"
+      "En bas à gauche",
+      "En haut au centre",
+      "En bas au centre"
     ],
     "clock_alpha": [
       "Faible",
@@ -694,7 +855,14 @@
     "t_logos_cache_cleared": "Le cache des logos est effacé",
     "t_clean_names": "Nettoyer les noms des chaînes",
     "t_clean_names_sub": "Sans préfixe de pays ni mention de qualité : « FR| TF1 FHD » s'affiche « TF1 »",
-    "t_screen_margins": "Marges de l'écran, %"
+    "t_screen_margins": "Marges de l'écran, %",
+    "t_clean_groups": "Nettoyer les noms de groupes",
+    "t_clean_groups_sub": "Retire les préfixes comme « FR| » ou « [UK] »",
+    "t_hide_titles": "Masquer les lignes de titre",
+    "t_hide_titles_sub": "Les lignes comme « #### SPORT #### » parmi les chaînes",
+    "t_guide_span": "Durée visible dans le guide",
+    "t_ip_bitrate": "Afficher le débit",
+    "t_ip_new_prog": "Afficher au début d’un nouveau programme"
   },
   "settings.player": {
     "buffer": "Tampon maximum",
@@ -755,7 +923,16 @@
     "t_tshift": "Revenir en arrière dans le direct",
     "t_tshift_sub": "La chaîne en cours est gardée sur cet appareil, jusqu'à cette taille, pour la mettre en pause et revenir en arrière. Effacée au changement de chaîne. S'applique dès la prochaine chaîne.",
     "zap_quick": "Zapping rapide",
-    "zap_quick_sub": "Les chaînes démarrent avec une demi-seconde préchargée. Un fournisseur qui coupe ensuite retrouve le préchargement complet."
+    "zap_quick_sub": "Les chaînes démarrent avec une demi-seconde préchargée. Un fournisseur qui coupe ensuite retrouve le préchargement complet.",
+    "t_audio_lang": "Langue audio préférée",
+    "t_text_lang": "Langue de sous-titres préférée",
+    "t_foreign_subs": "Sous-titres quand le son est dans une autre langue",
+    "t_idle_stop": "Arrêter si aucune touche n’est pressée pendant",
+    "t_n_hours": "%1$d h",
+    "t_hdr_dim": "Interface assombrie sur une vidéo HDR",
+    "t_tshift_dir": "Stockage du retour en arrière",
+    "t_any_cert": "Accepter les certificats invalides",
+    "t_any_cert_sub": "mpv seulement, pour les fournisseurs au certificat défectueux. Rien ne prouve alors que le flux vient d’eux."
   },
   "settings.remote": {
     "t_move_options": "Options de déplacement",
@@ -863,7 +1040,18 @@
     "km_a_display": "Mode d'Affichage",
     "km_a_sleep": "Minuterie de sommeil",
     "km_restore_q": "Restaurer les paramètres par défaut ?",
-    "km_restore_msg": "Vous perdrez la personnalisation de votre télécommande"
+    "km_restore_msg": "Vous perdrez la personnalisation de votre télécommande",
+    "km_a_next_day": "Jour suivant",
+    "km_a_next_group": "Groupe suivant",
+    "km_a_prev_day": "Jour précédent",
+    "km_a_prev_group": "Groupe précédent",
+    "km_a_shift_back": "Reculer de 30 secondes",
+    "km_a_shift_fwd": "Avancer de 30 secondes",
+    "km_add": "Ajouter une touche",
+    "km_add_known": "Cette touche est déjà dans la liste",
+    "km_add_sub": "Les touches numériques aussi",
+    "km_press": "Appuyez sur la touche de la télécommande. Retour annule.",
+    "km_remove": "Retirer cette touche"
   },
   "settings.parental": {
     "pin_enter": "Entrer le code PIN",
@@ -888,7 +1076,10 @@
     "pin_blocked": "Vous avez entré 5 fois un mauvais code PIN. Réessayez dans %d sec.",
     "t_pin_picker": "Séléctionneur",
     "p_channel_options": "Options de Chaîne",
-    "p_group_options": "Options de Groupe"
+    "p_group_options": "Options de Groupe",
+    "t_hide_adult": "Masquer les groupes pour adultes",
+    "t_hide_adult_sub": "Chaînes, films et séries, reconnus au nom du groupe",
+    "t_pin_start": "Démarrage de l’application"
   },
   "settings.advanced": {
     "t_recording": "Enregistrement",
@@ -907,7 +1098,19 @@
     "t_api_keys_note": "Facultatif, désactivé tant que vide. Avec votre propre clé TMDB, OMDb ou OpenSubtitles, les titres que vous ouvrez y sont recherchés pour compléter les informations manquantes et trouver des sous-titres.",
     "t_auto_skip": "Passer automatiquement intros, récapitulatifs et aperçus",
     "t_auto_skip_credits": "Passer automatiquement le générique de fin",
-    "t_online_segments": "Rechercher les segments en ligne (IntroDB)"
+    "t_online_segments": "Rechercher les segments en ligne (IntroDB)",
+    "t_vod_hide_img": "Masquer les images des épisodes non vus",
+    "tr_code": "Ouvrez %1$s et saisissez ce code",
+    "tr_connect": "Se connecter",
+    "tr_note": "Créez une application sur trakt.tv pour obtenir ces deux valeurs. Teluma envoie ensuite à votre compte ce que vous regardez, ce que vous marquez comme vu et Ma liste. Un import en ramène ce que vos playlists contiennent : films et épisodes vus ou commencés, et la liste à voir dans Ma liste. Il n’enlève jamais rien ici.",
+    "tr_off": "Se déconnecter",
+    "tr_on": "Connecté",
+    "t_trailer_app": "Ouvrir les bandes-annonces avec",
+    "t_vod_group": "Regrouper les versions d’un film",
+    "tr_import": "Importer depuis Trakt",
+    "tr_importing": "Import en cours …",
+    "tr_imported": "%1$d vus, %2$d commencés, %3$d dans Ma liste",
+    "tr_daily": "Importer chaque jour"
   },
   "settings.about": {
     "t_version": "Version",
@@ -967,7 +1170,9 @@
     "r_dismiss": "Rejeter",
     "dont_show_again": "Ne plus montrer",
     "exact_alarms_q": "Pour que l'application fonctionne correctement, veuillez autoriser Teluma à définir des alarmes et des rappels",
-    "overlay_q": "Pour que l'application fonctionne correctement, veuillez autoriser Teluma à s'afficher sur d'autres applications"
+    "overlay_q": "Pour que l'application fonctionne correctement, veuillez autoriser Teluma à s'afficher sur d'autres applications",
+    "fp_img_desc": "Choisissez l’image à afficher comme logo de la chaîne.",
+    "fp_sub_desc": "Choisissez le fichier de sous-titres à afficher avec cette vidéo."
   },
   "sport": {
     "sport": "Sport",
@@ -1169,7 +1374,11 @@
     "jf_no_library": "Aucune bibliothèque de films ou de séries",
     "jf_phone_quick": "Se connecter avec la connexion rapide sur la TV",
     "jf_phone_quick_code": "Code de connexion rapide : %1$s. Tapez-le dans Jellyfin (votre profil > Connexion rapide), puis terminez sur la TV.",
-    "jf_phone_need_server": "Tapez d'abord l'adresse du serveur"
+    "jf_phone_need_server": "Tapez d'abord l'adresse du serveur",
+    "jf_sets": "Collections en catégories",
+    "jf_sets_sub": "en plus des médiathèques",
+    "jf_live": "TV en direct",
+    "jf_live_sub": "les chaînes et le guide du serveur, s’il en a"
   },
   "phone_setup": {
     "t_counts": "Chaînes : %1$d, films : %2$d, séries : %3$d",

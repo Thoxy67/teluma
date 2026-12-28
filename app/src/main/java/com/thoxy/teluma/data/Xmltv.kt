@@ -168,7 +168,7 @@ object Xmltv {
                             // a channel declared after the first programme: matched by name now (its earlier programmes are gone)
                             if (resolved) {
                                 val l = late ?: unmatched(st, xmlChannels).also { late = it }
-                                for (n in names + id.substringBeforeLast('.')) norm(n).takeIf { it.isNotEmpty() }?.let { l.remove(it) }?.forEach { c -> if (c.epg != id && c.epg !in xmlChannels) assign(st, c, id) }
+                                for (n in names + id.substringBeforeLast('.')) norm(n).takeIf { it.isNotEmpty() }?.let { n1 -> l[n1]?.let { of -> of.filter { c -> near(countryOf(c), countryOf(id)) }.also { of.removeAll(it.toSet()) } } }?.forEach { c -> if (c.epg != id && c.epg !in xmlChannels) assign(st, c, id) }
                             }
                         }
                     }
@@ -238,6 +238,7 @@ object Xmltv {
         // a channel an earlier source matched by name gets the guide of its own id when this one has programmes for it
         for (id in thisSource) st.own[id]?.forEach { c -> if (c.epg != id && c.key in st.updates) st.setEpg(c, id, null) }
         st.filled += thisSource
+        twins(st)
         return Stats(xmlChannels.size, programmes, kept, inWindow, badTime, complete && tail.hasEnd(), cutAhead)
     }
 
@@ -419,9 +420,9 @@ object Xmltv {
         // the country most of the guide is about: it settles a shared name when the channel says none
         val main by lazy(LazyThreadSafetyMode.NONE) { xml.keys.groupingBy { countryOf(it) }.eachCount().filterKeys { it.isNotEmpty() }.maxByOrNull { it.value }?.key }
         fun byName(c: Channel, n: String): String? {
-            val l = shared[n] ?: return byName[n]
             val own = countryOf(c)
-            return l.firstOrNull { own.isNotEmpty() && countryOf(it) == own } ?: l.firstOrNull { countryOf(it) == main } ?: l.first()
+            val l = (shared[n] ?: listOf(byName[n] ?: return null)).filter { near(own, countryOf(it)) }
+            return l.firstOrNull { own.isNotEmpty() && countryOf(it) == own } ?: l.firstOrNull { countryOf(it) == main } ?: l.firstOrNull()
         }
         // iptv-org names a feed of a channel after its id ("ARTE.de@SD"); one side may leave it out
         val feeds = HashMap<String, String>()
@@ -435,7 +436,18 @@ object Xmltv {
         }
     }
 
-    private fun country(code: String): String = if (code.uppercase() !in NameClean.COUNTRIES) "" else if (code == "gb") "uk" else code
+    /**
+     * Countries that share channels, programme for programme. Elsewhere one name is two channels ("RTL" of France and of
+     * Hungary, "Channel 5" of the UK and of Pakistan) or one brand with other programmes ("Discovery"): no guide then.
+     */
+    private val SHARING = listOf("fr be ch lu mc ca", "us ca", "uk ie", "de at ch lu", "nl be", "it ch", "rs hr ba me mk si", "cz sk", "ro md", "dk no se fi", "gr cy",
+        "ae qa sa eg lb dz ma tn jo kw iq sy ly ye ps").map { it.split(' ').toHashSet() }
+    /** codes that name a language or a part of the world, not one country ("AR" is Arabic, "AF" Africa, in playlists) */
+    private val WIDE = hashSetOf("", "ar", "arb", "af", "afr", "lat", "en")
+    /** whether a channel of country [a] may have the guide of one of [b] by its name alone; one that is not known may */
+    private fun near(a: String, b: String) = a == b || a in WIDE || b in WIDE || SHARING.any { a in it && b in it }
+
+    private fun country(code: String): String = if (code == "usa") "us" else if (code.uppercase() !in NameClean.COUNTRIES) "" else if (code == "gb") "uk" else code
     /** the country at the end of a guide id ("bbcone.uk", "arte.de@sd"), "" when there is none */
     private fun countryOf(id: String): String = country(id.substringBefore('@').substringAfterLast('.', ""))
     /** the country a channel says: before its name ("UK| BBC One"), else in its own guide id */
@@ -443,6 +455,26 @@ object Xmltv {
         var found = ""
         for (n in listOfNotNull(c.name, c.tvgName)) unprefixed(n.lowercase()) { if (found.isEmpty()) found = country(it) }
         return found.ifEmpty { countryOf(c.epg) }
+    }
+
+    /**
+     * A channel left without a programme takes the guide of the others of its list called the same ("TF1 4K", given an id
+     * that nothing is sent for, that of "TF1 HD"), when most of them agree. Its own id wins as soon as it has some.
+     */
+    private fun twins(st: State) {
+        val fed = HashMap<String, HashMap<String, Int>>(); val left = ArrayList<Pair<Channel, String>>()
+        for (c in st.all) {
+            val n = norm(c.name)
+            if (n.length < 2 || NameClean.isTitle(c.name)) continue
+            val k = countryOf(c) + "|" + n
+            if (c.epg.isEmpty() || c.epg !in st.filled) left += c to k
+            else fed.getOrPut(k) { HashMap(2) }.let { it[c.epg] = (it[c.epg] ?: 0) + 1 }
+        }
+        for ((c, k) in left) {
+            val ids = fed[k] ?: continue
+            val best = ids.maxByOrNull { it.value } ?: continue
+            if (best.value * 2 > ids.values.sum()) assign(st, c, best.key)
+        }
     }
 
     /** the channels still without a guide in this source ([xml] its channels so far), by normalised tvg-name and name */
@@ -465,13 +497,11 @@ object Xmltv {
         "ldquo", "“", "rdquo", "”", "hellip", "…", "ndash", "–", "mdash", "—", "euro", "€", "deg", "°", "copy", "©", "reg", "®", "middot", "·",
     )
 
-    private val qualityRe = Regex("\\b(full\\s?hd|ultra\\s?hd|fhd|uhd|qhd|hd|sd|4k|8k|hevc|avc|[hx][ .]?26[45]|hdr(?:10)?|hlg|1080[pi]?|720p?|(?:480|540|576|1440|2160|4320)[pi]|(?:24|25|30|50|60)\\s?fps|backup)\\b")
+    private val qualityRe = Regex("\\b(full\\s?hd|ultra\\s?hd|fhd|uhd|qhd|hd|sd|4k|8k|hevc|avc|[hx][ .]?26[45]|hdr(?:10)?|hlg|1080[pi]?|720p?|(?:480|540|576|1440|2160|4320)[pi]|(?:24|25|30|50|60)\\s?fps|backup|bkp|low(?=\\s*$)|dolby digital)\\b(?:\\++(?!\\w))?")
     /** "UK: ", "FR| ", "|UK| ", "[UK] ", "(FR) " */
     private val prefixRe = Regex("^\\s*(?:[|\\[(]\\s*([a-z]{2,4})\\s*[|\\])]+|([a-z]{2,3})\\s*[|:│┃▎]+)\\s*")
     /** "UK - ": known country codes only, a hyphen is too common in names */
     private val prefixDashRe = Regex("^\\s*([a-z]{2,4})\\s+[-–—]\\s+")
-    /** what iptv-org writes after a name */
-    private val notesRe = Regex("[\\[(](?:geo-?blocked|not 24/7)[\\])]")
     /** superscript letters: always a decoration ("ᴴᴰ", "ᶠᴴᴰ", "ᴿᴬᵂ") */
     private val superscriptRe = Regex("[\\u02B0-\\u02FF\\u1D2C-\\u1D6A\\u1D9B-\\u1DBF\\u2070-\\u209F\\u2122]+")
 
@@ -495,7 +525,7 @@ object Xmltv {
         // "TF1 Séries Films" is "TF1 Series Films"
         if (t.any { it.code > 0x7F }) t = marks.replace(java.text.Normalizer.normalize(superscriptRe.replace(t, " "), java.text.Normalizer.Form.NFD), "")
         t = unprefixed(t)
-        if ('[' in t || '(' in t) t = notesRe.replace(t, "")
+        if ('[' in t || '(' in t) t = NameClean.NOTES.replace(t, "")
         t = qualityRe.replace(t, "")
         val sb = StringBuilder(t.length)
         for (ch in t) if (ch.isLetterOrDigit() || ch == '+') sb.append(ch)

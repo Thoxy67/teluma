@@ -32,7 +32,7 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
     private val results = MobileRows(act)
     /** a channel is looked for on behalf of another screen (multiview): only channels are found, the one picked is given to it */
     var pickChannel: ((Channel) -> Unit)? = null
-    private class Hit(val kind: Int, val row: MobileRows.Row, val go: () -> Unit)
+    private class Hit(val kind: Int, val row: MobileRows.Row, val go: () -> Unit, val part: Int = -1)
     private var hits: List<Hit> = emptyList()
     private var kind = when (scope) { Vod.MOVIE -> MOVIES; Vod.SERIES -> SERIES; else -> ALL }
     private var gen = 0
@@ -71,9 +71,24 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
         body(results)
         // the field between the bar and the chips has the page's colour: they do not lift one without the other
         results.onScrolled = null
-        results.onRow = { r -> hideKeyboard(); (r.tag as? Hit)?.go?.invoke() }
-        empty.text = act.getString(R.string.search_hint)
-        empty.visible(true)
+        results.onRow = { r ->
+            when (val t = r.tag) {
+                is Hit -> { remember(); hideKeyboard(); t.go() }
+                // a search made before (Teluma addition): made again
+                is String -> { hideKeyboard(); input.setText(t); input.setSelection(t.length) }
+                CLEAR -> act.confirm2(act.getString(R.string.v_clear_history_q), null, act.getString(R.string.p_clear), act.getString(R.string.v_cancel)) { App.prefs.searchPast = emptyList(); show() }
+            }
+        }
+        // held: this one is forgotten
+        results.onRowLong = { r -> (r.tag as? String)?.let { q -> App.prefs.searchPast -= q; show() } }
+        show()
+    }
+
+    /** What was searched is kept once something of it was opened, not every word typed on the way. */
+    private fun remember() {
+        val q = input.text.toString().trim()
+        if (q.length < 2 || pickChannel != null || !App.prefs.searchHistory || com.thoxy.teluma.feature.Incognito.on) return
+        App.prefs.searchPast = listOf(q) + App.prefs.searchPast.filterNot { it.equals(q, true) }
     }
 
     private fun hideKeyboard() { act.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(input.windowToken, 0) }
@@ -97,10 +112,10 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
             val now = Time.now()
             // a single list here, not one per channel: on air and to come first, then the latest past ones
             s.programs().flatMap { (c, l) -> l.map { c to it } }
-                .sortedWith(compareBy<Pair<Channel, Program>> { it.second.stop <= now }.thenBy { (_, p) -> if (p.stop <= now) -p.start else p.start })
+                .sortedWith(Comparator { a, b -> SearchQuery.order(now).compare(a.second, b.second) })
                 .take(MAX_PROGRAMS).forEach { (c, p) ->
                 out += Hit(PROGRAMS, MobileRows.Row(p.title, c.name + "  ·  " + Time.day(p.start) + " " + Time.range(p.start, p.stop), c.logo, wideImg = true,
-                    progress = if (p.isNow(now)) p.progress(now) else -1f, mark = if (SearchQuery.archived(p, c, now)) R.drawable.ic_history else 0), { openProgram(c, p, all) })
+                    progress = if (p.isNow(now)) p.progress(now) else -1f, mark = if (SearchQuery.archived(p, c, now)) R.drawable.ic_history else 0), { openProgram(c, p, all) }, SearchQuery.part(p, now))
             }
             s.vods(limit = 200).forEach { v ->
                 val series = v.kind != Vod.MOVIE
@@ -121,11 +136,24 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
             if (kind != ALL && kind != k || pickChannel != null && k != CHANNELS) continue
             val l = hits.filter { it.kind == k }
             if (l.isEmpty()) continue
-            if (kind == ALL) rows += MobileRows.Row(act.getString(names[k]) + "  " + l.size, header = true)
-            l.forEach { h -> rows += MobileRows.Row(h.row.title, h.row.sub, h.row.img, h.row.icon, h.row.progress, h.row.mark, wideImg = h.row.wideImg, tag = h) }
+            if (kind == ALL && k != PROGRAMS) rows += MobileRows.Row(act.getString(names[k]) + "  " + l.size, header = true)
+            var part = -1
+            l.forEach { h ->
+                // the programmes under On now, To come and Catch-up
+                if (h.part != part && h.part >= 0) { part = h.part; rows += MobileRows.Row(act.getString(SearchQuery.PARTS[part]) + "  " + l.count { it.part == part }, header = true) }
+                rows += MobileRows.Row(h.row.title, h.row.sub, h.row.img, h.row.icon, h.row.progress, h.row.mark, wideImg = h.row.wideImg, tag = h)
+            }
+        }
+        val q = input.text.toString().trim()
+        if (q.isEmpty() && pickChannel == null && App.prefs.searchHistory) {
+            val past = App.prefs.searchPast
+            if (past.isNotEmpty()) {
+                rows += MobileRows.Row(act.getString(R.string.v_search_history), header = true)
+                past.forEach { rows += MobileRows.Row(it, icon = R.drawable.ic_history, tag = it) }
+                rows += MobileRows.Row(act.getString(R.string.p_clear), icon = R.drawable.ic_delete, tag = CLEAR)
+            }
         }
         results.rows = rows
-        val q = input.text.toString().trim()
         empty.text = act.getString(if (q.length < 2) R.string.search_hint else R.string.v_no_results)
         empty.visible(rows.isEmpty())
     }
@@ -143,6 +171,7 @@ class MobileSearchScreen(act: MainActivity, scope: Int? = null) :
     override fun reselected() { input.setText(""); input.requestFocus() }
 
     companion object {
+        private val CLEAR = Any()
         const val ALL = 0
         const val CHANNELS = 1
         const val PROGRAMS = 2

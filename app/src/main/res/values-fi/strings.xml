@@ -121,6 +121,20 @@
     <string name="f_rec_failed">Tallennuskansion vaihtaminen epäonnistui</string>
     <string name="t_logos_folder_desc">Kirjoita kansiopolku logokansioon tai valitse se</string>
     <string name="conn_limit">Yhteysraja täynnä (tilin enimmäismäärä: %1$d)</string>
+    <plurals name="n_days">
+        <item quantity="one">%1$d päivä</item>
+        <item quantity="other">%1$d päivää</item>
+    </plurals>
+    <string name="t_auto">Automaattinen</string>
+    <string name="t_never">Ei koskaan</string>
+    <plurals name="n_hours">
+        <item quantity="one">%1$d tunti</item>
+        <item quantity="other">%1$d tuntia</item>
+    </plurals>
+    <plurals name="n_channels">
+        <item quantity="one">%1$d kanava</item>
+        <item quantity="other">%1$d kanavaa</item>
+    </plurals>
     <!-- guide -->
     <string name="name">Nimi</string>
     <string name="g_search">Etsi</string>
@@ -225,6 +239,12 @@
     <string name="g_on">Päällä</string>
     <string name="g_apply">Käytä</string>
     <string name="g_prog_desc">Ohjelman kuvaus</string>
+    <string name="g_add_multiview">Lisää monikatseluun</string>
+    <string name="g_ch_logo">Kanavan logo</string>
+    <string name="g_logo_auto">Asetusten mukaan</string>
+    <string name="g_logo_bad">Tämä tiedosto ei ole näytettävissä oleva kuva</string>
+    <string name="g_logo_file">Kuvatiedosto</string>
+    <string name="g_logo_url">Verkko-osoite</string>
     <!-- player -->
     <string name="mpv_failed">mpv:n käynnistys epäonnistui: %1$s</string>
     <string name="ctl_pause">Tauko</string>
@@ -331,6 +351,26 @@
     <string name="p_intro_share_failed">Merkintää ei voitu jakaa: %1$s</string>
     <string name="p_bg_audio">Vain ääni / tausta</string>
     <string name="p_bg_channel">Toisto</string>
+    <string name="idle_sub">Mitään painiketta ei ole painettu pitkään aikaan. Toisto pysähtyy %1$d sekunnin kuluttua.</string>
+    <string name="mv_corner">Koko näyttö, muut kulmassa</string>
+    <string name="mv_last">Viimeisimmät ruudut</string>
+    <string name="mv_sound_follow">Ääni seuraa valintaa</string>
+    <string name="mv_sound_keep">Pidä ääni tässä ruudussa</string>
+    <string name="p_cc_no_sdh">Piilota äänikuvaukset tekstityksistä</string>
+    <string name="p_stats">Tilastot</string>
+    <string name="p_sub_delay">Tekstityksen viive</string>
+    <string name="p_sub_file">Avaa tekstitystiedosto</string>
+    <string name="p_vol_channel">Tämän kanavan äänenvoimakkuus</string>
+    <string name="sl_at_end">Lopussa</string>
+    <string name="sl_when_over">Kun nykyinen ohjelma tai video päättyy</string>
+    <string name="p_err_certificate">palvelimen varmenne hylättiin (katso Asetukset &gt; Soitin tai tämän laitteen päivämäärä)</string>
+    <string name="p_chapters">Kappaleet</string>
+    <string name="p_chapter_n">Kappale %d</string>
+    <string name="p_sub_sync">Tahdista ääneen</string>
+    <string name="p_sub_sync_stop">Lopeta tahdistus (kuunneltu %d s)</string>
+    <string name="p_sub_sync_start">Kuunnellaan elokuvaa: anna sen pyöriä yhdestä kolmeen minuuttia kohdassa, jossa puhutaan</string>
+    <string name="p_sub_sync_done">Tekstitykset tahdistettu ääneen: %s</string>
+    <string name="p_sub_sync_unsure">Tulos ei ole riittävän varma: tekstitykset jätettiin ennalleen. Kokeile kohtaa, jossa on enemmän puhetta, tai tälle elokuvan versiolle tehtyä tiedostoa</string>
     <!-- vod -->
     <string name="all">Kaikki</string>
     <string name="cast">Näyttelijät: %1$s</string>
@@ -377,6 +417,25 @@
     <string name="v_next_up">Seuraavaksi</string>
     <string name="v_recently_added">Viimeksi lisätyt</string>
     <string name="v_similar">Samankaltaisia</string>
+    <string name="v_before_seen">Merkitse katsotuksi tähän asti</string>
+    <string name="v_series_seen">Merkitse sarja katsotuksi</string>
+    <string name="v_series_unseen">Merkitse sarja katsomattomaksi</string>
+    <string name="v_shuffle">Satunnaistoisto</string>
+    <string name="v_sort_added">Viimeksi lisätyt</string>
+    <string name="v_trailer_word">traileri</string>
+    <string name="v_filter">Suodata</string>
+    <string name="v_filter_genre">Lajityyppi</string>
+    <string name="v_filter_year">Vuosi</string>
+    <string name="v_filter_rating">Arvostelu</string>
+    <string name="v_filter_before">Ennen vuotta %s</string>
+    <string name="v_filter_clear">Tyhjennä suodattimet</string>
+    <string name="v_filter_none">Näillä nimikkeillä ei ole lajityyppiä, vuotta eikä arvostelua</string>
+    <string name="v_filter_empty">Mikään nimike ei vastaa suodatinta: %s</string>
+    <string name="v_versions">Versiot</string>
+    <string name="v_version_is">Versio: %s</string>
+    <string name="v_version_plain">Tavallinen</string>
+    <string name="v_cast">Näyttelijät</string>
+    <string name="v_person_none">Kanavalistoillasi ei ole yhtään hänen nimikettään</string>
     <!-- search -->
     <string name="search_hint">Kanavat, ohjelmat, elokuvat, sarjat…</string>
     <string name="v_search">Etsi</string>
@@ -396,6 +455,8 @@
     <string name="v_search_fav_first">Näytä suosikkikanavat ensimmäisenä</string>
     <string name="v_search_past">Näytä menneet ohjelmat, joissa ajansiirtotoiminto ei ole käytettävissä</string>
     <string name="v_search_stay">Pysy hakuruudussa kanavia vaihdettaessa</string>
+    <string name="sr_now">Nyt menossa</string>
+    <string name="sr_next">Tulossa</string>
     <!-- lists -->
     <string name="mylist">Oma lista</string>
     <string name="mylist_added">Lisätty omalle listalle</string>
@@ -423,6 +484,42 @@
     <string name="v_delete_program_q">Poista ohjelma?</string>
     <string name="v_delete_all_programs_q">Poista kaikki ohjelmat?</string>
     <string name="v_remove_history">Poista historiasta</string>
+    <string name="srv_backup">Varapalvelimet</string>
+    <string name="srv_hint">Saman palvelimen muut osoitteet välilyönnein erotettuina</string>
+    <string name="srv_in_use">Käytössä: %1$s</string>
+    <string name="srv_switched">Palvelin ei vastaa: toistetaan varapalvelimelta</string>
+    <string name="pf_title">Profiilit</string>
+    <string name="pf_first">Pääprofiili</string>
+    <string name="pf_who">Kuka katsoo?</string>
+    <string name="pf_use">Käytä tätä profiilia</string>
+    <string name="pf_now">Profiili: %1$s</string>
+    <string name="pf_in_use">Käytössä</string>
+    <string name="pf_add">Lisää profiili</string>
+    <string name="pf_ask">Kysy käynnistyksessä, kuka katsoo</string>
+    <string name="pf_pin">Suojaa PIN-koodilla</string>
+    <string name="pf_pin_sub">Tähän profiiliin siirtyminen vaatii käytönvalvonnan PIN-koodin</string>
+    <string name="pf_pin_on">PIN-koodi</string>
+    <string name="pf_delete_q">Poistetaanko %1$s?</string>
+    <string name="pf_delete_msg">Sen historia, jatkamiskohdat, suosikit ja lista poistetaan.</string>
+    <string name="pf_note">Jokaisella profiililla on oma historia, jatkamiskohdat, suosikit ja Oma lista. Kanavalistat, tallennukset ja asetukset ovat yhteisiä.</string>
+    <string name="st_search">Hae asetuksista</string>
+    <string name="st_search_hint">Jokin asetuksen sana</string>
+    <string name="st_search_none">Asetusta ei löytynyt</string>
+    <string name="cc_title">Tarkista kanavat</string>
+    <string name="cc_msg">%1$s: jokainen avataan vuorollaan hetkeksi, jotta löydetään ne, jotka eivät enää vastaa. Toisto pysähtyy siksi aikaa.</string>
+    <string name="cc_start">Tarkista</string>
+    <string name="cc_stop">Lopeta</string>
+    <string name="cc_dead">Ei vastaa: %1$d</string>
+    <string name="cc_gave_up">Lopetettu: palvelin ei vastaa tai tilillä ei ole vapaata yhteyttä</string>
+    <string name="cc_hide">Piilota ne, jotka eivät vastaa (%1$d)</string>
+    <string name="gb_title">Palaa…</string>
+    <string name="t_new_notify">Ilmoita uusista jaksoista</string>
+    <string name="t_new_notify_sub">Sarjoista, joita katsot</string>
+    <string name="sp_record">Tallenna joukkueiden ottelut</string>
+    <string name="sp_record_sub">Seurattujen joukkueiden oppaasta löytyvät ottelut</string>
+    <string name="sl_soon">Lepotilaan minuutin kuluttua</string>
+    <string name="sl_soon_sub">Toisto pysähtyy pian.</string>
+    <string name="sl_more">Vielä %1$d minuuttia</string>
     <!-- recordings -->
     <string name="remind">Muistuta minua</string>
     <string name="recordings">Tallennukset</string>
@@ -463,6 +560,45 @@
     <string name="rec_until_end">Tallennus asetettu päälle ohjelman loppuun asti</string>
     <string name="rec_one_hour">Tallennus asetettu päälle tunniksi</string>
     <string name="conn_rec_warn">Tallennus vie tilisi viimeisen vapaan yhteyden: toisto voi pysähtyä</string>
+    <string name="rec_archive_started">Tallennetaan ajansiirrosta</string>
+    <string name="rec_by_channel">Kanavan mukaan</string>
+    <string name="rec_by_day">Päivän mukaan</string>
+    <string name="rec_by_title">Nimen mukaan</string>
+    <string name="rec_delete_failed">Poista epäonnistuneet tallennukset</string>
+    <string name="rec_delete_many_q">Poistettavia tallennuksia: %1$d. Jatketaanko?</string>
+    <string name="rec_delete_seen">Poista katsotut tallennukset</string>
+    <string name="rec_delete_title">Poista kaikki tämännimiset (%1$d)</string>
+    <string name="rec_keep">Poista tätä vanhemmat tallennukset</string>
+    <string name="rec_sort">Tallennusten ryhmittely</string>
+    <string name="rec_why_closed">laite oli sammutettu tai sovellus suljettu</string>
+    <string name="rec_why_missed">puuttuu %1$d min</string>
+    <string name="rec_why_playlist">sen kanavalista on poistettu</string>
+    <string name="dl_download">Lataa</string>
+    <string name="dl_season">Lataa kausi</string>
+    <string name="dl_list">Lataukset</string>
+    <string name="dl_none">Ei latauksia</string>
+    <string name="dl_here">Katsottavissa ilman yhteyttä</string>
+    <string name="dl_running">Ladataan</string>
+    <string name="dl_waiting">Odottaa</string>
+    <string name="dl_paused">Keskeytetty</string>
+    <string name="dl_pause">Keskeytä</string>
+    <string name="dl_resume">Jatka latausta</string>
+    <string name="dl_delete">Poista lataus</string>
+    <string name="dl_delete_q">Poistetaanko tämä lataus?</string>
+    <string name="dl_added">Lisättyjä latauksia: %1$d</string>
+    <string name="dl_done">%1$s: lataus valmis</string>
+    <string name="dl_idle">Lataa vain, kun mitään ei toisteta</string>
+    <string name="dl_wait_place">odottaa tilin vapaata yhteyttä</string>
+    <string name="dl_wait_play">odottaa toiston päättymistä</string>
+    <string name="dl_wait_storage">tallennustila ei vastaa</string>
+    <string name="dl_wait_server">yhteys katkesi, yritetään uudelleen</string>
+    <string name="dl_no_file">Palveluntarjoaja ei anna tätä nimikettä tiedostona: sitä ei voi ladata</string>
+    <string name="dl_no_space">Tallennustila ei riitä tähän lataukseen</string>
+    <string name="gd_note">Luo projekti osoitteessa console.cloud.google.com, niin saat nämä kaksi arvoa (”TVs and Limited Input devices” -asiakas). Teluma näkee vain itse luomansa tiedostot Teluma-kansiossa. Tallennus pysyy tällä laitteella, kunnes se on lähetetty.</string>
+    <string name="gd_full">Google Driven tallennustila ei riitä</string>
+    <string name="gd_signed_out">Google Drive: yhdistä tili uudelleen</string>
+    <string name="gd_sending">Lähetetään Google Driveen</string>
+    <string name="gd_pending">Vielä lähettämättä</string>
     <!-- settings.general -->
     <string name="autoplay">Käynnistä viimeisin kanava sovelluksen käynnistyessä</string>
     <string name="st_general">Yleiset</string>
@@ -523,6 +659,25 @@
     <string name="t_pip_leave">Kuva kuvassa sovelluksesta poistuttaessa</string>
     <string name="t_bg_audio">Jatka äänen toistoa taustalla</string>
     <string name="t_bg_audio_sub">Kun sovellus on piilossa tai näyttö sammutettu</string>
+    <string name="bk_auto">Automaattinen varmuuskopiointi</string>
+    <string name="bk_auto_failed">Viimeisin epäonnistui: %1$s</string>
+    <string name="bk_every">Varmuuskopioinnin väli</string>
+    <string name="bk_folder">Varmuuskopiokansio</string>
+    <string name="bk_keep">Säilytettävät varmuuskopiot</string>
+    <string name="bk_never">Ei vielä varmuuskopiota</string>
+    <string name="bk_now">Varmuuskopioi nyt</string>
+    <string name="bk_note">Tiedostoa ei ole salattu: se sisältää soittolistojesi kirjautumistiedot ja API-avaimesi. Valitse kansio, jonka vain sinä voit avata.</string>
+    <string name="inc_always">Kunnes poistan sen käytöstä</string>
+    <string name="inc_note">Katselustasi ei jää jälkiä: ei historiaa, ei viimeaikaisia kanavia, ei jatkamiskohtaa.</string>
+    <string name="inc_off">Incognito-tila on poissa päältä</string>
+    <string name="inc_on">Incognito-tila on päällä</string>
+    <string name="inc_vod_only">Vain elokuvat ja sarjat</string>
+    <string name="sm_channel">Valittu kanava</string>
+    <string name="sm_film">Jatka sen sijaan keskeneräistä elokuvaa tai jaksoa</string>
+    <string name="sm_last">Viimeisin kanava</string>
+    <string name="sm_note">Koskee myös paluuta yli 5 minuutin tauon jälkeen.</string>
+    <string name="sm_title">Sovelluksen käynnistyessä</string>
+    <string name="t_incognito">Incognito-tila</string>
     <!-- settings.playlists -->
     <string name="catchup">Ajansiirtotoiminto</string>
     <string name="t_stalker_settings">Stalker Portal -määritykset</string>
@@ -663,12 +818,15 @@
         <item>Kanavalistan järjestys</item>
         <item>Nimen mukaan</item>
         <item>Numeron mukaan</item>
+        <item>Katsotuimmat ensin</item>
     </string-array>
     <string-array name="clock_positions">
         <item>Oikealla ylhäällä</item>
         <item>Vasemmalla ylhäällä</item>
         <item>Alhaalla oikealla</item>
         <item>Vasemmalla alhaalla</item>
+        <item>Ylhäällä keskellä</item>
+        <item>Alhaalla keskellä</item>
     </string-array>
     <string-array name="clock_alpha">
         <item>Matala</item>
@@ -680,6 +838,13 @@
     <string name="t_clean_names">Siisti kanavien nimet</string>
     <string name="t_clean_names_sub">Ilman maaetuliitteitä ja laatumerkintöjä: ”FR| TF1 FHD” näkyy muodossa ”TF1”</string>
     <string name="t_screen_margins">Näytön reunukset, %</string>
+    <string name="t_clean_groups">Siisti ryhmien nimet</string>
+    <string name="t_clean_groups_sub">Poistaa etuliitteet, kuten ”FR|” tai ”[UK]”</string>
+    <string name="t_hide_titles">Piilota otsikkorivit</string>
+    <string name="t_hide_titles_sub">Rivit kuten ”#### SPORT ####” kanavien joukossa</string>
+    <string name="t_guide_span">Oppaassa näkyvä aikaväli</string>
+    <string name="t_ip_bitrate">Näytä bittinopeus</string>
+    <string name="t_ip_new_prog">Näytä uuden ohjelman alkaessa</string>
     <!-- settings.player -->
     <string name="buffer">Puskurin enimmäiskoko</string>
     <string name="exo_fallback">Vaihda mpv:hen, kun ExoPlayer ei pysty dekoodaamaan</string>
@@ -740,6 +905,15 @@
     <string name="t_tshift_sub">Toistettava kanava tallennetaan tälle laitteelle enintään tämän kokoisena, jotta voit keskeyttää ja kelata taaksepäin. Poistetaan, kun kanava vaihtuu. Voimassa seuraavasta kanavasta alkaen.</string>
     <string name="zap_quick">Nopea kanavanvaihto</string>
     <string name="zap_quick_sub">Kanavat alkavat, kun puoli sekuntia on ladattu. Jos palvelu sen jälkeen pätkii, se saa taas täyden esilatauksen.</string>
+    <string name="t_audio_lang">Ensisijainen äänen kieli</string>
+    <string name="t_text_lang">Ensisijainen tekstityskieli</string>
+    <string name="t_foreign_subs">Tekstitykset, kun ääni on muulla kielellä</string>
+    <string name="t_idle_stop">Pysäytä, jos painikkeita ei paineta</string>
+    <string name="t_n_hours">%1$d h</string>
+    <string name="t_hdr_dim">Tummempi käyttöliittymä HDR-videon päällä</string>
+    <string name="t_tshift_dir">Taaksepäin kelauksen tallennustila</string>
+    <string name="t_any_cert">Hyväksy virheelliset varmenteet</string>
+    <string name="t_any_cert_sub">Vain mpv, palveluntarjoajille, joiden varmenne on viallinen. Silloin mikään ei todista, että lähetys tulee heiltä.</string>
     <!-- settings.remote -->
     <string name="t_move_options">Hakuasetukset</string>
     <string name="t_rc_rwff">Käytä kelausta ja taukoa etsimiseen ja tauon käyttöön ajansiirtotilassa</string>
@@ -847,6 +1021,17 @@
     <string name="km_a_sleep">Uniajastin</string>
     <string name="km_restore_q">Palauta oletukset?</string>
     <string name="km_restore_msg">Menetät kaukosäätimen mukautukset</string>
+    <string name="km_a_next_day">Seuraava päivä</string>
+    <string name="km_a_next_group">Seuraava ryhmä</string>
+    <string name="km_a_prev_day">Edellinen päivä</string>
+    <string name="km_a_prev_group">Edellinen ryhmä</string>
+    <string name="km_a_shift_back">30 sekuntia taaksepäin</string>
+    <string name="km_a_shift_fwd">30 sekuntia eteenpäin</string>
+    <string name="km_add">Lisää painike</string>
+    <string name="km_add_known">Tämä painike on jo luettelossa</string>
+    <string name="km_add_sub">Myös numeropainikkeet</string>
+    <string name="km_press">Paina kaukosäätimen painiketta. Takaisin peruuttaa.</string>
+    <string name="km_remove">Poista tämä painike</string>
     <!-- settings.parental -->
     <string name="pin_enter">Syötä PIN-koodi</string>
     <string name="pin_wrong">Väärä PIN-koodi. Yritä uudelleen.</string>
@@ -871,6 +1056,9 @@
     <string name="t_pin_picker">Valitsin</string>
     <string name="p_channel_options">Kanava-asetukset</string>
     <string name="p_group_options">Ryhmäasetukset</string>
+    <string name="t_hide_adult">Piilota aikuisryhmät</string>
+    <string name="t_hide_adult_sub">Kanavat, elokuvat ja sarjat, tunnistetaan ryhmän nimestä</string>
+    <string name="t_pin_start">Sovelluksen käynnistys</string>
     <!-- settings.advanced -->
     <string name="t_recording">Tallennus</string>
     <string name="t_vod">VOD</string>
@@ -889,6 +1077,18 @@
     <string name="t_auto_skip">Ohita introt, kertaukset ja ennakot automaattisesti</string>
     <string name="t_auto_skip_credits">Ohita lopputekstit automaattisesti</string>
     <string name="t_online_segments">Hae ohitettavat osat verkosta (IntroDB)</string>
+    <string name="t_vod_hide_img">Piilota katsomattomien jaksojen kuvat</string>
+    <string name="tr_code">Avaa %1$s ja anna tämä koodi</string>
+    <string name="tr_connect">Yhdistä</string>
+    <string name="tr_note">Luo sovellus osoitteessa trakt. tv saadaksesi nämä kaksi arvoa. Sen jälkeen Teluma lähettää tilillesi katselusi, katsotuksi merkitsemäsi ja Oman listan. Tuonti hakee sen, mitä soittolistoissasi on, eikä koskaan poista täältä mitään.</string>
+    <string name="tr_off">Katkaise yhteys</string>
+    <string name="tr_on">Yhdistetty</string>
+    <string name="t_trailer_app">Avaa trailerit sovelluksella</string>
+    <string name="t_vod_group">Ryhmitä elokuvan versiot</string>
+    <string name="tr_import">Tuo Traktista</string>
+    <string name="tr_importing">Tuodaan…</string>
+    <string name="tr_imported">%1$d katsottu, %2$d aloitettu, %3$d Omalla listalla</string>
+    <string name="tr_daily">Tuo joka päivä</string>
     <!-- settings.about -->
     <string name="t_version">Versio</string>
     <string name="a_auto_update">Päivitä sovellus automaattisesti</string>
@@ -946,6 +1146,8 @@
     <string name="dont_show_again">Älä näytä uudelleen</string>
     <string name="exact_alarms_q">Jotta sovellus toimisi oikein, anna Telumalle oikeus asettaa hälytyksiä ja muistutuksia</string>
     <string name="overlay_q">Jotta sovellus toimisi oikein, anna Telumalle oikeus näkyä muiden sovellusten päällä</string>
+    <string name="fp_img_desc">Valitse kuva, joka näytetään kanavan logona.</string>
+    <string name="fp_sub_desc">Valitse tekstitystiedosto, joka näytetään tämän videon kanssa.</string>
     <!-- sport -->
     <string name="sport">Urheilu</string>
     <string name="sp_all">Kaikki lajit</string>
@@ -1146,6 +1348,10 @@
     <string name="jf_phone_quick">Kirjaudu Pikayhdistyksellä televisiossa</string>
     <string name="jf_phone_quick_code">Pikayhdistyskoodi: %1$s. Kirjoita se Jellyfiniin (profiilisi &gt; Pikayhdistys) ja viimeistele sitten televisiossa.</string>
     <string name="jf_phone_need_server">Kirjoita ensin palvelimen osoite</string>
+    <string name="jf_sets">Kokoelmat kategorioina</string>
+    <string name="jf_sets_sub">kirjastojen lisäksi</string>
+    <string name="jf_live">Suora TV</string>
+    <string name="jf_live_sub">palvelimen kanavat ja opas, jos niitä on</string>
     <!-- phone_setup -->
     <string name="t_counts">Kanavat: %1$d, elokuvat: %2$d, sarjat: %3$d</string>
     <string name="ps_phone_setup">Hallitse puhelimella</string>
