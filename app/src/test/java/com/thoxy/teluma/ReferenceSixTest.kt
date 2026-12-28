@@ -150,9 +150,11 @@ class ReferenceSixTest {
     }
 
     @Test fun aNameOfOpenBracketsIsReadAtOnce() {
-        val s = "( audio ".repeat(4_000); val at = System.nanoTime()
-        com.thoxy.teluma.data.NameClean.NOTES.replace(s, "")
-        assertTrue((System.nanoTime() - at) / 1_000_000 < 1_500)
+        // (what is read is counted, not timed: a busy machine changes nothing) four times the name, about four times the work
+        class Counted(val s: String, val n: LongArray = LongArray(1)) : CharSequence by s { override fun get(index: Int): Char { n[0]++; return s[index] } }
+        fun work(times: Int) = Counted("( audio ".repeat(times)).let { com.thoxy.teluma.data.NameClean.NOTES.replace(it, ""); it.n[0] }
+        val few = work(200); val many = work(800)
+        assertTrue("$few, then $many", few > 0 && many < few * 6)
         assertEquals("Canal", com.thoxy.teluma.data.NameClean.clean("Canal (DOUBLE AUDIO)"))
     }
 
