@@ -1438,7 +1438,6 @@
     <string name="link_offline">غير متصل</string>
     <string name="link_watching">يشاهد %1$s</string>
     <string name="link_watching_via">يشاهد %1$s عبر %2$s</string>
-    <string name="link_relays">مرحّلات الإنترنت المتصلة: %1$d</string>
     <string name="link_lan_off">الوصول إلى الشبكة المحلية متوقف: تمر المجموعة عبر الإنترنت فقط، دون مشاركة البث</string>
     <string name="link_allow_lan">السماح بالوصول إلى الشبكة المحلية</string>
     <string name="link_leave">مغادرة المجموعة</string>
@@ -1529,14 +1528,9 @@
     <string name="conn_hint">0 = بلا حدود</string>
     <string name="conn_unlimited">بلا حدود</string>
     <string name="conn_assumed">%1$d (غير معروف: مفترض)</string>
-    <string name="link_relays_ok">مرحّلات الإنترنت التي تجيب: %1$d من %2$d</string>
-    <string name="link_relay_list">مرحّلات الإنترنت</string>
-    <string name="link_relay_list_sub">عنوان wss:// واحد في كل سطر؛ فارغ: الافتراضية</string>
     <string name="link_forget">نسيان هذا الجهاز</string>
     <string name="link_forget_q">نسيان %1$s؟</string>
     <string name="link_forget_msg">لن يُحتسب جهازًا في المجموعة حتى يُسمع منه مجددًا. ما دامت المجموعة غير قابلة للوصول، يمنع الجهاز الغائب هذا الجهاز من تشغيل حساب ذي حدّ.</string>
-    <string name="link_why_no_relay">لا يجيب أي مرحّل إنترنت، وليست كل الأجهزة المرتبطة على هذه الشبكة.</string>
-    <string name="link_why_relays">لا يجيب سوى %1$d من %2$d من مرحّلات الإنترنت (المطلوب %3$d)، وليست كل الأجهزة المرتبطة على هذه الشبكة.</string>
     <string name="link_play_anyway">شغّل على أي حال</string>
     <string name="link_play_anyway_sub">بثّ واحد، فقط إن لم يكن أي جهاز آخر يشاهد هذا الحساب</string>
     <string name="link_unreachable_title">تعذّر الوصول إلى الأجهزة المرتبطة</string>
@@ -1607,6 +1601,20 @@
     <string name="link_prio_yield_sub">أولوية أقل من هذا الجهاز: ما يُشغَّل هنا لا يتوقف إلا بإذنك</string>
     <string name="remote_touch">سطح لمس</string>
     <string name="remote_touch_hint">اسحب للتنقل، والمس للضغط على OK</string>
+    <string name="link_server">خادم الإنترنت</string>
+    <string name="link_server_on">%1$s · متصل</string>
+    <string name="link_server_off">%1$s · لا يستجيب</string>
+    <string name="link_server_info">ينقل رسائل الأجهزة المرتبطة عندما لا تكون في المنزل. الرسائل مشفّرة: لا يمكن للخادم قراءتها. ولا يمر الفيديو ولا قوائم التشغيل عبره أبدًا.</string>
+    <string name="link_server_default">خادم Teluma</string>
+    <string name="link_server_own">خادمي الخاص</string>
+    <string name="link_server_own_sub">عنوان خادم MQTT تستضيفه بنفسك</string>
+    <string name="link_server_bad">هذا ليس عنوان خادم MQTT. أمثلة: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">استخدام خادم %1$s</string>
+    <string name="link_why_server">خادم الإنترنت لا يستجيب، وليست كل الأجهزة المرتبطة على هذه الشبكة.</string>
+    <string name="link_no_direct">لا يوجد اتصال مباشر مع %1$s: إحدى الشبكتين لا تسمح به. لا يمر الفيديو عبر الخادم أبدًا.</string>
+    <string name="link_why_other">يستخدم %1$s خادم إنترنت آخر أو يحتاج إلى تحديث Teluma، وليس على هذه الشبكة.</string>
+    <string name="link_invite">دعوة جهاز بعيد</string>
+    <string name="link_invite_sub">يرسل رمز المجموعة وخادمها. فقط لشخص تثق به: كل من لديه الرمز يمكنه الانضمام.</string>
     <!-- updater -->
     <string name="upd_check">التحقق من وجود تحديثات</string>
     <string name="upd_none">لا يوجد تحديث متاح</string>

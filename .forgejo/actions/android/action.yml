@@ -1,10 +1,6 @@
 # JDK, Android SDK and Gradle, from the caches when they are there. Used by every workflow that runs Gradle.
 name: Android
 description: JDK 21, Android SDK, Gradle caches
-inputs:
-  ndk:
-    description: "'true' to install the NDK too: only the Rust library (native/iroh) needs it, libmpv comes built and stripped"
-    default: 'false'
 runs:
   using: composite
   steps:
@@ -28,7 +24,7 @@ runs:
           /root/android-sdk
           /root/jdk
         # bump it with the versions below
-        key: ${{ steps.keys.outputs.prefix }}sdk-37.0-bt36.0.0-jdk21.0.13.1${{ inputs.ndk == 'true' && '-ndk30.0.16248370' || '' }}-v2
+        key: ${{ steps.keys.outputs.prefix }}sdk-37.0-bt36.0.0-jdk21.0.13.1-v2
 
     # Gradle itself and the libraries
     - uses: actions/cache@v6
@@ -57,7 +53,6 @@ runs:
         JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
         SDK_TOOLS_URL: https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
         SDK_TOOLS_SHA256: c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
-        NDK_VERSION: ${{ inputs.ndk == 'true' && '30.0.16248370' || '' }}
       run: |
         if [ ! -x "$JAVA_HOME/bin/java" ]; then
           curl -sSfL -o /tmp/jdk.tgz "$JDK_URL"
@@ -66,8 +61,7 @@ runs:
         fi
         export PATH="$JAVA_HOME/bin:$PATH"
         # sdkmanager goes to the network even with nothing to do: only when something is missing
-        if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ] ||
-           { [ -n "$NDK_VERSION" ] && [ ! -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; }; then
+        if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKM" ]; then
             curl -sSfL -o /tmp/clt.zip "$SDK_TOOLS_URL"
@@ -76,11 +70,10 @@ runs:
             unzip -q /tmp/clt.zip -d "$ANDROID_HOME/cmdline-tools" && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           fi
           (yes || true) | "$SDKM" --licenses >/dev/null || true   # yes ends with SIGPIPE (141) under pipefail
-          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" ${NDK_VERSION:+"ndk;$NDK_VERSION"} >/dev/null
+          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" >/dev/null
         fi
         echo "sdk.dir=$ANDROID_HOME" > local.properties
         echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
-        [ -z "$NDK_VERSION" ] || echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
         # a compiled thing no build has used for three days (Gradle dates them at each use) is not carried along
         mkdir -p "$GRADLE_BUILD_CACHE_DIR" && find "$GRADLE_BUILD_CACHE_DIR" -type f -mtime +3 -delete
 

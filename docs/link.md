@@ -7,71 +7,86 @@ The Teluma devices of a household (TVs, phones, tablets), joined in a **group**,
 
 - **The provider's connection limit is shared, and never gone over**, at home or away (see "The limit" below). When
   an account has no stream left because other devices of the group hold them, a device offers:
-  - **Watch through <device>**: that device plays the channel on the same network; it serves it again (below),
+  - **Watch through <device>**: that device plays the channel; it serves it again (below), at home or straight over the Internet,
     no new connection to the provider.
   - **Take over from <device>**: that device stops ("<name> took over the stream") and this one asks for the place.
   Nothing plays "anyway". The limit is the Xtream account's `max_connections`, or the one set by hand in the
   playlist's settings ("Simultaneous connections", any kind of playlist); the devices tell each other the limits
   they know (one set by hand wins), so a device that has the same account as an M3U list is held to it too.
-- **A live channel is served again on the local network** (only there): one connection to the provider, several
-  screens. The device that plays it reads it once and hands it to the devices that ask, and to its own player through
-  127.0.0.1.
+- **What a device plays is served again** to the others, on the local network or over a direct link between the two
+  devices (below), never through a server: one connection to the provider, several screens. The device that plays it
+  reads it once and hands it to the devices that ask, and to its own player through 127.0.0.1.
 
 ## Group
 
 - A code of 12 characters (`K7QM-2XVD-9RTA`, no 0/O/1/I/L). scrypt (N=2^14, r=8, p=1, salt `teluma-link-v1`) gives
-  the AES-256-GCM key, the Nostr tag and the local network hint, through separately labelled SHA-256s (kept beside the
-  code, derived again only when it changes). The iroh room's secret is labelled from the group key.
+  the AES-256-GCM key, the tag on the server and the local network hint, through separately labelled SHA-256s (kept beside the
+  code, derived again only when it changes).
+- **Invite a device far away** (phones, tablets): sends `teluma://link/<code>?from=<name>[&m=<server>]` by the app of the user's
+  choice; opened, or pasted where a code is typed, it joins the group and knows its server.
 - Joining: type the code, or, on the same network, "Join a device of this network": both devices make a P-256 key pair,
   both screens show the same 6 digits (ECDH), someone accepts on the member, which sends the code sealed with that key.
-- Each device: a random id, a name (Settings), a Nostr signing key of each start, and an iroh endpoint key (32 bytes,
-  kept as `link_iroh`: its endpoint id is the same across starts).
+- Each device: a random id, a name (Settings) and a signing key (Rights, below).
 
 ## Messages
 
 Small JSON, sealed with the group key, sent every way at once (`LinkTransport`) and handled once (`from`, `s` session,
 `n` counter; `ss` repeats the session when the body has an `s` of its own, as `text` does since 1.2):
 
-- **iroh** (`IrohTransport.kt`, `iroh/Iroh.kt`, `native/iroh`, docs/iroh.md; only in builds that carry the library):
-  one QUIC link to each device, by its endpoint id, through n0's relays until a direct path is found (hole punching,
-  LAN addresses, IPv6). Reliable messages on the link's stream; a remote's key presses as datagrams (the stream above
-  1 kB). Endpoint ids are learnt only from sealed statuses (`ik`, and `ia` the address as text), kept
-  (`link_iroh_peers`) and dialed as soon as the app starts (from the `Application`, not a screen), with n0 DNS, the
-  Mainline DHT and mDNS looking up together. A message over a link counts as straight from its device only when that
-  endpoint is the device's (else it is judged like a relay's: anyone may open a link and hand over an old sealed
-  message). A link counts as reaching a device, and a send on it as delivered, only while something came over it in
-  the last 25 s; a link quiet for that long, or after a network change (4 s), is closed and dialed again.
-  The group's **room** (gossip, members found on the Mainline DHT, ~10-25 s) only finds devices whose endpoint is not
-  known yet: always joined without Nostr, else only when the relays fail too and a device is missing. It never stands
-  between a launch and a stream.
-- **Nostr** (`Nostr.kt`): ephemeral events (NIP-01, kind 21000, tag `["d", group tag]`) and one kept status per device
-  (kind 30078, expiring) through five public relays of five operators (nos.lol, relay.nostr.net, relay.snort.social,
-  purplerelay.com, nostr.mom; Settings can replace them). A relay counts when it gives back what is sent; the way is up
-  with a majority of them, and a message is delivered when a majority took it. The relays see the tag, sizes and
-  times, never the content. Hand-written WebSocket client (`util/WebSocket.kt`): no library. The signing key is made
-  off the main thread (secp256k1 in Kotlin takes most of a second on a small box): the relays join the ways when it is
-  there, after iroh.
+- **The server** (`Mqtt.kt`, `util/MqttWire.kt`, docs/mqtt.md): one MQTT 5 connection (hand-written, over WebSocket or
+  TLS). `teluma/<tag>/m` carries the messages, QoS 1: taken when the server says so within 8 s, else the connection is
+  made again; a remote's keys are QoS 0. `teluma/<tag>/s/<hash of the device>` keeps its last status for 2 minutes, for
+  who comes and cannot ask. The way is up when the server answers. It covers only the devices that said they use the
+  same server (`mq`, `Servers`): one on another, or of a version from before (1.3.1 and its Nostr relays), cannot be
+  heard away from home, and the group then counts as not reachable.
+- **Moving to another server** (`Link.setServer`): every status says `sv {v, u}`, when and where the group was moved
+  (`u` empty: Teluma's). The latest move counts. It is followed at once when it comes, signed, from a home device or an
+  admin, or when this device has just joined; else it is offered in the settings. The device that moves leaves a note on
+  the old server (`teluma/<tag>/v/…`, 7 days) for the ones that come later.
 - **Local network** (`LinkLan.kt`): UDP broadcast on 47833 every 15 s (`{teluma, id, name, port, g}`, `g` the group
   hint), HTTP server on 47834 (or any free port): `POST /m` (a sealed message), `GET /r/<token>/…` (a relay),
-  `POST /join`, `/join/wait`. It answers devices of the local network only. A device counts as on this network only
-  when it was heard there (an address said through Nostr may be another home's 192.168.1.x), by a message proven fresh:
+  `GET /p/<token>` (playlists given, once),   `POST /join`, `/join/wait`. It answers devices of the local network only. A device counts as on this network only
+  when it was heard there (an address said through the server may be another home's 192.168.1.x), by a message proven fresh:
   anyone on the network can post an old one again, so a status not proven yet is answered straight there, and the echo
   in the answer to that proves it (a device of 1.2, which echoes nothing, is taken at its word). On a network change this
   device forgets the addresses of the old network, announces itself at once (and after 1.5 s and 5 s) and asks
   everyone's status; a device whose fresh status, said another way, names another address has left this network.
 
-Ways can be turned off for trials (`Link.setWays`, prefs `link_nostr=off`, `link_iroh_way=off`): iroh and the local
-network alone, or Nostr and the local network alone (a build without iroh, a device on 1.2), both keep the group
-working.
+- **Sizes**: every message is filled up to a multiple of 1024 bytes before it is signed and sealed (`LinkSig.filled`): the
+  server cannot tell a key press from a status.
+- **Order**: all ways stay open all the time. A status goes by all of them. A message for one device goes by the local network,
+  else the direct link when there is one, else the server; not taken in 0.7 s, it goes by the next way too (the receiver
+  follows it once).
+- **Networks that drop broadcasts**: a device heard through the server with an address of this network is asked there, once
+  a minute; its own answer makes it a device of this network.
+
+### The direct link (`Direct.kt`, `UdpLink.kt`, `Upnp.kt`)
+
+What is too big or too private for the server: a relay's video, the playlists. `dc {pub, ways}` → `dcr {ok, pub, ways}`
+through the server introduces the two devices: a fresh P-256 key and up to 10 addresses each (their own, IPv6 too; the
+one STUN sees; a port the router gives by UPnP). Only approved devices are answered.
+
+- Both send probes to every address, and to where probes come from, for 12 s: that opens the two routers. The first that
+  answers is the path. None: the user is told, nothing else is tried.
+- Every datagram is AES-256-GCM (key from the ECDH and the group's key, one each way, the packet number as nonce).
+- Streams over it in the manner of QUIC: acknowledged ranges, retransmission, CUBIC with pacing (loss without delay does
+  not slow it down, up to one packet in ten), a window per stream. Measured in `UdpLinkTest`: 11.5 Mbit/s of a simulated
+  12 Mbit/s line, 6 % more bytes than the video.
+- The device that watches gets the other's server at a port of its own on 127.0.0.1, so the player and `Relay.kt` know
+  nothing of it. The other side answers `/r/`, `/p/` and `/m` (orders: a remote's
+  keys go there first; opening the remote of a TV that is away makes the link) and nothing else. Closed after a minute without use, or
+  when the network changes: the player then waits to be back on the server (45 s at most) and asks the same device again,
+  never the provider.
 
 Types: `st` (status: name, LAN address, `holds` = account hash + channel key + title + which stream + stamp +
 pending, `lim` the limits it knows, `via`, `q` "everyone's status now", `qn` / `echo` nonces that prove it fresh,
-`ck` the claims heard, `nk` its Nostr key, `ik` / `ia` its iroh endpoint; `dk`, `md`, `rv`, `rg`, `pr`: see Rights and
+`ck` the claims heard, `mq` / `sv` its server, `dp` it can make direct links; `dk`, `md`, `rv`, `rg`, `pr`: see Rights and
 Priorities), `take` / `took`, `rq` / `rs` (relay a
-channel: the path of the relay), `re` (a relay ended; `next`: what its device plays now, to follow), `bye`. A device
+channel: the path of the relay), `dc` / `dcr` (a direct link), `re` (a relay ended; `next`: what its device plays now, to follow), `bye`. A device
 unheard for 70 s is away. Accounts are named by a hash of server and login (the same whatever the kind of playlist),
-never the address itself. Every message carries its sender's clock (`at`): a status older than the last one heard
-(the two ways do not keep the order) and an order far older than what its sender said last are dropped; the devices'
+never the address itself; a film or an episode whose key is an address goes without its server and sign-in
+(`ShareKey.kt`). Every message carries its sender's clock (`at`): a status older than the last one heard
+(the ways do not keep the order) and an order far older than what its sender said last are dropped; the devices'
 clocks are never compared with each other.
 
 ## Rights (`LinkRights.kt`, `LinkSign.kt`, `ui/LinkRightsUi.kt`)
@@ -82,12 +97,11 @@ refused, even a status with a wrong signature, which can only add streams to the
 opening, and never stop one that plays).
 
 - **Device key** (LINK-09): each device has an ECDSA P-256 key of its own (`link_dk`, made once, kept across groups;
-  `SHA256withECDSA` from Android's own providers: Ed25519 only exists there from API 33, and the Kotlin secp256k1 of
-  the relays' keys is too slow to check at a remote's pace). Every message it sends is signed inside the sealed
+  `SHA256withECDSA` from Android's own providers: Ed25519 only exists there from API 33, no key type every device has is faster). Every message it sends is signed inside the sealed
   envelope: the frame's JSON text `T` goes out as `T` without its last `}` plus `,"sg":"<base64 DER>"}`, the
   signature over `teluma-link-sig1\n` + `T`. The receiver cuts that field back off, checks `T` and reads `T` alone. An
   older device reads it as one more field. It covers `from`, `s`, `n`, `at`: the group code no longer makes another
-  device's message, nor a fresh counter of it. Same on every way (local network, iroh, Nostr).
+  device's message, nor a fresh counter of it. Same on every way (local network, server).
 - **Pinning**: a device's key (`dk` in its status) is pinned when this device approves it (or, for a device approved
   before keys existed, from its first signed status). Then a message under its name must carry its signature
   (`LinkRights.authOf`: SIGNED / NEW_KEY / UNSIGNED / UNKNOWN / FORGED; no signature where a key is pinned is
@@ -108,10 +122,10 @@ opening, and never stop one that plays).
   | Party | 4th (`pt`) | `pinv`, `rq` with `pt` |
   | Admin | 5th (`ad`) | `adm` |
 
-  Always: `st`, `bye`, `re`, the answers to this device's own questions (`took rs mvok casted pls ra ado`), `rr`,
+  Always: `st`, `bye`, `re`, the answers to this device's own questions (`took rs mvok casted pls ra ado dcr`), `rr`,
   `nr`. Presets: Home device = all Allow but Admin (Ask); Guest = Party Allow, the rest Ask; Custom = all Ask, then
   chosen one by one. Playlists still leave only after a yes on the device that has them (the prompt of before), unless
-  that yes was just given to the request ("Allow once").
+  that yes was just given to the request ("Allow once"), and only over the home network or a direct link.
 - **Enforcement** is on the receiving device (`Link.receive` → `mayOrder`): an order without its right is refused and
   the sender told (`nr {r, why: ask|refuse}`, at most every 3 s, plus the negative answer the order waits for, with
   `nr`). The sender's interface greys or hides what it may not do, from what each device's status says it may
@@ -176,10 +190,9 @@ Every stream of a provider takes a place before it opens: the player's, each mul
 (`Link.acquire`; a change of channel keeps its place; a stream watched through a relay takes none, the relayed one
 counts once). For an account with a limit, in a group:
 
-1. The group must have been heard: when its ways come up (a relay connects, an iroh link comes up, a device of the
-   network is found) the device asks everyone's status (`q`, answered at once) and waits for the answers: until every
-   other device of the group has answered, 1.5 s at most. The group counts as reachable when a majority of the relays
-   work, or when every other device is reached by a way of its own (this network, an iroh link). Not reachable after
+1. The group must have been heard: when its ways come up (the server answers, a device of the network is found) the device asks everyone's status (`q`, answered at once) and waits for the answers: until every
+   other device of the group has answered, 1.5 s at most. The group counts as reachable when every other device is on
+   this network, or uses the same server and that server answers. Not reachable after
    8 s: nothing opens ("The linked devices cannot be reached", with Play anyway), unless no other device was ever
    heard in this group.
 2. All places taken: the choice above. Else the device says its claim (a pending hold with a stamp) and waits for the
@@ -194,7 +207,7 @@ What keeps it true afterwards:
 - A stream that ends stays in this device's statuses until its connection is really closed (`ConnGate.quiet`, 5 s at
   most); the answer to a take-over waits for the same.
 - A device silent without a goodbye (crashed, unplugged) still counts for 100 s. A device that only lost the group
-  (for 60 s no majority of relays took its status, and some device took none by a way of its own, or one says it has
+  (for 60 s the server took none of its messages, and some device took none on this network, or one says it has
   not heard this one) stops its streams of accounts with a limit by itself, before the others stop counting them.
 - Two streams that opened without hearing each other (messages lost for longer than the claim): as soon as they
   hear each other the later one stops ("<name> took over the stream").
@@ -225,51 +238,45 @@ assumed).
 
 The local network needs ACCESS_LOCAL_NETWORK, asked when the group is created or joined and when the app starts in a
 group (`LocalNet.ensure`, with the "Allow access to the local network" explanation); without it nothing of `LinkLan`
-starts (no discovery, no relay), iroh runs without mDNS and LAN paths, and the group goes over the Internet only.
-`CHANGE_WIFI_MULTICAST_STATE`: some devices drop UDP broadcasts without a multicast lock (`LinkLan` holds one, and
-iroh's mDNS another while it runs).
+starts (no discovery), and the group goes over the Internet only.
+`CHANGE_WIFI_MULTICAST_STATE`: some devices drop UDP broadcasts without a multicast lock (`LinkLan` holds one).
 
 ## Startup
 
 The group starts with the process (`App.onCreate` → `Link.start`), not with a screen: on the `link-keys` thread the
-keys are read (or derived once), iroh's endpoint starts and dials the devices it knows (its events wait for the way),
-and the Nostr key is made on a thread of its own. Measured on the armv7 TV box against a tablet on 4G (docs/iroh.md):
-link up 1.5-1.8 s after the process started, first stream of a limited account allowed at 2.0-2.6 s.
+keys are read (or derived once), and the server is reached at once.
 A process Android has frozen (an app in the background without a foreground service) hears nothing: the link of a
 device works while Teluma is on screen, plays, or records. On phones and tablets the ways close by themselves after a
 minute with no screen, no stream, no relay and no party (`Link.park`: no socket, no multicast lock); they open again
 with a screen or when a recording asks for its place. A TV never does.
 
-## Testing without a second device
+## Testing
 
-`tools/link_peer.py GROUP_CODE [--hold TYPE URL USER CHANNEL_KEY TITLE]` is a device of the group over Nostr (pure
-Python BIP-340 signatures): it prints the group's messages, says it holds a stream with `--hold`, and lets it go when
-taken over. `LinkTest` covers the crypto (BIP-340 vector), codes, event ids and the TS / HLS relay; `SlotsTest` the
-rules of the limit; `ConnGateTest` the connections that wait for each other; `FileRelayTest` the film relay;
-`LinkRightsTest` the device keys, rights, requests on demand, migration and priorities; `IrohTransportTest` the iroh way (what a status teaches, the way a message takes, datagrams, the start, quiet links).
-Debug builds drive the real link from adb (`link ...` commands of the iroh bench, `IrohLabActivity` /
-`IrohLabService`, docs/iroh.md), with a test account that exists nowhere.
+`LinkSimTest` runs several devices at once over a simulated network (standby, cuts, restarts, two servers, 1.2);
+`MqttTest` the client against a small server; `UdpLinkTest` the direct link over lines that lose, delay and swap packets;
+`ShareKeyTest` what a message may name; `LinkTest` the crypto, codes and the TS / HLS relay; `SlotsTest` the rules of the
+limit; `ConnGateTest` the connections that wait for each other; `FileRelayTest` the film relay; `LinkRightsTest` the device
+keys, rights, requests on demand, migration and priorities. On devices, the debug bridge (docs/bridge.md): `link.server`,
+`link.direct` (a direct link to a device, even one on this network), `link.claim`. An emulator is behind a NAT of its own:
+with a box, that is two devices in two homes.
 
 ## Watch party (`Party.kt`, `ui/PartyUi.kt`)
 
 Friends, at home or away, watching the same thing in step: no group needed, a party has its own code (same format,
-scrypt salt `teluma-party-v1`, its own Nostr tag) that the host gives to the others. Started from the player (menu bar
+scrypt salt `teluma-party-v1`, its own tag on the server) that the host gives to the others. Started from the player (menu bar
 on TV, options on phones and tablets) or Settings > Linked devices; "Start" hosts what plays, "Join" takes a code.
 
 - The host's item (`item`): a channel (`live`: guide id, name; plus the host's linked device, account and channel key),
   a catch-up (`cu`: channel and programme), a film (`mv`: name without its year, year) or an episode (`ep`: series,
   season, number). Each guest finds it in its own playlists: the channel by guide id then `NameClean.matchKey` of the
   name (or tvg-name), the film by its cleaned name and year, the episode in its series (Xtream / Stalker / Jellyfin
-  seasons, or the M3U rows). A guest of the host's own group on the same network watches a channel through the host's
-  relay instead: one stream for both.
+  seasons, or the M3U rows). A guest of the host's own group watches a channel through the host's
+  relay instead when it can: one stream for both.
 - The host's state (`state`, on each change and every 5 s): playing, position, the host's clock. A guest further than
   2.5 s is sought back to the host (a catch-up is asked again from that moment); a channel only follows play / pause.
 - A guest's own play, pause and seeks go to the host (`ctl`), which applies them: everyone follows.
-- `hello` every 15 s; a member unheard for a minute has left; the host leaving ends the party. Relays are asked for
-  nothing older than the join (what an earlier host said must not be followed).
-
-`tools/party_peer.py CODE host movie "NAME" YEAR [POS_MS] [--ctl ...]` or `CODE guest [--ctl ...]` is a member over
-Nostr for testing.
+- `hello` every 15 s; a member unheard for a minute has left; the host leaving ends the party. The server keeps
+  nothing of a party (what an earlier host said must not be followed).
 
 ### Paths added after the review (same rule)
 
@@ -284,7 +291,7 @@ Nostr for testing.
 - After a take-over the device waits 2.5 s before opening (the provider closes the other device's connection); an
   account of one or two streams whose panel does not answer is tried again at the busy pace (5, 10, 15, 20, 30 s), not by
   the engine every second.
-- Messages older than 30 s (by the sender's clock) are dropped: relays keep some "ephemeral" events and hand them again
+- Messages older than 30 s (by the sender's clock) are dropped: a message held back on the way must not be followed
   (a device long stopped would seem to hold a stream, an old take-over would stop a new one).
 - A relay that ends (its device stops, closes the app, goes away; or the relayed stream fails) asks the devices that
   watched it "Play <channel> here?": yes plays it from their own playlists, asking for a place like any stream.

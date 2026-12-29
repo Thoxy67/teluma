@@ -19,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * on the same network, through the host's relay (one stream for both). Play, pause and seeks follow the host; a
  * guest's own presses go to the host, who applies them for everyone.
  *
- * Its messages go through Nostr relays like the linked devices', in a room of their own: the party's code (given to
+ * Its messages go through the MQTT server like the linked devices', in a room of their own: the party's code (given to
  * the friends) derives its key. Wire: `{v:1, t, from, s, n, ...}`:
  * - `hello {name, host}`: every 15 s; a device unheard for a minute has left. `bye {}`.
  * - `item {seq, k, title, ...}` (host): what plays: `k` live / cu (catch-up) / mv (film) / ep (episode), with `nm`
@@ -90,13 +90,13 @@ object Party {
     @Volatile var code: String? = null; private set
     @Volatile var host = false; private set
     val active get() = code != null
-    /** relays connected */
-    val relays get() = nostr?.connected ?: 0
+    /** the server answers */
+    val up get() = mqtt?.up == true
 
     private val myId = LinkCrypto.hex(LinkCrypto.randomBytes(8))
     private val session = LinkCrypto.hex(LinkCrypto.randomBytes(4))
     private var counter = 0L
-    private var nostr: Nostr? = null
+    private var mqtt: Mqtt? = null
     private var key: ByteArray? = null
     private var clock = Clock()
     private var lastPing = 0L
@@ -119,14 +119,10 @@ object Party {
             val seed = LinkCrypto.scrypt(c.toByteArray(Charsets.UTF_8), "teluma-party-v1".toByteArray(Charsets.UTF_8), 1 shl 14, 8, 1, 32)
             val key = LinkCrypto.labelled("party-key", seed)
             val tag = LinkCrypto.hex(LinkCrypto.labelled("party-tag", seed))
-            var secret: ByteArray
-            do { secret = LinkCrypto.randomBytes(32) } while (!Schnorr.validSecret(secret))
             App.main.post {
                 if (code != c) return@post
                 this.key = key
-                // what was said before this device came is asked for too (two minutes): it is told from what is current
-                // by the items' counts and the host's own states, not by the date
-                nostr = Nostr(Nostr.list(Link.relayList), tag, key, secret, { text, _, _ -> App.main.post { receive(text) } }, history = 120).also { it.start() }
+                mqtt = Mqtt(Link.server, tag, key, { text, _ -> App.main.post { receive(text) } }, opened = { App.main.post { if (code == c) { hello(); changed() } } }).also { it.start() }
                 // the host's party watches what already plays
                 if (host) player?.current?.let { started(it) }
                 App.main.removeCallbacks(tick); App.main.postDelayed(tick, 1000)
@@ -139,10 +135,10 @@ object Party {
     fun leave() {
         if (!active) return
         send(mapOf("t" to "bye"))
-        val n = nostr
+        val q = mqtt
         // the goodbye a moment to leave before the sockets close
-        App.main.postDelayed({ n?.close() }, 1500)
-        nostr = null; code = null; host = false
+        App.main.postDelayed({ q?.close() }, 1500)
+        mqtt = null; code = null; host = false
         members.clear()
         App.main.removeCallbacks(tick)
         changed()
@@ -159,7 +155,8 @@ object Party {
         m["v"] = 1L; m["from"] = myId; m["s"] = session; m["n"] = ++counter
         m.putAll(body)
         val k = key ?: return
-        nostr?.send(LinkCrypto.seal(k, Json.write(m).toString()))
+        val sealed = LinkCrypto.seal(k, LinkSig.filled(Json.write(m).toString()))
+        mqtt?.send(sealed)
     }
 
     private fun receive(text: String) {
@@ -272,7 +269,7 @@ object Party {
     internal fun itemOf(p: Playing): Map<String, Any?>? {
         val m = LinkedHashMap<String, Any?>()
         m["t"] = "item"
-        m["title"] = p.channel?.name ?: p.title
+        m["title"] = Link.sharedTitle(p.channel?.name ?: p.title)
         val c = p.channel
         when {
             p.kind == Playing.LIVE && c != null -> {
@@ -292,7 +289,7 @@ object Party {
         // a film or an episode: what the relay of this device knows it by (as the player tells the group)
         // (not for Jellyfin: no relay there)
         if (p.kind == Playing.VOD && Link.enabled && !com.thoxy.teluma.data.Jellyfin.isUrl(p.url))
-            Repo.playlistForStream(p.url)?.let { pl -> m["ld"] = Link.deviceId; m["a"] = Link.acct(pl); m["c"] = p.resumeKey ?: ("u:" + p.url.hashCode()) }
+            Repo.playlistForStream(p.url)?.let { pl -> m["ld"] = Link.deviceId; m["a"] = Link.acct(pl); m["c"] = Link.sharedKey(p.resumeKey, p.url) }
         return m
     }
 
@@ -394,7 +391,7 @@ object Party {
                 val k = m["k"]
                 // a device of the host's own group on its network: the host's stream itself
                 val ld = m["ld"] as? String; val a = m["a"] as? String; val c = m["c"] as? String
-                val peer = ld?.let { Link.peers[it] }?.takeIf { it.onLan }
+                val peer = ld?.let { Link.peers[it] }?.takeIf { it.watchable }
                 if (k == "live" && peer != null && a != null && c != null) {
                     Link.askRelay(peer, a, c) { url ->
                         if (remoteItem !== m) return@askRelay

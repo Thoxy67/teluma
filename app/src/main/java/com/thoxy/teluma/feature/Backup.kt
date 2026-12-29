@@ -27,7 +27,7 @@ object Backup {
     private val PREFS = listOf("teluma", "teluma_custom", com.thoxy.teluma.data.Prefs.ZAP)
 
     /** settings of the link that are the user's, not the device's */
-    private val LINK_SETTINGS = setOf("link_nostr", "link_iroh_way", "link_relays", "link_allow_zap")
+    private val LINK_SETTINGS = setOf("link_allow_zap")
 
     /**
      * What belongs to this device and never travels in a backup: who it is in its group (its id, its keys, the group's
@@ -116,7 +116,6 @@ object Backup {
         Reminders.scheduleAll(app)
         App.main.post {
             Repo.unlocked = false; Repo.unlockedSwitch = false
-            if (Link.enabled) Link.setWays(Link.nostrOn, Link.irohOn)
         }
     }
 

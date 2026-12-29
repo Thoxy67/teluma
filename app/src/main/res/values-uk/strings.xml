@@ -1426,7 +1426,6 @@
     <string name="link_offline">Офлайн</string>
     <string name="link_watching">Дивиться %1$s</string>
     <string name="link_watching_via">Дивиться %1$s через %2$s</string>
-    <string name="link_relays">Підключено інтернет-ретрансляторів: %1$d</string>
     <string name="link_lan_off">Доступ до локальної мережі вимкнено: група працює лише через інтернет, без спільного потоку</string>
     <string name="link_allow_lan">Дозволити доступ до локальної мережі</string>
     <string name="link_leave">Покинути групу</string>
@@ -1517,14 +1516,9 @@
     <string name="conn_hint">0 = без обмежень</string>
     <string name="conn_unlimited">Без обмежень</string>
     <string name="conn_assumed">%1$d (невідомо: припущено)</string>
-    <string name="link_relays_ok">Інтернет-ретранслятори, що відповідають: %1$d з %2$d</string>
-    <string name="link_relay_list">Інтернет-ретранслятори</string>
-    <string name="link_relay_list_sub">Одна адреса wss:// у рядку; порожньо: стандартні</string>
     <string name="link_forget">Забути цей пристрій</string>
     <string name="link_forget_q">Забути %1$s?</string>
     <string name="link_forget_msg">Він більше не вважається пристроєм групи, доки знову не з\'явиться. Поки група недоступна, відсутній пристрій не дає цьому відтворювати обліковий запис з обмеженням.</string>
-    <string name="link_why_no_relay">Жоден інтернет-ретранслятор не відповідає, і не всі пов\'язані пристрої в цій мережі.</string>
-    <string name="link_why_relays">Відповідають лише %1$d з %2$d інтернет-ретрансляторів (потрібно %3$d), і не всі пов\'язані пристрої в цій мережі.</string>
     <string name="link_play_anyway">Все одно відтворити</string>
     <string name="link_play_anyway_sub">Один потік, лише якщо жоден інший пристрій не дивиться цей обліковий запис</string>
     <string name="link_unreachable_title">Пов\'язані пристрої недоступні</string>
@@ -1595,6 +1589,20 @@
     <string name="link_prio_yield_sub">Пріоритет нижчий, ніж у цього пристрою: те, що тут грає, зупиниться лише з вашого дозволу</string>
     <string name="remote_touch">Сенсорна поверхня</string>
     <string name="remote_touch_hint">Проведіть, щоб переміщатися, торкніться для OK</string>
+    <string name="link_server">Інтернет-сервер</string>
+    <string name="link_server_on">%1$s · підключено</string>
+    <string name="link_server_off">%1$s · не відповідає</string>
+    <string name="link_server_info">Передає повідомлення пов\'язаних пристроїв, коли вони не вдома. Вони зашифровані: сервер не може їх прочитати. Відео та плейлисти через нього ніколи не йдуть.</string>
+    <string name="link_server_default">Сервер Teluma</string>
+    <string name="link_server_own">Власний сервер</string>
+    <string name="link_server_own_sub">Адреса MQTT-сервера, який ви тримаєте самі</string>
+    <string name="link_server_bad">Це не адреса MQTT-сервера. Приклади: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Використати сервер пристрою %1$s</string>
+    <string name="link_why_server">Інтернет-сервер не відповідає, і не всі пов\'язані пристрої в цій мережі.</string>
+    <string name="link_no_direct">Немає прямого з\'єднання з %1$s: одна з двох мереж його не дозволяє. Відео ніколи не йде через сервер.</string>
+    <string name="link_why_other">%1$s використовує інший інтернет-сервер або потребує оновлення Teluma і не перебуває в цій мережі.</string>
+    <string name="link_invite">Запросити віддалений пристрій</string>
+    <string name="link_invite_sub">Надсилає код групи та її сервер. Лише тому, кому довіряєте: приєднатися може кожен, хто його має.</string>
     <!-- updater -->
     <string name="upd_check">Перевірити оновлення</string>
     <string name="upd_none">Немає доступних оновлень</string>

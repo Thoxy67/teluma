@@ -1414,7 +1414,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">Kijkt naar %1$s</string>
     <string name="link_watching_via">Kijkt naar %1$s via %2$s</string>
-    <string name="link_relays">Verbonden internetrelays: %1$d</string>
     <string name="link_lan_off">Toegang tot het lokale netwerk staat uit: de groep loopt alleen via internet, zonder een stream te delen</string>
     <string name="link_allow_lan">Toegang tot lokaal netwerk toestaan</string>
     <string name="link_leave">Groep verlaten</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = onbeperkt</string>
     <string name="conn_unlimited">Geen limiet</string>
     <string name="conn_assumed">%1$d (onbekend: aangenomen)</string>
-    <string name="link_relays_ok">Internetrelays die antwoorden: %1$d van %2$d</string>
-    <string name="link_relay_list">Internetrelays</string>
-    <string name="link_relay_list_sub">Eén wss://-adres per regel; leeg: de standaardrelays</string>
     <string name="link_forget">Dit apparaat vergeten</string>
     <string name="link_forget_q">%1$s vergeten?</string>
     <string name="link_forget_msg">Het telt niet meer als apparaat van de groep tot het weer van zich laat horen. Zolang de groep onbereikbaar is, houdt een afwezig apparaat dit apparaat tegen een account met limiet af te spelen.</string>
-    <string name="link_why_no_relay">Geen enkel internetrelay antwoordt en niet alle gekoppelde apparaten zitten op dit netwerk.</string>
-    <string name="link_why_relays">Slechts %1$d van %2$d internetrelays antwoorden (%3$d nodig) en niet alle gekoppelde apparaten zitten op dit netwerk.</string>
     <string name="link_play_anyway">Toch afspelen</string>
     <string name="link_play_anyway_sub">Eén stream, alleen als geen ander apparaat dit account bekijkt</string>
     <string name="link_unreachable_title">Gekoppelde apparaten onbereikbaar</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Lagere prioriteit dan dit apparaat: wat hier speelt stopt alleen als je het toestaat</string>
     <string name="remote_touch">Aanraakvlak</string>
     <string name="remote_touch_hint">Veeg om te bewegen, tik voor OK</string>
+    <string name="link_server">Internetserver</string>
+    <string name="link_server_on">%1$s · verbonden</string>
+    <string name="link_server_off">%1$s · antwoordt niet</string>
+    <string name="link_server_info">Brengt de berichten van de gekoppelde apparaten over als ze niet thuis zijn. Ze zijn versleuteld: de server kan ze niet lezen. Video en afspeellijsten gaan er nooit doorheen.</string>
+    <string name="link_server_default">Server van Teluma</string>
+    <string name="link_server_own">Mijn eigen server</string>
+    <string name="link_server_own_sub">Het adres van een MQTT-server die je zelf beheert</string>
+    <string name="link_server_bad">Dit is geen adres van een MQTT-server. Voorbeelden: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Server van %1$s gebruiken</string>
+    <string name="link_why_server">De internetserver antwoordt niet en de gekoppelde apparaten zitten niet allemaal op dit netwerk.</string>
+    <string name="link_no_direct">Geen directe verbinding met %1$s: een van de twee netwerken staat het niet toe. Video gaat nooit via de server.</string>
+    <string name="link_why_other">%1$s gebruikt een andere internetserver, of heeft een update van Teluma nodig, en is niet op dit netwerk.</string>
+    <string name="link_invite">Een apparaat op afstand uitnodigen</string>
+    <string name="link_invite_sub">Verstuurt de code van de groep en de server. Alleen naar iemand die je vertrouwt: wie hem heeft, kan meedoen.</string>
     <!-- updater -->
     <string name="upd_check">Controleren op updates</string>
     <string name="upd_none">Geen update beschikbaar</string>

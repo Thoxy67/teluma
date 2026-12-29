@@ -4,10 +4,10 @@ package com.thoxy.teluma.feature.link
  * What is fresh among the messages of the group, without comparing this device's clock with another's (LinkClockTest).
  *
  * A message carries its sender's session `s`, counter `n` and clock `at`. The clocks of two devices may be anything
- * apart (a TV box with no battery clock, a phone set by hand), and relays hand old "ephemeral" events again to whoever
+ * apart (a TV box with no battery clock, a phone set by hand), and a server hands the statuses it keeps to whoever
  * subscribes. So for each sender's session this device learns once how far that sender's clock is from its own
  * ([Sess.skew]), from a message that is fresh for sure:
- * - one that came over the iroh link of that device's own endpoint; over the local network, only one of a device of 1.2
+ * - one that came over the local network, only of a device of 1.2
  *   ([lanProves]): anyone on it may post an old message again;
  * - a status that echoes a nonce this device put in one of its own statuses less than [maxAge] ago (that status was
  *   written after the nonce was heard).

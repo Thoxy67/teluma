@@ -104,9 +104,8 @@ To release, raise `appVersion` in `app/build.gradle.kts`, commit, then push a ta
 git tag v1.3.1 && git push origin main v1.3.1
 ```
 
-Three Forgejo workflows (`.forgejo/workflows/`) run only what a change needs: `checks.yml` tests and builds the app on each
-push that touches it (by hand: everything, or just the tests, lint or the APKs), `iroh.yml` tests the Rust layer when it
-changes, `release.yml` publishes a version tag. Releases are signed with a key kept outside the repository;
+Two Forgejo workflows (`.forgejo/workflows/`) run only what a change needs: `checks.yml` tests and builds the app on each
+push that touches it (by hand: everything, or just the tests, lint or the APKs), `release.yml` publishes a version tag. Releases are signed with a key kept outside the repository;
 `scripts/ci-secrets.sh` gives it to the workflow. Keep a backup of that key: an APK signed with another one does not install over Teluma.
 
 <details>
@@ -120,15 +119,14 @@ app/src/main/java/com/thoxy/teluma/
   ui/       the screens, for a TV remote and for touch (plain Android views)
   util/     HTTP, image cache, SMB and SFTP clients, decompression
 app/src/debug/  the debug bridge: drives and inspects a test build (docs/bridge.md), in no release
-native/iroh/    linked devices over the Internet (Rust, docs/iroh.md)
+server/mqtt/    the server of the linked devices, to run your own (docs/mqtt.md)
 i18n/       one JSON file per language
 tools/      test servers (fake IPTV provider, Stalker, SMB, Jellyfin) and the translation tool
 docs/       reference.md (the settings tree), mobile.md (the touch layout), link.md (linked devices), audit.md (what was
             found and fixed, what is left)
 ```
 
-Three libraries: Media3 ExoPlayer, libmpv, and iroh for linked devices over the Internet (in test builds only unless
-`teluma.iroh=true`). Everything else uses what Android ships.
+Two libraries: Media3 ExoPlayer and libmpv. Everything else uses what Android ships.
 </details>
 
 <details>

@@ -22,13 +22,14 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * The local network side of the linked devices: every device announces itself by UDP broadcast ([DISCOVERY_PORT],
  * every 15 s) and runs a small HTTP server:
- * - `POST /m`: a message of the group, sealed with its key (the same messages as through Nostr, faster at home);
+ * - `POST /m`: a message of the group, sealed with its key (the same messages as through the server, faster at home);
  * - `GET /r/<token>/...`: a channel served again ([RelaySession]);
+ * - `GET /p/<token>`: playlists given to a device, once ([gift]);
  * - `POST /join`, `POST /join/wait`: a device of the network joins the group without typing its code (both screens
  *   show the same 6 digits, someone accepts on the member's).
  *
  * Android 17 keeps apps off the local network until the user allows it (ACCESS_LOCAL_NETWORK, [LocalNet]): none of
- * this starts without it; the group then still works through Nostr, without the relay.
+ * this starts without it; the group then still works through the server and the direct links.
  */
 object LinkLan {
     const val DISCOVERY_PORT = 47833
@@ -145,6 +146,19 @@ object LinkLan {
             } catch (_: Throwable) {}
         }
     }
+
+    /** "ip:port" is on the network of one of this device's own IPv4 addresses */
+    fun near(addr: String?): Boolean {
+        val ip = addr?.substringBeforeLast(':')?.takeIf { Regex("\\d{1,3}(\\.\\d{1,3}){3}").matches(it) } ?: return false
+        return try {
+            val a = InetAddress.getByName(ip)
+            a.isSiteLocalAddress && java.net.NetworkInterface.getNetworkInterfaces().asSequence().filter { it.isUp && !it.isLoopback }.flatMap { it.interfaceAddresses }
+                .any { it.address is java.net.Inet4Address && it.address != a && sameNet(it.address.address, a.address, it.networkPrefixLength.toInt()) }
+        } catch (_: Throwable) { false }
+    }
+
+    internal fun sameNet(a: ByteArray, b: ByteArray, bits: Int): Boolean =
+        bits in 8..30 && a.size == b.size && (0 until bits).all { ((a[it / 8].toInt() xor b[it / 8].toInt()) shr (7 - it % 8)) and 1 == 0 }
 
     /** 255.255.255.255 and the broadcast address of each local interface (some routers drop the first) */
     private fun broadcastTargets(): List<InetAddress> {
@@ -302,6 +316,7 @@ object LinkLan {
                         viewers += v
                         try { RelayHub.serve(token, rest, v, r.method == "HEAD", r.headers["range"]) } finally { viewers -= v }
                     }
+                    r.method == "GET" && path.startsWith("/p/") -> give(path.removePrefix("/p/"), out)
                     r.method == "POST" && path == "/m" -> {
                         val k = Link.keys
                         val text = if (k != null) runCatching { LinkCrypto.unseal(k.key, r.body) }.getOrNull() else null
@@ -316,6 +331,61 @@ object LinkLan {
                 }
             } catch (_: Throwable) {}
         }
+    }
+
+    /** A request that came over a direct link ([Direct]): what is watched, what is given, the orders of that device; nothing else of this server. */
+    fun serveDirect(input: java.io.InputStream, out: java.io.OutputStream) {
+        try {
+            val r = PhoneHttp.read(BufferedInputStream(input)) ?: return
+            val path = r.path.substringBefore('?')
+            when {
+                path.startsWith("/r/") -> {
+                    val token = path.removePrefix("/r/").substringBefore('/')
+                    RelayHub.serve(token, path.removePrefix("/r/$token/"), out, r.method == "HEAD", r.headers["range"])
+                }
+                r.method == "GET" && path.startsWith("/p/") -> give(path.removePrefix("/p/"), out)
+                // an order of that device, signed and judged like one that came by the server
+                r.method == "POST" && path == "/m" -> {
+                    val text = Link.keys?.let { k -> runCatching { LinkCrypto.unseal(k.key, r.body) }.getOrNull() }
+                    if (text != null) App.main.post { Link.receive(text, LinkTransport.From("direct")) }
+                    reply(out, if (text != null) 204 else 403)
+                }
+                else -> reply(out, 404)
+            }
+        } catch (_: Throwable) {}
+    }
+
+    // ---- what is given to one device, once
+
+    private val gifts = ConcurrentHashMap<String, Pair<ByteArray, Long>>()
+    private const val GIFT_MS = 60_000L
+
+    /** [sealed] can be read once, within a minute, at the path returned. */
+    fun gift(sealed: ByteArray): String {
+        gifts.values.removeIf { LinkClock.since(it.second) > GIFT_MS }
+        val t = LinkCrypto.hex(LinkCrypto.randomBytes(16))
+        gifts[t] = sealed to LinkClock.now()
+        return "/p/$t"
+    }
+
+    private fun give(token: String, out: java.io.OutputStream) {
+        val b = gifts.remove(token)?.takeIf { LinkClock.since(it.second) <= GIFT_MS }?.first ?: return reply(out, 404)
+        out.write("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+        out.write(b); out.flush()
+    }
+
+    /** what another device gives at [url] (not on the main thread) */
+    fun fetch(url: String): ByteArray {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 4_000; c.readTimeout = 15_000
+        try {
+            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+            c.inputStream.use { i ->
+                val o = java.io.ByteArrayOutputStream(); val b = ByteArray(16 * 1024)
+                while (true) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n); if (o.size() > 8 shl 20) throw java.io.IOException("too long") }
+                return o.toByteArray()
+            }
+        } finally { c.disconnect() }
     }
 
     private fun reply(out: java.io.OutputStream, code: Int, body: String = "") {

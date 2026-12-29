@@ -8,10 +8,10 @@ name: Checks
 on:
   push:
     branches: [main]
-    # what changes nothing in the app; native/iroh has its own workflow
-    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'native/iroh/**', 'tools/demo_provider.py', '.forgejo/workflows/iroh.yml', '.forgejo/workflows/release.yml', '.forgejo/actions/rust/**']
+    # what changes nothing in the app
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
   pull_request:
-    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'native/iroh/**', 'tools/demo_provider.py', '.forgejo/workflows/iroh.yml', '.forgejo/workflows/release.yml', '.forgejo/actions/rust/**']
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
   workflow_dispatch:
     inputs:
       what:
@@ -34,12 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.forgejo/actions/android
-        with:
-          ndk: ${{ vars.TELUMA_IROH == 'true' }}
-      - uses: ./.forgejo/actions/rust
-        if: vars.TELUMA_IROH == 'true'
-        with:
-          cargo-ndk: 'true'
       - name: Version and translations
         run: python3 scripts/version.py check "" && python3 -I tools/i18n.py check
 
@@ -47,7 +41,6 @@ jobs:
       - name: Gradle
         env:
           WHAT: ${{ inputs.what || 'everything' }}
-          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
         run: |
           case "$WHAT" in
             tests) TASKS=":app:testDebugUnitTest" ;;
@@ -57,7 +50,7 @@ jobs:
             *) TASKS=":app:lintRelease :app:testDebugUnitTest :app:assembleRelease -x :app:lintVitalRelease" ;;
           esac
           # --continue: a failed test does not hide what lint has to say
-          ./gradlew --no-daemon --stacktrace --continue --profile -Pteluma.iroh="$TELUMA_IROH" $TASKS
+          ./gradlew --no-daemon --stacktrace --continue --profile $TASKS
 
       - name: Slowest steps
         if: always()

@@ -1426,7 +1426,6 @@
     <string name="link_offline">Brez povezave</string>
     <string name="link_watching">Gleda %1$s</string>
     <string name="link_watching_via">Gleda %1$s prek %2$s</string>
-    <string name="link_relays">Povezani internetni releji: %1$d</string>
     <string name="link_lan_off">Dostop do lokalnega omrežja je izklopljen: skupina deluje samo prek interneta, brez deljenja pretoka</string>
     <string name="link_allow_lan">Dovoli dostop do lokalnega omrežja</string>
     <string name="link_leave">Zapusti skupino</string>
@@ -1517,14 +1516,9 @@
     <string name="conn_hint">0 = neomejeno</string>
     <string name="conn_unlimited">Brez omejitve</string>
     <string name="conn_assumed">%1$d (neznano: privzeto)</string>
-    <string name="link_relays_ok">Internetni releji, ki odgovarjajo: %1$d od %2$d</string>
-    <string name="link_relay_list">Internetni releji</string>
-    <string name="link_relay_list_sub">En naslov wss:// v vrstici; prazno: privzeti</string>
     <string name="link_forget">Pozabi to napravo</string>
     <string name="link_forget_q">Pozabim %1$s?</string>
     <string name="link_forget_msg">Ne šteje več kot naprava skupine, dokler se znova ne oglasi. Dokler skupina ni dosegljiva, odsotna naprava tej preprečuje predvajanje računa z omejitvijo.</string>
-    <string name="link_why_no_relay">Noben internetni rele ne odgovarja in niso vse povezane naprave v tem omrežju.</string>
-    <string name="link_why_relays">Odgovarja le %1$d od %2$d internetnih relejev (potrebnih je %3$d) in niso vse povezane naprave v tem omrežju.</string>
     <string name="link_play_anyway">Vseeno predvajaj</string>
     <string name="link_play_anyway_sub">En pretok, le če nobena druga naprava ne gleda tega računa</string>
     <string name="link_unreachable_title">Povezane naprave niso dosegljive</string>
@@ -1595,6 +1589,20 @@
     <string name="link_prio_yield_sub">Nižja prioriteta od te naprave: kar se predvaja tukaj, se ustavi le z vašim dovoljenjem</string>
     <string name="remote_touch">Površina na dotik</string>
     <string name="remote_touch_hint">Podrsajte za premik, tapnite za OK</string>
+    <string name="link_server">Internetni strežnik</string>
+    <string name="link_server_on">%1$s · povezano</string>
+    <string name="link_server_off">%1$s · se ne odziva</string>
+    <string name="link_server_info">Prenaša sporočila povezanih naprav, ko niso doma. Šifrirana so: strežnik jih ne more brati. Video in seznami predvajanja nikoli ne gredo prek njega.</string>
+    <string name="link_server_default">Strežnik Telume</string>
+    <string name="link_server_own">Moj strežnik</string>
+    <string name="link_server_own_sub">Naslov strežnika MQTT, ki ga gostite sami</string>
+    <string name="link_server_bad">To ni naslov strežnika MQTT. Primera: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Uporabi strežnik naprave %1$s</string>
+    <string name="link_why_server">Internetni strežnik se ne odziva in vse povezane naprave niso v tem omrežju.</string>
+    <string name="link_no_direct">Ni neposredne povezave z napravo %1$s: eno od obeh omrežij je ne dovoljuje. Video nikoli ne gre prek strežnika.</string>
+    <string name="link_why_other">%1$s uporablja drug internetni strežnik ali potrebuje posodobitev Telume in ni v tem omrežju.</string>
+    <string name="link_invite">Povabi oddaljeno napravo</string>
+    <string name="link_invite_sub">Pošlje kodo skupine in njen strežnik. Le nekomu, ki mu zaupate: kdor jo ima, se lahko pridruži.</string>
     <!-- updater -->
     <string name="upd_check">Preveri za posodobitve</string>
     <string name="upd_none">Ni razpoložljivih posodobitev</string>

@@ -1420,7 +1420,6 @@
     <string name="link_offline">Hors ligne</string>
     <string name="link_watching">Regarde %1$s</string>
     <string name="link_watching_via">Regarde %1$s via %2$s</string>
-    <string name="link_relays">Relais Internet connectés : %1$d</string>
     <string name="link_lan_off">L\'accès au réseau local est désactivé : le groupe passe uniquement par Internet, sans partage de flux</string>
     <string name="link_allow_lan">Autoriser l\'accès au réseau local</string>
     <string name="link_leave">Quitter le groupe</string>
@@ -1511,14 +1510,9 @@
     <string name="conn_hint">0 = illimité</string>
     <string name="conn_unlimited">Pas de limite</string>
     <string name="conn_assumed">%1$d (inconnu : supposé)</string>
-    <string name="link_relays_ok">Relais Internet qui répondent : %1$d sur %2$d</string>
-    <string name="link_relay_list">Relais Internet</string>
-    <string name="link_relay_list_sub">Une adresse wss:// par ligne ; vide : ceux par défaut</string>
     <string name="link_forget">Oublier cet appareil</string>
     <string name="link_forget_q">Oublier %1$s ?</string>
     <string name="link_forget_msg">Il ne compte plus parmi les appareils du groupe jusqu\'à ce qu\'il se manifeste de nouveau. Tant que le groupe est injoignable, un appareil absent empêche celui-ci de lire un compte limité.</string>
-    <string name="link_why_no_relay">Aucun relais Internet ne répond, et les appareils liés ne sont pas tous sur ce réseau.</string>
-    <string name="link_why_relays">Seuls %1$d relais Internet sur %2$d répondent (il en faut %3$d), et les appareils liés ne sont pas tous sur ce réseau.</string>
     <string name="link_play_anyway">Lire quand même</string>
     <string name="link_play_anyway_sub">Un seul flux, seulement si aucun autre appareil ne regarde ce compte</string>
     <string name="link_unreachable_title">Appareils liés injoignables</string>
@@ -1589,6 +1583,20 @@
     <string name="link_prio_yield_sub">Moins prioritaire que cet appareil : ce qui joue ici ne s\'arrête que si vous l\'autorisez</string>
     <string name="remote_touch">Surface tactile</string>
     <string name="remote_touch_hint">Glissez pour vous déplacer, touchez pour OK</string>
+    <string name="link_server">Serveur Internet</string>
+    <string name="link_server_on">%1$s · connecté</string>
+    <string name="link_server_off">%1$s · ne répond pas</string>
+    <string name="link_server_info">Transporte les messages des appareils liés quand ils ne sont pas à la maison. Ils sont chiffrés : le serveur ne peut pas les lire. La vidéo et les listes de lecture n\'y passent jamais.</string>
+    <string name="link_server_default">Serveur de Teluma</string>
+    <string name="link_server_own">Mon propre serveur</string>
+    <string name="link_server_own_sub">L\'adresse d\'un serveur MQTT que vous hébergez vous-même</string>
+    <string name="link_server_bad">Ce n\'est pas l\'adresse d\'un serveur MQTT. Exemples : wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Utiliser le serveur de %1$s</string>
+    <string name="link_why_server">Le serveur Internet ne répond pas, et les appareils liés ne sont pas tous sur ce réseau.</string>
+    <string name="link_no_direct">Pas de connexion directe avec %1$s : l\'un des deux réseaux ne le permet pas. La vidéo ne passe jamais par le serveur.</string>
+    <string name="link_why_other">%1$s utilise un autre serveur Internet, ou doit mettre Teluma à jour, et n\'est pas sur ce réseau.</string>
+    <string name="link_invite">Inviter un appareil à distance</string>
+    <string name="link_invite_sub">Envoie le code du groupe et son serveur. Seulement à quelqu\'un de confiance : qui l\'a peut rejoindre.</string>
     <!-- updater -->
     <string name="upd_check">Rechercher des mises à jour</string>
     <string name="upd_none">Aucune mise à jour disponible</string>

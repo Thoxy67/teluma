@@ -50,6 +50,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
     init {
         Link.listeners += listener
         build()
+        tv?.let { Link.nearer(it) }
         App.main.postDelayed(tick, 20_000)
     }
 
@@ -82,7 +83,7 @@ class RemoteScreen(act: MainActivity, private val tvId: String) : Screen(act) {
 
     private fun bindStatus() {
         val p = tv
-        watchHere.visibility = if (p != null && p.online && p.onLan && p.holds.any { Link.relayable(it) }) View.VISIBLE else View.GONE
+        watchHere.visibility = if (p != null && p.online && p.watchable && p.holds.any { Link.relayable(it) }) View.VISIBLE else View.GONE
         status.text = when {
             p == null || !p.online -> act.getString(R.string.link_offline)
             else -> act.getString(if (p.onLan) R.string.link_home else R.string.link_away)

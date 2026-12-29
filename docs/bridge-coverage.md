@@ -124,6 +124,7 @@ Opened by the screens' buttons and menus (reach: **ui**); the dialog is a window
 | openExternalGated | ui/LinkUi.kt |
 | openGroupLink | ui/LinkUi.kt |
 | openRemote | ui/LinkUi.kt |
+| relayFailed | ui/LinkUi.kt |
 | relayFollow | ui/LinkUi.kt |
 | relayGone | ui/LinkUi.kt |
 | relayLostHere | ui/LinkUi.kt |
@@ -199,7 +200,7 @@ Settings pages and option menus are `SidePanel`s: `act {go:'settings', params:{p
 | ui/GoBack.kt | 1 |
 | ui/GuideManage.kt | 7 |
 | ui/LinkRightsUi.kt | 6 |
-| ui/LinkUi.kt | 10 |
+| ui/LinkUi.kt | 11 |
 | ui/MainActivity.kt | 1 |
 | ui/MobileCategories.kt | 1 |
 | ui/MobileKit.kt | 1 |

@@ -4,9 +4,7 @@ import com.sun.net.httpserver.HttpServer
 import com.thoxy.teluma.feature.link.JoinKeys
 import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.feature.link.LinkCrypto
-import com.thoxy.teluma.feature.link.Nostr
 import com.thoxy.teluma.feature.link.RelaySession
-import com.thoxy.teluma.feature.link.Schnorr
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -19,7 +17,7 @@ import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
 
-/** Linked devices: the crypto, the group codes, the Nostr events and the relay of a channel (HLS and MPEG-TS). */
+/** Linked devices: the crypto, the group codes and the relay of a channel (HLS and MPEG-TS). */
 class LinkTest {
     private lateinit var server: HttpServer
     private var base = ""
@@ -63,17 +61,6 @@ class LinkTest {
 
     private val ua = mapOf("User-Agent" to "test")
 
-    @Test fun bip340Vector() {
-        // BIP-340 test vector 0
-        val sk = LinkCrypto.unhex("0000000000000000000000000000000000000000000000000000000000000003")
-        assertEquals("f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9", LinkCrypto.hex(Schnorr.publicKey(sk)))
-        val sig = Schnorr.sign(sk, ByteArray(32), ByteArray(32))
-        assertEquals("e907831f80848d1069a5371b402410364bdf1c5f8307b0084c55f1ce2dca821525f66a4a85ea8b71e482a74f382d2ce5ebeee8fdb2172f477df4900d310536c0", LinkCrypto.hex(sig))
-        assertTrue(Schnorr.verify(Schnorr.publicKey(sk), ByteArray(32), sig))
-        sig[5] = (sig[5] + 1).toByte()
-        assertTrue(!Schnorr.verify(Schnorr.publicKey(sk), ByteArray(32), sig))
-    }
-
     @Test fun sealAndJoinKeys() {
         val k = LinkCrypto.randomBytes(32)
         assertEquals("salut", LinkCrypto.unseal(k, LinkCrypto.seal(k, "salut")))
@@ -101,13 +88,6 @@ class LinkTest {
         assertNotEquals(a.tag, b.tag)
         assertTrue(!a.key.contentEquals(b.key))
         assertEquals(a.tag, Link.derive("ABCDEFGHJKMN").tag)
-    }
-
-    @Test fun nostrEventId() {
-        // NIP-01: sha256 of [0, pubkey, created_at, kind, tags, content]
-        val id = Nostr.eventId("aa".repeat(32), 1700000000, 21000, listOf(listOf("d", "bb".repeat(32))), "Y29udGVudA==")
-        val expect = LinkCrypto.hex(LinkCrypto.sha256("[0,\"${"aa".repeat(32)}\",1700000000,21000,[[\"d\",\"${"bb".repeat(32)}\"]],\"Y29udGVudA==\"]".toByteArray()))
-        assertEquals(expect, id)
     }
 
     private fun get(s: RelaySession, rest: String): String {
@@ -174,5 +154,21 @@ class LinkTest {
         }
         assertEquals(0, s.viewers)
         s.close()
+    }
+
+    @Test fun anInvitationSaysTheCodeAndTheServer() {
+        assertEquals("K7QM2XVD9RTA" to null, Link.invited(" k7qm-2xvd-9rta "))
+        assertEquals("K7QM2XVD9RTA" to null, Link.invited("teluma://link/K7QM-2XVD-9RTA?from=TV"))
+        assertEquals("K7QM2XVD9RTA" to "wss://u:p%20w@example.org/mqtt", Link.invited("Join: teluma://link/K7QM-2XVD-9RTA?from=TV&m=wss%3A%2F%2Fu%3Ap%2520w%40example.org%2Fmqtt see you"))
+        assertEquals("K7QM2XVD9RTA" to null, Link.invited("teluma://link/K7QM-2XVD-9RTA?m=http%3A%2F%2Fexample.org"))
+        org.junit.Assert.assertNull(Link.invited("teluma://link/short")); org.junit.Assert.assertNull(Link.invited(""))
+    }
+
+    @Test fun anAddressIsOfThisNetworkByItsPrefix() {
+        fun ip(s: String) = java.net.InetAddress.getByName(s).address
+        org.junit.Assert.assertTrue(com.thoxy.teluma.feature.link.LinkLan.sameNet(ip("192.168.1.4"), ip("192.168.1.200"), 24))
+        org.junit.Assert.assertFalse(com.thoxy.teluma.feature.link.LinkLan.sameNet(ip("192.168.1.4"), ip("192.168.2.4"), 24))
+        org.junit.Assert.assertTrue(com.thoxy.teluma.feature.link.LinkLan.sameNet(ip("192.168.2.4"), ip("192.168.3.4"), 23))
+        org.junit.Assert.assertFalse(com.thoxy.teluma.feature.link.LinkLan.sameNet(ip("10.0.0.1"), ip("10.0.0.2"), 32))
     }
 }

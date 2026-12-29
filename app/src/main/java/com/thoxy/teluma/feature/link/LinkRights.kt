@@ -227,6 +227,10 @@ class LinkRights(
         write()
     }
 
+    /** [id] was approved as a device of the home: every right of [HOME] allowed, or it is an admin */
+    @Synchronized fun atHome(id: String): Boolean = entries[id]?.let { e -> e.state == State.APPROVED &&
+        (e.choice(Right.ADMIN) == Choice.ALLOW || HOME.all { (r, c) -> c != Choice.ALLOW || e.choice(r) == Choice.ALLOW }) } == true
+
     /** The name [id] goes by here (empty: its own). */
     @Synchronized fun rename(id: String, alias: String) {
         val e = entries[id] ?: return

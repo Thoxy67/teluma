@@ -3,7 +3,6 @@ package com.thoxy.teluma.bridge
 import com.thoxy.teluma.App
 import com.thoxy.teluma.bridge.Bridge.arg
 import com.thoxy.teluma.data.Repo
-import com.thoxy.teluma.feature.link.IrohTransport
 import com.thoxy.teluma.feature.link.Link
 import com.thoxy.teluma.feature.link.LinkClock
 import com.thoxy.teluma.feature.link.LinkInbox
@@ -19,11 +18,10 @@ import com.thoxy.teluma.feature.link.Right
 
 /*
  * Linked devices, the connection gate, relays and the party, as the bridge sees them (wired against `audit-fixes`):
- *  - the ways ([LinkTransport]: lan, iroh, nostr): name, up, room, and per device whether it reaches it;
- *  - iroh: endpoint id, links up, in the room, the endpoints known per device (addresses masked unless revealed);
+ *  - the ways ([LinkTransport]: lan, mqtt): name, up, room, and per device whether it reaches it;
  *  - the inbox's verdicts so far (fresh / unproven / stale / dup) and per device its acks and ages ([LinkClock]);
  *  - ConnGate: generation, connections open per host and generation, tracked sources, waitMs, what is closing;
- *  - link.claim (Link.acquire), link.anyway (Link.acquireAnyway), link.ways (Link.setWays), link.relays (the relay list).
+ *  - link.claim (Link.acquire), link.anyway (Link.acquireAnyway), link.server (Link.setServer), link.direct (Direct.reach).
  * Most of it reads through reflection and [Inspect.dump] (debug builds are not minified), so it keeps working when
  * private shapes move. Inspect roots: Link, Party, RelayHub, Gate (the ExoPlayer's ConnGate).
  */
@@ -53,14 +51,9 @@ object LinkBridge : LinkProbe {
 
     private fun ways(): List<LinkTransport> = Link.core.ways
 
-    /** an iroh address text ("<id> relay:<url> <ip:port>..."): the id shortened, the rest only when revealed */
-    private fun irohAddr(a: String?, reveal: Boolean): String? = a?.let { if (reveal) it else it.substringBefore(' ').take(10) + "…" + (if (' ' in it) " (+${it.split(' ').size - 1} paths)" else "") }
-
-    fun waysJson(reveal: Boolean): List<Map<String, Any?>> = ways().map { w ->
+    fun waysJson(): List<Map<String, Any?>> = ways().map { w ->
         val m = linkedMapOf<String, Any?>("name" to w.name, "up" to w.up, "room" to w.room,
             "reaches" to Link.peers.values.associate { p -> (p.name.ifEmpty { p.id }) to w.reaches(p) }.ifEmpty { null })
-        if (w is IrohTransport) m.putAll(linkedMapOf("id" to irohAddr(w.id, reveal), "addr" to irohAddr(w.addr, reveal), "links" to w.links, "inRoom" to w.inRoom,
-            "known" to w.known().mapValues { irohAddr(it.value, reveal) }.ifEmpty { null }))
         m
     }
 
@@ -68,9 +61,9 @@ object LinkBridge : LinkProbe {
         val inbox = Link.core.inbox
         return linkedMapOf(
             "enabled" to Link.enabled, "code" to if (reveal) Link.code else Mask.hide(Link.code), "id" to Link.deviceId, "name" to Link.deviceName, "tv" to Link.isTv,
-            "nostrOn" to Link.nostrOn, "irohOn" to Link.irohOn, "relays" to "${Link.relays}/${Link.relaysTotal} (need ${Link.relaysNeeded})",
-            "relayList" to com.thoxy.teluma.feature.link.Nostr.list(Link.relayList), "ways" to waysJson(reveal),
-            "reachable" to Link.core.reachable, "ready" to Link.core.ready, "allLinked" to Link.core.allLinked, "why" to Link.whyUnreachable()?.let { "${it.first}/${it.second} relays" },
+            "server" to Link.server.shown, "serverUp" to Link.serverUp, "ownServer" to Link.serverText.isNotEmpty(), "serversOf" to Link.knownDevices.associateWith { Link.servers.of(it) }.ifEmpty { null }, "uncovered" to Link.uncovered().ifEmpty { null },
+            "ways" to waysJson(),
+            "reachable" to Link.core.reachable, "ready" to Link.core.ready, "allLinked" to Link.core.allLinked, 
             "inbox" to LinkInbox.Verdict.entries.associate { it.name.lowercase() to inbox.tally[it.ordinal] },
             "lanPort" to com.thoxy.teluma.feature.link.LinkLan.port.takeIf { it > 0 }, "watched" to Link.watched.takeIf { it },
             "own" to own(),
@@ -78,7 +71,7 @@ object LinkBridge : LinkProbe {
                 linkedMapOf("id" to p.id, "name" to p.name, "online" to p.online, "holding" to p.holding, "onLan" to p.onLan.takeIf { it }, "tv" to p.tv.takeIf { it },
                     "seenS" to ageS(p.seen), "statusS" to ageS(p.statusAt), "ackedS" to ageS(p.ackedAt), "hearsUsS" to ageS(p.hearsUsAt), "lanSeenS" to ageS(p.lanSeen),
                     "acks" to f(p, "acks"), "proven" to inbox.proven(p.id, f(p, "stS") as? String),
-                    "via" to p.via, "addrs" to p.addrs.mapValues { (k, v) -> if (k == "iroh") irohAddr(v, reveal) else v }.ifEmpty { null },
+                    "via" to p.via, "addrs" to p.addrs.ifEmpty { null }, "direct" to p.direct, "linkedDirect" to com.thoxy.teluma.feature.link.Direct.linked(p.id),
                     "holds" to p.holds.map { holdJson(it) }.ifEmpty { null },
                     "limits" to p.limits.mapValues { "${it.value.first}${if (it.value.second) " (by hand)" else ""}" }.ifEmpty { null },
                     "model" to p.model.ifEmpty { null }, "dk" to p.dk?.take(12), "rank" to Link.rankOf(p.id),
@@ -189,7 +182,7 @@ object LinkBridge : LinkProbe {
         Bridge.provide("link", "linked devices: on, this device, peers (online, holds, limits), places held / claimed here, accounts (limit vs used), relays served") { r -> state(r.reveal) }
         Bridge.provide("gate", "the player's connection gate: connections open per provider host, generation") { gate() }
         Bridge.provide("party", "watch party: code, host, members") { r ->
-            linkedMapOf("active" to Party.active, "host" to Party.host.takeIf { Party.active }, "code" to if (r.reveal) Party.code else Mask.hide(Party.code), "relays" to Party.relays.takeIf { Party.active },
+            linkedMapOf("active" to Party.active, "host" to Party.host.takeIf { Party.active }, "code" to if (r.reveal) Party.code else Mask.hide(Party.code), "serverUp" to Party.up.takeIf { Party.active },
                 "members" to Party.members.mapValues { (_, m) -> Inspect.dump(m, 0, 10, r.reveal) }.ifEmpty { null })
         }
         Inspect.root("Link") { Link }; Inspect.root("Party") { Party }; Inspect.root("RelayHub") { RelayHub }
@@ -207,15 +200,42 @@ object LinkBridge : LinkProbe {
             val ok = Ui.main { Link.acquireAnyway(id, pl, r.str("ch"), r.str("ch") ?: "bridge", lost = { by -> Events.event("linkLost", mapOf("id" to id, "by" to by)) }) }
             linkedMapOf("taken" to ok, "own" to own())
         }
-        Bridge.command("link.ways", "turns the Internet ways on or off (Link.setWays): nostr, iroh; the local network is always on",
-            arg("nostr", "bool", "Nostr relays (default: as now)"), arg("iroh", "bool", "iroh links (default: as now)")) { r ->
-            Ui.main { Link.setWays(r.bool("nostr") ?: Link.nostrOn, r.bool("iroh") ?: Link.irohOn) }
-            linkedMapOf("nostrOn" to Link.nostrOn, "irohOn" to Link.irohOn, "ways" to Ui.main { waysJson(r.reveal) })
+        Bridge.command("link.server", "the MQTT server (Settings > Linked devices > Internet server): set replaces it ('' = Teluma's)",
+            arg("set", "string", "wss://, mqtts://, ws:// or mqtt:// address, user:password@ if it asks for them")) { r ->
+            if (r.has("set") && !Ui.main { Link.setServer(r.str("set").orEmpty()) }) throw Bridge.Fail("bad_args", "not the address of an MQTT server")
+            linkedMapOf("server" to Link.server.shown, "own" to Link.serverText.isNotEmpty(), "up" to Link.serverUp)
         }
-        Bridge.command("link.relays", "the Nostr relay list (Settings > Linked devices > Relays): set replaces it ([] or '' = the default ones)",
-            arg("set", "list", "wss:// addresses")) { r ->
-            if (r.has("set")) Ui.main { Link.relayList = r.list("set").orEmpty().joinToString("\n") }
-            linkedMapOf("list" to com.thoxy.teluma.feature.link.Nostr.list(Link.relayList), "custom" to Link.relayList.isNotEmpty(), "healthy" to Link.relays, "needed" to Link.relaysNeeded)
+        Bridge.command("link.direct", "makes a direct link to a device (feature/link/Direct), the way its video would come from outside the home, whether or not it is on this network",
+            arg("id", "string", "the device (id or name)", required = true)) { r ->
+            val peer = peerOf(r); val l = java.util.concurrent.CountDownLatch(1); var base: String? = null; val t0 = System.nanoTime()
+            App.main.post { com.thoxy.teluma.feature.link.Direct.reach(peer) { base = it; l.countDown() } }
+            l.await(40, java.util.concurrent.TimeUnit.SECONDS)
+            linkedMapOf("device" to peer.name, "at" to base, "ms" to (System.nanoTime() - t0) / 1_000_000)
+        }
+        Bridge.command("link.pull", "watches what a device plays without a player: asks for its relay (home network, else a direct link), reads it for some seconds and measures it",
+            arg("id", "string", "the device (id or name)", required = true), arg("seconds", "int", "default 10")) { r ->
+            val peer = peerOf(r); val h = peer.holds.firstOrNull { Link.relayable(it) } ?: throw Bridge.Fail("nothing", "it plays nothing that can be watched")
+            val l = java.util.concurrent.CountDownLatch(1); var url: String? = null; val t0 = System.nanoTime()
+            App.main.post { Link.askRelay(peer, h.acct, h.ch!!) { url = it; l.countDown() } }
+            l.await(40, java.util.concurrent.TimeUnit.SECONDS)
+            val asked = (System.nanoTime() - t0) / 1_000_000
+            val at = url ?: throw Bridge.Fail("refused", "no relay after $asked ms")
+            val c = java.net.URL(at).openConnection() as java.net.HttpURLConnection; c.readTimeout = 10_000
+            var n = 0L; var first = 0L; var gap = 0L; val b = ByteArray(65536); val t1 = System.nanoTime(); var last = t1
+            val end = t1 + (r.int("seconds") ?: 10).coerceIn(1, 30) * 1_000_000_000L
+            c.inputStream.use { i -> while (System.nanoTime() < end) {
+                val k = i.read(b); if (k < 0) break
+                val t = System.nanoTime(); if (n == 0L) first = (t - t1) / 1_000_000 else gap = maxOf(gap, (t - last) / 1_000_000)
+                last = t; n += k
+            } }
+            linkedMapOf("url" to at, "askMs" to asked, "firstMs" to first, "bytes" to n, "mbits" to Math.round(n * 8 / ((last - t1) / 1e9) / 1e5) / 10.0, "longestGapMs" to gap, "type" to c.contentType)
+        }
+        Bridge.command("link.lists", "asks a device for its playlists (its user accepts there): how many came, nothing of their addresses",
+            arg("id", "string", "the device (id or name)", required = true)) { r ->
+            val peer = peerOf(r); val l = java.util.concurrent.CountDownLatch(1); var got: List<Link.Shared>? = null
+            App.main.post { Link.askPlaylists(peer) { got = it; l.countDown() } }
+            l.await(60, java.util.concurrent.TimeUnit.SECONDS)
+            linkedMapOf("answered" to (l.count == 0L), "playlists" to got?.map { linkedMapOf("name" to it.name, "type" to it.type, "signIn" to it.user.isNotEmpty()) })
         }
         Bridge.command("link.release", "lets a place go (Link.release)", arg("id", "string", "default 'bridge'")) { r ->
             Ui.main { Link.release(r.str("id") ?: "bridge") }; linkedMapOf("released" to (r.str("id") ?: "bridge"), "own" to own())

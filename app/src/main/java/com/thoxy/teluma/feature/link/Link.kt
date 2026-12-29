@@ -1,6 +1,7 @@
 package com.thoxy.teluma.feature.link
 
 import com.thoxy.teluma.App
+import com.thoxy.teluma.util.MqttAddress
 import com.thoxy.teluma.data.Connections
 import com.thoxy.teluma.data.Json
 import com.thoxy.teluma.data.Playlist
@@ -19,9 +20,9 @@ import java.util.concurrent.ConcurrentHashMap
  * - A live channel can be served again on the local network ([RelaySession]): one connection, several screens.
  *
  * Messages (small JSON, sealed with the group key) go every way at once ([LinkTransport]): straight to the devices of
- * the same network ([LanTransport]), over a direct QUIC link to each device ([IrohTransport], when the build has it),
- * and through Nostr relays ([NostrTransport]) for the ones away from home. The video only ever goes over the local
- * network. See docs/link.md.
+ * the same network ([LanTransport]) and, for the ones away from home, through an MQTT server ([MqttTransport]).
+ * The video and the playlists never go through that server, not even sealed: over the local network, or over a direct
+ * link between the two devices ([Direct]); without one, nowhere. See docs/link.md.
  *
  * Time: every interval here is on this device's monotonic clock ([LinkClock]); the clocks of two devices are never
  * compared ([LinkInbox] tells what is fresh).
@@ -29,23 +30,25 @@ import java.util.concurrent.ConcurrentHashMap
  * Wire: `{v:2, t, from, s, n, at, ...}` (`s` the sender's session, `n` its counter: a message seen by several ways is
  * handled once; `at` the sender's clock, read only against that sender's own clock). Fields a version does not know are
  * ignored. Types:
- * - `st {name, lan?, nk?, holds:[{a, a2?, c?, ti, k, i, ts, p?}], lim:[{a, a2?, n, u}], via?, tv, q?, qn, echo, ck}`:
+ * - `st {name, lan?, holds:[{a, a2?, c?, ti, k, i, ts, p?}], lim:[{a, a2?, n, u}], via?, tv, q?, qn, echo, ck}`:
  *   a device's status, every [STATUS_MS] and on each change: its streams (`i` which one, `ts` when its place was asked
  *   for, `p` asked for and not opened yet: see [Slots]; `a` the account as 1.2 names it, `a2` as it is named now), the
  *   limits of the accounts it knows, `q` when it wants everyone's status now (it has just come, or come back), `qn` a
  *   nonce that the others echo in `echo {device: nonce}` (what proves a status fresh, and that a device hears this
- *   one), `ck` the claims of the others it has heard (`[device, stream, ts]`: what a claim waits for), `nk` its Nostr
- *   key of this session, `ik` its iroh endpoint id and `ia` that endpoint's address as text ([IrohTransport]).
+ *   one), `ck` the claims of the others it has heard (`[device, stream, ts]`: what a claim waits for), `mq`
+ *   the name of the server it listens to, `sv {v, u}` the server the group was moved to ([setServer]), `dp` it can make
+ *   direct links ([Direct]).
  * - `take {to, a, rid}` → `took {to, rid, ok}`: let one stream of account `a` go.
- * - `rq {to, a, c, rid}` → `rs {to, rid, ok, path?}`: serve me channel `c` on the local network.
+ * - `rq {to, a, c, rid}` → `rs {to, rid, ok, path?}`: serve me channel `c`, on the local network or over the direct link.
+ * - `dc {to, rid, pub, ways}` → `dcr {to, rid, ok, pub, ways}`: a direct link ([Direct]): a fresh key, the addresses to try.
  * - `re {c}`: the relay of channel `c` ended. `bye {}`: leaving the group.
- * - `plq {to, rid, pub}` → `pls {to, rid, ok, pub?, data?}`: a device's playlists, given only once someone accepts on
- *   it, sealed a second time with a key of this transfer alone (ECDH of two fresh P-256 keys: what a relay kept cannot
- *   be opened later, even with the group's code).
+ * - `plq {to, rid, pub}` → `pls {to, rid, ok, pub?, path?}`: a device's playlists, given only once someone accepts on
+ *   it: read once at `path` over the local network or the direct link, sealed with a key of this transfer alone (ECDH
+ *   of two fresh P-256 keys).
  * - `cast {to, rid, item, pos}` → `casted {to, rid, how}`: play this here (a phone sending its channel or film to a TV):
  *   `how` own (found in the TV's playlists), relay (through the sender's relay), none.
  * - `key {to, k, long?}`, `text {to, s}`: a phone or tablet used as the remote of a TV of the group (straight over the
- *   local network when the TV is on it, else over the iroh link, as a datagram, else through Nostr).
+ *   local network when the TV is on it, else through the server).
  * - Rights ([LinkRights], docs/link.md "Rights"): every frame signed with the device's key (`sg`, [LinkSig]); `st` adds
  *   `dk md rv rg pr`; `rr {to, rid, r}` → `ra {to, rid, ok}` (a right asked on demand), `nr {to, r, why, rid?}` (an
  *   order refused for want of a right), `adm {to, rid, op, id, set}` → `ado`, `pinv {to, code}` (a party invitation).
@@ -81,8 +84,6 @@ object Link {
     const val READY_MS = 8_000L
     /** a message older than this, by its sender's clock set right ([LinkInbox]), is not news */
     const val MAX_AGE_MS = 30_000L
-    /** after a network change, an iroh link that said nothing for this long is dialed again ([IrohTransport.recheck]) */
-    const val RECHECK_MS = 4_000L
     /** a remote's key press later than this is not pressed (it came the slow way) */
     const val KEY_AGE_MS = 3_000L
     /** a device of the group not heard for this many days is forgotten (it no longer keeps this one from playing) */
@@ -111,6 +112,12 @@ object Link {
         var lan: String?
             get() = addrs["lan"]
             set(v) { if (v == null) addrs.remove("lan") else addrs["lan"] = v }
+        /** when each way last brought a fresh message of it (monotonic) */
+        internal val heardBy = ConcurrentHashMap<String, Long>()
+        /** the server it moved the group to, not followed by itself (offered in the settings): its version, its address ("": Teluma's) */
+        @Volatile internal var server: Pair<Long, String>? = null
+        /** it can serve its stream away from home ([Direct]) */
+        @Volatile var direct = false
         /** monotonic times: last sealed message from it on this network, last message, last message of ours it took */
         @Volatile var lanSeen = 0L
         /** the same as [lanSeen], never set back to "not here" (a send that failed, a network change) */
@@ -152,6 +159,8 @@ object Link {
         @Volatile var forgedAt = 0L
         val online get() = LinkClock.since(seen) < ONLINE_MS
         val onLan get() = lan != null && LinkClock.since(lanSeen) < ONLINE_MS
+        /** what it plays can be watched here: on this network, or over a direct link */
+        val watchable get() = onLan || direct && online
         /** its streams count ([HOLD_MS]) */
         val holding get() = LinkClock.since(seen) < HOLD_MS
     }
@@ -181,30 +190,29 @@ object Link {
                 try { com.thoxy.teluma.player.ConnGate.quiet() } finally { App.main.post { then() } }
             }.start()
         }
-        override fun said(): Map<String, Any?> = linkedMapOf("name" to deviceName, "lan" to LinkLan.address(), "nk" to nostr?.pubkey,
-            "ik" to iroh?.id, "ia" to iroh?.addr?.take(IrohTransport.ADDR_MAX), "tv" to isTv,
+        override fun said(): Map<String, Any?> = linkedMapOf("name" to deviceName, "lan" to LinkLan.address(), "tv" to isTv,
+            // the server it listens to; the one the group was moved to (when, where: "" for Teluma's); it can serve away from home
+            "mq" to serverName, "sv" to serverV.takeIf { it > 0 }?.let { linkedMapOf("v" to it, "u" to serverText) }, "dp" to 1L,
             // rights (docs/link.md): this device's key, its model, what each device may do here, the group's priorities
             "dk" to deviceKey.said, "md" to (android.os.Build.MODEL ?: "").take(40), "rv" to 1L, "rg" to Link.rights.said(), "pr" to prio?.toMap())
-        override fun keep(sealed: ByteArray) { nostr?.keep(deviceId, sealed, KEPT_S) }
-        override fun roomTookAt() = nostr?.quorumAt ?: 0L
         override fun postTo(addr: String, sealed: ByteArray) { LinkLan.post(addr, sealed) }
         override fun wanted() {
             if (Link.enabled && !started) start()
             unpark()
         }
         override fun idle() = Link.idle()
-        override fun networkLost() { iroh?.networkChange() }
+        override fun networkLost() { Direct.networkChanged() }
         override fun networkUp() {
-            nostr?.reconnect()
-            // the links that do not answer the status asked for after a network change are dialed again
-            val at = LinkClock.now()
-            App.main.postDelayed({ iroh?.recheck(at) }, RECHECK_MS)
+            mqtt?.reconnect()
         }
         override fun announce() { LinkLan.announce() }
+        override fun near(addr: String?) = LinkLan.near(addr)
         override fun onRights(peer: Peer, m: Map<*, *>, auth: Auth, fresh: Boolean) = Link.onRights(peer, m, auth, fresh)
         override fun onAddresses(peer: Peer, m: Map<*, *>) {
-            IrohTransport.parse(m)?.let { (ik, ia) -> iroh?.let { it.learn(peer, ik, ia); saveIroh() } }
+            servers.learn(peer.id, m["mq"] as? String)
+            peer.direct = m["dp"] != null
         }
+        override fun onServer(peer: Peer, m: Map<*, *>) = serverSaid(peer, m["sv"] as? Map<*, *>)
         // a relay moving to that device: it serves now
         override fun onStatusTaken(peer: Peer) { if (await?.host == peer.id) App.main.post { checkAwait() } }
         override fun may(peer: Peer, right: Right, auth: Auth, t: Any?, m: Map<*, *>) = mayOrder(peer, right, auth, t, m)
@@ -247,11 +255,6 @@ object Link {
         get() = p.text("link_rights_note") == "1"
         set(v) { p.setText("link_rights_note", if (v) "1" else "") }
 
-    /** Settings > Linked devices > Relays: the Nostr relays, one wss:// address a line (empty: the default ones) */
-    var relayList: String
-        get() = p.text("link_relays")
-        set(v) { p.setText("link_relays", v.trim()); restartWays() }
-
     /** A group code: 12 characters without the easily confused ones, shown as K7QM-2XVD-9RTA. */
     fun newCode(): String = String(CharArray(12) { ALPHABET[LinkCrypto.random.nextInt(ALPHABET.length)] })
     fun display(code: String) = "${code.substring(0, 4)}-${code.substring(4, 8)}-${code.substring(8)}"
@@ -263,20 +266,61 @@ object Link {
 
     internal class Keys(val key: ByteArray, val tag: String, val lanHint: String)
     internal val keys: Keys? get() = core.keys
-    private var nostr: Nostr? = null
-    @Volatile internal var iroh: IrohTransport? = null; private set
-    private var multicast: android.net.wifi.WifiManager.MulticastLock? = null
+    private var mqtt: Mqtt? = null
+
+    /** Settings > Linked devices > Internet server: the address the user typed, "" for Teluma's (a secret: it may hold a password) */
+    val serverText: String get() = Secrets.text("link_mqtt")
+    /** when the group was last moved to another server (0: never): the latest move is the one that counts */
+    private val serverV: Long get() = p.text("link_mqtt_v").toLongOrNull() ?: 0L
+    /** the server in use */
+    internal val server: MqttAddress get() = MqttAddress.parse(serverText.ifEmpty { Mqtt.DEFAULT }) ?: MqttAddress.parse(Mqtt.DEFAULT)!!
+    /** as the devices of the group name it */
+    private val serverName: String get() = serverId ?: Mqtt.nameOf(server).also { serverId = it }
+    @Volatile private var serverId: String? = null
+    /** the server answers */
+    val serverUp get() = mqtt?.up == true
 
     /**
-     * The Internet ways that are on (advanced, and for trials: "iroh and the local network only"): Nostr's relays
-     * (`link_nostr`), iroh's links (`link_iroh_way`, when the build has iroh). Either alone keeps the group working.
+     * Moves the group's messages to the server [typed] ("": Teluma's). The devices that let this one do so follow it
+     * ([serverSaid]). False: not the address of a server, nothing changes.
      */
-    val nostrOn get() = p.text("link_nostr") != "off"
-    val irohOn get() = p.text("link_iroh_way") != "off" && com.thoxy.teluma.feature.link.iroh.Iroh.available
-    fun setWays(nostr: Boolean, iroh: Boolean) {
-        p.setText("link_nostr", if (nostr) "" else "off"); p.setText("link_iroh_way", if (iroh) "" else "off")
-        restartWays()
+    fun setServer(typed: String): Boolean {
+        val a = if (typed.isBlank()) null else MqttAddress.parse(typed) ?: return false
+        val v = a?.text?.takeIf { it != Mqtt.DEFAULT }.orEmpty()
+        if (v != serverText) useServer(v, maxOf(LinkClock.wall(), serverV + 1))
+        return true
     }
+
+    private fun useServer(u: String, v: Long) {
+        Secrets.setText("link_mqtt", u); p.setText("link_mqtt_v", v.toString()); p.setText("link_mqtt_join", ""); serverId = null
+        for (peer in peers.values) if (peer.server?.let { it.first <= v } == true) peer.server = null
+        // where this device goes is left where it was, for those that listen there now and those that come later
+        core.farewell()?.let { mqtt?.leaveNote(deviceId, it) }
+        core.publishNow()
+        App.main.postDelayed({ if (!core.parked) reopenWays() }, 1_000)
+        changed()
+    }
+
+    /**
+     * A device of the group says the group moved to another server ([sv]: when, where). Followed at once when that
+     * device is one of the home (or an admin), or when this device has just joined; else offered in the settings.
+     */
+    private fun serverSaid(peer: Peer, sv: Map<*, *>?) {
+        val v = (sv?.get("v") as? Number)?.toLong() ?: return
+        if (v <= serverV || v > LinkClock.wall() + 366L * 86_400_000) return
+        val said = sv["u"] as? String ?: return
+        val u = if (said.isEmpty()) "" else MqttAddress.parse(said)?.text ?: return
+        if (p.text("link_mqtt_join") == "1" || rights.atHome(peer.id)) {
+            LinkLog.i { "server: following ${peer.name}" }
+            App.main.post { if (v > serverV) useServer(u, v) }
+        } else peer.server = v to u
+    }
+
+    /** Settings: goes to the server [peer] moved to */
+    fun followServer(peer: Peer) { peer.server?.let { (v, u) -> useServer(u, v) } }
+
+    /** which device listens to which server (`link_servers`) */
+    internal val servers: Servers by lazy { Servers(p.text("link_servers")) { p.setText("link_servers", it) } }
 
     internal fun derive(code: String): Keys {
         val seed = LinkCrypto.scrypt(code.toByteArray(Charsets.UTF_8), "teluma-link-v1".toByteArray(Charsets.UTF_8), 1 shl 14, 8, 1, 32)
@@ -298,15 +342,12 @@ object Link {
     @Volatile private var started = false
     /**
      * Which start of the ways the background threads work for: what one of them made for a start that is over (the group
-     * left and joined again at once, the relays changed) is dropped. Main thread.
+     * left and joined again at once, the server changed) is dropped. Main thread.
      */
     private var gen = 0
     private val tick = object : Runnable {
         override fun run() {
             if (!core.beat()) { park(); return }
-            room()
-            // a link gone quiet (its device froze, or changed network unseen) is dialed again
-            iroh?.recheck(LinkClock.now() - IrohTransport.QUIET_MS)
             App.main.postDelayed(this, TICK_MS)
         }
     }
@@ -340,8 +381,7 @@ object Link {
         LinkLog.i { "at rest: the ways close" }
         core.parked = true; gen++
         App.main.removeCallbacks(tick); core.quietDown()
-        nostr?.close(); nostr = null; nostrMade = null
-        closeIroh()
+        closeServer()
         core.ways = emptyList(); core.syncAt = 0
         for (peer in peers.values) peer.lanSeen = 0
         LinkLan.stop()
@@ -376,18 +416,6 @@ object Link {
         })
     }
 
-    /** when the group's room was last wanted ([IrohTransport.roomWanted]); when the ways were opened */
-    private var roomWantedAt = 0L
-    private var waysAt = 0L
-
-    /** The iroh room: joined in the background when wanted, left a while after it is no longer. */
-    private fun room() {
-        val t = iroh ?: return
-        val missing = core.knownDevices.count { id -> peers[id]?.let { it.addrs[IrohTransport.NAME] != null && !t.reaches(it) } == true }
-        if (IrohTransport.roomWanted(nostrOn, nostr?.up == true, LinkClock.since(waysAt), t.links, missing)) { roomWantedAt = LinkClock.now(); t.room(true) }
-        else if (t.inRoom && LinkClock.since(roomWantedAt) > IrohTransport.ROOM_KEEP_MS) t.room(false)
-    }
-
     /** Starts the group's ways (the keys take a moment: scrypt, off the main thread). LAN discovery runs either way. */
     fun start() {
         LinkLan.start()
@@ -398,28 +426,19 @@ object Link {
         // the rights are read (and the devices known before them made home devices) before any device is heard
         rights.all()
         RelayHub.clean()
+        // what the ways of 1.3 kept (Nostr, iroh)
+        for (k in listOf("link_iroh", "link_iroh_peers", "link_iroh_way", "link_nostr", "link_relays")) {
+            if (p.text(k).isNotEmpty()) p.setText(k, "")
+            if (Secrets.text(k).isNotEmpty()) Secrets.setText(k, "")
+        }
         linkThread("link-keys", failed = { App.main.post { if (gen == g) started = false } }) {
             val p0 = LinkClock.now()
             val k = keysFor(c)
-            val p1 = LinkClock.now()
-            // the relays' signing key on a thread of its own (secp256k1 in Kotlin: most of a second on a small box): the
-            // relays join the ways when it is there
-            if (nostrOn) linkThread("link-nostr") {
-                val n = newNostr(k)
-                App.main.post {
-                    if (gen != g || !started || code != c || !nostrOn || nostr != null) return@post
-                    if (keys == null) nostrMade = n
-                    else if (keys === k) { nostr = n; core.ways = core.ways + NostrTransport(n); n.start() }
-                }
-            }.start()
-            // iroh's endpoint starts here, and dials the devices it knows, without waiting for the main thread (busy with
-            // the first screen at launch)
-            val early = if (irohOn) runCatching { preIroh(k) }.getOrNull() else null
-            LinkLog.i { "keys ${p1 - p0} ms, iroh ${LinkClock.now() - p1} ms" }
+            LinkLog.i { "keys ${LinkClock.now() - p0} ms" }
             App.main.post {
-                if (gen != g || !started || code != c) { early?.drop(); return@post }
+                if (gen != g || !started || code != c) return@post
                 core.up(k)
-                openWays(k, early)
+                openWays(k)
                 // the devices of the group already heard on this network
                 LinkLan.announce()
                 LinkLan.adopt()
@@ -432,158 +451,30 @@ object Link {
         }.start()
     }
 
-    /** The relays' way, not started (any thread): a signing key of this start alone, so what the relays see of this device changes with each start. */
-    private fun newNostr(k: Keys): Nostr {
-        var secret: ByteArray
-        do { secret = LinkCrypto.randomBytes(32) } while (!Schnorr.validSecret(secret))
-        return Nostr(Nostr.list(relayList), k.tag, k.key, secret, receive = { text, pk, stored -> App.main.post { receive(text, LinkTransport.From("nostr", key = pk, stored = stored)) } },
-            opened = { first -> App.main.post { wayUp(first) } })
+    private fun closeServer() { mqtt?.close(); mqtt = null; Direct.closeAll() }
+
+    private fun openWays(k: Keys) {
+        val m = Mqtt(server, k.tag, k.key,
+            receive = { text, stored -> App.main.post { receive(text, LinkTransport.From(MqttTransport.NAME, stored = stored)) } },
+            opened = { App.main.post { wayUp(true); changed() } })
+        mqtt = m
+        core.ways = listOf(LanTransport, DirectTransport, MqttTransport(m, deviceId) { id -> servers.same(id, serverName) })
+        m.start()
     }
 
-    /** the relays' way made before the others were opened ([start], [reopenWays]) */
-    private var nostrMade: Nostr? = null
-
-    /** Opens the ways with what was made off the main thread: iroh's endpoint ([early]), the relays' way ([nostrMade]). */
-    private fun openWays(k: Keys, early: Early?) {
-        val list = mutableListOf<LinkTransport>(LanTransport)
-        // iroh first: its endpoint binds and dials the devices it knows while the relays' sockets open
-        val i = if (irohOn && early != null) openIroh(k, early) else null
-        if (i != null) list += i else early?.drop()
-        val n = nostrMade.also { nostrMade = null }?.takeIf { nostrOn }
-        if (n != null) list += NostrTransport(n)
-        nostr = n; iroh = i
-        core.ways = list; waysAt = LinkClock.now()
-        i?.start()
-        n?.start()
-        // what the endpoint said before the way was there, in order, then the rest as it comes (main thread)
-        irohEarly?.let { e -> e.way = i; e.events.toList().also { e.events.clear() }.forEach { i?.onEvent(it) } }
-        irohEarly = null
-    }
-
-    /**
-     * The iroh way ([IrohTransport]): this device's endpoint (its key kept as `link_iroh`), the endpoints of the group
-     * it knows (`link_iroh_peers`), dialed as soon as it is up. mDNS only with the local network allowed, under a
-     * multicast lock while it runs.
-     */
-    /** An endpoint started off the main thread, the addresses it dials already, and its events until the way takes it. */
-    private class Early(val node: IrohNode, val dialed: Set<String>, val events: ArrayList<com.thoxy.teluma.feature.link.iroh.Iroh.Event>,
-                        /** held while the endpoint listens for others on this network */
-                        val lock: android.net.wifi.WifiManager.MulticastLock?) {
-        @Volatile var way: IrohTransport? = null
-        /** the endpoint is not wanted any more */
-        fun drop() { node.close(); runCatching { lock?.release() } }
-    }
-
-    /** messages of an endpoint that do not open with the group's key before its link is closed */
-    private const val IROH_STRIKES = 8
-
-    /**
-     * Starts this device's endpoint (any thread) and dials the devices of the group it knows. Its messages are opened
-     * with [k] on its own thread: anyone may open a link and send, and what is not of the group must cost the main
-     * thread nothing (it is dropped here, and an endpoint that sends nothing else is cut off).
-     */
-    private fun preIroh(k: Keys): Early? {
-        val secret = IrohTransport.secret(Secrets.text("link_iroh")) { Secrets.setText("link_iroh", it) }
-        val mdns = com.thoxy.teluma.util.LocalNet.granted(App.app)
-        val events = ArrayList<com.thoxy.teluma.feature.link.iroh.Iroh.Event>()
-        var e: Early? = null
-        val t0 = LinkClock.now()
-        if (!com.thoxy.teluma.feature.link.iroh.Iroh.init(App.app)) return null
-        val t1 = LinkClock.now()
-        val strikes = HashMap<String, Int>()
-        val node = try {
-            com.thoxy.teluma.feature.link.iroh.Iroh.start(App.app, secret, com.thoxy.teluma.feature.link.iroh.Iroh.Options(mdns = mdns), { r -> r.run() }) { ev0 ->
-                // the endpoint's own thread
-                val ev = if (ev0 !is com.thoxy.teluma.feature.link.iroh.Iroh.Event.Message) ev0 else {
-                    val text = runCatching { LinkCrypto.unseal(k.key, ev0.data) }.getOrNull()
-                    if (text == null) {
-                        if (strikes.size > 256) strikes.clear()
-                        val n = (strikes[ev0.peer] ?: 0) + 1; strikes[ev0.peer] = n
-                        if (n >= IROH_STRIKES) { strikes.remove(ev0.peer); LinkLog.i { "iroh ${ev0.peer.take(8)}: not of the group, cut off" }; e?.node?.disconnect(ev0.peer) }
-                        return@start
-                    }
-                    strikes.remove(ev0.peer)
-                    com.thoxy.teluma.feature.link.iroh.Iroh.Event.Message(ev0.peer, text.toByteArray(Charsets.UTF_8), ev0.reliable)
-                }
-                App.main.post {
-                    // to the way once it is there, kept until then
-                    val w = e?.way
-                    if (w != null) w.onEvent(ev) else events += ev
-                }
-            }
-        } catch (t: Throwable) { LinkLog.i { "iroh: $t" }; return null }
-        val lock = if (!mdns) null else runCatching {
-            (App.app.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as? android.net.wifi.WifiManager)
-                ?.createMulticastLock("teluma-iroh")?.apply { setReferenceCounted(false); acquire() }
-        }.getOrNull()
-        val dial = IrohTransport.plan(IrohTransport.readKnown(p.text("link_iroh_peers")))
-        dial.forEach { node.connect(it) }
-        LinkLog.i { "iroh started (library ${t1 - t0} ms, start ${LinkClock.now() - t1} ms), dialing ${dial.size}" }
-        return Early(IrohNode.native(node), dial.toSet(), events, lock).also { e = it }
-    }
-
-    private fun openIroh(k: Keys, pre: Early): IrohTransport {
-        multicast = pre.lock
-        val t = IrohTransport(
-            node = { pre.node },
-            dialed = pre.dialed,
-            roomKey = IrohTransport.roomSecret(k.key),
-            // (opened already, see preIroh)
-            onMessage = { data, ep -> receive(String(data, Charsets.UTF_8), LinkTransport.From(IrohTransport.NAME, key = ep)) },
-            // (a link of an endpoint nobody of the group said is its own: greeted, but no reason to ask everyone)
-            onUp = { first, ep ->
-                if (ep != null) greetIroh(ep)
-                if (first || ep == null || peers.values.any { it.addrs[IrohTransport.NAME] == ep }) wayUp(first)
-            },
-            onNeighbor = { ep -> greetIroh(ep) },
-            onAddr = { publish() })
-        t.seed(IrohTransport.readKnown(p.text("link_iroh_peers")))
-        irohEarly = pre
-        return t
-    }
-    private var irohEarly: Early? = null
-
-    private fun closeIroh() {
-        iroh?.close(); iroh = null
-        runCatching { multicast?.release() }; multicast = null
-    }
-
-    /** the endpoints of the group's devices, kept for the next start (those of the devices this one remembers) */
-    private fun saveIroh() {
-        val t = iroh ?: return
-        val known = core.knownDevices
-        val text = IrohTransport.writeKnown(t.known().filterKeys { it in known })
-        if (text != p.text("link_iroh_peers")) p.setText("link_iroh_peers", text)
-    }
-
-    /** The relays were changed in the settings (or a way turned on or off): the Internet ways open again. */
-    private fun restartWays() { if (!core.parked) reopenWays() }
-
-    /** Closes the Internet ways and opens them again; what takes a moment (a signing key, an endpoint) off the main thread. */
+    /** Closes the way to the Internet and opens it again (another server, back from rest). */
     private fun reopenWays() {
         val k = keys ?: return
-        nostr?.close(); nostr = null; nostrMade = null
-        closeIroh()
-        core.ways = listOf(LanTransport)
+        closeServer()
         core.syncAt = 0
-        val g = ++gen
-        linkThread("link-ways") {
-            val n = if (nostrOn) newNostr(k) else null
-            val early = if (irohOn) runCatching { preIroh(k) }.getOrNull() else null
-            App.main.post {
-                if (gen != g || keys !== k) { early?.drop(); return@post }
-                nostrMade = n
-                openWays(k, early)
-                LinkLan.announce()
-                changed()
-            }
-        }.start()
+        openWays(k)
+        LinkLan.announce()
         changed()
     }
 
     private var netCallback: android.net.ConnectivityManager.NetworkCallback? = null
 
-    /** A new network (Wi-Fi to mobile data, back home): the relays' sockets of the old one are dead without knowing it. */
+    /** A new network (Wi-Fi to mobile data, back home): the connections of the old one are dead without knowing it. */
     private fun watchNetwork() {
         if (netCallback != null) return
         val cm = App.app.getSystemService(android.net.ConnectivityManager::class.java) ?: return
@@ -600,25 +491,13 @@ object Link {
 
     internal fun wayUp(first: Boolean = false) = core.wayUp(first)
 
-    /**
-     * An endpoint that has just linked to this one, or a member of the group's room: our status (asking for its own)
-     * goes straight to it. Nothing is trusted of it until a message it sends opens with the group key.
-     */
-    internal fun greetIroh(ep: String) {
-        val t = iroh ?: return
-        if (keys == null || !core.greetNow("iroh:$ep")) return
-        t.sendTo(ep, core.sealedStatus() ?: return)
-        core.asked()
-    }
-
     /** A device of the group announced itself at [addr] on this network: our status (asking for its own) goes straight there. */
     internal fun greet(addr: String) = core.greet(addr)
 
     private fun stopGroup() {
         started = false; gen++
         App.main.removeCallbacks(tick)
-        nostr?.close(); nostr = null; nostrMade = null
-        closeIroh()
+        closeServer()
         core.down()
         LinkHoldService.stop()
         RelayHub.closeAll()
@@ -627,22 +506,42 @@ object Link {
         changed()
     }
 
-    fun create() { join(newCode()) }
+    private val made = HashSet<String>()
+    fun create() { join(newCode().also { made += it }) }
 
-    fun join(code: String) {
+    /** [server]: where the group meets, when an invitation says it ([invitation]) */
+    fun join(code: String, server: String? = null) {
         if (this.code == code) return
         if (enabled) leave()
+        if (server != null) MqttAddress.parse(server)?.let { Secrets.setText("link_mqtt", it.text); p.setText("link_mqtt_v", ""); serverId = null }
         Secrets.setText("link_code", code)
+        // a server of the group's own is learnt from the first device heard (on this network, or by the server typed here before)
+        if (code !in made) p.setText("link_mqtt_join", "1")
         start()
+    }
+
+    /** What a device far away needs to join: the group's code and, when it is not Teluma's, the server. As secret as the code. */
+    fun invitation(): String? = code?.let { c -> "teluma://link/${display(c)}?from=" + java.net.URLEncoder.encode(deviceName, "UTF-8") +
+        serverText.ifEmpty { null }?.let { "&m=" + java.net.URLEncoder.encode(it, "UTF-8") }.orEmpty() }
+
+    /** the code and the server in what was typed or pasted: a code alone, or an invitation */
+    fun invited(text: String): Pair<String, String?>? {
+        val i = text.indexOf("teluma://link/")
+        if (i < 0) return parse(text)?.let { it to null }
+        val u = text.substring(i + 14).trim().takeWhile { !it.isWhitespace() }
+        val code = parse(u.substringBefore('?')) ?: return null
+        val m = u.substringAfter('?', "").split('&').firstOrNull { it.startsWith("m=") }?.let { runCatching { java.net.URLDecoder.decode(it.drop(2), "UTF-8") }.getOrNull() }
+        return code to m?.let { MqttAddress.parse(it)?.text }
     }
 
     fun leave() {
         // what plays of an account with a limit stops first: the others stop counting it at the goodbye
         for (o in mine.values.toList()) if (limitOf(o.hold.acct, o.pl) > 0) core.lose(o, null)
         if (keys != null) send(mapOf("t" to "bye"))
+        mqtt?.clear(deviceId)
+        servers.clear()
         Secrets.setText("link_code", "")
         core.forgetAll()
-        p.setText("link_iroh_peers", "")
         // what the devices of that group may do here, and its priorities: nothing of it is kept
         rights.clear(); prio = null; prioBase = null
         stopGroup()
@@ -654,9 +553,8 @@ object Link {
     fun forgetDevice(id: String) {
         rights.forget(id)
         peers.remove(id)
-        iroh?.forget(id)
+        servers.forget(id)
         core.forget(id)
-        saveIroh()
         changed()
     }
 
@@ -673,9 +571,14 @@ object Link {
     /** text typed on that phone, for the field that has the focus */
     @Volatile var onRemoteText: ((String) -> Unit)? = null
 
-    /** Presses [key] on [tv] (see [onRemoteKey]): straight to it on this network, else over its iroh link (a datagram), else through the relays. */
-    fun remoteKey(tv: Peer, key: String, long: Boolean = false) =
+    /** Presses [key] on [tv] (see [onRemoteKey]): on this network, else over a direct link, else through the server. */
+    fun remoteKey(tv: Peer, key: String, long: Boolean = false) {
+        nearer(tv)
         sendTo(tv, mapOf("t" to "key", "to" to tv.id, "k" to key, "long" to long), LinkTransport.Kind.QUICK)
+    }
+
+    /** This device is about to be the remote of [tv]: when it is away, a direct link is looked for meanwhile. */
+    fun nearer(tv: Peer) = Direct.warm(tv)
 
     fun remoteText(tv: Peer, text: String) = sendTo(tv, mapOf("t" to "text", "to" to tv.id, "s" to text))
 
@@ -725,16 +628,22 @@ object Link {
      * or nothing could be opened).
      */
     fun askPlaylists(peer: Peer, then: (List<Shared>?) -> Unit) {
+        baseOf(peer) { base -> if (base == null) then(null) else askPlaylists(peer, base, then) }
+    }
+
+    private fun askPlaylists(peer: Peer, base: String, then: (List<Shared>?) -> Unit) {
         val mine = JoinKeys()
-        // "ch": this device takes the answer in parts (SHARE-04); a device that does not know it sends one message
-        ask(mapOf("t" to "plq", "to" to peer.id, "ch" to 1L, "pub" to java.util.Base64.getEncoder().encodeToString(mine.publicKey)), 95_000) { r ->
+        // "dl": this device reads the answer at an address; "ch": in parts, from a device of 1.3 (on this network)
+        ask(mapOf("t" to "plq", "to" to peer.id, "ch" to 1L, "dl" to 1L, "pub" to java.util.Base64.getEncoder().encodeToString(mine.publicKey)), 95_000) { r ->
             val m = r as? Map<*, *>
             if (m == null || m["ok"] != true) { then(null); return@ask }
-            then(runCatching {
-                val pub = java.util.Base64.getDecoder().decode(m["pub"] as String)
-                val key = mine.agree(pub).second
-                sharedList(LinkCrypto.unseal(key, java.util.Base64.getDecoder().decode(m["data"] as String)))
-            }.getOrNull())
+            linkThread("link-lists", failed = { App.main.post { then(null) } }) {
+                val key = mine.agree(java.util.Base64.getDecoder().decode(m["pub"] as String)).second
+                val sealed = (m["path"] as? String)?.takeIf { it.startsWith("/p/") }?.let { LinkLan.fetch("http://$base$it") }
+                    ?: java.util.Base64.getDecoder().decode(m["data"] as String)
+                val list = sharedList(LinkCrypto.unseal(key, sealed))
+                App.main.post { then(list) }
+            }.start()
         }
     }
 
@@ -758,7 +667,9 @@ object Link {
         val no = { sendTo(peer, mapOf("t" to "pls", "to" to peer.id, "rid" to rid, "ok" to false)) }
         // the sign-ins leave this device only after a yes here: the one just given to its request (allowed once), else asked now
         val ask = if (lastVerdict == LinkRights.Verdict.ONCE) { _, yes -> yes(true) } else onPlaylistsAsk
-        if (pub == null || ask == null) return no()
+        // the sign-ins never go through the server, even sealed: on this network, or straight to that device
+        fun near() = peer.onLan || m["dl"] != null && Direct.linked(peer.id)
+        if (pub == null || ask == null || !near()) return no()
         ask(peer) { ok ->
             if (!ok) return@ask no()
             App.io.execute {
@@ -775,15 +686,20 @@ object Link {
                     }
                     val mine = JoinKeys()
                     val key = mine.agree(pub).second
-                    val data = java.util.Base64.getEncoder().encodeToString(LinkCrypto.seal(key, Json.write(list).toString()))
+                    val sealed = LinkCrypto.seal(key, Json.write(list).toString())
                     val pubText = java.util.Base64.getEncoder().encodeToString(mine.publicKey)
-                    // in parts small enough for any way (the LAN server takes 64 KiB, relays often less), to an asker that
-                    // assembles them; one message to an older one
-                    val parts = if (m["ch"] != null) Chunks.split(data) else listOf(data)
-                    LinkLog.i { "playlists to ${peer.name}: ${data.length} chars in ${parts.size} part(s)" }
+                    LinkLog.i { "playlists to ${peer.name}: ${sealed.size} bytes" }
                     App.main.post {
+                        if (!near()) return@post no()
+                        if (m["dl"] != null) {
+                            sendTo(peer, mapOf("t" to "pls", "to" to peer.id, "rid" to rid, "ok" to true, "pub" to pubText, "path" to LinkLan.gift(sealed)))
+                            return@post
+                        }
+                        // a device of 1.3 or before: in parts the LAN server takes (64 KiB), to one that assembles them
+                        val data = java.util.Base64.getEncoder().encodeToString(sealed)
+                        val parts = if (m["ch"] != null) Chunks.split(data) else listOf(data)
                         parts.forEachIndexed { i, part ->
-                            sendTo(peer, linkedMapOf("t" to "pls", "to" to peer.id, "rid" to rid, "ok" to true, "pub" to pubText, "data" to part)
+                            core.sendHere(peer, linkedMapOf("t" to "pls", "to" to peer.id, "rid" to rid, "ok" to true, "pub" to pubText, "data" to part)
                                 .apply { if (parts.size > 1) { put("i", i.toLong()); put("of", parts.size.toLong()) } })
                         }
                     }
@@ -791,13 +707,6 @@ object Link {
             }
         }
     }
-
-    /** relays that work (they give back what is sent) */
-    val relays get() = nostr?.healthy ?: 0
-    /** relays in the list */
-    val relaysTotal get() = Nostr.list(relayList).size
-    /** relays that must work for the Internet way to count ([Nostr.quorum]) */
-    val relaysNeeded get() = Nostr.list(relayList).size / 2 + 1
 
     internal fun changed() { App.main.post { listeners.forEach { it() } } }
 
@@ -827,9 +736,6 @@ object Link {
 
     internal fun send(body: Map<String, Any?>) = core.send(body)
 
-    /** how long a status kept on the relays lasts there (s) */
-    private const val KEPT_S = 120L
-
     /** a message of the group (main thread), and the way it came */
     internal fun receive(text: String, way: LinkTransport.From) = core.receive(text, way)
 
@@ -837,6 +743,7 @@ object Link {
     private fun onOrder(peer: Peer, t: Any?, m: Map<*, *>) {
         when (t) {
             "rq" -> onRelayAsk(peer, m)
+            "dc" -> onDirectAsk(peer, m)
             "re" -> onRelayEnd(peer, m)
             "plq" -> onPlaylistsAsk(peer, m)
             "mv" -> onMoveAsk(peer, m)
@@ -861,8 +768,9 @@ object Link {
         check()
     }
 
-    /** Why the group cannot be reached, for the user: no way at all, or too few relays answer (n of m). */
-    fun whyUnreachable(): Pair<Int, Int>? = if (core.reachable) null else (nostr?.healthy ?: 0) to relaysTotal
+    /** the devices of the group this one's server does not reach, and that are not on this network either */
+    fun uncovered(): List<String> = core.knownDevices.filter { id -> !servers.same(id, serverName) && peers[id]?.onLan != true }
+        .map { id -> rights.entry(id)?.let { it.alias.ifBlank { it.name } }?.ifBlank { null } ?: peers[id]?.name?.ifBlank { null } ?: "?" }
 
     // ---- this device's status
 
@@ -980,8 +888,8 @@ object Link {
 
     /**
      * When this device last reached [ackedAt] a device it last heard at [seen], for the fence: a message taken counts
-     * only while that device is heard too. A link cut without a word (a QUIC link until its timeout, a Wi-Fi gone) keeps
-     * saying "sent" for a while ([IrohTransport.QUIET_MS]): counted, the fence came 85 to 92 s after the cut, against
+     * only while that device is heard too. A link cut without a word (a Wi-Fi gone) may keep
+     * saying "sent" for a while: counted, the fence came 85 to 92 s after the cut, against
      * the [HOLD_MS] the others count its streams (GATE-09). Here it comes at most [FENCE_MS] + a tick after it.
      */
     internal fun reachedAt(ackedAt: Long, seen: Long): Long = minOf(ackedAt, seen)
@@ -1031,6 +939,10 @@ object Link {
 
     /** [h], a stream of another device, is one it can serve again: what its player plays (not a recording, not a claim) */
     fun relayable(h: Slots.Hold) = h.ch != null && !h.pending && (h.id == PLAYER || h.id.isEmpty())
+
+    /** what the others know a film or an episode by: its [key] here, or its address, without the account's sign-in ([ShareKey]) */
+    fun sharedKey(key: String?, url: String): String = ShareKey.hide(key ?: ("u:" + url.hashCode()))
+    fun sharedTitle(t: String): String = ShareKey.title(t)
 
     /** Devices of the group that hold (or ask for) a stream of [acct] now. */
     fun holders(acct: String): List<Peer> = core.holders(acct)
@@ -1086,13 +998,47 @@ object Link {
 
     /** What the player does when the relay it watches ends. */
     @Volatile var onRelayEnded: ((String) -> Unit)? = null
+    /** a direct link that was in use is over: its "127.0.0.1:port" (main thread) */
+    @Volatile var onDirectLost: ((String) -> Unit)? = null
 
     /** Asks [peer] (on this network) to serve channel [ch] of [acct]; [then] gets the address to play, or null. */
     fun askRelay(peer: Peer, acct: String, ch: String, then: (String?) -> Unit) = askRelayAt(peer, acct, ch) { url, _ -> then(url) }
 
     /** The same, with where [peer] is in it (a film or an episode, ms; 0 for a channel). */
     fun askRelayAt(peer: Peer, acct: String, ch: String, then: (String?, Long) -> Unit) {
-        val lan = peer.lan?.takeIf { peer.onLan } ?: return then(null, 0)
+        baseOf(peer) { base -> if (base == null) then(null, 0) else askRelayAt(base, peer, acct, ch, then) }
+    }
+
+    /** "ip:port" where [peer]'s server answers this device: on this network, else over a direct link; null: nowhere */
+    private fun baseOf(peer: Peer, then: (String?) -> Unit) {
+        peer.lan?.takeIf { peer.onLan }?.let { return then(it) }
+        if (peer.direct && peer.online) Direct.reach(peer, then) else then(null)
+    }
+
+    /**
+     * The relay of [peer], away from home, can be asked for again now: this device is on the server (it introduces the two),
+     * or a link is there. On this network: always.
+     */
+    fun mayAskAgain(peer: Peer) = peer.onLan || Direct.baseOf(peer.id) != null || serverUp
+
+    /** no link to [peer] now: what failed is the way to it, not its answer */
+    fun wayless(peer: Peer) = !peer.onLan && Direct.baseOf(peer.id) == null
+
+    /** No direct link to [peer], away from home, could be made the last time: nothing else carries the video. */
+    fun noDirect(peer: Peer) = !peer.onLan && (!peer.direct || Direct.failed(peer.id))
+
+    internal fun askDirect(peer: Peer, offer: Map<String, Any?>, then: (Map<*, *>?) -> Unit) =
+        ask(offer + mapOf("t" to "dc", "to" to peer.id), 10_000) { r -> then((r as? Map<*, *>)?.takeIf { it["ok"] == true }) }
+
+    private fun onDirectAsk(peer: Peer, m: Map<*, *>) {
+        val say = { a: Map<String, Any?>? -> sendTo(peer, a.orEmpty() + mapOf("t" to "dcr", "to" to peer.id, "rid" to m["rid"], "ok" to (a != null))) }
+        // this device's addresses are for the devices approved here (what they may have over the link has its own rights)
+        val e = rights.entry(peer.id)
+        if (e?.state != LinkRights.State.APPROVED || e.choice(Right.RELAY) == Choice.REFUSE && e.choice(Right.PARTY) == Choice.REFUSE) return say(null)
+        Direct.asked(peer, m, say)
+    }
+
+    private fun askRelayAt(lan: String, peer: Peer, acct: String, ch: String, then: (String?, Long) -> Unit) {
         // the address came with the end of the last relay (a channel: nothing to know of where it is)
         offered.remove("${peer.id}/$ch")?.takeIf { LinkClock.since(it.second) < 5_000 }?.let { return then("http://$lan${it.first}", 0) }
         ask(mapOf("t" to "rq", "to" to peer.id, "a" to core.acctFor(peer, acct), "c" to ch), 15_000) { r ->
@@ -1106,10 +1052,10 @@ object Link {
         val rid = m["rid"]
         val c = m["c"] as? String
         val no = { sendTo(peer, mapOf("t" to "rs", "to" to peer.id, "rid" to rid, "ok" to false)) }
-        // the stream the player holds, for a device of this network (the video never leaves it)
+        // the stream the player holds, for a device of this network or linked straight to this one
         val o = mine[PLAYER]
         val h = o?.hold
-        if (c == null || h == null || h.ch != c || !core.same(h.acct, m["a"], o.pl) || !peer.onLan) return no()
+        if (c == null || h == null || h.ch != c || !core.same(h.acct, m["a"], o.pl) || !peer.onLan && !Direct.linked(peer.id)) return no()
         RelayHub.share(c) { path ->
             if (path == null) no()
             else sendTo(peer, mapOf("t" to "rs", "to" to peer.id, "rid" to rid, "ok" to true, "path" to path, "pos" to (if (h.vod) RelayHub.player?.position ?: 0L else 0L)))
@@ -1149,7 +1095,7 @@ object Link {
         val next = m["next"] as? String; val a = m["a"] as? String
         (m["p"] as? String)?.takeIf { next != null && it.startsWith("/r/") }?.let { offered["${peer.id}/$next"] = it to LinkClock.now() }
         val follow = onRelayFollow
-        if (next != null && a != null && follow != null && peer.onLan) follow(peer, a, next, (m["ti"] as? String).orEmpty().take(80), m["k"] == "vod")
+        if (next != null && a != null && follow != null && peer.watchable) follow(peer, a, next, (m["ti"] as? String).orEmpty().take(80), m["k"] == "vod")
         else onRelayEnded?.invoke(peer.name)
     }
 
@@ -1542,7 +1488,7 @@ object Link {
     fun relayPeer(url: String): Peer? {
         if (!url.startsWith("http://") || "/r/" !in url) return null
         val hostPort = url.removePrefix("http://").substringBefore('/')
-        return peers.values.firstOrNull { it.lan == hostPort }
+        return peers.values.firstOrNull { it.lan == hostPort } ?: Direct.peerAt(hostPort)?.let { peers[it] }
     }
 }
 

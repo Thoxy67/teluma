@@ -178,9 +178,6 @@ def labels(entries, s):
 BY_HAND = {
     "conn_user_<playlist>": ("playlists_menu", "link_max_conn", None),
     "ap_remote_on_launch": ("link_title", "remote_launch", [0, 1, 2]),
-    "link_relays": ("link_title", "link_relay_list", None),
-    "link_nostr": ("link_title", None, ["", "off"]),
-    "link_iroh_way": ("link_title", None, ["", "off"]),
     "link_name": ("link_title", "link_this_name", None),
 }
 

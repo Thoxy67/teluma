@@ -9,8 +9,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * The device link's crypto (taken from Akari's watch party): scrypt, AES-GCM, SHA-256 and BIP-340 Schnorr signatures
- * for Nostr events.
+ * The device link's crypto (taken from Akari's watch party): scrypt, AES-GCM and SHA-256.
  */
 internal object LinkCrypto {
     val random = SecureRandom()
@@ -148,133 +147,6 @@ internal object LinkCrypto {
             x[14] = x[14] xor r(x[13] + x[12], 13); x[15] = x[15] xor r(x[14] + x[13], 18)
         }
         for (i in 0 until 16) b[i] += x[i]
-    }
-}
-
-/**
- * secp256k1 with BIP-340 Schnorr signatures, for Nostr events. Plain [BigInteger] arithmetic in Jacobian
- * coordinates: a few milliseconds a signature, at a party's handful of messages a second.
- */
-internal object Schnorr {
-    val P = BigInteger("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F", 16)
-    val N = BigInteger("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141", 16)
-    private val GX = BigInteger("79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798", 16)
-    private val GY = BigInteger("483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8", 16)
-    private val SEVEN = BigInteger.valueOf(7)
-    private val SQRT_EXP = P.add(BigInteger.ONE).shiftRight(2)
-
-    /** A point in Jacobian coordinates; null is the point at infinity. */
-    private class Jac(val x: BigInteger, val y: BigInteger, val z: BigInteger)
-
-    private val G = Jac(GX, GY, BigInteger.ONE)
-
-    private fun BigInteger.m() = mod(P)
-
-    private fun double(a: Jac?): Jac? {
-        if (a == null || a.y.signum() == 0) return null
-        val y2 = a.y.multiply(a.y).m()
-        val s = a.x.multiply(y2).shiftLeft(2).m()
-        val mm = a.x.multiply(a.x).multiply(BigInteger.valueOf(3)).m()
-        val x3 = mm.multiply(mm).subtract(s.shiftLeft(1)).m()
-        val y3 = mm.multiply(s.subtract(x3)).subtract(y2.multiply(y2).shiftLeft(3)).m()
-        val z3 = a.y.multiply(a.z).shiftLeft(1).m()
-        return Jac(x3, y3, z3)
-    }
-
-    private fun add(a: Jac?, b: Jac?): Jac? {
-        if (a == null) return b
-        if (b == null) return a
-        val z1z1 = a.z.multiply(a.z).m()
-        val z2z2 = b.z.multiply(b.z).m()
-        val u1 = a.x.multiply(z2z2).m()
-        val u2 = b.x.multiply(z1z1).m()
-        val s1 = a.y.multiply(b.z).multiply(z2z2).m()
-        val s2 = b.y.multiply(a.z).multiply(z1z1).m()
-        if (u1 == u2) return if (s1 == s2) double(a) else null
-        val h = u2.subtract(u1).m()
-        val r = s2.subtract(s1).m()
-        val h2 = h.multiply(h).m()
-        val h3 = h2.multiply(h).m()
-        val u1h2 = u1.multiply(h2).m()
-        val x3 = r.multiply(r).subtract(h3).subtract(u1h2.shiftLeft(1)).m()
-        val y3 = r.multiply(u1h2.subtract(x3)).subtract(s1.multiply(h3)).m()
-        val z3 = h.multiply(a.z).multiply(b.z).m()
-        return Jac(x3, y3, z3)
-    }
-
-    private fun mul(p: Jac?, k: BigInteger): Jac? {
-        var r: Jac? = null
-        for (i in k.bitLength() - 1 downTo 0) {
-            r = double(r)
-            if (k.testBit(i)) r = add(r, p)
-        }
-        return r
-    }
-
-    /** Affine (x, y), or null at infinity. */
-    private fun affine(p: Jac?): Pair<BigInteger, BigInteger>? {
-        if (p == null || p.z.signum() == 0) return null
-        val zi = p.z.modInverse(P)
-        val zi2 = zi.multiply(zi).m()
-        return p.x.multiply(zi2).m() to p.y.multiply(zi2).multiply(zi).m()
-    }
-
-    private fun liftX(x: BigInteger): Jac? {
-        if (x >= P) return null
-        val c = x.pow(3).add(SEVEN).m()
-        val y = c.modPow(SQRT_EXP, P)
-        if (y.multiply(y).m() != c) return null
-        return Jac(x, if (y.testBit(0)) P.subtract(y) else y, BigInteger.ONE)
-    }
-
-    private fun bytes32(v: BigInteger): ByteArray {
-        val b = v.toByteArray()
-        return when {
-            b.size == 32 -> b
-            b.size > 32 -> b.copyOfRange(b.size - 32, b.size)
-            else -> ByteArray(32 - b.size) + b
-        }
-    }
-
-    private fun int(b: ByteArray) = BigInteger(1, b)
-
-    private fun tagged(tag: String, vararg parts: ByteArray): ByteArray {
-        val t = LinkCrypto.sha256(tag.toByteArray(Charsets.UTF_8))
-        return LinkCrypto.sha256(t, t, *parts)
-    }
-
-    fun validSecret(secret: ByteArray): Boolean = secret.size == 32 && int(secret).let { it.signum() > 0 && it < N }
-
-    /** The x-only public key of [secret]. */
-    fun publicKey(secret: ByteArray): ByteArray = bytes32(affine(mul(G, int(secret)))!!.first)
-
-    /** the public point of the last secret signed with: a scalar multiplication saved on each signature (a burst of key presses) */
-    @Volatile private var lastPoint: Triple<BigInteger, BigInteger, BigInteger>? = null
-
-    fun sign(secret: ByteArray, message: ByteArray, aux: ByteArray): ByteArray {
-        val d0 = int(secret)
-        require(d0.signum() > 0 && d0 < N) { "Bad secret key" }
-        val (px, py) = lastPoint?.takeIf { it.first == d0 }?.let { it.second to it.third }
-            ?: affine(mul(G, d0))!!.also { lastPoint = Triple(d0, it.first, it.second) }
-        val d = if (py.testBit(0)) N.subtract(d0) else d0
-        val t = bytes32(d).also { val h = tagged("BIP0340/aux", aux); for (i in 0 until 32) it[i] = (it[i].toInt() xor h[i].toInt()).toByte() }
-        val k0 = int(tagged("BIP0340/nonce", t, bytes32(px), message)).mod(N)
-        require(k0.signum() != 0)
-        val (rx, ry) = affine(mul(G, k0))!!
-        val k = if (ry.testBit(0)) N.subtract(k0) else k0
-        val e = int(tagged("BIP0340/challenge", bytes32(rx), bytes32(px), message)).mod(N)
-        return bytes32(rx) + bytes32(k.add(e.multiply(d)).mod(N))
-    }
-
-    fun verify(publicKey: ByteArray, message: ByteArray, signature: ByteArray): Boolean {
-        if (publicKey.size != 32 || signature.size != 64) return false
-        val p = liftX(int(publicKey)) ?: return false
-        val r = int(signature.copyOfRange(0, 32))
-        val s = int(signature.copyOfRange(32, 64))
-        if (r >= P || s >= N) return false
-        val e = int(tagged("BIP0340/challenge", signature.copyOfRange(0, 32), publicKey, message)).mod(N)
-        val (x, y) = affine(add(mul(G, s), mul(p, N.subtract(e)))) ?: return false
-        return !y.testBit(0) && x == r
     }
 }
 

@@ -1414,7 +1414,6 @@
     <string name="link_offline">Εκτός σύνδεσης</string>
     <string name="link_watching">Παρακολουθεί %1$s</string>
     <string name="link_watching_via">Παρακολουθεί %1$s μέσω %2$s</string>
-    <string name="link_relays">Συνδεδεμένοι αναμεταδότες Internet: %1$d</string>
     <string name="link_lan_off">Η πρόσβαση στο τοπικό δίκτυο είναι απενεργοποιημένη: η ομάδα λειτουργεί μόνο μέσω Internet, χωρίς κοινή χρήση ροής</string>
     <string name="link_allow_lan">Να επιτρέπεται η πρόσβαση στο τοπικό δίκτυο</string>
     <string name="link_leave">Αποχώρηση από την ομάδα</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = απεριόριστες</string>
     <string name="conn_unlimited">Χωρίς όριο</string>
     <string name="conn_assumed">%1$d (άγνωστο: υποτίθεται)</string>
-    <string name="link_relays_ok">Αναμεταδότες Internet που απαντούν: %1$d από %2$d</string>
-    <string name="link_relay_list">Αναμεταδότες Internet</string>
-    <string name="link_relay_list_sub">Μία διεύθυνση wss:// ανά γραμμή· κενό: οι προεπιλεγμένοι</string>
     <string name="link_forget">Ξέχασε αυτή τη συσκευή</string>
     <string name="link_forget_q">Να ξεχαστεί η συσκευή %1$s;</string>
     <string name="link_forget_msg">Δεν μετράει πλέον ως συσκευή της ομάδας μέχρι να ακουστεί ξανά. Όσο η ομάδα δεν είναι προσβάσιμη, μια απούσα συσκευή εμποδίζει αυτήν να παίξει λογαριασμό με όριο.</string>
-    <string name="link_why_no_relay">Κανένας αναμεταδότης Internet δεν απαντά και δεν είναι όλες οι συνδεδεμένες συσκευές σε αυτό το δίκτυο.</string>
-    <string name="link_why_relays">Απαντούν μόνο %1$d από %2$d αναμεταδότες Internet (χρειάζονται %3$d) και δεν είναι όλες οι συνδεδεμένες συσκευές σε αυτό το δίκτυο.</string>
     <string name="link_play_anyway">Αναπαραγωγή ούτως ή άλλως</string>
     <string name="link_play_anyway_sub">Μία ροή, μόνο αν καμία άλλη συσκευή δεν παρακολουθεί αυτόν τον λογαριασμό</string>
     <string name="link_unreachable_title">Οι συνδεδεμένες συσκευές δεν είναι προσβάσιμες</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Χαμηλότερη προτεραιότητα από αυτή τη συσκευή: ό,τι παίζει εδώ σταματά μόνο αν το επιτρέψετε</string>
     <string name="remote_touch">Επιφάνεια αφής</string>
     <string name="remote_touch_hint">Σύρετε για μετακίνηση, πατήστε για OK</string>
+    <string name="link_server">Διακομιστής διαδικτύου</string>
+    <string name="link_server_on">%1$s · συνδεδεμένος</string>
+    <string name="link_server_off">%1$s · δεν απαντά</string>
+    <string name="link_server_info">Μεταφέρει τα μηνύματα των συνδεδεμένων συσκευών όταν δεν είναι στο σπίτι. Είναι κρυπτογραφημένα: ο διακομιστής δεν μπορεί να τα διαβάσει. Το βίντεο και οι λίστες δεν περνούν ποτέ από αυτόν.</string>
+    <string name="link_server_default">Διακομιστής του Teluma</string>
+    <string name="link_server_own">Δικός μου διακομιστής</string>
+    <string name="link_server_own_sub">Η διεύθυνση ενός διακομιστή MQTT που διαχειρίζεστε εσείς</string>
+    <string name="link_server_bad">Δεν είναι διεύθυνση διακομιστή MQTT. Παραδείγματα: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Χρήση του διακομιστή της συσκευής %1$s</string>
+    <string name="link_why_server">Ο διακομιστής διαδικτύου δεν απαντά και οι συνδεδεμένες συσκευές δεν είναι όλες σε αυτό το δίκτυο.</string>
+    <string name="link_no_direct">Δεν υπάρχει απευθείας σύνδεση με %1$s: ένα από τα δύο δίκτυα δεν την επιτρέπει. Το βίντεο δεν περνά ποτέ από τον διακομιστή.</string>
+    <string name="link_why_other">Η συσκευή %1$s χρησιμοποιεί άλλον διακομιστή Διαδικτύου ή χρειάζεται ενημέρωση του Teluma και δεν είναι σε αυτό το δίκτυο.</string>
+    <string name="link_invite">Πρόσκληση απομακρυσμένης συσκευής</string>
+    <string name="link_invite_sub">Στέλνει τον κωδικό της ομάδας και τον διακομιστή της. Μόνο σε κάποιον που εμπιστεύεστε: όποιος τον έχει μπορεί να συμμετάσχει.</string>
     <!-- updater -->
     <string name="upd_check">Έλεγχος για ενημερώσεις</string>
     <string name="upd_none">Δεν υπάρχει διαθέσιμη ενημέρωση</string>

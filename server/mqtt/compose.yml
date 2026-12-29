@@ -1,0 +1,15 @@
+# docker compose up -d   (or podman compose up -d), then an HTTPS reverse proxy to 127.0.0.1:9883 (docs/mqtt.md)
+services:
+  teluma-mqtt:
+    image: docker.io/library/eclipse-mosquitto:2
+    container_name: teluma-mqtt
+    restart: unless-stopped
+    user: "1883:1883"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    ports: ["127.0.0.1:9883:9001"]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./teluma.acl:/mosquitto/config/teluma.acl:ro

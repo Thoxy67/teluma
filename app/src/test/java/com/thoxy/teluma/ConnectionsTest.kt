@@ -34,19 +34,21 @@ class ConnectionsTest {
         assertNull(Connections.said(0, "⇄ 0"))
     }
 
+    private val QUIET_MS = 27_000L
+
     @Test fun constantsLeaveAMargin() {
         // a silent device is fenced (it lets go) before the others forget its streams (GATE-09)
         assertTrue(Link.HOLD_MS >= Link.FENCE_MS + Link.STATUS_MS + Link.TICK_MS + 15_000)
         assertTrue(Link.ONLINE_MS < Link.HOLD_MS)
         // the fence counts from the last time a device was both reached and heard: a link that keeps saying "sent" after
-        // a silent cut (iroh until QUIET_MS) does not push it on. Worst case: the others last heard this device one
+        // a silent cut (27 s, the longest a way of 1.3 took to notice) does not push it on. Worst case: the others last heard this device one
         // status period before the cut (they forget its streams HOLD_MS after that); it last heard them at the cut
         val cut = 1_000_000L
         val othersForget = cut - Link.STATUS_MS + Link.HOLD_MS
-        val fenceAt = Link.reachedAt(ackedAt = cut + com.thoxy.teluma.feature.link.IrohTransport.QUIET_MS, seen = cut) + Link.FENCE_MS + Link.TICK_MS
+        val fenceAt = Link.reachedAt(ackedAt = cut + QUIET_MS, seen = cut) + Link.FENCE_MS + Link.TICK_MS
         assertTrue("fence at +${fenceAt - cut} ms, forgotten at +${othersForget - cut} ms", othersForget - fenceAt >= 20_000)
         // what the old rule (acks alone) gave: 87 s, a margin under 15 s once the status period is counted
-        assertTrue(othersForget - (cut + com.thoxy.teluma.feature.link.IrohTransport.QUIET_MS + Link.FENCE_MS + Link.TICK_MS) < 15_000)
+        assertTrue(othersForget - (cut + QUIET_MS + Link.FENCE_MS + Link.TICK_MS) < 15_000)
     }
 
     /** GATE-15: only a server that refuses every try is taken as an app that is gone; silence or an unreachable network is not */

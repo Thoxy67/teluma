@@ -1414,7 +1414,6 @@
     <string name="link_offline">Çevrimdışı</string>
     <string name="link_watching">İzliyor: %1$s</string>
     <string name="link_watching_via">İzliyor: %1$s (%2$s üzerinden)</string>
-    <string name="link_relays">Bağlı internet aktarıcıları: %1$d</string>
     <string name="link_lan_off">Yerel ağ erişimi kapalı: grup yalnızca internet üzerinden çalışır, yayın paylaşılmaz</string>
     <string name="link_allow_lan">Yerel ağ erişimine izin ver</string>
     <string name="link_leave">Gruptan ayrıl</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = sınırsız</string>
     <string name="conn_unlimited">Sınır yok</string>
     <string name="conn_assumed">%1$d (bilinmiyor: varsayıldı)</string>
-    <string name="link_relays_ok">Yanıt veren İnternet aktarıcıları: %1$d / %2$d</string>
-    <string name="link_relay_list">İnternet aktarıcıları</string>
-    <string name="link_relay_list_sub">Satır başına bir wss:// adresi; boş: varsayılanlar</string>
     <string name="link_forget">Bu cihazı unut</string>
     <string name="link_forget_q">%1$s unutulsun mu?</string>
     <string name="link_forget_msg">Yeniden duyulana kadar artık grubun cihazı sayılmaz. Gruba ulaşılamadığı sürece uzaktaki bir cihaz bu cihazın sınırlı bir hesabı oynatmasını engeller.</string>
-    <string name="link_why_no_relay">Hiçbir İnternet aktarıcısı yanıt vermiyor ve bağlı cihazların hepsi bu ağda değil.</string>
-    <string name="link_why_relays">%2$d İnternet aktarıcısından yalnızca %1$d tanesi yanıt veriyor (%3$d gerekli) ve bağlı cihazların hepsi bu ağda değil.</string>
     <string name="link_play_anyway">Yine de oynat</string>
     <string name="link_play_anyway_sub">Tek yayın, yalnızca başka hiçbir cihaz bu hesabı izlemiyorsa</string>
     <string name="link_unreachable_title">Bağlı cihazlara ulaşılamıyor</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Bu cihazdan düşük öncelik: burada oynatılan yalnızca izin verirseniz durur</string>
     <string name="remote_touch">Dokunmatik yüzey</string>
     <string name="remote_touch_hint">Hareket için kaydırın, OK için dokunun</string>
+    <string name="link_server">İnternet sunucusu</string>
+    <string name="link_server_on">%1$s · bağlı</string>
+    <string name="link_server_off">%1$s · yanıt vermiyor</string>
+    <string name="link_server_info">Bağlı cihazlar evde değilken mesajlarını taşır. Mesajlar şifrelidir: sunucu onları okuyamaz. Video ve oynatma listeleri asla buradan geçmez.</string>
+    <string name="link_server_default">Teluma sunucusu</string>
+    <string name="link_server_own">Kendi sunucum</string>
+    <string name="link_server_own_sub">Kendi barındırdığınız MQTT sunucusunun adresi</string>
+    <string name="link_server_bad">Bu bir MQTT sunucusu adresi değil. Örnekler: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">%1$s cihazının sunucusunu kullan</string>
+    <string name="link_why_server">İnternet sunucusu yanıt vermiyor ve bağlı cihazların hepsi bu ağda değil.</string>
+    <string name="link_no_direct">%1$s ile doğrudan bağlantı yok: iki ağdan biri buna izin vermiyor. Video asla sunucudan geçmez.</string>
+    <string name="link_why_other">%1$s başka bir internet sunucusu kullanıyor veya Teluma güncellemesi gerekiyor ve bu ağda değil.</string>
+    <string name="link_invite">Uzaktaki bir cihazı davet et</string>
+    <string name="link_invite_sub">Grubun kodunu ve sunucusunu gönderir. Yalnızca güvendiğiniz birine: koda sahip olan herkes katılabilir.</string>
     <!-- updater -->
     <string name="upd_check">Güncellemeleri denetle</string>
     <string name="upd_none">Kullanılabilir güncelleme yok</string>

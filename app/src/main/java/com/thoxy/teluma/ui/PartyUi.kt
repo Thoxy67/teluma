@@ -77,7 +77,7 @@ fun MainActivity.partyMenu() {
             val members = Party.members.values.filter { it.name.isNotEmpty() }.sortedBy { it.name.lowercase() }
             listOf(
                 MenuItem(getString(R.string.party_code), code + "\n" + getString(R.string.party_code_hint), info = true),
-                MenuItem(getString(if (Party.host) R.string.party_you_host else R.string.party_you_guest), getString(R.string.link_relays, Party.relays), info = true),
+                MenuItem(getString(if (Party.host) R.string.party_you_host else R.string.party_you_guest), getString(if (Party.up) R.string.link_server_on else R.string.link_server_off, if (Link.serverText.isEmpty()) getString(R.string.link_server_default) else Link.server.shown), info = true),
                 MenuItem(getString(R.string.party_members), enabled = false, header = true),
             ) + (if (members.isEmpty()) listOf(MenuItem(getString(R.string.party_waiting), enabled = false))
                 else members.map { MenuItem(it.name, if (it.host) getString(R.string.party_host) else null, info = true) }) +

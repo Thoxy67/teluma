@@ -1426,7 +1426,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">Ogląda %1$s</string>
     <string name="link_watching_via">Ogląda %1$s przez %2$s</string>
-    <string name="link_relays">Połączone przekaźniki internetowe: %1$d</string>
     <string name="link_lan_off">Dostęp do sieci lokalnej jest wyłączony: grupa działa tylko przez internet, bez udostępniania strumienia</string>
     <string name="link_allow_lan">Zezwól na dostęp do sieci lokalnej</string>
     <string name="link_leave">Opuść grupę</string>
@@ -1517,14 +1516,9 @@
     <string name="conn_hint">0 = bez limitu</string>
     <string name="conn_unlimited">Bez limitu</string>
     <string name="conn_assumed">%1$d (nieznane: przyjęte)</string>
-    <string name="link_relays_ok">Odpowiadające przekaźniki internetowe: %1$d z %2$d</string>
-    <string name="link_relay_list">Przekaźniki internetowe</string>
-    <string name="link_relay_list_sub">Jeden adres wss:// w wierszu; puste: domyślne</string>
     <string name="link_forget">Zapomnij to urządzenie</string>
     <string name="link_forget_q">Zapomnieć %1$s?</string>
     <string name="link_forget_msg">Nie jest już liczone jako urządzenie grupy, dopóki znów się nie odezwie. Gdy grupa jest nieosiągalna, nieobecne urządzenie blokuje odtwarzanie konta z limitem na tym urządzeniu.</string>
-    <string name="link_why_no_relay">Żaden przekaźnik internetowy nie odpowiada, a nie wszystkie połączone urządzenia są w tej sieci.</string>
-    <string name="link_why_relays">Odpowiada tylko %1$d z %2$d przekaźników internetowych (potrzeba %3$d), a nie wszystkie połączone urządzenia są w tej sieci.</string>
     <string name="link_play_anyway">Odtwórz mimo to</string>
     <string name="link_play_anyway_sub">Jeden strumień, tylko jeśli żadne inne urządzenie nie ogląda tego konta</string>
     <string name="link_unreachable_title">Połączone urządzenia są nieosiągalne</string>
@@ -1595,6 +1589,20 @@
     <string name="link_prio_yield_sub">Niższy priorytet niż to urządzenie: to, co tu gra, zatrzyma się tylko za Twoją zgodą</string>
     <string name="remote_touch">Powierzchnia dotykowa</string>
     <string name="remote_touch_hint">Przesuń, aby się poruszać, dotknij, aby wybrać OK</string>
+    <string name="link_server">Serwer internetowy</string>
+    <string name="link_server_on">%1$s · połączono</string>
+    <string name="link_server_off">%1$s · nie odpowiada</string>
+    <string name="link_server_info">Przekazuje wiadomości połączonych urządzeń, gdy nie są w domu. Są zaszyfrowane: serwer nie może ich odczytać. Wideo i playlisty nigdy przez niego nie przechodzą.</string>
+    <string name="link_server_default">Serwer Telumy</string>
+    <string name="link_server_own">Mój własny serwer</string>
+    <string name="link_server_own_sub">Adres serwera MQTT, który sam prowadzisz</string>
+    <string name="link_server_bad">To nie jest adres serwera MQTT. Przykłady: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Użyj serwera urządzenia %1$s</string>
+    <string name="link_why_server">Serwer internetowy nie odpowiada, a nie wszystkie połączone urządzenia są w tej sieci.</string>
+    <string name="link_no_direct">Brak bezpośredniego połączenia z %1$s: jedna z dwóch sieci na to nie pozwala. Wideo nigdy nie przechodzi przez serwer.</string>
+    <string name="link_why_other">%1$s używa innego serwera internetowego lub wymaga aktualizacji Telumy i nie jest w tej sieci.</string>
+    <string name="link_invite">Zaproś odległe urządzenie</string>
+    <string name="link_invite_sub">Wysyła kod grupy i jej serwer. Tylko do zaufanej osoby: każdy, kto go ma, może dołączyć.</string>
     <!-- updater -->
     <string name="upd_check">Sprawdź aktualizacje</string>
     <string name="upd_none">Brak dostępnych aktualizacji</string>

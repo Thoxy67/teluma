@@ -1420,7 +1420,6 @@
     <string name="link_offline">Bezsaistē</string>
     <string name="link_watching">Skatās %1$s</string>
     <string name="link_watching_via">Skatās %1$s caur %2$s</string>
-    <string name="link_relays">Pievienotie interneta retranslatori: %1$d</string>
     <string name="link_lan_off">Piekļuve lokālajam tīklam ir izslēgta: grupa darbojas tikai caur internetu, bez straumes koplietošanas</string>
     <string name="link_allow_lan">Atļaut piekļuvi lokālajam tīklam</string>
     <string name="link_leave">Pamest grupu</string>
@@ -1511,14 +1510,9 @@
     <string name="conn_hint">0 = neierobežoti</string>
     <string name="conn_unlimited">Bez ierobežojuma</string>
     <string name="conn_assumed">%1$d (nav zināms: pieņemts)</string>
-    <string name="link_relays_ok">Interneta retranslatori, kas atbild: %1$d no %2$d</string>
-    <string name="link_relay_list">Interneta retranslatori</string>
-    <string name="link_relay_list_sub">Viena wss:// adrese rindā; tukšs: noklusējuma</string>
     <string name="link_forget">Aizmirst šo ierīci</string>
     <string name="link_forget_q">Aizmirst %1$s?</string>
     <string name="link_forget_msg">Tā vairs netiek uzskatīta par grupas ierīci, līdz atkal atsauksies. Kamēr grupa nav sasniedzama, prombūtnē esoša ierīce neļauj šai atskaņot kontu ar ierobežojumu.</string>
-    <string name="link_why_no_relay">Neatbild neviens interneta retranslators, un ne visas saistītās ierīces ir šajā tīklā.</string>
-    <string name="link_why_relays">Atbild tikai %1$d no %2$d interneta retranslatoriem (vajag %3$d), un ne visas saistītās ierīces ir šajā tīklā.</string>
     <string name="link_play_anyway">Tomēr atskaņot</string>
     <string name="link_play_anyway_sub">Viena straume, tikai ja neviena cita ierīce neskatās šo kontu</string>
     <string name="link_unreachable_title">Saistītās ierīces nav sasniedzamas</string>
@@ -1589,6 +1583,20 @@
     <string name="link_prio_yield_sub">Zemāka prioritāte nekā šai ierīcei: tas, kas šeit atskaņojas, apstāsies tikai ar jūsu atļauju</string>
     <string name="remote_touch">Skārienvirsma</string>
     <string name="remote_touch_hint">Velciet, lai pārvietotos, pieskarieties, lai izvēlētos OK</string>
+    <string name="link_server">Interneta serveris</string>
+    <string name="link_server_on">%1$s · savienots</string>
+    <string name="link_server_off">%1$s · neatbild</string>
+    <string name="link_server_info">Pārsūta saistīto ierīču ziņojumus, kad tās nav mājās. Tie ir šifrēti: serveris tos nevar izlasīt. Video un atskaņošanas saraksti caur to nekad neiet.</string>
+    <string name="link_server_default">Teluma serveris</string>
+    <string name="link_server_own">Mans serveris</string>
+    <string name="link_server_own_sub">Jūsu paša uzturēta MQTT servera adrese</string>
+    <string name="link_server_bad">Šī nav MQTT servera adrese. Piemēri: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Izmantot ierīces %1$s serveri</string>
+    <string name="link_why_server">Interneta serveris neatbild, un ne visas saistītās ierīces ir šajā tīklā.</string>
+    <string name="link_no_direct">Nav tieša savienojuma ar %1$s: viens no abiem tīkliem to neatļauj. Video nekad neiet caur serveri.</string>
+    <string name="link_why_other">%1$s izmanto citu interneta serveri vai tai jāatjaunina Teluma, un tā nav šajā tīklā.</string>
+    <string name="link_invite">Uzaicināt attālu ierīci</string>
+    <string name="link_invite_sub">Nosūta grupas kodu un tās serveri. Tikai kādam, kam uzticaties: pievienoties var ikviens, kam tas ir.</string>
     <!-- updater -->
     <string name="upd_check">Pārbaudīt atjauninājumus</string>
     <string name="upd_none">Nav pieejamu atjauninājumu</string>

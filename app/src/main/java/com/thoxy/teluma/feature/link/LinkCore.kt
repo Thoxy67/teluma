@@ -39,10 +39,6 @@ internal interface LinkEnv {
     fun quiet(then: () -> Unit)
     /** what this device's status says of itself besides its streams (name, addresses, key, rights, priorities) */
     fun said(): Map<String, Any?>
-    /** [sealed], this device's status, is also kept on the relays */
-    fun keep(sealed: ByteArray)
-    /** when a room (a majority of the relays) last took a message of this device (monotonic, 0: never) */
-    fun roomTookAt(): Long
     /** straight to an address of this network, whoever is there */
     fun postTo(addr: String, sealed: ByteArray)
 
@@ -54,10 +50,13 @@ internal interface LinkEnv {
     fun networkLost()
     fun networkUp()
     fun announce()
+    /** "ip:port", an address said by a device, is one of a network this device is on */
+    fun near(addr: String?): Boolean = false
 
     /** a status of [peer], for what it says of rights, of its addresses, and once it was taken in */
     fun onRights(peer: Link.Peer, m: Map<*, *>, auth: Auth, fresh: Boolean)
     fun onAddresses(peer: Link.Peer, m: Map<*, *>)
+    fun onServer(peer: Link.Peer, m: Map<*, *>)
     fun onStatusTaken(peer: Link.Peer)
     /** may [peer] order [t] here; it may not, and is told */
     fun may(peer: Link.Peer, right: Right, auth: Auth, t: Any?, m: Map<*, *>): Boolean
@@ -157,8 +156,8 @@ internal class LinkCore(private val env: LinkEnv) {
     private var waking = false
 
     /**
-     * This device changed network ([up]: a new one is there; else the last one went): the relays' sockets and iroh's
-     * paths of the old one are dead without knowing it, the addresses learnt on it mean nothing on the next one (a
+     * This device changed network ([up]: a new one is there; else the last one went): the server's connection
+     * over the old one is dead without knowing it, the addresses learnt on it mean nothing on the next one (a
      * device that was "at home" is not any more), and the devices of the new one are found at once.
      */
     fun networkChanged(up: Boolean) {
@@ -192,12 +191,12 @@ internal class LinkCore(private val env: LinkEnv) {
     fun resume() = claims.values.toList().forEach { step(it) }
 
     /**
-     * A way to the group has just come up (a relay answered, a device of this network was found): everyone's status
+     * A way to the group has just come up (the server answered, a device of this network was found): everyone's status
      * is asked for. After a moment without any way, what the others hold has to be heard again before a stream opens.
      */
     fun wayUp(first: Boolean = false) {
         if (keys == null) return
-        // [first]: no relay was connected before this one (what was said meanwhile was missed, unless the network carried it)
+        // [first]: the server was not connected before (what was said meanwhile was missed, unless the network carried it)
         if (syncAt == 0L || first && !allLinked) syncAt = LinkClock.now()
         publishNow(ask = true)
     }
@@ -205,7 +204,7 @@ internal class LinkCore(private val env: LinkEnv) {
     private val greeted = HashMap<String, Long>()
     /** when a status went back to each address of this network whose message was not proven ([answerHere]) */
     private val answered = HashMap<String, Long>()
-    fun forgetGreetings() { greeted.clear(); answered.clear() }
+    fun forgetGreetings() { greeted.clear(); answered.clear(); greetedFar.clear() }
 
     /** [key] may go now: its last time in [last] is [ms] ago (then noted). Made-up addresses do not pile up in it. */
     private fun pace(last: HashMap<String, Long>, key: String, ms: Long): Boolean {
@@ -223,6 +222,14 @@ internal class LinkCore(private val env: LinkEnv) {
     fun greet(addr: String) { if (keys != null && greetNow(addr)) statusTo(addr) }
 
     /**
+     * A device heard through the server says an address of a network like this one's: it may be here, where a router or an
+     * access point drops the broadcasts it would be found by. Asked there once a minute; only its own answer, from that
+     * address, makes it a device of this network (another home may use the same addresses).
+     */
+    private fun greetFar(addr: String) { if (keys != null && pace(greetedFar, addr, 60_000)) statusTo(addr) }
+    private val greetedFar = HashMap<String, Long>()
+
+    /**
      * A status that is not proven fresh came from [addr] on this network: ours goes straight back there. It echoes the
      * nonce of the one received (this device is then proven there) and says one of its own (whose echo proves the other
      * here): only then is that address taken as the device's. (Not under [greet]'s pace: both sides may just have greeted.)
@@ -237,30 +244,28 @@ internal class LinkCore(private val env: LinkEnv) {
     /** this device's status, sealed, asking for the others' (null: no group) */
     fun sealedStatus(): ByteArray? = keys?.takeIf { !waking }?.let { LinkCrypto.seal(it.key, frame(statusBody(ask = true))) }
 
+    /** a status without streams, for the server this device leaves ([Link.setServer]) */
+    fun farewell(): ByteArray? = keys?.let { LinkCrypto.seal(it.key, frame(statusBody(ask = false) + ("holds" to emptyList<Any>()))) }
+
     /** a status that asks for the others' has gone: the answers are waited for */
     fun asked() { if (syncAt == 0L) syncAt = LinkClock.now() }
 
     // ---- sending
 
     /** a message as sent: the envelope and the body, signed with this device's key ([LinkSig]) */
-    private fun frame(body: Map<String, Any?>): String = LinkSig.sign(Json.write(Link.envelope(body, env.id, session, ++counter, LinkClock.wall())).toString(), env.key)
+    private fun frame(body: Map<String, Any?>): String = LinkSig.sign(LinkSig.filled(Json.write(Link.envelope(body, env.id, session, ++counter, LinkClock.wall())).toString()), env.key)
 
     fun send(body: Map<String, Any?>, kept: Boolean = false) {
         val k = keys ?: return
         val sealed = LinkCrypto.seal(k.key, frame(body))
         for (w in ways) {
-            if (w.room) w.broadcast(sealed) {}
-            else for (peer in peers.values) {
-                if (w.reaches(peer)) w.direct(peer, sealed) { ok -> if (ok) env.post { peer.ackedAt = LinkClock.now() } }
-                else if (w.knows(peer)) w.nudge(peer)
-            }
+            if (w.room) { if (kept) w.status(sealed) else w.broadcast(sealed) {} }
+            else if (w.both) for (peer in peers.values) if (w.reaches(peer)) w.direct(peer, sealed) { ok -> if (ok) env.post { peer.ackedAt = LinkClock.now() } }
         }
-        // a status is also kept on the relays (the streams it lists, for a device that comes and cannot ask)
-        if (kept) env.keep(sealed)
     }
 
     /**
-     * One message for one device: by the first way that reaches it on its own (this network, then its iroh link), and
+     * One message for one device: by the first way that reaches it on its own (this network), and
      * when that fails (an address gone stale: the device changed network, its server another port), by the next one,
      * then the same message through the room ways (the receiver handles it once, by its counter). See [pick]. [every]: by
      * all of them at once, as the statuses (a take-over and its answer: someone waits for them, and a way that takes a
@@ -280,18 +285,30 @@ internal class LinkCore(private val env: LinkEnv) {
             val w = order.getOrNull(i) ?: return
             // the rooms last, all at once
             if (w.room) { order.drop(i).forEach { it.direct(peer, sealed, kind) {} }; return }
+            var over = false
+            fun next() { if (!over) { over = true; from(i + 1) } }
             w.direct(peer, sealed, kind) { ok ->
                 env.post {
-                    if (ok) peer.ackedAt = LinkClock.now()
+                    if (ok) { peer.ackedAt = LinkClock.now(); over = true }
                     else {
                         LinkLog.i { "${w.name} to ${peer.name} failed" }
                         if (w.name == "lan") peer.lanSeen = 0
-                        from(i + 1)
+                        next()
                     }
                 }
             }
+            // no word of it yet: the next way carries it too, without waiting for this one to give up (whoever gets it twice
+            // follows it once)
+            env.later(SLOW_MS) { next() }
         }
         from(0)
+    }
+
+    /** One message for a device of this network, that goes no other way, whatever becomes of it. */
+    fun sendHere(peer: Link.Peer, body: Map<String, Any?>) {
+        val k = keys ?: return
+        val sealed = LinkCrypto.seal(k.key, frame(body))
+        ways.firstOrNull { it.name == "lan" && it.reaches(peer) }?.direct(peer, sealed, LinkTransport.Kind.RELIABLE) {}
     }
 
     // ---- questions and their answers
@@ -314,6 +331,8 @@ internal class LinkCore(private val env: LinkEnv) {
 
     /** a message of the group, and the way it came */
     fun receive(text: String, way0: LinkTransport.From) {
+        // the first message after standby may come before the timers: nothing is answered with the streams of before
+        woke()
         // the sender's signature ([LinkSig]): only what it signed is read
         val (signedText, sig) = LinkSig.split(text)
         val m = runCatching { Json.parse(signedText) }.getOrNull() as? Map<*, *> ?: return
@@ -342,29 +361,22 @@ internal class LinkCore(private val env: LinkEnv) {
         val at = (m["at"] as? Number)?.toLong() ?: 0L
         val echo = (m["echo"] as? Map<*, *>)?.get(env.id) as? String
         val to = m["to"] as? String
-        // over an iroh link: straight from the device only when the link is that device's endpoint ([IrohTransport.bound])
-        val way = if (way0.way == IrohTransport.NAME) LinkTransport.From(way0.way, key = way0.key,
-            direct = IrohTransport.bound(way0.key, m["ik"], peers[from]?.addrs?.get(IrohTransport.NAME)))
         // over the local network: anyone on it can post again a message it read there, so only a device of 1.2 (it echoes
         // nothing, it could never be proven) is taken at its word
-        else if (way0.lan != null) LinkTransport.From(way0.way, lan = way0.lan, direct = LinkInbox.lanProves((m["v"] as? Number)?.toInt(), env.rights.keyOf(from) != null))
+        val way = if (way0.lan != null) LinkTransport.From(way0.way, lan = way0.lan, direct = LinkInbox.lanProves((m["v"] as? Number)?.toInt(), env.rights.keyOf(from) != null))
         else way0
         val verdict = inbox.judge(from, s, n, at, way.direct, echo)
-        if (verdict == LinkInbox.Verdict.DUP) return
+        if (verdict == LinkInbox.Verdict.DUP) { if (t == "st" && way.lan != null) alsoHere(peers[from] ?: return, m, way.lan, s, n); return }
         if (to != null && to != env.id) return
         val fresh = verdict == LinkInbox.Verdict.FRESH
         val known = peers.containsKey(from)
         val peer = peerOf(from) ?: return
-        // a session's Nostr key (an endpoint's id), as its own status said it: an event of that session signed by another
-        // key (a message on another endpoint's link) is someone else's, unless it is a status that names that key (the
-        // device opened its ways again: new relays, a way turned on)
-        val names = t == "st" && (if (way.way == IrohTransport.NAME) m["ik"] else m["nk"]) == way.key
-        if (way.key != null && s == peer.stS && !names && peer.addrs[way.way].let { it != null && it != way.key }) { LinkLog.i { "$t of ${peer.name}: not its key" }; return }
         val now = LinkClock.now()
         if (t == "st" && !way.stored || fresh) peer.seen = now
+        if (fresh) peer.heardBy[way.way] = now
         // an answer to a question of this device (a random id it is waiting for) cannot be an old copy; anything else that
         // could be one is not followed
-        val answer = t == "took" || t == "rs" || t == "mvok" || t == "casted" || t == "pls" || t == "ra" || t == "ado"
+        val answer = t == "took" || t == "rs" || t == "mvok" || t == "casted" || t == "pls" || t == "ra" || t == "ado" || t == "dcr"
         if (t != "st" && !fresh && !answer) {
             LinkLog.i { "$t of ${peer.name} not followed ($verdict, ${way.way}, s=$s st=${peer.stS})" }
             askFresh(peer)
@@ -382,7 +394,7 @@ internal class LinkCore(private val env: LinkEnv) {
             "st" -> onStatus(peer, m, fresh, known, way, s, n, echo, auth)
             "bye" -> { peers.remove(from); forget(from) }
             "take" -> onTake(peer, m)
-            "took", "rs", "mvok", "ra", "ado" -> answer(m["rid"] as? String, m)
+            "took", "rs", "mvok", "ra", "ado", "dcr" -> answer(m["rid"] as? String, m)
             "casted" -> answer(m["rid"] as? String, m["how"])
             "pls" -> {
                 val rid = m["rid"] as? String
@@ -449,6 +461,8 @@ internal class LinkCore(private val env: LinkEnv) {
             return
         }
         env.onRights(peer, m, auth, fresh)
+        // where the group's messages went, signed by its device: true however old (a version tells the last)
+        if (auth == Auth.SIGNED || auth == Auth.NEW_KEY) env.onServer(peer, m)
         val lanPort = (m["lan"] as? String)?.substringAfterLast(':')?.toIntOrNull()?.takeIf { it in 1..65535 }
         if (fresh) {
             // the ways do not keep the order: a status older than the last one heard of this session says nothing new
@@ -461,15 +475,13 @@ internal class LinkCore(private val env: LinkEnv) {
             learn(peer.limits)
             peer.via = m["via"] as? String
             peer.tv = m["tv"] == true
-            (m["nk"] as? String)?.takeIf { it.length == 64 }?.let { peer.addrs["nostr"] = it }
-            // its iroh endpoint: dialed now if no link is up, kept for the next start
             env.onAddresses(peer, m)
             // it echoes a nonce of ours: it heard this device then
             inbox.issuedAt(echo)?.let { if (it > peer.hearsUsAt) peer.hearsUsAt = it }
             // heard over a way that never went down (a link that outlived a network change): the group is there again
             if (syncAt == 0L) wayUp()
         } else {
-            // perhaps an old copy (a relay's), perhaps a device whose clock is far off: its streams count, none is let go
+            // perhaps an old copy (a server's), perhaps a device whose clock is far off: its streams count, none is let go
             // of on its word, and its status is asked for (the answer echoes ours and proves it)
             // (an ephemeral status a relay kept and hands back at the subscription may be an hour old: only asked about;
             // a device's kept record, latest only and expiring, counts)
@@ -484,10 +496,11 @@ internal class LinkCore(private val env: LinkEnv) {
         env.rights.entry(peer.id)?.alias?.ifEmpty { null }?.let { peer.name = it }
         peer.qn = (m["qn"] as? String)?.take(16)
         if (m.containsKey("ck")) peer.acks = true
-        // its address on our network: only from a message that came that way (an address said through Nostr may be
+        // its address on our network: only from a message that came that way (an address said through the server may be
         // another home's 192.168.1.x), and proven fresh (an old one posted again would send what is for it elsewhere)
         if (way.lan != null) { if (fresh && lanPort != null) { peer.lan = "${way.lan}:$lanPort"; peer.lanSeen = now; peer.lanHeard = now } }
         // said fresh by another way: a device whose server is elsewhere now has left this network
+        else if (fresh && !peer.onLan && env.near(m["lan"] as? String)) greetFar(m["lan"] as String)
         else if (fresh && peer.onLan && Link.movedAway(peer.lan, m["lan"] as? String)) { LinkLog.i { "${peer.name} left this network" }; peer.lanSeen = 0 }
         peer.holds.forEach { if (it.ts > lamport) lamport = it.ts }
         // the claims of this device it has heard
@@ -504,6 +517,20 @@ internal class LinkCore(private val env: LinkEnv) {
         review()
         // the last answer awaited: what waits for the group goes on now, not at its next look
         if (fresh && ready) claims.values.filter { it.hold == null }.toList().forEach { step(it) }
+    }
+
+    /**
+     * The last status taken from [peer], here again by the local network: the server's copy came first (a server of the same
+     * network is often the faster one). It is on this network all the same, which nothing else would say. Only from the
+     * address the status itself says (signed): the same message posted again from another one moves nothing.
+     */
+    private fun alsoHere(peer: Link.Peer, m: Map<*, *>, ip: String, s: String?, n: Long) {
+        val said = m["lan"] as? String ?: return
+        if (s != peer.stS || n != peer.stN || said.substringBeforeLast(':') != ip || said.substringAfterLast(':').toIntOrNull() !in 1..65535) return
+        val was = peer.onLan
+        val now = LinkClock.now()
+        peer.lan = said; peer.lanSeen = now; peer.lanHeard = now
+        if (!was) changed()
     }
 
     private fun prune() {
@@ -550,16 +577,18 @@ internal class LinkCore(private val env: LinkEnv) {
     private val others get() = known.isNotEmpty()
 
     /**
-     * every other device of the group is reached right now by a way of its own (this network, an iroh link): messages
-     * reach them without the relays
+     * every other device of the group is reached right now by a way of its own (this network): messages
+     * reach them without the server
      */
-    val allLinked get() = others && known.keys.all { id -> peers[id]?.let { p -> ways.any { !it.room && it.reaches(p) } } == true }
+    val allLinked get() = others && known.keys.all { linked(it) }
+    private fun linked(id: String) = peers[id]?.let { p -> ways.any { !it.room && it.both && it.reaches(p) } } == true
 
     /**
-     * a way to the other devices works: a majority of the relays answer, or each of them is reached on its own (or there
-     * is nobody else, and a way works)
+     * a way to each of the other devices works: a room it listens to answers (the server), or
+     * it is reached on its own (or there is nobody else, and a way works)
      */
-    val reachable get() = ways.any { it.room && it.up } || allLinked || !others && ways.any { it.up }
+    val reachable get() = if (!others) ways.any { it.up } else ways.toList().let { all ->
+        known.keys.all { id -> all.any { it.room && it.up && it.covers(id) } || linked(id) } }
 
     /** the group is up and what the others hold has been heard */
     val ready get() = keys != null && syncAt != 0L && (LinkClock.since(syncAt) >= Link.SYNC_MS || allAnswered) && reachable
@@ -590,7 +619,7 @@ internal class LinkCore(private val env: LinkEnv) {
     /** the device this one watches through */
     @Volatile var via: String? = null
     private val publishLater = Runnable { publishNow() }
-    /** the last status kept on the relays listed streams (an empty one replaces it once) */
+    /** the last status kept on the server listed streams (an empty one replaces it once) */
     private var keptHolds = false
 
     /** a stream, a claim, a question or a relay of this device needs the group */
@@ -907,19 +936,19 @@ internal class LinkCore(private val env: LinkEnv) {
     }
 
     /**
-     * This device's status reached the group lately: a majority of the relays took one (any device that hears a
-     * majority hears it), or every device of the group took one by a way of its own (this network, an iroh link);
-     * and no device heard here
+     * This device's status reached each device of the group lately: a room it listens to took one (the server), or that device took one by a way of its own
+     * (this network); and no device heard here
      * says it has not heard this one for [Link.FENCE_MS] (what it echoes).
      */
     private fun delivered(): Boolean {
         // the group has just come up: nothing could be delivered yet
         if (LinkClock.since(upAt) < Link.FENCE_MS) return true
         if (peers.values.any { Link.deafTo(LinkClock.since(it.statusAt), it.hearsUsAt != 0L, LinkClock.since(it.hearsUsAt)) }) return false
-        if (LinkClock.since(env.roomTookAt()) < Link.FENCE_MS) return true
         // (each device took one of our messages by a way of its own lately: being reached right now is not asked, a link
         // quiet for a moment is no reason to stop)
-        return others && known.keys.all { id -> peers[id]?.let { LinkClock.since(Link.reachedAt(it.ackedAt, it.seen)) < Link.FENCE_MS } == true }
+        val took = ways.filter { it.room && it.tookAt != 0L && LinkClock.since(it.tookAt) < Link.FENCE_MS }
+        return others && known.keys.all { id -> took.any { it.covers(id) } ||
+            peers[id]?.let { LinkClock.since(Link.reachedAt(it.ackedAt, it.seen)) < Link.FENCE_MS } == true }
     }
 
     /** What the player plays now, in the place it took, and the device it comes through; true when that is news. */
@@ -987,6 +1016,8 @@ internal class LinkCore(private val env: LinkEnv) {
     }
 
     private companion object {
+        /** a message not taken for this long goes by the next way too */
+        const val SLOW_MS = 700L
         const val MAX_PEERS = 64
         const val DAY = 86_400_000L
     }

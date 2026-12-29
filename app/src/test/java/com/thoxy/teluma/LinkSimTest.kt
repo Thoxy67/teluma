@@ -153,6 +153,45 @@ class LinkSimTest {
         assertEquals(Link.Grant.FULL, a.answer)
     }
 
+    // ---- the local network
+
+    /** a router that drops the broadcasts: the address each says through the server is tried, and what is there answers */
+    @Test fun devicesOfOneNetworkFindEachOtherWithoutBroadcasts() {
+        val s = Sim(51, limit = 1); val a = s.dev("a"); val b = s.dev("b"); val c = s.dev("c", home = 2)
+        s.quiet = true
+        s.start(a, b, c)
+        s.run(20_000)
+        assertTrue(a.core.peers.getValue("b").onLan && b.core.peers.getValue("a").onLan)
+        assertTrue(!a.core.peers.getValue("c").onLan && !c.core.peers.getValue("a").onLan)
+    }
+
+    /** a server faster than the local network (it is on it): its copy comes first, the devices are at home all the same */
+    @Test fun aServerFasterThanTheLocalNetworkHidesNobody() {
+        val s = Sim(53, limit = 1); val a = s.dev("a"); val b = s.dev("b")
+        s.fast = true
+        s.start(a, b)
+        s.run(20_000)
+        repeat(20) {
+            s.run(10_000)
+            assertTrue("at ${it * 10} s", a.core.peers.getValue("b").onLan && b.core.peers.getValue("a").onLan)
+        }
+        // what b said, posted again at once from another address of the network: b stays where it is
+        val home = a.core.peers.getValue("b").lan
+        for (m in s.recorded.filter { it.from === b }) s.on(a) { a.take(m.sealed, LinkTransport.From("lan", lan = "10.0.1.99")) }
+        s.run(1_000)
+        assertEquals(home, a.core.peers.getValue("b").lan)
+    }
+
+    /** the server does not see sizes: a key, a pause and a status weigh the same steps */
+    @Test fun whatIsSaidWeighsWholeSteps() {
+        val s = Sim(52, limit = 1); val a = s.dev("a"); val b = s.dev("b")
+        s.start(a, b); s.ask(a)
+        s.on(a) { a.core.sendTo(a.core.peers.getValue("b"), mapOf("t" to "key", "to" to "b", "k" to "é")) }
+        s.run(5_000)
+        val sizes = s.recorded.filter { it.from === a }.map { LinkSig.split(it.text).first.toByteArray().size }
+        assertTrue("$sizes", sizes.size > 3 && sizes.all { it % LinkSig.STEP == 0 })
+    }
+
     // ---- cuts
 
     @Test fun aDeviceCutOffStopsBeforeTheOthersStopCountingIt() {
@@ -174,6 +213,22 @@ class LinkSimTest {
         assertEquals(Link.Grant.FULL, s.ask(a))
     }
 
+    /** two servers in one group: a device that cannot be heard may hold the place, nothing opens without the user's word */
+    @Test fun aDeviceOnAnotherServerIsNotTakenAsHeard() {
+        for (home in listOf(1, 2)) {
+            val s = Sim(31L + home, limit = 1); val a = s.dev("a"); val b = s.dev("b")
+            s.start(a, b)
+            assertEquals(Link.Grant.OK, s.ask(a))
+            b.srv = "two"; s.join(b, home)
+            s.run(Link.HOLD_MS + 5_000)
+            // on the same network they still hear each other; elsewhere, nothing says that the place is free
+            assertEquals(if (home == 1) Link.Grant.FULL else Link.Grant.UNREACHABLE, s.ask(b))
+            // both on one server again
+            a.srv = "two"; s.join(a, 1); s.run(20_000)
+            assertEquals(1, listOf(a, b).count { s.ask(it) == Link.Grant.OK })
+        }
+    }
+
     @Test fun aDeviceCutOffOpensNothing() {
         val s = Sim(9, limit = 1); val a = s.dev("a"); val b = s.dev("b")
         s.start(a, b)
@@ -189,7 +244,7 @@ class LinkSimTest {
             s.start(a, b)
             assertEquals(Link.Grant.OK, s.ask(a))
             s.run(1_000 + s.rnd.nextInt(20_000).toLong())
-            // the device that plays may itself be cut: what it said last is kept on the relays
+            // the device that plays may itself be cut: what it said last is kept on the server
             if (seed % 2 == 1L) s.cut(a)
             s.restart(b)
             s.on(b) { b.ask() }
@@ -214,13 +269,13 @@ class LinkSimTest {
         // everything said until then, posted again by someone on the network, by a relay, to both
         for (d in listOf(a, b)) for (m in old) {
             s.at(s.rnd.nextInt(20_000).toLong()) { s.on(d) { d.take(m.sealed, LinkTransport.From("lan", lan = "10.0.1.99")) } }
-            s.at(s.rnd.nextInt(20_000).toLong()) { s.on(d) { d.take(m.sealed, LinkTransport.From("nostr", key = m.from.nk)) } }
+            s.at(s.rnd.nextInt(20_000).toLong()) { s.on(d) { d.take(m.sealed, LinkTransport.From("mqtt")) } }
         }
         repeat(10) { s.run(2_000); assertEquals(Link.Grant.FULL, s.ask(b)) }
         assertTrue("the stream plays on", a.open.isNotEmpty() && a.lostTo == null)
         // to a device that has just started, and has heard nothing yet to tell them by
         s.restart(b)
-        for (m in old) s.at(s.rnd.nextInt(1_500).toLong()) { s.on(b) { b.take(m.sealed, LinkTransport.From("nostr", key = m.from.nk)) } }
+        for (m in old) s.at(s.rnd.nextInt(1_500).toLong()) { s.on(b) { b.take(m.sealed, LinkTransport.From("mqtt")) } }
         s.on(b) { b.ask() }
         s.run(12_000)
         assertEquals(Link.Grant.FULL, b.answer)
@@ -317,7 +372,7 @@ class LinkSimTest {
         private var cur: Node? = null
         /** every message said, as a listener of the network has them */
         val recorded = ArrayList<Sent>()
-        /** the relays keep the last status of a device that plays ([LinkEnv.keep]) */
+        /** the server keeps the last status of a device that plays ([LinkTransport.status]) */
         private val kept = HashMap<Node, Pair<Long, ByteArray>>()
 
         init {
@@ -388,6 +443,8 @@ class LinkSimTest {
             return got!!
         }
 
+        fun serverOf(id: String) = nodes.firstOrNull { it.id == id }?.srv
+
         // -- what happens to a device
 
         fun sleep(d: Node) {
@@ -444,15 +501,14 @@ class LinkSimTest {
             }
         }
 
-        /** through the relays: every device that listens gets it, late, perhaps twice, in any order */
+        /** through the server: every device that listens gets it, late, perhaps twice, in any order */
         fun relay(from: Node, sealed: ByteArray, done: (Boolean) -> Unit) {
             if (!from.net || from.asleep) return done(false)
             record(from, sealed)
-            val key = from.nk
             at(40 + rnd.nextInt(150).toLong()) { from.tookAt = now; done(true) }
-            for (to in nodes) if (to !== from) repeat(if (rnd.nextDouble() < dup) 2 else 1) { i ->
-                at(50 + rnd.nextInt(550).toLong() + i * rnd.nextInt(5_000)) {
-                    if (to.net && !to.asleep) deliver(to, sealed, LinkTransport.From("nostr", key = key))
+            for (to in nodes) if (to !== from && to.srv == from.srv) repeat(if (rnd.nextDouble() < dup) 2 else 1) { i ->
+                at((if (fast) 1L else 50 + rnd.nextInt(550).toLong()) + i * rnd.nextInt(5_000)) {
+                    if (to.net && !to.asleep) deliver(to, sealed, LinkTransport.From("mqtt"))
                 }
             }
         }
@@ -461,18 +517,25 @@ class LinkSimTest {
 
         fun keep(from: Node, sealed: ByteArray) { if (from.net) kept[from] = now to sealed }
 
-        /** [d] listens to the relays (again): what they keep comes first, then it says it is there */
+        /** [d] listens to the server (again): what it keeps comes first, then it says it is there */
         fun subscribe(d: Dev) {
             val core = d.core
             at(300, d) {
                 if (!d.net || d.core !== core) return@at
-                for ((from, k) in kept) if (from !== d && now - k.first < 120_000) d.take(k.second, LinkTransport.From("nostr", key = from.nk))
+                for ((from, k) in kept) if (from !== d && from.srv == d.srv && now - k.first < 120_000) d.take(k.second, LinkTransport.From("mqtt"))
                 core.wayUp(first = true)
             }
         }
 
+        /** the server answers before the local network does */
+        var fast = false
+
+        /** the network drops the broadcasts */
+        var quiet = false
+
         /** [d] says on its network that it is there */
         fun announce(d: Dev) {
+            if (quiet) return
             for (o in nodes) if (o !== d) at(5) {
                 if (!near(d, o)) return@at
                 on(o) { o.greeted(d.id, "${d.ip}:9") }
@@ -489,9 +552,9 @@ class LinkSimTest {
         var awakeAt = 0L
         /** its date against the others' */
         var skew = 0L
-        /** its key at the relays: a new one at each start */
-        var nk = ""
-        /** when the relays last took a message of it */
+        /** the server it listens to; null: a device of a version from before the servers */
+        var srv: String? = "one"
+        /** when the server last took a message of it */
         var tookAt = 0L
         /** its streams open at the provider, and those being closed (when each will be) */
         val open = LinkedHashSet<String>()
@@ -530,7 +593,6 @@ class LinkSimTest {
             rights = LinkRights({ store["link_rights"].orEmpty() }, { store["link_rights"] = it })
             // (the devices of the household, approved)
             if (rights.fresh) rights.migrate(others)
-            nk = LinkCrypto.hex(LinkCrypto.randomBytes(32))
             answer = null; tookAt = 0
             val c = LinkCore(env()); core = c
             c.up(sim.keys)
@@ -584,20 +646,20 @@ class LinkSimTest {
             override fun byHand(pl: Playlist) = false
             override fun rankOf(id: String): Int? = null
             override fun quiet(then: () -> Unit) = sim.at((closing.maxOrNull() ?: sim.now) - sim.now, this@Dev) { then() }
-            override fun said(): Map<String, Any?> = mapOf("name" to id, "lan" to ip?.let { "$it:9" }, "nk" to nk, "dk" to this@Dev.key.said, "rv" to 1L)
-            override fun keep(sealed: ByteArray) = sim.keep(this@Dev, sealed)
-            override fun roomTookAt() = tookAt
+            override fun said(): Map<String, Any?> = mapOf("name" to id, "lan" to ip?.let { "$it:9" }, "dk" to this@Dev.key.said, "rv" to 1L)
             override fun postTo(addr: String, sealed: ByteArray) = sim.post(this@Dev, addr, sealed) {}
             override fun wanted() {}
             override fun idle() = false
             override fun networkLost() {}
             override fun networkUp() { if (net) sim.subscribe(this@Dev) }
             override fun announce() = sim.announce(this@Dev)
+            override fun near(addr: String?) = addr != null && ip != null && addr.substringBeforeLast('.') == ip!!.substringBeforeLast('.')
             override fun onRights(peer: Link.Peer, m: Map<*, *>, auth: Auth, fresh: Boolean) {
                 (m["dk"] as? String)?.let { peer.dk = it }
                 if (fresh) this@Dev.rights.seen(peer.id, peer.id, "", peer.dk, auth)
             }
             override fun onAddresses(peer: Link.Peer, m: Map<*, *>) {}
+            override fun onServer(peer: Link.Peer, m: Map<*, *>) {}
             override fun onStatusTaken(peer: Link.Peer) {}
             override fun may(peer: Link.Peer, right: Right, auth: Auth, t: Any?, m: Map<*, *>) = this@Dev.rights.permits(peer.id, right, auth).ok
             override fun refused(peer: Link.Peer, right: Right, t: Any?, m: Map<*, *>) {
@@ -621,14 +683,17 @@ class LinkSimTest {
         override fun direct(peer: Link.Peer, sealed: ByteArray, kind: LinkTransport.Kind, done: (Boolean) -> Unit) = d.sim.post(d, peer.lan, sealed, done)
     }
 
-    /** the relays */
+    /** the server */
     private class Room(val d: Node) : LinkTransport {
-        override val name = "nostr"
+        override val name = "mqtt"
         override val room = true
         override val up get() = d.net
+        override val tookAt get() = d.tookAt
         override fun start() {}
         override fun close() {}
         override fun reaches(peer: Link.Peer) = d.net
+        override fun covers(id: String) = d.srv != null && d.sim.serverOf(id) == d.srv
+        override fun status(sealed: ByteArray) { d.sim.keep(d, sealed); d.sim.relay(d, sealed) {} }
         override fun broadcast(sealed: ByteArray, kind: LinkTransport.Kind, done: (Boolean) -> Unit) = d.sim.relay(d, sealed, done)
         override fun direct(peer: Link.Peer, sealed: ByteArray, kind: LinkTransport.Kind, done: (Boolean) -> Unit) = d.sim.relay(d, sealed, done)
     }
@@ -647,7 +712,7 @@ class LinkSimTest {
         private val addrs = HashMap<String, String>()
 
         override fun boot(others: List<String>) {
-            nk = LinkCrypto.hex(LinkCrypto.randomBytes(32))
+            srv = null
             val beat = object : Runnable { override fun run() { publish(); sim.at(25_000, this@Old, this) } }
             sim.at(500, this) { publish(ask = true) }
             sim.at(25_000, this, beat)

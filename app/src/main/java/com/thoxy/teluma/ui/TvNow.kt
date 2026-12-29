@@ -74,7 +74,7 @@ class TvNowBar(private val act: MainActivity) : LinearLayout(act) {
             val (p, h) = l[0]
             title.text = p.name.ifBlank { "TV" }
             sub.text = h.title.ifBlank { act.getString(if (p.onLan) R.string.link_home else R.string.link_away) }
-            watch.visibility = if (p.onLan && Link.relayable(h)) View.VISIBLE else View.GONE
+            watch.visibility = if (p.watchable && Link.relayable(h)) View.VISIBLE else View.GONE
         } else {
             title.text = act.getString(R.string.tvnow_tvs_playing, l.size)
             sub.text = l.joinToString(" · ") { it.first.name }
@@ -128,7 +128,7 @@ private fun MainActivity.launchSheet(l: List<Pair<Link.Peer, com.thoxy.teluma.fe
         items += MenuItem(getString(R.string.tvnow_control, p.name.ifBlank { "TV" }), h.title, icon = R.drawable.ic_remote) {
             RemoteMode.set(p.id); push(RemoteScreen(this, p.id))
         }
-        if (p.onLan && Link.relayable(h)) items += MenuItem(getString(R.string.watch_what), "${p.name} · ${h.title}", icon = R.drawable.ic_live) { watchThrough(p, h) }
+        if (p.watchable && Link.relayable(h)) items += MenuItem(getString(R.string.watch_what), "${p.name} · ${h.title}", icon = R.drawable.ic_live) { watchThrough(p, h) }
     }
     items += MenuItem(getString(R.string.tvnow_else), icon = R.drawable.ic_play_arrow) {}
     // the same next time, without asking (Settings > Linked devices changes it back)

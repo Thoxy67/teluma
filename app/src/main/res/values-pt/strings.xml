@@ -1420,7 +1420,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">A ver %1$s</string>
     <string name="link_watching_via">A ver %1$s através de %2$s</string>
-    <string name="link_relays">Retransmissores de Internet ligados: %1$d</string>
     <string name="link_lan_off">O acesso à rede local está desativado: o grupo passa apenas pela Internet, sem partilha da transmissão</string>
     <string name="link_allow_lan">Permitir acesso à rede local</string>
     <string name="link_leave">Sair do grupo</string>
@@ -1511,14 +1510,9 @@
     <string name="conn_hint">0 = ilimitado</string>
     <string name="conn_unlimited">Sem limite</string>
     <string name="conn_assumed">%1$d (desconhecido: presumido)</string>
-    <string name="link_relays_ok">Relés da Internet que respondem: %1$d de %2$d</string>
-    <string name="link_relay_list">Relés da Internet</string>
-    <string name="link_relay_list_sub">Um endereço wss:// por linha; vazio: os predefinidos</string>
     <string name="link_forget">Esquecer este dispositivo</string>
     <string name="link_forget_q">Esquecer %1$s?</string>
     <string name="link_forget_msg">Deixa de contar como dispositivo do grupo até voltar a ser ouvido. Enquanto o grupo não estiver acessível, um dispositivo ausente impede este de reproduzir uma conta com limite.</string>
-    <string name="link_why_no_relay">Nenhum relé da Internet responde e nem todos os dispositivos ligados estão nesta rede.</string>
-    <string name="link_why_relays">Só respondem %1$d de %2$d relés da Internet (são precisos %3$d) e nem todos os dispositivos ligados estão nesta rede.</string>
     <string name="link_play_anyway">Reproduzir mesmo assim</string>
     <string name="link_play_anyway_sub">Uma só transmissão, apenas se nenhum outro dispositivo estiver a ver esta conta</string>
     <string name="link_unreachable_title">Dispositivos ligados inacessíveis</string>
@@ -1589,6 +1583,20 @@
     <string name="link_prio_yield_sub">Prioridade inferior a este dispositivo: o que está a tocar aqui só para se o permitir</string>
     <string name="remote_touch">Superfície tátil</string>
     <string name="remote_touch_hint">Deslize para mover, toque para OK</string>
+    <string name="link_server">Servidor de Internet</string>
+    <string name="link_server_on">%1$s · ligado</string>
+    <string name="link_server_off">%1$s · não responde</string>
+    <string name="link_server_info">Transporta as mensagens dos dispositivos ligados quando não estão em casa. São encriptadas: o servidor não as consegue ler. O vídeo e as listas nunca passam por ele.</string>
+    <string name="link_server_default">Servidor do Teluma</string>
+    <string name="link_server_own">O meu servidor</string>
+    <string name="link_server_own_sub">O endereço de um servidor MQTT alojado por si</string>
+    <string name="link_server_bad">Não é o endereço de um servidor MQTT. Exemplos: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Usar o servidor de %1$s</string>
+    <string name="link_why_server">O servidor de Internet não responde e os dispositivos ligados não estão todos nesta rede.</string>
+    <string name="link_no_direct">Sem ligação direta a %1$s: uma das duas redes não a permite. O vídeo nunca passa pelo servidor.</string>
+    <string name="link_why_other">%1$s usa outro servidor de Internet, ou precisa de atualizar o Teluma, e não está nesta rede.</string>
+    <string name="link_invite">Convidar um dispositivo distante</string>
+    <string name="link_invite_sub">Envia o código do grupo e o seu servidor. Só a alguém de confiança: quem o tiver pode entrar.</string>
     <!-- updater -->
     <string name="upd_check">Procurar atualizações</string>
     <string name="upd_none">Nenhuma atualização disponível</string>

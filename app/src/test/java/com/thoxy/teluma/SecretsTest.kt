@@ -35,7 +35,7 @@ class SecretsTest {
         // the next start
         assertEquals("K7QM2XVD9RTA", store().text("link_code"))
         assertEquals("private:public", store().text("link_dk"))
-        assertEquals("", store().text("link_iroh"))
+        assertEquals("", store().text("link_mqtt"))
     }
 
     @Test fun withoutAKeystoreTheSecretsAreKeptAsTheyWere() {

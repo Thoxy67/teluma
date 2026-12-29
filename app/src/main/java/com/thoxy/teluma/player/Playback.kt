@@ -130,7 +130,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     }
 
     /** what the group knows a stream by: a channel's key, a film's or an episode's own (catch-ups are not shared) */
-    private fun shareKey(p: Playing) = when (p.kind) { Playing.LIVE -> p.channel?.key; Playing.VOD -> p.resumeKey ?: ("u:" + p.url.hashCode()); else -> null }
+    private fun shareKey(p: Playing) = when (p.kind) { Playing.LIVE -> p.channel?.key; Playing.VOD -> com.thoxy.teluma.feature.link.Link.sharedKey(p.resumeKey, p.url); else -> null }
 
     /** the item that waits for its place among its account's streams ([askSlot]) */
     private var asking: Playing? = null
@@ -152,7 +152,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             playing = p; placeholder = true; error = null; buffering = true; cues = emptyList()
             host.playbackChanged(true)
         }
-        link.acquire(link.PLAYER, pl, shareKey(p), p.channel?.name ?: p.title, p.kind == Playing.VOD, lost = ::slotLost) { g ->
+        link.acquire(link.PLAYER, pl, shareKey(p), link.sharedTitle(p.channel?.name ?: p.title), p.kind == Playing.VOD, lost = ::slotLost) { g ->
             if (asking !== p) return@acquire
             asking = null
             if (g == com.thoxy.teluma.feature.link.Link.Grant.OK) { play(p, engineOverride); return@acquire }
@@ -161,7 +161,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             if (placeholder && playing === p) stop()
             if (g == com.thoxy.teluma.feature.link.Link.Grant.FULL) host.linkGate(p, pl) { play(p, engineOverride) }
             else host.linkUnreachable(p, pl) {
-                if (link.acquireAnyway(link.PLAYER, pl, shareKey(p), p.channel?.name ?: p.title, p.kind == Playing.VOD, lost = ::slotLost)) play(p, engineOverride)
+                if (link.acquireAnyway(link.PLAYER, pl, shareKey(p), link.sharedTitle(p.channel?.name ?: p.title), p.kind == Playing.VOD, lost = ::slotLost)) play(p, engineOverride)
                 else host.message(ctx.getString(R.string.link_unreachable))
             }
         }
@@ -424,7 +424,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         val headers = (opts?.headers ?: emptyMap()).let { h -> if (h.keys.any { it.equals("User-Agent", true) }) h else h + ("User-Agent" to (opts?.userAgent?.ifBlank { null } ?: com.thoxy.teluma.util.Http.uaFor(playlistOf(p)))) }
         hub.upstream(if (relayable) shareKey else null, url, headers, vod)
         val playUrl = (if (relayable) hub.route(shareKey, url) else null) ?: url
-        link.playing(shareKey, p.channel?.name ?: p.title, relayedBy?.id, vod)
+        link.playing(shareKey, link.sharedTitle(p.channel?.name ?: p.title), relayedBy?.id, vod)
         // a watch party: the host's new item goes to the guests; a guest takes the catch-up it was asked for as the party's
         com.thoxy.teluma.feature.link.Party.let { party -> if (party.host) party.started(p) else party.startedAsGuest(p) }
         if (follow) {
@@ -633,7 +633,7 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     private fun storeRelayed(p: Playing, e: Engine) {
         val pos = e.position; val dur = e.duration
         if (p.relayKey == null || p.pl == null || pos <= 0 || dur <= 0 || com.thoxy.teluma.feature.Incognito.hides(vod = true)) return
-        App.io.execute { ownCopy(p.relayKey, p.pl, p.title)?.let { o -> App.db.saveProgress(p.pl, Progress(p.relayKey, pos, dur, o.title, o.img, o.url)) } }
+        App.io.execute { ownCopy(p.relayKey, p.pl, p.title)?.let { o -> App.db.saveProgress(p.pl, Progress(o.resumeKey ?: return@let, pos, dur, o.title, o.img, o.url)) } }
     }
 
     private fun storeProgress(p: Playing, e: Engine) {
@@ -823,6 +823,12 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
     /** HTTP status of the failure, 0 when unknown */
     val errorCode get() = rec.code
 
+    /** the relayed stream whose device is being asked again */
+    private var relayAsking: Playing? = null
+
+    /** The direct link at [base] ("127.0.0.1:port") is over: what is watched through it asks for another, without waiting for the player to notice. */
+    fun linkLost(base: String) { if (playing?.via != null && playing?.url?.startsWith("http://$base/") == true) onError("direct link lost", false) }
+
     override fun onError(msg: String, format: Boolean) {
         val p = playing
         // the window on disk failed, not the channel: back to live
@@ -832,23 +838,34 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
             // a Wi-Fi blip, a read that timed out: while the device still serves it, the relay is asked again (that
             // touches no provider); only a device gone, or one that serves it no more, ends it
             val link = com.thoxy.teluma.feature.link.Link
+            // (the engine and the link may both say it: once)
+            if (relayAsking === p) return
             val peer = link.relayPeer(p.url)
-            val key = if (p.kind == Playing.VOD) p.relayKey ?: p.resumeKey ?: ("u:" + p.url.hashCode()) else p.channel?.key
+            val key = if (p.kind == Playing.VOD) p.relayKey ?: link.sharedKey(p.resumeKey, p.url) else p.channel?.key
             val h = peer?.holds?.firstOrNull { link.relayable(it) && (key == null || it.ch == key) }
-            val wait = rec.relayFailed(peer?.online == true && peer.onLan, h != null && !link.relayMoving)
+            val wait = rec.relayFailed(peer?.online == true && peer.watchable, h != null && !link.relayMoving)
             if (wait != null && peer != null && h != null) {
                 ZapTrace.mark("relay retry in $wait ms: $msg")
                 buffering = true; host.playbackChanged(false)
                 val pos = if (p.kind == Playing.VOD) engine?.position ?: 0L else 0L
-                App.main.postDelayed({
-                    if (playing !== p) return@postDelayed
-                    link.askRelayAt(peer, h.acct, h.ch ?: return@postDelayed) { url, _ ->
+                engine?.stop()
+                relayAsking = p
+                // this device changed network: it asks once it is back on the server, not before (no attempt is wasted)
+                val until = com.thoxy.teluma.feature.link.LinkClock.now() + RELAY_BACK_MS
+                fun ask() {
+                    if (playing !== p) { if (relayAsking === p) relayAsking = null; return }
+                    if (!link.mayAskAgain(peer) && com.thoxy.teluma.feature.link.LinkClock.now() < until) { App.main.postDelayed({ ask() }, 500); return }
+                    link.askRelayAt(peer, h.acct, h.ch ?: return) { url, _ ->
+                        if (relayAsking === p) relayAsking = null
                         if (playing !== p) return@askRelayAt
+                        // no path yet: tried again, a few times; its device said no: over
+                        if (url == null && link.wayless(peer)) { onError(msg, format); return@askRelayAt }
                         if (url == null) { if (!host.relayLost(p)) onError(msg, format); return@askRelayAt }
                         play(Playing(p.kind, p.title, url, channel = p.channel, group = p.group, resumeKey = p.resumeKey, img = p.img, subtitle = p.subtitle,
                             startMs = pos, vod = p.vod, via = p.via, pl = p.pl, relayKey = p.relayKey).also { it.direct = true })
                     }
-                }, wait)
+                }
+                App.main.postDelayed({ ask() }, wait)
                 return
             }
             if (host.relayLost(p)) return
@@ -1125,11 +1142,12 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         internal fun needsPin(locked: Boolean, admitted: Boolean, sameAsPlaying: Boolean) = locked && !admitted && !sameAsPlaying
 
         /**
-         * The film or episode the group knows as [key] ("v:..." / "e:...": the key of the playlist [pl], the same
+         * The film or episode the group knows as [said] ("v:..." / "e:...": the key of the playlist [pl], the same
          * account here), ready to play from this device's own playlist; null when it is not there. Reads the database.
          */
-        fun ownCopy(key: String?, pl: Long?, title: String): Playing? {
-            if (key == null || pl == null) return null
+        fun ownCopy(said: String?, pl: Long?, title: String): Playing? {
+            if (said == null || pl == null) return null
+            val key = com.thoxy.teluma.feature.link.ShareKey.open(said, Repo.active[pl]) ?: return null
             if (key.startsWith("e:")) return key.removePrefix("e:").takeIf { it.isNotEmpty() }?.let { Playing(Playing.VOD, title, it, resumeKey = key, pl = pl) }
             val v = App.db.vodsByKeys(pl, com.thoxy.teluma.data.Vod.MOVIE, listOf(key)).firstOrNull() ?: return null
             return Playing(Playing.VOD, v.name, v.url ?: return null, resumeKey = v.key, img = v.img, subtitle = v.year, vod = VodRef(null, v.name, v.year), pl = pl)
@@ -1146,6 +1164,8 @@ class Playback(private val ctx: Context, private val host: Host) : Engine.Listen
         fun relayRetry(peerOnline: Boolean, stillServed: Boolean, attempt: Int): Long? =
             if (!peerOnline || !stillServed) null else RELAY_RETRY_MS.getOrNull(attempt - 1)
 
+        /** how long a device that changed network has to be back before its relay is given up */
+        private const val RELAY_BACK_MS = 45_000L
         private val RELAY_RETRY_MS = longArrayOf(300, 1_000, 2_000, 4_000)
 
         /** looks for the frame rate ExoPlayer measures, after the pictures came: every half second, for 5 s */

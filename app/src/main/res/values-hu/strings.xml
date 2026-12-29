@@ -1414,7 +1414,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">Nézi: %1$s</string>
     <string name="link_watching_via">Nézi: %1$s (ezen keresztül: %2$s)</string>
-    <string name="link_relays">Csatlakozott internetes relék: %1$d</string>
     <string name="link_lan_off">A helyi hálózati hozzáférés ki van kapcsolva: a csoport csak az interneten keresztül működik, adatfolyam-megosztás nélkül</string>
     <string name="link_allow_lan">Helyi hálózati hozzáférés engedélyezése</string>
     <string name="link_leave">Kilépés a csoportból</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = korlátlan</string>
     <string name="conn_unlimited">Nincs korlát</string>
     <string name="conn_assumed">%1$d (ismeretlen: feltételezett)</string>
-    <string name="link_relays_ok">Válaszoló internetes továbbítók: %1$d / %2$d</string>
-    <string name="link_relay_list">Internetes továbbítók</string>
-    <string name="link_relay_list_sub">Soronként egy wss:// cím; üres: az alapértelmezettek</string>
     <string name="link_forget">Eszköz elfelejtése</string>
     <string name="link_forget_q">Elfelejti: %1$s?</string>
     <string name="link_forget_msg">Nem számít többé a csoport eszközének, amíg újra jelentkezik. Amíg a csoport nem érhető el, egy távol lévő eszköz megakadályozza, hogy ez korlátozott fiókot játsszon le.</string>
-    <string name="link_why_no_relay">Egyetlen internetes továbbító sem válaszol, és nem minden összekapcsolt eszköz van ezen a hálózaton.</string>
-    <string name="link_why_relays">Csak %1$d / %2$d internetes továbbító válaszol (%3$d kell), és nem minden összekapcsolt eszköz van ezen a hálózaton.</string>
     <string name="link_play_anyway">Lejátszás mégis</string>
     <string name="link_play_anyway_sub">Egy adatfolyam, csak ha más eszköz nem nézi ezt a fiókot</string>
     <string name="link_unreachable_title">Az összekapcsolt eszközök nem érhetők el</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Alacsonyabb prioritás, mint ez az eszköz: ami itt megy, csak az engedélyeddel áll le</string>
     <string name="remote_touch">Érintőfelület</string>
     <string name="remote_touch_hint">Húzza a mozgáshoz, koppintson az OK-hoz</string>
+    <string name="link_server">Internetes szerver</string>
+    <string name="link_server_on">%1$s · kapcsolódva</string>
+    <string name="link_server_off">%1$s · nem válaszol</string>
+    <string name="link_server_info">Ez továbbítja az összekapcsolt eszközök üzeneteit, amikor nincsenek otthon. Titkosítottak: a szerver nem tudja elolvasni őket. A videó és a lejátszási listák soha nem mennek át rajta.</string>
+    <string name="link_server_default">A Teluma szervere</string>
+    <string name="link_server_own">Saját szerver</string>
+    <string name="link_server_own_sub">Az általad üzemeltetett MQTT-szerver címe</string>
+    <string name="link_server_bad">Ez nem egy MQTT-szerver címe. Példák: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">%1$s szerverének használata</string>
+    <string name="link_why_server">Az internetes szerver nem válaszol, és nem minden összekapcsolt eszköz van ezen a hálózaton.</string>
+    <string name="link_no_direct">Nincs közvetlen kapcsolat ezzel: %1$s. A két hálózat egyike nem engedi. A videó soha nem megy át a szerveren.</string>
+    <string name="link_why_other">%1$s másik internetes szervert használ, vagy frissíteni kell rajta a Telumát, és nincs ezen a hálózaton.</string>
+    <string name="link_invite">Távoli eszköz meghívása</string>
+    <string name="link_invite_sub">Elküldi a csoport kódját és kiszolgálóját. Csak megbízható személynek: akinél megvan, csatlakozhat.</string>
     <!-- updater -->
     <string name="upd_check">Frissítések keresése</string>
     <string name="upd_none">Nincs elérhető frissítés</string>

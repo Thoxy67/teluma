@@ -1414,7 +1414,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">Tittar på %1$s</string>
     <string name="link_watching_via">Tittar på %1$s via %2$s</string>
-    <string name="link_relays">Anslutna internetreläer: %1$d</string>
     <string name="link_lan_off">Åtkomst till lokalt nätverk är av: gruppen går bara via internet, utan att dela strömmar</string>
     <string name="link_allow_lan">Tillåt åtkomst till lokalt nätverk</string>
     <string name="link_leave">Lämna gruppen</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = obegränsat</string>
     <string name="conn_unlimited">Ingen gräns</string>
     <string name="conn_assumed">%1$d (okänt: antaget)</string>
-    <string name="link_relays_ok">Internetreläer som svarar: %1$d av %2$d</string>
-    <string name="link_relay_list">Internetreläer</string>
-    <string name="link_relay_list_sub">En wss://-adress per rad; tomt: standardreläerna</string>
     <string name="link_forget">Glöm den här enheten</string>
     <string name="link_forget_q">Glömma %1$s?</string>
     <string name="link_forget_msg">Den räknas inte längre som en enhet i gruppen förrän den hörs igen. Så länge gruppen inte kan nås hindrar en frånvarande enhet den här från att spela upp ett konto med gräns.</string>
-    <string name="link_why_no_relay">Inget internetrelä svarar, och alla länkade enheter är inte på det här nätverket.</string>
-    <string name="link_why_relays">Bara %1$d av %2$d internetreläer svarar (%3$d behövs), och alla länkade enheter är inte på det här nätverket.</string>
     <string name="link_play_anyway">Spela upp ändå</string>
     <string name="link_play_anyway_sub">En ström, bara om ingen annan enhet tittar på det här kontot</string>
     <string name="link_unreachable_title">Länkade enheter kan inte nås</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Lägre prioritet än den här enheten: det som spelas här stoppas bara om du tillåter det</string>
     <string name="remote_touch">Pekyta</string>
     <string name="remote_touch_hint">Svep för att flytta, tryck för OK</string>
+    <string name="link_server">Internetserver</string>
+    <string name="link_server_on">%1$s · ansluten</string>
+    <string name="link_server_off">%1$s · svarar inte</string>
+    <string name="link_server_info">Överför de länkade enheternas meddelanden när de inte är hemma. De är krypterade: servern kan inte läsa dem. Video och spellistor går aldrig genom den.</string>
+    <string name="link_server_default">Telumas server</string>
+    <string name="link_server_own">Min egen server</string>
+    <string name="link_server_own_sub">Adressen till en MQTT-server som du själv driver</string>
+    <string name="link_server_bad">Det är inte adressen till en MQTT-server. Exempel: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Använd servern från %1$s</string>
+    <string name="link_why_server">Internetservern svarar inte och alla länkade enheter är inte på det här nätverket.</string>
+    <string name="link_no_direct">Ingen direktanslutning till %1$s: ett av de två nätverken tillåter det inte. Video går aldrig genom servern.</string>
+    <string name="link_why_other">%1$s använder en annan internetserver, eller behöver uppdatera Teluma, och är inte på det här nätverket.</string>
+    <string name="link_invite">Bjud in en enhet på avstånd</string>
+    <string name="link_invite_sub">Skickar gruppens kod och dess server. Bara till någon du litar på: den som har koden kan gå med.</string>
     <!-- updater -->
     <string name="upd_check">Sök efter uppdateringar</string>
     <string name="upd_none">Ingen uppdatering tillgänglig</string>

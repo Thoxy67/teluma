@@ -1414,7 +1414,6 @@
     <string name="link_offline">Ei yhteyttä</string>
     <string name="link_watching">Katsoo: %1$s</string>
     <string name="link_watching_via">Katsoo: %1$s laitteen %2$s kautta</string>
-    <string name="link_relays">Yhdistetyt Internet-välittimet: %1$d</string>
     <string name="link_lan_off">Lähiverkon käyttö on pois päältä: ryhmä toimii vain Internetin kautta, ilman virran jakamista</string>
     <string name="link_allow_lan">Salli lähiverkon käyttö</string>
     <string name="link_leave">Poistu ryhmästä</string>
@@ -1505,14 +1504,9 @@
     <string name="conn_hint">0 = rajaton</string>
     <string name="conn_unlimited">Ei rajaa</string>
     <string name="conn_assumed">%1$d (ei tiedossa: oletettu)</string>
-    <string name="link_relays_ok">Vastaavat Internet-välittimet: %1$d / %2$d</string>
-    <string name="link_relay_list">Internet-välittimet</string>
-    <string name="link_relay_list_sub">Yksi wss://-osoite riviä kohden; tyhjä: oletukset</string>
     <string name="link_forget">Unohda tämä laite</string>
     <string name="link_forget_q">Unohdetaanko %1$s?</string>
     <string name="link_forget_msg">Sitä ei enää lasketa ryhmän laitteeksi, ennen kuin siitä kuuluu taas. Kun ryhmään ei saada yhteyttä, poissa oleva laite estää tätä toistamasta rajoitettua tiliä.</string>
-    <string name="link_why_no_relay">Mikään Internet-välitin ei vastaa, eivätkä kaikki linkitetyt laitteet ole tässä verkossa.</string>
-    <string name="link_why_relays">Vain %1$d / %2$d Internet-välittimestä vastaa (%3$d tarvitaan), eivätkä kaikki linkitetyt laitteet ole tässä verkossa.</string>
     <string name="link_play_anyway">Toista silti</string>
     <string name="link_play_anyway_sub">Yksi lähetys, vain jos mikään muu laite ei katso tätä tiliä</string>
     <string name="link_unreachable_title">Linkitettyihin laitteisiin ei saada yhteyttä</string>
@@ -1583,6 +1577,20 @@
     <string name="link_prio_yield_sub">Alempi prioriteetti kuin tällä laitteella: täällä toistuva pysähtyy vain luvallasi</string>
     <string name="remote_touch">Kosketuspinta</string>
     <string name="remote_touch_hint">Liikuta pyyhkäisemällä, OK napauttamalla</string>
+    <string name="link_server">Internet-palvelin</string>
+    <string name="link_server_on">%1$s · yhdistetty</string>
+    <string name="link_server_off">%1$s · ei vastaa</string>
+    <string name="link_server_info">Välittää linkitettyjen laitteiden viestit, kun ne eivät ole kotona. Viestit on salattu: palvelin ei voi lukea niitä. Video ja soittolistat eivät koskaan kulje sen kautta.</string>
+    <string name="link_server_default">Teluman palvelin</string>
+    <string name="link_server_own">Oma palvelin</string>
+    <string name="link_server_own_sub">Itse ylläpitämäsi MQTT-palvelimen osoite</string>
+    <string name="link_server_bad">Tämä ei ole MQTT-palvelimen osoite. Esimerkkejä: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Käytä laitteen %1$s palvelinta</string>
+    <string name="link_why_server">Internet-palvelin ei vastaa, eivätkä kaikki linkitetyt laitteet ole tässä verkossa.</string>
+    <string name="link_no_direct">Ei suoraa yhteyttä laitteeseen %1$s: toinen verkoista ei salli sitä. Video ei koskaan kulje palvelimen kautta.</string>
+    <string name="link_why_other">%1$s käyttää toista Internet-palvelinta tai tarvitsee Teluman päivityksen eikä ole tässä verkossa.</string>
+    <string name="link_invite">Kutsu kaukana oleva laite</string>
+    <string name="link_invite_sub">Lähettää ryhmän koodin ja palvelimen. Vain luotettavalle henkilölle: kuka tahansa, jolla koodi on, voi liittyä.</string>
     <!-- updater -->
     <string name="upd_check">Tarkista päivitykset</string>
     <string name="upd_none">Ei päivityksiä saatavilla</string>

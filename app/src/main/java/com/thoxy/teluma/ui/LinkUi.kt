@@ -27,6 +27,8 @@ class LinkSettings(private val act: MainActivity) {
             MenuItem(s(R.string.link_create), keepOpen = true) { withLan { Link.create(); act.refreshPanels() } },
             MenuItem(s(R.string.link_join_code), keepOpen = true) { joinWithCode() },
             MenuItem(s(R.string.link_join_lan), keepOpen = true) { withLan { joinFromNetwork() } },
+            // (a group that meets elsewhere than on Teluma's server is only found from outside its home once this is said)
+            MenuItem(s(R.string.link_server), if (Link.serverText.isEmpty()) s(R.string.link_server_default) else Link.server.shown, keepOpen = true) { serverPage() },
             MenuItem(s(R.string.party_title), icon = R.drawable.ic_party, keepOpen = true) { act.partyMenu() },
             if (!lanOk) MenuItem(s(R.string.link_allow_lan), s(R.string.link_lan_off), keepOpen = true) { withLan { act.refreshPanels() } } else null,
         )
@@ -34,16 +36,12 @@ class LinkSettings(private val act: MainActivity) {
         return listOfNotNull(
             MenuItem(s(R.string.link_code), Link.display(code) + "\n" + s(R.string.link_code_hint), info = true),
             MenuItem(s(R.string.link_qr), s(R.string.link_qr_sub), icon = R.drawable.ic_qr, keepOpen = true) { showQr() },
+            // (a TV has nothing to send it with)
+            if (act.isTv) null else MenuItem(s(R.string.link_invite), s(R.string.link_invite_sub), keepOpen = true) { invite() },
             MenuItem(s(R.string.link_this_name), Link.deviceName, keepOpen = true) {
                 act.editText(s(R.string.link_this_name), Link.deviceName) { v -> if (v.isNotBlank()) Link.deviceName = v; act.refreshPanels() }
             },
-            MenuItem(s(R.string.link_relays_ok, Link.relays, Link.relaysTotal), s(R.string.link_relay_list_sub), keepOpen = true) {
-                act.editText(s(R.string.link_relay_list), Link.relayList.ifBlank { com.thoxy.teluma.feature.link.Nostr.PUBLIC.joinToString("\n") }) { v ->
-                    // the default list typed back as it was: nothing set by hand
-                    Link.relayList = if (com.thoxy.teluma.feature.link.Nostr.list(v) == com.thoxy.teluma.feature.link.Nostr.PUBLIC) "" else com.thoxy.teluma.feature.link.Nostr.list(v).joinToString("\n")
-                    act.refreshPanels()
-                }
-            },
+            MenuItem(s(R.string.link_server), serverState(), keepOpen = true) { serverPage() },
             // a device watching through this one's relay may change its channel (it changes here, all its viewers follow)
             // phones and tablets: what happens at start when a TV of the group plays
             if (act.isTv) null else MenuItem(s(R.string.remote_launch), s(listOf(R.string.remote_launch_ask, R.string.remote_launch_open, R.string.remote_launch_none)[remoteOnLaunch.coerceIn(0, 2)]), keepOpen = true) {
@@ -65,6 +63,29 @@ class LinkSettings(private val act: MainActivity) {
                 MenuItem(e.alias.ifBlank { e.name }.ifBlank { "?" }, s(R.string.link_offline), keepOpen = true) { act.rightsPage(e.id) }
             } +
             listOf(MenuItem(s(R.string.link_leave), keepOpen = true) { act.confirm(s(R.string.link_leave_q), null, s(R.string.link_leave)) { Link.leave(); act.refreshPanels() } })
+    }
+
+    private fun serverState() = s(if (Link.serverUp) R.string.link_server_on else R.string.link_server_off,
+        if (Link.serverText.isEmpty()) s(R.string.link_server_default) else Link.server.shown)
+
+    /** The server that carries the group's messages outside the home: Teluma's, or one's own. */
+    private fun serverPage() = SidePanel(act, s(R.string.link_server), serverItems(), builder = ::serverItems, page = true).show()
+
+    private fun serverItems(): List<MenuItem> {
+        val own = Link.serverText
+        return listOf(
+            MenuItem(if (Link.enabled) serverState() else s(R.string.link_server), s(R.string.link_server_info), info = true),
+            MenuItem(s(R.string.link_server_default), checked = own.isEmpty(), keepOpen = true) { Link.setServer(""); act.refreshPanels() },
+            MenuItem(s(R.string.link_server_own), if (own.isEmpty()) s(R.string.link_server_own_sub) else Link.server.shown, checked = own.isNotEmpty(), keepOpen = true) {
+                act.editText(s(R.string.link_server_own), own, hint = "wss://example.org/mqtt") { v ->
+                    if (!Link.setServer(v)) act.toast(s(R.string.link_server_bad))
+                    act.refreshPanels()
+                }
+            },
+        ) + Link.peers.values.filter { it.server != null }.distinctBy { it.server }.map { p ->
+            // moved there by a device that may not move this one: only if the user says so
+            MenuItem(s(R.string.link_server_of, p.name.ifBlank { "?" }), p.server!!.second.let { u -> if (u.isEmpty()) s(R.string.link_server_default) else com.thoxy.teluma.util.MqttAddress.parse(u)?.shown }, keepOpen = true) { Link.followServer(p); act.refreshPanels() }
+        }
     }
 
     /** A device of the group that is away: forgotten, it no longer keeps this one from playing while the group cannot be reached. */
@@ -121,10 +142,17 @@ class LinkSettings(private val act: MainActivity) {
         show(6)
     }
 
+    /** The group's code (and its server) for a device far away, by whatever the user sends messages with. */
+    private fun invite() {
+        val text = Link.invitation() ?: return
+        val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+        try { act.startActivity(android.content.Intent.createChooser(i, s(R.string.link_invite))) } catch (_: android.content.ActivityNotFoundException) {}
+    }
+
     private fun joinWithCode() = act.editText(s(R.string.link_join_code), "", hint = "K7QM-2XVD-9RTA") { v ->
-        val code = Link.parse(v)
+        val (code, server) = Link.invited(v) ?: (null to null)
         if (code == null) { act.toast(s(R.string.link_bad_code)); return@editText }
-        withLan { Link.join(code); act.toast(s(R.string.link_joined)); act.refreshPanels() }
+        withLan { Link.join(code, server); act.toast(s(R.string.link_joined)); act.refreshPanels() }
     }
 
     private fun joinFromNetwork() {
@@ -192,9 +220,9 @@ fun MainActivity.linkChoice(p: Playing, pl: com.thoxy.teluma.data.Playlist, retr
         }
         if (above && gives) { if (first < 0) first = items.size; items += take }
         val shown = if (sees) h.title else p.channel?.name ?: p.title
-        if (peer.onLan && ch != null && Link.relayable(h) && Link.mayDo(peer, Right.RELAY) != Choice.REFUSE) items += MenuItem(getString(R.string.link_watch_same, shown, peer.name), icon = R.drawable.ic_live) {
+        if (peer.watchable && ch != null && Link.relayable(h) && Link.mayDo(peer, Right.RELAY) != Choice.REFUSE) items += MenuItem(getString(R.string.link_watch_same, shown, peer.name), icon = R.drawable.ic_live) {
             needRight(peer, Right.RELAY) { Link.askRelay(peer, acct, ch) { url ->
-                if (url == null) { toast(getString(R.string.link_relay_failed, peer.name)); return@askRelay }
+                if (url == null) { toast(relayFailed(peer)); return@askRelay }
                 // the channel of this device's own list (the same playlist: the same key), for its guide and its name
                 val local = com.thoxy.teluma.data.Repo.channel(pl.id, ch)
                 play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = if (h.vod) null else local, group = p.group, via = peer.name,
@@ -217,6 +245,7 @@ fun MainActivity.linkStart() {
     Link.owner = this
     Link.onUnreachable = { toast(getString(R.string.link_unreachable) + "\n" + unreachableWhy()) }
     Link.onRelayEnded = { name -> relayGone(name) }
+    Link.onDirectLost = { base -> linkLost(base) }
     // this device's stream moves to another device (chosen as the relay): it stops here and follows that one
     Link.onRelayHandOver = { stopPlayback() }
     Link.onBecomeRelay = { acct, key, title, vod, at -> becomeRelayHere(acct, key, title, vod, at) }
@@ -251,7 +280,7 @@ fun MainActivity.linkStop() {
     // a new activity may have wired itself already (the screen turned, the app opened again): what is its own stays
     if (Link.owner !== this) return
     Link.owner = null
-    Link.onUnreachable = null; Link.onRelayEnded = null; Link.onRelayFollow = null; LinkLan.onJoinAsk = null
+    Link.onUnreachable = null; Link.onRelayEnded = null; Link.onDirectLost = null; Link.onRelayFollow = null; LinkLan.onJoinAsk = null
     Link.onRelayHandOver = null; Link.onBecomeRelay = null
     Link.onRemoteKey = null; Link.onRemoteText = null; LinkLan.qrTexts = null; Link.onPlaylistsAsk = null; Link.onCast = null
     linkRightsStop()
@@ -342,11 +371,11 @@ fun MainActivity.openGroupLink(i: android.content.Intent?) {
     val u = i?.data ?: return
     if (u.scheme != "teluma" || u.host != "link") return
     i.data = null
-    val code = Link.parse(u.path.orEmpty()) ?: return
+    val (code, server) = Link.invited(u.toString()) ?: return
     if (Link.code == code) { toast(getString(R.string.link_joined)); return }
     val from = u.getQueryParameter("from")?.take(40)?.ifBlank { null } ?: "Teluma"
-    confirm(getString(R.string.link_qr_join_q, from), getString(R.string.link_desc), getString(R.string.link_accept)) {
-        LocalNet.ensure(this, null) { LinkLan.start(); Link.join(code); toast(getString(R.string.link_joined)); refreshPanels() }
+    confirm(getString(R.string.link_qr_join_q, from), getString(R.string.link_desc) + server?.let { "\n\n" + getString(R.string.link_server) + " · " + com.thoxy.teluma.util.MqttAddress.parse(it)?.shown }.orEmpty(), getString(R.string.link_accept)) {
+        LocalNet.ensure(this, null) { LinkLan.start(); Link.join(code, server); toast(getString(R.string.link_joined)); refreshPanels() }
     }
 }
 
@@ -368,7 +397,7 @@ fun MainActivity.deviceActions(peer: Link.Peer) {
     val items = ArrayList<MenuItem>()
     fun allowed(r: Right) = Link.mayDo(peer, r) != Choice.REFUSE
     if (peer.tv && !isTv && allowed(Right.REMOTE)) items += MenuItem(getString(R.string.remote_title), icon = R.drawable.ic_remote) { needRight(peer, Right.REMOTE) { push(RemoteScreen(this, peer.id)) } }
-    peer.holds.firstOrNull { Link.relayable(it) }?.takeIf { peer.onLan && allowed(Right.RELAY) }?.let { h ->
+    peer.holds.firstOrNull { Link.relayable(it) }?.takeIf { peer.watchable && allowed(Right.RELAY) }?.let { h ->
         val title = if (Link.mayDo(peer, Right.TAKE) == Choice.ALLOW) h.title else null
         items += MenuItem(getString(R.string.watch_what), title, icon = if (h.vod) R.drawable.ic_movie else R.drawable.ic_live) { needRight(peer, Right.RELAY) { watchThrough(peer, h) } }
     }
@@ -400,7 +429,7 @@ fun MainActivity.importPlaylists(peer: Link.Peer) {
     val wait = progress(getString(R.string.link_pl_waiting, peer.name))
     Link.askPlaylists(peer) { list ->
         wait.dismiss()
-        if (list == null) { toast(getString(R.string.link_pl_refused, peer.name)); return@askPlaylists }
+        if (list == null) { toast(if (Link.noDirect(peer)) relayFailed(peer) else getString(R.string.link_pl_refused, peer.name)); return@askPlaylists }
         if (list.isEmpty()) { toast(getString(R.string.link_pl_none, peer.name)); return@askPlaylists }
         val have = com.thoxy.teluma.App.db.playlists()
         // the same account whatever its form (another server name, an M3U link of an Xtream account, case, a final /)
@@ -510,6 +539,10 @@ private fun MainActivity.becomeRelayHere(acct: String, key: String, title: Strin
     }, TAKEOVER_SETTLE_MS)
 }
 
+/** why [peer]'s stream cannot be watched here: no direct path to a device away from home, or its own no */
+internal fun MainActivity.relayFailed(peer: Link.Peer): String =
+    getString(if (Link.noDirect(peer)) R.string.link_no_direct else R.string.link_relay_failed, peer.name.ifBlank { "?" })
+
 /** this device serves a relay, or watches through one: the relay can be moved to another of its devices */
 val MainActivity.inRelay get() = Link.watched || playing?.via != null
 
@@ -521,7 +554,7 @@ fun MainActivity.chooseRelay() {
     val cur = playing
     val hostPeer = cur?.takeIf { it.via != null }?.let { Link.relayPeer(it.url) }
     val hostId = hostPeer?.id ?: Link.deviceId.takeIf { Link.watched } ?: return
-    val viewers = Link.peers.values.filter { it.online && it.onLan && it.via == hostId }
+    val viewers = Link.peers.values.filter { it.online && it.via == hostId }
     data class Choice(val id: String, val name: String, val peer: Link.Peer?)
     val all = LinkedHashMap<String, Choice>()
     all[hostId] = Choice(hostId, hostPeer?.name ?: Link.deviceName, hostPeer)
@@ -568,10 +601,11 @@ fun MainActivity.openExternalGated(url: String, title: String, pl: com.thoxy.tel
     go()
 }
 
-/** Why the linked devices cannot be reached, as far as this device can tell: the relays that answer, or no way at all. */
+/** Why the linked devices cannot be reached, as far as this device can tell: the server, the relays that answer, or no way at all. */
 fun MainActivity.unreachableWhy(): String {
-    val (ok, of) = Link.whyUnreachable() ?: (Link.relays to Link.relaysTotal)
-    return if (ok == 0) getString(R.string.link_why_no_relay) else getString(R.string.link_why_relays, ok, of, Link.relaysNeeded)
+    if (!Link.serverUp) return getString(R.string.link_why_server)
+    val others = Link.uncovered()
+    return if (others.isEmpty()) getString(R.string.link_why_server) else others.joinToString("\n") { getString(R.string.link_why_other, it) }
 }
 
 /**

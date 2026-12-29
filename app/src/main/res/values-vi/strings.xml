@@ -1408,7 +1408,6 @@
     <string name="link_offline">Ngoại tuyến</string>
     <string name="link_watching">Đang xem %1$s</string>
     <string name="link_watching_via">Đang xem %1$s qua %2$s</string>
-    <string name="link_relays">Máy chuyển tiếp Internet đã kết nối: %1$d</string>
     <string name="link_lan_off">Quyền truy cập mạng cục bộ đang tắt: nhóm chỉ đi qua Internet, không chia sẻ luồng</string>
     <string name="link_allow_lan">Cho phép truy cập mạng cục bộ</string>
     <string name="link_leave">Rời nhóm</string>
@@ -1499,14 +1498,9 @@
     <string name="conn_hint">0 = không giới hạn</string>
     <string name="conn_unlimited">Không giới hạn</string>
     <string name="conn_assumed">%1$d (chưa rõ: giả định)</string>
-    <string name="link_relays_ok">Máy chuyển tiếp Internet đang trả lời: %1$d / %2$d</string>
-    <string name="link_relay_list">Máy chuyển tiếp Internet</string>
-    <string name="link_relay_list_sub">Mỗi dòng một địa chỉ wss://; để trống: mặc định</string>
     <string name="link_forget">Quên thiết bị này</string>
     <string name="link_forget_q">Quên %1$s?</string>
     <string name="link_forget_msg">Thiết bị sẽ không còn được tính trong nhóm cho đến khi liên lạc lại. Khi không liên lạc được với nhóm, một thiết bị vắng mặt sẽ ngăn thiết bị này phát tài khoản có giới hạn.</string>
-    <string name="link_why_no_relay">Không máy chuyển tiếp Internet nào trả lời và không phải mọi thiết bị liên kết đều ở mạng này.</string>
-    <string name="link_why_relays">Chỉ %1$d trên %2$d máy chuyển tiếp Internet trả lời (cần %3$d) và không phải mọi thiết bị liên kết đều ở mạng này.</string>
     <string name="link_play_anyway">Vẫn phát</string>
     <string name="link_play_anyway_sub">Một luồng, chỉ khi không thiết bị nào khác đang xem tài khoản này</string>
     <string name="link_unreachable_title">Không liên lạc được với thiết bị liên kết</string>
@@ -1577,6 +1571,20 @@
     <string name="link_prio_yield_sub">Ưu tiên thấp hơn thiết bị này: nội dung đang phát ở đây chỉ dừng khi bạn cho phép</string>
     <string name="remote_touch">Bề mặt cảm ứng</string>
     <string name="remote_touch_hint">Vuốt để di chuyển, chạm để chọn OK</string>
+    <string name="link_server">Máy chủ Internet</string>
+    <string name="link_server_on">%1$s · đã kết nối</string>
+    <string name="link_server_off">%1$s · không phản hồi</string>
+    <string name="link_server_info">Chuyển tin nhắn của các thiết bị đã liên kết khi chúng không ở nhà. Tin nhắn được mã hóa: máy chủ không thể đọc. Video và danh sách phát không bao giờ đi qua đó.</string>
+    <string name="link_server_default">Máy chủ của Teluma</string>
+    <string name="link_server_own">Máy chủ của tôi</string>
+    <string name="link_server_own_sub">Địa chỉ máy chủ MQTT do bạn tự vận hành</string>
+    <string name="link_server_bad">Đây không phải địa chỉ máy chủ MQTT. Ví dụ: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Dùng máy chủ của %1$s</string>
+    <string name="link_why_server">Máy chủ Internet không phản hồi và không phải mọi thiết bị đã liên kết đều ở trên mạng này.</string>
+    <string name="link_no_direct">Không có kết nối trực tiếp với %1$s: một trong hai mạng không cho phép. Video không bao giờ đi qua máy chủ.</string>
+    <string name="link_why_other">%1$s dùng máy chủ Internet khác hoặc cần cập nhật Teluma, và không ở trên mạng này.</string>
+    <string name="link_invite">Mời một thiết bị ở xa</string>
+    <string name="link_invite_sub">Gửi mã của nhóm và máy chủ của nhóm. Chỉ gửi cho người bạn tin tưởng: ai có mã đều có thể tham gia.</string>
     <!-- updater -->
     <string name="upd_check">Kiểm tra cập nhật</string>
     <string name="upd_none">Không có bản cập nhật nào</string>

@@ -1426,7 +1426,6 @@
     <string name="link_offline">לא מחובר</string>
     <string name="link_watching">צופה ב-%1$s</string>
     <string name="link_watching_via">צופה ב-%1$s דרך %2$s</string>
-    <string name="link_relays">ממסרי אינטרנט מחוברים: %1$d</string>
     <string name="link_lan_off">הגישה לרשת המקומית כבויה: הקבוצה עוברת דרך האינטרנט בלבד, ללא שיתוף שידור</string>
     <string name="link_allow_lan">אפשר גישה לרשת המקומית</string>
     <string name="link_leave">עזוב את הקבוצה</string>
@@ -1517,14 +1516,9 @@
     <string name="conn_hint">0 = ללא הגבלה</string>
     <string name="conn_unlimited">ללא הגבלה</string>
     <string name="conn_assumed">%1$d (לא ידוע: משוער)</string>
-    <string name="link_relays_ok">ממסרי אינטרנט שעונים: %1$d מתוך %2$d</string>
-    <string name="link_relay_list">ממסרי אינטרנט</string>
-    <string name="link_relay_list_sub">כתובת wss:// אחת בכל שורה; ריק: ברירת המחדל</string>
     <string name="link_forget">שכח מכשיר זה</string>
     <string name="link_forget_q">לשכוח את %1$s?</string>
     <string name="link_forget_msg">הוא לא ייחשב עוד כמכשיר של הקבוצה עד שיישמע שוב. כל עוד אין גישה לקבוצה, מכשיר שאינו נמצא מונע ממכשיר זה לנגן חשבון מוגבל.</string>
-    <string name="link_why_no_relay">אף ממסר אינטרנט אינו עונה, ולא כל המכשירים המקושרים נמצאים ברשת זו.</string>
-    <string name="link_why_relays">רק %1$d מתוך %2$d ממסרי אינטרנט עונים (נדרשים %3$d), ולא כל המכשירים המקושרים נמצאים ברשת זו.</string>
     <string name="link_play_anyway">נגן בכל זאת</string>
     <string name="link_play_anyway_sub">שידור אחד, רק אם אף מכשיר אחר אינו צופה בחשבון זה</string>
     <string name="link_unreachable_title">אין גישה למכשירים המקושרים</string>
@@ -1595,6 +1589,20 @@
     <string name="link_prio_yield_sub">עדיפות נמוכה מהמכשיר הזה: מה שמתנגן כאן ייעצר רק באישורך</string>
     <string name="remote_touch">משטח מגע</string>
     <string name="remote_touch_hint">החליקו כדי לזוז, הקישו ל-OK</string>
+    <string name="link_server">שרת אינטרנט</string>
+    <string name="link_server_on">%1$s · מחובר</string>
+    <string name="link_server_off">%1$s · לא עונה</string>
+    <string name="link_server_info">מעביר את ההודעות של המכשירים המקושרים כשהם לא בבית. הן מוצפנות: השרת לא יכול לקרוא אותן. הווידאו ורשימות ההשמעה לעולם לא עוברים דרכו.</string>
+    <string name="link_server_default">השרת של Teluma</string>
+    <string name="link_server_own">השרת שלי</string>
+    <string name="link_server_own_sub">כתובת של שרת MQTT שאתם מארחים בעצמכם</string>
+    <string name="link_server_bad">זו לא כתובת של שרת MQTT. דוגמאות: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">שימוש בשרת של %1$s</string>
+    <string name="link_why_server">שרת האינטרנט לא עונה, ולא כל המכשירים המקושרים נמצאים ברשת הזו.</string>
+    <string name="link_no_direct">אין חיבור ישיר אל %1$s: אחת משתי הרשתות לא מאפשרת אותו. הווידאו לעולם לא עובר דרך השרת.</string>
+    <string name="link_why_other">%1$s משתמש בשרת אינטרנט אחר, או זקוק לעדכון של Teluma, ואינו ברשת הזו.</string>
+    <string name="link_invite">הזמנת מכשיר מרוחק</string>
+    <string name="link_invite_sub">שולח את קוד הקבוצה ואת השרת שלה. רק למי שסומכים עליו: כל מי שיש לו אותו יכול להצטרף.</string>
     <!-- updater -->
     <string name="upd_check">בדיקת עדכונים</string>
     <string name="upd_none">אין עדכון זמין</string>

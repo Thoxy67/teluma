@@ -46,9 +46,9 @@ internal fun MainActivity.castReceive(peer: Link.Peer, item: Map<*, *>, pos: Lon
                 }
                 zap || item["remote"] == true -> reply("none")
                 else -> {
-                    // not in this device's playlists: the sender's own stream, through its relay, on the same network
+                    // not in this device's playlists: the sender's own stream, through its relay
                     val a = item["a"] as? String; val c = item["c"] as? String
-                    if (item["ld"] != peer.id || !peer.onLan || a == null || c == null) { reply("none"); return@post }
+                    if (item["ld"] != peer.id || !peer.watchable || a == null || c == null) { reply("none"); return@post }
                     Link.askRelayAt(peer, a, c) { url, at ->
                         if (url == null) { reply("none"); return@askRelayAt }
                         val vod = item["k"] == "mv" || item["k"] == "ep"
@@ -74,9 +74,9 @@ fun MainActivity.castMenu() {
     }).show()
 }
 
-/** The devices of this network that play something, each a tap away from watching it here through its relay. */
+/** The devices that play something, each a tap away from watching it here through its relay. */
 fun MainActivity.watchFromDevice() {
-    val playing = Link.peers.values.filter { it.onLan && it.online && it.holds.any { h -> Link.relayable(h) } }.sortedBy { it.name.lowercase() }
+    val playing = Link.peers.values.filter { it.watchable && it.online && it.holds.any { h -> Link.relayable(h) } }.sortedBy { it.name.lowercase() }
     if (playing.isEmpty()) { toast(getString(R.string.watch_device_none)); return }
     // one stream to watch: straight to it
     val all = playing.flatMap { peer -> peer.holds.filter { Link.relayable(it) }.map { peer to it } }
@@ -96,7 +96,7 @@ private fun MainActivity.watchAllowed(peer: Link.Peer, h: com.thoxy.teluma.featu
     val wait = progress(getString(R.string.link_pl_waiting, peer.name))
     Link.askRelayAt(peer, h.acct, ch) { url, at ->
         wait.dismiss()
-        if (url == null) { toast(getString(R.string.link_relay_failed, peer.name)); return@askRelayAt }
+        if (url == null) { toast(relayFailed(peer)); return@askRelayAt }
         val local = if (h.vod) null else Repo.channel(ch)
         play(Playing(if (h.vod) Playing.VOD else Playing.LIVE, local?.name ?: h.title, url, channel = local, via = peer.name, startMs = if (h.vod) at else 0,
             pl = if (h.vod) playlistOfAccount(h.acct) else null, relayKey = if (h.vod) ch else null))
@@ -104,8 +104,8 @@ private fun MainActivity.watchAllowed(peer: Link.Peer, h: com.thoxy.teluma.featu
     }
 }
 
-/** whether a device of this network plays something this one could watch through it */
-val Link.anyToWatch get() = peers.values.any { it.onLan && it.online && it.holds.any { h -> relayable(h) } }
+/** whether a device of the group plays something this one could watch through it */
+val Link.anyToWatch get() = peers.values.any { it.watchable && it.online && it.holds.any { h -> relayable(h) } }
 
 /** [castMenu] for one device chosen already (its actions in Settings > Linked devices). */
 fun MainActivity.castMenuTo(peer: Link.Peer) {

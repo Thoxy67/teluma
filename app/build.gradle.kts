@@ -25,26 +25,6 @@ val appVersionCode = appVersion.split('.').map { it.toInt() }.let { (major, mino
     major * 10_000 + minor * 100 + fixes
 }
 
-// iroh (docs/iroh.md): libteluma_iroh.so, built from native/iroh (Rust) by scripts/build-iroh.sh before the JNI
-// libraries are merged. Gradle property teluma.iroh: "debug" (the default, gradle.properties: debug builds only),
-// "true" (release builds too), "false" (never: no Rust needed). Without the library, Iroh.available is false.
-val iroh = (findProperty("teluma.iroh") as String?)?.trim() ?: "debug"
-require(iroh in setOf("debug", "true", "false")) { "teluma.iroh is debug, true or false, not $iroh" }
-val irohLibs = layout.buildDirectory.dir("iroh-jniLibs")
-val buildIroh = tasks.register<Exec>("buildIroh") {
-    group = "build"
-    description = "Builds libteluma_iroh.so for every ABI (cargo-ndk)"
-    commandLine("bash", rootProject.file("scripts/build-iroh.sh").path)
-    inputs.dir(rootProject.file("native/iroh/src"))
-    inputs.files(rootProject.file("native/iroh/Cargo.toml"), rootProject.file("native/iroh/Cargo.lock"),
-        rootProject.file("native/iroh/rust-toolchain.toml"), rootProject.file("scripts/build-iroh.sh"))
-    outputs.dir(irohLibs)
-}
-tasks.configureEach {
-    if ((iroh == "true" && name.matches(Regex("merge(Debug|Release)JniLibFolders"))) || (iroh == "debug" && name == "mergeDebugJniLibFolders"))
-        dependsOn(buildIroh)
-}
-
 android {
     namespace = "com.thoxy.teluma"
     compileSdk = 37
@@ -79,7 +59,7 @@ android {
 
     buildTypes {
         // -Pteluma.debugIdSuffix=.lab / .bridge: a debug build installed beside the released app (other package, other data),
-        // e.g. for the iroh bench or to drive it through the debug-only bridge (docs/bridge.md)
+        // e.g. to drive it through the debug-only bridge (docs/bridge.md)
         // -Pteluma.fast: runs as fast as a published build, to time things on a device (a debugger cannot attach)
         debug {
             (findProperty("teluma.debugIdSuffix") as String?)?.let { applicationIdSuffix = it }
@@ -90,13 +70,6 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-        }
-    }
-
-    sourceSets {
-        when (iroh) {
-            "true" -> getByName("main").jniLibs.directories.add(irohLibs.get().asFile.path)
-            "debug" -> getByName("debug").jniLibs.directories.add(irohLibs.get().asFile.path)
         }
     }
 
@@ -164,7 +137,7 @@ val checkReleaseHasNoBridge = tasks.register("checkReleaseHasNoBridge") {
     val apkDir = releaseApks.map { it.asFile }
     val manifestDir = releaseManifests.map { it.asFile }
     doLast {
-        val marks = listOf("com/thoxy/teluma/bridge", "teluma_bridge_", "TelumaBridge", "com.thoxy.teluma.BRIDGE", "bridge/options.json", "NetRecorder", "bridge-crashes", "IrohLab")
+        val marks = listOf("com/thoxy/teluma/bridge", "teluma_bridge_", "TelumaBridge", "com.thoxy.teluma.BRIDGE", "bridge/options.json", "NetRecorder", "bridge-crashes")
         val apks = apkDir.get().listFiles { f -> f.extension == "apk" }.orEmpty()
         check(apks.isNotEmpty()) { "no release APK in ${apkDir.get()}" }
         for (apk in apks) ZipFile(apk).use { z ->

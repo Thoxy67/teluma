@@ -8,9 +8,6 @@
 # teluma) and SIGNING_STORE_PASSWORD; optional RELEASE_TOKEN. The APK's certificate must be the one of
 # scripts/release-cert.sha256, or nothing is published: an APK signed with another key does not install
 # over the copies already installed.
-#
-# iroh (docs/iroh.md): the release APKs carry libteluma_iroh.so only when the repository variable TELUMA_IROH is "true"
-# (default "debug": not in them, and then no Rust here at all).
 name: Release
 
 on:
@@ -36,27 +33,15 @@ jobs:
         with:
           fetch-depth: 0 # the previous v* tag, to compare versionCode
       - uses: ./.forgejo/actions/android
-        with:
-          ndk: ${{ vars.TELUMA_IROH == 'true' }}
-      - uses: ./.forgejo/actions/rust
-        if: vars.TELUMA_IROH == 'true'
-        with:
-          cargo-ndk: 'true'
       - name: Version check (the tag matches versionName)
         id: version
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/version.py check "${{ github.ref_name }}"
 
-      - name: iroh layer tests (host)
-        if: vars.TELUMA_IROH == 'true'
-        run: cd native/iroh && cargo test --locked
-
       # the tests run before the signing key is there: nothing they run can read it
       - name: Lint and tests
-        env:
-          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
-        run: ./gradlew --no-daemon --stacktrace --continue -Pteluma.iroh="$TELUMA_IROH" :app:lintRelease :app:testDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace --continue :app:lintRelease :app:testDebugUnitTest
 
       - name: Signing key (publishing only)
         if: steps.version.outputs.new == 'true'
@@ -72,8 +57,7 @@ jobs:
       - name: Release APKs
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          TELUMA_IROH: ${{ vars.TELUMA_IROH || 'debug' }}
-        run: ./gradlew --no-daemon --stacktrace -Pteluma.iroh="$TELUMA_IROH" :app:assembleRelease -x :app:lintVitalRelease # lintRelease has just run
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -x :app:lintVitalRelease # lintRelease has just run
 
       - name: Publish the release (new version tag)
         if: steps.version.outputs.new == 'true'

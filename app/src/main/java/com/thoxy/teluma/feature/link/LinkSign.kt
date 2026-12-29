@@ -46,6 +46,18 @@ internal class DeviceKey private constructor(private val private: java.security.
  * exactly as sent: no canonical form to agree on, the receiver cuts the field back off ([split]) and reads `T` alone.
  */
 internal object LinkSig {
+    /** what a message is filled up to, by steps */
+    const val STEP = 1024
+
+    /**
+     * [frame] made longer (one more field, which nobody reads) up to a whole number of [STEP] bytes: from its size, the
+     * server cannot tell a remote's key from a pause or from what is watched.
+     */
+    fun filled(frame: String): String {
+        val n = frame.toByteArray(Charsets.UTF_8).size + 7
+        return frame.dropLast(1) + ",\"z\":\"" + "0".repeat((STEP - n % STEP) % STEP) + "\"}"
+    }
+
     private const val FIELD = ",\"sg\":\""
     private val PREFIX = "teluma-link-sig1\n".toByteArray(Charsets.UTF_8)
 

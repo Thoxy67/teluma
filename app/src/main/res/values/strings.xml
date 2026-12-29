@@ -1419,7 +1419,6 @@
     <string name="link_offline">Offline</string>
     <string name="link_watching">Watching %1$s</string>
     <string name="link_watching_via">Watching %1$s through %2$s</string>
-    <string name="link_relays">Internet relays connected: %1$d</string>
     <string name="link_lan_off">Local network access is off: the group goes through the Internet only, without sharing a stream</string>
     <string name="link_allow_lan">Allow local network access</string>
     <string name="link_leave">Leave the group</string>
@@ -1510,14 +1509,9 @@
     <string name="conn_hint">0 = unlimited</string>
     <string name="conn_unlimited">No limit</string>
     <string name="conn_assumed">%1$d (not known: assumed)</string>
-    <string name="link_relays_ok">Internet relays answering: %1$d of %2$d</string>
-    <string name="link_relay_list">Internet relays</string>
-    <string name="link_relay_list_sub">One wss:// address per line; empty: the default ones</string>
     <string name="link_forget">Forget this device</string>
     <string name="link_forget_q">Forget %1$s?</string>
     <string name="link_forget_msg">It no longer counts as a device of the group until it is heard again. While the group cannot be reached, a device that is away keeps this one from playing an account with a limit.</string>
-    <string name="link_why_no_relay">No Internet relay answers, and the linked devices are not all on this network.</string>
-    <string name="link_why_relays">Only %1$d of %2$d Internet relays answer (%3$d needed), and the linked devices are not all on this network.</string>
     <string name="link_play_anyway">Play anyway</string>
     <string name="link_play_anyway_sub">One stream, only if no other device is watching this account</string>
     <string name="link_unreachable_title">Linked devices cannot be reached</string>
@@ -1588,6 +1582,20 @@
     <string name="link_prio_yield_sub">Lower priority than this device: what plays here stops only if you allow it</string>
     <string name="remote_touch">Touch surface</string>
     <string name="remote_touch_hint">Slide to move, tap for OK</string>
+    <string name="link_server">Internet server</string>
+    <string name="link_server_on">%1$s · connected</string>
+    <string name="link_server_off">%1$s · not answering</string>
+    <string name="link_server_info">Carries the linked devices\' messages when they are not at home. They are encrypted: the server cannot read them. The video and the playlists never go through it.</string>
+    <string name="link_server_default">Teluma\'s server</string>
+    <string name="link_server_own">My own server</string>
+    <string name="link_server_own_sub">The address of an MQTT server you run yourself</string>
+    <string name="link_server_bad">This is not the address of an MQTT server. Examples: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Use the server of %1$s</string>
+    <string name="link_why_server">The Internet server does not answer, and the linked devices are not all on this network.</string>
+    <string name="link_no_direct">No direct connection to %1$s: one of the two networks does not allow it. The video never goes through the server.</string>
+    <string name="link_why_other">%1$s is on another Internet server, or needs an update of Teluma, and is not on this network.</string>
+    <string name="link_invite">Invite a device far away</string>
+    <string name="link_invite_sub">Sends the group\'s code and its server. Only to someone you trust: whoever has it can join.</string>
     <!-- updater -->
     <string name="upd_check">Check for updates</string>
     <string name="upd_none">No update available</string>

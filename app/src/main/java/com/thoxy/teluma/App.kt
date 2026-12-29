@@ -37,8 +37,8 @@ class App : Application() {
         io.execute { runCatching { com.thoxy.teluma.feature.SeriesRules.load() } }
         io.execute { images.diskLimit = com.thoxy.teluma.feature.Cache.imageLimit() }
         runCatching { com.thoxy.teluma.feature.SyncJob.schedule(this) }
-        // the linked devices' ways come up with the process, not with a screen: iroh's endpoint dials the devices it
-        // knows at once, so the first stream of a limited account does not wait for them
+        // the linked devices' ways come up with the process, not with a screen: the server is
+        // reached at once, so the first stream of a limited account does not wait for them
         if (com.thoxy.teluma.data.Secrets.has("link_code")) runCatching { com.thoxy.teluma.feature.link.Link.start() }
         Time.h24 = android.text.format.DateFormat.is24HourFormat(this)
         // Settings > General > start when the device wakes up: only a running process hears the screen coming on

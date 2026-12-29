@@ -1420,7 +1420,6 @@
     <string name="link_offline">Недоступан</string>
     <string name="link_watching">Гледа %1$s</string>
     <string name="link_watching_via">Гледа %1$s преко %2$s</string>
-    <string name="link_relays">Повезани интернет релеји: %1$d</string>
     <string name="link_lan_off">Приступ локалној мрежи је искључен: група ради само преко интернета, без дељења стрима</string>
     <string name="link_allow_lan">Дозволи приступ локалној мрежи</string>
     <string name="link_leave">Напусти групу</string>
@@ -1511,14 +1510,9 @@
     <string name="conn_hint">0 = неограничено</string>
     <string name="conn_unlimited">Без ограничења</string>
     <string name="conn_assumed">%1$d (непознато: претпостављено)</string>
-    <string name="link_relays_ok">Интернет релеји који одговарају: %1$d од %2$d</string>
-    <string name="link_relay_list">Интернет релеји</string>
-    <string name="link_relay_list_sub">Једна wss:// адреса по реду; празно: подразумевани</string>
     <string name="link_forget">Заборави овај уређај</string>
     <string name="link_forget_q">Заборавити %1$s?</string>
     <string name="link_forget_msg">Више се не рачуна као уређај групе док се поново не јави. Док група није доступна, одсутан уређај спречава овај да репродукује налог са ограничењем.</string>
-    <string name="link_why_no_relay">Ниједан интернет релеј не одговара, а нису сви повезани уређаји на овој мрежи.</string>
-    <string name="link_why_relays">Одговара само %1$d од %2$d интернет релеја (потребно %3$d), а нису сви повезани уређаји на овој мрежи.</string>
     <string name="link_play_anyway">Ипак репродукуј</string>
     <string name="link_play_anyway_sub">Један стрим, само ако ниједан други уређај не гледа овај налог</string>
     <string name="link_unreachable_title">Повезани уређаји нису доступни</string>
@@ -1589,6 +1583,20 @@
     <string name="link_prio_yield_sub">Нижи приоритет од овог уређаја: оно што се овде пушта зауставља се само уз вашу дозволу</string>
     <string name="remote_touch">Површина на додир</string>
     <string name="remote_touch_hint">Превуците за померање, додирните за OK</string>
+    <string name="link_server">Интернет сервер</string>
+    <string name="link_server_on">%1$s · повезано</string>
+    <string name="link_server_off">%1$s · не одговара</string>
+    <string name="link_server_info">Преноси поруке повезаних уређаја када нису код куће. Шифроване су: сервер не може да их прочита. Видео и плејлисте никада не пролазе кроз њега.</string>
+    <string name="link_server_default">Телумин сервер</string>
+    <string name="link_server_own">Мој сервер</string>
+    <string name="link_server_own_sub">Адреса MQTT сервера који сами водите</string>
+    <string name="link_server_bad">Ово није адреса MQTT сервера. Примери: wss://example.org/mqtt, mqtts://example.org:8883</string>
+    <string name="link_server_of">Користи сервер уређаја %1$s</string>
+    <string name="link_why_server">Интернет сервер не одговара, а повезани уређаји нису сви на овој мрежи.</string>
+    <string name="link_no_direct">Нема директне везе са уређајем %1$s: једна од две мреже је не дозвољава. Видео никада не пролази кроз сервер.</string>
+    <string name="link_why_other">%1$s користи други интернет сервер или треба да ажурира Телуму и није на овој мрежи.</string>
+    <string name="link_invite">Позови удаљени уређај</string>
+    <string name="link_invite_sub">Шаље код групе и њен сервер. Само особи којој верујете: ко га има, може да се придружи.</string>
     <!-- updater -->
     <string name="upd_check">Провери има ли ажурирања</string>
     <string name="upd_none">Нема доступних ажурирања</string>

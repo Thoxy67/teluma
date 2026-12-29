@@ -868,3 +868,29 @@ Read before the commit. Thirteen points, checked again in the code; what was don
 - [x] **REV-11** P3. libmpv was no longer checked. **Fixed 2026-12-28**: `gradle/verification-metadata.xml`; a new version needs its hashes there.
 - [x] **REV-12** The debug bridge's provider has no permission: nothing to fix, it answers only adb, root and the app (`BridgeEntry.call`).
 - [~] **REV-13** P3. "Still watching?": Back closed the app. **Written 2026-12-28**: Back means that somebody is there.
+
+
+## Linked devices without Nostr and iroh, 2026-12-29
+
+- [x] **SRV-1** P1. The address of an episode, or of a film of an M3U list, holds the login and password, and went as such (sealed) in the
+  statuses and to the guests of a watch party. In 1.3.1 too. **Fixed 2026-12-29**: `ShareKey`.
+- [x] **SRV-2** P1. After a long standby, a device that got a message before its timers ran could still announce its stream of before, and
+  stop the one that had taken its place. **Fixed 2026-12-29**: `LinkCore.receive` wakes first (`LinkSimTest`).
+- [x] **SRV-3** The server learns nothing: **checked 2026-12-29** on the real one, listening to a group's topics as someone who took it over
+  would, while a video, playlists and remote keys went between a TV box and an emulator: 8 messages of 1156 bytes each, nothing readable. A
+  device of another group gets nothing, and cannot send.
+- [x] **SRV-4** Direct link: **seen 2026-12-29** between the TV box and an emulator behind its own NAT, on one home line: 2.2 s to start, a
+  6 Mbit/s channel without a gap.
+- [x] **SRV-5** From a mobile network: **seen 2026-12-29**, a tablet on 4G (a phone's hotspot) and the TV box at home: link in 2.3 s, picture in
+  2.0 s, 7 Mbit/s without a gap, playlists and remote too. Other mobile networks may not allow it: no video then, by choice.
+- [ ] **SRV-6** Devices on 1.3.1 are not heard away from home by this version (they speak Nostr): the group counts as not reachable until they
+  are updated. On the same network they still work together.
+- [x] **SRV-7** The provider's limit, counted on the devices themselves every 20 to 50 ms, **2026-12-29**: never two connections at a zap, when
+  another device starts to watch, when its network goes and comes back, or at a take-over (3 s between the two streams). Two devices asking at
+  the same moment, ten times: one place given each time. (The second that a test provider sees through `adb reverse` is adb's own delay.)
+- [x] **SRV-8** P2. A device that changed network while it watched through a direct link gave up after 20 s ("Play here?"). **Fixed 2026-12-29**: it
+  waits to be back on the server, then asks the same device again, never the provider (`Playback.onError`). Seen on 4G: 4 s after the network.
+- [x] **SRV-9** P3. The panel of a new device stayed after an admin had decided from elsewhere. **Fixed 2026-12-29** (not provoked on a device).
+- [x] **SRV-10** P2. With a server on the same network as the devices, its copy of a status could come before the one of the local network, dropped
+  then as a double: after 70 s the device no longer counted as at home, and was watched through a direct link. **Fixed 2026-12-29**
+  (`LinkCore.alsoHere`, only from the address the status itself says; `LinkSimTest.aServerFasterThanTheLocalNetworkHidesNobody`). Seen for 85 s.

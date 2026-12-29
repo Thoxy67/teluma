@@ -764,6 +764,7 @@ class MainActivity : Activity(), Playback.Host {
     // ---- playback (the rules live in Playback; the activity gives it the screen)
 
     private val playback = Playback(this, this)
+    fun linkLost(base: String) = playback.linkLost(base)
     val engine: Engine? get() = playback.engine
     val playing: Playing? get() = playback.playing
     val buffering get() = playback.buffering

@@ -13,14 +13,17 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
 /**
- * A WebSocket client (RFC 6455), text messages only: what the device link needs to speak to Nostr relays, without a
+ * A WebSocket client (RFC 6455): what the device link needs to speak to an MQTT server, without a
  * library. [connect] starts it on a thread of its own; [listener] hears it open, each message and its end (once).
- * It pings every 20 s: relays and the proxies in front of them close quiet sockets.
+ * It pings every 20 s: the proxies in front of a server close quiet sockets ([pings] false: what is spoken over
+ * it has a ping of its own). [protocol]: the subprotocol asked for.
  */
-class WebSocket(private val url: String, private val listener: Listener) {
+class WebSocket(private val url: String, private val listener: Listener, private val protocol: String? = null, private val pings: Boolean = true) {
     interface Listener {
         fun opened(ws: WebSocket)
-        fun message(ws: WebSocket, text: String)
+        fun message(ws: WebSocket, text: String) {}
+        /** a binary message */
+        fun data(ws: WebSocket, data: ByteArray) {}
         /** the end, whatever it was: refused, dropped, or closed by either side */
         fun closed(ws: WebSocket)
     }
@@ -54,12 +57,12 @@ class WebSocket(private val url: String, private val listener: Listener) {
             val key = Base64.getEncoder().encodeToString(ByteArray(16).also(random::nextBytes))
             val path = (u.rawPath?.ifEmpty { "/" } ?: "/") + (u.rawQuery?.let { "?$it" } ?: "")
             o.write(("GET $path HTTP/1.1\r\nHost: ${u.host}${if (u.port > 0) ":${u.port}" else ""}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+                "Sec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\n${protocol?.let { "Sec-WebSocket-Protocol: $it\r\n" }.orEmpty()}\r\n").toByteArray(Charsets.ISO_8859_1))
             o.flush()
             val status = line(inp) ?: throw java.io.IOException("no answer")
             if (!status.contains(" 101")) throw java.io.IOException(status)
             while (true) { val l = line(inp) ?: throw java.io.IOException("cut"); if (l.isEmpty()) break }
-            pinger()
+            if (pings) pinger()
             listener.opened(this)
             read(inp)
         } catch (_: Throwable) {
@@ -105,7 +108,7 @@ class WebSocket(private val url: String, private val listener: Listener) {
                     if (op != 0) { msg.reset(); msgText = op == 1 }
                     msg.write(payload)
                     if (msg.size() > MAX) throw java.io.IOException("message too large")
-                    if (fin) { if (msgText) listener.message(this, msg.toString("UTF-8")); msg.reset() }
+                    if (fin) { if (msgText) listener.message(this, msg.toString("UTF-8")) else listener.data(this, msg.toByteArray()); msg.reset() }
                 }
                 0x8 -> { frame(0x8, payload); return }
                 0x9 -> frame(0xA, payload)
@@ -124,14 +127,18 @@ class WebSocket(private val url: String, private val listener: Listener) {
     }
 
     /**
-     * Sends a text message, from any thread (the main thread may not touch a socket: the frame is written by a thread
+     * Sends a message, from any thread (the main thread may not touch a socket: the frame is written by a thread
      * of this socket's own); false when the socket is not open (the message is lost).
      */
-    fun send(text: String): Boolean {
+    fun send(text: String): Boolean = send(0x1, text.toByteArray(Charsets.UTF_8))
+
+    /** the same, a binary message */
+    fun send(data: ByteArray): Boolean = send(0x2, data)
+
+    private fun send(op: Int, data: ByteArray): Boolean {
         if (done || out == null) return false
-        val data = text.toByteArray(Charsets.UTF_8)
         // the socket may end between the look above and here: its writer then takes nothing more
-        try { writer.execute { try { frame(0x1, data) } catch (_: Throwable) { end() } } } catch (_: java.util.concurrent.RejectedExecutionException) { return false }
+        try { writer.execute { try { frame(op, data) } catch (_: Throwable) { end() } } } catch (_: java.util.concurrent.RejectedExecutionException) { return false }
         return true
     }
 

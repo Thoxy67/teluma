@@ -1,0 +1,2 @@
+# %u: the user name the client gave, the group's tag. A name with a wildcard in it is refused by Mosquitto itself.
+pattern readwrite teluma/%u/#

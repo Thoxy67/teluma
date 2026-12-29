@@ -103,7 +103,10 @@ fun MainActivity.approvalPrompt(e: LinkRights.Entry) {
         MenuItem(getString(R.string.link_refuse)) { Link.refuseDevice(e.id); refreshPanels() },
     )
     SidePanel(this, getString(R.string.link_new_device, deviceLabel(e.id)), items, initial = 1).decidedHere().also {
-        it.onClose = { shown -= "new/" + e.id }
+        // decided meanwhile somewhere else (an admin of the group, from another device): nothing left to ask
+        val decided = { p: SidePanel -> { if (Link.rights.entry(e.id)?.state != LinkRights.State.PENDING) p.close() } }(it)
+        Link.listeners += decided
+        it.onClose = { shown -= "new/" + e.id; Link.listeners -= decided }
         it.show()
     }
 }
