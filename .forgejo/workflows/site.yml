@@ -1,0 +1,39 @@
+# The page of https://teluma.thoxy.xyz (site/): built, then left in the branch "pages", which the server fetches every five
+# minutes. No secret: the workflow's own token writes that branch, and nothing here reaches the server.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.forgejo/workflows/site.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
+    container:
+      image: node:26-bookworm
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build (fails on a missing word or file)
+        run: python3 -I site/build.py /tmp/pages && node --check site/static/site.js
+      - name: Branch "pages"
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd /tmp/pages
+          git init -q -b pages
+          git add -A
+          git -c user.name="Teluma CI" -c user.email="ci@noreply.invalid" commit -q -m "Page of ${GITHUB_SHA}"
+          # one commit, always the latest page: its history is that of site/ in main
+          git -c "http.extraHeader=Authorization: Basic $(printf 'ci:%s' "$TOKEN" | base64 -w0)" push -q --force "$SERVER/$REPO.git" pages

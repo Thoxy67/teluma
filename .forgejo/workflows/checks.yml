@@ -9,9 +9,9 @@ on:
   push:
     branches: [main]
     # what changes nothing in the app
-    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'site/**', '.forgejo/workflows/site.yml', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
   pull_request:
-    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
+    paths-ignore: ['**.md', 'LICENSE', 'docs/**', 'site/**', '.forgejo/workflows/site.yml', 'tools/demo_provider.py', '.forgejo/workflows/release.yml']
   workflow_dispatch:
     inputs:
       what:

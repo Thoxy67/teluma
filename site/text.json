@@ -1,0 +1,174 @@
+{
+ "fr": {
+  "title": "Teluma, lecteur IPTV pour Android TV, téléphone et tablette",
+  "description": "Un lecteur IPTV gratuit et libre pour Android TV, téléphones et tablettes : guide, replay, enregistrements, films et séries. Sans compte ni publicité.",
+  "path": "/",
+  "other": "/en/",
+  "other_lang": "en",
+  "other_name": "English",
+  "skip": "Aller au contenu",
+  "source": "Code source",
+  "headline": "Toute votre télé dans un seul guide",
+  "intro": "Teluma lit vos listes IPTV sur Android TV, téléphone et tablette. C'est gratuit et libre, sans compte ni publicité.",
+  "download": "Télécharger l'APK",
+  "needs": "Android 8 ou plus récent",
+  "linked_title": "Une seule connexion pour toute la maison",
+  "linked_1": "Beaucoup d'abonnements n'autorisent qu'un flux à la fois. Liez vos appareils : quand la télé lit une chaîne, la tablette peut la regarder à travers elle, sans ouvrir de deuxième connexion.",
+  "linked_2": "Hors de chez vous, les appareils se relient directement. Un petit serveur les met en contact, mais il ne reçoit ni vos vidéos, ni vos listes, ni vos identifiants. Vous pouvez aussi héberger le vôtre.",
+  "linked_more": "Héberger son serveur",
+  "d_provider": "Votre abonnement",
+  "d_one": "une connexion",
+  "d_tv": "Télé",
+  "d_phone": "Téléphone",
+  "d_tablet": "Tablette",
+  "d_alt": "L'abonnement envoie un seul flux à la télé, qui le partage avec le téléphone et la tablette.",
+  "specs_title": "Ce que Teluma sait lire",
+  "specs": [
+   [
+    "Vos listes",
+    "M3U, Xtream Codes, portails Stalker et serveurs Jellyfin"
+   ],
+   [
+    "Vos guides",
+    "XMLTV, compressé ou non"
+   ],
+   [
+    "L'image",
+    "HDR10, HLG et Dolby Vision, avec la fréquence de l'écran adaptée à la vidéo"
+   ],
+   [
+    "Les flux difficiles",
+    "ExoPlayer d'abord, mpv quand un flux le demande"
+   ],
+   [
+    "Les enregistrements",
+    "Sur l'appareil, un partage réseau ou votre Google Drive"
+   ],
+   [
+    "Pour chacun",
+    "Des profils, un contrôle parental et 33 langues"
+   ]
+  ],
+  "install_title": "Installer Teluma",
+  "steps": [
+   [
+    "Téléchargez l'APK",
+    "Si vous hésitez, prenez le fichier pour tous les appareils : il marche partout."
+   ],
+   [
+    "Ouvrez le fichier",
+    "Android demande une fois l'autorisation d'installer. Ensuite, Teluma se met à jour lui-même."
+   ],
+   [
+    "Ajoutez votre liste",
+    "Une adresse M3U, un compte Xtream Codes ou Stalker, ou un serveur Jellyfin."
+   ]
+  ],
+  "legal": "Teluma est un lecteur. Il ne fournit aucune chaîne, aucune liste ni aucun abonnement.",
+  "pictures": "Les chaînes, films et séries des images sont inventés.",
+  "licence": "Licence MIT",
+  "devices_alt": "Teluma sur un téléviseur, une tablette et un téléphone",
+  "tv_title": "Sur la télé",
+  "tv_text": "Le guide, les chaînes et les films se parcourent à la télécommande. Changez de chaîne sans quitter l'image, reprenez une émission à son début ou enregistrez-la.",
+  "tv_alt": "Le guide de Teluma sur un téléviseur",
+  "tab_title": "Sur la tablette",
+  "tab_text": "Catégories, affiches et guide tiennent sur le même écran. La chaîne en cours reste dans un coin pendant que vous cherchez la suite.",
+  "tab_alt": "Les films de Teluma sur une tablette, une chaîne en lecture dans un coin",
+  "ph_title": "Sur le téléphone",
+  "ph_text": "La même application, pensée pour le pouce. Faites glisser le guide, ou téléchargez un épisode pour le regarder sans connexion.",
+  "ph_alt": "Teluma sur un téléphone",
+  "films_title": "Vos films et vos séries, bien rangés",
+  "films_text": "Affiches, notes, saisons et épisodes. La lecture reprend là où vous vous étiez arrêté, et l'épisode suivant s'enchaîne.",
+  "apk_universal": "Tous les appareils",
+  "apk_arm64": "Appareils récents",
+  "apk_armv7": "Boîtiers 32 bits",
+  "version": "Version",
+  "all_files": "Toutes les versions et les sommes de contrôle"
+ },
+ "en": {
+  "title": "Teluma, an IPTV player for Android TV, phones and tablets",
+  "description": "A free, open-source IPTV player for Android TV, phones and tablets: guide, replay, recordings, films and series. No account, no ads.",
+  "path": "/en/",
+  "other": "/",
+  "other_lang": "fr",
+  "other_name": "Français",
+  "skip": "Skip to content",
+  "source": "Source code",
+  "headline": "All your TV in a single guide",
+  "intro": "Teluma plays your IPTV playlists on Android TV, phones and tablets. It is free and open source, with no account and no ads.",
+  "download": "Download the APK",
+  "needs": "Android 8 or newer",
+  "linked_title": "One connection for the whole home",
+  "linked_1": "Many subscriptions allow one stream at a time. Link your devices: when the TV plays a channel, the tablet can watch it through the TV, without opening a second connection.",
+  "linked_2": "Away from home, your devices connect to each other directly. A small server introduces them, but it never receives your videos, playlists or logins. You can also host your own.",
+  "linked_more": "Host your own server",
+  "d_provider": "Your subscription",
+  "d_one": "one connection",
+  "d_tv": "TV",
+  "d_phone": "Phone",
+  "d_tablet": "Tablet",
+  "d_alt": "The subscription sends a single stream to the TV, which shares it with the phone and the tablet.",
+  "specs_title": "What Teluma can play",
+  "specs": [
+   [
+    "Your playlists",
+    "M3U, Xtream Codes, Stalker portals and Jellyfin servers"
+   ],
+   [
+    "Your guides",
+    "XMLTV, compressed or not"
+   ],
+   [
+    "The picture",
+    "HDR10, HLG and Dolby Vision, with the screen's frame rate matched to the video"
+   ],
+   [
+    "Difficult streams",
+    "ExoPlayer first, mpv when a stream needs it"
+   ],
+   [
+    "Recordings",
+    "To the device, a network share or your Google Drive"
+   ],
+   [
+    "For everyone",
+    "Profiles, a parental lock and 33 languages"
+   ]
+  ],
+  "install_title": "Install Teluma",
+  "steps": [
+   [
+    "Download the APK",
+    "If you are not sure, take the file for any device: it works everywhere."
+   ],
+   [
+    "Open the file",
+    "Android asks once for permission to install. After that, Teluma updates itself."
+   ],
+   [
+    "Add your playlist",
+    "An M3U address, an Xtream Codes or Stalker account, or a Jellyfin server."
+   ]
+  ],
+  "legal": "Teluma is a player. It provides no channels, playlists or subscriptions.",
+  "pictures": "The channels, films and series in the pictures are made up.",
+  "licence": "MIT licence",
+  "devices_alt": "Teluma on a TV, a tablet and a phone",
+  "tv_title": "On the TV",
+  "tv_text": "Browse the guide, channels and films with the remote. Change channel without leaving the picture, start a show again from the beginning or record it.",
+  "tv_alt": "Teluma's guide on a TV",
+  "tab_title": "On the tablet",
+  "tab_text": "Categories, posters and guide fit on one screen. The current channel stays in a corner while you look for what comes next.",
+  "tab_alt": "Teluma's films on a tablet, with a channel playing in a corner",
+  "ph_title": "On the phone",
+  "ph_text": "The same app, made for your thumb. Slide through the guide, or download an episode to watch it offline.",
+  "ph_alt": "Teluma on a phone",
+  "films_title": "Your films and series, in order",
+  "films_text": "Posters, ratings, seasons and episodes. Playback resumes where you stopped, and the next episode follows.",
+  "apk_universal": "Any device",
+  "apk_arm64": "Recent devices",
+  "apk_armv7": "32-bit boxes",
+  "version": "Version",
+  "all_files": "All versions and checksums"
+ }
+}

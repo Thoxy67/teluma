@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#2a1238">
+<link rel="canonical" href="https://teluma.thoxy.xyz{{path}}">
+<link rel="alternate" hreflang="{{lang}}" href="https://teluma.thoxy.xyz{{path}}">
+<link rel="alternate" hreflang="{{other_lang}}" href="https://teluma.thoxy.xyz{{other}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://teluma.thoxy.xyz/img/og.jpg">
+<meta property="og:url" content="https://teluma.thoxy.xyz{{path}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/sofia-xc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<header class="top">
+  <a class="brand" href="{{path}}"><img src="/icon.svg" alt="" width="40" height="40">Teluma</a>
+  <nav>
+    <a href="https://git.thoxy.xyz/thoxy/teluma">{{source}}</a>
+    <a href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_name}}</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="sky" aria-hidden="true">
+    <i class="sun" data-speed=".55"></i>
+    <img src="/img/ridge1.svg" alt="" data-speed=".42"><img src="/img/ridge2.svg" alt="" data-speed=".28"><img src="/img/ridge3.svg" alt="" data-speed=".14"><img src="/img/ridge4.svg" alt="">
+  </div>
+  <div class="pitch">
+    <h1>{{headline}}</h1>
+    <p>{{intro}}</p>
+    <p class="act"><a class="get" data-apk="universal" href="{{url_universal}}">{{download}}</a> <small>{{needs}}</small></p>
+  </div>
+  <div class="trio" role="img" aria-label="{{devices_alt}}">
+    <div class="tv"><img src="/img/films.webp" alt="" width="1280" height="720"></div>
+    <div class="left" data-drift="-.10"><div class="tablet"><img src="/img/tablet-guide-{{lang}}.webp" alt="" width="1440" height="900"></div></div>
+    <div class="right" data-drift="-.2"><div class="phone"><img src="/img/phone-series-{{lang}}.webp" alt="" width="540" height="1200"></div></div>
+  </div>
+</section>
+
+<section class="on on-tv">
+  <div class="words"><h2>{{tv_title}}</h2><p>{{tv_text}}</p></div>
+  <div class="show"><div data-drift=".06"><div class="tv"><img src="/img/guide.webp" alt="{{tv_alt}}" width="1280" height="720" loading="lazy"></div></div><div class="over" data-drift="-.12"><div class="tv"><img src="/img/series.webp" alt="" width="1280" height="720" loading="lazy"></div></div></div>
+</section>
+
+<section class="on on-tablet">
+  <div class="show"><div data-drift="-.08"><div class="tablet"><img src="/img/tablet-films-{{lang}}.webp" alt="{{tab_alt}}" width="1440" height="900" loading="lazy"></div></div></div>
+  <div class="words"><h2>{{tab_title}}</h2><p>{{tab_text}}</p></div>
+</section>
+
+<section class="on on-phone">
+  <div class="words"><h2>{{ph_title}}</h2><p>{{ph_text}}</p></div>
+  <div class="show"><div data-drift=".1"><div class="phone"><img src="/img/phone-guide-{{lang}}.webp" alt="{{ph_alt}}" width="540" height="1200" loading="lazy"></div></div><div data-drift="-.06"><div class="phone"><img src="/img/phone-series-{{lang}}.webp" alt="" width="540" height="1200" loading="lazy"></div></div><div data-drift=".16"><div class="phone"><img src="/img/phone4.webp" alt="" width="432" height="960" loading="lazy"></div></div></div>
+</section>
+
+<section class="films">
+  <div class="words"><h2>{{films_title}}</h2><p>{{films_text}}</p></div>
+  <div class="wall" aria-hidden="true"><div data-slide="-.22">{{!wall_1}}</div><div data-slide=".22">{{!wall_2}}</div></div>
+</section>
+
+<section class="linked">
+  <div>
+    <h2>{{linked_title}}</h2>
+    <p>{{linked_1}}</p>
+    <p>{{linked_2}}</p>
+    <p><a href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/docs/mqtt.md">{{linked_more}}</a></p>
+  </div>
+  <svg viewBox="0 0 560 400" role="img" aria-label="{{d_alt}}">
+    <g fill="none" stroke-width="10" stroke-linecap="round">
+      <path stroke="#ffe2b0" d="M95 200H250"/>
+      <path stroke="#ff9a5a" d="M400 176C445 176 425 92 468 92"/>
+      <path stroke="#ff9a5a" d="M400 224C445 224 425 312 455 312"/>
+    </g>
+    <circle cx="70" cy="200" r="26" fill="#ffe2b0"/>
+    <g fill="#0d0911"><rect x="245" y="138" width="160" height="104" rx="10"/><path d="M295 242h60l10 20h-80z"/><rect x="465" y="50" width="52" height="92" rx="9"/><rect x="452" y="268" width="96" height="72" rx="9"/></g>
+    <g><rect x="255" y="148" width="140" height="84" rx="3" fill="#ff9a5a"/><rect x="471" y="57" width="40" height="78" rx="4" fill="#ff9a5a"/><rect x="460" y="276" width="80" height="56" rx="3" fill="#ff9a5a"/></g>
+    <g fill="#fff"><path d="m316 172 28 18-28 18z"/><path d="m484 85 18 11-18 11z"/><path d="m492 293 18 11-18 11z"/></g>
+    <g fill="#fff" font-size="21"><text x="44" y="258">{{d_provider}}</text><text x="106" y="182" font-size="19">{{d_one}}</text><text x="325" y="292" text-anchor="middle">{{d_tv}}</text><text x="491" y="170" text-anchor="middle">{{d_phone}}</text><text x="500" y="370" text-anchor="middle">{{d_tablet}}</text></g>
+  </svg>
+</section>
+
+<section class="specs">
+  <h2>{{specs_title}}</h2>
+  <dl>{{!specs}}</dl>
+</section>
+
+<section class="install" id="install">
+  <h2>{{install_title}}</h2>
+  <ol>{{!steps}}</ol>
+  <ul class="apks">
+    <li><a class="get" data-apk="universal" href="{{url_universal}}">{{apk_universal}}<small>universal</small></a></li>
+    <li><a data-apk="arm64" href="{{url_arm64}}">{{apk_arm64}}<small>arm64</small></a></li>
+    <li><a data-apk="armv7" href="{{url_armv7}}">{{apk_armv7}}<small>armv7</small></a></li>
+  </ul>
+  <p class="ver">{{version}} <span id="tag">{{tag}}</span>. <a href="https://git.thoxy.xyz/thoxy/teluma/releases">{{all_files}}</a></p>
+</section>
+</main>
+
+<footer>
+  <p><strong>{{legal}}</strong> {{pictures}}</p>
+  <p><a href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/LICENSE">{{licence}}</a></p>
+</footer>
+</body>
+</html>
