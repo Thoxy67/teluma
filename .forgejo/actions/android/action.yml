@@ -24,7 +24,7 @@ runs:
           /root/android-sdk
           /root/jdk
         # bump it with the versions below
-        key: ${{ steps.keys.outputs.prefix }}sdk-37.0-bt36.0.0-jdk21.0.13.1-v2
+        key: ${{ steps.keys.outputs.prefix }}sdk-37.0-bt37.0.0-jdk21.0.13.1-v2
 
     # Gradle itself and the libraries
     - uses: actions/cache@v6
@@ -61,7 +61,7 @@ runs:
         fi
         export PATH="$JAVA_HOME/bin:$PATH"
         # sdkmanager goes to the network even with nothing to do: only when something is missing
-        if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+        if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ] || [ ! -d "$ANDROID_HOME/build-tools/37.0.0" ]; then
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKM" ]; then
             curl -sSfL -o /tmp/clt.zip "$SDK_TOOLS_URL"
@@ -70,7 +70,7 @@ runs:
             unzip -q /tmp/clt.zip -d "$ANDROID_HOME/cmdline-tools" && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           fi
           (yes || true) | "$SDKM" --licenses >/dev/null || true   # yes ends with SIGPIPE (141) under pipefail
-          "$SDKM" "platforms;android-37.0" "build-tools;36.0.0" >/dev/null
+          "$SDKM" "platforms;android-37.0" "build-tools;37.0.0" >/dev/null
         fi
         echo "sdk.dir=$ANDROID_HOME" > local.properties
         echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"

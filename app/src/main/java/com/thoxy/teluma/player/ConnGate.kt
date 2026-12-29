@@ -114,7 +114,7 @@ class ConnGate(@Volatile var waitMs: Long = 1_500) {
         }
     }
 
-    fun closed(host: String, gen: Int) = synchronized(lock) {
+    fun closed(host: String, gen: Int): Unit = synchronized(lock) {
         val m = open[host] ?: return
         val n = (m[gen] ?: return) - 1
         if (n <= 0) m.remove(gen) else m[gen] = n

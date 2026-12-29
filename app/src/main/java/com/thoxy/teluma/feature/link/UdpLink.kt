@@ -498,7 +498,7 @@ internal class UdpLink(
         fun finish() = synchronized(lock) { if (!finAsked) { finAsked = true; lock.notifyAll() } }
 
         /** the stream is over: at once when the other side still sends, else once it has everything */
-        fun close() = synchronized(lock) {
+        fun close(): Unit = synchronized(lock) {
             if (streams[id] !== this) return
             if (end >= 0 && gotTo >= end || !dialer && !broken) { finish(); readTo = maxOf(readTo, end); mayEnd(); if (!dialer) end = maxOf(end, 0) }
             else { broken = true; streams.remove(id); again.addLast(Reset(id)); lock.notifyAll() }

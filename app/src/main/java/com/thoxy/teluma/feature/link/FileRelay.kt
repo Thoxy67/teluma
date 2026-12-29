@@ -202,7 +202,7 @@ internal class FileRelay(override val token: String, private val url: String, pr
     }
 
     /** past [KEEP] blocks, the ones furthest from every viewer go */
-    private fun evict() = synchronized(lock) {
+    private fun evict(): Unit = synchronized(lock) {
         if (have.size <= KEEP) return
         val at = reading.values.map { it / BLOCK }.ifEmpty { listOf(0L) }
         val far = have.sortedByDescending { b -> at.minOf { kotlin.math.abs(it - b) } }.take(have.size - KEEP)

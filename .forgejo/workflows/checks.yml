@@ -29,7 +29,7 @@ jobs:
   checks:
     runs-on: ${{ vars.FORGEJO_RUNNER || 'docker' }}
     container:
-      image: node:24-bookworm
+      image: node:26-bookworm
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7

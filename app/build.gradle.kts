@@ -28,6 +28,7 @@ val appVersionCode = appVersion.split('.').map { it.toInt() }.let { (major, mino
 android {
     namespace = "com.thoxy.teluma"
     compileSdk = 37
+    buildToolsVersion = "37.0.0" // also in .forgejo/actions/android/action.yml and release.yml
 
     defaultConfig {
         applicationId = "com.thoxy.teluma"
@@ -125,6 +126,8 @@ dependencies {
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
+        // runCatching { } whose result is not looked at is how this code says "if it fails, never mind"
+        freeCompilerArgs.addAll("-Xwarning-level=RETURN_VALUE_NOT_USED:disabled", "-Xwarning-level=RETURN_VALUE_NOT_USED_COERCION:disabled")
     }
 }
 
