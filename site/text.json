@@ -13,8 +13,8 @@
   "download": "Télécharger l'APK",
   "needs": "Android 8 ou plus récent",
   "linked_title": "Une seule connexion pour toute la maison",
-  "linked_1": "Beaucoup d'abonnements n'autorisent qu'un flux à la fois. Liez vos appareils : quand la télé lit une chaîne, la tablette peut la regarder à travers elle, sans ouvrir de deuxième connexion.",
-  "linked_2": "Hors de chez vous, les appareils se relient directement. Un petit serveur les met en contact, mais il ne reçoit ni vos vidéos, ni vos listes, ni vos identifiants. Vous pouvez aussi héberger le vôtre.",
+  "linked_1": "Beaucoup d'abonnements n'autorisent qu'un flux à la fois. Quand la télé lit une chaîne, la tablette peut la regarder à travers elle, sans ouvrir de deuxième connexion.",
+  "linked_2": "Hors de chez vous, les appareils se relient directement. Un petit serveur les met en contact, et vous pouvez héberger le vôtre.",
   "linked_more": "Héberger son serveur",
   "d_provider": "Votre abonnement",
   "d_one": "une connexion",
@@ -25,65 +25,204 @@
   "specs_title": "Ce que Teluma sait lire",
   "specs": [
    [
+    "list-plus",
     "Vos listes",
     "M3U, Xtream Codes, portails Stalker et serveurs Jellyfin"
    ],
    [
+    "calendar-days",
     "Vos guides",
     "XMLTV, compressé ou non"
    ],
    [
+    "sparkles",
     "L'image",
     "HDR10, HLG et Dolby Vision, avec la fréquence de l'écran adaptée à la vidéo"
    ],
    [
+    "cpu",
     "Les flux difficiles",
     "ExoPlayer d'abord, mpv quand un flux le demande"
-   ],
-   [
-    "Les enregistrements",
-    "Sur l'appareil, un partage réseau ou votre Google Drive"
-   ],
-   [
-    "Pour chacun",
-    "Des profils, un contrôle parental et 33 langues"
    ]
   ],
   "install_title": "Installer Teluma",
   "steps": [
    [
+    "download",
     "Téléchargez l'APK",
     "Si vous hésitez, prenez le fichier pour tous les appareils : il marche partout."
    ],
    [
+    "package",
     "Ouvrez le fichier",
     "Android demande une fois l'autorisation d'installer. Ensuite, Teluma se met à jour lui-même."
    ],
    [
+    "list-plus",
     "Ajoutez votre liste",
     "Une adresse M3U, un compte Xtream Codes ou Stalker, ou un serveur Jellyfin."
    ]
   ],
   "legal": "Teluma est un lecteur. Il ne fournit aucune chaîne, aucune liste ni aucun abonnement.",
-  "pictures": "Les chaînes, films et séries des images sont inventés.",
+  "pictures": "Les chaînes, clubs, films et séries des images sont inventés. Photos : Unsplash et StockSnap. Icônes : Lucide.",
   "licence": "Licence MIT",
   "devices_alt": "Teluma sur un téléviseur, une tablette et un téléphone",
-  "tv_title": "Sur la télé",
-  "tv_text": "Le guide, les chaînes et les films se parcourent à la télécommande. Changez de chaîne sans quitter l'image, reprenez une émission à son début ou enregistrez-la.",
-  "tv_alt": "Le guide de Teluma sur un téléviseur",
+  "tv_title": "Sur la télé, tout à la télécommande",
+  "tv_text": "Une pression sur OK affiche le programme en cours et vos dernières chaînes. L'image ne s'arrête jamais.",
+  "tv_alt": "Un match en direct sur la télé, avec le programme en cours et les dernières chaînes",
   "tab_title": "Sur la tablette",
   "tab_text": "Catégories, affiches et guide tiennent sur le même écran. La chaîne en cours reste dans un coin pendant que vous cherchez la suite.",
   "tab_alt": "Les films de Teluma sur une tablette, une chaîne en lecture dans un coin",
   "ph_title": "Sur le téléphone",
-  "ph_text": "La même application, pensée pour le pouce. Faites glisser le guide, ou téléchargez un épisode pour le regarder sans connexion.",
+  "ph_text": "La même application, pensée pour le pouce. La vidéo passe dans une petite fenêtre et le son continue en arrière-plan.",
   "ph_alt": "Teluma sur un téléphone",
   "films_title": "Vos films et vos séries, bien rangés",
-  "films_text": "Affiches, notes, saisons et épisodes. La lecture reprend là où vous vous étiez arrêté, et l'épisode suivant s'enchaîne.",
+  "films_text": "Affiches, notes, saisons et épisodes.",
   "apk_universal": "Tous les appareils",
   "apk_arm64": "Appareils récents",
   "apk_armv7": "Boîtiers 32 bits",
   "version": "Version",
-  "all_files": "Toutes les versions et les sommes de contrôle"
+  "all_files": "Toutes les versions et les sommes de contrôle",
+  "notice_title": "Teluma est un lecteur, rien de plus",
+  "notice": "Teluma ne fournit, n'héberge et ne vend aucune chaîne, aucun flux ni aucune liste. Il n'est lié à aucun fournisseur de contenu et n'encourage pas l'usage de sources illégales. Pour regarder quelque chose, vous ajoutez vos propres listes. L'application est entièrement gratuite : il n'y a ni version payante, ni abonnement.",
+  "tv_points": [
+   [
+    "calendar-days",
+    "Le guide",
+    "Toutes vos chaînes, heure par heure, avec un aperçu en direct."
+   ],
+   [
+    "history",
+    "Reprendre au début",
+    "Relancez une émission déjà commencée, ou celle d'hier."
+   ],
+   [
+    "circle-dot",
+    "Enregistrer",
+    "Sur l'appareil, un partage réseau ou votre Google Drive."
+   ]
+  ],
+  "guide_alt": "Le guide des programmes sur la télé",
+  "list_alt": "La liste des chaînes et les programmes du jour par-dessus l'image",
+  "qr_title": "Configurez la télé depuis votre téléphone",
+  "qr_text": "Taper une adresse à la télécommande est pénible. Affichez le QR code, scannez-le et remplissez tout sur le téléphone.",
+  "qr_alt": "L'écran de la télé avec le QR code à scanner",
+  "qr_points": [
+   [
+    "qr-code",
+    "Un QR code à scanner",
+    "Ajoutez, modifiez ou supprimez vos listes depuis le navigateur du téléphone, sans rien installer."
+   ],
+   [
+    "smartphone",
+    "Le téléphone en télécommande",
+    "Flèches, chaînes favorites et ce que la télé est en train de lire."
+   ],
+   [
+    "keyboard",
+    "Un vrai clavier",
+    "Tapez vos recherches sur le téléphone, elles arrivent sur la télé."
+   ]
+  ],
+  "films_points": [
+   [
+    "play",
+    "Reprise de la lecture",
+    "Là où vous vous étiez arrêté."
+   ],
+   [
+    "list-video",
+    "Épisode suivant",
+    "Il s'enchaîne tout seul."
+   ],
+   [
+    "download",
+    "Hors connexion",
+    "Téléchargez pour le voyage."
+   ],
+   [
+    "layers",
+    "Une seule fiche",
+    "Les versions d'un film sont regroupées."
+   ]
+  ],
+  "linked_points": [
+   [
+    "shield-check",
+    "Le serveur ne voit ni vos vidéos, ni vos listes, ni vos identifiants."
+   ],
+   [
+    "cast",
+    "Envoyez une chaîne du téléphone vers la télé."
+   ],
+   [
+    "users-round",
+    "Regardez à plusieurs, chacun chez soi."
+   ]
+  ],
+  "more_title": "Et tout le reste",
+  "more": [
+   [
+    "trophy",
+    "Le sport du jour",
+    "Les matchs trouvés dans votre guide, avec les chaînes qui les passent."
+   ],
+   [
+    "layout-grid",
+    "Plusieurs chaînes à la fois",
+    "Suivez plusieurs matchs sur le même écran."
+   ],
+   [
+    "bell",
+    "Rappels",
+    "Teluma vous prévient quand l'émission commence."
+   ],
+   [
+    "search",
+    "Recherche",
+    "Chaînes, programmes, films et séries au même endroit."
+   ],
+   [
+    "users",
+    "Profils",
+    "Chacun son historique, ses favoris et sa liste."
+   ],
+   [
+    "lock-keyhole",
+    "Contrôle parental",
+    "Un code protège ce que vous choisissez."
+   ],
+   [
+    "captions",
+    "Sous-titres et langues",
+    "Choisissez la piste et recalez le son si besoin."
+   ],
+   [
+    "moon",
+    "Minuterie de sommeil",
+    "La lecture s'arrête quand vous dormez."
+   ],
+   [
+    "save",
+    "Sauvegardes",
+    "Retrouvez vos réglages sur un nouvel appareil."
+   ],
+   [
+    "refresh-cw",
+    "Mises à jour",
+    "L'application se met à jour elle-même."
+   ],
+   [
+    "languages",
+    "33 langues",
+    "Y compris celles qui se lisent de droite à gauche."
+   ],
+   [
+    "code",
+    "Code ouvert",
+    "Tout le code est public, sous licence MIT."
+   ]
+  ]
  },
  "en": {
   "title": "Teluma, an IPTV player for Android TV, phones and tablets",
@@ -99,8 +238,8 @@
   "download": "Download the APK",
   "needs": "Android 8 or newer",
   "linked_title": "One connection for the whole home",
-  "linked_1": "Many subscriptions allow one stream at a time. Link your devices: when the TV plays a channel, the tablet can watch it through the TV, without opening a second connection.",
-  "linked_2": "Away from home, your devices connect to each other directly. A small server introduces them, but it never receives your videos, playlists or logins. You can also host your own.",
+  "linked_1": "Many subscriptions allow one stream at a time. When the TV plays a channel, the tablet can watch it through the TV, without opening a second connection.",
+  "linked_2": "Away from home, your devices connect to each other directly. A small server introduces them, and you can host your own.",
   "linked_more": "Host your own server",
   "d_provider": "Your subscription",
   "d_one": "one connection",
@@ -111,64 +250,203 @@
   "specs_title": "What Teluma can play",
   "specs": [
    [
+    "list-plus",
     "Your playlists",
     "M3U, Xtream Codes, Stalker portals and Jellyfin servers"
    ],
    [
+    "calendar-days",
     "Your guides",
     "XMLTV, compressed or not"
    ],
    [
+    "sparkles",
     "The picture",
     "HDR10, HLG and Dolby Vision, with the screen's frame rate matched to the video"
    ],
    [
+    "cpu",
     "Difficult streams",
     "ExoPlayer first, mpv when a stream needs it"
-   ],
-   [
-    "Recordings",
-    "To the device, a network share or your Google Drive"
-   ],
-   [
-    "For everyone",
-    "Profiles, a parental lock and 33 languages"
    ]
   ],
   "install_title": "Install Teluma",
   "steps": [
    [
+    "download",
     "Download the APK",
     "If you are not sure, take the file for any device: it works everywhere."
    ],
    [
+    "package",
     "Open the file",
     "Android asks once for permission to install. After that, Teluma updates itself."
    ],
    [
+    "list-plus",
     "Add your playlist",
     "An M3U address, an Xtream Codes or Stalker account, or a Jellyfin server."
    ]
   ],
   "legal": "Teluma is a player. It provides no channels, playlists or subscriptions.",
-  "pictures": "The channels, films and series in the pictures are made up.",
+  "pictures": "The channels, clubs, films and series in the pictures are made up. Photos: Unsplash and StockSnap. Icons: Lucide.",
   "licence": "MIT licence",
   "devices_alt": "Teluma on a TV, a tablet and a phone",
-  "tv_title": "On the TV",
-  "tv_text": "Browse the guide, channels and films with the remote. Change channel without leaving the picture, start a show again from the beginning or record it.",
-  "tv_alt": "Teluma's guide on a TV",
+  "tv_title": "On the TV, all from the remote",
+  "tv_text": "Press OK to see what is on and your latest channels. The picture never stops.",
+  "tv_alt": "A live match on the TV, with the current programme and the latest channels",
   "tab_title": "On the tablet",
   "tab_text": "Categories, posters and guide fit on one screen. The current channel stays in a corner while you look for what comes next.",
   "tab_alt": "Teluma's films on a tablet, with a channel playing in a corner",
   "ph_title": "On the phone",
-  "ph_text": "The same app, made for your thumb. Slide through the guide, or download an episode to watch it offline.",
+  "ph_text": "The same app, made for your thumb. The video moves to a small window and the sound carries on in the background.",
   "ph_alt": "Teluma on a phone",
   "films_title": "Your films and series, in order",
-  "films_text": "Posters, ratings, seasons and episodes. Playback resumes where you stopped, and the next episode follows.",
+  "films_text": "Posters, ratings, seasons and episodes.",
   "apk_universal": "Any device",
   "apk_arm64": "Recent devices",
   "apk_armv7": "32-bit boxes",
   "version": "Version",
-  "all_files": "All versions and checksums"
+  "all_files": "All versions and checksums",
+  "notice_title": "Teluma is a player, nothing more",
+  "notice": "Teluma does not provide, host or sell any channel, stream or playlist. It is not affiliated with any content provider and does not encourage the use of illegal sources. To watch anything, you add your own playlists. The app is entirely free: there is no paid version and no subscription.",
+  "tv_points": [
+   [
+    "calendar-days",
+    "The guide",
+    "All your channels, hour by hour, with a live preview."
+   ],
+   [
+    "history",
+    "Start again",
+    "Go back to the beginning of a show, or watch yesterday's."
+   ],
+   [
+    "circle-dot",
+    "Record",
+    "To the device, a network share or your Google Drive."
+   ]
+  ],
+  "guide_alt": "The programme guide on the TV",
+  "list_alt": "The channel list and the day's programmes over the picture",
+  "qr_title": "Set up the TV from your phone",
+  "qr_text": "Typing an address with a remote is a chore. Show the QR code, scan it and fill everything in on the phone.",
+  "qr_alt": "The TV screen with the QR code to scan",
+  "qr_points": [
+   [
+    "qr-code",
+    "A QR code to scan",
+    "Add, edit or remove playlists from the phone's browser, with nothing to install."
+   ],
+   [
+    "smartphone",
+    "The phone as a remote",
+    "Arrows, favourite channels and what the TV is playing."
+   ],
+   [
+    "keyboard",
+    "A real keyboard",
+    "Type your searches on the phone and they show up on the TV."
+   ]
+  ],
+  "films_points": [
+   [
+    "play",
+    "Resume",
+    "Right where you stopped."
+   ],
+   [
+    "list-video",
+    "Next episode",
+    "It follows by itself."
+   ],
+   [
+    "download",
+    "Offline",
+    "Download for the trip."
+   ],
+   [
+    "layers",
+    "One card",
+    "The versions of a film are grouped."
+   ]
+  ],
+  "linked_points": [
+   [
+    "shield-check",
+    "The server never sees your videos, playlists or logins."
+   ],
+   [
+    "cast",
+    "Send a channel from the phone to the TV."
+   ],
+   [
+    "users-round",
+    "Watch together, each at home."
+   ]
+  ],
+  "more_title": "And everything else",
+  "more": [
+   [
+    "trophy",
+    "Today's sport",
+    "The games found in your guide, with the channels that show them."
+   ],
+   [
+    "layout-grid",
+    "Several channels at once",
+    "Follow several games on the same screen."
+   ],
+   [
+    "bell",
+    "Reminders",
+    "Teluma tells you when the show starts."
+   ],
+   [
+    "search",
+    "Search",
+    "Channels, programmes, films and series in one place."
+   ],
+   [
+    "users",
+    "Profiles",
+    "Each with their own history, favourites and list."
+   ],
+   [
+    "lock-keyhole",
+    "Parental lock",
+    "A code protects what you choose."
+   ],
+   [
+    "captions",
+    "Subtitles and languages",
+    "Pick the track, and shift the sound if needed."
+   ],
+   [
+    "moon",
+    "Sleep timer",
+    "Playback stops once you are asleep."
+   ],
+   [
+    "save",
+    "Backups",
+    "Find your settings again on a new device."
+   ],
+   [
+    "refresh-cw",
+    "Updates",
+    "The app updates itself."
+   ],
+   [
+    "languages",
+    "33 languages",
+    "Including those read from right to left."
+   ],
+   [
+    "code",
+    "Open source",
+    "All the code is public, under the MIT licence."
+   ]
+  ]
  }
 }

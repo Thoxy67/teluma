@@ -24,8 +24,8 @@
 <header class="top">
   <a class="brand" href="{{path}}"><img src="/icon.svg" alt="" width="40" height="40">Teluma</a>
   <nav>
-    <a href="https://git.thoxy.xyz/thoxy/teluma">{{source}}</a>
-    <a href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_name}}</a>
+    <a href="https://git.thoxy.xyz/thoxy/teluma">{{!i_code}}<span>{{source}}</span></a>
+    <a href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{!i_languages}}{{other_name}}</a>
   </nav>
 </header>
 
@@ -38,33 +38,43 @@
   <div class="pitch">
     <h1>{{headline}}</h1>
     <p>{{intro}}</p>
-    <p class="act"><a class="get" data-apk="universal" href="{{url_universal}}">{{download}}</a> <small>{{needs}}</small></p>
+    <p class="act"><a class="get" data-apk="universal" href="{{url_universal}}">{{!i_download}}{{download}}</a> <small>{{needs}}</small></p>
   </div>
   <div class="trio" role="img" aria-label="{{devices_alt}}">
-    <div class="tv"><img src="/img/films.webp" alt="" width="1280" height="720"></div>
-    <div class="left" data-drift="-.10"><div class="tablet"><img src="/img/tablet-guide-{{lang}}.webp" alt="" width="1440" height="900"></div></div>
-    <div class="right" data-drift="-.2"><div class="phone"><img src="/img/phone-series-{{lang}}.webp" alt="" width="540" height="1200"></div></div>
+    <div class="tv"><img src="/img/tv-films-{{lang}}.webp" alt="" width="1280" height="720"></div>
+    <div class="left" data-drift="-.08"><div class="tablet"><img src="/img/tablet-guide-{{lang}}.webp" alt="" width="1440" height="900"></div></div>
+    <div class="right" data-drift="-.16"><div class="phone"><img src="/img/phone-series-{{lang}}.webp" alt="" width="540" height="1200"></div></div>
   </div>
 </section>
 
-<section class="on on-tv">
-  <div class="words"><h2>{{tv_title}}</h2><p>{{tv_text}}</p></div>
-  <div class="show"><div data-drift=".06"><div class="tv"><img src="/img/guide.webp" alt="{{tv_alt}}" width="1280" height="720" loading="lazy"></div></div><div class="over" data-drift="-.12"><div class="tv"><img src="/img/series.webp" alt="" width="1280" height="720" loading="lazy"></div></div></div>
+<aside class="notice">{{!i_info}}<div><h2>{{notice_title}}</h2><p>{{notice}}</p></div></aside>
+
+<section class="on">
+  <div class="words mid"><h2>{{tv_title}}</h2><p>{{tv_text}}</p></div>
+  <div class="glow"><div class="tv"><img src="/img/tv-osd-{{lang}}.webp" alt="{{tv_alt}}" width="1280" height="720" loading="lazy"></div></div>
+  <ul class="points three">{{!tv_points}}</ul>
+  <div class="pair"><div data-drift=".05"><div class="tv"><img src="/img/tv-guide-{{lang}}.webp" alt="{{guide_alt}}" width="1280" height="720" loading="lazy"></div></div><div data-drift="-.05"><div class="tv"><img src="/img/tv-list-{{lang}}.webp" alt="{{list_alt}}" width="1280" height="720" loading="lazy"></div></div></div>
 </section>
 
-<section class="on on-tablet">
-  <div class="show"><div data-drift="-.08"><div class="tablet"><img src="/img/tablet-films-{{lang}}.webp" alt="{{tab_alt}}" width="1440" height="900" loading="lazy"></div></div></div>
-  <div class="words"><h2>{{tab_title}}</h2><p>{{tab_text}}</p></div>
+<section class="on side">
+  <div class="words"><h2>{{qr_title}}</h2><p>{{qr_text}}</p><ul class="points">{{!qr_points}}</ul></div>
+  <div class="show scan"><div><div class="tv"><img src="/img/tv-qr-{{lang}}.webp" alt="{{qr_alt}}" width="1280" height="720" loading="lazy"></div></div><div class="hand" data-drift="-.1"><div class="phone"><img src="/img/phone-setup-{{lang}}.webp" alt="" width="540" height="1200" loading="lazy"></div></div></div>
 </section>
 
-<section class="on on-phone">
-  <div class="words"><h2>{{ph_title}}</h2><p>{{ph_text}}</p></div>
-  <div class="show"><div data-drift=".1"><div class="phone"><img src="/img/phone-guide-{{lang}}.webp" alt="{{ph_alt}}" width="540" height="1200" loading="lazy"></div></div><div data-drift="-.06"><div class="phone"><img src="/img/phone-series-{{lang}}.webp" alt="" width="540" height="1200" loading="lazy"></div></div><div data-drift=".16"><div class="phone"><img src="/img/phone4.webp" alt="" width="432" height="960" loading="lazy"></div></div></div>
+<section class="on side flip">
+  <div class="show"><div data-drift="-.06"><div class="tablet"><img src="/img/tablet-films-{{lang}}.webp" alt="{{tab_alt}}" width="1440" height="900" loading="lazy"></div></div></div>
+  <div class="words">{{!i_tablet}}<h2>{{tab_title}}</h2><p>{{tab_text}}</p></div>
+</section>
+
+<section class="on side">
+  <div class="words">{{!i_smartphone}}<h2>{{ph_title}}</h2><p>{{ph_text}}</p></div>
+  <div class="show three-phones"><div data-drift=".06"><div class="phone"><img src="/img/phone-ch-{{lang}}.webp" alt="{{ph_alt}}" width="540" height="1200" loading="lazy"></div></div><div data-drift="-.05"><div class="phone"><img src="/img/phone-films-{{lang}}.webp" alt="" width="540" height="1200" loading="lazy"></div></div><div data-drift=".1"><div class="phone"><img src="/img/phone-guide-{{lang}}.webp" alt="" width="540" height="1200" loading="lazy"></div></div></div>
 </section>
 
 <section class="films">
-  <div class="words"><h2>{{films_title}}</h2><p>{{films_text}}</p></div>
-  <div class="wall" aria-hidden="true"><div data-slide="-.22">{{!wall_1}}</div><div data-slide=".22">{{!wall_2}}</div></div>
+  <div class="words mid"><h2>{{films_title}}</h2><p>{{films_text}}</p></div>
+  <div class="wall" aria-hidden="true"><div data-slide="-.2">{{!wall_1}}</div><div data-slide=".2">{{!wall_2}}</div></div>
+  <ul class="points four">{{!films_points}}</ul>
 </section>
 
 <section class="linked">
@@ -72,7 +82,8 @@
     <h2>{{linked_title}}</h2>
     <p>{{linked_1}}</p>
     <p>{{linked_2}}</p>
-    <p><a href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/docs/mqtt.md">{{linked_more}}</a></p>
+    <ul class="ticks">{{!linked_points}}</ul>
+    <p><a class="link" href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/docs/mqtt.md">{{!i_server}}{{linked_more}}</a></p>
   </div>
   <svg viewBox="0 0 560 400" role="img" aria-label="{{d_alt}}">
     <g fill="none" stroke-width="10" stroke-linecap="round">
@@ -88,26 +99,32 @@
   </svg>
 </section>
 
+<section class="more">
+  <h2>{{more_title}}</h2>
+  <ul class="points four">{{!more}}</ul>
+</section>
+
 <section class="specs">
   <h2>{{specs_title}}</h2>
-  <dl>{{!specs}}</dl>
+  <ul class="points">{{!specs}}</ul>
 </section>
 
 <section class="install" id="install">
   <h2>{{install_title}}</h2>
-  <ol>{{!steps}}</ol>
+  <ol class="points three">{{!steps}}</ol>
   <ul class="apks">
-    <li><a class="get" data-apk="universal" href="{{url_universal}}">{{apk_universal}}<small>universal</small></a></li>
-    <li><a data-apk="arm64" href="{{url_arm64}}">{{apk_arm64}}<small>arm64</small></a></li>
-    <li><a data-apk="armv7" href="{{url_armv7}}">{{apk_armv7}}<small>armv7</small></a></li>
+    <li><a class="get" data-apk="universal" href="{{url_universal}}">{{!i_download}}<span>{{apk_universal}}<small>universal</small></span></a></li>
+    <li><a data-apk="arm64" href="{{url_arm64}}">{{!i_smartphone}}<span>{{apk_arm64}}<small>arm64</small></span></a></li>
+    <li><a data-apk="armv7" href="{{url_armv7}}">{{!i_tv}}<span>{{apk_armv7}}<small>armv7</small></span></a></li>
   </ul>
   <p class="ver">{{version}} <span id="tag">{{tag}}</span>. <a href="https://git.thoxy.xyz/thoxy/teluma/releases">{{all_files}}</a></p>
 </section>
 </main>
 
 <footer>
-  <p><strong>{{legal}}</strong> {{pictures}}</p>
-  <p><a href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/LICENSE">{{licence}}</a></p>
+  <p><strong>{{legal}}</strong></p>
+  <p>{{pictures}}</p>
+  <p class="links"><a href="https://git.thoxy.xyz/thoxy/teluma">{{!i_code}}{{source}}</a><a href="https://git.thoxy.xyz/thoxy/teluma/src/branch/main/LICENSE">{{!i_scale}}{{licence}}</a></p>
 </footer>
 </body>
 </html>

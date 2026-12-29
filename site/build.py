@@ -24,16 +24,25 @@ def release():
     return "", {a: REPO + "/releases/latest" for a in APKS}
 
 
+def icon(name):
+    """an icon of Lucide (site/icons), drawn in the page"""
+    s = open(os.path.join(HERE, "icons", name + ".svg"), encoding="utf-8").read()
+    return re.sub(r"\s+", " ", re.sub(r'<!--.*?-->|\sclass="[^"]*"', "", s, flags=re.S)).replace("<svg", '<svg class="i" aria-hidden="true"', 1).strip()
+
+
 def page(lang, t, tpl, rel):
-    posters = lambda l: "".join(f'<img src="/img/poster-{p}.webp" alt="" width="280" height="420" loading="lazy">' for p in l)
+    films = [f"m{i}" for i in range(14)] + [f"s{i}" for i in range(7)]
+    # each row twice: long enough for an ultrawide screen
+    wall = lambda l: "".join(f'<img src="/img/poster-{p}.webp" alt="" width="280" height="420" fetchpriority="low">' for p in l * 2)
+    esc = html.escape
+    points = lambda l: "".join(f"<li>{icon(i)}<div><h3>{esc(k)}</h3><p>{esc(v)}</p></div></li>" for i, k, v in l)
     made = {
-        "specs": "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>" for k, v in t["specs"]),
-        "steps": "".join(f"<li><h3>{html.escape(k)}</h3><p>{html.escape(v)}</p></li>" for k, v in t["steps"]),
-        "wall_1": posters([f"m{i}" for i in range(11)]),
-        "wall_2": posters([f"s{i}" for i in range(7)] + ["m11", "m12", "m13", "m7"]),
+        **{k: points(t[k]) for k in ("tv_points", "qr_points", "films_points", "more", "specs", "steps")},
+        "linked_points": "".join(f"<li>{icon(i)}<p>{esc(v)}</p></li>" for i, v in t["linked_points"]),
+        "wall_1": wall(films[1::2] + films[::2]), "wall_2": wall(films[14:] + films[:14]),
     }
     flat = {**{k: v for k, v in t.items() if isinstance(v, str)}, "lang": lang, "tag": rel[0], **{"url_" + k: v for k, v in rel[1].items()}}
-    s = re.sub(r"\{\{!(\w+)\}\}", lambda m: made[m[1]], tpl)
+    s = re.sub(r"\{\{!(\w+)\}\}", lambda m: icon(m[1][2:].replace("_", "-")) if m[1].startswith("i_") else made[m[1]], tpl)
     return re.sub(r"\{\{(\w+)\}\}", lambda m: html.escape(flat[m[1]], quote=True), s)
 
 
