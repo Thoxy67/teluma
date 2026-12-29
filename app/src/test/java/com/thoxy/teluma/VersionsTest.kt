@@ -129,8 +129,6 @@ class VersionsTest {
     @Test fun aHugeList() {
         val l = List(100_000) { film("FR - Film number ${it / 3} (${1950 + it / 3 % 70}) ${listOf("4K", "HD", "VOSTFR")[it % 3]}") }
         Versions.group(l.take(3000))
-        val t = System.nanoTime()
-        assertEquals(33_334, Versions.group(l).films.size)
-        assertTrue("${(System.nanoTime() - t) / 1_000_000} ms", System.nanoTime() - t < 3_000_000_000L)
+        Quick.under(3_000) { assertEquals(33_334, Versions.group(l).films.size) }
     }
 }

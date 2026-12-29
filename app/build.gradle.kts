@@ -155,3 +155,8 @@ val checkReleaseHasNoBridge = tasks.register("checkReleaseHasNoBridge") {
     }
 }
 tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(checkReleaseHasNoBridge) }
+
+// Some tests run in real time (a direct link through a simulated line): asked for together with lint or the release, they
+// come after, with the machine to themselves.
+val heavy = setOf("lintAnalyzeRelease", "lintReportRelease", "lintRelease", "minifyReleaseWithR8", "packageRelease")
+tasks.withType<Test>().configureEach { mustRunAfter(tasks.matching { it.name in heavy }) }

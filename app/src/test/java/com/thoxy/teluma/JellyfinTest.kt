@@ -491,7 +491,7 @@ class JellyfinTest {
     }
 
     @Test fun sourcesOfAnItem() {
-        val i = Jellyfin.parseItem(Json.parse("""{"Id":"i","Name":"Dune","MediaSources":[{"Id":"a","Name":"Dune - 4K","MediaStreams":[{"Type":"Video","Width":3840,"Height":1600,"VideoRangeType":"HDR10"},{"Type":"Audio","Title":"Main"}]},{"Name":"no id"}]}""") as Map<String, Any?>)
+        val i = Jellyfin.parseItem(obj(Json.parse("""{"Id":"i","Name":"Dune","MediaSources":[{"Id":"a","Name":"Dune - 4K","MediaStreams":[{"Type":"Video","Width":3840,"Height":1600,"VideoRangeType":"HDR10"},{"Type":"Audio","Title":"Main"}]},{"Name":"no id"}]}""")))
         assertEquals(1, i.sources.size)
         i.sources[0].let { assertEquals("a", it.id); assertEquals(3840, it.width); assertEquals("HDR10", it.range); assertEquals(listOf("Main"), it.audio) }
     }
@@ -577,8 +577,8 @@ class JellyfinTest {
 
     // ---- "not seen" set on another device (JF-7)
 
-    private fun state(played: Boolean, pos: Long = 0, last: String? = null) = Jellyfin.parseItem(Json.parse(
-        """{"Id":"i","Name":"Film","RunTimeTicks":60000000000,"UserData":{"Played":$played,"PlaybackPositionTicks":${pos * 10_000}${if (last == null) "" else ",\"LastPlayedDate\":\"$last\""}}}""") as Map<String, Any?>)
+    private fun state(played: Boolean, pos: Long = 0, last: String? = null) = Jellyfin.parseItem(obj(Json.parse(
+        """{"Id":"i","Name":"Film","RunTimeTicks":60000000000,"UserData":{"Played":$played,"PlaybackPositionTicks":${pos * 10_000}${if (last == null) "" else ",\"LastPlayedDate\":\"$last\""}}}""")))
     private fun row(pos: Long, at: Long, said: Boolean) = Db.ProgressRow(1, pos, 6_000_000, at, "Film", null, "jf://1/i", said)
     private fun merged(r: Db.ProgressRow?, i: Jellyfin.Item): JellyfinSync.Changes =
         JellyfinSync.Changes().also { JellyfinSync.mergeInto(if (r == null) HashMap() else hashMapOf("v:x" to r), it, 1, "v:x", i, null, "jf://1/i") }

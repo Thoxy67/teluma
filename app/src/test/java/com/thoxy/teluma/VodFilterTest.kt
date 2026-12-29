@@ -77,10 +77,10 @@ class VodFilterTest {
     @Test fun aHugeList() {
         val l = List(100_000) { film("Film $it (${1950 + it % 70})", null, "${it % 10}.5", listOf("Drama, Crime", "Action", null)[it % 3]) }
         VodFilter.facets(l, 2024); VodFilter("Drama").apply(l)
-        val t = System.nanoTime()
-        val f = VodFilter.facets(l, 2024)
-        assertEquals(33_334, VodFilter("Crime").apply(l).size)
-        assertTrue("${(System.nanoTime() - t) / 1_000_000} ms", System.nanoTime() - t < 2_000_000_000L)
-        assertEquals("Action", f.genres.first { it == "Action" })
+        Quick.under(2_000) {
+            val f = VodFilter.facets(l, 2024)
+            assertEquals(33_334, VodFilter("Crime").apply(l).size)
+            assertEquals("Action", f.genres.first { it == "Action" })
+        }
     }
 }

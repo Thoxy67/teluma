@@ -1166,7 +1166,7 @@ class SettingsMenu(private val act: MainActivity) {
         listOf("") + listOf("ar", "bg", "bn", "bs", "ca", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ja", "ka", "ko", "ku", "lt", "lv",
             "mk", "ms", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "ta", "te", "th", "tr", "uk", "ur", "vi", "zh").sortedBy { langName(it).lowercase() }
     }
-    private fun langName(code: String): String { val here = act.resources.configuration.locales[0]; return java.util.Locale(code).getDisplayLanguage(here).replaceFirstChar { it.titlecase(here) } }
+    private fun langName(code: String): String { val here = act.resources.configuration.locales[0]; return java.util.Locale.forLanguageTag(code).getDisplayLanguage(here).replaceFirstChar { it.titlecase(here) } }
 
     /** like the reference, "Tunneled playback" is offered only when a video decoder of the device can do it */
     private val tunnelingSupported by lazy {
