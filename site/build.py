@@ -4,7 +4,7 @@
 The words are in text.json, the page in page.html ({{key}}: a text, escaped; {{!key}}: made here), the rest in static/.
 Fails when a word is missing in a language or a file the page names is not there: nothing broken is put online.
 """
-import html, json, os, re, shutil, sys, urllib.request
+import hashlib, html, json, os, re, shutil, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = "https://git.thoxy.xyz/thoxy/teluma"
@@ -59,6 +59,10 @@ def each(v, f):
     return {k: each(x, f) for k, x in v.items()} if isinstance(v, dict) else [each(x, f) for x in v] if isinstance(v, list) else f(v) if isinstance(v, str) else v
 
 
+def stamp(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:10]
+
+
 def main(out):
     text = json.load(open(os.path.join(HERE, "text.json"), encoding="utf-8"))
     text["fr"] = each(text["fr"], french)
@@ -73,6 +77,8 @@ def main(out):
             p = os.path.join(out, ref.strip("/"))
             if not (os.path.isfile(p) or ref in ("/", "/en/")):
                 sys.exit(f"{lang}: {ref} is not there")
+        # the address of a file follows its content: a new page never meets the old style or pictures of a browser's cache
+        s = re.sub(r'((?:src|href)=")(/[^"#?]*\.(?:css|js|webp|svg))"', lambda m: f'{m[1]}{m[2]}?{stamp(os.path.join(out, m[2][1:]))}"', s)
         os.makedirs(os.path.join(out, where), exist_ok=True)
         open(os.path.join(out, where, "index.html"), "w", encoding="utf-8").write(s)
     print(f"written to {out}")
